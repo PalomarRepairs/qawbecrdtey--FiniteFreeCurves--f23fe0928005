@@ -1,0 +1,24 @@
+\subsection{The plan}\label{ssec:fujie-plan}
+
+Until the source has been read, the plan is provisional. The subproject is organized as follows.
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Easy cases} (\file{Fujie/Easy.lean}, Milestone~\ms{ms:fujie-easy}): point masses
+  and degree two. These test the interface and the consumers on examples.
+\item \textbf{The derivative induction} (\file{Fujie/Derivative.lean}). The reduction of
+  \cref{ssec:fujie-derivative} from multiplicity $r\ge3$ to multiplicity $2$, using
+  Milestones~\ms{ms:conv-derivative}, \ms{ms:rolle}, and \ms{ms:deriv-roots} of the main library.
+  This item is independent of the source and can be written first.
+\item \textbf{The base case} (\file{Fujie/DoubleRoot.lean}). A double root of $p\ffc q$ is an
+  atom. The route is to be fixed after reading \cite{Fuj26}.
+\item \textbf{Assembly} (\file{Fujie/Statement.lean}): the proof of
+  \lean{exists_atom_of_two_le_rootMultiplicity_conv}, replacing the \lean{sorry}.
+\end{enumerate}
+
+A word on order. Fujie's theorem is needed earlier than Helton--Vinnikov: its first consumer is
+the root map at non-simple pairs (\cref{ch:score}) and its first geometric consumer is Lemma~3.3
+(\cref{ch:split}), whereas Helton--Vinnikov is first needed for Theorem~1.1. On the other hand the
+main library can go a long way without it, since \cref{ch:conv}, the Hermite theory, the curve
+polynomial, and the identity half of Theorem~6.1 are all assumption-free. The recommended order
+of the three subprojects is therefore Walsh, then Fujie, then Helton--Vinnikov, which is also
+their order of size.

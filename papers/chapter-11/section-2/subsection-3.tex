@@ -1,0 +1,35 @@
+\subsection{Corollaries 7.5 and 7.6}\label{ssec:geom-cor756}
+
+\begin{corollary}[Paper Corollary 7.5]
+For every fixed simple pair $\alpha,\beta$ and every ordered composition $(r_1,\dots,r_{\kappa})$
+of $n$, there is a direction $w$ whose curve has a real fiber with exactly these ordered
+multiplicities; if some $r_j\ge2$ it is the unique singular real fiber.
+\end{corollary}
+
+\begin{proof}
+Partition the second-input labels into $J_1,\dots,J_{\kappa}$ of the prescribed sizes and choose
+$b_1<\dots<b_{\kappa}$; set $u=\alpha$ and $v_i=\beta_i+b_j$ for $i\in J_j$. At $[y:t]=[-1:1]$ the
+first input is $x^n$ and the second is $\prod_j(x-b_j)^{r_j}$; their convolution is the second
+polynomial. At every other parameter the first input has distinct roots $(y+t)\alpha_i$, so the
+output is simple.
+\end{proof}
+
+\begin{corollary}[Paper Corollary 7.6]
+Let $n\ge3$. If a real fiber has exactly two distinct roots of multiplicities $r,s$ with
+$r+s=n$, then $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ is rotation by $s$ modulo $n$ and has
+$\gcdop(r,s)$ cycles of length $n/\gcdop(r,s)$. (Paper: hence $\gcdop(r,s)$ components of the real
+normalization, and absolute irreducibility when $r,s$ are coprime.)
+\end{corollary}
+
+\begin{milestone}[label=ms:cor7576]{Corollaries 7.5 and 7.6, combinatorial content}{FiniteFreeCurves/Geometry/Covering.lean}
+\begin{lstlisting}
+/-- Paper Corollary 7.5: every ordered composition is realized through every simple base pair. -/
+theorem exists_direction_with_composition (hα hβ) (c : Composition' n) :
+    ∃ u v, collisionComposition α β u v = c
+/-- Paper Corollary 7.6: two blocks give a rotation with `gcd r s` cycles. -/
+theorem monodromy_two_blocks (r s : ℕ) (hr : 0 < r) (hs : 0 < s) (h : r + s = n) :
+    (monodromy ⟨[r, s], _, h⟩).cycleType = Multiset.replicate (Nat.gcd r s) (n / Nat.gcd r s)
+\end{lstlisting}
+\deps{Milestone~\ms{ms:reversal}.}\\
+\statusplanned
+\end{milestone}

@@ -1,0 +1,38 @@
+\subsection{Translation and dilation covariance}\label{ssec:conv-covariance}
+
+The paper uses without comment that $\ffc$ ``commutes with translations'' and is covariant under
+dilation (in the proofs of Theorem~1.2 and Theorem~4.4). Both are immediate from the permutation
+formula, because each summand $\prod_r(x-\alpha_r-\beta_{\pi(r)})$ is.
+
+\begin{proposition}\label{prop:covariance}
+For $\alpha,\beta\in\R^n$, $a,b\in\R$, and $c\ne0$,
+\[
+  P_{\alpha+a\one}\ffc P_{\beta+b\one}=\bigl(P_{\alpha}\ffc P_{\beta}\bigr)(x-a-b),\qquad
+  P_{c\alpha}\ffc P_{c\beta}=c*(P_{\alpha}\ffc P_{\beta}).
+\]
+Equivalently, in terms of the ordered root map $\Omega$ of \cref{ssec:rootmap-def}:
+$\Omega(\alpha+a\one,\beta+b\one)=\Omega(\alpha,\beta)+(a+b)\one$ and, for $c>0$,
+$\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$.
+\end{proposition}
+
+\begin{proof}
+$\prod_r(x-(\alpha_r+a)-(\beta_{\pi(r)}+b))=\prod_r((x-a-b)-\alpha_r-\beta_{\pi(r)})$ for each
+$\pi$; average. For dilation, $\prod_r(x-c\alpha_r-c\beta_{\pi(r)})=c^n\prod_r(x/c-\alpha_r-
+\beta_{\pi(r)})$. The root-map form follows because $c>0$ preserves the increasing order.
+\end{proof}
+
+\begin{milestone}[label=ms:conv-covariance]{Covariance of $\ffc$}{FiniteFreeCurves/Convolution/Covariance.lean}
+\begin{lstlisting}
+theorem translate_conv (a b : ℝ) (α β : Fin n → ℝ) :
+    rootPoly (fun i => α i + a) ⊞[n] rootPoly (fun i => β i + b) =
+      translate (a + b) (rootPoly α ⊞[n] rootPoly β)
+theorem dilate_conv {c : ℝ} (hc : c ≠ 0) (α β : Fin n → ℝ) :
+    rootPoly (c • α) ⊞[n] rootPoly (c • β) = dilate n c (rootPoly α ⊞[n] rootPoly β)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:affine}, \ms{ms:perm}.}\\
+\statusplanned
+\end{milestone}
+
+The dilation identity for $c<0$ is also true and also used: in the proof of Theorem~1.2 the paper
+notes that equation~(45) ``holds as an unordered root multiset when $1+ct<0$''. This is exactly
+why the polynomial form of the statement, with no ordering, is the primary one.

@@ -1,0 +1,35 @@
+\subsection{The plan}\label{ssec:walsh-plan}
+
+The recommendation is the Grace--Walsh--Szeg\H{o} route restricted to half-planes. The
+subproject is organized as follows; each item is a milestone whose precise statement is to be
+fixed when the source has been read in detail.
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Easy cases} (\file{Walsh/Easy.lean}, Milestone~\ms{ms:walsh-easy}): point masses and
+  degree two. These test the interface and the consumers on examples.
+\item \textbf{Half-plane Gauss--Lucas} (\file{Walsh/HalfPlane.lean}). If all roots of a nonzero
+  polynomial over $\C$ lie in a closed half-plane, so do the roots of its derivative. Stated for
+  \lean{Polynomial ℂ} with a half-plane given by a unit normal and an offset; proved with the
+  logarithmic derivative $f'/f=\sum_i(z-\rho_i)^{-1}$.
+\item \textbf{Symmetric multi-affine polynomials} (\file{Walsh/MultiAffine.lean}). The
+  predicate on \lean{MvPolynomial (Fin n) ℂ}, the diagonal restriction
+  $\zeta\mapsto f(\zeta,\dots,\zeta)$, and the decomposition
+  $f=g+z_n h$ used in the induction.
+\item \textbf{Grace--Walsh--Szeg\H{o} for half-planes} (\file{Walsh/GraceWalshSzego.lean}).
+  \Cref{thm:gws} with $A$ a closed half-plane, by induction on $n$.
+\item \textbf{The coincidence theorem} (\file{Walsh/Coincidence.lean}). \Cref{thm:coincidence}
+  for half-planes $A,B$, using the permutation formula (Milestone~\ms{ms:perm}) over $\C$; note
+  that the permutation formula is planned over $\R$ in the main library and is needed here over
+  $\C$, so either it is proved there for a general field of characteristic zero from the start
+  (recommended; the proof in \cref{ssec:perm-proof} is field-independent) or the subproject
+  reproves it.
+\item \textbf{Assembly} (\file{Walsh/Statement.lean}): the two half-planes argument of
+  \cref{ssec:walsh-coincidence}, replacing the \lean{sorry} in \lean{RealRooted.conv}.
+\end{enumerate}
+
+A word on size. This is the smallest of the three subprojects: its mathematics is a few pages of
+classical complex analysis, and its only interaction with the main library is through the
+permutation formula and the covariance lemmas. It is the natural one to complete first, both
+because its consumers come first in the order of milestones (\cref{ssec:intro-order}) and because
+finishing it exercises the subproject mechanism (\cref{ssec:intro-subprojects}) on a small case
+before Fujie and Helton--Vinnikov.

@@ -1,0 +1,23 @@
+\subsection{The Grace--Walsh--Szeg\H{o} route}\label{ssec:walsh-gws}
+
+This is Walsh's own proof, laid out in \cref{ssec:walsh-coincidence}: the permutation formula
+exhibits $(P_z\ffc P_{\beta})(x)$ as a symmetric multi-affine function of the root vector $z$,
+\cref{thm:gws} replaces $z$ by a constant vector $(\zeta,\dots,\zeta)$ inside the region, and
+convolution with a point mass is a translation. Everything except \cref{thm:gws} is already
+planned for the main library (Milestones~\ms{ms:perm} and \ms{ms:conv-covariance}).
+
+What has to be formalized is therefore \cref{thm:gws}, and only for closed half-planes. In that
+form it is a self-contained statement about polynomials over $\C$: \emph{if $f$ is symmetric and
+multi-affine in $n$ variables and $z_1,\dots,z_n$ lie in a closed half-plane $H$, then
+$f(z)=f(\zeta,\dots,\zeta)$ for some $\zeta\in H$}. The standard proof is by induction on $n$. One
+writes $f(z)=g(z_1,\dots,z_{n-1})+z_n\,h(z_1,\dots,z_{n-1})$, applies the induction hypothesis to
+suitable combinations, and finishes with a one-variable argument: a polynomial of degree at most
+$n$ in $\zeta$ that has no root in a half-plane region has a root in the opposite one, which is
+where the Gauss--Lucas theorem (the roots of $f'$ lie in the convex hull of the roots of $f$) or
+its half-plane special case enters. The half-plane version of Gauss--Lucas is itself a
+three-line computation with the logarithmic derivative, so the whole route stays within
+elementary complex analysis of polynomials.
+
+The route is self-contained, its statements involve only polynomials and half-planes, and it
+produces a stronger theorem (\cref{thm:coincidence} for half-planes) that is of independent
+interest. It is the recommended route.

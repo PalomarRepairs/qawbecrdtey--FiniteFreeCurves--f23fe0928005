@@ -1,0 +1,33 @@
+\subsection{Stam equality (Theorem 1.5, first half)}\label{ssec:eq-stam}
+
+\begin{theorem}[Paper Theorem 1.5, Stam part]\label{thm:stam-eq}
+Let $f,g$ be monic of degree $n$ with simple real roots. Equality holds in the finite free Stam
+inequality if and only if $f$ and $g$ are independently translated and positively scaled copies
+of $\He_n$.
+\end{theorem}
+
+\begin{proof}
+Put $I_{\alpha}=\norm{\score(\alpha)}^2$, $I_{\beta}=\norm{\score(\beta)}^2$ and choose
+$a=I_{\alpha}^{-1}$, $b=I_{\beta}^{-1}$ in \eqref{eq:38}. Equality in Stam is exactly equality in
+that instance of \eqref{eq:38}, and \cref{prop:weighted-eq} makes both inputs translated
+Hermite polynomials of some positive scales (the constraint $\tau_{\alpha}/a=\tau_{\beta}/b$ is
+automatically satisfied for these particular $a,b$, and imposes nothing). Conversely, for
+$H_{n,\tau}$ and $H_{n,\sigma}$ the semigroup law gives $H_{n,\tau+\sigma}$, and
+$1/\Fisher(H_{n,\tau})=(n-1)\tau$ is additive. Translations change neither convolution (up to
+translation) nor Fisher information.
+\end{proof}
+
+``Positively scaled copies of $\He_n$'' means $c*\He_n$ with $c>0$, that is $H_{n,c^2}$;
+the Lean statement uses \lean{IsHermiteRoots} with a positive heat parameter, which is the same
+thing by Milestone~\ms{ms:heatpoly-props}.
+
+\begin{milestone}[label=ms:stam-eq]{Stam equality}{FiniteFreeCurves/Equality/Stam.lean}
+\begin{lstlisting}
+/-- Paper Theorem 1.5, Stam part. -/
+theorem stam_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
+    invFisher (rootMap α β) = invFisher α + invFisher β ↔
+      ∃ τα τβ : ℝ, 0 < τα ∧ 0 < τβ ∧ IsHermiteRoots α τα ∧ IsHermiteRoots β τβ
+\end{lstlisting}
+\deps{Milestones~\ms{ms:defect-example}, \ms{ms:prop41}.}\\
+\statusassumed
+\end{milestone}

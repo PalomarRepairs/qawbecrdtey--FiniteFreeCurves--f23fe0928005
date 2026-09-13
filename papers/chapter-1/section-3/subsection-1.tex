@@ -1,0 +1,75 @@
+\subsection{The dependency graph}\label{ssec:intro-graph}
+
+\Cref{fig:deps} shows the logical dependencies between the milestones of the project, grouped
+into one node per theme. An arrow points from a result to a result that uses it. The graph is
+transitively reduced: an arrow that follows from a chain of other arrows is not drawn, so the
+dependencies of a node are all of its ancestors, not only its direct predecessors. Orange nodes
+are the external theorems of \cref{ssec:intro-assumptions}, each a subproject with its own
+chapter. The graph is the reason for the ordering of the chapters of this book, and of the Lean
+files.
+
+Two conventions of the drawing deserve a word. Walsh's and Fujie's theorems enter the main
+library only through the two interface milestones of \cref{ch:conv}
+(Milestones~\ms{ms:conv-realrooted} and~\ms{ms:conv-atoms}), so the graph shows them as inputs of
+the convolution node; their direct consumers are hyperbolicity of $h_w$
+(Milestone~\ms{ms:hyperbolic}) for Walsh, and score transport, Corollary~3.2, Lemma~3.3, the
+one-root pencil, Theorem~4.3, Lemma~6.2 and Theorems~7.1--7.2
+(Milestones~\ms{ms:transport}, \ms{ms:stam}, \ms{ms:lemma33}, \ms{ms:onerootpencil},
+\ms{ms:thm43}, \ms{ms:lemma62}, \ms{ms:thm71}, \ms{ms:thm72}) for Fujie. The Helton--Vinnikov
+theorem has a single consumer, Theorem~1.1 (Milestone~\ms{ms:defect}). The curve node depends on
+the root map only through the eigenvalue velocity lemma of the pencil calculus
+(Milestone~\ms{ms:eigvelocity}); everything else in it needs only \cref{ch:poly,ch:conv}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  x=31.5mm, y=-21mm,
+  every node/.style={font={\footnotesize\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax}},
+  box/.style={draw=milestoneframe, rounded corners=2pt, fill=milestone, minimum height=7mm,
+    inner xsep=2pt, inner ysep=3pt, text width=27mm, align=center},
+  ext/.style={box, draw=assumptionframe, fill=assumption},
+  arr/.style={-{Stealth[length=2mm]}, gray!60!black, thick},
+]
+\node[ext] (fujie)   at (0,0) {Fujie: atom theorem (Ch.~\ref{ch:fujie})};
+\node[box] (poly)    at (2,0) {Root vectors, real-rooted polynomials (Ch.~\ref{ch:poly})};
+\node[ext] (walsh)   at (0,1) {Walsh: real-rootedness (Ch.~\ref{ch:walsh})};
+\node[box] (conv)    at (1,1) {Convolution $\ffc$ and its two interfaces (Ch.~\ref{ch:conv})};
+\node[box] (score)   at (3,1) {Score, Fisher information, entropy (Ch.~\ref{ch:score})};
+\node[box] (hermite) at (2,2) {Hermite polynomials, heat operator (Ch.~\ref{ch:score})};
+\node[box] (rootmap) at (2,3) {Root map $\Omega$, Jacobian $J$, score transport (Ch.~\ref{ch:score})};
+\node[box] (tangent) at (0,4) {Thm~6.1 tangent convolution (Ch.~\ref{ch:collision})};
+\node[box] (strict)  at (2,4) {Thms 5.1--5.3 strict contraction (Ch.~\ref{ch:contraction})};
+\node[box] (curve)   at (3,4) {Curves $h_w$, hyperbolicity, pencil calculus (Ch.~\ref{ch:curve})};
+\node[ext] (hv)      at (4,4) {Helton--Vinnikov (Ch.~\ref{ch:hv})};
+\node[box] (geom)    at (1,5) {Thms 7.1--7.2, 7.4, Cor.~7.7 (Ch.~\ref{ch:geometry})};
+\node[box] (split)   at (2,5) {Lemmas 3.3--3.4, Thm~1.2 split classification (Ch.~\ref{ch:split})};
+\node[box] (cor13)   at (3,5) {Cor.~1.3 unit singular direction (Ch.~\ref{ch:split})};
+\node[box] (defect)  at (4,5) {Thm~1.1 matrix defect, Cor.~3.2 (Ch.~\ref{ch:defect})};
+\node[box] (crit)    at (2,6) {Cor.~7.8 entropy criterion (Ch.~\ref{ch:geometry})};
+\node[box] (eq)      at (3,6) {Thm~1.5 Hermite equality (Ch.~\ref{ch:equality})};
+\draw[arr] (poly) -- (conv);
+\draw[arr] (poly) -- (score);
+\draw[arr] (fujie) -- (conv);
+\draw[arr] (walsh) -- (conv);
+\draw[arr] (conv) -- (hermite);
+\draw[arr] (score) -- (hermite);
+\draw[arr] (hermite) -- (rootmap);
+\draw[arr] (rootmap) -- (tangent);
+\draw[arr] (rootmap) -- (strict);
+\draw[arr] (rootmap) -- (curve);
+\draw[arr] (curve) -- (split);
+\draw[arr] (curve) -- (defect);
+\draw[arr] (hv) -- (defect);
+\draw[arr] (defect) -- (cor13);
+\draw[arr] (split) -- (cor13);
+\draw[arr] (tangent) -- (geom);
+\draw[arr] (split) -- (geom);
+\draw[arr] (cor13) -- (eq);
+\draw[arr] (geom) -- (crit);
+\draw[arr] (eq) -- (crit);
+\end{tikzpicture}
+\caption{Dependencies between the milestones, transitively reduced: an arrow implied by a chain
+of arrows is omitted. Orange nodes are external theorems, taken as named assumptions until
+proved.}
+\label{fig:deps}
+\end{figure}

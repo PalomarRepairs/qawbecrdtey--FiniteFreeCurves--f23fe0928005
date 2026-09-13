@@ -1,0 +1,30 @@
+\subsection{The plan}\label{ssec:hv-plan}
+
+The recommendation is Hanselka's route: it is the only known proof that is both algebraic and
+covers singular curves, and its ingredients are closest to Mathlib. The subproject is organized
+as follows; each item is a milestone whose precise statement is to be fixed when the source has
+been read in detail.
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Representations and reductions}
+  (\file{HeltonVinnikov/Reduction.lean}). Conversion between the family representation
+  \lean{IsMonicTernaryForm} and \lean{MvPolynomial (Fin 3) ℝ}; dehomogenization to a monic
+  polynomial in $x$ over $\R[t]$ (setting $y=1$) and the degree argument that recovers the
+  linear pencil from a symmetric matrix over $\R[t]$ whose characteristic polynomial has the
+  right degrees.
+\item \textbf{Real-rooted polynomials over $\R[t]$} (\file{HeltonVinnikov/Hyperbolic.lean}).
+  The predicate ``real-rooted for all real $t$'' and its basic closure properties; the
+  interlacing theory needed (Hermite--Kakeya--Obreschkoff), shared with Milestone~\ms{ms:thm51}.
+\item \textbf{Trace forms} (\file{HeltonVinnikov/TraceForm.lean}). For the finite
+  $\R[t]$-algebra $\R[t][x]/(h)$, the trace form and its positivity properties under
+  hyperbolicity.
+\item \textbf{The main construction} (\file{HeltonVinnikov/Main.lean}). Hanselka's theorem: a
+  symmetric matrix over $\R[t]$ with characteristic polynomial $h$.
+\item \textbf{Assembly} (\file{HeltonVinnikov/Statement.lean}): the proof of
+  \lean{heltonVinnikov}, replacing the \lean{sorry}.
+\end{enumerate}
+
+A word on size. Each item is a serious piece of commutative algebra and the whole is comparable to
+the rest of the project. That is why it is a separate subproject, why its statement was frozen
+first, and why the split and $n=2$ cases (Milestone~\ms{ms:hv-easy}) are scheduled early: they let the rest
+of the development be exercised on examples while the general proof is built.

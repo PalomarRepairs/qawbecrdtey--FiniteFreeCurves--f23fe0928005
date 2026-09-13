@@ -1,0 +1,31 @@
+\subsection{Conjecture 8.1: stability of finite free contraction}\label{ssec:outlook-conj}
+
+\begin{conjecture}[Paper Conjecture 8.1]
+For every $n\ge3$ there is $c_n>0$ such that for all simple $\alpha,\beta\in\R^n$, with
+$V_p=\Var(P_{\alpha})$, $V_q=\Var(P_{\beta})$, and every $w=u\oplus v\in\Vsp$,
+\[
+  \norm w^2-\norm{Jw}^2\ \ge\ c_n\,\frac{4V_pV_q}{(V_p+V_q)^2}\,\dist(w,\Lsplit)^2 .
+\]
+\end{conjecture}
+
+The paper proves the conjecture in degree three with the optimal constant $c_3=1/2$ by an explicit
+computation (its equation~(102)), and derives from it a quantitative form of Stam. A
+formalization of the conjecture's \emph{statement} is immediate from the definitions of this book
+(\lean{defect}, \lean{splitLocus}, and Mathlib's \lean{Metric.infDist}); the degree-three proof is
+a concrete algebraic computation and would be a reasonable milestone once
+\cref{ch:defect,ch:split} are complete. Neither is scheduled.
+
+\begin{milestone}[label=ms:conj81]{Conjecture 8.1, statement and $n=3$}{FiniteFreeCurves/Outlook/Stability.lean}
+\begin{lstlisting}
+/-- The statement of paper Conjecture 8.1 for a given degree. -/
+def StabilityConjecture (n : ℕ) : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∀ α β : Fin n → ℝ, Function.Injective α → Function.Injective β →
+    ∀ w ∈ separatelyCentered n,
+      c * (4 * variance α * variance β / (variance α + variance β) ^ 2) *
+        (Metric.infDist w (splitLocus α β : Set _)) ^ 2 ≤ defect α β w.1 w.2
+
+theorem stabilityConjecture_three : StabilityConjecture 3   -- paper eq. (102), c₃ = 1/2
+\end{lstlisting}
+\deps{Milestones~\ms{ms:defect}, \ms{ms:splitlocus}.}\\
+\statusplanned
+\end{milestone}

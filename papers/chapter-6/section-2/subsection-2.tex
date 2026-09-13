@@ -1,0 +1,37 @@
+\subsection{Example 3.1: the quadratic pencil}\label{ssec:defect-example}
+
+In degree two everything can be written down, and the example doubles as a test of the Lean
+definitions. Let $\alpha=(-a,a)$, $\beta=(-b,b)$, $u=(-r,r)$, $v=(-s,s)$ with $a,b>0$, and put
+$c=\sqrt{a^2+b^2}$, $d=ar+bs$, $e=(as-br)/c$. Then
+\[
+  h_w(x,y,t)=x^2-(ay+rt)^2-(by+st)^2=\det(xI-yA-tB),\qquad
+  A=\begin{pmatrix}-c&0\\0&c\end{pmatrix},\quad
+  B=\begin{pmatrix}-d/c&e\\e&d/c\end{pmatrix},
+\]
+because $d^2/c^2+e^2=r^2+s^2$. The output roots at $t=0$ are $(-c,c)$, $Jw=(-d/c,d/c)$, and
+\[
+  \norm w^2-\norm{Jw}^2=2(r^2+s^2)-2d^2/c^2=\frac{2(as-br)^2}{a^2+b^2}=2e^2=\norm{\off_A(B)}_F^2 .
+\]
+The defect vanishes exactly when $as=br$, i.e.\ when $(r,s)$ is proportional to $(a,b)$: both
+centered inputs are dilated by the same factor, and the conic splits into two lines. This is
+Theorem~1.2 in degree two, and it is the content of Figure~1 of the paper.
+
+\begin{milestone}[label=ms:defect-example]{Example 3.1 as a test}{FiniteFreeCurves/Curve/Defect.lean}
+\begin{lstlisting}
+example (a b r s : ℝ) :
+    curvePoly ![-a, a] ![-b, b] ![-r, r] ![-s, s] y t =
+      X ^ 2 - C ((a * y + r * t) ^ 2 + (b * y + s * t) ^ 2) := by
+  sorry -- unfold the coefficient formula for `n = 2` and `ring`
+example (a b r s : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    let c := Real.sqrt (a ^ 2 + b ^ 2)
+    Represents !![-c, 0; 0, c] !![-(a * r + b * s) / c, (a * s - b * r) / c;
+                                  (a * s - b * r) / c, (a * r + b * s) / c]
+      (curvePoly ![-a, a] ![-b, b] ![-r, r] ![-s, s]) := by
+  sorry
+\end{lstlisting}
+\deps{Milestones~\ms{ms:curvepoly}, \ms{ms:pencil}.}\\
+\statusplanned
+\end{milestone}
+
+Such \lean{example} blocks are the project's substitute for a test suite: they check that the
+definitions compute what the paper says in a case where the paper gives the answer.

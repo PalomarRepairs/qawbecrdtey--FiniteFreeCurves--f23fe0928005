@@ -1,0 +1,34 @@
+\subsection{The single assumption}\label{ssec:fujie-interface}
+
+\begin{assumption}{Fujie's atom theorem, part (ii)}
+\begin{lstlisting}
+/-- Fujie's atom theorem, part (ii): every repeated root of `p ⊞[n] q` is an atom `a + b`,
+where `a`, `b` are roots of `p`, `q` whose multiplicities `m`, `k` satisfy
+`m + k = n + (multiplicity of a + b)`. Stated once, here; every consumer refers to this
+declaration. -/
+theorem exists_atom_of_two_le_rootMultiplicity_conv {p q : ℝ[X]} (hp : RealRooted p)
+    (hq : RealRooted q) (hpm : p.Monic) (hqm : q.Monic) (hpn : p.natDegree = n)
+    (hqn : q.natDegree = n) {c : ℝ} (hc : 2 ≤ (p ⊞[n] q).rootMultiplicity c) :
+    ∃ a b, a + b = c ∧ p.IsRoot a ∧ q.IsRoot b ∧
+      p.rootMultiplicity a + q.rootMultiplicity b = n + (p ⊞[n] q).rootMultiplicity c := by
+  sorry -- the Fujie subproject; see the book, the chapter on Fujie's atom theorem
+\end{lstlisting}
+File: \file{Fujie/Statement.lean}.\\
+\statusassumed
+\end{assumption}
+
+\begin{leannote}
+Multiplicities are Mathlib's \lean{Polynomial.rootMultiplicity}, which is $0$ at a non-root; this
+is why the conclusion can be an equation between natural numbers with no case split, and why the
+hypotheses \lean{p.IsRoot a} and \lean{q.IsRoot b} are stated separately (they are equivalent to
+the two multiplicities being positive, which the equation alone does not force when the output
+multiplicity is large). The conclusion packages both halves of what a consumer wants: $c$ is an
+atom, and the multiplicities balance exactly. The hypotheses are the same as for Walsh's theorem
+(\cref{ssec:walsh-interface}) and for the same reasons.
+
+As with the other two subprojects, the statement uses the main library's vocabulary
+(\lean{RealRooted}, \lean{⊞[n]}, and Mathlib's \lean{rootMultiplicity}), so
+\file{Fujie/Statement.lean} imports \file{FiniteFreeCurves/Polynomial/RealRooted.lean} and
+\file{FiniteFreeCurves/Convolution/Def.lean}. The declaration is in the namespace
+\lean{FiniteFree}; the internal lemmas of the subproject live in the namespace \lean{Fujie}.
+\end{leannote}

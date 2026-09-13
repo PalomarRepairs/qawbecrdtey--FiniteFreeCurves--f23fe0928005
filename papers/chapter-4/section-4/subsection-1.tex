@@ -1,0 +1,75 @@
+\subsection{Ordered roots as smooth functions}\label{ssec:rootmap-analytic}
+
+\begin{definition}[paper eq.~(22)]\label{def:rootmap}
+The ordered root map is $\Omega(\alpha,\beta)=\roots^\uparrow_n(P_{\alpha}\ffc P_{\beta})\in\R^n$,
+and its Jacobian at $(\alpha,\beta)$ is $J=D\Omega(\alpha,\beta)\colon\R^n\oplus\R^n\to\R^n$.
+\end{definition}
+\label{ssec:rootmap-def}
+
+The paper's justification: ``Wherever the output is simple, the implicit-function theorem makes
+its roots analytic functions of the input coefficients. Those coefficients are polynomial in the
+input root coordinates, so the full Jacobian $J=D\Omega(\alpha,\beta)$ exists even when an input
+has repeated coordinates.'' Unpacking this gives the following theorem, which is the project's
+main use of analysis.
+
+\begin{theorem}\label{thm:roots-smooth}
+Let $U\subseteq\R^m$ be open and let $c\colon U\to\R^{n}$ be smooth, defining the monic polynomial
+$p_y(x)=x^n+\sum_kc_k(y)x^{n-k}$. Suppose $p_{y_0}$ is real-rooted with $n$ distinct roots. Then
+there is a neighbourhood $U_0$ of $y_0$ on which $p_y$ is real-rooted with distinct roots and on
+which $y\mapsto\roots^\uparrow_n(p_y)$ is smooth, with
+\[
+  \partial_y\bigl(\roots^\uparrow_n(p_y)\bigr)_i=-\frac{\partial_yp_y(\gamma_i)}{p_y'(\gamma_i)},
+  \qquad\gamma=\roots^\uparrow_n(p_y).
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For each of the $n$ distinct roots $\gamma_i$ of $p_{y_0}$, $\partial_xp_{y_0}(\gamma_i)\ne0$, so
+the implicit function theorem applied to $(y,x)\mapsto p_y(x)$ at $(y_0,\gamma_i)$ gives a smooth
+$x_i(y)$ with $x_i(y_0)=\gamma_i$ and $p_y(x_i(y))=0$. On a small neighbourhood the $x_i(y)$ remain
+distinct and ordered, so they are $n$ distinct real roots of the degree-$n$ polynomial $p_y$, hence
+all of its roots, hence $p_y$ splits with simple roots and its sorted root vector is
+$(x_1(y),\dots,x_n(y))$. The derivative formula is implicit differentiation of $p_y(x_i(y))=0$.
+\end{proof}
+
+\begin{milestone}[label=ms:roots-smooth]{Ordered roots are smooth at simple points}{FiniteFreeCurves/Score/RootMap.lean}
+\begin{lstlisting}
+/-- The coefficient vector of `P_α ⊞ P_β` is a polynomial function of `(α, β)`. -/
+theorem contDiff_coeff_conv (k : ℕ) :
+    ContDiff ℝ ⊤ (fun αβ : (Fin n → ℝ) × (Fin n → ℝ) =>
+      (rootPoly αβ.1 ⊞[n] rootPoly αβ.2).coeff k)
+
+/-- Smooth dependence of ordered roots on smooth coefficients at a simple point. -/
+theorem contDiffAt_sortedRoots {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (c : E → Fin (n + 1) → ℝ) (hc : ContDiff ℝ ⊤ c) (y₀ : E)
+    (hmonic : ∀ y, c y (Fin.last n) = 1)  -- leading coefficient one
+    (hsimple : SimpleRooted (ofCoeffs (c y₀))) :
+    ContDiffAt ℝ ⊤ (fun y => sortedRoots n (ofCoeffs (c y))) y₀
+
+/-- The ordered root map `Ω` (paper eq. (22)). -/
+noncomputable def rootMap (α β : Fin n → ℝ) : Fin n → ℝ :=
+  sortedRoots n (rootPoly α ⊞[n] rootPoly β)
+/-- The Jacobian `J = DΩ(α, β)` as a continuous linear map. -/
+noncomputable def jacobian (α β : Fin n → ℝ) :
+    ((Fin n → ℝ) × (Fin n → ℝ)) →L[ℝ] (Fin n → ℝ) :=
+  fderiv ℝ (fun αβ : (Fin n → ℝ) × (Fin n → ℝ) => rootMap αβ.1 αβ.2) (α, β)
+
+theorem hasFDerivAt_rootMap (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    HasFDerivAt (fun αβ : (Fin n → ℝ) × (Fin n → ℝ) => rootMap αβ.1 αβ.2)
+      (jacobian α β) (α, β)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:conv-def}; Mathlib \lean{HasStrictFDerivAt.implicitFunction}.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+\lean{fderiv} is Mathlib's Fr\'echet derivative, defined for every function and equal to $0$
+where the function is not differentiable. Defining \lean{jacobian} by \lean{fderiv} is therefore
+total, and \lean{hasFDerivAt_rootMap} is the theorem that under the paper's hypothesis ``the
+output is simple'' it is the genuine derivative. Smoothness (\lean{ContDiff ℝ ⊤}) rather than
+analyticity is asserted because Mathlib's implicit function theorem comes in a $C^k$ version
+(\file{Analysis/Calculus/ImplicitContDiff.lean}) and the paper never uses analyticity beyond
+smoothness for anything before Section~6; the analytic statements of Section~6 are discussed
+in \cref{ch:collision}. The helper \lean{ofCoeffs} builds a polynomial from a coefficient vector
+and is defined in the same file.
+\end{leannote}

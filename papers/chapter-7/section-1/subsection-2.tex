@@ -1,0 +1,50 @@
+\subsection{Lemma 3.4: rigidity of an affine trajectory}\label{ssec:split-lemma34}
+
+\begin{lemma}[Paper Lemma 3.4]\label{lem:rigidity}
+Let $\alpha,\beta,\gamma$ be simple root vectors and $u,v,z\in\R^n$. Suppose that, as unordered
+multisets,
+\begin{equation}\label{eq:affine-traj}
+  \Omega(\alpha+tu,\beta+tv)=\gamma+tz\qquad\text{for all }t\in\R .
+\end{equation}
+If the coordinates of $z$ are not all equal, there is $t_0\ne0$ at which each of the three
+affine root families $\alpha+tu$, $\beta+tv$, $\gamma+tz$ collapses to a single point.
+\end{lemma}
+
+\begin{proof}
+Since $z$ is not constant there are $i,j$ with $z_i\ne z_j$, and the output lines
+$t\mapsto\gamma_i+tz_i$ and $t\mapsto\gamma_j+tz_j$ meet at some time; at that time the fiber has
+a repeated root. By \cref{lem:collision-unique} all such meetings happen at one time $t_0$, and
+$t_0\ne0$ because $\gamma$ is simple.
+
+All output lines take the same value at $t_0$. Otherwise there is a value taken by at least two
+lines $i,j$ (a meeting) and a third line $k$ with a different value at $t_0$. Line $k$ cannot meet
+line $i$ at any time (a meeting would have to be at $t_0$, where their values differ), so
+$z_k=z_i$; likewise $z_k=z_j$; so $z_i=z_j$. But lines $i,j$ are distinct (they are distinct at
+$t=0$) and meet at $t_0$, so $z_i\ne z_j$. Contradiction.
+
+So at $t_0$ the output is $(x-c)^n$ for some $c$, whose root variance is $0$. Variance additivity
+(\cref{prop:additivity}) gives $0=\Var(\alpha+t_0u)+\Var(\beta+t_0v)$, a sum of two nonnegative
+terms; both vanish, and a real root vector has zero variance only if all its coordinates agree
+(Milestone~\ms{ms:statistics}).
+\end{proof}
+
+\begin{milestone}[label=ms:lemma34]{Lemma 3.4}{FiniteFreeCurves/Curve/Rigidity.lean}
+\begin{lstlisting}
+/-- Paper Lemma 3.4: rigidity of an affine convolution trajectory. -/
+theorem exists_common_collapse (hn : 2 ≤ n)
+    (hα : Function.Injective α) (hβ : Function.Injective β) (hγ : Function.Injective γ)
+    (hΩ : ∀ t : ℝ, (curvePoly α β u v 1 t).roots = Finset.univ.val.map (fun i => γ i + t * z i))
+    (hz : ∃ i j, z i ≠ z j) :
+    ∃ t₀ : ℝ, t₀ ≠ 0 ∧
+      (∀ i j, α i + t₀ * u i = α j + t₀ * u j) ∧
+      (∀ i j, β i + t₀ * v i = β j + t₀ * v j) ∧
+      (∀ i j, γ i + t₀ * z i = γ j + t₀ * z j)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:statistics}, \ms{ms:conv-additivity}, \ms{ms:lemma33}.}\\
+\statusassumed
+\end{milestone}
+
+The hypothesis \eqref{eq:affine-traj} is stated as an equality of multisets of roots of the fiber
+at $(1,t)$, which is exactly the paper's ``as unordered root multisets''. Note that the lemma is
+purely about lines in the plane plus one use of variance additivity; the formal proof is mostly
+case analysis on indices.

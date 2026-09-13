@@ -1,0 +1,57 @@
+\subsection{The Lean statement}\label{ssec:defect-lean}
+
+The theorem is split into three Lean declarations: existence of the pencil (the only place where
+the Helton--Vinnikov interface is invoked), the identity for an arbitrary representation, and the
+splitting criterion.
+
+\begin{milestone}[label=ms:defect]{Theorem 1.1, existence and identity}{FiniteFreeCurves/Curve/Defect.lean}
+\begin{lstlisting}
+/-- Paper Theorem 1.1, eq. (9): a symmetric pencil representing `h_w` exists. -/
+theorem exists_symm_pencil (α β u v : Fin n → ℝ) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B (curvePoly α β u v)
+
+/-- The Jacobian defect `‖w‖² - ‖Jw‖² + 2n ū v̄`. -/
+noncomputable def defect (α β u v : Fin n → ℝ) : ℝ :=
+  (∑ i, (u i) ^ 2 + ∑ i, (v i) ^ 2) - ∑ i, (jacobian α β (u, v) i) ^ 2 + 2 * n * mean u * mean v
+
+/-- Paper Theorem 1.1, eq. (10): the matrix defect identity, for every representation and
+every increasingly ordered orthonormal eigenbasis `U` of `A`. -/
+theorem defect_eq_offDiagEnergy (hn : 2 ≤ n)
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hA : A.IsSymm) (hB : B.IsSymm) (hrep : Represents A B (curvePoly α β u v))
+    (hU : Uᵀ * U = 1) (hdiag : Uᵀ * A * U = Matrix.diagonal (rootMap α β)) :
+    defect α β u v = offDiagEnergy U B
+
+theorem defect_nonneg (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    0 ≤ defect α β u v
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-derivative}, \ms{ms:roots-smooth}, \ms{ms:hyperbolic}, \ms{ms:pencil}, \ms{ms:eigvelocity}, \ms{ms:trace}; \cref{thm:hv} through \lean{heltonVinnikov}.}\\
+\statusassumed
+\end{milestone}
+
+\begin{milestone}[label=ms:defect-split]{Theorem 1.1, splitting criterion}{FiniteFreeCurves/Curve/Defect.lean}
+\begin{lstlisting}
+/-- A monic family splits into real lines when it is a product of `n` forms `x - yγᵢ - tzᵢ`. -/
+def SplitsIntoLines (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∃ γ z : Fin n → ℝ, ∀ y t, h y t = ∏ i, (X - C (y * γ i + t * z i))
+
+theorem offDiagEnergy_eq_zero_iff (hn : 2 ≤ n) (hout : ...) (hA hB hrep hU hdiag) :
+    offDiagEnergy U B = 0 ↔ SplitsIntoLines (curvePoly α β u v)
+
+theorem defect_eq_zero_iff (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    defect α β u v = 0 ↔ SplitsIntoLines (curvePoly α β u v)
+\end{lstlisting}
+\deps{Milestone~\ms{ms:defect}.}\\
+\statusassumed
+\end{milestone}
+
+\begin{leannote}
+``$h_w$ is a product of $n$ real linear forms'' is stated as \lean{SplitsIntoLines}, with the
+factors already normalized to be monic in $x$. For a family that is monic in $x$ the two are
+equivalent (a product of real linear forms that is monic in $x$ has all $x$-coefficients nonzero,
+and their product is $1$), and the normalized form is the one every later argument uses: it is
+literally ``the output roots are $y\gamma_i+tz_i$''. The proof of the equivalence with the
+unnormalized statement is a short lemma in the same file, recorded so that the docstring can
+honestly say ``Paper Theorem~1.1''. The last declaration, \lean{defect_eq_zero_iff}, is the form
+consumed by \cref{ch:split,ch:equality}: it mentions no matrices at all.
+\end{leannote}

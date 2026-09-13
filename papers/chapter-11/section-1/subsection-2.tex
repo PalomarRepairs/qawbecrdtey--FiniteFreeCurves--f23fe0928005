@@ -1,0 +1,58 @@
+\subsection{Theorem 7.2: the real collision arrangement}\label{ssec:geom-thm72}
+
+For $2\le r\le n$ let $\Sigma_r\subseteq\R^{2n}$ be the set of directions $w$ for which some real
+projective fiber of $h_w$ has a root of multiplicity at least $r$. For $S\subseteq\{1,\dots,2n\}$
+let $\R^S=\operatorname{span}\{e_j:j\in S\}$.
+
+\begin{theorem}[Paper Theorem 7.2]\label{thm:arrangement}
+For every $2\le r\le n$,
+\[
+  \Sigma_r=\bigcup_{\abs S=n-r}\bigl(\Lsplit+\R^S\bigr),
+\]
+a union of $\binom{2n}{n-r}$ distinct linear subspaces of dimension $n-r+3$. In particular
+$\Sigma_n=\Lsplit$.
+\end{theorem}
+
+\begin{proof}
+($\supseteq$) If $w\in\Lsplit+\R^S$, then outside the labels in $S$ we have $u_i=a+c\alpha_i$ and
+$v_j=b+c\beta_j$; at the parameter $[-c:1]$ these labels form atoms of sizes
+$m\ge n-\abs{S\cap\text{first}}$ and $k\ge n-\abs{S\cap\text{second}}$ with $m+k\ge n+r$, and
+Fujie (i) gives an output root of multiplicity $\ge r$.
+($\subseteq$) A root of multiplicity $\rho\ge r$ sits at some $[-c:1]$ and comes from blocks
+$I,J$ with $u_i=a+c\alpha_i$ on $I$, $v_j=b+c\beta_j$ on $J$, $\abs I+\abs J=n+\rho$; the
+$n-\rho\le n-r$ exceptional labels can be enlarged to a set $S$ of size $n-r$, and then
+$w\in\Lsplit+\R^S$.
+Dimension and distinctness: a nonzero vector of $\Lsplit$ has at least $n$ nonzero coordinates
+(if $c=0$ a constant block has $n$; if $c\ne0$ simplicity allows at most one zero per block, giving
+$\ge2n-2\ge n$), while $\abs S\le n-2$, so $\Lsplit\cap\R^S=0$ and the dimension is $3+\abs S$.
+If $\Lsplit+\R^S=\Lsplit+\R^T$ with $i\in S\setminus T$, writing $e_i=\ell+z$ with
+$\ell\in\Lsplit$, $z\in\R^T$ gives a nonzero $\ell$ supported on $\le\abs T+1\le n-1$ coordinates,
+contradicting the support bound.
+\end{proof}
+
+The paper also identifies the subspaces as the irreducible components of $\Sigma_r$ as a real
+algebraic set; that part is not formalized (it needs the notion of irreducible component of a real
+algebraic set, which Mathlib does not have in this form).
+
+\begin{milestone}[label=ms:thm72]{Theorem 7.2}{FiniteFreeCurves/Geometry/Arrangement.lean}
+\begin{lstlisting}
+/-- `Σ_r`: directions with a real fiber having a root of multiplicity `≥ r`. -/
+def collisionLocus (α β : Fin n → ℝ) (r : ℕ) : Set ((Fin n → ℝ) × (Fin n → ℝ)) :=
+  {w | ∃ y t : ℝ, (y, t) ≠ 0 ∧ ∃ c, r ≤ (curvePoly α β w.1 w.2 y t).rootMultiplicity c}
+/-- `ℝ^S` for `S ⊆ Fin n ⊕ Fin n`. -/
+def coordSubspace (S : Finset (Fin n ⊕ Fin n)) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) := ...
+
+/-- Paper Theorem 7.2, eq. (89). -/
+theorem collisionLocus_eq (hα hβ) {r : ℕ} (h2 : 2 ≤ r) (hn : r ≤ n) :
+    collisionLocus α β r =
+      ⋃ S ∈ (Finset.univ : Finset (Fin n ⊕ Fin n)).powersetCard (n - r),
+        ((splitLocus α β ⊔ coordSubspace S : Submodule ℝ _) : Set _)
+theorem finrank_splitLocus_sup_coord (hα hβ) (hS : S.card ≤ n - 2) :
+    Module.finrank ℝ (splitLocus α β ⊔ coordSubspace S) = 3 + S.card
+theorem splitLocus_sup_coord_injective (hα hβ) :
+    Set.InjOn (fun S => splitLocus α β ⊔ coordSubspace S) {S | S.card ≤ n - 2}
+theorem collisionLocus_top (hα hβ) : collisionLocus α β n = splitLocus α β
+\end{lstlisting}
+\deps{Milestones~\ms{ms:splitlocus}, \ms{ms:thm61-identity}; \cref{thm:fujie}.}\\
+\statusassumed
+\end{milestone}

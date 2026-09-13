@@ -1,0 +1,57 @@
+\subsection{The objects}\label{ssec:intro-objects}
+
+Fix an integer $n\ge 2$. A \emph{root vector} is a point $\alpha=(\alpha_1,\dots,\alpha_n)\in\R^n$,
+and it determines the monic polynomial
+\[
+  P_{\alpha}(x)=\prod_{i=1}^n (x-\alpha_i).
+\]
+Conversely a monic polynomial of degree $n$ whose roots are all real determines a root vector, unique
+up to the order of the coordinates; the paper fixes the order by listing the roots increasingly.
+We say $\alpha$ is \emph{simple} if its coordinates are pairwise distinct.
+
+The paper studies three kinds of objects attached to such polynomials.
+
+\paragraph{Finite free additive convolution.} For monic real-rooted polynomials $p,q$ of degree
+$n$ there is a monic polynomial $p\ffc q$ of degree $n$, defined by an explicit formula on the
+coefficients (\cref{ch:conv}). It was introduced by Walsh \cite{Wal22} and made into a basic
+operation of \emph{finite free probability} by Marcus, Spielman, and Srivastava \cite{MSS22}. The
+name comes from the analogy with the convolution of probability measures: if one regards the roots
+of $p$ and of $q$ as two ``random variables'', then $p\ffc q$ plays the role of the law of their
+sum. Three properties make the analogy precise.
+\begin{itemize}
+\item $p\ffc q$ is again real-rooted (Walsh's theorem).
+\item The mean of the roots of $p\ffc q$ is the sum of the means of the roots of $p$ and of $q$,
+  and the same holds for the variances.
+\item The finite free convolution of two \emph{Hermite polynomials} is a Hermite polynomial, just
+  as the sum of two independent Gaussians is a Gaussian.
+\end{itemize}
+
+\paragraph{Information quantities.} For a simple root vector $\alpha$ the \emph{score vector} is
+\[
+  \score(\alpha)_i=\sum_{j\ne i}\frac{1}{\alpha_i-\alpha_j},
+\]
+the force felt by the root $\alpha_i$ if all roots repel each other logarithmically. From it the
+paper defines the finite free \emph{Fisher information} $\Fisher(P_{\alpha})$, a normalized squared
+norm of the score, and, separately, the \emph{entropy} $\Ent[P_{\alpha}]$, a normalized sum of
+$\log\abs{\alpha_i-\alpha_j}$, and the \emph{entropy power} $\Npow(P_{\alpha})=e^{2\Ent[P_{\alpha}]}$
+(\cref{ch:score}). Garza-Vargas, Srivastava, and Stier \cite{GVSS26} proved the finite free
+\emph{Stam inequality} and \emph{entropy-power inequality},
+\[
+  \frac{1}{\Fisher(f\ffc g)}\ \ge\ \frac1{\Fisher(f)}+\frac1{\Fisher(g)},
+  \qquad
+  \Npow(f\ffc g)\ \ge\ \Npow(f)+\Npow(g),
+\]
+and showed that translated and scaled Hermite polynomials attain equality.
+
+\paragraph{Finite free curves.} This is the new object of the paper. Fix two root vectors
+$\alpha,\beta$ and two \emph{velocity} vectors $u,v\in\R^n$, and let the input roots move along
+straight lines: $\alpha+tu$ and $\beta+tv$. The roots of the convolution $P_{\alpha+tu}\ffc
+P_{\beta+tv}$ trace out curves in the $(t,x)$-plane. Homogenizing $t$ into a pair $(y,t)$ gives a
+ternary form
+\[
+  h_w(x,y,t)=\Fn(x,\ y\alpha+tu,\ y\beta+tv),\qquad w=u\oplus v\in\R^{2n},
+\]
+where $\Fn(x,\zeta,\eta)$ denotes $(P_{\zeta}\ffc P_{\eta})(x)$ regarded as a polynomial in all of
+$x,\zeta,\eta$. The zero set $C_w=V(h_w)\subset\PP^2_{\R}$ is the \emph{finite free curve} of the
+direction $w$ (\cref{ch:curve}). Its points in the chart $y=1$ are exactly the pairs (time, output
+root).

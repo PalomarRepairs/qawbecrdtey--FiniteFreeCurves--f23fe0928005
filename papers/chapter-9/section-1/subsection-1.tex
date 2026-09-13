@@ -1,0 +1,48 @@
+\subsection{Moving one root}\label{ssec:contr-oneroot}
+
+Fix $q$ monic real-rooted of degree $n$ and a simple $\alpha$. For an index $j$ put
+$p_j(x)=\prod_{k\ne j}(x-\alpha_k)$, and let the $j$-th root sit at position $t$:
+$f_t(x)=(x-t)p_j(x)$, with $f_{\alpha_j}=P_{\alpha}$. Since $T_q$ is linear (paper eq.~(66)),
+\[
+  r_t:=T_qf_t=a_j-t\,b_j,\qquad a_j=T_q(xp_j),\quad b_j=T_qp_j .
+\]
+So the output polynomial is an \emph{affine} function of the position of the moving root. By
+\eqref{eq:frozen-lower}, $b_j=p_j\ffc[n-1]q'/n$, a convolution in degree $n-1$ of the simple
+$p_j$ with the real-rooted $q'/n$ (Rolle, \cref{ssec:poly-rolle}), hence simple-rooted of degree
+$n-1$ by \cref{cor:fujie-simple}.
+
+Two facts about the pencil $r_t$ are used.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Every $r_t$ is simple-rooted.} $f_t$ has multiplicities at most $2$ (the roots of $p_j$
+  are distinct), and $q$ has multiplicities at most $n-1$ (it is not a point mass), so a repeated
+  output root would need input multiplicities summing to at least $n+2$ by
+  \cref{cor:fujie-simple}, whereas they sum to at most $n+1$.
+\item \emph{Implicit differentiation.} At $t=\alpha_j$, differentiating $r_t(\gamma_i(t))=0$ gives
+  the one-sided Jacobian entry
+  \[
+    E_{ij}=\partial_{\alpha_j}\Omega(\alpha,\beta)_i=\frac{b_j(\gamma_i)}{r'_{\alpha_j}(\gamma_i)} .
+  \]
+\end{itemize}
+
+\begin{milestone}[label=ms:onerootpencil]{One-root pencil}{FiniteFreeCurves/Contraction/Frozen.lean}
+\begin{lstlisting}
+/-- `P_α` with the `j`-th root moved to `t`. -/
+noncomputable def moveRoot (α : Fin n → ℝ) (j : Fin n) (t : ℝ) : ℝ[X] :=
+  (X - C t) * ∏ k ∈ Finset.univ.erase j, (X - C (α k))
+
+theorem frozen_moveRoot (q : ℝ[X]) (α : Fin n → ℝ) (j : Fin n) (t : ℝ) :
+    frozen n q (moveRoot α j t) =
+      frozen n q (X * ∏ k ∈ Finset.univ.erase j, (X - C (α k)))
+        - t • frozen n q (∏ k ∈ Finset.univ.erase j, (X - C (α k)))
+
+/-- `bⱼ = pⱼ ⊞_{n-1} q'/n` is simple-rooted. -/
+theorem simpleRooted_frozen_erase (hα : Function.Injective α) (hq : RealRooted q) ... :
+    SimpleRooted (frozen n q (∏ k ∈ Finset.univ.erase j, (X - C (α k))))
+
+/-- All members of the one-root pencil are simple-rooted when `q` is not a point mass. -/
+theorem simpleRooted_frozen_moveRoot (hα : Function.Injective α) (hq : RealRooted q)
+    (hq' : ∀ b, q ≠ (X - C b) ^ n) (t : ℝ) : SimpleRooted (frozen n q (moveRoot α j t))
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rolle}, \ms{ms:conv-symbol}, \ms{ms:conv-derivative}; \cref{cor:fujie-simple}.}\\
+\statusassumed
+\end{milestone}

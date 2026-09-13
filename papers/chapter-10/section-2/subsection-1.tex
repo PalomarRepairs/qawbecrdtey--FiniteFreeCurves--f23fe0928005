@@ -1,0 +1,53 @@
+\subsection{Proposition 6.3: the discriminant at a collision}\label{ssec:tangent-disc}
+
+Write $h_0(x)=\prod_{\ell=1}^\kappa(x-c_{\ell})^{r_{\ell}}$ with $c_1<\dots<c_{\kappa}$ and
+$\sum r_{\ell}=n$. For $r_{\ell}\ge2$, Fujie's theorem gives a unique input atom pair producing
+$c_{\ell}$ (two distinct pairs with the same sum would need four blocks with multiplicities summing
+to more than $2n$), and $Q_{\ell}$ denotes its tangent polynomial. For a singleton cluster put
+$Q_{\ell}(z)=z-\lambda_{\ell}$ with $\lambda_{\ell}=-\partial_{\varepsilon} h_{\varepsilon}(c_{\ell})|_0/h_0'(c_{\ell})$
+the velocity of that simple root, and $\Disc(Q_{\ell})=1$.
+
+Throughout this chapter $\Disc$ of a real-rooted polynomial means the product of squared root gaps
+(\lean{gapDisc} of its sorted root vector, \cref{ssec:info-def}).
+
+\begin{proposition}[Paper Proposition 6.3]\label{prop:disc-collision}
+Suppose every $Q_{\ell}$ is simple-rooted. Put
+\[
+  M=\sum_{\ell} r_{\ell}(r_{\ell}-1),\qquad
+  D_*=\prod_{\ell}\Disc(Q_{\ell})\prod_{\ell<j}\abs{c_{\ell}-c_j}^{2r_{\ell} r_j}>0 .
+\]
+Then there is a smooth $d_{\mathrm{reg}}$ with $d_{\mathrm{reg}}(0)=D_*$ and
+$\Disc(h_{\varepsilon})=\varepsilon^Md_{\mathrm{reg}}(\varepsilon)$ near $0$. The hypothesis holds
+whenever some $h_{\varepsilon}$ is simple.
+\end{proposition}
+
+\begin{proof}
+The branches of \cref{thm:tangent-branches} at every cluster, $x_{\ell a}(\varepsilon)=c_{\ell}+
+\varepsilon\lambda_{\ell a}+O(\varepsilon^2)$, are $n$ functions that are pairwise distinct for
+small $\varepsilon\ne0$, hence are all the roots. A gap inside cluster $\ell$ is
+$\varepsilon(\lambda_{\ell a}-\lambda_{\ell b}+O(\varepsilon))$; a gap between clusters tends to
+$c_{\ell}-c_j$. Multiplying the squares: the $\binom{r_{\ell}}2$ inside gaps of cluster $\ell$
+contribute $\varepsilon^{r_{\ell}(r_{\ell}-1)}(\Disc(Q_{\ell})+O(\varepsilon))$, and the $r_{\ell} r_j$
+gaps between clusters $\ell,j$ contribute $(c_{\ell}-c_j)^{2r_{\ell} r_j}+O(\varepsilon)$. The last
+sentence is \cref{lem:tangent-simple}.
+\end{proof}
+
+\begin{milestone}[label=ms:prop63]{Proposition 6.3}{FiniteFreeCurves/Tangent/Discriminant.lean}
+\begin{lstlisting}
+/-- The collision data of `h₀`: distinct roots `c`, multiplicities `r`, tangent polynomials `Q`. -/
+structure CollisionData (α β u v : Fin n → ℝ) where ...
+
+/-- Paper Proposition 6.3. -/
+theorem gapDisc_curvePolyAffine_eq (D : CollisionData α β u v)
+    (hQ : ∀ ℓ, SimpleRooted (D.Q ℓ)) :
+    ∃ d : ℝ → ℝ, ContDiffAt ℝ ⊤ d 0 ∧ d 0 = D.Dstar ∧ 0 < D.Dstar ∧
+      ∀ᶠ ε in nhds 0, gapDisc (sortedRoots n (curvePolyAffine α β u v ε)) = ε ^ D.M * d ε
+\end{lstlisting}
+\deps{Milestones~\ms{ms:info}, \ms{ms:thm61-branches}, \ms{ms:lemma62}.}\\
+\statusassumed
+\end{milestone}
+
+The paper's $d_{\mathrm{reg}}$ is a polynomial, because the discriminant is a polynomial in the
+coefficients. With the product-of-gaps definition this is not visible; the smooth statement above
+is what the information asymptotics need, and the polynomial refinement is attached to the
+\lean{discr} bridge milestone of \cref{ssec:intro-scope}.

@@ -1,0 +1,59 @@
+\subsection{First-order perturbation of a simple eigenvalue}\label{ssec:pencil-perturb}
+
+The paper says: ``Work in an orthonormal eigenbasis of $A$. First-order perturbation of a simple
+eigenvalue says that the velocity of the $i$-th root of $\det(xI-A-tB)$ is $B_{ii}$.'' The
+formalization separates the two steps.
+
+\begin{lemma}\label{lem:det-linear-term}
+Let $D=\diag(d_1,\dots,d_n)$ and let $N$ be any $n\times n$ matrix. Then, as polynomials in $t$,
+\[
+  \det(D+tN)=\prod_jd_j+t\sum_jN_{jj}\prod_{k\ne j}d_k+O(t^2).
+\]
+\end{lemma}
+
+\begin{proof}
+In the Leibniz expansion $\det(D+tN)=\sum_{\sigma}\operatorname{sgn}\sigma\prod_j(D+tN)_{\sigma(j)j}$,
+a term of order $t^1$ picks the entry $tN_{\sigma(j)j}$ at exactly one position $j$ and diagonal
+entries $D_{\sigma(k)k}$ elsewhere, which forces $\sigma(k)=k$ for $k\ne j$ and hence $\sigma=\mathrm{id}$.
+\end{proof}
+
+\begin{proposition}\label{prop:eigen-velocity}
+Let $A$ be symmetric with distinct eigenvalues $\gamma_1<\dots<\gamma_n$, let $U$ be orthogonal
+with $U^{\mathsf T}AU=\diag(\gamma)$, let $B$ be symmetric, and put $\tilde B=U^{\mathsf T}BU$.
+Then for $t$ near $0$ the ordered roots $\gamma_i(t)$ of $\det(xI-A-tB)$ are smooth and
+$\gamma_i'(0)=\tilde B_{ii}$.
+\end{proposition}
+
+\begin{proof}
+$\det(xI-A-tB)=\det(xI-\diag(\gamma)-t\tilde B)$ since $U$ is orthogonal. Apply
+\cref{lem:det-linear-term} with $D=\gamma_iI-\diag(\gamma)$, whose $i$-th diagonal entry is $0$,
+and $N=-\tilde B$: $\partial_t\det(xI-A-tB)|_{(\gamma_i,0)}=-\tilde B_{ii}\prod_{k\ne i}(\gamma_i-\gamma_k)$.
+Also $\partial_x\det(xI-A)|_{\gamma_i}=\prod_{k\ne i}(\gamma_i-\gamma_k)\ne0$. By
+\cref{thm:roots-smooth}, $\gamma_i'(0)=-\partial_t/\partial_x=\tilde B_{ii}$.
+\end{proof}
+
+\begin{milestone}[label=ms:eigvelocity]{Eigenvalue velocity}{FiniteFreeCurves/Curve/Pencil.lean}
+\begin{lstlisting}
+/-- The linear term of `det (D + t N)` for diagonal `D`. -/
+theorem coeff_one_det_diagonal_add_X_smul (d : Fin n → ℝ) (N : Matrix (Fin n) (Fin n) ℝ) :
+    ((Matrix.diagonal (fun i => C (d i)) + X • N.map C).det).coeff 1 =
+      ∑ j, N j j * ∏ k ∈ Finset.univ.erase j, d k
+
+/-- Velocity of the `i`-th ordered eigenvalue of `A + t B` at `t = 0` is `(Uᵀ B U) i i`. -/
+theorem hasDerivAt_sortedRoots_charpoly_add_smul
+    (hA : A.IsSymm) (hB : B.IsSymm) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = Matrix.diagonal γ) (hγ : StrictMono γ) (i : Fin n) :
+    HasDerivAt (fun t : ℝ => sortedRoots n (A + t • B).charpoly i) ((Uᵀ * B * U) i i) 0
+\end{lstlisting}
+\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:roots-smooth}.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+The statement is made with an explicit orthogonal $U$ diagonalizing $A$ with the eigenvalues in
+increasing order, rather than with Mathlib's \lean{IsHermitian.eigenvectorBasis}. Mathlib's
+basis is a choice with no ordering guarantee, and matching it to \lean{sortedRoots} would need an
+extra permutation. In the application (Theorem~1.1) the paper itself says ``work in an orthonormal
+eigenbasis of $A$'', and any such basis, ordered increasingly, is a valid $U$. The existence of
+some $U$ is the spectral theorem; that it can be taken ordered is a permutation of columns.
+\end{leannote}

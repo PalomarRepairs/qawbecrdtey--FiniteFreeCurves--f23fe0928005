@@ -1,0 +1,49 @@
+\subsection{The coincidence theorem}\label{ssec:walsh-coincidence}
+
+A \emph{circular region} is a closed or open disk, the complement of one, or a half-plane
+(the images of the closed or open unit disk under M\"obius transformations). Walsh's coincidence
+theorem for the convolution reads as follows.
+
+\begin{theorem}[Walsh \cite{Wal22}]\label{thm:coincidence}
+Let $p,q$ be monic of degree $n$ over $\C$. If all roots of $p$ lie in a circular region $A$ and
+all roots of $q$ lie in a circular region $B$, then all roots of $p\ffc q$ lie in the Minkowski
+sum $A+B=\{a+b:a\in A,\ b\in B\}$.
+\end{theorem}
+
+\Cref{thm:walsh} follows at once. Let $A=B$ be the closed upper half-plane; then $A+B=A$, so the
+roots of $p\ffc q$ lie in the closed upper half-plane. Let $A=B$ be the closed lower half-plane;
+the roots lie in the closed lower half-plane as well. Hence they are real. \qed
+
+The proof of \cref{thm:coincidence} is a direct application of the permutation formula
+(\cref{lem:perm}) and of the following classical theorem. A polynomial in $z_1,\dots,z_n$ is
+\emph{multi-affine} if it has degree at most one in each variable, and \emph{symmetric} if it is
+invariant under permutations of the variables.
+
+\begin{theorem}[Grace--Walsh--Szeg\H{o}]\label{thm:gws}
+Let $f(z_1,\dots,z_n)$ be symmetric and multi-affine, and let $A$ be a circular region
+containing $z_1,\dots,z_n$. Suppose either that $A$ is convex or that the coefficient of
+$z_1\cdots z_n$ in $f$ is nonzero. Then there is $\zeta\in A$ with
+$f(z_1,\dots,z_n)=f(\zeta,\dots,\zeta)$.
+\end{theorem}
+
+\begin{proof}[Proof of \cref{thm:coincidence} from \cref{thm:gws}]
+Write $p=P_{\alpha}$, $q=P_{\beta}$ with $\alpha,\beta\in\C^n$. Fix $x\in\C$ and consider
+\[
+  f(z_1,\dots,z_n)=\Fn(x,z,\beta)=\frac1{n!}\sum_{\pi\in S_n}\prod_{r=1}^n\bigl(x-z_r-\beta_{\pi(r)}\bigr),
+\]
+which by \cref{lem:perm} equals $(P_z\ffc P_{\beta})(x)$. It is symmetric and multi-affine in $z$,
+and the coefficient of $z_1\cdots z_n$ is $(-1)^n\ne0$. By \cref{thm:gws} there is $\zeta\in A$
+with $f(\alpha)=f(\zeta,\dots,\zeta)$. But $P_{(\zeta,\dots,\zeta)}=(X-\zeta)^n$, and convolution
+with $(X-\zeta)^n$ is translation by $\zeta$ (\cref{ssec:conv-covariance}), so
+$f(\zeta,\dots,\zeta)=\prod_j(x-\zeta-\beta_j)$. If $x$ is a root of $p\ffc q$, this product
+vanishes, so $x=\zeta+\beta_j\in A+B$ for some $j$.
+\end{proof}
+
+Two remarks on the proof. First, only half-planes are ever needed for \cref{thm:walsh}; a
+version of \cref{thm:gws} for closed half-planes suffices, and half-planes are convex, so the
+side condition on the top coefficient is not needed either. Second, the proof of \cref{thm:gws}
+itself is an induction on $n$ using the Grace apolarity theorem, or, in the half-plane case, a
+more direct argument; either way it is classical complex analysis of polynomials of the kind
+found in Marden's and in Rahman--Schmeisser's books, and none of it is in Mathlib at the pinned
+version (the search that established this is recorded in the session records; Gauss--Lucas,
+the Grace apolarity theorem, and Grace--Walsh--Szeg\H{o} are all absent).

@@ -1,0 +1,22 @@
+\subsection{Induction through the derivative}\label{ssec:fujie-derivative}
+
+The derivative formula~\eqref{eq:derivative-conv} (Milestone~\ms{ms:conv-derivative}) says that
+the normalized derivative of $p\ffc q$ is the convolution, in degree $n-1$, of the normalized
+derivatives of $p$ and $q$. Real-rootedness passes to derivatives (Milestone~\ms{ms:rolle}), and
+a root of multiplicity $r\ge1$ of a polynomial is a root of multiplicity exactly $r-1$ of its
+derivative (Milestone~\ms{ms:deriv-roots}). So if $c$ is a root of $p\ffc q$ of multiplicity
+$r\ge3$, it is a root of multiplicity $r-1\ge2$ of $p'\ffc[n-1]q'$ (up to the harmless scalars),
+and induction on $n$ applies: $c=a+b$ with $a$, $b$ roots of $p'$, $q'$ of multiplicities $m-1$,
+$k-1$ satisfying $(m-1)+(k-1)=(n-1)+(r-1)$, that is, $m+k=n+r$. Since $m-1\ge1$ and $k-1\ge1$,
+the points $a$ and $b$ are repeated roots of $p'$ and $q'$, hence roots of $p$ and $q$ of
+multiplicities $m$ and $k$ (this is where real-rootedness is used: for a real-rooted polynomial
+the roots of the derivative that are not roots of the polynomial are simple,
+Milestone~\ms{ms:deriv-roots}).
+
+The induction therefore reduces part~(ii) to the case $r=2$: \emph{a double root of $p\ffc q$ is
+an atom}. This is the base case that needs an idea beyond the derivative, because a double root
+of the output is only a simple root of $p'\ffc[n-1]q'$, about which the induction hypothesis says
+nothing. The candidate ideas are the interlacing of the roots of $p$ and $p'$ (Milestone~\ms{ms:rolle}
+and the Hermite--Kakeya--Obreschkoff theorem planned for Milestone~\ms{ms:thm51}), and the
+one-sided monotonicity of the root map (Theorem~5.3, \cref{ch:contraction}), which is however
+itself downstream of Fujie in the present plan and cannot be used without reorganizing it.

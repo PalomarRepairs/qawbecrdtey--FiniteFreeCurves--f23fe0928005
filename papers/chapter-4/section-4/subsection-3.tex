@@ -1,0 +1,59 @@
+\subsection{The separately centered space and score transport}\label{ssec:rootmap-V}
+
+\begin{definition}[paper eq.~(24)]
+The separately centered tangent space is
+$\Vsp=\{u\oplus v\in\R^n\oplus\R^n:\ip u{\one}=0,\ \ip v{\one}=0\}$.
+\end{definition}
+
+Score vectors have coordinate sum zero, so $a\score(\alpha)\oplus b\score(\beta)\in\Vsp$ for all
+$a,b$.
+
+\begin{proposition}[Score transport, paper eq.~(25); \cite{GVSS26}, Lemma 3.2]\label{prop:transport}
+For simple $\alpha,\beta$ with $\gamma=\Omega(\alpha,\beta)$ and all $a,b\in\R$,
+\[
+  J\bigl(a\,\score(\alpha)\oplus b\,\score(\beta)\bigr)=(a+b)\,\score(\gamma).
+\]
+\end{proposition}
+
+\begin{proof}
+By linearity of $J$ it suffices to treat $(a,b)=(1,0)$. Consider the curve
+$\sigma\mapsto(\alpha(\sigma),\beta)$ where $\alpha(\sigma)$ is the heat flow of $\alpha$. Its
+velocity at $\sigma=0$ is $\score(\alpha)\oplus0$ by \cref{prop:heat-velocity}. Its image under
+$\Omega$ is the ordered root vector of
+\[
+  L_{\sigma} P_{\alpha}\ffc P_{\beta}=(P_{\alpha}\ffc H_{n,\sigma})\ffc P_{\beta}
+  =(P_{\alpha}\ffc P_{\beta})\ffc H_{n,\sigma}=L_{\sigma}(P_{\alpha}\ffc P_{\beta}),
+\]
+by associativity and commutativity, that is, the heat flow of $\gamma$, whose velocity at $0$ is
+$\score(\gamma)$. The chain rule gives $J(\score(\alpha)\oplus0)=\score(\gamma)$.
+\end{proof}
+
+The proof shows why associativity (Milestone~\ms{ms:conv-symbol}) and the semigroup structure of the heat
+polynomials had to come first. It also shows that the identity is really a statement about the
+one-sided Jacobians $D_1\Omega$ and $D_2\Omega$: $D_1\Omega\,\score(\alpha)=\score(\gamma)$ holds
+whenever $\alpha$ is simple and the output is simple, regardless of $\beta$. This one-sided form
+is what the proofs of Corollary~3.2 and Theorem~5.2 use for a $\beta$ with repeated coordinates
+(the paper obtains it by a limiting argument; here it is direct).
+
+\begin{milestone}[label=ms:transport]{Score transport (paper eq.~(25))}{FiniteFreeCurves/Score/Transport.lean}
+\begin{lstlisting}
+/-- The separately centered tangent space `𝒱` (paper eq. (24)). -/
+def separatelyCentered (n : ℕ) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) where
+  carrier := {w | ∑ i, w.1 i = 0 ∧ ∑ i, w.2 i = 0}
+  ...
+
+theorem score_mem_separatelyCentered (a b : ℝ) (α β : Fin n → ℝ) :
+    (a • score α, b • score β) ∈ separatelyCentered n
+
+/-- One-sided score transport: `D₁Ω s(α) = s(γ)`. -/
+theorem jacobian_score_left (hα : Function.Injective α)
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    jacobian α β (score α, 0) = score (rootMap α β)
+
+/-- Paper eq. (25): score transport. -/
+theorem jacobian_score (hα : Function.Injective α) (hβ : Function.Injective β) (a b : ℝ) :
+    jacobian α β (a • score α, b • score β) = (a + b) • score (rootMap α β)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-symbol}, \ms{ms:heatpoly-props}, \ms{ms:roots-smooth}, \ms{ms:heat-velocity}; \cref{cor:fujie-simple} for simplicity of the output.}\\
+\statusplanned
+\end{milestone}

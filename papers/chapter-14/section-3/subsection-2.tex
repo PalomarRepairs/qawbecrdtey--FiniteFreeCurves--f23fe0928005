@@ -1,0 +1,21 @@
+\subsection{Algebraic proofs}\label{ssec:hv-algebraic}
+
+\paragraph{Plaumann--Vinzant.} An ``elementary approach'' \cite{PV13} for \emph{smooth}
+hyperbolic curves: the representation is built from an interlacing polynomial and a quadratic
+form on a space of forms of degree $n-1$, using only linear algebra, B\'ezout's theorem, and
+the Hermite--Kakeya--Obreschkoff interlacing characterization. It is elementary, but the smoothness
+hypothesis excludes exactly the curves the equality case needs (\cref{ssec:hv-statement}).
+It may still serve as a stepping stone: the general case reduces to the smooth case by a limiting
+argument, but that limiting argument (compactness of the set of representations with bounded
+entries) needs its own proof.
+
+\paragraph{Hanselka.} Hanselka's theorem \cite{Han17} states that a monic polynomial in $x$ with
+coefficients in $\R[t]$ that is real-rooted for every real $t$ is the characteristic polynomial
+of a symmetric matrix over $\R[t]$, and derives the Helton--Vinnikov theorem from it by a degree
+argument for homogeneous forms. The proof is algebraic (it works over any real closed field): it
+goes through the trace form and quadratic forms over the ring $\R[t]$, positivity of certain
+symmetric matrices over $\R[t]$, and a construction of the matrix from a positive definite trace
+form. No smoothness is assumed. Its ingredients, quadratic forms over a polynomial ring, trace
+forms of finite algebras, and sums of squares over $\R[t]$, are the kind of commutative algebra
+for which Mathlib has good foundations (\lean{QuadraticForm}, \lean{Algebra.trace},
+\lean{Polynomial} over a field), though not the specific theorems.

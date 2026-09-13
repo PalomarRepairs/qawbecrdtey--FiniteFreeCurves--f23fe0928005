@@ -1,0 +1,26 @@
+\subsection{What is out of scope for now}\label{ssec:intro-scope}
+
+Some parts of the paper use machinery that Mathlib does not yet have in usable form, and the
+plan treats them as long-term goals rather than milestones with a fixed order. They are listed here
+so that nobody looks for them in the plan and so that the decision can be revisited.
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Normalization of curves, geometric genus, absolute irreducibility}
+  (Theorem~7.4, Corollaries~7.6--7.7). The \emph{combinatorial} content, namely the permutation
+  $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ and its cycle structure, is formalized; the
+  identification of its cycles with connected components of the real normalization is not
+  (\cref{ssec:geom-covering}).
+\item \textbf{Rouch\'e's theorem for root convergence} (Theorem~6.1, second half). The algebraic
+  identity~(72) is formalized in full; the statement that the $r$ nearby roots converge as a
+  multiset is deferred until Mathlib has continuity of roots in a convenient form
+  (\cref{ssec:tangent-roots}).
+\item \textbf{The discriminant as a product of squared root gaps.} Mathlib has
+  \lean{Polynomial.discr}, defined through a Sylvester matrix, but at the pinned version the
+  identity $\Disc(p)=\prod_{i<j}(\alpha_i-\alpha_j)^2$ for split polynomials is not available. The
+  plan works with the product of squared gaps directly as the definition wherever the paper says
+  ``discriminant'' (\cref{ssec:tangent-disc}), and adds the bridge to \lean{discr} as a separate
+  milestone.
+\item \textbf{The appendices of the paper} (Hermite coupling spectrum, local convergence in root
+  distance, geometric interpretations). \Cref{ch:outlook} describes what a formalization would
+  need; they are not scheduled.
+\end{itemize}

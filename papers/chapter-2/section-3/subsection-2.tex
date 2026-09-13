@@ -1,0 +1,38 @@
+\subsection{Rolle's theorem for real-rooted polynomials}\label{ssec:poly-rolle}
+
+If $p$ is real-rooted of degree $n$, then $p'$ is real-rooted of degree $n-1$: between two
+consecutive distinct roots of $p$ there is a root of $p'$ by Rolle's theorem, and a root of
+multiplicity $m$ of $p$ is a root of multiplicity $m-1$ of $p'$; counting gives $n-1$ real roots of
+$p'$. The paper uses this in Section~5 (``$q'/n$ is monic and real-rooted by Rolle's theorem''),
+in Theorem~6.1 (the normalized derivatives $U^{(m-r)}$ are real-rooted), and in Lemma~6.2 in a
+refined form.
+
+Mathlib has exactly the counting statement:
+\begin{lstlisting}
+theorem Polynomial.card_roots_le_derivative (p : ℝ[X]) :
+    Multiset.card p.roots ≤ Multiset.card (derivative p).roots + 1
+\end{lstlisting}
+Combined with \lean{card_roots'} for $p'$ and the degree formula for derivatives in
+characteristic zero, this gives real-rootedness of the derivative.
+
+\begin{milestone}[label=ms:rolle]{Rolle for real-rooted polynomials}{FiniteFreeCurves/Polynomial/Rolle.lean}
+\begin{lstlisting}
+/-- The derivative of a real-rooted polynomial is real-rooted. -/
+theorem RealRooted.derivative {p : ℝ[X]} (hp : RealRooted p) : RealRooted (derivative p)
+
+/-- Iterated derivatives of a real-rooted polynomial are real-rooted. -/
+theorem RealRooted.iterate_derivative {p : ℝ[X]} (hp : RealRooted p) (k : ℕ) :
+    RealRooted (derivative^[k] p)
+
+/-- The derivative of a simple-rooted polynomial is simple-rooted. -/
+theorem SimpleRooted.derivative {p : ℝ[X]} (hp : SimpleRooted p) : SimpleRooted (derivative p)
+\end{lstlisting}
+\deps{Milestone~\ms{ms:realrooted}.}\\
+\statusplanned
+\end{milestone}
+
+The third statement is the case of the first with all multiplicities one: the $n-1$ roots of $p'$
+are then strictly between consecutive roots of $p$, hence distinct. Its proof in Lean goes through
+the strict version of Rolle in Mathlib (\lean{exists_deriv_eq_zero} on each interval
+$(\alpha_i,\alpha_{i+1})$) rather than through counting, because counting does not see where the
+roots are.

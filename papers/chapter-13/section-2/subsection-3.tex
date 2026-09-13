@@ -1,0 +1,33 @@
+\subsection{Discharging the assumption, and the easy cases}\label{ssec:fujie-discharge}
+
+When the subproject is complete, the \lean{sorry} in
+\lean{exists_atom_of_two_le_rootMultiplicity_conv} is replaced by a proof and nothing else
+changes. At that point Milestone~\ms{ms:conv-atoms} and its consumers in
+\cref{ch:score,ch:split,ch:contraction,ch:collision,ch:geometry} lose one assumption; the split
+classification (\cref{ch:split}), which needs Fujie but not Helton--Vinnikov
+(\cref{ssec:split-hvfree}), becomes fully proved once Walsh's theorem is also discharged.
+
+Two cases are elementary. If $q=(X-b)^n$ is a point mass, then $p\ffc q=p(X-b)$, so the
+multiplicity of $a+b$ in the output is the multiplicity $m$ of $a$ in $p$; this agrees with (i),
+since $k=n$ gives $m+k-n=m$, and with (ii), since every root of the output is of this form. In
+degree two, the discriminant identity~\eqref{eq:disc-conv-two} shows that $p\ffc[2]q$ has a
+repeated root if and only if $\Disc(p)=\Disc(q)=0$, that is, if and only if $p=(X-a)^2$ and
+$q=(X-b)^2$; and then the output is $(X-a-b)^2$, the atom with $m=k=2$ and multiplicity
+$2+2-2=2$.
+
+\begin{milestone}[label=ms:fujie-easy]{Easy cases of Fujie's theorem}{Fujie/Easy.lean}
+\begin{lstlisting}
+/-- Multiplicities are preserved by convolution with a point mass. -/
+theorem rootMultiplicity_conv_pow_X_sub_C {p : ℝ[X]} (hpm : p.Monic) (hpn : p.natDegree = n)
+    (a b : ℝ) : (p ⊞[n] (X - C b) ^ n).rootMultiplicity (a + b) = p.rootMultiplicity a
+
+/-- Part (ii) in degree two: a repeated output root forces two double roots. -/
+theorem exists_atom_of_two_le_rootMultiplicity_conv_two {p q : ℝ[X]} (hp : RealRooted p)
+    (hq : RealRooted q) (hpm : p.Monic) (hqm : q.Monic) (hpn : p.natDegree = 2)
+    (hqn : q.natDegree = 2) {c : ℝ} (hc : 2 ≤ (p ⊞[2] q).rootMultiplicity c) :
+    ∃ a b, a + b = c ∧ p = (X - C a) ^ 2 ∧ q = (X - C b) ^ 2
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:walsh-easy} (for the discriminant identity,
+which lives in the main library).}\\
+\statusplanned
+\end{milestone}

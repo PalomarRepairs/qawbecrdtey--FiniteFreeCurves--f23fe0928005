@@ -1,0 +1,39 @@
+\subsection{The heat flow moves roots by the score}\label{ssec:rootmap-heat}
+
+Write $L_{\sigma} p=p\ffc H_{n,\sigma}=e^{-\sigma\partial_x^2/2}p$ (paper eq.~(109)).
+
+\begin{proposition}\label{prop:heat-velocity}
+Let $p$ be simple-rooted of degree $n$ with root vector $r$. Then for $\sigma$ in a neighbourhood
+of $0$ the polynomial $L_{\sigma} p$ is simple-rooted, its ordered root vector $r(\sigma)$ is smooth,
+and
+\[
+  r'(0)=\score(r).
+\]
+More generally $r'(\sigma)=\score(r(\sigma))$ wherever defined.
+\end{proposition}
+
+\begin{proof}
+$\partial_\sigma L_\sigma p=-\tfrac12\partial_x^2L_\sigma p$. By \cref{thm:roots-smooth} and
+\cref{lem:score-poly},
+\[
+  r_i'(\sigma)=-\frac{\partial_\sigma(L_\sigma p)(r_i)}{(L_\sigma p)'(r_i)}
+  =\frac{(L_\sigma p)''(r_i)}{2(L_\sigma p)'(r_i)}=\score(r(\sigma))_i .
+\]
+\end{proof}
+
+This is the paper's sentence ``Along the polynomial heat flow, each root moves with its score as
+velocity'', and it is proved in the paper after equation~(113). It is used twice: for score
+transport below, and for the de Bruijn identity in \cref{ssec:eq-debruijn}.
+
+\begin{milestone}[label=ms:heat-velocity]{Heat flow velocity}{FiniteFreeCurves/Score/Transport.lean}
+\begin{lstlisting}
+/-- The heat flow of a root vector: ordered roots of `exp(-(σ/2)∂²) P_r`. -/
+noncomputable def heatFlow (r : Fin n → ℝ) (σ : ℝ) : Fin n → ℝ :=
+  sortedRoots n (heatOp n σ (rootPoly r))
+
+theorem hasDerivAt_heatFlow (hr : Function.Injective r) :
+    HasDerivAt (heatFlow r) (score r) 0
+\end{lstlisting}
+\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:heatop}, \ms{ms:roots-smooth}.}\\
+\statusplanned
+\end{milestone}

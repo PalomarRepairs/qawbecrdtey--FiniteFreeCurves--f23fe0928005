@@ -1,0 +1,23 @@
+\subsection{Lean and Mathlib}\label{ssec:intro-lean}
+
+Lean~4 \cite{Lean4} is a programming language and a proof assistant: a definition, a theorem
+statement, and a proof are all pieces of code, and the compiler checks that each proof really proves
+its statement. Mathlib \cite{mathlib20} is the community library of formalized mathematics built on
+Lean; it contains, among much else, polynomials over arbitrary rings, their roots and
+multiplicities, symmetric matrices and the spectral theorem, derivatives and the implicit function
+theorem, and the Hermite polynomials. The project pins a specific version of Lean
+(\lean{v4.33.1}) and of Mathlib (\lean{v4.33.1}) so that every statement in this book refers to a
+fixed library.
+
+A formalization of a theorem consists of three things: Lean \emph{definitions} of every object in
+the statement, a Lean \emph{statement} using those definitions, and a Lean \emph{proof} accepted by
+the compiler. All three are mathematics. The definitions in particular require decisions that a
+paper leaves implicit: is a root vector a function $\{1,\dots,n\}\to\R$ or a point of Euclidean
+space (which changes what ``$\norm{w}$'' means)? Are the roots of a polynomial a multiset, a
+finite set, or a sorted list? Is the Jacobian $J$ a matrix, a linear map, or the derivative of a
+function between normed spaces? The boxes ``Why it is stated this way in Lean'' throughout the book
+record those decisions and the reasons for them.
+
+The reader does not need to know Lean to follow the book. \Cref{sec:intro-reading} gives the
+minimum needed to read the displayed statements; \emph{Mathematics in Lean} \cite{MIL} is the
+standard introduction for those who want more.

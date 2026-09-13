@@ -1,0 +1,27 @@
+\subsection{Statement}\label{ssec:perm-statement}
+
+The coefficient formula hides the roots. The permutation formula exhibits $P_{\alpha}\ffc P_{\beta}$
+as an average of polynomials whose roots are visible: match every root of $\alpha$ with a root of
+$\beta$ by a permutation, add the matched pairs, and average over all matchings.
+
+\begin{lemma}[Paper Lemma 2.1]\label{lem:perm}
+For $\alpha,\beta\in\R^n$,
+\[
+  \Fn(x,\alpha,\beta):=\frac1{n!}\sum_{\pi\in S_n}\prod_{r=1}^n\bigl(x-\alpha_r-\beta_{\pi(r)}\bigr)
+  =P_{\alpha}\ffc P_{\beta} .
+\]
+\end{lemma}
+
+This is the single most important identity of the project. It is used to prove translation and
+dilation covariance (\cref{ssec:conv-covariance}), to define the ternary form $h_w$
+(\cref{ch:curve}), and, in a refined counting form, to prove the tangent convolution formula of
+Theorem~6.1 (\cref{ch:collision}). The left side is also how the paper regards $\Fn$ as a
+polynomial in all of $x,\zeta,\eta$: it is visibly homogeneous of degree $n$ in $(x,\zeta,\eta)$
+jointly.
+
+\begin{example}
+For $n=2$, $\alpha=(-a,a)$, $\beta=(-b,b)$, the two permutations give
+$(x+a+b)(x-a-b)$ and $(x+a-b)(x-a+b)$; their average is $x^2-a^2-b^2$. The coefficient formula
+gives $c_1=0$, $c_2=a_2+b_2+\tfrac12a_1b_1=-a^2-b^2+0$, the same answer. This is the pencil of
+Example~3.1 at $t=0$ (\cref{ssec:defect-example}).
+\end{example}

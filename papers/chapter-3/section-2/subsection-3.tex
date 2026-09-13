@@ -1,0 +1,29 @@
+\subsection{The Lean statement}\label{ssec:perm-lean}
+
+\begin{milestone}[label=ms:perm]{Permutation formula (Paper Lemma 2.1)}{FiniteFreeCurves/Convolution/Permutation.lean}
+\begin{lstlisting}
+/-- The permutation average `𝓕ₙ(x, α, β)` of paper eq. (23), as a polynomial in `x`. -/
+noncomputable def permAvg {n : ℕ} (α β : Fin n → ℝ) : ℝ[X] :=
+  (n.factorial : ℝ)⁻¹ • ∑ π : Equiv.Perm (Fin n), ∏ r, (X - C (α r + β (π r)))
+
+/-- Paper Lemma 2.1: the permutation formula for finite free convolution. -/
+theorem permAvg_eq_conv {n : ℕ} (α β : Fin n → ℝ) :
+    permAvg α β = rootPoly α ⊞[n] rootPoly β
+
+/-- Averaging a monomial in `β` over all permutations. -/
+theorem sum_perm_prod_eq (β : Fin n → ℝ) (R : Finset (Fin n)) :
+    ∑ π : Equiv.Perm (Fin n), ∏ r ∈ R, β (π r) =
+      (n.factorial : ℝ) / (n.choose R.card) * (Finset.univ.val.map β).esymm R.card
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:conv-def}.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+\lean{Equiv.Perm (Fin n)} is Mathlib's symmetric group, and it is a \lean{Fintype} of
+cardinality \lean{n.factorial} (\lean{Fintype.card_perm}), so the sum over $\pi$ is an
+ordinary finite sum. The average is written with the scalar action \lean{•} rather than
+\lean{C (n!)⁻¹ *} to keep it visibly a linear operation. The formula is stated for root vectors,
+not for arbitrary real-rooted polynomials, because the roots must be indexed to be permuted; the
+version for polynomials follows by \lean{rootPoly_sortedRoots} (Milestone~\ms{ms:sortedroots}).
+\end{leannote}

@@ -1,0 +1,25 @@
+\subsection{Example 5.4: a repeated-root factor that mixes}\label{ssec:contr-example}
+
+Take $q=x^{n-1}(x-b)$ with $b\ne0$; for $n\ge3$ it has repeated roots but is not a point mass.
+Its frozen operator is $T_q=I-(b/n)\partial_x$ (only $b_0=1$ and $b_1=b$ are nonzero). If
+$f=P_{\alpha}$ is simple, no output root $\gamma_i$ equals an $\alpha_j$ since
+$T_qf(\alpha_j)=-(b/n)f'(\alpha_j)\ne0$, and $T_qf(\gamma_i)=0$ reads
+$\sum_j(\gamma_i-\alpha_j)^{-1}=n/b$. Implicit differentiation gives the explicit weights
+\[
+  E_{ij}=\frac{(\gamma_i-\alpha_j)^{-2}}{\sum_k(\gamma_i-\alpha_k)^{-2}},
+\]
+visibly positive. The concrete cubic $f=x^3-9x$, $q=x^2(x-4)$ has
+$T_qf=x^3-4x^2-9x+12=(x-1)(x^2-3x-12)$, middle output root $\gamma_2=1$, second row of $E$
+equal to $(1,16,4)/21$, and the average of the input score $(-\tfrac12,0,\tfrac12)$ with these
+weights is $\tfrac1{14}$, the score of the middle output root.
+
+\begin{milestone}[label=ms:ex54]{Example 5.4 as a test}{FiniteFreeCurves/Contraction/Jacobian.lean}
+\begin{lstlisting}
+example : frozen 3 (X ^ 2 * (X - C 4)) (X ^ 3 - C 9 * X) = X ^ 3 - C 4 * X ^ 2 - C 9 * X + C 12 := by
+  sorry
+example : (frozen 3 (X ^ 2 * (X - C 4)) (X ^ 3 - C 9 * X)).eval 1 = 0 := by sorry
+example : (1 / 21 : ℝ) * (-1 / 2) + (16 / 21) * 0 + (4 / 21) * (1 / 2) = 1 / 14 := by norm_num
+\end{lstlisting}
+\deps{Milestone~\ms{ms:conv-symbol}.}\\
+\statusplanned
+\end{milestone}

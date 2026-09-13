@@ -1,0 +1,74 @@
+\subsection{Definitions and the conventions at repeated roots}\label{ssec:info-def}
+
+\begin{definition}[paper eq.~(1)--(2)]\label{def:info}
+For a simple root vector $\alpha\in\R^n$, $n\ge2$,
+\[
+  \Fisher(P_{\alpha})=\frac{4}{n(n-1)^2}\norm{\score(\alpha)}_2^2,\qquad
+  \Ent[P_{\alpha}]=\frac{2}{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j},\qquad
+  \Npow(P_{\alpha})=e^{2\Ent[P_{\alpha}]} .
+\]
+At a polynomial with a repeated root, $\Fisher=+\infty$ and $\Ent=-\infty$, so that
+$1/\Fisher=0$ and $\Npow=0$.
+\end{definition}
+
+The normalizations are chosen so that the unit-variance Hermite polynomial $\Hcheck$ has
+$\Fisher(\Hcheck)=1$ (\cref{ssec:hermite-props}); they play no role in the equality analysis, but
+they must be tracked because the de Bruijn identity~(55) is sensitive to them.
+
+The conventions at repeated roots are important for the statement of Stam and entropy-power
+inequalities ``for all real-rooted inputs'' (Corollary~3.2, Theorem~4.4), and they need care in
+Lean, where there is no $+\infty$ in $\R$ and where $\log0=0$. The project makes the following
+choices.
+
+\begin{leannote}
+\begin{itemize}[leftmargin=2em]
+\item \lean{fisherInfo α : ℝ} and \lean{entropy α : ℝ} are defined by the formulas above for all
+  root vectors and are meaningful only for injective $\alpha$; theorems carry that hypothesis.
+\item The quantities that the paper extends to repeated roots are the \emph{reciprocal} Fisher
+  information and the entropy power, and for those a formula exists that is automatically correct
+  at the boundary:
+  \[
+    \Npow(P_{\alpha})=\Bigl(\prod_{i<j}(\alpha_i-\alpha_j)^2\Bigr)^{2/(n(n-1))},
+  \]
+  because $e^{2\Ent}=\exp\bigl(\tfrac4{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j}\bigr)$, and
+  the real power $x^{c}$ with $c>0$ is $0$ at $x=0$ in Mathlib (\lean{Real.rpow}). This is the
+  Lean definition of \lean{entropyPower}, on root vectors, and it needs no case split.
+\item The reciprocal Fisher information is defined with a case split,
+  \lean{invFisher α := if Function.Injective α then (fisherInfo α)⁻¹ else 0}, because no closed
+  formula avoids it. The Stam inequality is stated with \lean{invFisher}.
+\item On polynomials, all four are defined by composing with \lean{sortedRoots}; the values do not
+  depend on the ordering by the permutation-invariance lemmas.
+\end{itemize}
+\end{leannote}
+
+\begin{milestone}[label=ms:info]{Information quantities}{FiniteFreeCurves/Score/Information.lean}
+\begin{lstlisting}
+/-- Finite free Fisher information `Φₙ = 4 / (n (n-1)²) ‖s(α)‖²` (paper eq. (1)). -/
+noncomputable def fisherInfo {n : ℕ} (α : Fin n → ℝ) : ℝ :=
+  4 / (n * ((n : ℝ) - 1) ^ 2) * ∑ i, (score α i) ^ 2
+/-- Reciprocal Fisher information, extended by `0` to repeated roots. -/
+noncomputable def invFisher {n : ℕ} (α : Fin n → ℝ) : ℝ :=
+  if Function.Injective α then (fisherInfo α)⁻¹ else 0
+/-- The product of squared root gaps `∏_{i<j} (αᵢ - αⱼ)²` (the discriminant of `P_α`). -/
+noncomputable def gapDisc {n : ℕ} (α : Fin n → ℝ) : ℝ :=
+  ∏ i, ∏ j ∈ Finset.univ.filter (i < ·), (α i - α j) ^ 2
+/-- Finite free entropy `χₙ` (paper eq. (2)); meaningful for injective `α`. -/
+noncomputable def entropy {n : ℕ} (α : Fin n → ℝ) : ℝ :=
+  2 / (n * ((n : ℝ) - 1)) * ∑ i, ∑ j ∈ Finset.univ.filter (i < ·), Real.log |α i - α j|
+/-- Entropy power `𝒩ₙ = e^{2χₙ}`, extended by `0` to repeated roots. -/
+noncomputable def entropyPower {n : ℕ} (α : Fin n → ℝ) : ℝ :=
+  gapDisc α ^ (2 / (n * ((n : ℝ) - 1)))
+
+theorem entropyPower_eq_exp (hα : Function.Injective α) (hn : 2 ≤ n) :
+    entropyPower α = Real.exp (2 * entropy α)
+theorem entropyPower_eq_zero_iff (hn : 2 ≤ n) : entropyPower α = 0 ↔ ¬ Function.Injective α
+theorem entropy_eq_log_gapDisc (hα : Function.Injective α) (hn : 2 ≤ n) :
+    entropy α = Real.log (gapDisc α) / (n * ((n : ℝ) - 1))
+\end{lstlisting}
+\deps{Milestone~\ms{ms:score}.}\\
+\statusplanned
+\end{milestone}
+
+The last lemma is the paper's remark ``for a monic degree-$n$ polynomial with simple real roots,
+$\Ent=(n(n-1))^{-1}\log\Disc$'' (proof of Corollary~6.4), with $\Disc$ meaning the product of
+squared gaps; see \cref{ssec:intro-scope} on the relation with Mathlib's \lean{discr}.

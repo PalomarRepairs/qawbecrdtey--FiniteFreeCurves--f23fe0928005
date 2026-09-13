@@ -1,0 +1,25 @@
+\subsection{Statement}\label{ssec:hv-statement}
+
+\begin{theorem}[Helton--Vinnikov \cite{HV07}; Lax conjecture in three variables]\label{thm:hv}
+Let $h\in\R[x,y,t]$ be homogeneous of degree $n$, hyperbolic with respect to $e=(1,0,0)$, with
+$h(e)=1$. Then there exist real symmetric $n\times n$ matrices $A,B$ with
+\[
+  h(x,y,t)=\det(xI-yA-tB).
+\]
+\end{theorem}
+
+Some remarks that matter for the formalization.
+\begin{itemize}[leftmargin=2em]
+\item Hyperbolicity with respect to $e=(1,0,0)$ for a form with $h(e)=1$ means exactly: $h$ is
+  monic of degree $n$ in $x$, and $x\mapsto h(x,y,t)$ is real-rooted for all real $(y,t)$. This is
+  the form in which the hypothesis is verified for $h_w$ (\cref{prop:hw-hyperbolic}).
+\item No smoothness of the curve $V(h)$ is assumed. This is essential: the curves $C_w$ on the
+  split locus are unions of lines, hence singular, and the theorem is applied to them in the
+  equality direction of Theorem~1.1. Any proof that assumes a smooth curve does not suffice.
+\item Nothing is claimed about uniqueness of $(A,B)$, and the paper is careful to state
+  Theorem~1.1 for \emph{every} representation.
+\item The matrices are real symmetric, not merely Hermitian. Over $\C$ the statement with
+  Hermitian matrices is easier; the real symmetric version is the one needed, because the
+  off-diagonal energy in Theorem~1.1 is computed in an orthonormal eigenbasis of the real symmetric
+  $A$ and the Frobenius norm of the real symmetric $B$.
+\end{itemize}

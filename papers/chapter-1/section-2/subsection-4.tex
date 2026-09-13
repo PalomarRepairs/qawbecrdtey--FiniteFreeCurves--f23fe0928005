@@ -1,0 +1,49 @@
+\subsection{The three subprojects}\label{ssec:intro-subprojects}
+
+The repository is one Lake package containing four Lean libraries:
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Directory & Root module & Content\\
+\midrule
+\file{FiniteFreeCurves/} & \file{FiniteFreeCurves.lean} & the paper (Sections~2--8), \cref{ch:poly,ch:conv,ch:score,ch:curve,ch:defect,ch:split,ch:equality,ch:contraction,ch:collision,ch:geometry}\\
+\file{Walsh/} & \file{Walsh.lean} & Walsh's theorem, \cref{ch:walsh}\\
+\file{Fujie/} & \file{Fujie.lean} & Fujie's atom theorem, \cref{ch:fujie}\\
+\file{HeltonVinnikov/} & \file{HeltonVinnikov.lean} & the Helton--Vinnikov theorem, \cref{ch:hv}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each library is declared by its own \lean{[[lean_lib]]} entry in \file{lakefile.toml}, its root
+module imports every file under its directory, and all four are default targets, so that
+\texttt{lake build} builds everything. (At the time of this draft the three subproject
+directories exist but are empty and not yet declared; the first session that adds a file to one of
+them adds the entry, the root module, and the default target, and records it.)
+
+The point of the separation is the one stated in \cref{ssec:intro-assumptions}: each external
+theorem is a piece of mathematics with its own literature, its own proof strategy, and its own
+chapter, and it should be possible to work on it, or to hand it to someone else, without touching
+the main library. Two rules make that possible.
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{One statement, one file, one importer.} A subproject exports exactly one
+  declaration, in its \file{Statement.lean}, stubbed with a documented \lean{sorry}
+  (\cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}). Exactly one file of
+  the main library imports it and restates it in the forms the rest of the library uses
+  (Milestones~\ms{ms:conv-realrooted}, \ms{ms:conv-atoms}, and \ms{ms:defect}). Finishing a
+  subproject replaces the \lean{sorry} and changes nothing else. Any change to the shape of the
+  statement is recorded in the session summary and in the book in the same session.
+\item \textbf{Imports go both ways, but never in a cycle.} The statements are written in the
+  vocabulary of the main library (\lean{RealRooted} and \lean{SimpleRooted} from
+  \cref{ch:poly}, $\ffc$ from \cref{ch:conv}, \lean{IsMonicTernaryForm} from \cref{ch:hv}), so
+  a subproject imports the \emph{foundational} modules of \file{FiniteFreeCurves/} it needs
+  (\file{Polynomial/} and \file{Convolution/Def.lean}), and the downstream modules of
+  \file{FiniteFreeCurves/} import the subproject's \file{Statement.lean}. The module import
+  graph stays acyclic, and a definition is placed in the lowest layer that needs it rather than
+  duplicated. The subprojects do not import each other; the one shared computation (the
+  degree-two discriminant identity of \cref{ssec:walsh-discharge}) lives in the main library.
+\end{itemize}
+
+Each subproject chapter has the same shape: the theorem and what the project needs from it, the
+interface (the declaration, its consumers, and the easy cases that test it), and the known proof
+strategies with a recommendation and a file plan.

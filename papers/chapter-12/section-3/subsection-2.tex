@@ -1,0 +1,17 @@
+\subsection{The real-stability route}\label{ssec:walsh-stable}
+
+A polynomial in several complex variables is \emph{real stable} if it has real coefficients and
+does not vanish when all variables have positive imaginary part; in one variable this is exactly
+real-rootedness. Borcea and Br\"and\'en \cite{BB09} characterized the linear operators on
+polynomials that preserve real stability, and Marcus, Spielman, and Srivastava \cite{MSS22} use
+this theory to prove \cref{thm:walsh}: for fixed real-rooted $q$, the operator $p\mapsto p\ffc q$
+is a finite-order differential operator with polynomial coefficients whose symbol is checked to
+be real stable, and the Borcea--Br\"and\'en criterion then gives that it preserves real-rootedness.
+(The precise form of the criterion used, and whether the symbol is verified directly or through
+the matrix expectation, must be checked in \cite{MSS22}.)
+
+The route is conceptually the modern one and connects to the interlacing-families machinery
+of \cite{MSS22}, but the infrastructure is heavier than for \cref{ssec:walsh-gws}: real stability
+in several variables, Hurwitz's theorem on limits of nonvanishing functions, and the
+characterization theorem itself. None of it is in Mathlib. It is recorded here as the alternative
+if the Grace--Walsh--Szeg\H{o} induction turns out to be harder to formalize than expected.

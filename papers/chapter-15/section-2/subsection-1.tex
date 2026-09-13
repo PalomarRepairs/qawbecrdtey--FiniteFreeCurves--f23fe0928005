@@ -1,0 +1,15 @@
+\subsection{Appendix A: the Hermite coupling spectrum}\label{ssec:outlook-appA}
+
+For $\tau,\sigma>0$ let $h^{(\tau)}$ be the root vector of $H_{n,\tau}$ and
+$E_{n;\tau,\sigma}=D_1\Omega(h^{(\tau)},h^{(\sigma)})$. Theorem~A.1 states that the vectors
+$v^{(m,\tau)}_i=-H_{n,\tau}^{(m)}(h_i)/H_{n,\tau}'(h_i)$, $1\le m\le n$, form an orthogonal
+eigenbasis of $E_{n;\tau,\sigma}$ with eigenvalues $(\tau/(\tau+\sigma))^{(m-1)/2}$; in
+particular $\spec(E_n)=\{1,2^{-1/2},\dots,2^{-(n-1)/2}\}$ at equal scales, which proves a
+conjecture of \cite{Has26}. The proof is short given the heat operator of
+\cref{ssec:hermite-heat}: perturbing $H_{n,\tau}$ by $\epsilon H_{n,\tau}^{(m)}$ and using that
+$L_{\sigma}$ commutes with differentiation gives the eigenvalue equation by implicit
+differentiation, and orthogonality comes from Gauss--Hermite quadrature. The eigenvalue equation
+is well within reach of the tools of \cref{ch:score}; orthogonality needs the quadrature formula,
+which Mathlib does not have. A related identity, $E_{n;\tau,\sigma}=\exp(-A_n\log\frac{\tau+\sigma}\tau)$
+with $A_n=-D\score(h)$ the classical inverse-square-gap matrix, connects the finite free
+Jacobian to the classical root spectrum \cite{Sas15}.

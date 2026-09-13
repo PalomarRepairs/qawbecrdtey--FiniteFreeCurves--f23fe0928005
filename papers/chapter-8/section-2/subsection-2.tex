@@ -1,0 +1,42 @@
+\subsection{The de Bruijn identity}\label{ssec:eq-debruijn}
+
+Let $\Hcheck=H_{n,1/(n-1)}$, so $\Var(\Hcheck)=\Fisher(\Hcheck)=1$. The finite free de Bruijn
+identity of \cite{GVSS26} (paper eq.~(55)) is
+\begin{equation}\label{eq:55}
+  \frac{d}{dt}\,\Ent\bigl[p\ffc\sqrt t*\Hcheck\bigr]=\frac12\Fisher\bigl(p\ffc\sqrt t*\Hcheck\bigr)
+  \qquad(t>0).
+\end{equation}
+
+\begin{proof}
+$\sqrt t*\Hcheck=H_{n,t/(n-1)}$, so $p\ffc\sqrt t*\Hcheck=L_{t/(n-1)}p$ is the heat flow of $p$ at
+time $\sigma=t/(n-1)$. By \cref{prop:heat-velocity} its root vector $r(t)$ satisfies
+$r'(t)=\score(r(t))/(n-1)$. Differentiating the entropy,
+\[
+  \frac{d}{dt}\Ent[r(t)]=\frac{2}{n(n-1)}\sum_{i<j}\frac{r_i'-r_j'}{r_i-r_j}
+  =\frac{2}{n(n-1)^2}\sum_{i<j}\frac{\score_i-\score_j}{r_i-r_j}
+  =\frac{2}{n(n-1)^2}\norm{\score(r(t))}^2=\frac12\Fisher(r(t)),
+\]
+where the middle step is the identity
+$\sum_{i<j}\frac{\score_i-\score_j}{r_i-r_j}=\sum_i\score_i\sum_{j\ne i}\frac1{r_i-r_j}=\norm{\score}^2$.
+\end{proof}
+
+\begin{milestone}[label=ms:debruijn]{de Bruijn identity (paper eq.~(55))}{FiniteFreeCurves/Equality/DeBruijn.lean}
+\begin{lstlisting}
+/-- `∑_{i<j} (sᵢ - sⱼ)/(rᵢ - rⱼ) = ‖s‖²` for the score `s` of a simple `r`. -/
+theorem sum_score_diff_div_gap (hr : Function.Injective r) :
+    ∑ i, ∑ j ∈ Finset.univ.filter (i < ·), (score r i - score r j) / (r i - r j) =
+      ∑ i, (score r i) ^ 2
+
+/-- Paper eq. (55): the finite free de Bruijn identity. -/
+theorem hasDerivAt_entropy_heatFlow (hn : 2 ≤ n) (hr : Function.Injective r) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun t => entropy (heatFlow r (t / ((n : ℝ) - 1))))
+      (fisherInfo (heatFlow r (t / ((n : ℝ) - 1))) / 2) t
+\end{lstlisting}
+\deps{Milestones~\ms{ms:info}, \ms{ms:heat-velocity}.}\\
+\statusplanned
+\end{milestone}
+
+This is the only ingredient of \cite{GVSS26} used in Section~4 of the paper besides the
+inequalities themselves, and it is fully proved in-project. Its status is ``planned'' rather than
+``assumed'' because the heat-flow velocity (Milestone~\ms{ms:heat-velocity}) needs neither Walsh nor Fujie: the
+roots of $L_{\sigma} p$ for small $\sigma$ are simple by the implicit function theorem alone.

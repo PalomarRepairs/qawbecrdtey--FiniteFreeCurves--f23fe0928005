@@ -1,0 +1,10 @@
+\subsection{Consumers}\label{ssec:fujie-consumers}
+
+The only file of the main library that imports \file{Fujie/Statement.lean} is
+\file{FiniteFreeCurves/Convolution/Atoms.lean} (Milestone~\ms{ms:conv-atoms}), which derives
+\cref{cor:fujie-simple} in its two forms, \lean{SimpleRooted.conv_of_left} and
+\lean{exists_collision_of_two_le_rootMultiplicity_conv}. Everything else consumes those two
+declarations. This is checked mechanically: a grep for
+\lean{exists_atom_of_two_le_rootMultiplicity_conv} outside \file{Fujie/} and outside
+\file{FiniteFreeCurves/Convolution/Atoms.lean} returns nothing. The session records are expected
+to note any change to this invariant.

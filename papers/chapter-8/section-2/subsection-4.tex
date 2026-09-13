@@ -1,0 +1,41 @@
+\subsection{Theorem 4.4: entropy-power equality}\label{ssec:eq-epi}
+
+\begin{theorem}[Paper Theorem 4.4; Theorem 1.5, entropy-power part]\label{thm:epi-eq}
+Let $p,q$ be monic of degree $n$ with simple real roots. Then
+$\Npow(p\ffc q)\ge\Npow(p)+\Npow(q)$, with equality if and only if $p$ and $q$ are independently
+translated and positively scaled Hermite polynomials.
+\end{theorem}
+
+\begin{proof}
+Put $A=\Npow(p)>0$, $B=\Npow(q)>0$, $P=A^{-1/2}*p$, $Q=B^{-1/2}*q$, $\lambda=A/(A+B)$. Then
+$\Npow(P)=\Npow(Q)=1$, i.e.\ $\Ent[P]=\Ent[Q]=0$, and dilation covariance gives
+\[
+  (A+B)^{-1/2}*(p\ffc q)=\sqrt\lambda*P\ffc\sqrt{1-\lambda}*Q .
+\]
+Entropy concavity for $P,Q$ says the entropy of the right side is $\ge0$, i.e.\ its entropy power
+is $\ge1$, i.e.\ $\Npow(p\ffc q)/(A+B)\ge1$. Equality is equality in \eqref{eq:56} for $P,Q$, which
+by \cref{thm:concavity-eq} means $P,Q$ are equal-variance translated Hermite; undoing the two
+independent normalizations gives independently scaled Hermite inputs. The converse is the
+semigroup law and $\Npow(H_{n,\tau})=\tau\Npow(H_{n,1})$.
+\end{proof}
+
+\begin{milestone}[label=ms:thm44]{Theorem 4.4}{FiniteFreeCurves/Equality/EntropyPower.lean}
+\begin{lstlisting}
+/-- Paper eq. (4)/(61): the finite free entropy-power inequality, simple inputs. -/
+theorem entropyPower_conv_ge (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
+    entropyPower α + entropyPower β ≤ entropyPower (rootMap α β)
+/-- Paper Theorem 4.4: equality in the entropy-power inequality. -/
+theorem entropyPower_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
+    entropyPower (rootMap α β) = entropyPower α + entropyPower β ↔
+      ∃ τα τβ : ℝ, 0 < τα ∧ 0 < τβ ∧ IsHermiteRoots α τα ∧ IsHermiteRoots β τβ
+/-- Paper Theorem 1.5, packaged: both equality statements. -/
+theorem hermite_equality ... 
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:info-scaling}, \ms{ms:thm43}.}\\
+\statusassumed
+\end{milestone}
+
+The paper states the entropy-power theorem for simple inputs, which is what Theorem~1.5
+asserts. Its introduction remarks that if entropy power is extended by zero to repeated-root
+polynomials then $x^n\ffc g=g$ gives boundary equalities for arbitrary $g$; that extension is not
+part of the plan.

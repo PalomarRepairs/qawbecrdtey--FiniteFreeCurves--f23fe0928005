@@ -1,0 +1,42 @@
+\subsection{Affine changes of the roots}\label{ssec:poly-affine-ops}
+
+Two operations on polynomials correspond to the two operations on root vectors that the split
+locus is made of. \emph{Translation} by $a\in\R$ sends $P_{\alpha}$ to $P_{\alpha+a\one}$, that is
+$p(x)\mapsto p(x-a)$. \emph{Dilation} by $c>0$ is the paper's $c*f$,
+\[
+  (c*f)(x)=c^n f(x/c),\qquad\text{so that } c*P_{\alpha}=P_{c\alpha}.
+\]
+The normalizing factor $c^n$ keeps the polynomial monic. The paper uses both for the Hermite
+polynomials, $H_{n,\tau}=\sqrt\tau*\He_n$, and for the entropy-power normalization
+$A^{-1/2}*p$ in Theorem~4.4.
+
+\begin{milestone}[label=ms:affine]{Translation and dilation}{FiniteFreeCurves/Polynomial/Affine.lean}
+\begin{lstlisting}
+/-- Translate every root by `a`: `p(x) ↦ p(x - a)`. -/
+noncomputable def translate (a : ℝ) (p : ℝ[X]) : ℝ[X] := p.comp (X - C a)
+/-- Dilate every root by `c`: `c ∗ p = cⁿ p(x / c)`, for `p` of degree `n` (paper, after Thm 1.5). -/
+noncomputable def dilate (n : ℕ) (c : ℝ) (p : ℝ[X]) : ℝ[X] := C (c ^ n) * p.comp (C c⁻¹ * X)
+
+theorem translate_rootPoly (a : ℝ) (α : Fin n → ℝ) :
+    translate a (rootPoly α) = rootPoly (fun i => α i + a)
+theorem dilate_rootPoly {c : ℝ} (hc : c ≠ 0) (α : Fin n → ℝ) :
+    dilate n c (rootPoly α) = rootPoly (c • α)
+theorem dilate_dilate (hb : b ≠ 0) (hc : c ≠ 0) : dilate n b (dilate n c p) = dilate n (b * c) p
+theorem mean_smul (c : ℝ) (α : Fin n → ℝ) : mean (c • α) = c * mean α
+theorem variance_smul (c : ℝ) (α : Fin n → ℝ) : variance (c • α) = c ^ 2 * variance α
+theorem variance_add_const (a : ℝ) (α : Fin n → ℝ) :
+    variance (fun i => α i + a) = variance α
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:statistics}.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+\lean{dilate} takes the degree \lean{n} as an explicit argument rather than reading it off
+\lean{p.natDegree}. With the latter, \lean{dilate c 0} and \lean{dilate c (C 1)} would both have
+exponent $0$ and every lemma would need a degree side condition to be stated. Passing \lean{n}
+makes \lean{dilate n c} a linear map on \lean{ℝ[X]} for each \lean{n}, which is what the
+bilinearity arguments in \cref{ch:conv,ch:collision} need. Dilation by $c=0$ is meaningless; the
+lemmas carry \lean{c ≠ 0}. Only $c>0$ occurs in the paper, but nothing in the algebra needs the
+sign.
+\end{leannote}

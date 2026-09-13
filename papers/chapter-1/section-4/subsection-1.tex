@@ -1,0 +1,28 @@
+\subsection{Types, functions, and propositions}\label{ssec:reading-types}
+
+Every Lean expression has a \emph{type}. The natural numbers, the reals, and the type of
+$n\times n$ real matrices are written \lean{ℕ}, \lean{ℝ}, and \lean{Matrix (Fin n) (Fin n) ℝ}.
+Here \lean{Fin n} is the type $\{0,1,\dots,n-1\}$; it is the standard way to say ``an index between
+$1$ and $n$'', with the usual computer-science shift by one. A vector in $\R^n$ is a function
+\lean{Fin n → ℝ}, and a matrix is a function of two indices. So the root vector $\alpha$ of the
+paper is \lean{α : Fin n → ℝ}, and $\alpha_i$ is \lean{α i}.
+
+A theorem is a function too: its arguments are the hypotheses and its result is the conclusion.
+The statement
+\begin{lstlisting}
+theorem card_roots' (p : R[X]) : Multiset.card p.roots ≤ natDegree p
+\end{lstlisting}
+reads: for every polynomial \lean{p} over the ring \lean{R}, the number of roots of \lean{p},
+counted with multiplicity, is at most its degree. Arguments in parentheses are explicit; arguments
+in curly braces \lean{\{n : ℕ\}} are implicit and inferred from the other arguments; arguments in
+square brackets, such as \lean{[Field K]}, are \emph{instances}, that is, structure the type is
+assumed to carry.
+
+Sums and products over finite index types are written \lean{∑ i, f i} and \lean{∏ i, f i};
+sums over a finite set \lean{s} are \lean{∑ i ∈ s, f i}. Real division is total: in Lean,
+\lean{1 / 0 = 0}. This is harmless in most places but matters wherever the paper writes
+$1/(\alpha_i-\alpha_j)$ and intends the roots to be distinct; see \cref{ssec:score-def}.
+
+A proof is written after \lean{:=}, usually as a sequence of \emph{tactics} introduced by
+\lean{by}. This book shows very few proofs; the reader will see \lean{sorry} in planned statements,
+which is the placeholder for a proof not yet written.

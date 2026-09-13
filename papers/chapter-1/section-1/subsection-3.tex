@@ -1,0 +1,29 @@
+\subsection{The two ideas: a pencil and an incidence count}\label{ssec:intro-ideas}
+
+The proof of Theorem~1.1 rests on one classical theorem from real algebraic geometry. The form
+$h_w$ is \emph{hyperbolic} in the $x$-direction: for every real $(y,t)$ the polynomial
+$x\mapsto h_w(x,y,t)$ has only real roots, because it is a convolution of two real-rooted
+polynomials. The Helton--Vinnikov theorem \cite{HV07,LPR05} says that every hyperbolic ternary
+form normalized by $h(1,0,0)=1$ is the characteristic polynomial of a \emph{symmetric pencil}:
+\[
+  h_w(x,y,t)=\det(xI-yA_w-tB_w),\qquad A_w,B_w\ \text{real symmetric } n\times n.
+\]
+Once such a representation exists, a two-line computation in an orthonormal eigenbasis of $A_w$
+shows that the diagonal of $B_w$ is the output velocity $Jw$ and that the Frobenius norm of $B_w$
+is determined by mean and variance additivity. Subtracting gives Theorem~1.1; the ``defect''
+$\norm{w}^2-\norm{Jw}^2$ is literally the energy in the off-diagonal entries of $B_w$. Equality
+means $A_w$ and $B_w$ commute, hence are simultaneously diagonal, hence $h_w$ splits into $n$ real
+linear factors.
+
+Theorem~1.2 then asks which input motions make $h_w$ split. Here matrices are useless, because
+nothing in the pencil remembers the inputs. Instead one counts incidences. A collision of output
+roots forces, by a multiplicity theorem of Fujie \cite{Fuj26}, a large collision among the input
+roots; two distinct output collision times would need more input lines than exist, because two
+distinct lines meet at most once. So all $n$ output lines pass through one point, the output
+variance vanishes there, variance additivity forces both inputs to collapse at the same time, and
+collapsing along straight lines is exactly a common dilation.
+
+The Helton--Vinnikov theorem is not in Mathlib. Its formalization is a project of its own,
+\cref{ch:hv}; until it is done, the theorems that need it take it as an explicitly named
+assumption. One pleasant discovery of the planning is that Theorem~1.2 does \emph{not} need it
+(\cref{ssec:split-hvfree}).

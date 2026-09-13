@@ -1,0 +1,63 @@
+\subsection{Theorem 6.1, the algebraic identity}\label{ssec:tangent-identity}
+
+\begin{theorem}[Paper Theorem 6.1, eq.~(72)]\label{thm:tangent-identity}
+In the setup above, with $r=m+k-n>0$, there is a polynomial $R\in\R[z,\varepsilon]$ with
+\[
+  h_{\varepsilon}(a+b+\varepsilon z)=\varepsilon^r\bigl(\ctan\,Q(z)+\varepsilon R(z,\varepsilon)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Use the permutation formula for $h_{\varepsilon}$. For $\pi\in S_n$ let $d_{\pi}$ be the number of
+$i\in I$ with $\pi(i)\in J$; at most $n-k$ indices of $I$ can be matched outside $J$, so
+$d_{\pi}\ge m-(n-k)=r$. After substituting $x=a+b+\varepsilon z$, an internal match $(i,\pi(i))$
+contributes the factor $x-\alpha_i-\varepsilon u_i-\beta_{\pi(i)}-\varepsilon v_{\pi(i)}=
+\varepsilon(z-u_i-v_{\pi(i)})$; hence every summand is divisible by $\varepsilon^r$, and summands
+with $d_{\pi}>r$ contribute nothing to the quotient at $\varepsilon=0$.
+
+For a matching with exactly $r$ internal matches, with matched subsets $S\subseteq I$, $T\subseteq J$
+of size $r$, the remaining $m-r=n-k$ indices of $I$ go bijectively to $J^c$, the indices of $I^c$
+go bijectively to the remaining $k-r=n-m$ indices of $J$, and there are no matches between $I^c$
+and $J^c$. At $\varepsilon=0$ the outside matches contribute
+$G=\prod_{i\notin I}(a-\alpha_i)\prod_{j\notin J}(b-\beta_j)$ independently of how they are
+assigned, and there are $(n-k)!(n-m)!$ assignments. Summing over the $r!$ internal bijections
+$S\to T$ gives $r!\,(P_{u_S}\ffc[r]P_{v_T})(z)$ by the permutation formula in degree $r$. So the
+quotient at $\varepsilon=0$ is
+\[
+  \frac{G\,r!\,(n-k)!\,(n-m)!}{n!}\sum_{\abs S=\abs T=r}\bigl(P_{u_S}\ffc[r]P_{v_T}\bigr)(z)
+  =\frac{G\,r!\,(n-k)!\,(n-m)!}{n!}\binom mr\binom kr\,Q(z)=\ctan Q(z),
+\]
+using bilinearity of $\ffc[r]$ and \eqref{eq:normderiv-avg} for the middle step, and
+$n-k=m-r$, $n-m=k-r$ for the last.
+\end{proof}
+
+\begin{milestone}[label=ms:thm61-identity]{Theorem 6.1, identity (72)}{FiniteFreeCurves/Tangent/Convolution.lean}
+\begin{lstlisting}
+/-- The rescaled family `(z, ε) ↦ h_ε(a + b + ε z)` as a bivariate polynomial. -/
+noncomputable def rescaled (α β u v : Fin n → ℝ) (a b : ℝ) : MvPolynomial (Fin 2) ℝ := ...
+
+/-- Paper Theorem 6.1, eq. (72). -/
+theorem rescaled_eq (hr : 0 < (block α a).card + (block β b).card - n)
+    (ha : p₀.IsRoot a) (hb : q₀.IsRoot b) :
+    ∃ R : MvPolynomial (Fin 2) ℝ,
+      rescaled α β u v a b =
+        (MvPolynomial.X 1) ^ r *
+          (MvPolynomial.C (tangentConst α β a b) * (tangentPoly α β u v a b).toMvPolynomial 0
+            + MvPolynomial.X 1 * R)
+
+/-- Consequence: Fujie's theorem, part (i). -/
+theorem rootMultiplicity_conv_add_of_blocks (hn ...) :
+    (rootPoly α ⊞[n] rootPoly β).rootMultiplicity (a + b) = (block α a).card + (block β b).card - n
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-algebra}, \ms{ms:perm}, \ms{ms:tangent-data}.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+The proof is a large but finite double counting over permutations, and the natural Lean encoding
+is the bijection $\pi\mapsto(S,T,\pi|_S,\pi|_{I\setminus S},\pi|_{I^c})$ on the set of
+permutations with exactly $r$ internal matches. All of this is \lean{Finset} combinatorics with no
+analysis, which is why the milestone can be done early. The last theorem is the promised in-project
+proof of Fujie~(i): at $u=v=0$ the identity reads $h_0(a+b+y)=\ctan y^r+O(y^{r+1})$ with $\ctan\ne0$,
+so $a+b$ has multiplicity exactly $r$; when $m+k=n$ (so $r=0$) it says $h_0(a+b)=\ctan\ne0$.
+\end{leannote}

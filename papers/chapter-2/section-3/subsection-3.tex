@@ -1,0 +1,35 @@
+\subsection{Multiplicities under differentiation}\label{ssec:poly-mult}
+
+Lemma~6.2 of the paper needs the refined statement behind Rolle: ``a multiple root of a derivative
+of a real-rooted polynomial must be inherited from a root of the original polynomial: each
+differentiation lowers an inherited multiplicity by one, and all roots newly occurring between
+distinct roots are simple.'' The first half is in Mathlib in characteristic zero,
+\begin{lstlisting}
+theorem Polynomial.derivative_rootMultiplicity_of_root [CharZero R] {p : R[X]} {t : R}
+    (hpt : p.IsRoot t) : (derivative p).rootMultiplicity t = p.rootMultiplicity t - 1
+\end{lstlisting}
+The second half is a counting consequence: for real-rooted $p$ of degree $n$ with distinct roots
+$c_1<\dots<c_k$ of multiplicities $m_1,\dots,m_k$, the inherited roots of $p'$ account for
+$\sum(m_{\ell}-1)=n-k$ roots, Rolle supplies $k-1$ further roots in the $k-1$ open gaps, and
+$(n-k)+(k-1)=n-1=\deg p'$ leaves no room for anything else, in particular no room for a gap root
+to be multiple.
+
+\begin{milestone}[label=ms:deriv-roots]{Roots of the derivative of a real-rooted polynomial}{FiniteFreeCurves/Polynomial/Rolle.lean}
+\begin{lstlisting}
+/-- A root of `derivative p` that is not a root of the real-rooted `p` is simple. -/
+theorem RealRooted.rootMultiplicity_derivative_of_not_root {p : ℝ[X]} (hp : RealRooted p)
+    {t : ℝ} (ht : ¬ p.IsRoot t) (h : (derivative p).IsRoot t) :
+    (derivative p).rootMultiplicity t = 1
+
+/-- Iterated form: a root of multiplicity `ρ ≥ 2` of `derivative^[k] p` is a root of
+multiplicity `ρ + k` of `p`. -/
+theorem RealRooted.rootMultiplicity_iterate_derivative {p : ℝ[X]} (hp : RealRooted p) (k : ℕ)
+    {t : ℝ} (h : 2 ≤ (derivative^[k] p).rootMultiplicity t) :
+    p.rootMultiplicity t = (derivative^[k] p).rootMultiplicity t + k
+\end{lstlisting}
+\deps{Milestone~\ms{ms:rolle}.}\\
+\statusplanned
+\end{milestone}
+
+This milestone is only needed in \cref{ch:collision}; it is placed here because it belongs with
+Rolle and has no dependence on the convolution.

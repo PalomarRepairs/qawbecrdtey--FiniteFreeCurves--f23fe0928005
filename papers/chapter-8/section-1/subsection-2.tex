@@ -1,0 +1,19 @@
+\subsection{The Hermite equation from a radial score}\label{ssec:eq-ode}
+
+The step ``a degree-$\le n-1$ polynomial vanishing at $n$ distinct points is zero'' deserves a
+comment, because it is the whole reason the Hermite polynomial appears. In Lean it is
+\lean{Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero} or, equivalently, the count
+\lean{card_roots'}: a nonzero polynomial has at most as many roots as its degree.
+
+The degree bound needs the cancellation of the leading terms of $P''-2cxP'+2cnP$: with $P$ monic
+of degree $n$, $xP'$ has leading term $nx^n$ and $2cnP$ has leading term $2cnx^n$, so the
+combination has degree at most $n-1$. This is a \lean{natDegree} computation that Mathlib's
+\lean{compute_degree} tactic handles.
+
+Uniqueness of the monic solution of $\tau P''-xP'+nP=0$ is a triangular linear recursion on
+coefficients: comparing coefficients of $x^{k}$ gives
+$(k+2)(k+1)\tau\,p_{k+2}=(k-n)\,p_k$, which determines $p_{n-2},p_{n-4},\dots$ from $p_n=1$ and
+forces $p_{n-1}=p_{n-3}=\dots=0$. This is Milestone~\ms{ms:hermite-ode} (\lean{eq_hermiteR_of_ode}) transported
+to $H_{n,\tau}$ by dilation, and it is used only here. It is also the proof that the equality
+inputs are the \emph{probabilists'} Hermite polynomials in the normalization of
+\cref{ssec:hermite-mathlib}, which is the one Mathlib has.

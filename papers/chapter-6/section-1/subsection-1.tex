@@ -1,0 +1,30 @@
+\subsection{Statement}\label{ssec:defect-statement}
+
+\begin{theorem}[Paper Theorem 1.1]\label{thm:defect}
+Let $n\ge2$ and let $\alpha,\beta\in\R^n$ be root vectors such that $P_{\alpha}\ffc P_{\beta}$ has
+simple roots. Write $\gamma=\Omega(\alpha,\beta)$ and $J=D\Omega(\alpha,\beta)$. For every
+$w=u\oplus v\in\R^{2n}$ there are real symmetric $n\times n$ matrices $A_w,B_w$ with
+\begin{equation}\label{eq:defect-rep}
+  h_w(x,y,t)=\det(xI-yA_w-tB_w),\qquad\spec(A_w)=\{\gamma_1,\dots,\gamma_n\}.
+\end{equation}
+For every such representation,
+\begin{equation}\label{eq:defect}
+  \norm w_2^2-\norm{Jw}_2^2+2n\,\mean u\,\mean v=\norm{\off_{A_w}(B_w)}_F^2 ,
+\end{equation}
+where $\off_{A}(B)$ is the off-diagonal part of $B$ in an orthonormal eigenbasis of $A$. The
+right side vanishes if and only if $h_w$ is a product of $n$ real linear forms.
+\end{theorem}
+
+Some comments before the proof.
+\begin{itemize}[leftmargin=2em]
+\item Only the \emph{output} is required to be simple. By \cref{cor:fujie-simple} this holds
+  as soon as either input is simple; but the theorem is also meaningful for two non-simple inputs
+  with a simple output.
+\item The left side depends only on the root map, so the off-diagonal energy is the same for
+  every representation; the paper stresses this because Helton--Vinnikov gives no uniqueness.
+\item On $\Vsp$ the term $2n\mean u\mean v$ vanishes and the identity reads
+  $\norm w^2-\norm{Jw}^2=\norm{\off}^2\ge0$: \emph{$J$ is a contraction on $\Vsp$}. That is the
+  Stam inequality in disguise (\cref{ssec:defect-stam}).
+\item The identity is exact, not an inequality. The paper's Section~8 conjectures a lower bound
+  for the left side in terms of the distance to the split locus (\cref{ssec:outlook-conj}).
+\end{itemize}

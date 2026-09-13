@@ -1,0 +1,28 @@
+\subsection{How to keep the book in sync}\label{ssec:tables-maintenance}
+
+The book is part of the project, and the following rules keep it truthful.
+
+\begin{enumerate}[leftmargin=2em]
+\item When a milestone is completed, its box gets a status line naming the Lean declaration and
+  the session record in which it was done; ``planned'' becomes ``done'' (or ``done modulo X'' for
+  consumers of an assumption).
+\item When a Lean statement in a box changes shape, the box changes in the same session, and the
+  reason is written in the grey note if it is a representation decision.
+\item When an assumption is discharged, its orange box becomes a blue one, and the status lines of
+  its consumers are updated (the list of consumers is in \cref{ssec:conv-assumptions-use} and in
+  \cref{ssec:walsh-consumers,ssec:fujie-consumers,ssec:hv-consumers}).
+\item When a Mathlib name quoted in the book is found not to exist at the pinned version, the
+  text is corrected and the session record notes the search that found the replacement.
+\item New files are added to the table in \cref{sec:tables-files} and to the root module of
+  their library (\file{FiniteFreeCurves.lean}, \file{Walsh.lean}, \file{Fujie.lean}, or
+  \file{HeltonVinnikov.lean}). A file that is not reachable from a root module is not built.
+\item Milestone boxes are referred to by label (\lean{\ms{ms:...}}), never by a hard-coded
+  number; a new box gets a label when it is created.
+\item \Cref{fig:deps} is derived from the ``Depends on'' lines of the milestone boxes: one node
+  per theme, one arrow per dependency between themes, then the transitive reduction. When a
+  ``Depends on'' line changes, the arrows into the corresponding node are rechecked (the
+  grouping of milestones into nodes is written next to the figure in \cref{ssec:intro-graph}).
+\end{enumerate}
+
+Build the book with \texttt{make} in \file{papers/} (\texttt{make clean} removes everything generated, including the PDF); the
+Unicode in Lean listings requires LuaLaTeX or XeLaTeX.

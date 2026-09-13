@@ -1,0 +1,57 @@
+\subsection{Proposition 4.1: equality in weighted score contraction}\label{ssec:eq-prop41}
+
+\begin{proposition}[Paper Proposition 4.1]\label{prop:weighted-eq}
+Let $a,b>0$ and let $\alpha,\beta$ be simple. Equality holds in \eqref{eq:38} if and only if, up to
+independent translations,
+\[
+  P_{\alpha}=H_{n,\tau_{\alpha}},\qquad P_{\beta}=H_{n,\tau_{\beta}},\qquad
+  \frac{\tau_{\alpha}}a=\frac{\tau_{\beta}}b .
+\]
+\end{proposition}
+
+\begin{proof}
+Assume equality. With $w=a\score(\alpha)\oplus b\score(\beta)\in\Vsp$, score transport says
+equality in \eqref{eq:38} is $\norm{Jw}=\norm w$, so \cref{cor:unit-direction} gives a scalar
+$\rho$ with
+\begin{equation}\label{eq:50}
+  a\,\score(\alpha)=\rho\,\cen\alpha,\qquad b\,\score(\beta)=\rho\,\cen\beta .
+\end{equation}
+Pairing the first equation with $\cen\alpha$ and using \cref{lem:radial} gives
+$a\binom n2=\rho\norm{\cen\alpha}^2$, so $\rho>0$; put $c_{\alpha}=\rho/a>0$ and
+$c_{\beta}=\rho/b>0$. Translate $\alpha$ to mean zero (which changes neither side of \eqref{eq:50})
+and let $P=P_{\alpha}$. By \cref{lem:score-poly}, at every root
+$P''(\alpha_i)/(2P'(\alpha_i))=c_{\alpha}\alpha_i$. The polynomial
+$P''-2c_{\alpha} xP'+2c_{\alpha} nP$ has degree at most $n-1$ (the $x^n$ terms cancel) and vanishes at
+the $n$ distinct roots of $P$, hence is zero. With $\tau_{\alpha}=1/(2c_{\alpha})$ this is
+$\tau_{\alpha} P''-xP'+nP=0$, whose unique monic degree-$n$ solution is $H_{n,\tau_{\alpha}}$
+(\cref{prop:hermite-props}(1) and Milestone~\ms{ms:hermite-ode}). Thus $\tau_{\alpha}=a/(2\rho)$ and
+$\tau_{\beta}=b/(2\rho)$, and $\tau_{\alpha}/a=\tau_{\beta}/b$.
+
+Conversely, if $\tau_{\alpha}/a=\tau_{\beta}/b$, put $\rho=a/(2\tau_{\alpha})=b/(2\tau_{\beta})$. The
+Hermite score identity (\cref{prop:hermite-props}(3)) gives
+$a\score(\alpha)\oplus b\score(\beta)=\rho(\cen\alpha\oplus\cen\beta)$, which $J$ maps to
+$\rho\cen\gamma$ with $\norm{\rho\cen\gamma}=\norm{\rho(\cen\alpha\oplus\cen\beta)}$
+(Milestone~\ms{ms:cor13}). With score transport this is equality in \eqref{eq:38}.
+\end{proof}
+
+\begin{milestone}[label=ms:prop41]{Proposition 4.1}{FiniteFreeCurves/Equality/WeightedScore.lean}
+\begin{lstlisting}
+/-- `α` is, up to translation, the root vector of `H_{n,τ}`. -/
+def IsHermiteRoots (α : Fin n → ℝ) (τ : ℝ) : Prop :=
+  ∃ m : ℝ, rootPoly α = translate m (heatPoly n τ)
+
+/-- A radial score forces Hermite roots (paper eq. (52)). -/
+theorem isHermiteRoots_of_score_eq_smul (hα : Function.Injective α) {c : ℝ} (hc : 0 < c)
+    (h : score α = c • center α) : IsHermiteRoots α (1 / (2 * c))
+
+/-- Paper Proposition 4.1. -/
+theorem weighted_score_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (a + b) ^ 2 * ∑ i, (score (rootMap α β) i) ^ 2 =
+        a ^ 2 * ∑ i, (score α i) ^ 2 + b ^ 2 * ∑ i, (score β i) ^ 2 ↔
+      ∃ τα τβ : ℝ, 0 < τα ∧ 0 < τβ ∧ IsHermiteRoots α τα ∧ IsHermiteRoots β τβ ∧
+        τα / a = τβ / b
+\end{lstlisting}
+\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:info}, \ms{ms:hermite-ode}, \ms{ms:heatpoly-props}, \ms{ms:transport}, \ms{ms:cor13}.}\\
+\statusassumed
+\end{milestone}

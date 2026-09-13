@@ -1,0 +1,48 @@
+\subsection{Lemma 3.3: at most one real collision parameter}\label{ssec:split-lemma33}
+
+\begin{lemma}[Paper Lemma 3.3]\label{lem:collision-unique}
+Let $\alpha,\beta\in\R^n$ be simple. For every $w\in\R^{2n}$ there is at most one
+$[y:t]\in\PP^1(\R)$ at which $h_w(\cdot,y,t)$ has a repeated root.
+\end{lemma}
+
+\begin{proof}
+Suppose the fibers at two non-proportional parameters $(y_1,t_1)$ and $(y_2,t_2)$ both have a
+repeated root. By \cref{cor:fujie-simple}, applied to the inputs $y_{\ell}\alpha+t_{\ell} u$ and
+$y_{\ell}\beta+t_{\ell} v$, there are index sets $I_{\ell}\subseteq\{1,\dots,n\}$ (labels of first-input
+roots that coincide at parameter $\ell$) and $J_{\ell}$ (second input) with
+\[
+  \abs{I_{\ell}}+\abs{J_{\ell}}\ge n+2,\qquad\ell=1,2 .
+\]
+If two distinct labels $i\ne j$ belonged to both $I_1$ and $I_2$, the linear form
+$(y,t)\mapsto y(\alpha_i-\alpha_j)+t(u_i-u_j)$ would vanish at two non-proportional points, hence
+identically; its $y$-coefficient $\alpha_i-\alpha_j$ is nonzero because $\alpha$ is simple.
+So $\abs{I_1\cap I_2}\le1$ and $\abs{I_1}+\abs{I_2}\le n+1$; likewise $\abs{J_1}+\abs{J_2}\le n+1$.
+Adding, $2n+4\le2n+2$, a contradiction.
+\end{proof}
+
+The argument is projective: it includes a collision ``at infinity'' in the time chart, that is at
+$[y:t]=[0:1]$, where the inputs are $u$ and $v$ themselves. This is essential in Section~7 of the
+paper (pure translations collide at infinity).
+
+\begin{milestone}[label=ms:lemma33]{Lemma 3.3}{FiniteFreeCurves/Curve/Collision.lean}
+\begin{lstlisting}
+/-- Paper Lemma 3.3: uniqueness of the real collision parameter. Two parameters at which the
+fiber has a repeated root are proportional. -/
+theorem collision_param_unique (hα : Function.Injective α) (hβ : Function.Injective β)
+    {y₁ t₁ y₂ t₂ : ℝ} (h₁ : (y₁, t₁) ≠ 0) (h₂ : (y₂, t₂) ≠ 0)
+    (hc₁ : ¬ (curvePoly α β u v y₁ t₁).roots.Nodup)
+    (hc₂ : ¬ (curvePoly α β u v y₂ t₂).roots.Nodup) :
+    y₁ * t₂ = y₂ * t₁
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:curvepoly}; \cref{cor:fujie-simple}.}\\
+\statusassumed
+\end{milestone}
+
+\begin{leannote}
+$\PP^1(\R)$ does not appear in the statement: ``at most one point of $\PP^1(\R)$'' is rendered as
+``any two parameters with a collision are proportional''. This avoids Mathlib's
+\lean{Projectivization} in a lemma that is used a dozen times downstream, and it is also the form
+in which the proof naturally ends (``a linear form vanishing at two non-proportional points is
+zero''). The hypothesis $(y,t)\ne0$ is needed because the fiber at $(0,0)$ is $x^n$, which has a
+repeated root for trivial reasons.
+\end{leannote}

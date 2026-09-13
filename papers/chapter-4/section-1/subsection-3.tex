@@ -1,0 +1,34 @@
+\subsection{The radial pairing}\label{ssec:score-radial}
+
+\begin{lemma}[Paper eq.~(51)]\label{lem:radial}
+For every simple root vector $r\in\R^n$,
+\[
+  \ip{\cen r}{\score(r)}=\ip{r}{\score(r)}=\sum_{i<j}\frac{r_i-r_j}{r_i-r_j}=\binom n2 .
+\]
+\end{lemma}
+
+\begin{proof}
+$\sum_i\score(r)_i=0$ gives the first equality. For the second,
+$\sum_ir_i\score(r)_i=\sum_i\sum_{j\ne i}\frac{r_i}{r_i-r_j}$; pair the term $(i,j)$ with $(j,i)$
+to get $\sum_{i<j}\frac{r_i-r_j}{r_i-r_j}$.
+\end{proof}
+
+This innocent identity does real work in the paper. It shows that the score is never zero
+(so $I_{\alpha}=\norm{\score(\alpha)}^2>0$ and the direction $w_*$ of equation~(6) is defined); it
+shows the constant $\rho$ in the proof of Proposition~4.1 is positive; it gives the inequality
+$\Var(p)\,\Fisher(p)\ge1$ via Cauchy--Schwarz in Section~8; and it shows the score of a cluster is
+nonzero in Corollary~6.4. The proof of \cref{lem:radial} in Lean is a sum-swapping argument; the
+pairing of $(i,j)$ with $(j,i)$ is \lean{Finset.sum_comm} followed by
+\lean{Finset.sum_involution} or an explicit split into $i<j$ and $i>j$.
+
+\begin{milestone}[label=ms:radial]{Radial pairing (paper eq.~(51))}{FiniteFreeCurves/Score/Def.lean}
+\begin{lstlisting}
+theorem inner_score_self (hα : Function.Injective α) :
+    ∑ i, α i * score α i = (n.choose 2 : ℝ)
+theorem inner_center_score (hα : Function.Injective α) :
+    ∑ i, center α i * score α i = (n.choose 2 : ℝ)
+theorem score_ne_zero (hα : Function.Injective α) (hn : 2 ≤ n) : score α ≠ 0
+\end{lstlisting}
+\deps{Milestones~\ms{ms:statistics}, \ms{ms:score}.}\\
+\statusplanned
+\end{milestone}

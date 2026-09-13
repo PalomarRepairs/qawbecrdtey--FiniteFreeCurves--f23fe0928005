@@ -1,0 +1,46 @@
+\subsection{The heat polynomials \texorpdfstring{$H_{n,\tau}$}{H\_\{n,tau\}}}\label{ssec:hermite-heat}
+
+The paper's equation~(5) defines, for $\tau>0$,
+\[
+  H_{n,\tau}(x)=\exp\Bigl(-\frac\tau2\partial_x^2\Bigr)x^n=\tau^{n/2}\He_n(x/\sqrt\tau),
+\]
+the two expressions being equal because dilation intertwines $\partial_x^2$ with
+$c^{-2}\partial_x^2$ (\cref{ssec:hermite-props}). The exponential is a finite sum on polynomials.
+
+\begin{leannote}
+The heat-operator expression is taken as the Lean definition, and the dilation formula becomes a
+theorem. The reasons: it involves no square root, so it is a polynomial in $\tau$ and makes sense
+for every real $\tau$ (only $\tau\ge0$ gives real roots); its semigroup law is a one-line identity
+of symbols; and the convolution $p\ffc H_{n,\sigma}$ is then literally the heat operator applied to
+$p$, which is the paper's equation~(109) and the engine of score transport.
+\end{leannote}
+
+\begin{milestone}[label=ms:heatop]{Heat operator and heat polynomials}{FiniteFreeCurves/Score/Hermite.lean}
+\begin{lstlisting}
+/-- The heat operator `exp(-(σ/2) ∂²)` on polynomials, as a finite sum of iterated derivatives. -/
+noncomputable def heatOp (n : ℕ) (σ : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] :=
+  ∑ k ∈ Finset.range (n + 1), ((-σ / 2) ^ k / k.factorial) • (derivative ^ (2 * k))
+
+/-- The heat polynomial `H_{n,τ} = exp(-(τ/2) ∂²) xⁿ` (paper eq. (5)). -/
+noncomputable def heatPoly (n : ℕ) (τ : ℝ) : ℝ[X] := heatOp n τ (X ^ n)
+
+theorem heatPoly_monic (n : ℕ) (τ : ℝ) : (heatPoly n τ).Monic
+theorem heatPoly_one (n : ℕ) : heatPoly n 1 = hermiteR n
+theorem heatPoly_eq_dilate {τ : ℝ} (hτ : 0 < τ) : heatPoly n τ = dilate n (Real.sqrt τ) (hermiteR n)
+/-- Paper eq. (109): convolution with `H_{n,σ}` is the heat operator. -/
+theorem conv_heatPoly {p : ℝ[X]} (hp : p.natDegree ≤ n) (σ : ℝ) :
+    p ⊞[n] heatPoly n σ = heatOp n σ p
+/-- Paper eq. (26): the semigroup law. -/
+theorem heatPoly_conv_heatPoly (n : ℕ) (τ σ : ℝ) :
+    heatPoly n τ ⊞[n] heatPoly n σ = heatPoly n (τ + σ)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:affine}, \ms{ms:conv-symbol}, \ms{ms:hermite-ode}.}\\
+\statusplanned
+\end{milestone}
+
+The semigroup law is the finite free analogue of ``Gaussian plus independent Gaussian is
+Gaussian'', and it is what makes translated, scaled Hermite polynomials attain equality in Stam
+and entropy power. Its proof through symbols: the symbol of $H_{n,\sigma}$ is the truncation of
+$e^{-\sigma z^2/2}$ at degree $n$, and truncated exponentials multiply to the truncated exponential
+of the sum. The paper's $\Hcheck=H_{n,1/(n-1)}$, the unit-variance Hermite polynomial, is
+\lean{heatPoly n (1 / (n - 1))}.

@@ -1,0 +1,22 @@
+\subsection{How statements are displayed}\label{ssec:reading-display}
+
+Each milestone box has the same layout: a title, the planned Lean file in the top right corner,
+the mathematical statement or a reference to it, the planned Lean signature, the dependencies, and
+a status line. The Lean signatures in this draft have not been compiled as part of the library.
+They have been checked to \emph{elaborate} (that is, to be well-typed statements) only where the
+text says so; elsewhere they are the intended shape and may change in detail when the code is
+written. The rule of the project is that when they change, the box changes in the same session.
+
+Names follow Mathlib conventions: definitions in \lean{lowerCamelCase}
+(\lean{FiniteFree.conv}), theorems in \lean{snake_case} describing the conclusion
+(\lean{conv_comm}, \lean{variance_conv}), structures and propositions in \lean{UpperCamelCase}
+(\lean{RealRooted}). Everything lives in the namespace \lean{FiniteFree}, including the interface
+declarations of the three subprojects; the internal lemmas of a subproject live in its own
+namespace (\lean{Walsh}, \lean{Fujie}, \lean{HeltonVinnikov}).
+
+Three kinds of boxes appear.
+\begin{itemize}
+\item Blue \textbf{Milestone} boxes: one per Lean deliverable.
+\item Orange \textbf{Assumption} boxes: the named external theorems.
+\item Grey \textbf{Why it is stated this way in Lean} boxes: representation decisions.
+\end{itemize}

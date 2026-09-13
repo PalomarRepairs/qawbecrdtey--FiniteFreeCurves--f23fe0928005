@@ -1,0 +1,41 @@
+\subsection{Trace and Frobenius identities}\label{ssec:pencil-trace}
+
+For a real symmetric matrix $M$ with eigenvalues $\mu_1,\dots,\mu_n$,
+$\tr(M^2)=\sum_i\mu_i^2=\norm M_F^2$, where $\norm M_F^2=\sum_{i,j}M_{ij}^2$ is the squared
+Frobenius norm. For a symmetric pencil this gives, as a polynomial identity in $t$,
+\begin{equation}\label{eq:trace-pencil}
+  \sum_i\gamma_i(t)^2=\tr\bigl((A+tB)^2\bigr)=\tr(A^2)+2t\tr(AB)+t^2\norm B_F^2,
+\end{equation}
+where $\gamma_i(t)$ are the eigenvalues of $A+tB$, i.e.\ the roots of the fiber at $(1,t)$. The
+paper's equation~(32) is the $t^2$-coefficient of this identity compared with the
+$t^2$-coefficient of the additivity identity~(31). The other ingredient is the orthogonal
+decomposition of a matrix into diagonal and off-diagonal parts:
+\begin{equation}\label{eq:diag-off}
+  \norm{\tilde B}_F^2=\sum_i\tilde B_{ii}^2+\sum_{i\ne j}\tilde B_{ij}^2 ,
+  \qquad \norm{\tilde B}_F=\norm{B}_F\ \text{ for }\tilde B=U^{\mathsf T}BU,\ U\text{ orthogonal}.
+\end{equation}
+
+\begin{milestone}[label=ms:trace]{Trace identities}{FiniteFreeCurves/Curve/Pencil.lean}
+\begin{lstlisting}
+/-- Sum of squared eigenvalues equals `tr (M²)` for symmetric `M`. -/
+theorem sum_sq_roots_charpoly_eq_trace_sq (hM : M.IsSymm) :
+    (M.charpoly.roots.map (· ^ 2)).sum = (M * M).trace
+theorem trace_sq_eq_frobenius (hM : M.IsSymm) : (M * M).trace = ∑ i, ∑ j, (M i j) ^ 2
+theorem frobenius_conj_orthogonal (hU : Uᵀ * U = 1) :
+    ∑ i, ∑ j, ((Uᵀ * B * U) i j) ^ 2 = ∑ i, ∑ j, (B i j) ^ 2
+/-- The off-diagonal energy of `B` in the eigenbasis `U` of `A`. -/
+noncomputable def offDiagEnergy (U B : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
+  ∑ i, ∑ j ∈ Finset.univ.erase i, ((Uᵀ * B * U) i j) ^ 2
+theorem frobenius_eq_diag_add_offDiag (U B) :
+    ∑ i, ∑ j, ((Uᵀ * B * U) i j) ^ 2 = ∑ i, ((Uᵀ * B * U) i i) ^ 2 + offDiagEnergy U B
+\end{lstlisting}
+\deps{Mathlib (\lean{Matrix.trace}, spectral theorem).}\\
+\statusplanned
+\end{milestone}
+
+The first lemma is where the spectral theorem is used: $M=U\diag(\mu)U^{\mathsf T}$ gives
+$\tr(M^2)=\sum\mu_i^2$ and the roots of the characteristic polynomial are the $\mu_i$. Mathlib has
+\lean{Matrix.IsHermitian.trace_eq_sum_eigenvalues} and
+\lean{Matrix.IsHermitian.det_eq_prod_eigenvalues}; the corresponding statement for the
+characteristic polynomial's roots is assembled from \lean{Matrix.charpoly} of a diagonal matrix
+and invariance of \lean{charpoly} under conjugation.

@@ -1,0 +1,45 @@
+\subsection{\texorpdfstring{$\He_n$}{He\_n} in Mathlib}\label{ssec:hermite-mathlib}
+
+The paper's $\He_n$ is the monic probabilists' Hermite polynomial, characterized by the
+differential equation $\He_n''-x\He_n'+n\He_n=0$. Mathlib has it, over $\Z$, defined by the
+recursion
+\begin{lstlisting}
+noncomputable def Polynomial.hermite : ℕ → Polynomial ℤ
+  | 0 => 1
+  | n + 1 => X * hermite n - derivative (hermite n)
+\end{lstlisting}
+together with \lean{hermite_monic}, \lean{natDegree_hermite}, an explicit coefficient formula
+\lean{coeff_hermite_explicit}, and the Rodrigues-type formula
+\lean{hermite_eq_deriv_gaussian}: $\He_n(x)=(-1)^ne^{x^2/2}\frac{d^n}{dx^n}e^{-x^2/2}$.
+$\He_2=x^2-1$, $\He_3=x^3-3x$, $\He_4=x^4-6x^2+3$.
+
+Two facts the paper needs are not in Mathlib at the pinned version and become milestones: the
+differential equation, and real-rootedness with simple roots.
+
+\begin{milestone}[label=ms:hermite-ode]{Hermite differential equation and real roots}{FiniteFreeCurves/Score/Hermite.lean}
+\begin{lstlisting}
+/-- The real Hermite polynomial `Heₙ`. -/
+noncomputable def hermiteR (n : ℕ) : ℝ[X] := (Polynomial.hermite n).map (Int.castRingHom ℝ)
+
+/-- Appell property `Heₙ' = n He_{n-1}`. -/
+theorem derivative_hermiteR (n : ℕ) : derivative (hermiteR (n + 1)) = (n + 1 : ℝ) • hermiteR n
+/-- The Hermite equation `Heₙ'' - x Heₙ' + n Heₙ = 0`. -/
+theorem hermiteR_ode (n : ℕ) :
+    derivative (derivative (hermiteR n)) - X * derivative (hermiteR n) + (n : ℝ) • hermiteR n = 0
+/-- `Heₙ` has `n` distinct real roots. -/
+theorem simpleRooted_hermiteR (n : ℕ) : SimpleRooted (hermiteR n)
+/-- The monic degree-`n` solution of the Hermite equation is `Heₙ`. -/
+theorem eq_hermiteR_of_ode {p : ℝ[X]} (hp : p.Monic) (hn : p.natDegree = n)
+    (h : derivative (derivative p) - X * derivative p + (n : ℝ) • p = 0) : p = hermiteR n
+\end{lstlisting}
+\deps{Milestones~\ms{ms:realrooted}, \ms{ms:rolle}.}\\
+\statusplanned
+\end{milestone}
+
+The Appell property follows from the explicit coefficients; the equation follows from the
+recursion and the Appell property. Real-rootedness is a classical argument: from the Rodrigues
+formula, $e^{-x^2/2}\He_n(x)$ is the $n$-th derivative of $e^{-x^2/2}$, and induction with Rolle's
+theorem (between consecutive zeros, and beyond the extreme zeros since $e^{-x^2/2}q(x)\to0$ at
+$\pm\infty$) gives $n$ distinct real zeros. The uniqueness statement is the last step of the proof
+of Proposition~4.1: the Hermite equation is a linear recursion on coefficients that determines all
+lower coefficients from the leading one.

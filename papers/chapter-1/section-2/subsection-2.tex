@@ -1,0 +1,24 @@
+\subsection{Ground rules of the project}\label{ssec:intro-rules}
+
+The following conventions are fixed for the whole project. They are repeated from the project's
+\file{CLAUDE.md} so that the book is self-contained.
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{One paper concept per file.} The Lean library is organized by the sections of the
+  paper: \file{FiniteFreeCurves/Convolution/}, \file{FiniteFreeCurves/Score/},
+  \file{FiniteFreeCurves/Curve/}, and so on. Files are small. The three external theorems are
+  separate libraries in their own top-level directories (\cref{ssec:intro-subprojects}). The
+  full planned layout is in \cref{sec:tables-files}.
+\item \textbf{Docstrings name the paper statement.} Every Lean declaration that corresponds to a
+  numbered statement of the paper carries a docstring such as
+  \lean{/-- Paper Lemma 3.4: rigidity of an affine convolution trajectory. -/}. This is the thread
+  that ties code, book, and session records together.
+\item \textbf{Mathlib style.} Mathlib's style linters run on the project; a linter warning is
+  treated as an error. This affects the shape of statements (for example, no trailing periods in
+  names, docstrings on every definition and theorem).
+\item \textbf{\lean{sorry} is a documented stub.} The Lean keyword \lean{sorry} closes a goal
+  without proof. It is allowed only as an explicit placeholder for a milestone that is planned but
+  not done, and every open \lean{sorry} is listed in the session record.
+\item \textbf{The user commits.} No automated commits; every change is described in a session
+  record under \file{records/}.
+\end{enumerate}

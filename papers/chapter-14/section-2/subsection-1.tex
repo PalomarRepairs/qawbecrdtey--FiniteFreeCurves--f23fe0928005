@@ -1,0 +1,36 @@
+\subsection{The single assumption}\label{ssec:hv-interface}
+
+\begin{assumption}{Helton--Vinnikov theorem}
+\begin{lstlisting}
+/-- A family `h : ℝ → ℝ → ℝ[X]` is a ternary form of degree `n` in `(x, y, t)`, monic in `x`,
+when the coefficient of `x^{n-k}` in `h y t` is a homogeneous polynomial of degree `k` in `(y, t)`. -/
+structure IsMonicTernaryForm (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop where
+  monic : ∀ y t, (h y t).Monic
+  natDegree : ∀ y t, (h y t).natDegree = n
+  homogeneous : ∀ k ≤ n, ∃ P : MvPolynomial (Fin 2) ℝ, P.IsHomogeneous k ∧
+    ∀ y t, (h y t).coeff (n - k) = MvPolynomial.eval ![y, t] P
+
+/-- The Helton–Vinnikov theorem (Lax conjecture in three variables): a ternary form of degree `n`,
+monic in `x` and hyperbolic in the `x`-direction, is `det (x I - y A - t B)` for real symmetric
+`A`, `B`. Stated once, here; every consumer refers to this declaration. -/
+theorem heltonVinnikov {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧
+      ∀ y t, (y • A + t • B).charpoly = h y t := by
+  sorry -- the Helton–Vinnikov subproject; see the book, the Helton–Vinnikov chapter
+\end{lstlisting}
+File: \file{HeltonVinnikov/Statement.lean}.\\
+\statusassumed
+\end{assumption}
+
+\begin{leannote}
+The form is represented as a family of univariate polynomials with polynomial, homogeneous
+coefficient dependence, exactly like $h_w$ in \cref{ssec:curve-hw}, rather than as an
+\lean{MvPolynomial (Fin 3) ℝ}. The reasons are the same as there, plus one: the conclusion is
+naturally a statement about \lean{charpoly} of a matrix depending on $(y,t)$, which is a
+univariate polynomial in $x$ for each $(y,t)$. A proof of the theorem will certainly want the
+\lean{MvPolynomial} form internally; the conversion lemma between the two representations belongs
+to the subproject, not to the consumers. Whether \lean{IsMonicTernaryForm} is the final shape of
+the hypothesis is a decision for the subproject; the rule is that if it changes, the change is
+recorded here and in the session summary, and the consumers are adjusted in the same session.
+\end{leannote}

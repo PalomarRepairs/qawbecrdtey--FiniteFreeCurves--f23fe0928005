@@ -1,0 +1,33 @@
+\subsection{The single assumption}\label{ssec:walsh-interface}
+
+\begin{assumption}{Walsh's theorem}
+\begin{lstlisting}
+/-- Walsh's theorem: finite free convolution preserves real-rootedness.
+Stated once, here; every consumer refers to this declaration. -/
+theorem RealRooted.conv {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q)
+    (hpm : p.Monic) (hqm : q.Monic) (hpn : p.natDegree = n) (hqn : q.natDegree = n) :
+    RealRooted (p ⊞[n] q) := by
+  sorry -- the Walsh subproject; see the book, the chapter on Walsh's theorem
+\end{lstlisting}
+File: \file{Walsh/Statement.lean}.\\
+\statusassumed
+\end{assumption}
+
+\begin{leannote}
+The statement uses the main library's vocabulary: \lean{RealRooted} is the predicate of
+Milestone~\ms{ms:realrooted} (\lean{p.Splits} over $\R$) and \lean{⊞[n]} is the convolution of
+Milestone~\ms{ms:conv-def}. So \file{Walsh/Statement.lean} imports
+\file{FiniteFreeCurves/Polynomial/RealRooted.lean} and
+\file{FiniteFreeCurves/Convolution/Def.lean}; the import direction between the main library and
+the subprojects is explained in \cref{ssec:intro-subprojects}. The declaration is placed in the
+namespace \lean{FiniteFree}, so that consumers see it under the name planned here; the internal
+lemmas of the subproject live in the namespace \lean{Walsh}.
+
+Both degrees are required to equal $n$. The convolution $\ffc$ is defined for any two polynomials
+of degree at most $n$, but the theorem is false without the degree hypotheses (a polynomial of
+lower degree is the convolution partner of a polynomial with roots at infinity), and the monic
+hypotheses are there so that the roots are those of $p$ and $q$ themselves and not of a scalar
+multiple. The root-vector form ``$\exists\gamma$, $P_{\alpha}\ffc P_{\beta}=P_{\gamma}$'' is a
+corollary (Milestone~\ms{ms:conv-realrooted}), not the interface, because the polynomial form is
+what the proof produces and what \cref{prop:hw-hyperbolic} consumes.
+\end{leannote}

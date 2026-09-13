@@ -1,0 +1,52 @@
+\subsection{Corollary 3.2: a matrix proof of Stam}\label{ssec:defect-stam}
+
+\begin{corollary}[Paper Corollary 3.2]\label{cor:stam}
+Let $\alpha,\beta\in\R^n$ and $\gamma=\Omega(\alpha,\beta)$.
+\begin{enumerate}[leftmargin=2em]
+\item If $P_{\alpha}\ffc P_{\beta}$ is simple, then $\norm{Jw}\le\norm w$ for every $w\in\Vsp$.
+\item If both inputs are simple, then for all $a,b\in\R$,
+  \begin{equation}\label{eq:38}
+    (a+b)^2\norm{\score(\gamma)}^2\le a^2\norm{\score(\alpha)}^2+b^2\norm{\score(\beta)}^2 .
+  \end{equation}
+\item The finite free Stam inequality holds for all monic real-rooted inputs of degree $n$, with
+  reciprocal Fisher information defined to be $0$ at repeated-root polynomials.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) is \eqref{eq:defect} with $\mean u=\mean v=0$ and a nonnegative right side. (2): apply (1) to
+$w=a\score(\alpha)\oplus b\score(\beta)\in\Vsp$ and use score transport
+(\cref{prop:transport}). (3): if both inputs are simple, take $a=\norm{\score(\alpha)}^{-2}$,
+$b=\norm{\score(\beta)}^{-2}$ in \eqref{eq:38}: with $I_{\rho}=\norm{\score(\rho)}^2$ this reads
+$(I_{\alpha}^{-1}+I_{\beta}^{-1})^2I_{\gamma}\le I_{\alpha}^{-1}+I_{\beta}^{-1}$, i.e.\
+$I_{\gamma}^{-1}\ge I_{\alpha}^{-1}+I_{\beta}^{-1}$, and $\Fisher$ is the same positive multiple of $I$
+for all three. If $\alpha$ is simple and $\beta$ is not, the output is simple by
+\cref{cor:fujie-simple}, one-sided score transport gives $J(\score(\alpha)\oplus0)=\score(\gamma)$,
+and (1) gives $\Fisher(P_{\gamma})\le\Fisher(P_{\alpha})$, which is Stam because $1/\Fisher(P_{\beta})=0$.
+The symmetric case follows by commutativity. If neither input is simple the right side is $0$ and
+the left side is nonnegative.
+\end{proof}
+
+The paper obtains one-sided transport for a non-simple $\beta$ by approximating $\beta$ with simple
+vectors and passing to the limit. In the present plan it is direct (Milestone~\ms{ms:transport}), because the
+heat-flow proof of transport never needed $\beta$ to be simple. This removes a limiting argument
+from the formalization.
+
+\begin{milestone}[label=ms:stam]{Corollary 3.2}{FiniteFreeCurves/Curve/Stam.lean}
+\begin{lstlisting}
+/-- Paper Corollary 3.2 (1): `J` is a contraction on `𝒱`. -/
+theorem norm_jacobian_le (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hw : (u, v) ∈ separatelyCentered n) :
+    ∑ i, (jacobian α β (u, v) i) ^ 2 ≤ ∑ i, (u i) ^ 2 + ∑ i, (v i) ^ 2
+/-- Paper eq. (38). -/
+theorem weighted_score_contraction (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) (a b : ℝ) :
+    (a + b) ^ 2 * ∑ i, (score (rootMap α β) i) ^ 2 ≤
+      a ^ 2 * ∑ i, (score α i) ^ 2 + b ^ 2 * ∑ i, (score β i) ^ 2
+/-- Paper eq. (3): the finite free Stam inequality, for all real-rooted inputs. -/
+theorem stam (hn : 2 ≤ n) (α β : Fin n → ℝ) :
+    invFisher α + invFisher β ≤ invFisher (rootMap α β)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:info}, \ms{ms:transport}, \ms{ms:defect}; \cref{cor:fujie-simple}.}\\
+\statusassumed
+\end{milestone}

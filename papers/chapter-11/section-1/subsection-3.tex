@@ -1,0 +1,18 @@
+\subsection{Example 7.3: reducible without real singular points}\label{ssec:geom-ex73}
+
+Take $\alpha=\beta=(-1,0,1)$, $u=\alpha$, $v=0$. Both inputs are odd cubics and
+$h_w(x,y,t)=x\bigl(x^2-(y+t)^2-y^2\bigr)$. Every real fiber with $(y,t)\ne0$ has three distinct
+roots, so $w\notin\Sigma_2$; yet the curve is reducible, its line and conic meeting at two non-real
+points. So the complement of $\Sigma_2$ contains reducible curves and curves with complex
+singularities: the arrangement of \cref{thm:arrangement} is a statement about \emph{real}
+collisions only.
+
+\begin{milestone}[label=ms:ex73]{Example 7.3 as a test}{FiniteFreeCurves/Geometry/Arrangement.lean}
+\begin{lstlisting}
+example (y t : ℝ) :
+    curvePoly ![-1, 0, 1] ![-1, 0, 1] ![-1, 0, 1] 0 y t =
+      X * (X ^ 2 - C ((y + t) ^ 2 + y ^ 2)) := by sorry
+\end{lstlisting}
+\deps{Milestone~\ms{ms:curvepoly}.}\\
+\statusplanned
+\end{milestone}

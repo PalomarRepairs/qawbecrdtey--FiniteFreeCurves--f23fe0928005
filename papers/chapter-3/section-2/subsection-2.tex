@@ -1,0 +1,33 @@
+\subsection{Proof via elementary symmetric polynomials}\label{ssec:perm-proof}
+
+Write $e_k$ for the $k$-th elementary symmetric polynomial, so that
+$\prod_r(x-\rho_r)=\sum_k(-1)^ke_k(\rho)x^{n-k}$ (Vieta). The signed coefficient of $x^{n-k}$ on the
+left of \cref{lem:perm} is the average over $\pi$ of $e_k(\alpha+\pi\beta)$, where
+$(\alpha+\pi\beta)_r=\alpha_r+\beta_{\pi(r)}$. Expand:
+\[
+  e_k(\alpha+\pi\beta)=\sum_{\abs S=k}\ \prod_{r\in S}(\alpha_r+\beta_{\pi(r)})
+  =\sum_{\abs S=k}\ \sum_{T\subseteq S}\ \prod_{r\in T}\alpha_r\prod_{r\in S\setminus T}\beta_{\pi(r)} .
+\]
+Fix $T$ of size $i$ and $R=S\setminus T$ of size $j=k-i$. As $\pi$ ranges over $S_n$, the image
+$\pi(R)$ is each $j$-subset of $\{1,\dots,n\}$ equally often, so the average over $\pi$ of
+$\prod_{r\in R}\beta_{\pi(r)}$ is $e_j(\beta)/\binom nj$. For fixed $T$ there are $\binom{n-i}j$
+choices of $R$ disjoint from $T$. Summing over $T$ gives
+\[
+  \frac1{n!}\sum_{\pi} e_k(\alpha+\pi\beta)=\sum_{i+j=k}e_i(\alpha)\,e_j(\beta)\,
+  \frac{\binom{n-i}j}{\binom nj},\qquad
+  \frac{\binom{n-i}j}{\binom nj}=\frac{(n-i)!\,(n-j)!}{n!\,(n-k)!},
+\]
+which is the coefficient $c_k$ of \cref{def:conv} with $a_i=e_i(\alpha)$, $b_j=e_j(\beta)$.
+\qed
+
+The proof is elementary but the formalization has two places where care is needed. The Vieta step
+is Mathlib's \lean{Multiset.prod_X_sub_C_coeff} (the coefficients of $\prod(x-\rho_r)$ are the
+signed elementary symmetric functions \lean{Multiset.esymm}). The averaging step is a double
+counting over permutations and subsets; the cleanest way to formalize it is to prove the
+intermediate identity
+\[
+  \sum_{\pi\in S_n}\ \prod_{r\in R}\beta_{\pi(r)}=\frac{n!}{\binom nj}\,e_j(\beta)
+  \qquad(\abs R=j)
+\]
+separately, by the bijection $\pi\mapsto(\pi|_R,\pi|_{R^c})$ and \lean{Finset.sum_comp}-style
+lemmas, and then assemble.

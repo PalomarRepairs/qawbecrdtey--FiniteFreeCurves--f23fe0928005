@@ -1,0 +1,50 @@
+\subsection{The form \texorpdfstring{$h_w$}{h\_w} and the curve \texorpdfstring{$C_w$}{C\_w}}\label{ssec:curve-hw}
+
+\begin{definition}[paper eq.~(7), (28)]\label{def:hw}
+Fix root vectors $\alpha,\beta\in\R^n$ and a direction $w=u\oplus v\in\R^{2n}$. The ternary form
+of the direction $w$ is
+\[
+  h_w(x,y,t)=\Fn(x,\ y\alpha+tu,\ y\beta+tv),
+\]
+homogeneous of degree $n$ in $(x,y,t)$ with $h_w(1,0,0)=1$. The finite free curve is
+$C_w=V(h_w)\subset\PP^2_{\R}$.
+\end{definition}
+
+In the affine chart $y=1$, $h_w(x,1,t)=(P_{\alpha+tu}\ffc P_{\beta+tv})(x)$, so the curve records,
+for each time $t$, the output roots when the inputs move along the straight lines $\alpha+tu$,
+$\beta+tv$. The chart $t=1$ is used in Section~7 of the paper to look at collisions ``at infinity''
+in the time chart; the projective parameter $[y:t]\in\PP^1(\R)$ is the coordinate on the base of
+the projection $[x:y:t]\mapsto[y:t]$, which is defined on all of $C_w$ because
+$h_w(1,0,0)=1\ne0$ means $[1:0:0]\notin C_w$.
+
+\begin{milestone}[label=ms:curvepoly]{The curve polynomial $h_w$}{FiniteFreeCurves/Curve/Form.lean}
+\begin{lstlisting}
+/-- `h_w(·, y, t) = 𝓕ₙ(·, yα + tu, yβ + tv)`, as a polynomial in `x` (paper eq. (28)). -/
+noncomputable def curvePoly (α β u v : Fin n → ℝ) (y t : ℝ) : ℝ[X] :=
+  rootPoly (y • α + t • u) ⊞[n] rootPoly (y • β + t • v)
+
+theorem curvePoly_monic : (curvePoly α β u v y t).Monic
+theorem natDegree_curvePoly : (curvePoly α β u v y t).natDegree = n
+theorem curvePoly_zero_zero : curvePoly α β u v 0 0 = X ^ n
+theorem curvePoly_one_zero : curvePoly α β u v 1 0 = rootPoly α ⊞[n] rootPoly β
+/-- Homogeneity of degree `n` in `(x, y, t)`. -/
+theorem curvePoly_smul {c : ℝ} (hc : c ≠ 0) :
+    curvePoly α β u v (c * y) (c * t) = dilate n c (curvePoly α β u v y t)
+/-- The coefficients of `h_w` are polynomial in `(y, t)`; the coefficient of `x^{n-k}` is
+homogeneous of degree `k`. -/
+theorem coeff_curvePoly_isHomogeneous (k : ℕ) : ∃ P : MvPolynomial (Fin 2) ℝ,
+    P.IsHomogeneous k ∧ ∀ y t, (curvePoly α β u v y t).coeff (n - k) = MvPolynomial.eval ![y, t] P
+
+/-- The finite free curve `C_w ⊆ ℙ²(ℝ)`. -/
+def curve (α β u v : Fin n → ℝ) : Set (Projectivization ℝ (Fin 3 → ℝ)) :=
+  {P | ∃ p : Fin 3 → ℝ, P = Projectivization.mk ℝ p (by ...) ∧
+        (curvePoly α β u v (p 1) (p 2)).eval (p 0) = 0}
+\end{lstlisting}
+\deps{Milestones~\ms{ms:affine}, \ms{ms:conv-def}, \ms{ms:conv-covariance}.}\\
+\statusplanned
+\end{milestone}
+
+The set \lean{curve} is only used in \cref{ch:geometry}, and the exact shape of the definition
+(Mathlib's \lean{Projectivization} of $\R^3$, or pairs $(y,t)$ up to scaling) will be settled
+there. Everything in \cref{ch:defect,ch:split,ch:equality} is a statement about the family
+\lean{curvePoly}.

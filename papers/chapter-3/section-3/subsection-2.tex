@@ -1,0 +1,51 @@
+\subsection{Means and variances add}\label{ssec:conv-additivity}
+
+\begin{proposition}[additivity]\label{prop:additivity}
+Let $\gamma$ be the root multiset of $P_{\alpha}\ffc P_{\beta}$. Then
+\[
+  \sum_i\gamma_i=\sum_i\alpha_i+\sum_i\beta_i,\qquad
+  \sum_i\gamma_i^2=\norm\alpha^2+\norm\beta^2+2n\,\mean\alpha\,\mean\beta,\qquad
+  \Var(\gamma)=\Var(\alpha)+\Var(\beta).
+\]
+\end{proposition}
+
+The middle identity is the paper's equation~(31) (with $t=0$), the one from which the Frobenius
+norm of $B_w$ is computed in Theorem~1.1. The proof is a two-coefficient computation:
+$c_1=a_1+b_1$ and $c_2=a_2+b_2+\frac{n-1}{n}a_1b_1$ from \cref{def:conv}; then
+$\sum\gamma_i^2=c_1^2-2c_2=(a_1^2-2a_2)+(b_1^2-2b_2)+\frac2na_1b_1$, and $a_1^2-2a_2=\sum\alpha_i^2$
+by Newton's identity, $a_1b_1=n^2\mean\alpha\mean\beta$. The variance identity follows by
+subtracting $n(\mean\alpha+\mean\beta)^2$.
+
+Only real-rootedness of the output is needed to speak of $\Var(\gamma)$ as a variance of a root
+vector; the coefficient identities hold regardless. In Lean the statement is therefore split: a
+statement about Newton sums of the root multiset, which holds for any polynomial that splits, and
+a statement about \lean{variance} of the sorted root vector.
+
+\begin{milestone}[label=ms:conv-additivity]{Additivity of mean and variance}{FiniteFreeCurves/Convolution/Covariance.lean}
+\begin{lstlisting}
+/-- The first two Newton sums of the roots, read off from coefficients. -/
+theorem sum_roots_conv (α β : Fin n → ℝ) :
+    (rootPoly α ⊞[n] rootPoly β).roots.sum = ∑ i, α i + ∑ i, β i
+/-- Paper eq. (31) at `t = 0`. -/
+theorem sum_sq_roots_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ((rootPoly α ⊞[n] rootPoly β).roots.map (· ^ 2)).sum =
+      ∑ i, (α i) ^ 2 + ∑ i, (β i) ^ 2 + 2 * n * mean α * mean β
+theorem mean_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    mean (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = mean α + mean β
+theorem variance_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    variance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = variance α + variance β
+\end{lstlisting}
+\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:statistics}, \ms{ms:conv-def}.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+The hypothesis \lean{hr} is discharged by Walsh's theorem (\cref{ssec:conv-walsh}) in every
+application, but it is kept as a hypothesis here so that this file does not depend on the
+assumption. This is the pattern for the whole project: state with the minimal hypothesis, and let
+the consumer supply it. \lean{sum_roots_conv} needs no hypothesis because the sum of the roots of
+a monic polynomial that splits is $-$(second coefficient), and for a monic polynomial of degree $n$
+over $\R$ that does not split the multiset has fewer than $n$ elements; the statement as written
+is therefore only true under \lean{hr}, and the final form will carry it. The point of this remark
+is that the coefficient identity is unconditional while the root identity is not.
+\end{leannote}

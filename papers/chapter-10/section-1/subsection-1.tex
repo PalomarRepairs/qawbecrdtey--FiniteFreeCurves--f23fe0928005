@@ -1,0 +1,53 @@
+\subsection{Setup}\label{ssec:tangent-setup}
+
+Let $\alpha,\beta,u,v\in\R^n$ (repeated coordinates allowed), and put
+$p_{\varepsilon}=P_{\alpha+\varepsilon u}$, $q_{\varepsilon}=P_{\beta+\varepsilon v}$,
+$h_{\varepsilon}=p_{\varepsilon}\ffc q_{\varepsilon}$. Let $a$ be a root of $p_0$ and $b$ a root of
+$q_0$, with index blocks
+\[
+  I=\{i:\alpha_i=a\},\quad J=\{j:\beta_j=b\},\qquad m=\abs I,\ k=\abs J,\qquad r=m+k-n,
+\]
+and velocity polynomials $U(z)=\prod_{i\in I}(z-u_i)$, $V(z)=\prod_{j\in J}(z-v_j)$. The output
+is examined near $a+b$ in the rescaled coordinate $z=(x-a-b)/\varepsilon$.
+
+\begin{definition}[paper eq.~(70)--(71)]\label{def:tangent}
+For $r>0$, the \emph{tangent polynomial} and the \emph{tangent constant} are
+\[
+  Q(z)=\Bigl(\frac{r!}{m!}U^{(m-r)}(z)\Bigr)\ffc[r]\Bigl(\frac{r!}{k!}V^{(k-r)}(z)\Bigr),\qquad
+  \ctan=\frac{m!\,k!}{n!\,r!}\prod_{i\notin I}(a-\alpha_i)\prod_{j\notin J}(b-\beta_j).
+\]
+\end{definition}
+
+Both normalized derivatives are monic of degree $r$ (since $m-r=n-k\le m$), and $\ctan\ne0$
+because the blocks are maximal. The normalized derivative is the average of the monic products
+over $r$-subsets:
+\begin{equation}\label{eq:normderiv-avg}
+  \frac{r!}{m!}U^{(m-r)}=\binom mr^{-1}\sum_{S\subseteq I,\ \abs S=r}\ \prod_{i\in S}(z-u_i),
+\end{equation}
+because each of the $m-r$ differentiations removes one factor and there are $(m-r)!$ orders in
+which to remove a given set of $m-r$ factors.
+
+\begin{milestone}[label=ms:tangent-data]{Tangent data}{FiniteFreeCurves/Tangent/Convolution.lean}
+\begin{lstlisting}
+/-- The block of indices where `α` takes the value `a`. -/
+def block (α : Fin n → ℝ) (a : ℝ) : Finset (Fin n) := Finset.univ.filter (α · = a)
+/-- The velocity polynomial of a block: `∏_{i ∈ I} (z - uᵢ)`. -/
+noncomputable def blockPoly (u : Fin n → ℝ) (I : Finset (Fin n)) : ℝ[X] := ∏ i ∈ I, (X - C (u i))
+/-- Normalized derivative `(r! / m!) U^{(m - r)}`. -/
+noncomputable def normIterDeriv (m r : ℕ) (U : ℝ[X]) : ℝ[X] :=
+  ((r.factorial : ℝ) / m.factorial) • derivative^[m - r] U
+/-- Paper eq. (70): the tangent polynomial. -/
+noncomputable def tangentPoly (α β u v : Fin n → ℝ) (a b : ℝ) : ℝ[X] :=
+  let I := block α a; let J := block β b; let r := I.card + J.card - n
+  normIterDeriv I.card r (blockPoly u I) ⊞[r] normIterDeriv J.card r (blockPoly v J)
+/-- Paper eq. (71): the tangent constant. -/
+noncomputable def tangentConst (α β : Fin n → ℝ) (a b : ℝ) : ℝ := ...
+
+/-- Eq. (\ref{eq:normderiv-avg}): normalized derivatives average the sub-products. -/
+theorem normIterDeriv_blockPoly_eq_avg (u : Fin n → ℝ) (I : Finset (Fin n)) {r : ℕ} (hr : r ≤ I.card) :
+    normIterDeriv I.card r (blockPoly u I) =
+      ((I.card.choose r : ℝ)⁻¹) • ∑ S ∈ I.powersetCard r, blockPoly u S
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:conv-def}.}\\
+\statusplanned
+\end{milestone}

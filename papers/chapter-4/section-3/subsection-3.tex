@@ -1,0 +1,44 @@
+\subsection{Variance, score, and the Hermite equation for \texorpdfstring{$H_{n,\tau}$}{H\_\{n,tau\}}}\label{ssec:hermite-props}
+
+\begin{proposition}[paper eq.~(26)--(27)]\label{prop:hermite-props}
+Let $\tau>0$ and let $h=h^{(\tau)}$ be the root vector of $H_{n,\tau}$. Then
+\begin{enumerate}[leftmargin=2em]
+\item $\tau H_{n,\tau}''-xH_{n,\tau}'+nH_{n,\tau}=0$;
+\item $h$ is simple, $\mean h=0$, and $\Var(h)=(n-1)\tau$;
+\item $\score(h)_i=h_i/(2\tau)$ for every $i$, i.e.\ $\score(h)=\frac1{2\tau}\cen h$;
+\item $\Fisher(H_{n,\tau})=\frac{1}{(n-1)\tau}$; in particular $\Var(\Hcheck)=\Fisher(\Hcheck)=1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) is the Hermite equation transported through the dilation $x\mapsto x/\sqrt\tau$. (2): simplicity
+is inherited from $\He_n$ by dilation; the coefficient of $x^{n-1}$ in $H_{n,\tau}$ is $0$ and that
+of $x^{n-2}$ is $-\tau n(n-1)/2$ (first term of the heat expansion), so $\sum h_i=0$ and
+$\sum h_i^2=\tau n(n-1)$. (3): at a root $h_i$, (1) gives $\tau H''(h_i)=h_iH'(h_i)$, and
+\cref{lem:score-poly} gives $\score(h)_i=H''(h_i)/(2H'(h_i))=h_i/(2\tau)$. (4): from (3),
+$\norm{\score(h)}^2=\norm h^2/(4\tau^2)=n(n-1)/(4\tau)$; multiply by $4/(n(n-1)^2)$.
+\end{proof}
+
+Item (3) is the ``radial score'': the score of a Hermite root vector is a positive multiple of the
+centered root vector. Proposition~4.1 of the paper is the converse, and it is the single place
+where the classification of equality cases becomes an ODE argument. In the dependency graph, this
+proposition sits directly under the Hermite equality theorem.
+
+\begin{milestone}[label=ms:heatpoly-props]{Properties of $H_{n,\tau}$}{FiniteFreeCurves/Score/Hermite.lean}
+\begin{lstlisting}
+theorem heatPoly_ode (n : ℕ) (τ : ℝ) :
+    τ • derivative (derivative (heatPoly n τ)) - X * derivative (heatPoly n τ)
+      + (n : ℝ) • heatPoly n τ = 0
+theorem simpleRooted_heatPoly {τ : ℝ} (hτ : 0 < τ) : SimpleRooted (heatPoly n τ)
+theorem mean_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) : mean (sortedRoots n (heatPoly n τ)) = 0
+theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 1 ≤ n) :
+    variance (sortedRoots n (heatPoly n τ)) = (n - 1) * τ
+/-- Paper eq. (27): the radial score of Hermite roots. -/
+theorem score_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
+    score (sortedRoots n (heatPoly n τ)) = (2 * τ)⁻¹ • sortedRoots n (heatPoly n τ)
+theorem fisherInfo_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 2 ≤ n) :
+    fisherInfo (sortedRoots n (heatPoly n τ)) = 1 / ((n - 1) * τ)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:info}, \ms{ms:hermite-ode}, \ms{ms:heatop}.}\\
+\statusplanned
+\end{milestone}

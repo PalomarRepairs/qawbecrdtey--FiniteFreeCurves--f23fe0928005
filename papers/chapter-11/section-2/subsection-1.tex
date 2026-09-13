@@ -1,0 +1,39 @@
+\subsection{Two permutations}\label{ssec:geom-perms}
+
+If a singular real fiber exists, list its distinct output roots increasingly and let
+$(r_1,\dots,r_{\kappa})$ be their multiplicities (singletons included), an ordered composition of
+$n$. Put $N_j=r_1+\dots+r_j$, $N_0=0$, and define (paper eq.~(90))
+\[
+  \sigma_{\mathrm{rev}}(i)=n+1-i,\qquad
+  \sigma_{\mathrm{blk}}(i)=N_{j-1}+N_j+1-i\quad\text{if }N_{j-1}<i\le N_j .
+\]
+$\sigma_{\mathrm{rev}}$ reverses the whole list and $\sigma_{\mathrm{blk}}$ reverses each block;
+with no singular fiber $\sigma_{\mathrm{blk}}=\mathrm{id}$. The paper's rule: \emph{the real
+covering is computed by reversing each block, then reversing everything}; the cycle lengths of
+$\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ are the covering degrees. In degree four,
+$(2,1,1)$ gives the four-cycle $(1324)$ and $(1,2,1)$ gives $(14)$ with two fixed points.
+
+This is pure combinatorics of permutations and is formalized as such.
+
+\begin{milestone}[label=ms:reversal]{Block reversal and full reversal}{FiniteFreeCurves/Geometry/Covering.lean}
+\begin{lstlisting}
+/-- An ordered composition of `n`. -/
+structure Composition' (n : ℕ) where
+  parts : List ℕ
+  pos : ∀ r ∈ parts, 0 < r
+  sum : parts.sum = n
+
+/-- Full reversal `i ↦ n + 1 - i` (0-indexed: `i ↦ n - 1 - i`). -/
+def fullReversal (n : ℕ) : Equiv.Perm (Fin n) := Fin.revPerm
+/-- Block reversal for a composition (paper eq. (90)). -/
+def blockReversal (c : Composition' n) : Equiv.Perm (Fin n) := ...
+
+/-- The real monodromy permutation. -/
+def monodromy (c : Composition' n) : Equiv.Perm (Fin n) := fullReversal n * blockReversal c
+
+example : (monodromy ⟨[2, 1, 1], by decide, rfl⟩).cycleType = {4} := by decide
+example : (monodromy ⟨[1, 2, 1], by decide, rfl⟩).cycleType = {2} := by decide
+\end{lstlisting}
+\deps{Mathlib \lean{Equiv.Perm.cycleType}; Mathlib's own \lean{Composition} may be reused.}\\
+\statusplanned
+\end{milestone}

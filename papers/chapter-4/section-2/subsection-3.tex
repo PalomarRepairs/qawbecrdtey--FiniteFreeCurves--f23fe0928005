@@ -1,0 +1,24 @@
+\subsection{The inequalities of Garza-Vargas, Srivastava, and Stier}\label{ssec:info-gvss}
+
+The paper is about equality cases in the following inequalities, all proved in \cite{GVSS26}
+for monic real-rooted inputs $f,g$ of degree $n$:
+\begin{align}
+  \frac{1}{\Fisher(f\ffc g)}&\ \ge\ \frac1{\Fisher(f)}+\frac1{\Fisher(g)}, \tag{Stam, paper (3)}\\
+  \Npow(f\ffc g)&\ \ge\ \Npow(f)+\Npow(g), \tag{entropy power, paper (4)}\\
+  \Fisher\bigl(\sqrt\lambda*f\ffc\sqrt{1-\lambda}*g\bigr)&\ \le\ \lambda\Fisher(f)+(1-\lambda)\Fisher(g),
+  \tag{weighted Fisher, paper (53)}\\
+  \Ent\bigl[\sqrt\lambda*f\ffc\sqrt{1-\lambda}*g\bigr]&\ \ge\ \lambda\Ent[f]+(1-\lambda)\Ent[g].
+  \tag{entropy concavity, paper (56)}
+\end{align}
+for $0\le\lambda\le1$.
+
+The project does not import these as assumptions. The paper's own arguments prove all four from
+Theorem~1.1 and the de Bruijn identity: Stam is Corollary~3.2; weighted Fisher is Stam applied to
+scaled inputs (\cref{ssec:eq-weighted}); entropy concavity is the interpolation argument of
+Theorem~4.3, whose derivative is controlled by weighted Fisher (\cref{ssec:eq-concavity}); and
+entropy power is entropy concavity applied to inputs normalized to unit entropy power
+(\cref{ssec:eq-epi}). The plan follows the paper: each inequality is proved together with its
+equality case, in \cref{ch:equality}. What is needed from \cite{GVSS26} beyond that is the
+de Bruijn identity, and it is proved in \cref{ssec:eq-debruijn} from the heat-flow description of
+the score. So the whole of \cref{ch:equality} rests on Theorem~1.1 (hence on Helton--Vinnikov)
+and on the material of this chapter.

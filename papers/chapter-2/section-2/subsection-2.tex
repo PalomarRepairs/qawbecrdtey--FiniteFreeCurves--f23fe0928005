@@ -1,0 +1,43 @@
+\subsection{Ordered roots and the sorting map}\label{ssec:poly-sorted}
+
+The paper uses ``the increasingly ordered vector of roots'' as coordinates whenever roots are
+differentiated. The inverse of $\alpha\mapsto P_{\alpha}$ on real-rooted monic polynomials of degree
+$n$ is therefore needed as an honest function.
+
+\begin{definition}\label{def:sortedroots}
+For a polynomial $p$ and $n\in\N$, $\roots^{\uparrow}_n(p)\in\R^n$ is the vector whose entries are
+the roots of $p$, with multiplicity, listed increasingly, padded with zeros if there are fewer than
+$n$ roots and truncated if there are more.
+\end{definition}
+
+The padding and truncation are never used; they only make the definition total, which Lean
+requires. Under the hypotheses ``monic, degree $n$, real-rooted'' the map is a genuine inverse.
+
+\begin{milestone}[label=ms:sortedroots]{Sorted roots}{FiniteFreeCurves/Polynomial/RootVector.lean}
+\begin{lstlisting}
+/-- The increasingly ordered roots of `p`, as a vector of length `n`. -/
+noncomputable def sortedRoots (n : ℕ) (p : ℝ[X]) : Fin n → ℝ :=
+  fun i => (p.roots.sort (· ≤ ·)).getD i 0
+
+theorem sortedRoots_monotone (n : ℕ) (p : ℝ[X]) : Monotone (sortedRoots n p)
+theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
+    (hr : RealRooted p) : rootPoly (sortedRoots n p) = p
+theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :
+    sortedRoots n (rootPoly α) = α
+theorem strictMono_sortedRoots_iff {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
+    (hr : RealRooted p) : StrictMono (sortedRoots n p) ↔ p.roots.Nodup
+\end{lstlisting}
+\deps{Milestone~\ms{ms:rootpoly}.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+\lean{Multiset.sort} returns a \lean{List}, and \lean{List.getD i 0} reads its $i$-th entry with
+default $0$. This is the simplest total definition. Its drawback is that nothing about it is
+differentiable in any obvious way: sorting is a discontinuous operation on all of $\R^n$. The
+resolution, in \cref{ssec:rootmap-analytic}, is that on the open set where the roots are simple
+the sorted root vector agrees locally with the analytic branches given by the implicit function
+theorem, so differentiability is proved there and only there. This matches the paper exactly:
+``Wherever the output is simple, the implicit-function theorem makes its roots analytic functions
+of the input coefficients.''
+\end{leannote}

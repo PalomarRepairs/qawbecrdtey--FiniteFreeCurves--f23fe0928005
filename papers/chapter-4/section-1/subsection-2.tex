@@ -1,0 +1,36 @@
+\subsection{The score from the polynomial}\label{ssec:score-poly}
+
+The score can be read off the polynomial $P=P_{\alpha}$ without knowing the other roots:
+
+\begin{lemma}\label{lem:score-poly}
+If $\alpha$ is simple and $P=P_{\alpha}$, then for every $i$,
+\[
+  \score(\alpha)_i=\frac{P''(\alpha_i)}{2P'(\alpha_i)} .
+\]
+\end{lemma}
+
+\begin{proof}
+$P'(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j)$, and differentiating once more,
+$P''(\alpha_i)=2\sum_{j\ne i}\prod_{k\ne i,j}(\alpha_i-\alpha_k)$. Divide.
+\end{proof}
+
+The paper uses this identity in three places: to derive the Hermite score identity~(27) from the
+Hermite differential equation, to turn the radial-score condition into a differential equation in
+the proof of Proposition~4.1 (equation~(52)), and to compute root velocities under the heat flow
+(Appendix~A, after equation~(113)). In Lean it is a computation with \lean{derivative} of a
+finite product, \lean{Polynomial.derivative_prod}, evaluated at a root.
+
+\begin{milestone}[label=ms:score-logderiv]{Score as a logarithmic derivative}{FiniteFreeCurves/Score/Def.lean}
+\begin{lstlisting}
+theorem eval_derivative_rootPoly (hα : Function.Injective α) (i : Fin n) :
+    (derivative (rootPoly α)).eval (α i) = ∏ j ∈ Finset.univ.erase i, (α i - α j)
+
+/-- The score is `P'' / (2 P')` at the roots. -/
+theorem score_eq_derivative_ratio (hα : Function.Injective α) (i : Fin n) :
+    score α i =
+      (derivative (derivative (rootPoly α))).eval (α i) /
+        (2 * (derivative (rootPoly α)).eval (α i))
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:score}.}\\
+\statusplanned
+\end{milestone}

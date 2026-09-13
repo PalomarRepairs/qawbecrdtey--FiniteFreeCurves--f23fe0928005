@@ -1,0 +1,16 @@
+\subsection{Part (i) is proved in the main library}\label{ssec:fujie-part-i}
+
+Part~(i) of \cref{thm:fujie} is a consequence of the paper's own Theorem~6.1. With zero
+velocities $u=v=0$, the expansion~(72) of the paper reads
+$h_0(a+b+y)=\ctan\,y^{r}+O(y^{r+1})$ with $\ctan\ne0$ and $r=m+k-n$, which says precisely that
+$a+b$ is a root of multiplicity exactly $r$ (\cref{ssec:tangent-identity}). That expansion is
+proved by pure counting from the permutation formula, without real-rootedness, so part~(i) will be
+\emph{proved} in the main library once Milestone~\ms{ms:thm61-identity} is reached; the plan
+orders the algebraic half of Theorem~6.1 early for this reason. It is stated there as
+\lean{rootMultiplicity_conv_add} in \file{FiniteFreeCurves/Tangent/Convolution.lean}.
+
+The subproject's deliverable is therefore part~(ii) only. A proof of (ii) will in all likelihood
+establish (i) along the way; if it does, the subproject may keep its own version as an internal
+lemma, but the main library does not depend on it, and the interface of
+\cref{ssec:fujie-interface} does not mention it. Keeping (i) out of the interface is deliberate:
+it lets the main library prove as much as possible before the first assumption is needed.

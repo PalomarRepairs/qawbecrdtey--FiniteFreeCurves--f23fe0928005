@@ -1,0 +1,45 @@
+\subsection{Theorem 7.4 and what is formalized}\label{ssec:geom-covering}
+
+\begin{theorem}[Paper Theorem 7.4]\label{thm:covering}
+$C_w$ is geometrically reduced. The projection $\pi\colon\widetilde C_w\to\PP^1_{\R}$ from the
+normalization is finite of degree $n$, real-fibered, and unramified at real points. The monodromy
+of $\widetilde C_w(\R)\to\PP^1(\R)$ is conjugate to $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$;
+its cycles are the connected components of the real normalization and the cycle lengths are the
+covering degrees. If $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ is a single cycle, $C_w$ is
+absolutely irreducible.
+\end{theorem}
+
+The proof in the paper has two layers. The \emph{local} layer is the ordering statement of
+\cref{thm:tangent-branches} (within a colliding block, the order of the branches for $Y<0$ is the
+reverse of the order for $Y>0$) together with hyperbolicity (all points over real parameters are
+real) and the projective identification $[x:-y:-t]=[-x:y:t]$, which reverses the whole ordered
+list after a half-turn of the parameter circle. The \emph{global} layer identifies cycles of the
+resulting permutation with connected components of the normalization and derives absolute
+irreducibility from a single cycle.
+
+Only the local layer is in the plan. Concretely: parametrize the real projective line by
+$(y,t)=(\cos\theta,\sin\theta)$, $\theta\in[\theta_0,\theta_0+\pi]$ with simple endpoints;
+follow the ordered root vector $\gamma(\theta)$ of the fiber, which is continuous on every
+nonsingular interval; through the singular fiber the labels of the branches are permuted by
+$\sigma_{\mathrm{blk}}$; at $\theta_0+\pi$ the roots are the negatives of those at $\theta_0$,
+which as an ordered list is $\sigma_{\mathrm{rev}}$ of the original labels. The output of the
+formalization is the statement that the branch continuation around the circle induces the
+permutation $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ on the labels of the base fiber. The
+global layer (normalization, components, irreducibility) is out of scope
+(\cref{ssec:intro-scope}); its statement will be recorded in the Lean file as a docstring, not as a
+theorem.
+
+\begin{milestone}[label=ms:thm74]{Theorem 7.4, local layer}{FiniteFreeCurves/Geometry/Covering.lean}
+\begin{lstlisting}
+/-- Analytic continuation of the labelled roots around the real parameter circle induces
+`σ_rev σ_blk` on the labels of the base fiber. -/
+theorem monodromy_eq (hα hβ) (c : Composition' n) (hc : c = collisionComposition α β u v) :
+    ∃ x : Fin n → ℝ → ℝ,  -- labelled root branches in the angle θ
+      (∀ i, Continuous (x i)) ∧
+      (∀ θ i, (curvePoly α β u v (Real.cos θ) (Real.sin θ)).IsRoot (x i θ)) ∧
+      (∀ i, x i 0 = rootMap α β i) ∧
+      ∀ i, x i Real.pi = - rootMap α β (monodromy c i)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:lemma33}, \ms{ms:thm61-branches}, \ms{ms:thm71}, \ms{ms:reversal}.}\\
+\statusassumed
+\end{milestone}

@@ -1,0 +1,42 @@
+\subsection{Discharging the assumption, and the easy cases}\label{ssec:walsh-discharge}
+
+When the subproject is complete, the \lean{sorry} in \lean{RealRooted.conv} is replaced by a
+proof and nothing else changes. At that point the status line of Milestone~\ms{ms:hyperbolic}
+changes from ``assumed'' to ``proved'', and every consumer of \cref{ch:defect} onward loses one
+of its assumptions.
+
+Two cases are elementary and can be proved early to test the interface. If $q=(X-b)^n$ is a
+point mass, then $p\ffc q=p(X-b)$ is a translate of $p$ (\cref{ssec:conv-covariance}), hence
+real-rooted. In degree two, write $p=X^2+a_1X+a_2$ and $q=X^2+b_1X+b_2$; the coefficient formula
+gives $p\ffc[2]q=X^2+(a_1+b_1)X+(a_2+b_2+\tfrac12a_1b_1)$, and a two-line computation shows that
+the discriminants \emph{add}:
+\begin{equation}\label{eq:disc-conv-two}
+  \Disc(p\ffc[2]q)=(a_1+b_1)^2-4\bigl(a_2+b_2+\tfrac12a_1b_1\bigr)=(a_1^2-4a_2)+(b_1^2-4b_2)
+  =\Disc(p)+\Disc(q).
+\end{equation}
+A monic real quadratic is real-rooted if and only if its discriminant is nonnegative, so
+\cref{thm:walsh} holds for $n=2$. Identity~\eqref{eq:disc-conv-two} is a statement about the
+coefficient formula alone and belongs to the main library (it is also the degree-two case of
+Fujie's theorem, \cref{ssec:fujie-discharge}); the real-rootedness conclusion is the subproject's.
+
+\begin{milestone}[label=ms:walsh-easy]{Easy cases of Walsh's theorem}{Walsh/Easy.lean}
+\begin{lstlisting}
+/-- Convolution with a point mass is a translation, hence real-rooted. -/
+theorem RealRooted.conv_pow_X_sub_C {p : ℝ[X]} (hp : RealRooted p) (hpm : p.Monic)
+    (hpn : p.natDegree = n) (b : ℝ) : RealRooted (p ⊞[n] (X - C b) ^ n)
+
+/-- Discriminants add under `⊞[2]` (main library, `Convolution/Def.lean`). -/
+theorem discrim_conv_two {p q : ℝ[X]} (hpm : p.Monic) (hqm : q.Monic)
+    (hpn : p.natDegree = 2) (hqn : q.natDegree = 2) :
+    discrim 1 ((p ⊞[2] q).coeff 1) ((p ⊞[2] q).coeff 0)
+      = discrim 1 (p.coeff 1) (p.coeff 0) + discrim 1 (q.coeff 1) (q.coeff 0)
+
+/-- Walsh's theorem in degree two. -/
+theorem RealRooted.conv_two {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q)
+    (hpm : p.Monic) (hqm : q.Monic) (hpn : p.natDegree = 2) (hqn : q.natDegree = 2) :
+    RealRooted (p ⊞[2] q)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-covariance}; Mathlib \lean{discrim},
+\lean{quadratic_eq_zero_iff}, \lean{exists_quadratic_eq_zero}.}\\
+\statusplanned
+\end{milestone}

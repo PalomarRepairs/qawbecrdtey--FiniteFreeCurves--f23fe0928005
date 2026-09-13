@@ -1,0 +1,32 @@
+\subsection{The derivative formula and the frozen operator in lower degree}\label{ssec:conv-frozen}
+
+\Cref{ssec:conv-symbol} showed $\partial_x(p\ffc q)=T_q(\partial_xp)$. The paper's equation~(65)
+identifies what $T_q$ does to a polynomial of degree $n-1$:
+\begin{equation}\label{eq:frozen-lower}
+  T_q\,u=u\ffc[n-1]\frac{q'}{n}\qquad(\deg u\le n-1),
+\end{equation}
+because the coefficient indexed by $k$ in $q'/n$ is $b_k(n-k)/n$ and
+$\frac{(n-k-1)!}{(n-1)!}\cdot\frac{n-k}{n}=\frac{(n-k)!}{n!}$. Combining the two,
+\begin{equation}\label{eq:derivative-conv}
+  \frac{(p\ffc q)'}{n}=\frac{p'}{n}\ffc[n-1]\frac{q'}{n},
+\end{equation}
+a formula that is symmetric in $p,q$ and is used in \cref{ch:contraction} (Theorem~5.1) and, in
+the guise of ``normalized derivatives'', in \cref{ch:collision} (Theorem~6.1).
+
+\begin{milestone}[label=ms:conv-derivative]{Derivative formula (paper eq.~(65))}{FiniteFreeCurves/Convolution/Symbol.lean}
+\begin{lstlisting}
+/-- Paper eq. (65): the frozen operator of degree `n` acts on degree `n - 1` as a convolution
+of degree `n - 1` with the normalized derivative `q' / n`. -/
+theorem frozen_apply_of_natDegree_le_pred {u : ℝ[X]} (hu : u.natDegree ≤ n - 1) (q : ℝ[X])
+    (hn : 1 ≤ n) :
+    frozen n q u = u ⊞[n - 1] ((n : ℝ)⁻¹ • derivative q)
+
+/-- The normalized derivative `p ↦ p' / n`; monic of degree `n - 1` when `p` is monic of degree `n`. -/
+noncomputable def normDeriv (n : ℕ) (p : ℝ[X]) : ℝ[X] := (n : ℝ)⁻¹ • derivative p
+
+theorem normDeriv_conv (p q : ℝ[X]) (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
+    normDeriv n (p ⊞[n] q) = normDeriv n p ⊞[n - 1] normDeriv n q
+\end{lstlisting}
+\deps{Milestone~\ms{ms:conv-symbol}.}\\
+\statusplanned
+\end{milestone}

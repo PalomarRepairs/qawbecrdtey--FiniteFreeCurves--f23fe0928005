@@ -1,0 +1,39 @@
+\subsection{Corollary 7.7: the non-real discriminant gap}\label{ssec:geom-cor77}
+
+Let $D_w(y,t)=\Disc_x h_w(x,y,t)$, a nonzero binary form of degree $n(n-1)$ (nonzero because the
+base fiber is simple).
+
+\begin{corollary}[Paper Corollary 7.7]\label{cor:disc-gap}
+Let $n\ge3$ and $w\notin\Lsplit$. Then $D_w$ has at least $2n-2$ non-real projective zeros
+counted with multiplicity, with equality if and only if $w\in\Sigma_{n-1}\setminus\Lsplit$.
+In the equality case $C_w$ is absolutely irreducible and rational, with an ordinary
+$(n-1)$-fold point as its only complex singularity.
+\end{corollary}
+
+\begin{proof}[Proof of the bound]
+By \cref{lem:collision-unique} there is at most one real zero of $D_w$, and by
+\cref{prop:disc-collision} its order is $\sum_jr_j(r_j-1)$ for the composition $(r_j)$ of the
+singular fiber (zero if none). Since $w\notin\Sigma_n$, the composition has at least two parts,
+and among such compositions the maximum of $\sum r_j(r_j-1)$ is $(n-1)(n-2)$, attained only at
+$(n-1,1)$ and $(1,n-1)$ (merging two parts increases the sum by twice their product; with two
+parts, moving a unit to the larger part increases it). Subtracting from $n(n-1)$ gives $2n-2$.
+\end{proof}
+
+The rationality statement uses the genus formula for plane curves and is out of scope.
+The combinatorial maximization is formalizable now; the count of non-real zeros needs the
+discriminant as a binary form, that is, the bridge between \lean{Polynomial.discr} of
+$h_w(\cdot,y,t)$ and the product of squared gaps, and a factorization of binary forms over $\C$.
+
+\begin{milestone}[label=ms:cor77]{Corollary 7.7, combinatorial core}{FiniteFreeCurves/Geometry/Discriminant.lean}
+\begin{lstlisting}
+/-- `∑ rⱼ (rⱼ - 1) ≤ (n-1)(n-2)` for compositions with at least two parts, with equality
+iff the composition is `(n-1, 1)` or `(1, n-1)`. -/
+theorem sum_mul_pred_le (c : Composition' n) (h2 : 2 ≤ c.parts.length) :
+    (c.parts.map fun r => r * (r - 1)).sum ≤ (n - 1) * (n - 2)
+theorem sum_mul_pred_eq_iff (c : Composition' n) (h2 : 2 ≤ c.parts.length) (hn : 3 ≤ n) :
+    (c.parts.map fun r => r * (r - 1)).sum = (n - 1) * (n - 2) ↔
+      c.parts = [n - 1, 1] ∨ c.parts = [1, n - 1]
+\end{lstlisting}
+\deps{Milestone~\ms{ms:reversal}.}\\
+\statusplanned
+\end{milestone}

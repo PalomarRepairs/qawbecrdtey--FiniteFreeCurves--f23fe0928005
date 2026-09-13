@@ -1,0 +1,39 @@
+\subsection{Hyperbolicity}\label{ssec:curve-hyperbolic}
+
+\begin{definition}\label{def:hyperbolic}
+A real homogeneous polynomial $h(x,y,t)$ of degree $n$ is \emph{hyperbolic in the direction}
+$e=(1,0,0)$ if $h(e)\ne0$ and, for every real $(y,t)$, the univariate polynomial
+$x\mapsto h(x,y,t)$ has only real roots.
+\end{definition}
+
+The general definition (G\aa rding \cite{Gar59}) allows any direction $e$ and requires
+$s\mapsto h(p-se)$ to be real-rooted for all real $p$; for $e=(1,0,0)$ and $p=(0,y,t)$ it reduces
+to the one above. Hyperbolic polynomials are the setting of the Helton--Vinnikov theorem
+(\cref{ch:hv}), and the basic example is $\det(xI-yA-tB)$ with $A,B$ symmetric, whose $x$-roots
+at $(y,t)$ are the eigenvalues of the symmetric matrix $yA+tB$.
+
+\begin{proposition}\label{prop:hw-hyperbolic}
+For all $\alpha,\beta,u,v$, the form $h_w$ is hyperbolic in the direction $(1,0,0)$.
+\end{proposition}
+
+\begin{proof}
+$h_w(1,0,0)=\Fn(1,0,0)=1$. For real $(y,t)$ the inputs $P_{y\alpha+tu}$ and $P_{y\beta+tv}$ are
+real-rooted, so $h_w(\cdot,y,t)$ is real-rooted by Walsh's theorem.
+\end{proof}
+
+\begin{milestone}[label=ms:hyperbolic]{Hyperbolicity of $h_w$}{FiniteFreeCurves/Curve/Form.lean}
+\begin{lstlisting}
+/-- Hyperbolicity in the `x`-direction of a family of monic polynomials indexed by `(y, t)`. -/
+def HyperbolicFamily (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  (∀ y t, (h y t).Monic) ∧ (∀ y t, RealRooted (h y t))
+
+theorem hyperbolicFamily_curvePoly (α β u v : Fin n → ℝ) :
+    HyperbolicFamily (curvePoly α β u v)
+\end{lstlisting}
+\deps{Milestone~\ms{ms:curvepoly}; \cref{thm:walsh}.}\\
+\statusassumed
+\end{milestone}
+
+This is the first milestone that depends on an assumption, and the dependence is exactly Walsh's
+theorem, through Milestone~\ms{ms:conv-realrooted} (\cref{ssec:walsh-interface}). Every consumer of the Helton--Vinnikov interface (\cref{ssec:hv-interface}) goes through
+\lean{hyperbolicFamily_curvePoly}.

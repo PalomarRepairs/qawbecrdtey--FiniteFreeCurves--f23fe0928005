@@ -1,0 +1,44 @@
+\subsection{The Helton--Vinnikov-free route}\label{ssec:split-hvfree}
+
+The paper's proof of Theorem~1.2 invokes Theorem~1.1 in one sentence: in the case where all
+$z_i$ are equal, hence $z=0$, ``the zero-defect identity then gives $\norm w^2=\norm{Jw}^2=0$''.
+This is the only use of the matrix defect in the proof, and it can be replaced by variance
+additivity, which makes the classification independent of the Helton--Vinnikov theorem.
+
+\begin{lemma}\label{lem:constant-output}
+Let $\alpha,\beta$ be arbitrary root vectors and $w=u\oplus v\in\Vsp$. If the root multiset of
+$P_{\alpha+tu}\ffc P_{\beta+tv}$ is the same for all $t\in\R$, then $u=v=0$.
+\end{lemma}
+
+\begin{proof}
+The variance of the output is constant in $t$. By additivity it equals
+$\Var(\alpha+tu)+\Var(\beta+tv)$, and
+\[
+  \Var(\alpha+tu)=\Var(\alpha)+\frac{2t}{n}\ip{\cen\alpha}{u}+\frac{t^2}{n}\norm{\cen u}^2
+  =\Var(\alpha)+\frac{2t}{n}\ip{\cen\alpha}{u}+\frac{t^2}{n}\norm{u}^2 ,
+\]
+using $\mean u=0$. The coefficient of $t^2$ in a constant polynomial is $0$, so
+$\norm u^2+\norm v^2=0$.
+\end{proof}
+
+With this lemma in place of the defect identity, the proof of \cref{thm:split} uses only:
+the permutation formula and its covariance consequences, variance additivity, Fujie's theorem
+(through \cref{lem:collision-unique}), and elementary geometry of lines. In the dependency
+graph of \cref{fig:deps}, Theorem~1.2 therefore hangs directly below the ``curves'' node, next
+to the ``defect'' node and not below it. This is worth doing for two reasons: the split classification is a statement
+about finite free convolution in its own right (the paper calls it ``the geometric rigidity''),
+and it will be fully proved, with no assumption other than Fujie, well before the
+Helton--Vinnikov subproject is complete.
+
+\begin{milestone}[label=ms:constant-output]{Constant output forces zero velocity}{FiniteFreeCurves/Curve/Split.lean}
+\begin{lstlisting}
+/-- If the output root multiset is constant along a separately centered motion, the motion is
+trivial. (Replaces the use of Theorem 1.1 in the proof of Theorem 1.2.) -/
+theorem eq_zero_of_roots_curvePoly_const (hn : 1 ≤ n)
+    (hw : (u, v) ∈ separatelyCentered n)
+    (hconst : ∀ t : ℝ, (curvePoly α β u v 1 t).roots = (curvePoly α β u v 1 0).roots) :
+    u = 0 ∧ v = 0
+\end{lstlisting}
+\deps{Milestones~\ms{ms:statistics}, \ms{ms:conv-additivity}.}\\
+\statusplanned
+\end{milestone}

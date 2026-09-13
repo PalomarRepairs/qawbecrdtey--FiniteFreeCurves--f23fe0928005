@@ -1,0 +1,70 @@
+\subsection{Theorem 4.3: equality in entropy concavity}\label{ssec:eq-concavity}
+
+\begin{theorem}[Paper Theorem 4.3]\label{thm:concavity-eq}
+Let $0<\lambda<1$ and let $p,q$ be simple-rooted. Then
+\begin{equation}\label{eq:56}
+  \Ent\bigl[\sqrt\lambda*p\ffc\sqrt{1-\lambda}*q\bigr]\ge\lambda\Ent[p]+(1-\lambda)\Ent[q],
+\end{equation}
+with equality if and only if $p,q$ are independently translated Hermite polynomials with the
+same variance.
+\end{theorem}
+
+\begin{proof}
+Interpolate from $\Hcheck$ at $t=0$ to the inputs at $t=1$: for $0\le t\le1$ put
+\[
+  p_t=\sqrt t*p\ffc\sqrt{1-t}*\Hcheck,\qquad q_t=\sqrt t*q\ffc\sqrt{1-t}*\Hcheck,\qquad
+  r_t=\sqrt\lambda*p_t\ffc\sqrt{1-\lambda}*q_t,
+\]
+and $F(t)=\Ent[r_t]-\lambda\Ent[p_t]-(1-\lambda)\Ent[q_t]$. The semigroup law gives
+$r_t=\sqrt t*r_1\ffc\sqrt{1-t}*\Hcheck$. At $t=0$ all three are $\Hcheck$, so $F(0)=0$. Each
+of $p_t,q_t,r_t$ is simple for $t<1$ (convolution with the simple $\Hcheck$, \cref{cor:fujie-simple})
+and at $t=1$ (the inputs are simple), so $F$ is continuous on $[0,1]$ and differentiable on
+$(0,1)$. Factoring $\sqrt t$ out by dilation covariance, $p_t=\sqrt t*(p\ffc\sqrt{\epsilon_t}*\Hcheck)$
+with $\epsilon_t=(1-t)/t$, and the scaling laws with de Bruijn give
+$\frac d{dt}\Ent[p_t]=\frac1{2t}-\frac1{2t}\Fisher(p_t)$; the same for $q_t$ and $r_t$. Hence
+\begin{equation}\label{eq:60}
+  F'(t)=\frac1{2t}\bigl(\lambda\Fisher(p_t)+(1-\lambda)\Fisher(q_t)-\Fisher(r_t)\bigr)\ge0
+\end{equation}
+by \eqref{eq:53}. So $F(1)\ge F(0)=0$, which is \eqref{eq:56}.
+
+If $F(1)=0$, the nondecreasing $F$ vanishes on $[0,1]$, so $F'=0$ on $(0,1)$: equality in
+\eqref{eq:53} for $p_t,q_t$. Letting $t\uparrow1$, continuity of scores on the simple locus gives
+equality in \eqref{eq:53} for $p,q$, and \cref{cor:weighted-fisher-eq} concludes. Conversely
+equal-variance Hermite inputs make every polynomial in sight Hermite of the same variance, so
+$F\equiv0$.
+\end{proof}
+
+\begin{milestone}[label=ms:thm43]{Theorem 4.3}{FiniteFreeCurves/Equality/EntropyConcavity.lean}
+\begin{lstlisting}
+/-- The interpolation `p_t = √t ∗ p ⊞ √(1-t) ∗ Ȟₙ` on root vectors. -/
+noncomputable def hermiteInterp (α : Fin n → ℝ) (t : ℝ) : Fin n → ℝ :=
+  rootMap (Real.sqrt t • α) (Real.sqrt (1 - t) • sortedRoots n (heatPoly n (1 / (n - 1))))
+
+theorem hasDerivAt_entropy_hermiteInterp (hn : 2 ≤ n) (hα : Function.Injective α)
+    {t : ℝ} (h0 : 0 < t) (h1 : t < 1) :
+    HasDerivAt (fun t => entropy (hermiteInterp α t))
+      (1 / (2 * t) - fisherInfo (hermiteInterp α t) / (2 * t)) t
+
+/-- Paper eq. (56): entropy concavity. -/
+theorem entropy_concave (hn : 2 ≤ n) (hα hβ) {λ : ℝ} (h0 : 0 < λ) (h1 : λ < 1) :
+    λ * entropy α + (1 - λ) * entropy β ≤
+      entropy (rootMap (Real.sqrt λ • α) (Real.sqrt (1 - λ) • β))
+/-- Paper Theorem 4.3: equality in entropy concavity. -/
+theorem entropy_concave_eq_iff (hn : 2 ≤ n) (hα hβ) {λ : ℝ} (h0 : 0 < λ) (h1 : λ < 1) :
+    λ * entropy α + (1 - λ) * entropy β =
+        entropy (rootMap (Real.sqrt λ • α) (Real.sqrt (1 - λ) • β)) ↔
+      ∃ τ : ℝ, 0 < τ ∧ IsHermiteRoots α τ ∧ IsHermiteRoots β τ
+\end{lstlisting}
+\deps{Milestones~\ms{ms:info-scaling}, \ms{ms:heatop}, \ms{ms:roots-smooth}, \ms{ms:weighted-fisher}, \ms{ms:debruijn}; \cref{cor:fujie-simple}.}\\
+\statusassumed
+\end{milestone}
+
+\begin{leannote}
+The analytic bookkeeping (continuity of $F$ on $[0,1]$, differentiability on $(0,1)$, and
+``nondecreasing with $F(0)=F(1)=0$ implies constant'') is standard Mathlib real analysis
+(\lean{monotoneOn_of_deriv_nonneg}, \lean{image_le_of_deriv_right_le_deriv_boundary}). The
+delicate point is continuity at $t=1$ of the ordered roots of $p_t$, which follows from
+\cref{thm:roots-smooth} because $p_1=p$ is simple; the paper's phrase ``the endpoint is where the
+interpolation degenerates'' refers to $\sqrt{1-t}\to0$, which is harmless for the roots but is why
+one cannot simply evaluate \eqref{eq:60} at $t=1$.
+\end{leannote}

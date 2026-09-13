@@ -1,0 +1,26 @@
+\subsection{Scaling laws}\label{ssec:info-scaling}
+
+Under translation, the score and all three quantities are unchanged. Under dilation by $c>0$,
+the score has degree $-1$, so (paper eq.~(54) and the remark before Corollary~4.2)
+\[
+  \Fisher(c*p)=c^{-2}\Fisher(p),\qquad
+  \Ent[c*p]=\Ent[p]+\log c,\qquad
+  \Npow(c*p)=c^2\Npow(p).
+\]
+
+\begin{milestone}[label=ms:info-scaling]{Scaling of information quantities}{FiniteFreeCurves/Score/Information.lean}
+\begin{lstlisting}
+theorem fisherInfo_smul {c : ℝ} (hc : c ≠ 0) : fisherInfo (c • α) = c⁻¹ ^ 2 * fisherInfo α
+theorem entropy_smul {c : ℝ} (hc : 0 < c) (hα : Function.Injective α) (hn : 2 ≤ n) :
+    entropy (c • α) = entropy α + Real.log c
+theorem entropyPower_smul {c : ℝ} (hc : 0 < c) : entropyPower (c • α) = c ^ 2 * entropyPower α
+theorem fisherInfo_add_const (a : ℝ) : fisherInfo (fun i => α i + a) = fisherInfo α
+theorem entropyPower_add_const (a : ℝ) : entropyPower (fun i => α i + a) = entropyPower α
+\end{lstlisting}
+\deps{Milestone~\ms{ms:info}.}\\
+\statusplanned
+\end{milestone}
+
+The entropy-power law needs $c>0$ only for $\log c$; for \lean{entropyPower} it holds for all
+$c\ne0$ since the product of squared gaps scales by $c^{n(n-1)}$. These laws are the mechanism of
+the proof of Theorem~4.4: normalize the inputs to unit entropy power, and undo it at the end.

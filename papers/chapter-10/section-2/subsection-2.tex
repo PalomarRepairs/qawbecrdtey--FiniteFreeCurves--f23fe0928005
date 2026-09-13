@@ -1,0 +1,48 @@
+\subsection{Corollary 6.4: localization of information}\label{ssec:tangent-info}
+
+\begin{corollary}[Paper Corollary 6.4]\label{cor:info-localization}
+Under the hypotheses of \cref{prop:disc-collision}, with $\theta=M/(n(n-1))$,
+\begin{align*}
+  \Ent[h_{\varepsilon}]&=\theta\log\abs\varepsilon+\frac{\log D_*}{n(n-1)}+O(\abs\varepsilon),\\
+  \Npow(h_{\varepsilon})&=\abs\varepsilon^{2\theta}D_*^{2/(n(n-1))}\bigl(1+O(\abs\varepsilon)\bigr),\\
+  \varepsilon^2\Fisher(h_{\varepsilon})&\longrightarrow
+  K=\sum_{r_{\ell}\ge2}\frac{r_{\ell}(r_{\ell}-1)^2}{n(n-1)^2}\Fisher[r_{\ell}](Q_{\ell}),
+\end{align*}
+and $\varepsilon^2\Fisher(h_{\varepsilon})$ extends smoothly through $0$. If some $r_{\ell}\ge2$ then
+$K>0$.
+\end{corollary}
+
+\begin{proof}
+The entropy and entropy-power statements are the logarithm and the exponential of
+\cref{prop:disc-collision}, using $\Ent=(n(n-1))^{-1}\log\Disc$; $M$ is even, so
+$\varepsilon^M=\abs\varepsilon^M$ and $d_{\mathrm{reg}}>0$ near $0$. For Fisher information,
+multiply the score of a colliding root $x_{\ell a}$ by $\varepsilon$: the terms from its own
+cluster become $\varepsilon/(\varepsilon(\lambda_{\ell a}-\lambda_{\ell b}+O(\varepsilon)))\to
+(\lambda_{\ell a}-\lambda_{\ell b})^{-1}$, and the terms from other clusters are bounded before
+multiplication and vanish after it. So $\varepsilon\,\score(x(\varepsilon))_{\ell a}\to\score(\lambda_{\ell})_a$,
+where $\lambda_{\ell}$ is the root vector of $Q_{\ell}$; square, sum, and normalize. A cluster of size
+$r\ge2$ has nonzero score by \cref{lem:radial}, so $K>0$.
+\end{proof}
+
+The two normalizations differ, and the paper insists on the difference: entropy's divergence
+rate $\theta$ counts colliding pairs and its constant remembers the distances between clusters,
+while Fisher's leading coefficient is assembled from the tangent polynomials alone.
+
+\begin{milestone}[label=ms:cor64]{Corollary 6.4}{FiniteFreeCurves/Tangent/Information.lean}
+\begin{lstlisting}
+/-- Entropy at a collision: `χ - θ log|ε|` extends smoothly with the stated value at `0`. -/
+theorem entropy_curvePolyAffine_asymp (D : CollisionData α β u v) (hQ : ∀ ℓ, SimpleRooted (D.Q ℓ)) :
+    ∃ g : ℝ → ℝ, ContDiffAt ℝ ⊤ g 0 ∧ g 0 = Real.log D.Dstar / (n * (n - 1)) ∧
+      ∀ᶠ ε in nhdsWithin 0 {0}ᶜ,
+        entropy (sortedRoots n (curvePolyAffine α β u v ε)) =
+          D.θ * Real.log |ε| + g ε
+/-- Fisher information at a collision: `ε² Φₙ` extends smoothly with value `K`. -/
+theorem fisherInfo_curvePolyAffine_asymp (D : CollisionData α β u v) (hQ : ∀ ℓ, SimpleRooted (D.Q ℓ)) :
+    ∃ g : ℝ → ℝ, ContDiffAt ℝ ⊤ g 0 ∧ g 0 = D.K ∧
+      ∀ᶠ ε in nhdsWithin 0 {0}ᶜ,
+        ε ^ 2 * fisherInfo (sortedRoots n (curvePolyAffine α β u v ε)) = g ε
+theorem K_pos (D : CollisionData α β u v) (h : ∃ ℓ, 2 ≤ D.r ℓ) : 0 < D.K
+\end{lstlisting}
+\deps{Milestones~\ms{ms:radial}, \ms{ms:info}, \ms{ms:prop63}.}\\
+\statusassumed
+\end{milestone}

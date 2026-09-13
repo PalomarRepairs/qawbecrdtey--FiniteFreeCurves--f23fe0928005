@@ -1,0 +1,23 @@
+\subsection{Discharging the assumption}\label{ssec:hv-discharge}
+
+When the subproject is complete, the \lean{sorry} in \lean{heltonVinnikov} is replaced by a proof
+and nothing else changes. At that point the status lines of Milestones~\ms{ms:defect}--\ms{ms:defect-example}, \ms{ms:cor13}, and all of
+\cref{ch:equality} change from ``assumed'' to ``proved modulo Walsh and Fujie'' (\cref{ch:walsh,ch:fujie}). Until then, a
+useful intermediate check is available: the \emph{split} case of the theorem is trivial (if
+$h=\prod_i(x-yc_i-tz_i)$ then $A=\diag(c)$, $B=\diag(z)$), and so is the case $n=2$ (a hyperbolic
+conic; Example~3.1 is the general such pencil up to translation). Both can be proved early and
+used to test the interface and the consumers on examples.
+
+\begin{milestone}[label=ms:hv-easy]{Easy cases of Helton--Vinnikov}{HeltonVinnikov/Easy.lean}
+\begin{lstlisting}
+/-- A split form has a diagonal representation. -/
+theorem heltonVinnikov_of_splitsIntoLines (h : SplitsIntoLines h) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t
+/-- The theorem in degree two. -/
+theorem heltonVinnikov_two {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm 2 h)
+    (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t
+\end{lstlisting}
+\deps{Milestones~\ms{ms:pencil}, \ms{ms:defect-split}.}\\
+\statusplanned
+\end{milestone}

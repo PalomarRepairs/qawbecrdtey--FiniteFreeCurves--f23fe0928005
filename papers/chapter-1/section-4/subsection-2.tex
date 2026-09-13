@@ -1,0 +1,23 @@
+\subsection{Polynomials in Mathlib}\label{ssec:reading-poly}
+
+The type of polynomials in one variable over a ring \lean{R} is \lean{Polynomial R}, with the
+notation \lean{R[X]} once \lean{open Polynomial} is in effect. The variable is \lean{X}, and a
+constant \lean{a : R} is embedded as \lean{C a}. Thus $x-\alpha_i$ is \lean{X - C (α i)}, and
+$P_{\alpha}$ is \lean{∏ i, (X - C (α i))}.
+
+Coefficients are \lean{p.coeff k}, the degree is \lean{p.natDegree} (a natural number; the
+degree of the zero polynomial is $0$ by convention), monic means \lean{p.Monic}, evaluation at
+\lean{x} is \lean{p.eval x}, and the formal derivative is \lean{derivative p}. The roots of a
+nonzero polynomial over a domain form a \emph{multiset} \lean{p.roots : Multiset R}, each root
+appearing as many times as its multiplicity. The multiplicity of \lean{a} is
+\lean{p.rootMultiplicity a}. For the zero polynomial the multiset of roots is empty.
+
+Two facts from Mathlib are used constantly:
+\begin{itemize}
+\item \lean{Polynomial.card_roots'}: the number of roots (with multiplicity) is at most the degree.
+\item \lean{Polynomial.splits_iff_card_roots}: a polynomial over a field \emph{splits}
+  (\lean{p.Splits}, meaning it is a product of a constant and linear factors) if and only if the
+  number of roots equals the degree.
+\end{itemize}
+``Real-rooted'' in this book means \lean{p.Splits} for \lean{p : ℝ[X]}, or equivalently
+\lean{p.roots.card = p.natDegree}. Details are in \cref{ssec:poly-realrooted}.

@@ -1,0 +1,30 @@
+\subsection{Characteristic polynomials of pencils}\label{ssec:pencil-charpoly}
+
+For a square matrix $M$, Mathlib's \lean{Matrix.charpoly M} is $\det(XI-M)$ as an element of
+\lean{R[X]}, with \lean{eval_charpoly : M.charpoly.eval t = (scalar t - M).det}. So the paper's
+$\det(xI-yA-tB)$ is \lean{(y • A + t • B).charpoly}, a monic polynomial of degree $n$ in $x$,
+and ``$h_w=\det(xI-yA_w-tB_w)$'' is the statement
+\[
+  \forall y,t\in\R:\quad (yA_w+tB_w).\mathrm{charpoly}=h_w(\cdot,y,t).
+\]
+For a real symmetric matrix $M$ the characteristic polynomial splits over $\R$ and its roots are the
+eigenvalues with multiplicity; Mathlib has \lean{Matrix.IsHermitian.eigenvalues} and the spectral
+theorem \lean{Matrix.IsHermitian.spectral_theorem} (real symmetric matrices are Hermitian:
+\lean{Matrix.isHermitian_iff_isSymm}). We shall not need the eigenvalues as a separate object; the
+equality of charpoly with $h_w$ at $(y,t)=(1,0)$ already says $\spec(A_w)=\{\gamma_1,\dots,\gamma_n\}$,
+which is the paper's condition~(9).
+
+\begin{milestone}[label=ms:pencil]{Pencils and their fibers}{FiniteFreeCurves/Curve/Pencil.lean}
+\begin{lstlisting}
+/-- `(A, B)` represents the family `h` when `h y t = det(X I - y A - t B)` for all `y t`. -/
+def Represents (A B : Matrix (Fin n) (Fin n) ℝ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∀ y t, (y • A + t • B).charpoly = h y t
+
+theorem Represents.charpoly_eq (hrep : Represents A B h) : A.charpoly = h 1 0
+/-- A symmetric pencil is a hyperbolic family. -/
+theorem hyperbolicFamily_of_represents (hA : A.IsSymm) (hB : B.IsSymm) (hrep : Represents A B h) :
+    HyperbolicFamily h
+\end{lstlisting}
+\deps{Mathlib (\lean{charpoly}, spectral theorem).}\\
+\statusplanned
+\end{milestone}

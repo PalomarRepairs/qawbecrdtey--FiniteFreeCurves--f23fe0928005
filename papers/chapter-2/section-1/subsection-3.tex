@@ -1,0 +1,50 @@
+\subsection{Real-rooted and simple}\label{ssec:poly-realrooted}
+
+A real polynomial of degree $n$ is real-rooted if it has $n$ real roots counted with multiplicity.
+Mathlib's word for ``is a product of linear factors over the ground field'' is \lean{Splits}; at
+the pinned version it is defined as membership in the multiplicative closure of the constants and
+the linear polynomials,
+\begin{lstlisting}
+def Polynomial.Splits (f : R[X]) : Prop :=
+  f ∈ Submonoid.closure ({C a | a : R} ∪ {X + C a | a : R})
+\end{lstlisting}
+and the characterization we actually use is
+\begin{lstlisting}
+theorem Polynomial.splits_iff_card_roots : f.Splits ↔ f.roots.card = f.natDegree
+\end{lstlisting}
+
+\begin{definition}[real-rooted, simple]\label{def:realrooted}
+A polynomial \lean{p : ℝ[X]} is \emph{real-rooted} if \lean{p.Splits}. It is
+\emph{simple-rooted} if in addition its multiset of roots has no repetition,
+\lean{p.roots.Nodup}.
+\end{definition}
+
+\begin{milestone}[label=ms:realrooted]{Real-rooted and simple-rooted polynomials}{FiniteFreeCurves/Polynomial/RealRooted.lean}
+\begin{lstlisting}
+/-- A real polynomial is real-rooted when it splits over `ℝ`. -/
+abbrev RealRooted (p : ℝ[X]) : Prop := p.Splits
+
+theorem realRooted_iff_card_roots (p : ℝ[X]) :
+    RealRooted p ↔ p.roots.card = p.natDegree
+
+/-- Real-rooted with pairwise distinct roots. -/
+structure SimpleRooted (p : ℝ[X]) : Prop where
+  realRooted : RealRooted p
+  nodup : p.roots.Nodup
+
+theorem RealRooted.mul {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q) :
+    RealRooted (p * q)
+theorem RealRooted.of_mul_left {p q : ℝ[X]} (h : RealRooted (p * q)) (hq : q ≠ 0) :
+    RealRooted p
+\end{lstlisting}
+\deps{Mathlib only.}\\
+\statusplanned
+\end{milestone}
+
+\begin{leannote}
+\lean{abbrev} rather than \lean{def} makes \lean{RealRooted p} unfold to \lean{p.Splits}
+automatically, so every Mathlib lemma about \lean{Splits} applies without a conversion step. The
+predicate is nonetheless named, because ``real-rooted'' is the word used on every page of the paper
+and the docstrings should read like the paper. The zero polynomial splits vacuously and has no
+roots; the project always pairs \lean{RealRooted} with \lean{Monic}, which excludes it.
+\end{leannote}

@@ -1,0 +1,32 @@
+\subsection{Roots as a multiset}\label{ssec:poly-roots}
+
+For a polynomial \lean{p} over a domain, \lean{p.roots : Multiset R} is the multiset of its roots,
+each root counted with its multiplicity. A \emph{multiset} is a finite collection in which order
+is irrelevant but repetitions count: $\{1,1,2\}\ne\{1,2\}$. The key lemmas are
+
+\begin{lstlisting}
+theorem Polynomial.mem_roots (hp : p ≠ 0) : a ∈ p.roots ↔ p.IsRoot a
+theorem Polynomial.count_roots (p : R[X]) : p.roots.count a = p.rootMultiplicity a p
+theorem Polynomial.card_roots' (p : R[X]) : Multiset.card p.roots ≤ p.natDegree
+theorem Polynomial.roots_multiset_prod_X_sub_C (s : Multiset R) :
+    (s.map fun a => X - C a).prod.roots = s
+\end{lstlisting}
+
+The last one is the statement that the roots of $\prod_{a\in s}(x-a)$ are exactly $s$, and it is
+the bridge between root vectors and polynomials (\cref{ssec:poly-rootpoly}).
+
+\begin{leannote}
+Three representations of ``the roots'' are in play, and it is important to be explicit about
+which is meant where.
+\begin{enumerate}[leftmargin=2em]
+\item \lean{p.roots : Multiset ℝ} is Mathlib's canonical notion and the only one with a large
+  library. It forgets order. Every statement about polynomials that does not need an ordering is
+  phrased with it: real-rootedness, simplicity, multiplicities, Vieta's formulas.
+\item \lean{p.rootSet ℝ : Set ℝ} forgets multiplicity as well. The project does not use it.
+\item An increasing root vector \lean{Fin n → ℝ} is what the paper means by ``$\Omega(\alpha,\beta)$,
+  the increasingly ordered output roots''. It is obtained from the multiset by sorting
+  (\cref{ssec:poly-sorted}) and is used only where the paper differentiates roots.
+\end{enumerate}
+The paper itself makes the same distinction: ``When discussing affine trajectories through
+collisions, equalities of root families will instead mean equalities of unordered multisets.''
+\end{leannote}

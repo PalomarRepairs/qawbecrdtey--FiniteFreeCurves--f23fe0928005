@@ -1,0 +1,37 @@
+\subsection{Theorem 5.2: strict score monotonicity}\label{ssec:contr-thm52}
+
+\begin{theorem}[Paper Theorem 5.2]\label{thm:score-mono}
+Let $f=P_{\alpha}$ be simple-rooted of degree $n\ge2$ and $q=P_{\beta}$ monic real-rooted of the same
+degree, $\gamma=\Omega(\alpha,\beta)$. For every $p>1$, $\norm{\score(\gamma)}_p\le\norm{\score(\alpha)}_p$,
+with equality if and only if $q$ is a point mass.
+\end{theorem}
+
+\begin{proof}
+If $q$ is not a point mass, one-sided score transport (Milestone~\ms{ms:transport}) gives
+$\score(\gamma)=E\,\score(\alpha)$ with $E$ from \cref{thm:onesided-positive}. The vector
+$\score(\alpha)$ is not constant (it sums to zero and is nonzero by \cref{lem:radial}). Strict
+convexity of $x\mapsto\abs x^p$, positivity of every $E_{ij}$, and the row and column sums give
+\[
+  \sum_i\Bigl|\sum_jE_{ij}\score(\alpha)_j\Bigr|^p<\sum_{i,j}E_{ij}\abs{\score(\alpha)_j}^p
+  =\sum_j\abs{\score(\alpha)_j}^p .
+\]
+If $q=(x-b)^n$, convolution translates every root by $b$ and the score is unchanged.
+\end{proof}
+
+\begin{milestone}[label=ms:thm52]{Theorem 5.2}{FiniteFreeCurves/Contraction/Score.lean}
+\begin{lstlisting}
+/-- Strict Jensen for a positive doubly stochastic matrix and a non-constant vector. -/
+theorem sum_pow_mulVec_lt {E : Matrix (Fin n) (Fin n) ℝ} (hE : E ∈ doublyStochastic ℝ (Fin n))
+    (hpos : ∀ i j, 0 < E i j) {x : Fin n → ℝ} (hx : ∃ i j, x i ≠ x j) {p : ℝ} (hp : 1 < p) :
+    ∑ i, |E.mulVec x i| ^ p < ∑ i, |x i| ^ p
+
+/-- Paper Theorem 5.2. -/
+theorem score_lp_norm_lt (hn : 2 ≤ n) (hα : StrictMono α) (hβ' : ∃ i j, β i ≠ β j)
+    {p : ℝ} (hp : 1 < p) :
+    ∑ i, |score (rootMap α β) i| ^ p < ∑ i, |score α i| ^ p
+theorem score_rootMap_const (hα : Function.Injective α) (b : ℝ) :
+    score (rootMap α (fun _ => b)) = score α
+\end{lstlisting}
+\deps{Milestones~\ms{ms:radial}, \ms{ms:transport}, \ms{ms:thm51}.}\\
+\statusassumed
+\end{milestone}

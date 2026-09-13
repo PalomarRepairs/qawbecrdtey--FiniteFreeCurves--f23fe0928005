@@ -1,0 +1,29 @@
+\subsection{The type \texorpdfstring{\texttt{ℝ[X]}}{R[X]} and coefficients}\label{ssec:poly-type}
+
+Mathlib's \lean{Polynomial R} is the ring of polynomials in one variable over a semiring
+\lean{R}, built as finitely supported functions $\N\to R$ (the coefficient sequences). Nothing about
+this construction matters to us except three consequences.
+
+\begin{itemize}[leftmargin=2em]
+\item A polynomial is determined by its coefficients: two polynomials are equal if and only if
+  \lean{p.coeff k = q.coeff k} for all \lean{k}. This is the lemma \lean{Polynomial.ext}, and it is
+  how one proves identities between polynomials defined by coefficient formulas, such as the
+  convolution of \cref{ch:conv}.
+\item The degree comes in two flavours: \lean{p.degree : WithBot ℕ}, which is $-\infty$ for the
+  zero polynomial, and \lean{p.natDegree : ℕ}, which is $0$ for the zero polynomial. The project
+  uses \lean{natDegree} throughout and carries \lean{p.Monic} (leading coefficient $1$) as a
+  hypothesis where it matters; a monic polynomial is nonzero, so the two degrees agree.
+\item Evaluation \lean{p.eval x}, composition \lean{p.comp q} (the polynomial $p(q(x))$), and the
+  formal derivative \lean{derivative p} are ring homomorphisms or derivations in the expected sense,
+  and Mathlib has the corresponding \lean{simp} lemmas (\lean{eval_add}, \lean{derivative_mul},
+  \dots).
+\end{itemize}
+
+The paper writes a degree-$n$ polynomial with alternating signs,
+\begin{equation}\label{eq:paper-coeff}
+  p(x)=\sum_{k=0}^n (-1)^k a_k x^{n-k},\qquad a_0=1,
+\end{equation}
+so that $a_k$ is the $k$-th elementary symmetric function of the roots. In Lean the natural
+datum is \lean{p.coeff (n - k)}, which equals $(-1)^k a_k$. The project never introduces the $a_k$
+as a separate object; \cref{ssec:conv-coeff} explains how the coefficient formula is stated in
+terms of \lean{coeff} without any signs.

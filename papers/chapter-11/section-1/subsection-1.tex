@@ -1,0 +1,59 @@
+\subsection{Theorem 7.1: ordinary real singularities}\label{ssec:geom-thm71}
+
+A plane-curve singularity is an \emph{ordinary $r$-fold point} if the lowest-degree homogeneous
+part of the local equation is a product of $r$ distinct linear forms, and \emph{totally real} if
+those forms can be chosen real.
+
+\begin{theorem}[Paper Theorem 7.1]\label{thm:ordinary}
+Every real singular point of $C_w$ is an ordinary, totally real multiple point, and all real
+singular points lie over one real projective parameter. Precisely: if at $[-c:1]$ the output root
+$a+b$ has multiplicity $r\ge2$, with maximal input blocks $I,J$ at $a,b$ for the configurations
+$u-c\alpha$, $v-c\beta$, $m=\abs I$, $k=\abs J$, $r=m+k-n$, then the tangent polynomial
+\[
+  Q_{I,J}(z)=\Bigl(\frac{r!}{m!}\frac{d^{m-r}}{dz^{m-r}}P_{\alpha_I}(z)\Bigr)\ffc[r]
+  \Bigl(\frac{r!}{k!}\frac{d^{k-r}}{dz^{k-r}}P_{\beta_J}(z)\Bigr)
+\]
+has $r$ distinct real roots $\zeta_1<\dots<\zeta_r$, and in the chart $t=1$ the tangent cone at
+$[a+b:-c:1]$ is a nonzero multiple of $\prod_{\ell}(X-\zeta_{\ell} Y)$, $X=x-a-b$, $Y=y+c$.
+\end{theorem}
+
+\begin{proof}
+Apply \cref{thm:tangent-identity} to the affine family with parameter $Y$: base configurations
+$u-c\alpha$, $v-c\beta$ and velocities $\alpha,\beta$. It gives
+\[
+  h_w(a+b+X,-c+Y,1)=\ctan\,Y^rQ_{I,J}(X/Y)+(\text{terms of total degree}\ge r+1),
+\]
+so the lowest-degree part is $\ctan\prod_{\ell}(X-\zeta_{\ell} Y)$. $P_{\alpha_I}$ and $P_{\beta_J}$
+are simple (as $\alpha,\beta$ are), their normalized derivatives are simple by Rolle
+(Milestone~\ms{ms:rolle}), and the convolution is simple by \cref{cor:fujie-simple}. So the initial form has
+$r$ distinct real factors, and the point is an ordinary totally real $r$-fold point; the branches
+$X_{\ell}(Y)=\zeta_{\ell} Y+O(Y^2)$ come from \cref{thm:tangent-branches}. Conversely a singular point
+has $\partial_xh_w=0$, so is a repeated root of its fiber; \cref{lem:collision-unique} puts all of
+them over a single parameter.
+\end{proof}
+
+\begin{milestone}[label=ms:thm71]{Theorem 7.1}{FiniteFreeCurves/Geometry/Singularities.lean}
+\begin{lstlisting}
+/-- The local equation at `[a+b : -c : 1]` as a bivariate polynomial in `(X, Y)`. -/
+noncomputable def localEq (α β u v : Fin n → ℝ) (a b c : ℝ) : MvPolynomial (Fin 2) ℝ := ...
+
+/-- Paper Theorem 7.1: the tangent cone is `c_tan ∏ (X - ζ_ℓ Y)` with distinct real `ζ`. -/
+theorem homogeneousComponent_localEq (hα hβ) (hmult : r = (curvePoly α β u v (-c) 1).rootMultiplicity (a + b))
+    (hr : 2 ≤ r) :
+    (∀ d < r, MvPolynomial.homogeneousComponent d (localEq α β u v a b c) = 0) ∧
+    ∃ κ : ℝ, κ ≠ 0 ∧ ∃ ζ : Fin r → ℝ, StrictMono ζ ∧
+      MvPolynomial.homogeneousComponent r (localEq α β u v a b c) =
+        MvPolynomial.C κ * ∏ ℓ, (MvPolynomial.X 0 - MvPolynomial.C (ζ ℓ) * MvPolynomial.X 1)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rolle}, \ms{ms:lemma33}, \ms{ms:thm61-identity}, \ms{ms:thm61-branches}; \cref{cor:fujie-simple}.}\\
+\statusassumed
+\end{milestone}
+
+\begin{leannote}
+``Singular point'' and ``tangent cone'' are not Mathlib notions for plane curves. The theorem is
+therefore stated through \lean{MvPolynomial.homogeneousComponent}: the vanishing of the components
+of degree $<r$ is the statement that the point has multiplicity $r$ (in particular is singular for
+$r\ge2$), and the factorization of the degree-$r$ component is the ordinary, totally real
+condition. This is the standard definition of an ordinary multiple point expressed in terms Mathlib
+already has.
+\end{leannote}

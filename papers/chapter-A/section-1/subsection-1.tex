@@ -1,0 +1,68 @@
+\subsection{Numbered statements of the paper}\label{ssec:tables-statements}
+
+Every numbered statement of the paper, the section of this book that treats it, and the planned
+Lean declaration. ``---'' in the Lean column means the statement is not scheduled
+(\cref{ssec:intro-scope}).
+
+\begin{center}
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Paper & Content & Book & Lean (planned) \\
+\midrule
+\endhead
+Eq.~(1)--(2) & score, $\Fisher$, $\Ent$, $\Npow$ & \cref{ssec:score-def,ssec:info-def} & \lean{score}, \lean{fisherInfo}, \lean{entropy}, \lean{entropyPower}\\
+Eq.~(3)--(4) & Stam, entropy power & \cref{ssec:defect-stam,ssec:eq-epi} & \lean{stam}, \lean{entropyPower_conv_ge}\\
+Eq.~(5), (26)--(27) & $H_{n,\tau}$, semigroup, score & \cref{sec:hermite} & \lean{heatPoly}, \lean{heatPoly_conv_heatPoly}, \lean{score_sortedRoots_heatPoly}\\
+Eq.~(7), (28) & $h_w$, $C_w$ & \cref{ssec:curve-hw} & \lean{curvePoly}, \lean{curve}\\
+Eq.~(20) & coefficient formula & \cref{ssec:conv-coeff} & \lean{conv}\\
+Eq.~(21) & variance & \cref{ssec:poly-variance} & \lean{variance}\\
+Eq.~(22) & root map $\Omega$ & \cref{ssec:rootmap-analytic} & \lean{rootMap}, \lean{jacobian}\\
+Lemma 2.1 & permutation formula & \cref{sec:conv-perm} & \lean{permAvg_eq_conv}\\
+Eq.~(24)--(25) & $\Vsp$, score transport & \cref{ssec:rootmap-V} & \lean{separatelyCentered}, \lean{jacobian_score}\\
+Theorem 1.1 & matrix defect & \cref{ch:defect} & \lean{exists_symm_pencil}, \lean{defect_eq_offDiagEnergy}, \lean{defect_eq_zero_iff}\\
+Example 3.1 & quadratic pencil & \cref{ssec:defect-example} & \lean{example} blocks\\
+Corollary 3.2 & matrix Stam & \cref{ssec:defect-stam} & \lean{norm_jacobian_le}, \lean{weighted_score_contraction}, \lean{stam}\\
+Lemma 3.3 & unique collision parameter & \cref{ssec:split-lemma33} & \lean{collision_param_unique}\\
+Lemma 3.4 & rigidity & \cref{ssec:split-lemma34} & \lean{exists_common_collapse}\\
+Theorem 1.2 & split classification & \cref{sec:split-thm} & \lean{splitsIntoLines_iff}, \lean{splitLocus}\\
+Corollary 1.3 & unit singular direction & \cref{sec:split-cor13} & \lean{norm_jacobian_eq_iff}\\
+Remark 1.4 & both simplicities needed & \cref{sec:split-cor13} & (remark)\\
+Proposition 4.1 & weighted score equality & \cref{ssec:eq-prop41} & \lean{weighted_score_eq_iff}\\
+Theorem 1.5 (Stam) & Hermite equality & \cref{ssec:eq-stam} & \lean{stam_eq_iff}\\
+Eq.~(53), Cor.~4.2 & weighted Fisher & \cref{ssec:eq-weighted} & \lean{weighted_fisher}, \lean{weighted_fisher_eq_iff}\\
+Eq.~(55) & de Bruijn & \cref{ssec:eq-debruijn} & \lean{hasDerivAt_entropy_heatFlow}\\
+Theorem 4.3 & entropy concavity equality & \cref{ssec:eq-concavity} & \lean{entropy_concave_eq_iff}\\
+Theorem 4.4 & entropy-power equality & \cref{ssec:eq-epi} & \lean{entropyPower_eq_iff}\\
+Eq.~(64)--(65) & frozen operator & \cref{ssec:conv-symbol,ssec:conv-frozen} & \lean{frozen}, \lean{frozen_apply_of_natDegree_le_pred}\\
+Theorem 5.1 & positive one-sided Jacobian & \cref{ssec:contr-thm51} & \lean{jacobianLeft_pos}\\
+Theorem 5.2 & strict score monotonicity & \cref{ssec:contr-thm52} & \lean{score_lp_norm_lt}\\
+Theorem 5.3 & strict transport & \cref{ssec:contr-thm53} & \lean{centeredDist_rootMap_lt}\\
+Example 5.4 & repeated-root factor & \cref{ssec:contr-example} & \lean{example} blocks\\
+Theorem 6.1 & tangent convolution & \cref{ssec:tangent-identity,ssec:tangent-roots} & \lean{rescaled_eq}, \lean{exists_branches}\\
+Lemma 6.2 & tangent simplicity & \cref{ssec:tangent-simple} & \lean{simpleRooted_tangentPoly_of_exists_simple}\\
+Proposition 6.3 & discriminant at collision & \cref{ssec:tangent-disc} & \lean{gapDisc_curvePolyAffine_eq}\\
+Corollary 6.4 & information localization & \cref{ssec:tangent-info} & \lean{entropy_curvePolyAffine_asymp}, \lean{fisherInfo_curvePolyAffine_asymp}\\
+Example 6.5 & double collision & \cref{ssec:tangent-example} & \lean{example} blocks\\
+Theorem 7.1 & ordinary singularities & \cref{ssec:geom-thm71} & \lean{homogeneousComponent_localEq}\\
+Theorem 7.2 & arrangement $\Sigma_r$ & \cref{ssec:geom-thm72} & \lean{collisionLocus_eq}\\
+Theorem 1.6 & = 7.1 + 7.2 & \cref{sec:geom-sing} & (both)\\
+Example 7.3 & reducible, no real singularity & \cref{ssec:geom-ex73} & \lean{example}\\
+Theorem 7.4 & real covering & \cref{ssec:geom-covering} & \lean{monodromy_eq} (local layer only)\\
+Corollary 7.5 & realization & \cref{ssec:geom-cor756} & \lean{exists_direction_with_composition}\\
+Corollary 7.6 & two blocks & \cref{ssec:geom-cor756} & \lean{monodromy_two_blocks}\\
+Corollary 7.7 & discriminant gap & \cref{ssec:geom-cor77} & \lean{sum_mul_pred_le} (core); rationality ---\\
+Eq.~(93)--(97) & $\vartheta$ & \cref{ssec:geom-cor78} & \lean{collisionProportion}, \lean{collisionProportion_eq_one_iff}\\
+Corollary 7.8 & entropy criterion & \cref{ssec:geom-cor78} & \lean{collisionProportion_optimal_eq_one_iff}\\
+Conjecture 8.1 & stability & \cref{ssec:outlook-conj} & \lean{StabilityConjecture}\\
+Questions 8.2--8.5 & open & \cref{ssec:outlook-questions} & ---\\
+Theorem A.1 & Hermite coupling spectrum & \cref{ssec:outlook-appA} & ---\\
+Prop.~B.1, Thm~B.2, Cor.~B.3 & local convergence & \cref{ssec:outlook-appB} & ---\\
+Prop.~C.1, C.2, Ex.~C.3 & geometric interpretations & \cref{ssec:outlook-appC} & ---\\
+Helton--Vinnikov & external, subproject & \cref{ch:hv} & \lean{heltonVinnikov} (\file{HeltonVinnikov/Statement.lean})\\
+Walsh & external, subproject & \cref{ssec:conv-walsh}, \cref{ch:walsh} & \lean{RealRooted.conv} (\file{Walsh/Statement.lean})\\
+Fujie (ii) & external, subproject & \cref{ssec:conv-fujie}, \cref{ch:fujie} & \lean{exists_atom_of_two_le_rootMultiplicity_conv} (\file{Fujie/Statement.lean})\\
+Fujie (i) & proved in-project & \cref{ssec:fujie-part-i} & \lean{rootMultiplicity_conv_add}\\
+\bottomrule
+\end{longtable}
+\end{center}

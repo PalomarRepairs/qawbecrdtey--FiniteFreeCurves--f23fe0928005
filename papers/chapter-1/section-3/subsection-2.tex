@@ -1,0 +1,36 @@
+\subsection{The order of milestones}\label{ssec:intro-order}
+
+The milestones are numbered by chapter (Milestone~\ms{ms:conv-algebra} is the second box of \cref{ch:conv}). The
+intended order of work is the order of the chapters, with the following remarks.
+
+\begin{description}[leftmargin=2em, style=nextline]
+\item[Stage 0 (\cref{ch:poly}).] Infrastructure: root vectors, the polynomial $P_{\alpha}$,
+  real-rootedness as a predicate on \lean{Polynomial ℝ}, the sorting map from a real-rooted
+  polynomial back to an increasing root vector, mean and variance, translation and dilation, and
+  Rolle's theorem for real-rooted polynomials. Nothing here is in the paper; all of it is used on
+  every page of the paper.
+\item[Stage 1 (\cref{ch:conv}).] The convolution and its algebra. The coefficient formula is the
+  definition; the permutation formula (Lemma~2.1) is the first real theorem; covariance under
+  translation and dilation and additivity of mean and variance are the workhorses. Walsh's theorem
+  and Fujie's theorem enter at the end as assumptions.
+\item[Stage 2 (\cref{ch:score}).] Score, Fisher information, entropy, Hermite polynomials, and the
+  root map with its Jacobian. The analytic content of the project (implicit function theorem) is
+  concentrated here, in the statement that ordered roots depend analytically on the coefficients
+  wherever they are simple.
+\item[Stage 3 (\cref{ch:curve,ch:defect,ch:split}).] The curve, the defect identity, the split
+  classification, and the unit singular direction. This is the heart of the paper. The order inside
+  the stage is: pencil calculus, Helton--Vinnikov interface, Theorem~1.1, Corollary~3.2, Lemma~3.3,
+  Lemma~3.4, Theorem~1.2, Corollary~1.3.
+\item[Stage 4 (\cref{ch:equality}).] Equality: Proposition~4.1, the Stam half of Theorem~1.5, the
+  weighted Fisher inequality, the de Bruijn identity, entropy concavity, and the entropy-power half.
+\item[Stages 5--7 (\cref{ch:contraction,ch:collision,ch:geometry}).] The rest of the paper. These
+  stages are independent of Stage~4 and mostly of each other; \cref{ch:geometry} needs
+  \cref{ch:collision} and the incidence lemmas of \cref{ch:split}.
+\item[Stages W, F, H (\cref{ch:walsh,ch:fujie,ch:hv}).] The three subprojects: Walsh's theorem,
+  Fujie's atom theorem, Helton--Vinnikov. Each can be started at any time after Stage~0 (Walsh and
+  Fujie also need the definition of $\ffc$ from Stage~1) and none of them blocks anything, because
+  their statements are fixed in advance. The recommended order is W, F, H, which is the order of
+  their first consumers and of their size.
+\end{description}
+
+Inside each stage the order is the order of the milestone boxes.
