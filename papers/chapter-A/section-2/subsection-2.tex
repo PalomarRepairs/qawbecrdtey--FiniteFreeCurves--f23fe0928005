@@ -22,7 +22,27 @@ The book is part of the project, and the following rules keep it truthful.
   per theme, one arrow per dependency between themes, then the transitive reduction. When a
   ``Depends on'' line changes, the arrows into the corresponding node are rechecked (the
   grouping of milestones into nodes is written next to the figure in \cref{ssec:intro-graph}).
+\item A Lean listing may only use Unicode characters that \lean{\lstuniRanges} in
+  \file{papers/preamble.tex} covers. The \texttt{listings} package cannot place a character it
+  does not know: it prints such a character before the characters it should follow, so
+  \lean{(α : Fin n → ℝ)} comes out as \lean{α( : Fin n → ℝ)},
+  \lean{t₀} as \lean{₀t}, and \lean{hα} as \lean{αh}, with no warning of
+  any kind. \texttt{make} runs \file{papers/tools/check-listings.py} before LuaLaTeX and fails
+  the build on any character that is not covered; \texttt{make check-listings} runs it alone.
+\item A character that the mono font does not have goes in an \texttt{lstlisting}, never in
+  \lean{\lean{...}} or \lean{\file{...}}. Those two are \lean{\path}, and \lean{\path} does not
+  reach the \texttt{latinmodern-math} fallback that the preamble installs on DejaVu Sans Mono, so
+  a character the mono font lacks (\texttt{ℓ}, \texttt{𝒟}, \texttt{𝔼}, \dots) is simply \emph{dropped}
+  from the PDF; LuaTeX records it in \file{main.log} as \texttt{Missing character}, but only as a
+  warning. \texttt{make} therefore runs \texttt{make check-glyphs} after LuaLaTeX, which fails the
+  build on any such line.
+\item When a definition the book plans turns out to exist in Mathlib, the book switches to
+  Mathlib's, and a statement keeps only the hypotheses it actually needs. This is why the mean and
+  the centered vector are \lean{Finset.expect} and \lean{Fintype.balance} rather than a local
+  \lean{mean} and \lean{center}, and why translation and dilation are \lean{Polynomial.taylor} and
+  \lean{Polynomial.scaleRoots} (session \file{records/20260914_030224}).
 \end{enumerate}
 
 Build the book with \texttt{make} in \file{papers/} (\texttt{make clean} removes everything generated, including the PDF); the
-Unicode in Lean listings requires LuaLaTeX or XeLaTeX.
+Unicode in Lean listings requires LuaLaTeX or XeLaTeX, and \texttt{python3} for the listing
+check that \texttt{make} runs first. The glyph check that it runs last needs only \texttt{grep}.

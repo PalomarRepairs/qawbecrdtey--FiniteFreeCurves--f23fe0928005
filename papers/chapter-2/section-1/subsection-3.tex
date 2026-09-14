@@ -24,27 +24,39 @@ A polynomial \lean{p : ℝ[X]} is \emph{real-rooted} if \lean{p.Splits}. It is
 /-- A real polynomial is real-rooted when it splits over `ℝ`. -/
 abbrev RealRooted (p : ℝ[X]) : Prop := p.Splits
 
-theorem realRooted_iff_card_roots (p : ℝ[X]) :
-    RealRooted p ↔ p.roots.card = p.natDegree
-
 /-- Real-rooted with pairwise distinct roots. -/
 structure SimpleRooted (p : ℝ[X]) : Prop where
   realRooted : RealRooted p
   nodup : p.roots.Nodup
 
-theorem RealRooted.mul {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q) :
-    RealRooted (p * q)
 theorem RealRooted.of_mul_left {p q : ℝ[X]} (h : RealRooted (p * q)) (hq : q ≠ 0) :
     RealRooted p
+theorem RealRooted.of_mul_right {p q : ℝ[X]} (h : RealRooted (p * q)) (hp : p ≠ 0) :
+    RealRooted q
 \end{lstlisting}
 \deps{Mathlib only.}\\
-\statusplanned
+\statusdone{\lean{RealRooted}, \lean{SimpleRooted}, \lean{RealRooted.of_mul_left},
+\lean{RealRooted.of_mul_right}. The root count, products and divisors are taken straight from
+Mathlib (\lean{Polynomial.splits_iff_card_roots}, \lean{Polynomial.Splits.natDegree_eq_card_roots},
+\lean{Polynomial.Splits.mul}, \lean{Polynomial.Splits.prod}, \lean{Polynomial.Splits.of_dvd}) and
+are not restated}{records/20260914_030224}
 \end{milestone}
 
 \begin{leannote}
 \lean{abbrev} rather than \lean{def} makes \lean{RealRooted p} unfold to \lean{p.Splits}
-automatically, so every Mathlib lemma about \lean{Splits} applies without a conversion step. The
-predicate is nonetheless named, because ``real-rooted'' is the word used on every page of the paper
-and the docstrings should read like the paper. The zero polynomial splits vacuously and has no
-roots; the project always pairs \lean{RealRooted} with \lean{Monic}, which excludes it.
+automatically, so every Mathlib lemma about \lean{Splits} applies without a conversion step, and
+the project uses them directly instead of renaming them. The predicate is nonetheless named,
+because ``real-rooted'' is the word used on every page of the paper and the docstrings should read
+like the paper. The zero polynomial splits vacuously and has no roots; the project always pairs
+\lean{RealRooted} with \lean{Monic}, which excludes it.
+
+One caveat comes with the \lean{abbrev}. Unification sees through it, so \lean{exact},
+\lean{apply} and \lean{refine} accept a \lean{Splits} lemma where a \lean{RealRooted} goal is
+expected; but \lean{rw} matches syntactically and does \emph{not}, so
+\lean{rw [Polynomial.splits_iff_card_roots]} fails on a goal displayed as \lean{RealRooted p}.
+Write \lean{refine Polynomial.splits_iff_card_roots.2 ?_} instead. The two lemmas kept in the box
+are the ones Mathlib does not have in this form: Mathlib's \lean{Polynomial.splits_mul'} states
+the two-sided iff \lean{(p * q).Splits ↔ (p.Splits ∨ q = 0) ∧ (q.Splits ∨ p = 0)}, from which each
+of them is one \lean{Or.resolve_right}. Neither nonvanishing hypothesis can be dropped: \lean{p * 0}
+is the zero polynomial, which splits whatever \lean{p} is.
 \end{leannote}

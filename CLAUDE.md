@@ -36,6 +36,11 @@ book's Lean listings were validated; see `records/20260912_082729`).
 
 The book: `make` in `papers/` builds `main.pdf` (LuaLaTeX + biber via latexmk); `make clean`
 removes everything generated, including the PDF. Build products are git-ignored.
+`make` also runs two guards, both of which fail the build, because both failures they catch are
+otherwise silent: `papers/tools/check-listings.py` before LuaLaTeX, for Unicode characters the
+`listings` package cannot place, and `make check-glyphs` after it, for characters LuaTeX had to
+drop for want of a glyph (see "Unicode in Lean listings" below). Either can be run on its own
+(`make check-listings`, `make check-glyphs`).
 
 ### Searching Mathlib
 
@@ -77,7 +82,27 @@ paper in readable form, so read the book's chapter first and consult the PDF onl
   trailing `.` in names, etc.).
 - `relaxedAutoImplicit = false`: only single-letter auto-bound implicits are allowed. Declare
   variables explicitly.
+- `weak.linter.style.header = false`: the one Mathlib style linter that is off, since this is not
+  a Mathlib file and carries no copyright header. Every other linter warning is still to be fixed.
 - `maxSynthPendingDepth = 3`, `pp.unicode.fun = true`.
+
+**Unicode in Lean listings (the book).** `listings` only knows how to typeset characters up to
+U+00FF. Anything above that used to be emitted before the characters it should follow, silently:
+`(α : Fin n → ℝ)` printed as `α( : Fin n → ℝ)`, `t₀` as `₀t`, `hα` as `αh`. `papers/preamble.tex` now extends
+listings' extended-character table over the code blocks Lean notation uses (`\lstuniRanges`);
+a character outside those blocks reverts to the old behaviour with no warning, so
+the check that `make` runs lists any such character, and `\lstuniRanges` and the
+`RANGES` table in `papers/tools/check-listings.py` must be extended together. Fixed in
+`records/20260914_003817`.
+
+**Characters with no glyph (the book).** A second, unrelated silent failure: the mono font is
+DejaVu Sans Mono, which lacks many of the characters Lean uses (`ℓ`, `𝒟`, `𝔼`, …).
+`papers/preamble.tex` gives it a luaotfload fallback to `latinmodern-math.otf`, which covers them
+— but only inside normal text and `lstlisting`. It does **not** apply inside `\lean{}` and
+`\file{}`, which are `\path`: there the character is dropped from the PDF and LuaTeX only writes
+`Missing character:` into `main.log`, so the build succeeds with the character simply absent. Use
+such a character in an `lstlisting`, never in `\lean{}`. `make check-glyphs` greps the log and
+fails the build on any dropped character. Found in `records/20260914_030224`.
 
 Pitfalls found at this Mathlib version (details in `records/20260912_082729`): the root-namespace
 `Finset.antidiagonal` resolves to the `Set.IsPWO` version, so write
@@ -158,8 +183,8 @@ What is planned to be proved where (from the book):
 - `FiniteFreeCurves.lean` is the library root and must `import` every module under
   `FiniteFreeCurves/`. A file not reachable from the root is not built by `lake build`. The same
   holds for each subproject's root module.
-- `FiniteFreeCurves/Basic.lean` is the template placeholder (`def hello := "world"`); replace it
-  rather than building on it.
+- The template placeholder `FiniteFreeCurves/Basic.lean` is gone (deleted when the modules of
+  `Polynomial/` landed); do not recreate it.
 - Organise modules by the paper's sections, following the planned file table in the book's
   Appendix A.1.3: `Polynomial/`, `Convolution/`, `Score/`, `Curve/`, `Equality/`,
   `Contraction/`, `Tangent/`, `Geometry/`. One paper concept per file, small files.
@@ -204,6 +229,24 @@ to a book section and a planned Lean name. Design decisions already taken in the
 defined by the coefficient formula, `H_{n,τ}` by the heat operator, root vectors as `Fin n → ℝ`,
 roots as Mathlib multisets, Jacobian as `fderiv`, ternary forms as families `ℝ → ℝ → ℝ[X]`) are
 binding unless a session records a reason to change them.
+
+**Use Mathlib's definition whenever one exists, and keep hypotheses minimal** (the user's
+instruction, `records/20260914_030224`). This outranks a book design decision: if the book plans a
+definition Mathlib already has, change the book. Already applied, and the reason the names below
+are what they are — do not reintroduce the left-hand column:
+
+| was | is |
+|---|---|
+| `translate a p` | `Polynomial.taylor (-a) p` |
+| `dilate n c p` | `Polynomial.scaleRoots p c` (no `c ≠ 0` anywhere) |
+| `mean ρ` | `Finset.expect`, i.e. `𝔼 i, ρ i` |
+| `center ρ` | `Fintype.balance ρ` |
+| `realRooted_iff_card_roots`, `RealRooted.card_roots`, `RealRooted.mul` | the `Polynomial.Splits` lemmas themselves |
+
+Before adding a definition, search Mathlib for it (`lake exe loogle`, `grep`), and before adding a
+hypothesis, check whether the statement is in fact true without it — Lean's `x/0 = 0`, `0⁻¹ = 0`
+and the empty-`Finset` conventions usually make the `n = 0` case come out right on its own, so
+`[NeZero n]` is more often an artifact of a proof than a part of a statement.
 
 ## The book (`papers/`)
 

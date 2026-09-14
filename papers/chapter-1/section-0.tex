@@ -32,6 +32,8 @@ book are numbered by chapter, for example \cref{thm:defect} is the book's versio
 Theorem~1.1.
 
 \medskip
-\noindent\textbf{Status of the project.} At the time of this draft, no Lean code beyond the project
-skeleton exists. Every milestone box therefore carries the status ``planned''. The status lines
-are updated as the code is written.
+\noindent\textbf{Status of the project.} Every milestone box carries a status line, ``planned''
+until the Lean code exists and ``done'' (naming the declarations and the session record) once it
+does. As of session \file{records/20260914_013701} the whole of \cref{ch:poly} is done: the five
+modules under \file{FiniteFreeCurves/Polynomial/} compile with no \lean{sorry}. Everything from
+\cref{ch:conv} on is planned. \Cref{ssec:tables-status} keeps the summary.

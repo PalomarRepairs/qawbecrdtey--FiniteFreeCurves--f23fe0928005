@@ -46,20 +46,21 @@ more) and $\mean\gamma=\mean\alpha+\mean\beta$. Homogenizing,
 \begin{milestone}[label=ms:split]{Theorem 1.2}{FiniteFreeCurves/Curve/Split.lean}
 \begin{lstlisting}
 /-- Paper eq. (42): translating the velocities shears the curve. -/
-theorem curvePoly_center_velocity (α β u v : Fin n → ℝ) (y t : ℝ) :
+theorem curvePoly_balance_velocity (α β u v : Fin n → ℝ) (y t : ℝ) :
     curvePoly α β u v y t =
-      translate (t * (mean u + mean v)) (curvePoly α β (center u) (center v) y t)
+      taylor (-(t * ((𝔼 i, u i) + 𝔼 i, v i)))
+        (curvePoly α β (Fintype.balance u) (Fintype.balance v) y t)
 
 /-- Paper eq. (46): the explicit factorization on the split locus. -/
 theorem curvePoly_split_of_mem (a b c : ℝ) (y t : ℝ) :
-    curvePoly α β (a • 1 + c • center α) (b • 1 + c • center β) y t =
-      ∏ i, (X - C (y * rootMap α β i + t * (a + b + c * center (rootMap α β) i)))
+    curvePoly α β (a • 1 + c • Fintype.balance α) (b • 1 + c • Fintype.balance β) y t =
+      ∏ i, (X - C (y * rootMap α β i + t * (a + b + c * Fintype.balance (rootMap α β) i)))
 
 /-- Paper Theorem 1.2: classification of split finite free curves. -/
 theorem splitsIntoLines_iff (hn : 2 ≤ n) (hα : Function.Injective α)
     (hβ : Function.Injective β) :
     SplitsIntoLines (curvePoly α β u v) ↔
-      ∃ a b c : ℝ, u = a • 1 + c • center α ∧ v = b • 1 + c • center β
+      ∃ a b c : ℝ, u = a • 1 + c • Fintype.balance α ∧ v = b • 1 + c • Fintype.balance β
 \end{lstlisting}
 \deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:conv-additivity}, \ms{ms:curvepoly}, \ms{ms:lemma34}.}\\
 \statusassumed

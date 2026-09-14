@@ -27,12 +27,24 @@ theorem RealRooted.iterate_derivative {p : ℝ[X]} (hp : RealRooted p) (k : ℕ)
 /-- The derivative of a simple-rooted polynomial is simple-rooted. -/
 theorem SimpleRooted.derivative {p : ℝ[X]} (hp : SimpleRooted p) : SimpleRooted (derivative p)
 \end{lstlisting}
-\deps{Milestone~\ms{ms:realrooted}.}\\
-\statusplanned
+\deps{Milestone~\ms{ms:realrooted}; the third statement uses Milestone~\ms{ms:deriv-roots}.}\\
+\statusdone{\lean{RealRooted.derivative}, \lean{RealRooted.iterate_derivative},
+\lean{SimpleRooted.derivative}}{records/20260914_013701}
 \end{milestone}
 
 The third statement is the case of the first with all multiplicities one: the $n-1$ roots of $p'$
-are then strictly between consecutive roots of $p$, hence distinct. Its proof in Lean goes through
-the strict version of Rolle in Mathlib (\lean{exists_deriv_eq_zero} on each interval
-$(\alpha_i,\alpha_{i+1})$) rather than through counting, because counting does not see where the
-roots are.
+are then strictly between consecutive roots of $p$, hence distinct. The plan had been to prove it
+through the strict version of Rolle in Mathlib (\lean{exists_deriv_eq_zero} on each interval
+$(\alpha_i,\alpha_{i+1})$). In the end it is a two-line consequence of the multiplicity lemma of
+\cref{ssec:poly-mult}: a root $t$ of $p'$ is either a root of $p$, where its multiplicity in $p'$
+is $1-1=0$ (Mathlib's \lean{derivative_rootMultiplicity_of_root}), or not, where it is at most $1$
+by \lean{RealRooted.rootMultiplicity_derivative_le_one}. Both statements live in the same file,
+with the multiplicity lemma first.
+
+\begin{leannote}
+Inside a declaration named \lean{RealRooted.foo} the namespace \lean{RealRooted} is open, so once
+\lean{RealRooted.derivative} exists the bare name \lean{derivative} inside any later statement
+in the \lean{RealRooted} namespace refers to it, not to \lean{Polynomial.derivative}, and the
+statement fails to elaborate with a puzzling type error. The Lean file therefore writes
+\lean{Polynomial.derivative} in full; the listings above use the short name for readability.
+\end{leannote}

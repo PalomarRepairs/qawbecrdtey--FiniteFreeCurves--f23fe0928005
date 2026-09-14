@@ -1,11 +1,12 @@
 \subsection{Current status}\label{ssec:tables-status}
 
-As of this draft (September 2026), no Lean module of the library exists; the repository contains
-the project skeleton, the pinned toolchain, this book, and the session records. The definitions and
-theorem statements displayed in \cref{ch:poly,ch:conv,ch:score,ch:curve,ch:defect,ch:split,ch:equality},
+As of session \file{records/20260914_013701} (September 2026), the library consists of the five
+modules of \cref{ch:poly} (\file{FiniteFreeCurves/Polynomial/}), all proved, with no \lean{sorry}
+and no linter warning; every other milestone is planned. The definitions and
+theorem statements displayed in \cref{ch:conv,ch:score,ch:curve,ch:defect,ch:split,ch:equality},
 and the interface declarations of \cref{ch:walsh,ch:fujie,ch:hv}, were checked to elaborate against Mathlib
 \lean{v4.33.1} in a scratch file (with \lean{sorry} for every proof); the result of that check is
-recorded in the session summary that produced this draft. Statements in \cref{ch:contraction,ch:collision,ch:geometry}
+recorded in the session summary that produced the first draft (\file{records/20260912_082729}). Statements in \cref{ch:contraction,ch:collision,ch:geometry}
 that mention helper objects not yet defined (\lean{CollisionData}, \lean{Composition'},
 \lean{curvePolyAffine}, \lean{localEq}) are shapes, not checked code.
 
@@ -15,7 +16,7 @@ that mention helper objects not yet defined (\lean{CollisionData}, \lean{Composi
 \toprule
 Item & Status & Where recorded\\
 \midrule
-Lean library & not started & \file{records/}\\
+Lean library & \cref{ch:poly} done (five modules, no \lean{sorry}); the rest not started & \file{records/20260914_013701}\\
 Assumptions (Walsh, Fujie (ii), Helton--Vinnikov) & not yet stated in Lean & \cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}\\
 Subproject libraries (\file{Walsh/}, \file{Fujie/}, \file{HeltonVinnikov/}) & directories created, empty, not yet declared in \file{lakefile.toml} & \cref{ssec:intro-subprojects}\\
 This book & first complete draft & \file{papers/}\\

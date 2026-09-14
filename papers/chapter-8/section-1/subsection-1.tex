@@ -38,11 +38,11 @@ $\rho\cen\gamma$ with $\norm{\rho\cen\gamma}=\norm{\rho(\cen\alpha\oplus\cen\bet
 \begin{lstlisting}
 /-- `α` is, up to translation, the root vector of `H_{n,τ}`. -/
 def IsHermiteRoots (α : Fin n → ℝ) (τ : ℝ) : Prop :=
-  ∃ m : ℝ, rootPoly α = translate m (heatPoly n τ)
+  ∃ m : ℝ, rootPoly α = taylor m (heatPoly n τ)
 
 /-- A radial score forces Hermite roots (paper eq. (52)). -/
 theorem isHermiteRoots_of_score_eq_smul (hα : Function.Injective α) {c : ℝ} (hc : 0 < c)
-    (h : score α = c • center α) : IsHermiteRoots α (1 / (2 * c))
+    (h : score α = c • Fintype.balance α) : IsHermiteRoots α (1 / (2 * c))
 
 /-- Paper Proposition 4.1. -/
 theorem weighted_score_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)

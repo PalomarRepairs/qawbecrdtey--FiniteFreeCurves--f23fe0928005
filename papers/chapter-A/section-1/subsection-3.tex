@@ -8,8 +8,8 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \midrule
 \file{Polynomial/RealRooted.lean} & \lean{RealRooted}, \lean{SimpleRooted}\\
 \file{Polynomial/RootVector.lean} & \lean{rootPoly}, \lean{sortedRoots}\\
-\file{Polynomial/Statistics.lean} & \lean{mean}, \lean{center}, \lean{variance}\\
-\file{Polynomial/Affine.lean} & \lean{translate}, \lean{dilate}\\
+\file{Polynomial/Statistics.lean} & \lean{variance}; mean and centering from Mathlib\\
+\file{Polynomial/Affine.lean} & \lean{rootPoly} under \lean{taylor}, \lean{scaleRoots}\\
 \file{Polynomial/Rolle.lean} & Rolle, multiplicities under differentiation\\
 \file{Convolution/Def.lean} & \lean{conv}, notation, bilinearity, commutativity\\
 \file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, derivative formula\\
@@ -54,8 +54,9 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \end{tabular}
 \end{center}
 
-The root module \file{FiniteFreeCurves.lean} imports every module of the main library; the
-placeholder \file{FiniteFreeCurves/Basic.lean} is removed when the first real module is added.
+The root module \file{FiniteFreeCurves.lean} imports every module of the main library. (The
+template placeholder \file{FiniteFreeCurves/Basic.lean} was removed when the first real modules,
+those of \file{Polynomial/}, were added in session \file{records/20260914_013701}.)
 
 The three subprojects are separate libraries in their own top-level directories
 (\cref{ssec:intro-subprojects}), each with a root module of the same name.

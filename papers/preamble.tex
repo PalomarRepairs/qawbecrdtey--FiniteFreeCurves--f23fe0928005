@@ -40,6 +40,49 @@
 \definecolor{assumptionframe}{RGB}{190,110,40}
 
 % ---------------------------------------------------------------- Lean listings
+% Unicode inside lstlisting.  listings only knows how to *process* characters up to U+00FF
+% (its \lst@DefEC table); anything above that is handed straight to the typesetter while the
+% characters around it are still sitting in listings' output buffer, so it comes out in the
+% wrong place: `(α : Fin n → ℝ)` printed as `α( : Fin n → ℝ)`, `t₀` as `₀t`, `hα` as `αh`.
+% The fix is to extend that table, which is what \lstuniRange does: it registers every
+% character of a code-point range the way listings registers U+0080-U+00FF, namely as an
+% extended character processed by \lst@ProcessLetter.
+%
+% The `~` and `/` below must keep the catcodes they have in this file (active and other):
+% that is how \lst@CCECUse distinguishes the character it defines from the character it
+% writes into the definition, and it is why the two \lccode assignments are needed.
+%
+% If a Lean listing ever uses a character outside the ranges selected below it will be
+% misplaced again, silently.  tools/check-listings.py, which `make` runs before LuaLaTeX,
+% reports any such character; add the missing block to \lstuniRanges when it does.
+\makeatletter
+\newcount\lstuni@c
+\def\lstuniRange#1#2{%
+  \lstuni@c=#1\relax
+  \loop\ifnum\lstuni@c<\numexpr#2+1\relax
+    \lccode`\~=\lstuni@c \lccode`\/=\lstuni@c
+    \lowercase{\lstuni@one~/}%
+    \advance\lstuni@c\@ne
+  \repeat}
+\def\lstuni@one#1#2{%
+  \ifnum\catcode`#1=\active
+    \lst@CCECUse@\lst@ProcessLetter#1#2%
+  \else
+    \lst@ifactivechars \catcode`#1=\active \fi
+    \def#1{\lst@ProcessLetter#2}%
+  \fi}
+% The code blocks Lean notation draws on.  U+0080-U+00FF listings already handles itself.
+\def\lstuniRanges{%
+  \lstuniRange{"100}{"4FF}%    Latin Extended-A/B, IPA, modifiers, combining marks, Greek, Cyrillic
+  \lstuniRange{"1D00}{"1DBF}%  phonetic extensions: superscript and subscript letters
+  \lstuniRange{"2000}{"27FF}%  punctuation, sub/superscripts, letterlike, arrows, operators, brackets
+  \lstuniRange{"2900}{"2BFF}%  supplemental arrows and operators
+  \lstuniRange{"2C60}{"2C7F}%  Latin Extended-C
+  \lstuniRange{"1D400}{"1D7FF}% mathematical alphanumeric symbols
+}
+\lst@AddToHook{SelectCharTable}{\lstuniRanges}
+\makeatother
+
 \lstdefinelanguage{Lean}{
   keywords={theorem,lemma,def,noncomputable,structure,class,instance,where,namespace,end,open,
     section,variable,universe,import,example,abbrev,by,fun,have,show,from,let,in,with,match,
@@ -135,6 +178,8 @@
 }
 % status tags inside milestone boxes
 \newcommand{\statusplanned}{\textcolor{milestoneframe}{\textbf{Status:} planned, no Lean code yet}}
+% \statusdone{Lean declarations}{records/YYYYMMDD_HHMMSS}: the milestone is proved in the library
+\newcommand{\statusdone}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; session \file{#2}}}
 \newcommand{\statusassumed}{\textcolor{assumptionframe}{\textbf{Status:} to be taken as an assumption first, proved later}}
 \newcommand{\deps}[1]{\textbf{Depends on:} #1}
 \newcommand{\paperref}[1]{\textbf{Paper:} #1}

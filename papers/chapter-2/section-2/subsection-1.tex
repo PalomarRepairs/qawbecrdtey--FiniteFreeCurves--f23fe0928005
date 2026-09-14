@@ -22,10 +22,11 @@ theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
     SimpleRooted (rootPoly α) ↔ Function.Injective α
 theorem eval_rootPoly (α : Fin n → ℝ) (x : ℝ) :
     (rootPoly α).eval x = ∏ i, (x - α i)
-theorem rootPoly_eq_of_perm (σ : Equiv.Perm (Fin n)) : rootPoly (α ∘ σ) = rootPoly α
+theorem rootPoly_comp_perm (α : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
+    rootPoly (α ∘ σ) = rootPoly α
 \end{lstlisting}
 \deps{Milestone~\ms{ms:realrooted}.}\\
-\statusplanned
+\statusdone{\lean{rootPoly} and the seven lemmas listed, in the order shown}{records/20260914_013701}
 \end{milestone}
 
 \begin{leannote}

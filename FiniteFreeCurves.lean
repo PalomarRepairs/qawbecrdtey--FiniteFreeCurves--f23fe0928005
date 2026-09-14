@@ -1,1 +1,8 @@
-import FiniteFreeCurves.Basic
+module
+
+-- The root module of the main library: every module under `FiniteFreeCurves/` is imported here.
+public import FiniteFreeCurves.Polynomial.RealRooted
+public import FiniteFreeCurves.Polynomial.RootVector
+public import FiniteFreeCurves.Polynomial.Statistics
+public import FiniteFreeCurves.Polynomial.Affine
+public import FiniteFreeCurves.Polynomial.Rolle

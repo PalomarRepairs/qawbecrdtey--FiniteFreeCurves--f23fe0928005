@@ -12,7 +12,8 @@ theorem exists_symm_pencil (α β u v : Fin n → ℝ) :
 
 /-- The Jacobian defect `‖w‖² - ‖Jw‖² + 2n ū v̄`. -/
 noncomputable def defect (α β u v : Fin n → ℝ) : ℝ :=
-  (∑ i, (u i) ^ 2 + ∑ i, (v i) ^ 2) - ∑ i, (jacobian α β (u, v) i) ^ 2 + 2 * n * mean u * mean v
+  (∑ i, (u i) ^ 2 + ∑ i, (v i) ^ 2) - ∑ i, (jacobian α β (u, v) i) ^ 2
+    + 2 * n * (𝔼 i, u i) * (𝔼 i, v i)
 
 /-- Paper Theorem 1.1, eq. (10): the matrix defect identity, for every representation and
 every increasingly ordered orthonormal eigenbasis `U` of `A`. -/

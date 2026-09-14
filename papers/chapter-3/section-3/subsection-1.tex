@@ -23,11 +23,11 @@ $\pi$; average. For dilation, $\prod_r(x-c\alpha_r-c\beta_{\pi(r)})=c^n\prod_r(x
 
 \begin{milestone}[label=ms:conv-covariance]{Covariance of $\ffc$}{FiniteFreeCurves/Convolution/Covariance.lean}
 \begin{lstlisting}
-theorem translate_conv (a b : ℝ) (α β : Fin n → ℝ) :
+theorem taylor_conv (a b : ℝ) (α β : Fin n → ℝ) :
     rootPoly (fun i => α i + a) ⊞[n] rootPoly (fun i => β i + b) =
-      translate (a + b) (rootPoly α ⊞[n] rootPoly β)
-theorem dilate_conv {c : ℝ} (hc : c ≠ 0) (α β : Fin n → ℝ) :
-    rootPoly (c • α) ⊞[n] rootPoly (c • β) = dilate n c (rootPoly α ⊞[n] rootPoly β)
+      taylor (-(a + b)) (rootPoly α ⊞[n] rootPoly β)
+theorem scaleRoots_conv (c : ℝ) (α β : Fin n → ℝ) :
+    rootPoly (c • α) ⊞[n] rootPoly (c • β) = (rootPoly α ⊞[n] rootPoly β).scaleRoots c
 \end{lstlisting}
 \deps{Milestones~\ms{ms:affine}, \ms{ms:perm}.}\\
 \statusplanned
@@ -35,4 +35,7 @@ theorem dilate_conv {c : ℝ} (hc : c ≠ 0) (α β : Fin n → ℝ) :
 
 The dilation identity for $c<0$ is also true and also used: in the proof of Theorem~1.2 the paper
 notes that equation~(45) ``holds as an unordered root multiset when $1+ct<0$''. This is exactly
-why the polynomial form of the statement, with no ordering, is the primary one.
+why the polynomial form of the statement, with no ordering, is the primary one. In Lean it holds
+for every $c$ including $c=0$, where both sides are $X^n$, so \lean{scaleRoots_conv} carries no
+hypothesis on $c$ at all (\cref{ssec:poly-affine-ops}); the restriction $c\ne0$ in the proposition
+above is only needed to write the dilation as $c^nf(x/c)$.

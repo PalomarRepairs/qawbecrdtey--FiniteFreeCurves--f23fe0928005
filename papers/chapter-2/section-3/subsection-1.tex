@@ -10,33 +10,64 @@ The normalizing factor $c^n$ keeps the polynomial monic. The paper uses both for
 polynomials, $H_{n,\tau}=\sqrt\tau*\He_n$, and for the entropy-power normalization
 $A^{-1/2}*p$ in Theorem~4.4.
 
+Both operations are already in Mathlib, so the project uses them rather than defining its own.
+Translation is \lean{Polynomial.taylor r}, the map $p\mapsto p(X+r)$, which is bundled as a linear
+map \lean{ℝ[X] →ₗ[ℝ] ℝ[X]}; the paper's translation by $a$ is \lean{taylor (-a)}. Dilation is
+\lean{Polynomial.scaleRoots p c}, defined by its coefficients,
+\begin{lstlisting}
+theorem Polynomial.coeff_scaleRoots (p : R[X]) (s : R) (i : ℕ) :
+    (scaleRoots p s).coeff i = p.coeff i * s ^ (p.natDegree - i)
+\end{lstlisting}
+which is $c^n p(x/c)$ written so that it does not divide by $c$. What this project has to add is
+only the interaction of the two with $P_{\alpha}$ and with the variance.
+
 \begin{milestone}[label=ms:affine]{Translation and dilation}{FiniteFreeCurves/Polynomial/Affine.lean}
 \begin{lstlisting}
-/-- Translate every root by `a`: `p(x) ↦ p(x - a)`. -/
-noncomputable def translate (a : ℝ) (p : ℝ[X]) : ℝ[X] := p.comp (X - C a)
-/-- Dilate every root by `c`: `c ∗ p = cⁿ p(x / c)`, for `p` of degree `n` (paper, after Thm 1.5). -/
-noncomputable def dilate (n : ℕ) (c : ℝ) (p : ℝ[X]) : ℝ[X] := C (c ^ n) * p.comp (C c⁻¹ * X)
+theorem taylor_rootPoly (r : ℝ) (α : Fin n → ℝ) :
+    taylor r (rootPoly α) = rootPoly (fun i => α i - r)
+theorem scaleRoots_prod_X_sub_C {ι : Type*} (s : Finset ι) (f : ι → ℝ) (c : ℝ) :
+    (∏ i ∈ s, (X - C (f i))).scaleRoots c = ∏ i ∈ s, (X - C (f i * c))
+theorem scaleRoots_rootPoly (c : ℝ) (α : Fin n → ℝ) :
+    (rootPoly α).scaleRoots c = rootPoly (c • α)
 
-theorem translate_rootPoly (a : ℝ) (α : Fin n → ℝ) :
-    translate a (rootPoly α) = rootPoly (fun i => α i + a)
-theorem dilate_rootPoly {c : ℝ} (hc : c ≠ 0) (α : Fin n → ℝ) :
-    dilate n c (rootPoly α) = rootPoly (c • α)
-theorem dilate_dilate (hb : b ≠ 0) (hc : c ≠ 0) : dilate n b (dilate n c p) = dilate n (b * c) p
-theorem mean_smul (c : ℝ) (α : Fin n → ℝ) : mean (c • α) = c * mean α
-theorem variance_smul (c : ℝ) (α : Fin n → ℝ) : variance (c • α) = c ^ 2 * variance α
-theorem variance_add_const (a : ℝ) (α : Fin n → ℝ) :
-    variance (fun i => α i + a) = variance α
+theorem balance_smul (c : ℝ) (ρ : Fin n → ℝ) :
+    Fintype.balance (c • ρ) = c • Fintype.balance ρ
+theorem balance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
+    Fintype.balance (fun i => ρ i + a) = Fintype.balance ρ
+theorem variance_smul (c : ℝ) (ρ : Fin n → ℝ) : variance (c • ρ) = c ^ 2 * variance ρ
+theorem variance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
+    variance (fun i => ρ i + a) = variance ρ
 \end{lstlisting}
 \deps{Milestones~\ms{ms:rootpoly}, \ms{ms:statistics}.}\\
-\statusplanned
+\statusdone{The seven lemmas listed. The operations themselves are Mathlib's
+\lean{Polynomial.taylor} and \lean{Polynomial.scaleRoots}; the earlier \lean{translate} and
+\lean{dilate} and their four purely algebraic lemmas were removed in favour of
+\lean{taylor_zero}, \lean{taylor_taylor}, \lean{scaleRoots_one} and \lean{scaleRoots_mul}, and
+\lean{mean_smul} and \lean{mean_add_const} in favour of \lean{Finset.smul_expect} and
+\lean{Finset.expect_add_distrib}}{records/20260914_030224}
 \end{milestone}
 
 \begin{leannote}
-\lean{dilate} takes the degree \lean{n} as an explicit argument rather than reading it off
-\lean{p.natDegree}. With the latter, \lean{dilate c 0} and \lean{dilate c (C 1)} would both have
-exponent $0$ and every lemma would need a degree side condition to be stated. Passing \lean{n}
-makes \lean{dilate n c} a linear map on \lean{ℝ[X]} for each \lean{n}, which is what the
-bilinearity arguments in \cref{ch:conv,ch:collision} need. Dilation by $c=0$ is meaningless; the
-lemmas carry \lean{c ≠ 0}. Only $c>0$ occurs in the paper, but nothing in the algebra needs the
-sign.
+The earlier \lean{dilate n c p = C (c ^ n) * p.comp (C c⁻¹ * X)} took the degree $n$ as an explicit
+argument, so as not to read it off \lean{p.natDegree} and need a degree side condition on every
+lemma, and it carried \lean{c ≠ 0} wherever roots were read off a dilation, because of the $c^{-1}$.
+Mathlib's \lean{scaleRoots} needs neither. It reads the degree off \lean{p.natDegree} but never
+divides, so it behaves correctly at $c=0$, where it returns \lean{p.leadingCoeff • X ^ p.natDegree};
+since $P_{0\cdot\alpha}=X^n$, the identity \lean{scaleRoots_rootPoly} then holds for
+\emph{every} $c$, with no hypothesis at all. It is also better supplied: \lean{natDegree_scaleRoots},
+\lean{monic_scaleRoots_iff}, \lean{roots_scaleRoots}, \lean{rootMultiplicity_scaleRoots} and
+\lean{Polynomial.Splits.scaleRoots} all come for free, and \lean{scaleRoots_mul} is the composition
+law $b*(c*p)=(bc)*p$.
+
+Likewise \lean{taylor} is already the linear map on \lean{ℝ[X]} that the bilinearity arguments in
+\cref{ch:conv,ch:collision} need, and it brings \lean{natDegree_taylor}, \lean{leadingCoeff_taylor},
+\lean{taylor_mul} and \lean{taylor_taylor}. Only the direction has to be watched: \lean{taylor r}
+is $p\mapsto p(X+r)$, which moves each root \emph{down} by $r$, hence the \lean{α i - r} in
+\lean{taylor_rootPoly} where the old \lean{translate_rootPoly} had \lean{α i + a}.
+
+The mean of a translated vector is $\mean\alpha+a$ only for $n\ne0$ (for $n=0$ both means are $0$),
+which is why the old \lean{mean_add_const} carried \lean{[NeZero n]}. Stating the same fact about
+the \emph{centered} vector removes the hypothesis: \lean{balance_add_const} holds for every $n$,
+because for $n=0$ both sides are functions out of an empty type. \lean{variance_add_const} is then
+immediate from it, and no lemma in this file needs \lean{[NeZero n]}.
 \end{leannote}

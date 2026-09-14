@@ -22,7 +22,7 @@ $\Fn$ could be a \lean{MvPolynomial (Fin (2 * n + 1)) ℝ}, and Mathlib has
 is through its restriction to a line or a plane in $(\zeta,\eta)$-space, where it becomes a
 univariate polynomial in $x$ whose coefficients depend polynomially on one or two real parameters.
 The Lean object is therefore the \emph{family} \lean{fun ζ η => rootPoly ζ ⊞[n] rootPoly η} of
-univariate polynomials, and homogeneity~\eqref{eq:Fn-homog} is the lemma \lean{dilate_conv}
+univariate polynomials, and homogeneity~\eqref{eq:Fn-homog} is the lemma \lean{scaleRoots_conv}
 (Milestone~\ms{ms:conv-covariance}) together with the fact that \lean{rootPoly (λ • ζ)} is the dilation of
 \lean{rootPoly ζ}. This keeps all polynomial manipulations in \lean{ℝ[X]}, where the API is rich.
 \end{leannote}

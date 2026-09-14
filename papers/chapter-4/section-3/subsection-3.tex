@@ -30,7 +30,8 @@ theorem heatPoly_ode (n : ℕ) (τ : ℝ) :
     τ • derivative (derivative (heatPoly n τ)) - X * derivative (heatPoly n τ)
       + (n : ℝ) • heatPoly n τ = 0
 theorem simpleRooted_heatPoly {τ : ℝ} (hτ : 0 < τ) : SimpleRooted (heatPoly n τ)
-theorem mean_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) : mean (sortedRoots n (heatPoly n τ)) = 0
+theorem expect_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
+    𝔼 i, sortedRoots n (heatPoly n τ) i = 0
 theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 1 ≤ n) :
     variance (sortedRoots n (heatPoly n τ)) = (n - 1) * τ
 /-- Paper eq. (27): the radial score of Hermite roots. -/

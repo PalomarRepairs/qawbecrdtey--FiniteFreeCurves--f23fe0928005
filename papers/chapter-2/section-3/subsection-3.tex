@@ -12,14 +12,18 @@ The second half is a counting consequence: for real-rooted $p$ of degree $n$ wit
 $c_1<\dots<c_k$ of multiplicities $m_1,\dots,m_k$, the inherited roots of $p'$ account for
 $\sum(m_{\ell}-1)=n-k$ roots, Rolle supplies $k-1$ further roots in the $k-1$ open gaps, and
 $(n-k)+(k-1)=n-1=\deg p'$ leaves no room for anything else, in particular no room for a gap root
-to be multiple.
+to be multiple. The Lean proof is exactly this count, with the multiset identity
+$\#\roots(p')=\sum_{a}\operatorname{count}_a$ (\lean{Multiset.toFinset_sum_count_eq}) split into
+the sum over the distinct roots of $p$ and the sum over the new roots, the inherited part evaluated
+by \lean{derivative_rootMultiplicity_of_root}, the new part bounded below by the count at $t$ plus
+one for each other new root, and Rolle supplying ``at least $k-1$ new roots'' in the form
+\lean{card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ}; \lean{omega} finishes.
 
 \begin{milestone}[label=ms:deriv-roots]{Roots of the derivative of a real-rooted polynomial}{FiniteFreeCurves/Polynomial/Rolle.lean}
 \begin{lstlisting}
 /-- A root of `derivative p` that is not a root of the real-rooted `p` is simple. -/
-theorem RealRooted.rootMultiplicity_derivative_of_not_root {p : ℝ[X]} (hp : RealRooted p)
-    {t : ℝ} (ht : ¬ p.IsRoot t) (h : (derivative p).IsRoot t) :
-    (derivative p).rootMultiplicity t = 1
+theorem RealRooted.rootMultiplicity_derivative_le_one {p : ℝ[X]} (hp : RealRooted p)
+    {t : ℝ} (ht : ¬ p.IsRoot t) : (derivative p).rootMultiplicity t ≤ 1
 
 /-- Iterated form: a root of multiplicity `ρ ≥ 2` of `derivative^[k] p` is a root of
 multiplicity `ρ + k` of `p`. -/
@@ -27,8 +31,13 @@ theorem RealRooted.rootMultiplicity_iterate_derivative {p : ℝ[X]} (hp : RealRo
     {t : ℝ} (h : 2 ≤ (derivative^[k] p).rootMultiplicity t) :
     p.rootMultiplicity t = (derivative^[k] p).rootMultiplicity t + k
 \end{lstlisting}
-\deps{Milestone~\ms{ms:rolle}.}\\
-\statusplanned
+\deps{Milestone~\ms{ms:realrooted}; Mathlib's \lean{card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ}.}\\
+\statusdone{\lean{RealRooted.rootMultiplicity_derivative_le_one},
+\lean{RealRooted.rootMultiplicity_iterate_derivative}. The first was planned as an equality
+$=1$ under the extra hypothesis ``$t$ is a root of $p'$''; that version is false for a nonzero
+constant $p$, where $p'=0$ has every $t$ as a root of multiplicity $0$. The inequality form needs
+no hypothesis on $t$ and is what the counting argument proves; equality follows from
+\lean{rootMultiplicity_pos} whenever $t$ really is a root of $p'$}{records/20260914_013701}
 \end{milestone}
 
 This milestone is only needed in \cref{ch:collision}; it is placed here because it belongs with

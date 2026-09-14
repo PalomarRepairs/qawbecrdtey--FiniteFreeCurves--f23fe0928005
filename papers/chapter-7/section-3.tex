@@ -26,16 +26,17 @@ avoids defining the adjoint of a restricted map.
 \begin{lstlisting}
 /-- Paper eq. (47): the radial direction maps to the radial direction. -/
 theorem jacobian_radial (hα : Function.Injective α) (hβ : Function.Injective β) :
-    jacobian α β (center α, center β) = center (rootMap α β)
+    jacobian α β (Fintype.balance α, Fintype.balance β) = Fintype.balance (rootMap α β)
 /-- Paper eq. (48). -/
-theorem sum_sq_center_rootMap (hα hβ) :
-    ∑ i, (center (rootMap α β) i) ^ 2 = ∑ i, (center α i) ^ 2 + ∑ i, (center β i) ^ 2
+theorem sum_sq_balance_rootMap (hα hβ) :
+    ∑ i, (Fintype.balance (rootMap α β) i) ^ 2 =
+      ∑ i, (Fintype.balance α i) ^ 2 + ∑ i, (Fintype.balance β i) ^ 2
 
 /-- Paper Corollary 1.3: on `𝒱`, norm is preserved exactly on the radial line. -/
 theorem norm_jacobian_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
     (hβ : Function.Injective β) (hw : (u, v) ∈ separatelyCentered n) :
     ∑ i, (jacobian α β (u, v) i) ^ 2 = ∑ i, (u i) ^ 2 + ∑ i, (v i) ^ 2 ↔
-      ∃ c : ℝ, (u, v) = c • (center α, center β)
+      ∃ c : ℝ, (u, v) = c • (Fintype.balance α, Fintype.balance β)
 \end{lstlisting}
 \deps{Milestones~\ms{ms:defect-split}, \ms{ms:stam}, \ms{ms:split}.}\\
 \statusassumed
