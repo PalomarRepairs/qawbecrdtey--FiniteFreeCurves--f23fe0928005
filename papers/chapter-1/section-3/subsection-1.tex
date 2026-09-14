@@ -3,10 +3,13 @@
 \Cref{fig:deps} shows the logical dependencies between the milestones of the project, grouped
 into one node per theme. An arrow points from a result to a result that uses it. The graph is
 transitively reduced: an arrow that follows from a chain of other arrows is not drawn, so the
-dependencies of a node are all of its ancestors, not only its direct predecessors. Orange nodes
-are the external theorems of \cref{ssec:intro-assumptions}, each a subproject with its own
-chapter. The graph is the reason for the ordering of the chapters of this book, and of the Lean
-files.
+dependencies of a node are all of its ancestors, not only its direct predecessors. The external
+theorems of \cref{ssec:intro-assumptions} each have a node of their own, and a subproject and a
+chapter of their own; an orange node is one that is still taken as an assumption. Walsh's
+theorem is drawn blue because it has been proved (\file{records/20260914_055709},
+\cref{ch:walsh}); it keeps its node because the main library still reaches it only through the
+interface milestone of \cref{ch:conv}. The graph is the reason for the ordering of the chapters
+of this book, and of the Lean files.
 
 Two conventions of the drawing deserve a word. Walsh's and Fujie's theorems enter the main
 library only through the two interface milestones of \cref{ch:conv}
@@ -32,7 +35,7 @@ the root map only through the eigenvalue velocity lemma of the pencil calculus
 ]
 \node[ext] (fujie)   at (0,0) {Fujie: atom theorem (Ch.~\ref{ch:fujie})};
 \node[box] (poly)    at (2,0) {Root vectors, real-rooted polynomials (Ch.~\ref{ch:poly})};
-\node[ext] (walsh)   at (0,1) {Walsh: real-rootedness (Ch.~\ref{ch:walsh})};
+\node[box] (walsh)   at (0,1) {Walsh: real-rootedness (Ch.~\ref{ch:walsh})};
 \node[box] (conv)    at (1,1) {Convolution $\ffc$ and its two interfaces (Ch.~\ref{ch:conv})};
 \node[box] (score)   at (3,1) {Score, Fisher information, entropy (Ch.~\ref{ch:score})};
 \node[box] (hermite) at (2,2) {Hermite polynomials, heat operator (Ch.~\ref{ch:score})};
@@ -69,7 +72,7 @@ the root map only through the eigenvalue velocity lemma of the pencil calculus
 \draw[arr] (eq) -- (crit);
 \end{tikzpicture}
 \caption{Dependencies between the milestones, transitively reduced: an arrow implied by a chain
-of arrows is omitted. Orange nodes are external theorems, taken as named assumptions until
-proved.}
+of arrows is omitted. Orange nodes are external theorems still taken as named assumptions;
+Walsh's theorem is an external theorem that has been proved, so it is blue.}
 \label{fig:deps}
 \end{figure}

@@ -39,11 +39,18 @@ $f(\zeta,\dots,\zeta)=\prod_j(x-\zeta-\beta_j)$. If $x$ is a root of $p\ffc q$, 
 vanishes, so $x=\zeta+\beta_j\in A+B$ for some $j$.
 \end{proof}
 
-Two remarks on the proof. First, only half-planes are ever needed for \cref{thm:walsh}; a
-version of \cref{thm:gws} for closed half-planes suffices, and half-planes are convex, so the
-side condition on the top coefficient is not needed either. Second, the proof of \cref{thm:gws}
-itself is an induction on $n$ using the Grace apolarity theorem, or, in the half-plane case, a
-more direct argument; either way it is classical complex analysis of polynomials of the kind
-found in Marden's and in Rahman--Schmeisser's books, and none of it is in Mathlib at the pinned
-version (the search that established this is recorded in the session records; Gauss--Lucas,
-the Grace apolarity theorem, and Grace--Walsh--Szeg\H{o} are all absent).
+Three remarks on the proof, all of which shaped the formalization (\cref{sec:walsh-proofs}).
+First, only half-planes are ever needed for \cref{thm:walsh}, and \emph{open} ones suffice: the
+real line lies in $\{\operatorname{Im}z>-\varepsilon\}$ and in $\{\operatorname{Im}z<\varepsilon\}$ for every
+$\varepsilon>0$, so a root $x$ of $p\ffc q$ satisfies $\operatorname{Im}x>-\varepsilon$ and
+$\operatorname{Im}x<\varepsilon$ for every $\varepsilon$, hence is real. This avoids closed regions,
+whose version of \cref{thm:gws} needs a limiting argument. Half-planes are convex, so the side
+condition on the top coefficient is not needed either. Second, the permutation formula is not
+needed: by bilinearity of $\ffc$ and Vieta's formulas, $(P_z\ffc q)(x)$ is a linear function of the
+coefficients of $P_z$, i.e.\ of the elementary symmetric functions of $z$, which is exactly what
+``symmetric and multi-affine'' means; the formal proof works with this linear functional
+directly. Third, the proof of \cref{thm:gws} for half-planes is an induction on $n$ whose
+one-variable step is Laguerre's theorem on the polar derivative, itself a three-line computation
+with the logarithmic derivative; none of this was in Mathlib at the pinned version (Gauss--Lucas,
+Laguerre, the Grace apolarity theorem, and Grace--Walsh--Szeg\H{o} are all absent), and all of
+it is now in \file{Walsh/}.

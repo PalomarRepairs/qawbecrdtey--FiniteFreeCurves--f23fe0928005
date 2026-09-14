@@ -37,7 +37,7 @@ theorem RealRooted.derivative {p : ℝ[X]} (hp : RealRooted p) :
   have := p.derivative.card_roots'
   have := p.natDegree_derivative_le
   have := hp.natDegree_eq_card_roots
-  grind
+  lia
 
 /-- Iterated derivatives of a real-rooted polynomial are real-rooted. -/
 theorem RealRooted.iterate_derivative {p : ℝ[X]} (hp : RealRooted p) (k : ℕ) :
@@ -54,7 +54,7 @@ theorem RealRooted.rootMultiplicity_derivative_le_one {p : ℝ[X]} (hp : RealRoo
   by_cases hmem : t ∈ p'.roots
   swap
   · rw [Multiset.count_eq_zero.2 hmem]
-    grind
+    lia
   have hp0 : p ≠ 0 := fun h ↦ ht (by simp [h])
   have hcard := hp.natDegree_eq_card_roots.symm
   set S := p.roots.toFinset with hS
@@ -88,7 +88,7 @@ theorem RealRooted.rootMultiplicity_derivative_le_one {p : ℝ[X]} (hp : RealRoo
       Multiset.one_le_count_iff_mem.2 (Multiset.mem_toFinset.1
         (Finset.mem_sdiff.1 (Finset.mem_of_mem_erase h)).1)
     rw [Finset.card_erase_of_mem htDS, smul_eq_mul, mul_one] at this
-    grind
+    lia
   -- Rolle: at least `k - 1` new roots; degree bounds
   have h5 : S.card ≤ (D \ S).card + 1 :=
     p.card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ
@@ -99,7 +99,7 @@ theorem RealRooted.rootMultiplicity_derivative_le_one {p : ℝ[X]} (hp : RealRoo
     have hp' : p' ≠ 0 := fun h ↦ by simp [h] at hmem
     exact hp' (p.derivative_of_natDegree_zero (Nat.le_zero.1 (not_lt.1 h)))
   have h10 : 0 < (D \ S).card := Finset.card_pos.2 ⟨t, htDS⟩
-  grind
+  lia
 
 /-- The derivative of a simple-rooted polynomial is simple-rooted. -/
 theorem SimpleRooted.derivative {p : ℝ[X]} (hp : SimpleRooted p) :
@@ -108,7 +108,7 @@ theorem SimpleRooted.derivative {p : ℝ[X]} (hp : SimpleRooted p) :
   by_cases ha : p.IsRoot a
   · rw [count_roots, derivative_rootMultiplicity_of_root ha, ← count_roots]
     have := Multiset.nodup_iff_count_le_one.1 hp.nodup a
-    grind only
+    lia
   · exact p.derivative.count_roots ▸ hp.realRooted.rootMultiplicity_derivative_le_one ha
 
 /-- Iterated form: a root of multiplicity `ρ ≥ 2` of `derivative^[k] p` is a root of
@@ -124,9 +124,9 @@ theorem RealRooted.rootMultiplicity_iterate_derivative {p : ℝ[X]} (hp : RealRo
     have hroot : (Polynomial.derivative^[k] p).IsRoot t := by
       by_contra hn
       have := hq.rootMultiplicity_derivative_le_one hn
-      grind
+      lia
     rw [derivative_rootMultiplicity_of_root hroot] at h ⊢
-    rw [ih (by grind)]
-    grind
+    rw [ih (by lia)]
+    lia
 
 end FiniteFree

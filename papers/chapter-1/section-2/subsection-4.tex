@@ -16,9 +16,10 @@ Directory & Root module & Content\\
 \end{center}
 Each library is declared by its own \lean{[[lean_lib]]} entry in \file{lakefile.toml}, its root
 module imports every file under its directory, and all four are default targets, so that
-\texttt{lake build} builds everything. (At the time of this draft the three subproject
-directories exist but are empty and not yet declared; the first session that adds a file to one of
-them adds the entry, the root module, and the default target, and records it.)
+\texttt{lake build} builds everything. (\file{Walsh/} was declared, given its root module, and
+made a default target in session \file{records/20260914_055709}, the session that proved Walsh's theorem;
+\file{Fujie/} and \file{HeltonVinnikov/} exist but are empty and not yet declared, and the first
+session that adds a file to one of them does the same for it.)
 
 The point of the separation is the one stated in \cref{ssec:intro-assumptions}: each external
 theorem is a piece of mathematics with its own literature, its own proof strategy, and its own
@@ -27,8 +28,8 @@ the main library. Two rules make that possible.
 
 \begin{itemize}[leftmargin=2em]
 \item \textbf{One statement, one file, one importer.} A subproject exports exactly one
-  declaration, in its \file{Statement.lean}, stubbed with a documented \lean{sorry}
-  (\cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}). Exactly one file of
+  declaration, in its \file{Statement.lean}, stubbed with a documented \lean{sorry} until it is
+  proved (\cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}; Walsh's is proved). Exactly one file of
   the main library imports it and restates it in the forms the rest of the library uses
   (Milestones~\ms{ms:conv-realrooted}, \ms{ms:conv-atoms}, and \ms{ms:defect}). Finishing a
   subproject replaces the \lean{sorry} and changes nothing else. Any change to the shape of the

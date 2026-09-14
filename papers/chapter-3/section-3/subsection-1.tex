@@ -23,14 +23,26 @@ $\pi$; average. For dilation, $\prod_r(x-c\alpha_r-c\beta_{\pi(r)})=c^n\prod_r(x
 
 \begin{milestone}[label=ms:conv-covariance]{Covariance of $\ffc$}{FiniteFreeCurves/Convolution/Covariance.lean}
 \begin{lstlisting}
+/-- Convolution with the point mass `(X - a)ⁿ` is translation by `a`. -/
+theorem pow_X_sub_C_conv [CharZero K] (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
+    (X - C a) ^ n ⊞[n] q = taylor (-a) q
+theorem eval_pow_X_sub_C_conv [CharZero K] (a : K) {q : K[X]} (hq : q.natDegree ≤ n) (x : K) :
+    ((X - C a) ^ n ⊞[n] q).eval x = q.eval (x - a)
+
 theorem taylor_conv (a b : ℝ) (α β : Fin n → ℝ) :
     rootPoly (fun i => α i + a) ⊞[n] rootPoly (fun i => β i + b) =
       taylor (-(a + b)) (rootPoly α ⊞[n] rootPoly β)
 theorem scaleRoots_conv (c : ℝ) (α β : Fin n → ℝ) :
     rootPoly (c • α) ⊞[n] rootPoly (c • β) = (rootPoly α ⊞[n] rootPoly β).scaleRoots c
 \end{lstlisting}
-\deps{Milestones~\ms{ms:affine}, \ms{ms:perm}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:affine}, \ms{ms:perm}; for the point-mass identity only
+\ms{ms:conv-def}.}\\
+\statusplanned{} for \lean{taylor_conv} and \lean{scaleRoots_conv}. The point-mass identity
+\lean{pow_X_sub_C_conv} and its evaluated form are done (\file{records/20260914_055709}), proved not from the
+permutation formula but from the differential-operator form of \cref{ssec:conv-symbol}: the
+coefficients $\binom nk(-a)^k$ of $(x-a)^n$ turn $T_{(x-a)^n}$ into $\sum_k\frac{(-a)^k}{k!}\partial^k$,
+the Taylor expansion, i.e.\ Mathlib's \lean{taylor (-a)}. Once associativity is available,
+\lean{taylor_conv} follows from it by writing $P_{\alpha+a\one}=(X-a)^n\ffc P_{\alpha}$.
 \end{milestone}
 
 The dilation identity for $c<0$ is also true and also used: in the proof of Theorem~1.2 the paper

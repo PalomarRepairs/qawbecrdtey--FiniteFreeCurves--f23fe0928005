@@ -4,10 +4,12 @@ The first analytic fact about $\ffc$ is that it preserves real-rootedness. Every
 the paper rests on it: it is why the curve polynomial $h_w$ is hyperbolic, why the output of the
 convolution has a root vector and a variance, and why the interpolations of \cref{ch:equality}
 stay inside the real-rooted world. This chapter states the theorem, explains what the project needs
-from it, fixes the single Lean declaration through which it is used, and surveys the known proofs
-with a recommendation. The subproject lives in the top-level directory \file{Walsh/}, a sibling
-of the main library \file{FiniteFreeCurves/} (\cref{ssec:intro-subprojects}), and is to be
-\emph{proved eventually}, not assumed permanently.
+from it, fixes the single Lean declaration through which it is used, and describes the proof that
+was formalized. The subproject lives in the top-level directory \file{Walsh/}, a sibling
+of the main library \file{FiniteFreeCurves/} (\cref{ssec:intro-subprojects}). It is
+\emph{complete}: the declaration is proved, with no \lean{sorry}, in session
+\file{records/20260914_055709}, by Walsh's own route through the Grace--Walsh--Szeg\H{o} theorem
+restricted to half-planes (\cref{sec:walsh-proofs}).
 
 \input{chapter-12/section-1/subsection-1}
 \input{chapter-12/section-1/subsection-2}

@@ -86,6 +86,16 @@ paper in readable form, so read the book's chapter first and consult the PDF onl
   a Mathlib file and carries no copyright header. Every other linter warning is still to be fixed.
 - `maxSynthPendingDepth = 3`, `pp.unicode.fun = true`.
 
+**Arithmetic side goals: `lia`, never `omega`.** `lia` is Lean core's thin wrapper around `grind`
+with only the linear-integer-arithmetic solver enabled ("Please use `grind` instead if you need
+additional capabilities" — `Init/Grind/Tactics.lean`). It is the house tactic for every `ℕ`/`ℤ`
+side goal, truncated subtraction included. `omega` is not used in this project. Reach for `grind`
+only when a goal needs a solver `lia` does not have — case splitting, congruence closure,
+ematching — and say in a comment which one, because as of `records/20260914_082611` no goal in the
+library needs it: all 47 arithmetic side goals are `lia`. The point of the narrow tactic is that it
+documents the step as *only* arithmetic, and that a later edit which changes the goal's character
+fails loudly instead of succeeding slowly.
+
 **Unicode in Lean listings (the book).** `listings` only knows how to typeset characters up to
 U+00FF. Anything above that used to be emitted before the characters it should follow, silently:
 `(α : Fin n → ℝ)` printed as `α( : Fin n → ℝ)`, `t₀` as `₀t`, `hα` as `αh`. `papers/preamble.tex` now extends
@@ -108,7 +118,12 @@ Pitfalls found at this Mathlib version (details in `records/20260912_082729`): t
 `Finset.antidiagonal` resolves to the `Set.IsPWO` version, so write
 `Finset.HasAntidiagonal.antidiagonal k` from outside `namespace Finset`; infix notation for the
 convolution needs explicit precedences (`p:71 " ⊞[" n "] " q:71`) or it swallows a following `=`;
-`Polynomial.Splits` takes no ring-hom argument.
+`Polynomial.Splits` takes no ring-hom argument. More in `records/20260914_055709`: the antidiagonal
+sum lemmas are `Finset.Nat.sum_antidiagonal_swap` / `Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk`
+(namespace `Finset.Nat`), `Nat.succ_mul_choose_eq` does not exist (use `Nat.choose_succ_right_eq`
+with `Nat.choose_mul_succ_eq`), `finset_sum_coeff`/`eval_finset_sum` are deprecated for
+`finsetSum_coeff`/`eval_finsetSum`, and a `(by lia)` passed to a lemma whose index is still a
+metavariable sees no goal — name the implicit (`(n := m + k)`) first.
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -117,7 +132,7 @@ themselves. Leave changes in the working tree and describe them in the session r
 
 ```
 FiniteFreeCurves.lean, FiniteFreeCurves/   the paper itself (Sections 2–8)
-Walsh/                                     Walsh's theorem: ⊞_n preserves real-rootedness
+Walsh/                                     Walsh's theorem: ⊞_n preserves real-rootedness (proved)
 Fujie/                                     Fujie's atom theorem: multiplicities of repeated output roots
 HeltonVinnikov/                            Helton–Vinnikov theorem (Lax conjecture in three variables)
 papers/                                    the book
@@ -132,7 +147,8 @@ an assumption. The rules:
 
 - **One named statement per subproject**, in one file (`Walsh/Statement.lean`,
   `Fujie/Statement.lean`, `HeltonVinnikov/Statement.lean`), stubbed with a documented `sorry`
-  (`sorry -- the Walsh subproject; see the book, the chapter on Walsh's theorem`). Exactly one
+  until proved (`sorry -- the Fujie subproject; see the book, the chapter on Fujie's theorem`).
+  Walsh's is **proved** (session `records/20260914_055709`, no `sorry`). Exactly one
   file of `FiniteFreeCurves/` imports it and restates it in the forms the rest of the library
   uses; everything else consumes the restatements. No ad-hoc `axiom`s anywhere; no second copy
   of the statement. Finishing a subproject must discharge the assumption without touching
@@ -146,10 +162,10 @@ an assumption. The rules:
   `Convolution/Def`), and downstream modules of `FiniteFreeCurves/` import the subproject's
   statement module. Keep the module import graph acyclic; put a definition in the lowest layer
   that needs it rather than duplicating it.
-- **Lake wiring is not done yet.** As of 2026-09-13 the three directories are empty and
-  `lakefile.toml` declares only the `FiniteFreeCurves` library. The first session that adds code to
-  a subproject must add its `[[lean_lib]]` entry (`name = "Walsh"` etc.), create the root module
-  (`Walsh.lean`, importing every module under `Walsh/`), and add the library to `defaultTargets`
+- **Lake wiring.** `Walsh` is declared (`[[lean_lib]] name = "Walsh"`, root module `Walsh.lean`,
+  in `defaultTargets`, since 2026-09-14). `Fujie/` and `HeltonVinnikov/` are still empty and
+  undeclared: the first session that adds code to one must add its `[[lean_lib]]` entry, create the
+  root module importing every module under the directory, and add the library to `defaultTargets`
   so that plain `lake build` builds everything. Record the change in the session summary.
 - **Where the book describes them.** Chapter 1, §1.2.4 (the layout and the two rules above),
   the assumption boxes in the chapters "Walsh's theorem", "Fujie's atom theorem", and "The
@@ -160,10 +176,15 @@ an assumption. The rules:
 
 What is planned to be proved where (from the book):
 
-- **Walsh** (`Walsh/`): `RealRooted.conv`. Recommended route: Walsh's coincidence theorem via the
-  Grace–Walsh–Szegő theorem restricted to half-planes; the alternative is real stable polynomials
-  (Borcea–Brändén). Neither is in Mathlib. First consumer: hyperbolicity of `h_w` (book §5.1.3).
-  Smallest of the three; the book recommends doing it first, then Fujie, then Helton–Vinnikov.
+- **Walsh** (`Walsh/`): **done.** `FiniteFree.RealRooted.conv {p q : ℝ[X]} (hp : RealRooted p)
+  (hq : RealRooted q) (hpn : p.natDegree = n) (hqn : q.natDegree = n) : RealRooted (p ⊞[n] q)`
+  (no `Monic` hypotheses; the book's planned statement had them). Proved via Laguerre's theorem
+  for half-planes (`Walsh/Laguerre.lean`), a polarization pairing `pair n g P` and the
+  Grace–Walsh–Szegő theorem for open half-planes (`Walsh/Polarization.lean`), and the coincidence
+  theorem for `⊞[n]` (`Walsh/Coincidence.lean`); no permutation formula and no
+  `MvPolynomial`. Internal lemmas are in namespace `Walsh`. `Walsh/Easy.lean` (easy cases) was
+  postponed by the user's decision. First consumer: hyperbolicity of `h_w` (book §5.1.3), to be
+  written in `Convolution/RealRooted.lean` from `Walsh.realRooted_rootPoly_conv`.
 - **Fujie** (`Fujie/`): part (ii), `exists_atom_of_two_le_rootMultiplicity_conv` (every repeated
   output root is an atom), is the assumption. Part (i), `rootMultiplicity_conv_add` (exact
   multiplicities), follows from the paper's own Theorem 6.1 with zero velocities and is planned to
@@ -242,6 +263,8 @@ are what they are — do not reintroduce the left-hand column:
 | `mean ρ` | `Finset.expect`, i.e. `𝔼 i, ρ i` |
 | `center ρ` | `Fintype.balance ρ` |
 | `realRooted_iff_card_roots`, `RealRooted.card_roots`, `RealRooted.mul` | the `Polynomial.Splits` lemmas themselves |
+| `rootPoly (α : Fin n → ℝ) : ℝ[X]` | `rootPoly {R} [CommRing R] (α : Fin n → R) : R[X]` (same name, general ring) |
+| `conv n (p q : ℝ[X])`, `convWeight n i j : ℝ` | `conv n (p q : K[X])`, `convWeight K n i j : K` for any `[Field K]` (`[CharZero K]` where `n!` is inverted) |
 
 Before adding a definition, search Mathlib for it (`lake exe loogle`, `grep`), and before adding a
 hypothesis, check whether the statement is in fact true without it — Lean's `x/0 = 0`, `0⁻¹ = 0`

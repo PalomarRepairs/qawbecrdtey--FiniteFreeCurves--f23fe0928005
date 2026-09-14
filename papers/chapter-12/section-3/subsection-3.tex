@@ -1,35 +1,106 @@
-\subsection{The plan}\label{ssec:walsh-plan}
+\subsection{The files}\label{ssec:walsh-plan}
 
-The recommendation is the Grace--Walsh--Szeg\H{o} route restricted to half-planes. The
-subproject is organized as follows; each item is a milestone whose precise statement is to be
-fixed when the source has been read in detail.
+The subproject was written in one session along the Grace--Walsh--Szeg\H{o} route of
+\cref{ssec:walsh-gws}; the session record is \file{records/20260914_055709}. The file plan of the first draft (Gauss--Lucas, a predicate for
+symmetric multi-affine polynomials on \lean{MvPolynomial}, the permutation formula over $\C$)
+was replaced by the leaner one below: Laguerre's theorem plays the role of Gauss--Lucas,
+the pairing $\langle g,P\rangle_n$ replaces multi-affine polynomials, and the differential-operator
+form of $\ffc$ replaces the permutation formula, which the subproject does not use. All internal
+declarations live in the namespace \lean{Walsh}; only \lean{RealRooted.conv} is in \lean{FiniteFree}.
 
-\begin{enumerate}[leftmargin=2em]
-\item \textbf{Easy cases} (\file{Walsh/Easy.lean}, Milestone~\ms{ms:walsh-easy}): point masses and
-  degree two. These test the interface and the consumers on examples.
-\item \textbf{Half-plane Gauss--Lucas} (\file{Walsh/HalfPlane.lean}). If all roots of a nonzero
-  polynomial over $\C$ lie in a closed half-plane, so do the roots of its derivative. Stated for
-  \lean{Polynomial ℂ} with a half-plane given by a unit normal and an offset; proved with the
-  logarithmic derivative $f'/f=\sum_i(z-\rho_i)^{-1}$.
-\item \textbf{Symmetric multi-affine polynomials} (\file{Walsh/MultiAffine.lean}). The
-  predicate on \lean{MvPolynomial (Fin n) ℂ}, the diagonal restriction
-  $\zeta\mapsto f(\zeta,\dots,\zeta)$, and the decomposition
-  $f=g+z_n h$ used in the induction.
-\item \textbf{Grace--Walsh--Szeg\H{o} for half-planes} (\file{Walsh/GraceWalshSzego.lean}).
-  \Cref{thm:gws} with $A$ a closed half-plane, by induction on $n$.
-\item \textbf{The coincidence theorem} (\file{Walsh/Coincidence.lean}). \Cref{thm:coincidence}
-  for half-planes $A,B$, using the permutation formula (Milestone~\ms{ms:perm}) over $\C$; note
-  that the permutation formula is planned over $\R$ in the main library and is needed here over
-  $\C$, so either it is proved there for a general field of characteristic zero from the start
-  (recommended; the proof in \cref{ssec:perm-proof} is field-independent) or the subproject
-  reproves it.
-\item \textbf{Assembly} (\file{Walsh/Statement.lean}): the two half-planes argument of
-  \cref{ssec:walsh-coincidence}, replacing the \lean{sorry} in \lean{RealRooted.conv}.
-\end{enumerate}
+\begin{milestone}[label=ms:walsh-laguerre]{Laguerre's theorem for half-planes}{Walsh/Laguerre.lean}
+\begin{lstlisting}
+/-- `g ≠ 0` and `g` has no root in the open half-plane `{z | c < im (u z)}`. -/
+structure HalfPlaneStable (u : ℂ) (c : ℝ) (g : ℂ[X]) : Prop where
+  ne_zero : g ≠ 0
+  eval_ne_zero : ∀ z : ℂ, c < (u * z).im → g.eval z ≠ 0
 
-A word on size. This is the smallest of the three subprojects: its mathematics is a few pages of
-classical complex analysis, and its only interaction with the main library is through the
-permutation formula and the covariance lemmas. It is the natural one to complete first, both
+/-- The polar derivative `n g - (X - w) g'` of `g`, of formal degree `n`, at `w`. -/
+noncomputable def polar {R : Type*} [CommRing R] (n : ℕ) (w : R) (g : R[X]) : R[X] :=
+  (n : R) • g - (X - C w) * derivative g
+
+theorem coeff_polar {R : Type*} [CommRing R] (n : ℕ) (w : R) (g : R[X]) (k : ℕ) :
+    (polar n w g).coeff k = ((n : R) - k) * g.coeff k + w * ((k + 1) * g.coeff (k + 1))
+theorem natDegree_polar_le {R : Type*} [CommRing R] {n : ℕ} {g : R[X]} (hg : g.natDegree ≤ n)
+    (w : R) : (polar n w g).natDegree ≤ n - 1
+
+/-- Convexity of the disk `{s | d |s|² + im s ≤ 0}`, as an inequality about sums. -/
+theorem normSq_sum_add_card_mul_im_sum_le {d : ℝ} (hd : 0 < d) (T : Multiset ℂ)
+    (hT : ∀ s ∈ T, d * Complex.normSq s + s.im ≤ 0) :
+    d * Complex.normSq T.sum + T.card * T.sum.im ≤ 0
+/-- The core inequality: `t · ∑ vᵢ⁻¹ ≠ n` when `im (u vᵢ) ≥ d > im (u t)` and `card ≤ n`. -/
+theorem natCast_ne_mul_sum_inv {u : ℂ} {d : ℝ} (hd : 0 < d) {S : Multiset ℂ}
+    (hS : ∀ v ∈ S, d ≤ (u * v).im) {t : ℂ} (ht : (u * t).im < d) {n : ℕ} (hn : 1 ≤ n)
+    (hcard : S.card ≤ n) : (n : ℂ) ≠ t * (S.map (·⁻¹)).sum
+
+/-- Laguerre's theorem for half-planes. -/
+theorem HalfPlaneStable.polar {u : ℂ} {c : ℝ} {g : ℂ[X]} (hg : HalfPlaneStable u c g) {n : ℕ}
+    (hn : 1 ≤ n) (hdeg : g.natDegree ≤ n) {w : ℂ} (hw : c < (u * w).im) :
+    HalfPlaneStable u c (Walsh.polar n w g)
+\end{lstlisting}
+\deps{Mathlib only (\lean{Polynomial.Splits.eval_derivative} for the logarithmic derivative,
+\lean{IsAlgClosed.splits} for $\C$).}\\
+\statusdone{all declarations listed}{records/20260914_055709}
+\end{milestone}
+
+\begin{milestone}[label=ms:walsh-gws]{Polarization and Grace--Walsh--Szeg\H{o}}{Walsh/Polarization.lean}
+\begin{lstlisting}
+/-- The polarization pairing `⟨g, P⟩ₙ = ∑ₖ g.coeff k · (-1)ᵏ · P.coeff (n-k) / C(n,k)`. -/
+noncomputable def pair (n : ℕ) (g P : ℂ[X]) : ℂ :=
+  ∑ k ∈ range (n + 1), g.coeff k * (-1) ^ k * P.coeff (n - k) / (n.choose k : ℂ)
+
+theorem pair_X_sub_C_pow {n : ℕ} {g : ℂ[X]} (hg : g.natDegree ≤ n) (ζ : ℂ) :
+    pair n g ((X - C ζ) ^ n) = g.eval ζ
+theorem pair_X_sub_C_mul {n : ℕ} (g : ℂ[X]) {P : ℂ[X]} (hP : P.natDegree ≤ n) (w : ℂ) :
+    pair (n + 1) g ((X - C w) * P) = pair n (polar (n + 1) w g) P / (n + 1)
+
+theorem pair_ne_zero {u : ℂ} {c : ℝ} :
+    ∀ (n : ℕ) (g : ℂ[X]), HalfPlaneStable u c g → g.natDegree ≤ n →
+      ∀ z : Fin n → ℂ, (∀ i, c < (u * z i).im) → pair n g (∏ i, (X - C (z i))) ≠ 0
+/-- Grace–Walsh–Szegő for open half-planes. -/
+theorem exists_pair_eq_eval {u : ℂ} (hu : u ≠ 0) {c : ℝ} {n : ℕ} {g : ℂ[X]}
+    (hg : g.natDegree ≤ n) {z : Fin n → ℂ} (hz : ∀ i, c < (u * z i).im) :
+    ∃ ζ : ℂ, c < (u * ζ).im ∧ pair n g (∏ i, (X - C (z i))) = g.eval ζ
+\end{lstlisting}
+\deps{Milestone~\ms{ms:walsh-laguerre}.}\\
+\statusdone{all declarations listed}{records/20260914_055709}
+\end{milestone}
+
+\begin{milestone}[label=ms:walsh-coincidence]{The coincidence theorem for $\ffc$}{Walsh/Coincidence.lean}
+\begin{lstlisting}
+/-- The polynomial `ζ ↦ q(x - ζ)`, through its Taylor coefficients at `x`. -/
+noncomputable def shiftPoly (n : ℕ) (q : ℂ[X]) (x : ℂ) : ℂ[X] :=
+  ∑ k ∈ range (n + 1), C ((-1) ^ k * (hasseDeriv k q).eval x) * X ^ k
+
+theorem eval_shiftPoly {n : ℕ} {q : ℂ[X]} (hq : q.natDegree ≤ n) (x ζ : ℂ) :
+    (shiftPoly n q x).eval ζ = q.eval (x - ζ)
+/-- `(P ⊞[n] q)(x) = ⟨shiftPoly n q x, P⟩ₙ`. -/
+theorem eval_conv_eq_pair {n : ℕ} (P : ℂ[X]) {q : ℂ[X]} (hq : q.natDegree ≤ n) (x : ℂ) :
+    (P ⊞[n] q).eval x = pair n (shiftPoly n q x) P
+
+/-- Walsh's coincidence theorem for an open half-plane. -/
+theorem exists_eval_sub_eq_zero {u : ℂ} (hu : u ≠ 0) {c : ℝ} {n : ℕ} {α : Fin n → ℂ}
+    (hα : ∀ i, c < (u * α i).im) {q : ℂ[X]} (hq : q.natDegree ≤ n) {x : ℂ}
+    (hx : (rootPoly α ⊞[n] q).eval x = 0) :
+    ∃ ζ : ℂ, c < (u * ζ).im ∧ q.eval (x - ζ) = 0
+\end{lstlisting}
+\deps{Milestones~\ms{ms:walsh-gws}, \ms{ms:conv-def}, \ms{ms:conv-algebra} (the
+differential-operator form \lean{conv_eq_sum_iterate_derivative} of \cref{ssec:conv-symbol}),
+\ms{ms:rootpoly}.}\\
+\statusdone{all declarations listed}{records/20260914_055709}
+\end{milestone}
+
+The assembly, \file{Walsh/Statement.lean}, is Milestone~\ms{ms:walsh-thm}. The easy cases,
+\file{Walsh/Easy.lean} (Milestone~\ms{ms:walsh-easy}), were postponed (\cref{ssec:walsh-discharge}).
+The root module \file{Walsh.lean} imports the four files; \file{lakefile.toml} declares the
+library and lists it among the default targets.
+
+A word on size, in hindsight. This was the smallest of the three subprojects: about 600 lines
+of Lean, of which the two inequalities behind Laguerre's theorem and the index bookkeeping of
+\eqref{eq:pair-step} are the bulk. Its only interactions with the main library are the
+definition of $\ffc$ with its bilinearity and \lean{map_conv}, the differential-operator form,
+and \lean{rootPoly} with \lean{map_rootPoly} and the factorization
+\lean{C_leadingCoeff_mul_rootPoly_sortedRoots}. It was the natural one to complete first, both
 because its consumers come first in the order of milestones (\cref{ssec:intro-order}) and because
-finishing it exercises the subproject mechanism (\cref{ssec:intro-subprojects}) on a small case
-before Fujie and Helton--Vinnikov.
+it exercised the subproject mechanism (\cref{ssec:intro-subprojects}) on a small case before Fujie
+and Helton--Vinnikov.

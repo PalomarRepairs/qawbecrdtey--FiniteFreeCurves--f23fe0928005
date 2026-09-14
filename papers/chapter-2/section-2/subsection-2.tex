@@ -26,6 +26,9 @@ theorem sortedRoots_monotone {p : ℝ[X]} (hn : n ≤ p.roots.card) : Monotone (
 /-- With exactly `n` roots, the coordinates of the sorted vector form the multiset of roots. -/
 theorem univ_val_map_sortedRoots {p : ℝ[X]} (hn : p.roots.card = n) :
     Finset.univ.val.map (sortedRoots n p) = p.roots
+/-- A real-rooted polynomial of degree `n` is its leading coefficient times `P_α`. -/
+theorem C_leadingCoeff_mul_rootPoly_sortedRoots {p : ℝ[X]} (hn : p.natDegree = n)
+    (hr : RealRooted p) : C p.leadingCoeff * rootPoly (sortedRoots n p) = p
 theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
     (hr : RealRooted p) : rootPoly (sortedRoots n p) = p
 theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :
@@ -34,9 +37,12 @@ theorem strictMono_sortedRoots_iff {p : ℝ[X]} (hn : p.natDegree = n) (hr : Rea
     StrictMono (sortedRoots n p) ↔ p.roots.Nodup
 \end{lstlisting}
 \deps{Milestone~\ms{ms:rootpoly}.}\\
-\statusdone{\lean{sortedRoots} and the five lemmas listed. Monotonicity needs $n\le\#\roots(p)$
+\statusdone{\lean{sortedRoots} and the lemmas listed. Monotonicity needs $n\le\#\roots(p)$
 (see above); the strict-monotonicity criterion does not need \lean{Monic}, only the root count,
-so that hypothesis was dropped}{records/20260914_013701}
+so that hypothesis was dropped (\file{records/20260914_013701}). The factorization
+\lean{C_leadingCoeff_mul_rootPoly_sortedRoots}, which needs no \lean{Monic} either, was added in
+\file{records/20260914_055709}, where it reduces Walsh's theorem for arbitrary real-rooted inputs to root
+vectors; \lean{rootPoly_sortedRoots} is now its special case}{records/20260914_013701}
 \end{milestone}
 
 \begin{leannote}

@@ -1,11 +1,19 @@
-\subsection{Discharging the assumption, and the easy cases}\label{ssec:walsh-discharge}
+\subsection{The discharged assumption, and the easy cases}\label{ssec:walsh-discharge}
 
-When the subproject is complete, the \lean{sorry} in \lean{RealRooted.conv} is replaced by a
-proof and nothing else changes. At that point the status line of Milestone~\ms{ms:hyperbolic}
-changes from ``assumed'' to ``proved'', and every consumer of \cref{ch:defect} onward loses one
-of its assumptions.
+The subproject is complete: \lean{RealRooted.conv} carries a proof (\file{records/20260914_055709}),
+and, as planned, nothing else changed. The status lines of Milestones~\ms{ms:conv-realrooted}
+and \ms{ms:hyperbolic} no longer say ``assumed'', and every consumer of \cref{ch:defect} onward
+has one assumption fewer. Since the theorem was proved in the first session of the subproject,
+before any consumer existed, the mechanism of \cref{ssec:intro-subprojects} was exercised only in
+its first half (a subproject importing the foundational modules of the main library and being
+built by \texttt{lake build}); the second half, a \lean{sorry} being replaced under existing
+consumers, will be exercised by Fujie and Helton--Vinnikov.
 
-Two cases are elementary and can be proved early to test the interface. If $q=(X-b)^n$ is a
+Two cases are elementary and were to be proved early to test the interface. They were
+\emph{postponed} by decision when the subproject started (\file{records/20260914_055709}): the full
+theorem turned out to be within reach of one session, so the easy cases are no longer needed as
+a test, and the box below stays planned only for the sake of the degree-two discriminant
+identity, which \cref{ssec:fujie-discharge} refers to. If $q=(X-b)^n$ is a
 point mass, then $p\ffc q=p(X-b)$ is a translate of $p$ (\cref{ssec:conv-covariance}), hence
 real-rooted. In degree two, write $p=X^2+a_1X+a_2$ and $q=X^2+b_1X+b_2$; the coefficient formula
 gives $p\ffc[2]q=X^2+(a_1+b_1)X+(a_2+b_2+\tfrac12a_1b_1)$, and a two-line computation shows that

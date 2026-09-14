@@ -31,9 +31,12 @@ theorem hyperbolicFamily_curvePoly (α β u v : Fin n → ℝ) :
     HyperbolicFamily (curvePoly α β u v)
 \end{lstlisting}
 \deps{Milestone~\ms{ms:curvepoly}; \cref{thm:walsh}.}\\
-\statusassumed
+\statusplanned
 \end{milestone}
 
-This is the first milestone that depends on an assumption, and the dependence is exactly Walsh's
-theorem, through Milestone~\ms{ms:conv-realrooted} (\cref{ssec:walsh-interface}). Every consumer of the Helton--Vinnikov interface (\cref{ssec:hv-interface}) goes through
+In the first draft this was the first milestone that depended on an assumption, the dependence
+being exactly Walsh's theorem through Milestone~\ms{ms:conv-realrooted}
+(\cref{ssec:walsh-interface}). Walsh's theorem has since been proved
+(\file{records/20260914_055709}), so the milestone is assumption-free. Every consumer of the
+Helton--Vinnikov interface (\cref{ssec:hv-interface}) goes through
 \lean{hyperbolicFamily_curvePoly}.

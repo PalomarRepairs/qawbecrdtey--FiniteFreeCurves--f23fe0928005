@@ -10,26 +10,43 @@ of $\alpha$.
 
 \begin{milestone}[label=ms:rootpoly]{Root vectors and $P_{\alpha}$}{FiniteFreeCurves/Polynomial/RootVector.lean}
 \begin{lstlisting}
-/-- `P_α = ∏ᵢ (X - αᵢ)`, the monic polynomial with root vector `α` (paper eq. (22)). -/
-noncomputable def rootPoly {n : ℕ} (α : Fin n → ℝ) : ℝ[X] := ∏ i, (X - C (α i))
+variable {n : ℕ} {R : Type*} [CommRing R]
 
-theorem rootPoly_monic (α : Fin n → ℝ) : (rootPoly α).Monic
-theorem natDegree_rootPoly (α : Fin n → ℝ) : (rootPoly α).natDegree = n
-theorem roots_rootPoly (α : Fin n → ℝ) :
-    (rootPoly α).roots = (Finset.univ.val.map α)
+/-- `P_α = ∏ᵢ (X - αᵢ)`, the monic polynomial with root vector `α` (paper eq. (22)). -/
+noncomputable def rootPoly (α : Fin n → R) : R[X] := ∏ i, (X - C (α i))
+
+theorem rootPoly_monic (α : Fin n → R) : (rootPoly α).Monic
+theorem natDegree_rootPoly [Nontrivial R] (α : Fin n → R) : (rootPoly α).natDegree = n
+theorem rootPoly_eq_multiset_prod (α : Fin n → R) :
+    rootPoly α = ((Finset.univ.val.map α).map (X - C ·)).prod
+theorem roots_rootPoly [IsDomain R] (α : Fin n → R) :
+    (rootPoly α).roots = Finset.univ.val.map α
+theorem eval_rootPoly (α : Fin n → R) (x : R) : (rootPoly α).eval x = ∏ i, (x - α i)
+theorem rootPoly_comp_perm (α : Fin n → R) (σ : Equiv.Perm (Fin n)) :
+    rootPoly (α ∘ σ) = rootPoly α
+theorem map_rootPoly {S : Type*} [CommRing S] (f : R →+* S) (α : Fin n → R) :
+    (rootPoly α).map f = rootPoly (fun i ↦ f (α i))
+
 theorem realRooted_rootPoly (α : Fin n → ℝ) : RealRooted (rootPoly α)
 theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
     SimpleRooted (rootPoly α) ↔ Function.Injective α
-theorem eval_rootPoly (α : Fin n → ℝ) (x : ℝ) :
-    (rootPoly α).eval x = ∏ i, (x - α i)
-theorem rootPoly_comp_perm (α : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
-    rootPoly (α ∘ σ) = rootPoly α
 \end{lstlisting}
 \deps{Milestone~\ms{ms:realrooted}.}\\
-\statusdone{\lean{rootPoly} and the seven lemmas listed, in the order shown}{records/20260914_013701}
+\statusdone{\lean{rootPoly} and the lemmas listed. First done over $\R$ in
+\file{records/20260914_013701}; generalized to a commutative ring, with
+\lean{rootPoly_eq_multiset_prod} and \lean{map_rootPoly} added, for the Walsh subproject}{records/20260914_055709}
 \end{milestone}
 
 \begin{leannote}
+\lean{rootPoly} is defined over any commutative ring $R$, not only over $\R$, and its algebraic
+properties are stated at that generality: the Walsh subproject (\cref{ch:walsh}) applies the
+same polynomial to complex root vectors, and \lean{map_rootPoly} is how a real $P_{\alpha}$ is
+transported to $\C$. Only the two hypotheses the lemmas actually use are imposed:
+\lean{Nontrivial R} for the degree (in the zero ring every polynomial has degree $0$) and
+\lean{IsDomain R} for the roots. Everything about real-rootedness and about \lean{sortedRoots}
+stays over $\R$. This is an instance of the rule of \cref{ssec:tables-maintenance}: hypotheses
+and generality follow what the statement needs, not the paper's setting.
+
 A root vector is a plain function \lean{Fin n → ℝ}, not an element of
 \lean{EuclideanSpace ℝ (Fin n)}. The two types have the same elements, but the second carries the
 Euclidean norm as its \lean{‖·‖} while the first carries the supremum norm. The paper's norms are

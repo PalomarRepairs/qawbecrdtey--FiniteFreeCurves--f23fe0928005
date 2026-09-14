@@ -17,7 +17,7 @@ $\#\roots(p')=\sum_{a}\operatorname{count}_a$ (\lean{Multiset.toFinset_sum_count
 the sum over the distinct roots of $p$ and the sum over the new roots, the inherited part evaluated
 by \lean{derivative_rootMultiplicity_of_root}, the new part bounded below by the count at $t$ plus
 one for each other new root, and Rolle supplying ``at least $k-1$ new roots'' in the form
-\lean{card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ}; \lean{omega} finishes.
+\lean{card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ}; \lean{lia} finishes.
 
 \begin{milestone}[label=ms:deriv-roots]{Roots of the derivative of a real-rooted polynomial}{FiniteFreeCurves/Polynomial/Rolle.lean}
 \begin{lstlisting}

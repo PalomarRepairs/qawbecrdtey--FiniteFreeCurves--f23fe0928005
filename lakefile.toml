@@ -1,7 +1,7 @@
 name = "FiniteFreeCurves"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["FiniteFreeCurves"]
+defaultTargets = ["FiniteFreeCurves", "Walsh"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -21,3 +21,6 @@ git = "https://github.com/nomeata/loogle.git"
 
 [[lean_lib]]
 name = "FiniteFreeCurves"
+
+[[lean_lib]]
+name = "Walsh"

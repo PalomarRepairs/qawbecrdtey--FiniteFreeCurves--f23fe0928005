@@ -11,10 +11,10 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Polynomial/Statistics.lean} & \lean{variance}; mean and centering from Mathlib\\
 \file{Polynomial/Affine.lean} & \lean{rootPoly} under \lean{taylor}, \lean{scaleRoots}\\
 \file{Polynomial/Rolle.lean} & Rolle, multiplicities under differentiation\\
-\file{Convolution/Def.lean} & \lean{conv}, notation, bilinearity, commutativity\\
+\file{Convolution/Def.lean} & \lean{conv}, notation, algebra, \lean{map_conv}, operator form (done)\\
 \file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, derivative formula\\
 \file{Convolution/Permutation.lean} & Lemma 2.1\\
-\file{Convolution/Covariance.lean} & translation/dilation covariance, additivity\\
+\file{Convolution/Covariance.lean} & point mass (done); covariance, additivity\\
 \file{Convolution/RealRooted.lean} & consumer of Walsh (\ms{ms:conv-realrooted})\\
 \file{Convolution/Atoms.lean} & consumer of Fujie (ii) (\ms{ms:conv-atoms})\\
 \file{Score/Def.lean} & \lean{score}, radial pairing\\
@@ -67,9 +67,11 @@ The three subprojects are separate libraries in their own top-level directories
 \toprule
 File & Content \\
 \midrule
-\file{Walsh/Statement.lean} & assumption: \lean{RealRooted.conv} (\cref{ssec:walsh-interface})\\
-\file{Walsh/Easy.lean} & point masses, degree two (\ms{ms:walsh-easy})\\
-\file{Walsh/*.lean} & the subproject (\cref{ssec:walsh-plan})\\
+\file{Walsh/Statement.lean} & \lean{RealRooted.conv}, proved (\ms{ms:walsh-thm})\\
+\file{Walsh/Laguerre.lean} & polar derivative, Laguerre (\ms{ms:walsh-laguerre})\\
+\file{Walsh/Polarization.lean} & pairing, Grace--Walsh--Szeg\H{o} (\ms{ms:walsh-gws})\\
+\file{Walsh/Coincidence.lean} & coincidence theorem (\ms{ms:walsh-coincidence})\\
+\file{Walsh/Easy.lean} & easy cases (\ms{ms:walsh-easy}; postponed)\\
 \file{Fujie/Statement.lean} & assumption: \lean{exists_atom_of_two_le_rootMultiplicity_conv} (\cref{ssec:fujie-interface})\\
 \file{Fujie/Easy.lean} & point masses, degree two (\ms{ms:fujie-easy})\\
 \file{Fujie/*.lean} & the subproject (\cref{ssec:fujie-plan})\\

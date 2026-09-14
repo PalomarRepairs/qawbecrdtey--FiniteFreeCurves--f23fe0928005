@@ -13,6 +13,12 @@ For a root vector `α : Fin n → ℝ` the paper's equation (22) defines
 operation, reading off the increasingly ordered roots of a real-rooted polynomial as a vector,
 is `FiniteFree.sortedRoots n p` (book, §2.2.2).
 
+`rootPoly` is defined over an arbitrary commutative ring `R`, not just `ℝ`, and its purely
+algebraic properties (monic, degree, roots, evaluation, permutation invariance, behaviour under
+`Polynomial.map`) are stated at that generality: the Walsh subproject applies the same
+polynomial to complex root vectors, and `map_rootPoly` is how a real `P_α` is transported to
+`ℂ`. Only `sortedRoots` and the statements about `RealRooted` are specific to `ℝ`.
+
 Root vectors are plain functions `Fin n → ℝ`, not elements of `EuclideanSpace`; the paper's
 norms are written as explicit sums of squares wherever they occur.
 -/
@@ -25,23 +31,47 @@ variable {n : ℕ}
 
 /-! ### The polynomial `P_α` -/
 
+section CommRing
+
+variable {R : Type*} [CommRing R]
+
 /-- `P_α = ∏ᵢ (X - αᵢ)`, the monic polynomial with root vector `α` (paper eq. (22)). -/
-noncomputable def rootPoly (α : Fin n → ℝ) : ℝ[X] := ∏ i, (X - C (α i))
+noncomputable def rootPoly (α : Fin n → R) : R[X] := ∏ i, (X - C (α i))
 
 /-- `P_α` is monic. -/
-theorem rootPoly_monic (α : Fin n → ℝ) : (rootPoly α).Monic :=
+theorem rootPoly_monic (α : Fin n → R) : (rootPoly α).Monic :=
   monic_prod_of_monic _ _ fun i _ ↦ monic_X_sub_C (α i)
 
 /-- `P_α` has degree `n`. -/
-theorem natDegree_rootPoly (α : Fin n → ℝ) : (rootPoly α).natDegree = n := by
+theorem natDegree_rootPoly [Nontrivial R] (α : Fin n → R) : (rootPoly α).natDegree = n := by
   simp [rootPoly, natDegree_prod_of_monic _ _ fun i _ ↦ monic_X_sub_C (α i)]
 
+/-- `P_α` as a product over the multiset of coordinates of `α`. -/
+theorem rootPoly_eq_multiset_prod (α : Fin n → R) :
+    rootPoly α = ((Finset.univ.val.map α).map (X - C ·)).prod := by
+  rw [rootPoly, Finset.prod_eq_multiset_prod, Multiset.map_map]
+  rfl
+
 /-- The roots of `P_α` are the coordinates of `α`, with multiplicity. -/
-theorem roots_rootPoly (α : Fin n → ℝ) :
+theorem roots_rootPoly [IsDomain R] (α : Fin n → R) :
     (rootPoly α).roots = Finset.univ.val.map α := by
-  have h := roots_multiset_prod_X_sub_C (Finset.univ.val.map α)
-  rw [Multiset.map_map, ← Finset.prod_eq_multiset_prod] at h
-  exact h
+  rw [rootPoly_eq_multiset_prod, roots_multiset_prod_X_sub_C]
+
+/-- Evaluating `P_α`. -/
+theorem eval_rootPoly (α : Fin n → R) (x : R) : (rootPoly α).eval x = ∏ i, (x - α i) := by
+  simp [rootPoly, eval_prod]
+
+/-- `P_α` does not depend on the order of the coordinates of `α`. -/
+theorem rootPoly_comp_perm (α : Fin n → R) (σ : Equiv.Perm (Fin n)) :
+    rootPoly (α ∘ σ) = rootPoly α :=
+  Equiv.prod_comp σ fun i ↦ X - C (α i)
+
+/-- `P_α` under a ring homomorphism: `map f P_α = P_{f ∘ α}`. -/
+theorem map_rootPoly {S : Type*} [CommRing S] (f : R →+* S) (α : Fin n → R) :
+    (rootPoly α).map f = rootPoly (fun i ↦ f (α i)) := by
+  simp [rootPoly, Polynomial.map_prod]
+
+end CommRing
 
 /-- `P_α` is real-rooted. -/
 theorem realRooted_rootPoly (α : Fin n → ℝ) : RealRooted (rootPoly α) := by
@@ -54,15 +84,6 @@ theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
   have key : (rootPoly α).roots.Nodup ↔ Function.Injective α := by
     rw [roots_rootPoly, Fin.univ_val_map, Multiset.coe_nodup, List.nodup_ofFn]
   exact ⟨(key.1 ·.nodup), (⟨realRooted_rootPoly α, key.2 ·⟩)⟩
-
-/-- Evaluating `P_α`. -/
-theorem eval_rootPoly (α : Fin n → ℝ) (x : ℝ) : (rootPoly α).eval x = ∏ i, (x - α i) := by
-  simp [rootPoly, eval_prod]
-
-/-- `P_α` does not depend on the order of the coordinates of `α`. -/
-theorem rootPoly_comp_perm (α : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
-    rootPoly (α ∘ σ) = rootPoly α :=
-  Equiv.prod_comp σ fun i ↦ X - C (α i)
 
 /-! ### Sorted roots -/
 
@@ -77,7 +98,7 @@ theorem sortedRoots_monotone {p : ℝ[X]} (hn : n ≤ p.roots.card) :
   intro i j hij
   simp_rw [sortedRoots]
   have := Multiset.length_sort (s := p.roots) (· ≤ ·)
-  rw [List.getD_eq_getElem _ _ (by lia), List.getD_eq_getElem _ _ (by grind)]
+  rw [List.getD_eq_getElem _ _ (by lia), List.getD_eq_getElem _ _ (by lia)]
   exact (Multiset.pairwise_sort p.roots _).sortedLE.getElem_le_getElem_of_le hij
 
 /-- If `p` has exactly `n` roots, the sorted root vector lists them: as a multiset, its
@@ -89,14 +110,18 @@ theorem univ_val_map_sortedRoots {p : ℝ[X]} (hn : p.roots.card = n) :
   refine List.ext_getElem (by simp [hn]) fun _ _ h ↦ ?_
   simp [sortedRoots, List.getElem?_eq_getElem h]
 
+/-- A real-rooted polynomial of degree `n` is its leading coefficient times `P_α` for its
+sorted root vector `α`. -/
+theorem C_leadingCoeff_mul_rootPoly_sortedRoots {p : ℝ[X]} (hn : p.natDegree = n)
+    (hr : RealRooted p) : C p.leadingCoeff * rootPoly (sortedRoots n p) = p := by
+  have hc : p.roots.card = n := hr.natDegree_eq_card_roots.symm.trans hn
+  rw [rootPoly_eq_multiset_prod, univ_val_map_sortedRoots hc]
+  exact hr.eq_prod_roots.symm
+
 /-- A monic real-rooted polynomial of degree `n` is `P_α` for its sorted root vector `α`. -/
 theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
     (hr : RealRooted p) : rootPoly (sortedRoots n p) = p := by
-  have hc : p.roots.card = n := hr.natDegree_eq_card_roots.symm.trans hn
-  have h := C_leadingCoeff_mul_prod_multiset_X_sub_C (hc.trans hn.symm)
-  rw [hm.leadingCoeff, C_1, one_mul, ← univ_val_map_sortedRoots hc, Multiset.map_map,
-    ← Finset.prod_eq_multiset_prod] at h
-  exact h
+  simpa [hm.leadingCoeff] using C_leadingCoeff_mul_rootPoly_sortedRoots hn hr
 
 /-- Sorting the roots of `P_α` for monotone `α` gives back `α`. -/
 theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :

@@ -55,7 +55,18 @@ theorem derivative_frozen (q p : ℝ[X]) :
     derivative (frozen n q p) = frozen n q (derivative p)
 \end{lstlisting}
 \deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-algebra}.}\\
-\statusplanned
+\statusplanned{} --- except that the identity behind \lean{frozen_apply}, the
+differential-operator form of paper eq.~(64), is already proved in
+\file{FiniteFreeCurves/Convolution/Def.lean} as
+\begin{lstlisting}
+theorem conv_eq_sum_iterate_derivative [CharZero K] {p : K[X]} (hp : p.natDegree ≤ n)
+    (q : K[X]) :
+    p ⊞[n] q = ∑ k ∈ range (n + 1),
+      (((n - k).factorial : K) / n.factorial * q.coeff (n - k)) • derivative^[k] p
+\end{lstlisting}
+(session \file{records/20260914_055709}); it is what the point-mass identity of
+Milestone~\ms{ms:conv-covariance} and the Walsh subproject (\cref{ssec:walsh-gws}) use. The
+symbol, associativity, and \lean{frozen} as a linear map remain planned.
 \end{milestone}
 
 \begin{leannote}
