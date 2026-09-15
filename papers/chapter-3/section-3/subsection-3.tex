@@ -13,8 +13,16 @@ $\frac{(n-k-1)!}{(n-1)!}\cdot\frac{n-k}{n}=\frac{(n-k)!}{n!}$. Combining the two
 a formula that is symmetric in $p,q$ and is used in \cref{ch:contraction} (Theorem~5.1) and, in
 the guise of ``normalized derivatives'', in \cref{ch:collision} (Theorem~6.1).
 
-\begin{milestone}[label=ms:conv-derivative]{Derivative formula (paper eq.~(65))}{FiniteFreeCurves/Convolution/Symbol.lean}
+\begin{milestone}[label=ms:conv-derivative]{Derivative formula (paper eq.~(65))}{FiniteFreeCurves/Convolution/Derivative.lean}
 \begin{lstlisting}
+/-- Paper eq. (21): `∂p ⊞[n] ∂q = (n + 1) · ∂(p ⊞[n+1] q)` for `p` of degree `≤ n + 1`. -/
+theorem derivative_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
+    derivative p ⊞[n] derivative q = ((n : K) + 1) • derivative (p ⊞[n + 1] q)
+
+/-- Differentiating in the left argument only: `∂(p ⊞[n] q) = ∂p ⊞[n] q` for `p` of degree `≤ n`. -/
+theorem derivative_conv_left {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    derivative (p ⊞[n] q) = derivative p ⊞[n] q
+
 /-- Paper eq. (65): the frozen operator of degree `n` acts on degree `n - 1` as a convolution
 of degree `n - 1` with the normalized derivative `q' / n`. -/
 theorem frozen_apply_of_natDegree_le_pred {u : ℝ[X]} (hu : u.natDegree ≤ n - 1) (q : ℝ[X])
@@ -27,6 +35,12 @@ noncomputable def normDeriv (n : ℕ) (p : ℝ[X]) : ℝ[X] := (n : ℝ)⁻¹ �
 theorem normDeriv_conv (p q : ℝ[X]) (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
     normDeriv n (p ⊞[n] q) = normDeriv n p ⊞[n - 1] normDeriv n q
 \end{lstlisting}
-\deps{Milestone~\ms{ms:conv-symbol}.}\\
-\statusplanned
+\deps{Milestone~\ms{ms:conv-symbol}; for the first two declarations only the operator form of
+\ms{ms:conv-def}.}\\
+\statusdone{\lean{derivative_conv} and \lean{derivative_conv_left}, over any field of
+characteristic zero, in \file{Convolution/Derivative.lean}; they are what the Fujie subproject
+uses (\cref{ssec:fujie-derivative})}{records/20260914_150828}. The frozen-operator form
+\lean{frozen_apply_of_natDegree_le_pred} and \lean{normDeriv} are still planned, in
+\file{Convolution/Symbol.lean}; \lean{normDeriv_conv} is \lean{derivative_conv} divided by
+$(n+1)^2$ and the shift of index, so it will be a two-line corollary.
 \end{milestone}

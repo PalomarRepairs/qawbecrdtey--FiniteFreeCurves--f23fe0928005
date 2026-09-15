@@ -182,7 +182,6 @@ stable for `H`. -/
 theorem HalfPlaneStable.polar {u : ℂ} {c : ℝ} {g : ℂ[X]} (hg : HalfPlaneStable u c g) {n : ℕ}
     (hn : 1 ≤ n) (hdeg : g.natDegree ≤ n) {w : ℂ} (hw : c < (u * w).im) :
     HalfPlaneStable u c (Walsh.polar n w g) := by
-  classical
   have key : ∀ ζ : ℂ, c < (u * ζ).im → (Walsh.polar n w g).eval ζ ≠ 0 := by
     intro ζ hζ h
     have hs : g.Splits := IsAlgClosed.splits g

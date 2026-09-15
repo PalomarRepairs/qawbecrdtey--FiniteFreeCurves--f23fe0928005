@@ -52,7 +52,7 @@ theorem scaleRoots_prod_X_sub_C {ι : Type*} (s : Finset ι) (f : ι → ℝ) (c
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [prod_insert ha, prod_insert ha, mul_scaleRoots_of_noZeroDivisors, X_sub_C_scaleRoots, ih]
+    simp_rw [prod_insert ha, mul_scaleRoots_of_noZeroDivisors, X_sub_C_scaleRoots, ih]
 
 /-- Dilating `P_α` scales its roots by `c`. No hypothesis on `c`: at `c = 0` both sides are
 `Xⁿ`, because `rootPoly 0 = Xⁿ` and `scaleRoots` sends a monic polynomial of degree `n` to

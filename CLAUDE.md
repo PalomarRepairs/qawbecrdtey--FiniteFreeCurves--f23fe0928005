@@ -123,7 +123,13 @@ sum lemmas are `Finset.Nat.sum_antidiagonal_swap` / `Finset.Nat.sum_antidiagonal
 (namespace `Finset.Nat`), `Nat.succ_mul_choose_eq` does not exist (use `Nat.choose_succ_right_eq`
 with `Nat.choose_mul_succ_eq`), `finset_sum_coeff`/`eval_finset_sum` are deprecated for
 `finsetSum_coeff`/`eval_finsetSum`, and a `(by lia)` passed to a lemma whose index is still a
-metavariable sees no goal — name the implicit (`(n := m + k)`) first.
+metavariable sees no goal — name the implicit (`(n := m + k)`) first. More in `records/20260914_150828`: the same trap with `have := lemma _ (by lia)`
+where the `_` is only fixed by a later `rw` (give the argument explicitly); after `set k := e with hk`,
+a lemma that produces a fresh `e` gives `lia` a different atom from `k` (`rw [← hk]` first, or state
+`k ≤ n` as a `have`); `classical` inside a proof whose *statement* mentions `Multiset.toFinset` on `ℝ`
+makes the `DecidableEq` instances disagree (drop `classical`); `push_neg` is deprecated at this
+version, use `push Not`; `natDegree_derivative` (unconditional, `= natDegree - 1`) exists, and
+`degree_derivative_eq` is deprecated.
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -148,7 +154,8 @@ an assumption. The rules:
 - **One named statement per subproject**, in one file (`Walsh/Statement.lean`,
   `Fujie/Statement.lean`, `HeltonVinnikov/Statement.lean`), stubbed with a documented `sorry`
   until proved (`sorry -- the Fujie subproject; see the book, the chapter on Fujie's theorem`).
-  Walsh's is **proved** (session `records/20260914_055709`, no `sorry`). Exactly one
+  Walsh's is **proved** (session `records/20260914_055709`, no `sorry`); Fujie's is **proved**
+  (session `records/20260914_150828`, no `sorry`). Exactly one
   file of `FiniteFreeCurves/` imports it and restates it in the forms the rest of the library
   uses; everything else consumes the restatements. No ad-hoc `axiom`s anywhere; no second copy
   of the statement. Finishing a subproject must discharge the assumption without touching
@@ -161,12 +168,15 @@ an assumption. The rules:
   import the foundational modules of `FiniteFreeCurves/` it needs (`Polynomial/…`,
   `Convolution/Def`), and downstream modules of `FiniteFreeCurves/` import the subproject's
   statement module. Keep the module import graph acyclic; put a definition in the lowest layer
-  that needs it rather than duplicating it.
-- **Lake wiring.** `Walsh` is declared (`[[lean_lib]] name = "Walsh"`, root module `Walsh.lean`,
-  in `defaultTargets`, since 2026-09-14). `Fujie/` and `HeltonVinnikov/` are still empty and
-  undeclared: the first session that adds code to one must add its `[[lean_lib]]` entry, create the
-  root module importing every module under the directory, and add the library to `defaultTargets`
-  so that plain `lake build` builds everything. Record the change in the session summary.
+  that needs it rather than duplicating it. Subprojects may import each other's `Statement.lean`
+  in one direction only: `Fujie/` imports `Walsh.Statement` (its pencil argument needs Walsh's
+  theorem).
+- **Lake wiring.** `Walsh` and `Fujie` are declared (`[[lean_lib]]` entries, root modules
+  `Walsh.lean` / `Fujie.lean`, both in `defaultTargets`, since 2026-09-14). `HeltonVinnikov/` is
+  still empty and undeclared: the first session that adds code to it must add its `[[lean_lib]]`
+  entry, create the root module importing every module under the directory, and add the library
+  to `defaultTargets` so that plain `lake build` builds everything. Record the change in the
+  session summary.
 - **Where the book describes them.** Chapter 1, §1.2.4 (the layout and the two rules above),
   the assumption boxes in the chapters "Walsh's theorem", "Fujie's atom theorem", and "The
   Helton–Vinnikov theorem" (Part VI, one chapter per subproject, same three-section shape:
@@ -185,13 +195,22 @@ What is planned to be proved where (from the book):
   `MvPolynomial`. Internal lemmas are in namespace `Walsh`. `Walsh/Easy.lean` (easy cases) was
   postponed by the user's decision. First consumer: hyperbolicity of `h_w` (book §5.1.3), to be
   written in `Convolution/RealRooted.lean` from `Walsh.realRooted_rootPoly_conv`.
-- **Fujie** (`Fujie/`): part (ii), `exists_atom_of_two_le_rootMultiplicity_conv` (every repeated
-  output root is an atom), is the assumption. Part (i), `rootMultiplicity_conv_add` (exact
-  multiplicities), follows from the paper's own Theorem 6.1 with zero velocities and is planned to
-  be proved in the main library (`Tangent/Convolution.lean`); the subproject should not duplicate
-  it. Every use in the paper goes through the corollary "simple ⊞ real-rooted is simple", which
-  follows from part (ii) alone. The proof in Fujie's paper has not been read yet; the book's
-  proof-strategy section for it is explicitly provisional.
+- **Fujie** (`Fujie/`): **done.** Part (ii), `FiniteFree.exists_atom_of_two_le_rootMultiplicity_conv
+  {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q) (hpn : p.natDegree = n)
+  (hqn : q.natDegree = n) {c : ℝ} (hc : 2 ≤ (p ⊞[n] q).rootMultiplicity c) : ∃ a b, a + b = c ∧
+  p.IsRoot a ∧ q.IsRoot b ∧ p.rootMultiplicity a + q.rootMultiplicity b = n + (p ⊞[n] q).rootMultiplicity c`
+  (no `Monic` hypotheses; the book's planned statement had them). Part (i),
+  `FiniteFree.rootMultiplicity_conv_add`, is proved in the **main library**
+  (`Convolution/Multiplicity.lean`) directly from the coefficient formula (trailing degrees after
+  translation), not via Theorem 6.1. The proof of (ii) follows Fujie's paper (arXiv 2505.15575,
+  Appendix A) with Laguerre's inequality `F F'' ≤ F'²` (`Fujie/Laguerre.lean`) replacing his
+  continuity-of-roots facts: induction on `n` (multiplicity ≥ 3 via `derivative_conv`,
+  `Fujie/Derivative.lean`), and for multiplicity exactly 2 a descent on the number of distinct
+  roots of `p` (`Fujie/Pencil.lean`, `Fujie/Descent.lean`, `Fujie/DoubleRoot.lean`; the span
+  lemma of `Fujie/Span.lean` is Fujie's Lemma A.1 via Mathlib's `Lagrange.interpolate`).
+  `Fujie/Easy.lean` (easy cases) was postponed by the user's decision. First consumer:
+  `Convolution/Atoms.lean` (not yet written), which must derive "simple ⊞ real-rooted is simple"
+  and the collision form.
 - **Helton–Vinnikov** (`HeltonVinnikov/`): `heltonVinnikov`, with hypotheses packaged as
   `IsMonicTernaryForm n h` on a family `h : ℝ → ℝ → ℝ[X]` and conclusion
   `∃ A B, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t`. Recommended route:

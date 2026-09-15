@@ -1,8 +1,7 @@
 module
 
 public import Walsh.Coincidence
-public import FiniteFreeCurves.Polynomial.RootVector
-public import FiniteFreeCurves.Convolution.Def
+
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic.Linarith
 
@@ -72,9 +71,9 @@ namespace FiniteFree
 Stated once, here; every consumer refers to this declaration. -/
 theorem RealRooted.conv {n : ℕ} {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q)
     (hpn : p.natDegree = n) (hqn : q.natDegree = n) : RealRooted (p ⊞[n] q) := by
-  rw [← C_leadingCoeff_mul_rootPoly_sortedRoots hpn hp,
-    ← C_leadingCoeff_mul_rootPoly_sortedRoots hqn hq, C_mul_conv, conv_C_mul, ← mul_assoc,
-    ← C_mul]
+  rw [← leadingCoeff_smul_rootPoly_sortedRoots hpn hp,
+    ← leadingCoeff_smul_rootPoly_sortedRoots hqn hq, conv_smul_left, conv_smul_right, smul_smul,
+    smul_eq_C_mul]
   exact (Splits.C _).mul (Walsh.realRooted_rootPoly_conv _ _)
 
 end FiniteFree

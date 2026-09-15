@@ -112,16 +112,16 @@ theorem univ_val_map_sortedRoots {p : ℝ[X]} (hn : p.roots.card = n) :
 
 /-- A real-rooted polynomial of degree `n` is its leading coefficient times `P_α` for its
 sorted root vector `α`. -/
-theorem C_leadingCoeff_mul_rootPoly_sortedRoots {p : ℝ[X]} (hn : p.natDegree = n)
-    (hr : RealRooted p) : C p.leadingCoeff * rootPoly (sortedRoots n p) = p := by
+theorem leadingCoeff_smul_rootPoly_sortedRoots {p : ℝ[X]} (hn : p.natDegree = n)
+    (hr : RealRooted p) : p.leadingCoeff • rootPoly (sortedRoots n p) = p := by
   have hc : p.roots.card = n := hr.natDegree_eq_card_roots.symm.trans hn
-  rw [rootPoly_eq_multiset_prod, univ_val_map_sortedRoots hc]
+  rw [smul_eq_C_mul, rootPoly_eq_multiset_prod, univ_val_map_sortedRoots hc]
   exact hr.eq_prod_roots.symm
 
 /-- A monic real-rooted polynomial of degree `n` is `P_α` for its sorted root vector `α`. -/
 theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
     (hr : RealRooted p) : rootPoly (sortedRoots n p) = p := by
-  simpa [hm.leadingCoeff] using C_leadingCoeff_mul_rootPoly_sortedRoots hn hr
+  simpa [hm.leadingCoeff] using leadingCoeff_smul_rootPoly_sortedRoots hn hr
 
 /-- Sorting the roots of `P_α` for monotone `α` gives back `α`. -/
 theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :

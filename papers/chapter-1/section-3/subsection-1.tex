@@ -5,11 +5,12 @@ into one node per theme. An arrow points from a result to a result that uses it.
 transitively reduced: an arrow that follows from a chain of other arrows is not drawn, so the
 dependencies of a node are all of its ancestors, not only its direct predecessors. The external
 theorems of \cref{ssec:intro-assumptions} each have a node of their own, and a subproject and a
-chapter of their own; an orange node is one that is still taken as an assumption. Walsh's
-theorem is drawn blue because it has been proved (\file{records/20260914_055709},
-\cref{ch:walsh}); it keeps its node because the main library still reaches it only through the
-interface milestone of \cref{ch:conv}. The graph is the reason for the ordering of the chapters
-of this book, and of the Lean files.
+chapter of their own; an orange node is one that is still taken as an assumption. Walsh's and
+Fujie's theorems are drawn blue because they have been proved (\file{records/20260914_055709}
+and \file{records/20260914_150828}, \cref{ch:walsh,ch:fujie}); each keeps its node because the
+main library still reaches it only through its interface milestone in \cref{ch:conv}. The arrow
+from Walsh to Fujie records that the proof of Fujie's theorem uses Walsh's. The graph is the
+reason for the ordering of the chapters of this book, and of the Lean files.
 
 Two conventions of the drawing deserve a word. Walsh's and Fujie's theorems enter the main
 library only through the two interface milestones of \cref{ch:conv}
@@ -33,7 +34,7 @@ the root map only through the eigenvalue velocity lemma of the pencil calculus
   ext/.style={box, draw=assumptionframe, fill=assumption},
   arr/.style={-{Stealth[length=2mm]}, gray!60!black, thick},
 ]
-\node[ext] (fujie)   at (0,0) {Fujie: atom theorem (Ch.~\ref{ch:fujie})};
+\node[box] (fujie)   at (0,0) {Fujie: atom theorem (Ch.~\ref{ch:fujie})};
 \node[box] (poly)    at (2,0) {Root vectors, real-rooted polynomials (Ch.~\ref{ch:poly})};
 \node[box] (walsh)   at (0,1) {Walsh: real-rootedness (Ch.~\ref{ch:walsh})};
 \node[box] (conv)    at (1,1) {Convolution $\ffc$ and its two interfaces (Ch.~\ref{ch:conv})};
@@ -54,6 +55,7 @@ the root map only through the eigenvalue velocity lemma of the pencil calculus
 \draw[arr] (poly) -- (score);
 \draw[arr] (fujie) -- (conv);
 \draw[arr] (walsh) -- (conv);
+\draw[arr] (walsh) -- (fujie);
 \draw[arr] (conv) -- (hermite);
 \draw[arr] (score) -- (hermite);
 \draw[arr] (hermite) -- (rootmap);
@@ -73,6 +75,6 @@ the root map only through the eigenvalue velocity lemma of the pencil calculus
 \end{tikzpicture}
 \caption{Dependencies between the milestones, transitively reduced: an arrow implied by a chain
 of arrows is omitted. Orange nodes are external theorems still taken as named assumptions;
-Walsh's theorem is an external theorem that has been proved, so it is blue.}
+Walsh's and Fujie's theorems are external theorems that have been proved, so they are blue.}
 \label{fig:deps}
 \end{figure}

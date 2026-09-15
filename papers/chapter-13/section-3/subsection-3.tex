@@ -1,24 +1,178 @@
-\subsection{The plan}\label{ssec:fujie-plan}
+\subsection{The files}\label{ssec:fujie-plan}
 
-Until the source has been read, the plan is provisional. The subproject is organized as follows.
+The subproject was written in one session, \file{records/20260914_150828}, in the order below,
+which is also the import order. The file plan of the first draft (\file{Easy.lean},
+\file{Derivative.lean}, \file{DoubleRoot.lean}, \file{Statement.lean}) survives in the last three
+names; the easy cases were postponed (\cref{ssec:fujie-discharge}), and the base case grew
+three supporting modules. All internal declarations live in the namespace \lean{Fujie}; only
+\lean{exists_atom_of_two_le_rootMultiplicity_conv} is in \lean{FiniteFree}. The three main-library
+modules the subproject needed and did not find (\file{Convolution/Derivative.lean},
+\file{Convolution/Multiplicity.lean}, and the translation covariance in
+\file{Convolution/Covariance.lean}) were written in the same session, in the main library, since
+they are statements about $\ffc$ with no real-rootedness in them.
 
-\begin{enumerate}[leftmargin=2em]
-\item \textbf{Easy cases} (\file{Fujie/Easy.lean}, Milestone~\ms{ms:fujie-easy}): point masses
-  and degree two. These test the interface and the consumers on examples.
-\item \textbf{The derivative induction} (\file{Fujie/Derivative.lean}). The reduction of
-  \cref{ssec:fujie-derivative} from multiplicity $r\ge3$ to multiplicity $2$, using
-  Milestones~\ms{ms:conv-derivative}, \ms{ms:rolle}, and \ms{ms:deriv-roots} of the main library.
-  This item is independent of the source and can be written first.
-\item \textbf{The base case} (\file{Fujie/DoubleRoot.lean}). A double root of $p\ffc q$ is an
-  atom. The route is to be fixed after reading \cite{Fuj26}.
-\item \textbf{Assembly} (\file{Fujie/Statement.lean}): the proof of
-  \lean{exists_atom_of_two_le_rootMultiplicity_conv}, replacing the \lean{sorry}.
-\end{enumerate}
+\begin{milestone}[label=ms:fujie-laguerre]{Laguerre's inequality and the pencil lemma}{Fujie/Laguerre.lean}
+\begin{lstlisting}
+/-- Laguerre's inequality: `F(x) F''(x) ≤ F'(x)²` for a real-rooted `F` and every real `x`. -/
+theorem laguerre {F : ℝ[X]} (hF : RealRooted F) (x : ℝ) :
+    F.eval x * (derivative (derivative F)).eval x ≤ (derivative F).eval x ^ 2
+
+/-- The pencil lemma: if `F + t G` is real-rooted for every real `t` and `c` is a root of `F`
+of multiplicity exactly two, then `G(c) = 0`. -/
+theorem eval_eq_zero_of_pencil {F G : ℝ[X]} (h : ∀ t : ℝ, RealRooted (F + t • G)) {c : ℝ}
+    (h0 : F.eval c = 0) (h1 : (derivative F).eval c = 0)
+    (h2 : (derivative (derivative F)).eval c ≠ 0) : G.eval c = 0
+\end{lstlisting}
+\deps{Milestone~\ms{ms:realrooted}; Mathlib's
+\lean{C_leadingCoeff_mul_prod_multiset_X_sub_C} for the factorization over the roots.}\\
+\statusdone{both declarations}{records/20260914_150828}
+\end{milestone}
+
+\begin{milestone}[label=ms:fujie-span]{The span lemma (Fujie's Lemma A.1)}{Fujie/Span.lean}
+\begin{lstlisting}
+/-- A linear map killing `g · nodal s` and every `g · nodal (s.erase γ)` kills `g · h` for every
+`h` of degree `≤ #s`. -/
+theorem map_mul_eq_zero_of_natDegree_le {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : ℝ[X] →ₗ[ℝ] M) (g : ℝ[X]) (s : Finset ℝ) (h0 : L (g * Lagrange.nodal s id) = 0)
+    (h1 : ∀ γ ∈ s, L (g * Lagrange.nodal (s.erase γ) id) = 0) {h : ℝ[X]}
+    (hh : h.natDegree ≤ s.card) : L (g * h) = 0
+
+/-- A real-rooted polynomial all of whose roots other than `α` are simple, through its
+distinct roots: `p = c · (X - α)^m · ∏_{γ ≠ α} (X - γ)`, `m` the multiplicity of `α`. -/
+theorem eq_smul_pow_mul_nodal {p : ℝ[X]} (hp : RealRooted p) (α : ℝ)
+    (hs : ∀ β, β ≠ α → p.rootMultiplicity β ≤ 1) :
+    p = p.leadingCoeff • ((X - C α) ^ p.rootMultiplicity α *
+      Lagrange.nodal (p.roots.toFinset.erase α) id)
+\end{lstlisting}
+\deps{Mathlib's \lean{Lagrange.interpolate}, \lean{Lagrange.eq_interpolate},
+\lean{Lagrange.basis_eq_prod_sub_inv_mul_nodal_div}.}\\
+\statusdone{both declarations, with the degree count
+\lean{natDegree_eq_rootMultiplicity_add_card} and \lean{rootMultiplicity_le_natDegree}}{records/20260914_150828}
+\end{milestone}
+
+\begin{milestone}[label=ms:fujie-pencil]{The functionals $\Phi$, $\Psi$ and the cofactor lemma}{Fujie/Pencil.lean}
+\begin{lstlisting}
+/-- The linear functional `Φ : P ↦ (P ⊞[n] q)(c)`. -/
+noncomputable def evalConv (n : ℕ) (q : ℝ[X]) (c : ℝ) : ℝ[X] →ₗ[ℝ] ℝ :=
+  (leval c).comp ((convBilin n).flip q)
+/-- The pair of functionals `(Φ, Ψ) = (Φ, Φ ∘ ∂)`. -/
+noncomputable def evalConvPair (n : ℕ) (q : ℝ[X]) (c : ℝ) : ℝ[X] →ₗ[ℝ] ℝ × ℝ :=
+  (evalConv n q c).prod ((evalConv n q c).comp derivative)
+
+theorem two_le_rootMultiplicity_iff_evalConvPair {P q : ℝ[X]} (hP : P.natDegree ≤ n)
+    (hne : P ⊞[n] q ≠ 0) (c : ℝ) :
+    2 ≤ (P ⊞[n] q).rootMultiplicity c ↔ evalConvPair n q c P = 0
+
+/-- Laguerre's consequence for cofactors: if `c` is a root of `p ⊞[n] q` of multiplicity exactly
+two and `p = (X - γ) P`, then `Φ(P) = (P ⊞[n] q)(c) = 0`. -/
+theorem evalConv_cofactor_eq_zero {q : ℝ[X]} (hq : RealRooted q) (hqn : q.natDegree = n)
+    {p : ℝ[X]} (hp : RealRooted p) (hpn : p.natDegree = n) {c : ℝ}
+    (h2 : 2 ≤ (p ⊞[n] q).rootMultiplicity c) (h3 : ¬ 3 ≤ (p ⊞[n] q).rootMultiplicity c)
+    {γ : ℝ} {P : ℝ[X]} (hP : p = (X - C γ) * P) : (P ⊞[n] q).eval c = 0
+
+/-- Transfer of the conclusion from `p' = Q · P` back to `p = R · P`, when the roots of `Q`
+are simple and are not roots of `P`. -/
+theorem exists_atom_of_factor {q : ℝ[X]} (hq0 : q ≠ 0) (hqn : q.natDegree = n) {c : ℝ}
+    {p p' P Q R : ℝ[X]} (hp : p = R * P) (hp' : p' = Q * P) (hR0 : R ≠ 0) (hP0 : P ≠ 0)
+    (hQ : ∀ a, Q.IsRoot a → ¬ P.IsRoot a) (hQ1 : ∀ a, Q.rootMultiplicity a ≤ 1)
+    (h : ∃ a b, a + b = c ∧ n + 2 ≤ p'.rootMultiplicity a + q.rootMultiplicity b) :
+    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
+\end{lstlisting}
+\deps{Milestones~\ms{ms:fujie-laguerre}, \ms{ms:fujie-span}, \ms{ms:walsh-thm},
+\ms{ms:conv-derivative} (for $\partial(P\ffc q)=\partial P\ffc q$), \ms{ms:conv-multiplicity}.}\\
+\statusdone{all declarations listed}{records/20260914_150828}
+\end{milestone}
+
+\begin{milestone}[label=ms:fujie-descent]{The two descents}{Fujie/Descent.lean}
+\begin{lstlisting}
+/-- The one-root descent: from a repeated root `α` of `p = (X - α) P` whose cofactor satisfies
+`(Φ, Ψ)(P) = 0`. -/
+theorem descent_one {q : ℝ[X]} (hq0 : q ≠ 0) (hqn : q.natDegree = n) {c : ℝ} {p : ℝ[X]}
+    (hp : RealRooted p) (hpn : p.natDegree = n) (hp0 : p ≠ 0)
+    (hK : evalConvPair n q c p = 0) {α : ℝ} {P : ℝ[X]} (hP : p = (X - C α) * P)
+    (hPα : P.IsRoot α) (hgood : evalConvPair n q c P = 0)
+    (IH : ∀ p' : ℝ[X], RealRooted p' → p'.natDegree = n →
+      p.roots.toFinset.card < p'.roots.toFinset.card → evalConvPair n q c p' = 0 →
+      ∃ a b, a + b = c ∧ n + 2 ≤ p'.rootMultiplicity a + q.rootMultiplicity b) :
+    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
+
+/-- The two-root descent: `p = (X - α)((X - β) R)` with `α` a repeated root, `α ≠ β`, and both
+cofactors `(X - β) R`, `(X - α) R` killed by `Φ` but not by `Ψ`. -/
+theorem descent_two {q : ℝ[X]} (hq0 : q ≠ 0) (hqn : q.natDegree = n) {c : ℝ} {p : ℝ[X]}
+    (hp : RealRooted p) (hpn : p.natDegree = n) (hp0 : p ≠ 0)
+    (hK : evalConvPair n q c p = 0) {α β : ℝ} {R : ℝ[X]}
+    (hpR : p = (X - C α) * ((X - C β) * R)) (hRα : R.IsRoot α) (hαβ : α ≠ β)
+    (hΦP : (((X - C β) * R) ⊞[n] q).eval c = 0) (hΦQ : (((X - C α) * R) ⊞[n] q).eval c = 0)
+    (hA : (derivative ((X - C β) * R) ⊞[n] q).eval c ≠ 0)
+    (hB : (derivative ((X - C α) * R) ⊞[n] q).eval c ≠ 0)
+    (IH : ∀ p' : ℝ[X], RealRooted p' → p'.natDegree = n →
+      p.roots.toFinset.card < p'.roots.toFinset.card → evalConvPair n q c p' = 0 →
+      ∃ a b, a + b = c ∧ n + 2 ≤ p'.rootMultiplicity a + q.rootMultiplicity b) :
+    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
+\end{lstlisting}
+\deps{Milestone~\ms{ms:fujie-pencil}; Mathlib's \lean{Set.Ioo_infinite} and
+\lean{Set.Infinite.exists_notMem_finset} for the choice of $t$, \lean{Real.sqrt} for the roots
+of $Q_t$.}\\
+\statusdone{both declarations}{records/20260914_150828}
+\end{milestone}
+
+\begin{milestone}[label=ms:fujie-doubleroot]{The base case}{Fujie/DoubleRoot.lean}
+\begin{lstlisting}
+/-- Case "1" of `Fuj26`: `p` with only simple roots cannot give a double root of exact
+multiplicity two. -/
+theorem false_of_forall_rootMultiplicity_le_one {q : ℝ[X]} (hq : RealRooted q)
+    (hqn : q.natDegree = n) {p : ℝ[X]} (hp : RealRooted p) (hpn : p.natDegree = n) {c : ℝ}
+    (h2 : 2 ≤ (p ⊞[n] q).rootMultiplicity c) (h3 : ¬ 3 ≤ (p ⊞[n] q).rootMultiplicity c)
+    (hs : ∀ β, p.rootMultiplicity β ≤ 1) : False
+
+/-- Case "3" of `Fuj26`: a unique repeated root `α`, every other root simple with `(Φ, Ψ)`
+vanishing on its cofactor. Then `α + (c - α)` is the atom. -/
+theorem exists_atom_of_unique_bad {q : ℝ[X]} (hqn : q.natDegree = n)
+    {p : ℝ[X]} (hp : RealRooted p) (hpn : p.natDegree = n) {c : ℝ}
+    (h2 : 2 ≤ (p ⊞[n] q).rootMultiplicity c) {α : ℝ} (hα : 2 ≤ p.rootMultiplicity α)
+    (hs : ∀ β, β ≠ α → p.rootMultiplicity β ≤ 1)
+    (hgood : ∀ β, β ≠ α → ∀ Q, p = (X - C β) * Q → evalConvPair n q c Q = 0) :
+    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
+
+/-- The base case, by induction on the excess multiplicity `n - #{distinct roots of p}`. -/
+theorem exists_atom_of_two_le_of_three {q : ℝ[X]} (hq : RealRooted q) (hqn : q.natDegree = n)
+    (c : ℝ)
+    (H3 : ∀ p : ℝ[X], RealRooted p → p.natDegree = n → 3 ≤ (p ⊞[n] q).rootMultiplicity c →
+      ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b) (e : ℕ) :
+    ∀ p : ℝ[X], RealRooted p → p.natDegree = n → n - p.roots.toFinset.card = e →
+      2 ≤ (p ⊞[n] q).rootMultiplicity c →
+      ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
+\end{lstlisting}
+\deps{Milestones~\ms{ms:fujie-descent}, \ms{ms:conv-multiplicity},
+\ms{ms:conv-covariance}.}\\
+\statusdone{all declarations listed}{records/20260914_150828}
+\end{milestone}
+
+\begin{milestone}[label=ms:fujie-derivative-step]{The derivative step}{Fujie/Derivative.lean}
+\begin{lstlisting}
+/-- The derivative step. `IH` is the atom statement in degree `n`. -/
+theorem exists_atom_of_three_le {n : ℕ}
+    (IH : ∀ p q : ℝ[X], RealRooted p → RealRooted q → p.natDegree = n → q.natDegree = n →
+      ∀ c : ℝ, 2 ≤ (p ⊞[n] q).rootMultiplicity c → ∃ a b, a + b = c ∧
+        n + (p ⊞[n] q).rootMultiplicity c ≤ p.rootMultiplicity a + q.rootMultiplicity b)
+    {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q) (hpn : p.natDegree = n + 1)
+    (hqn : q.natDegree = n + 1) {c : ℝ} (h3 : 3 ≤ (p ⊞[n + 1] q).rootMultiplicity c) :
+    ∃ a b, a + b = c ∧ (n + 1) + (p ⊞[n + 1] q).rootMultiplicity c ≤
+      p.rootMultiplicity a + q.rootMultiplicity b
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-derivative}, \ms{ms:rolle}, \ms{ms:deriv-roots}.}\\
+\statusdone{the declaration listed}{records/20260914_150828}
+\end{milestone}
+
+The assembly in \file{Fujie/Statement.lean} (Milestone~\ms{ms:fujie-thm}) is an induction on
+$n$ whose step is \lean{exists_atom_of_three_le} for multiplicity $\ge3$ and
+\lean{exists_atom_of_two_le_of_three} for multiplicity two, followed by part~(i). The subproject
+is about a thousand lines of Lean, twice the size of \file{Walsh/}; the double-root case is two
+thirds of it.
 
 A word on order. Fujie's theorem is needed earlier than Helton--Vinnikov: its first consumer is
 the root map at non-simple pairs (\cref{ch:score}) and its first geometric consumer is Lemma~3.3
-(\cref{ch:split}), whereas Helton--Vinnikov is first needed for Theorem~1.1. On the other hand the
-main library can go a long way without it, since \cref{ch:conv}, the Hermite theory, the curve
-polynomial, and the identity half of Theorem~6.1 are all assumption-free. The recommended order
-of the three subprojects is therefore Walsh, then Fujie, then Helton--Vinnikov, which is also
-their order of size.
+(\cref{ch:split}), whereas Helton--Vinnikov is first needed for Theorem~1.1. With Walsh and Fujie
+both proved, the main library can now reach the whole of \cref{ch:conv}, the Hermite theory, the
+curve polynomial, the split classification and Theorem~6.1 with no assumption; the
+Helton--Vinnikov subproject is the last one and the largest.

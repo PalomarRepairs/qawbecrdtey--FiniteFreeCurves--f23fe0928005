@@ -17,9 +17,10 @@ Directory & Root module & Content\\
 Each library is declared by its own \lean{[[lean_lib]]} entry in \file{lakefile.toml}, its root
 module imports every file under its directory, and all four are default targets, so that
 \texttt{lake build} builds everything. (\file{Walsh/} was declared, given its root module, and
-made a default target in session \file{records/20260914_055709}, the session that proved Walsh's theorem;
-\file{Fujie/} and \file{HeltonVinnikov/} exist but are empty and not yet declared, and the first
-session that adds a file to one of them does the same for it.)
+made a default target in session \file{records/20260914_055709}, the session that proved Walsh's theorem,
+and \file{Fujie/} in session \file{records/20260914_150828}, the session that proved Fujie's theorem;
+\file{HeltonVinnikov/} exists but is empty and not yet declared, and the first session that adds a
+file to it does the same for it.)
 
 The point of the separation is the one stated in \cref{ssec:intro-assumptions}: each external
 theorem is a piece of mathematics with its own literature, its own proof strategy, and its own
@@ -29,7 +30,7 @@ the main library. Two rules make that possible.
 \begin{itemize}[leftmargin=2em]
 \item \textbf{One statement, one file, one importer.} A subproject exports exactly one
   declaration, in its \file{Statement.lean}, stubbed with a documented \lean{sorry} until it is
-  proved (\cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}; Walsh's is proved). Exactly one file of
+  proved (\cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}; Walsh's and Fujie's are proved). Exactly one file of
   the main library imports it and restates it in the forms the rest of the library uses
   (Milestones~\ms{ms:conv-realrooted}, \ms{ms:conv-atoms}, and \ms{ms:defect}). Finishing a
   subproject replaces the \lean{sorry} and changes nothing else. Any change to the shape of the
@@ -41,8 +42,11 @@ the main library. Two rules make that possible.
   (\file{Polynomial/} and \file{Convolution/Def.lean}), and the downstream modules of
   \file{FiniteFreeCurves/} import the subproject's \file{Statement.lean}. The module import
   graph stays acyclic, and a definition is placed in the lowest layer that needs it rather than
-  duplicated. The subprojects do not import each other; the one shared computation (the
-  degree-two discriminant identity of \cref{ssec:walsh-discharge}) lives in the main library.
+  duplicated. The subprojects import each other only through their \file{Statement.lean}
+  and only in one direction: \file{Fujie/} imports \file{Walsh/Statement.lean}, because the
+  proof of Fujie's theorem uses Walsh's (\cref{ssec:fujie-doubleroot}). The one shared
+  computation (the degree-two discriminant identity of \cref{ssec:walsh-discharge}) lives in
+  the main library.
 \end{itemize}
 
 Each subproject chapter has the same shape: the theorem and what the project needs from it, the

@@ -150,14 +150,6 @@ theorem conv_smul_right (c : K) (p q : K[X]) : p ⊞[n] (c • q) = c • (p ⊞
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
   ring_nf
 
-/-- A constant factor on the left passes through `⊞[n]`. -/
-theorem C_mul_conv (c : K) (p q : K[X]) : (C c * p) ⊞[n] q = C c * (p ⊞[n] q) := by
-  rw [← smul_eq_C_mul, ← smul_eq_C_mul, conv_smul_left]
-
-/-- A constant factor on the right passes through `⊞[n]`. -/
-theorem conv_C_mul (c : K) (p q : K[X]) : p ⊞[n] (C c * q) = C c * (p ⊞[n] q) := by
-  rw [← smul_eq_C_mul, ← smul_eq_C_mul, conv_smul_right]
-
 /-- `0` is absorbing on the left. -/
 @[simp] theorem zero_conv (q : K[X]) : (0 : K[X]) ⊞[n] q = 0 := by
   simpa using conv_smul_left (n := n) (0 : K) 0 q

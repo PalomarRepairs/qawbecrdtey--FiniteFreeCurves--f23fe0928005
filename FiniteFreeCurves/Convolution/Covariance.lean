@@ -24,8 +24,14 @@ does *not* use it: the corresponding diagonal restriction there is
 `Walsh.pair_X_sub_C_pow`, proved directly from `Polynomial.coeff_X_add_C_pow`, and nothing
 under `Walsh/` imports this module.)
 
-The remaining covariance and additivity statements planned for this file (book, Milestones
-"Covariance of `⊞`" and "Additivity of mean and variance") are not yet formalized.
+The second half of the file is translation covariance proper (book §3.3.1, paper eq. (22)):
+`taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q)`. It also follows from the
+differential-operator form, because `taylor s` is linear and commutes with `derivative`
+(`derivative_taylor`). The Fujie subproject uses it to move an atom `a + b` of `p ⊞[n] q` to
+the origin, where multiplicities are trailing degrees (`Convolution/Multiplicity.lean`).
+
+The dilation covariance and the additivity of mean and variance planned for this file (book,
+Milestones "Covariance of `⊞`" and "Additivity of mean and variance") are not yet formalized.
 -/
 
 open Polynomial Finset
@@ -70,5 +76,39 @@ theorem pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
 theorem eval_pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) (x : K) :
     ((X - C a) ^ n ⊞[n] q).eval x = q.eval (x - a) := by
   rw [pow_X_sub_C_conv a hq, taylor_eval, sub_eq_add_neg]
+
+/-! ### Translation covariance -/
+
+/-- `taylor s` commutes with `derivative`. -/
+theorem _root_.Polynomial.derivative_taylor {R : Type*} [CommRing R] (s : R) (p : R[X]) :
+    derivative (taylor s p) = taylor s (derivative p) := by
+  rw [taylor_apply, taylor_apply, derivative_comp, derivative_X_add_C, one_mul]
+
+/-- `taylor s` commutes with iterated derivatives. -/
+theorem _root_.Polynomial.iterate_derivative_taylor {R : Type*} [CommRing R] (s : R) (p : R[X])
+    (k : ℕ) : derivative^[k] (taylor s p) = taylor s (derivative^[k] p) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply', ih, derivative_taylor,
+      ← Function.iterate_succ_apply' derivative]
+
+/-- Translation covariance in the left argument: `taylor s p ⊞[n] q = taylor s (p ⊞[n] q)` for
+`p` of degree `≤ n`. -/
+theorem taylor_conv (s : K) {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    taylor s p ⊞[n] q = taylor s (p ⊞[n] q) := by
+  rw [conv_eq_sum_iterate_derivative hp, conv_eq_sum_iterate_derivative (by rwa [natDegree_taylor]),
+    map_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [map_smul, iterate_derivative_taylor]
+
+/-- Translation covariance in the right argument. -/
+theorem conv_taylor (s : K) (p : K[X]) {q : K[X]} (hq : q.natDegree ≤ n) :
+    p ⊞[n] taylor s q = taylor s (p ⊞[n] q) := by
+  rw [conv_comm, taylor_conv s hq, conv_comm]
+
+/-- Paper eq. (22): translating the inputs by `a` and `b` translates `p ⊞[n] q` by `a + b`. -/
+theorem taylor_conv_taylor (a b : K) {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
+    taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q) := by
+  rw [taylor_conv a hp, conv_taylor b _ hq, taylor_taylor]
 
 end FiniteFree

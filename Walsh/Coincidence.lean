@@ -41,7 +41,7 @@ namespace Walsh
 at degree `n`: `∑ₖ (-1)ᵏ (hasseDeriv k q)(x) · Xᵏ`. For `q` of degree `≤ n` nothing is lost by
 the truncation (`eval_shiftPoly`). -/
 noncomputable def shiftPoly (n : ℕ) (q : ℂ[X]) (x : ℂ) : ℂ[X] :=
-  ∑ k ∈ range (n + 1), C ((-1) ^ k * (hasseDeriv k q).eval x) * X ^ k
+  ∑ k ∈ range (n + 1), C ((-1) ^ k * (q.hasseDeriv k).eval x) * X ^ k
 
 /-- The coefficients of `shiftPoly n q x` below the truncation degree. -/
 theorem coeff_shiftPoly {n : ℕ} (q : ℂ[X]) (x : ℂ) {k : ℕ} (hk : k ≤ n) :

@@ -45,7 +45,8 @@ theorem rescaled_eq (hr : 0 < (block α a).card + (block β b).card - n)
           (MvPolynomial.C (tangentConst α β a b) * (tangentPoly α β u v a b).toMvPolynomial 0
             + MvPolynomial.X 1 * R)
 
-/-- Consequence: Fujie's theorem, part (i). -/
+/-- Consequence: Fujie's theorem, part (i), in root-vector form (a consistency check: the
+statement is already proved in `Convolution/Multiplicity.lean`). -/
 theorem rootMultiplicity_conv_add_of_blocks (hn ...) :
     (rootPoly α ⊞[n] rootPoly β).rootMultiplicity (a + b) = (block α a).card + (block β b).card - n
 \end{lstlisting}
@@ -57,7 +58,10 @@ theorem rootMultiplicity_conv_add_of_blocks (hn ...) :
 The proof is a large but finite double counting over permutations, and the natural Lean encoding
 is the bijection $\pi\mapsto(S,T,\pi|_S,\pi|_{I\setminus S},\pi|_{I^c})$ on the set of
 permutations with exactly $r$ internal matches. All of this is \lean{Finset} combinatorics with no
-analysis, which is why the milestone can be done early. The last theorem is the promised in-project
-proof of Fujie~(i): at $u=v=0$ the identity reads $h_0(a+b+y)=\ctan y^r+O(y^{r+1})$ with $\ctan\ne0$,
+analysis, which is why the milestone can be done early. The last theorem is Fujie~(i) in
+root-vector form: at $u=v=0$ the identity reads $h_0(a+b+y)=\ctan y^r+O(y^{r+1})$ with $\ctan\ne0$,
 so $a+b$ has multiplicity exactly $r$; when $m+k=n$ (so $r=0$) it says $h_0(a+b)=\ctan\ne0$.
+Since Fujie~(i) is already proved directly (\lean{rootMultiplicity_conv_add},
+\cref{ssec:fujie-part-i}), this is a consistency check on the identity rather than a new
+result, and it can be dropped from the milestone if it is not needed.
 \end{leannote}

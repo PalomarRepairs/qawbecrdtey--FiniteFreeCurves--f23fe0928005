@@ -1,13 +1,99 @@
-\subsection{The counting route}\label{ssec:fujie-counting}
+\subsection{The double-root case}\label{ssec:fujie-doubleroot}
 
-Part~(i) has a purely combinatorial proof from the permutation formula
-(\cref{ssec:fujie-part-i}): the coefficient of $y^{r}$ in $h_0(a+b+y)$ is a nonzero count of
-permutations. The same expansion, carried one step further, gives information about the roots of
-$p\ffc q$ near $a+b$ (this is the ``branches'' half of Theorem~6.1,
-Milestone~\ms{ms:thm61-branches}): the $r$ roots near the atom move, to first order, like the
-roots of a tangent convolution of the two collision blocks. It is plausible that a version of this
-expansion at a \emph{non}-atom, combined with real-rootedness of the nearby outputs (Walsh's
-theorem applied to perturbed inputs), rules out a double root there, which would prove (ii) by
-the same counting that proves (i). Whether Fujie's argument is of this kind, or is closer to
-\cref{ssec:fujie-derivative}, or uses the matrix expectation and a dimension count, is exactly
-what reading \cite{Fuj26} will settle.
+Fix $q$ real-rooted of degree $n$ and a point $c$. Two linear functionals on polynomials of
+degree $\le n$ organize the argument:
+\[
+  \Phi(P)=(P\ffc q)(c),\qquad \Psi(P)=\Phi(P')=(P\ffc q)'(c),
+\]
+the second equality because $\partial(P\ffc q)=\partial P\ffc q$ (the operator $T_q$ of
+\cref{ssec:conv-symbol} has constant coefficients). For $P$ of degree $n$, $c$ is a root of
+$P\ffc q$ of multiplicity $\ge2$ if and only if $\Phi(P)=\Psi(P)=0$. Let $p$ be real-rooted of
+degree $n$ with $\Phi(p)=\Psi(p)=0$; by \cref{ssec:fujie-derivative} we may assume the
+multiplicity is exactly two, i.e.\ $(p\ffc q)''(c)\ne0$. For a root $\gamma$ of $p$ write
+$p=(X-\gamma)p_{\gamma}$; $p_{\gamma}$ is the \emph{cofactor} of $\gamma$.
+
+\paragraph{Laguerre's inequality and the pencil lemma.} For a real-rooted $F$ and every real
+$x$,
+\begin{equation}\label{eq:laguerre-ineq}
+  F(x)\,F''(x)\le F'(x)^2,
+\end{equation}
+because $F'^2-FF''=F^2\sum_i(x-\rho_i)^{-2}$ over the roots $\rho_i$; the formal proof is an
+induction on the multiset of roots through the identity $F'^2-FF''=G^2+(x-\rho)^2(G'^2-GG'')$
+for $F=(X-\rho)G$. Consequently, if $F+tG$ is real-rooted for \emph{every} real $t$ and $c$ is a
+root of $F$ of multiplicity exactly two, then $G(c)=0$: the inequality for $F+tG$ at $c$ reads
+$tG(c)\bigl(F''(c)+tG''(c)\bigr)\le t^2G'(c)^2$, and for $t=\delta\,G(c)F''(c)$ with $\delta>0$
+small the left side is $\delta\,(G(c)F''(c))^2(1+O(\delta))$ while the right side is $O(\delta^2)$.
+This is the algebraic replacement for the continuity of roots in \cite{Fuj26} (its facts F1--F2:
+a double root is a local extremum, so pushing the graph the wrong way loses two real roots).
+
+Apply it to $F=p\ffc q$ and $G=p_{\gamma}\ffc q$: since $(X-\gamma+t)p_{\gamma}$ is real-rooted
+for every $t$, Walsh's theorem (\cref{ch:walsh}) makes the pencil $F+tG$ real-rooted, and so
+\begin{equation}\label{eq:cofactor-vanish}
+  \Phi(p_{\gamma})=0\qquad\text{for every root $\gamma$ of $p$.}
+\end{equation}
+Call a root $\gamma$ \emph{good} if also $\Psi(p_{\gamma})=0$, and \emph{bad} otherwise. Some
+root is always bad, because $p''=\sum_{\gamma}m_{\gamma}p_{\gamma}'$ gives
+$0\ne\Phi(p'')=\sum_{\gamma}m_{\gamma}\Psi(p_{\gamma})$.
+
+\paragraph{The span lemma.} Lemma~A.1 of \cite{Fuj26} says that a polynomial with distinct roots
+$\gamma_1,\dots,\gamma_s$ and its $s$ cofactors span the polynomials of degree $\le s$. The form
+used here: if a linear map kills $g\cdot\prod_i(X-\gamma_i)$ and every
+$g\cdot\prod_{j\ne i}(X-\gamma_j)$, it kills $g\cdot h$ for every $h$ of degree $\le s$. The proof
+is Lagrange interpolation at the nodes $\gamma_i$ (Mathlib's \lean{Lagrange.interpolate}): after
+subtracting the right multiple of the nodal polynomial, $h$ has degree $<s$, so it is the
+interpolation of its values, a combination of the Lagrange basis polynomials, which are the
+cofactors up to nonzero constants.
+
+\paragraph{The descent.} The \emph{excess} of $p$ is $n$ minus its number of distinct roots. The
+claim ``$\Phi(p)=\Psi(p)=0$ implies an atom $a+b=c$ with $m_a+k_b\ge n+2$'' is proved by strong
+induction on the excess, with the multiplicity-$\ge3$ case delegated to
+\cref{ssec:fujie-derivative}. Four cases.
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{All roots of $p$ simple} (excess $0$; case ``1'' of \cite{Fuj26}). By
+  \eqref{eq:cofactor-vanish} and the span lemma with $g=1$, $\Phi$ kills every polynomial of
+  degree $\le n$, in particular $(X-a)^n$ for every $a$; but $\Phi((X-a)^n)=q(c-a)$
+  (Milestone~\ms{ms:conv-covariance}), which is nonzero for all but finitely many $a$.
+  Contradiction.
+\item \textbf{A repeated root $\alpha$ that is good} (case ``2b''). Then
+  $p_t=(X-\alpha-t)p_{\alpha}=p-tp_{\alpha}$ has $\Phi(p_t)=\Psi(p_t)=0$ for every $t$, is
+  real-rooted of degree $n$, and for $t$ with $\alpha+t$ not a root of $p$ it has one more distinct
+  root than $p$ ($\alpha$ is still a root of $p_{\alpha}$). The induction hypothesis gives an atom
+  of $(p_t,q)$; it is an atom of $(p,q)$, because the root $a$ it names has multiplicity $\ge2$
+  in $p_t$, so it is not the new simple root $\alpha+t$, and every other multiplicity of $p_t$ is
+  at most that of $p$.
+\item \textbf{All repeated roots bad, and two bad roots $\alpha\ne\beta$ with $\alpha$ repeated}
+  (case ``2c''). Write $p=(X-\alpha)(X-\beta)R$, $P=(X-\beta)R$, $Q=(X-\alpha)R$ (the two
+  cofactors), $A=\Psi(P)\ne0$, $B=\Psi(Q)\ne0$. The combination $h=BP-AQ$ has $\Phi(h)=0$ by
+  \eqref{eq:cofactor-vanish} and $\Psi(h)=BA-AB=0$, so $p_t=p-th=R\cdot Q_t$ with
+  \[
+    Q_t=(X-\alpha)(X-\beta)-t\bigl(B(X-\beta)-A(X-\alpha)\bigr)
+  \]
+  has $\Phi(p_t)=\Psi(p_t)=0$ for every $t$. The discriminant of the monic quadratic $Q_t$ is
+  $(\alpha-\beta)^2+2t(\alpha-\beta)(A+B)+t^2(B-A)^2$, positive for small $t>0$, and for each
+  root $\gamma$ of $R$ the equation $Q_t(\gamma)=0$ is linear in $t$ with at most one solution
+  (its coefficients cannot both vanish, as $\gamma\in\{\alpha,\beta\}$ would force $A=0$ or
+  $B=0$). So some small $t>0$ makes $Q_t=(X-r_1)(X-r_2)$ with $r_1\ne r_2$ real and neither a root
+  of $R$: $p_t$ is real-rooted of degree $n$ with at least one more distinct root than $p$ (two new
+  simple roots, and at most one root of $p$, namely $\beta$, may have disappeared). Conclude as
+  in the previous case. (Fujie perturbs the two roots by independent amounts $\delta,\varepsilon$
+  and solves $\Psi=0$ for $\delta$ as a rational function of $\varepsilon$; choosing the
+  direction $h$ in the kernel of $\Psi$ keeps the family linear in one parameter, which is what
+  makes ``all but finitely many $t$'' a statement about a finite set of roots.)
+\item \textbf{The worst case} (case ``3''): $\alpha$ is the only repeated root, of multiplicity
+  $m\ge2$, and every other root is simple and good (a repeated good root is case~2, a second bad
+  root is case~3). The span lemma with $g=(X-\alpha)^m$, applied to the map $(\Phi,\Psi)$, gives
+  $\Phi\bigl((X-\alpha)^mh\bigr)=\Psi\bigl((X-\alpha)^mh\bigr)=0$ for every $h$ of degree
+  $\le n-m$. With $h=(X-\alpha)^{n-m}$: $c$ is a double root of $(X-\alpha)^n\ffc q=q(X-\alpha)$,
+  so $b=c-\alpha$ is a root of $q$ of multiplicity $k\ge2$. If $m+k\ge n+2$, the atom is
+  $\alpha+b$. If $m+k=n+1$, part~(i) makes $c$ a simple root of $p\ffc q$, contradicting the
+  double root. If $m+k\le n$, then $r=(X-\alpha)^{n-k}(X-\alpha-1)^k$ is of the form
+  $(X-\alpha)^mh$, so $\Phi(r)=0$; but $\alpha$ has multiplicity exactly $n-k$ in $r$ and $b$
+  multiplicity $k$ in $q$, so part~(i) says that $c=\alpha+b$ is not a root of $r\ffc q$ at all.
+  Contradiction.
+\end{enumerate}
+
+The formal proof (\cref{ssec:fujie-plan}) follows this outline exactly, with the two descents
+as separate lemmas, a transfer lemma for the last step of cases~2 and~3, and Fujie's Lemma~A.1
+as the span lemma. The only analysis in it is the inequality~\eqref{eq:laguerre-ineq} and the
+choice of a small $t$ in case~3.

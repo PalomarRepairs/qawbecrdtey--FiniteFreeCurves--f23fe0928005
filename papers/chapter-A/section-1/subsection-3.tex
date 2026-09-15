@@ -12,9 +12,11 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Polynomial/Affine.lean} & \lean{rootPoly} under \lean{taylor}, \lean{scaleRoots}\\
 \file{Polynomial/Rolle.lean} & Rolle, multiplicities under differentiation\\
 \file{Convolution/Def.lean} & \lean{conv}, notation, algebra, \lean{map_conv}, operator form (done)\\
-\file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, derivative formula\\
+\file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, frozen operator in lower degree\\
+\file{Convolution/Derivative.lean} & derivative formula \lean{derivative_conv} (done)\\
 \file{Convolution/Permutation.lean} & Lemma 2.1\\
-\file{Convolution/Covariance.lean} & point mass (done); covariance, additivity\\
+\file{Convolution/Covariance.lean} & point mass, translation covariance (done); dilation, additivity\\
+\file{Convolution/Multiplicity.lean} & Fujie (i), \lean{rootMultiplicity_conv_add} (done)\\
 \file{Convolution/RealRooted.lean} & consumer of Walsh (\ms{ms:conv-realrooted})\\
 \file{Convolution/Atoms.lean} & consumer of Fujie (ii) (\ms{ms:conv-atoms})\\
 \file{Score/Def.lean} & \lean{score}, radial pairing\\
@@ -40,7 +42,7 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Contraction/Jacobian.lean} & Theorem 5.1, HKO interlacing\\
 \file{Contraction/Score.lean} & Theorem 5.2\\
 \file{Contraction/Transport.lean} & Theorem 5.3\\
-\file{Tangent/Convolution.lean} & Theorem 6.1, Fujie (i) (\lean{rootMultiplicity_conv_add})\\
+\file{Tangent/Convolution.lean} & Theorem 6.1\\
 \file{Tangent/Simplicity.lean} & Lemma 6.2\\
 \file{Tangent/Discriminant.lean} & Proposition 6.3\\
 \file{Tangent/Information.lean} & Corollary 6.4\\
@@ -72,9 +74,14 @@ File & Content \\
 \file{Walsh/Polarization.lean} & pairing, Grace--Walsh--Szeg\H{o} (\ms{ms:walsh-gws})\\
 \file{Walsh/Coincidence.lean} & coincidence theorem (\ms{ms:walsh-coincidence})\\
 \file{Walsh/Easy.lean} & easy cases (\ms{ms:walsh-easy}; postponed)\\
-\file{Fujie/Statement.lean} & assumption: \lean{exists_atom_of_two_le_rootMultiplicity_conv} (\cref{ssec:fujie-interface})\\
-\file{Fujie/Easy.lean} & point masses, degree two (\ms{ms:fujie-easy})\\
-\file{Fujie/*.lean} & the subproject (\cref{ssec:fujie-plan})\\
+\file{Fujie/Statement.lean} & \lean{exists_atom_of_two_le_rootMultiplicity_conv}, proved (\ms{ms:fujie-thm})\\
+\file{Fujie/Laguerre.lean} & Laguerre's inequality, pencil lemma (\ms{ms:fujie-laguerre})\\
+\file{Fujie/Span.lean} & span lemma, Lagrange interpolation (\ms{ms:fujie-span})\\
+\file{Fujie/Pencil.lean} & $\Phi$, $\Psi$, cofactor lemma, transfer (\ms{ms:fujie-pencil})\\
+\file{Fujie/Descent.lean} & the two descents (\ms{ms:fujie-descent})\\
+\file{Fujie/DoubleRoot.lean} & the base case (\ms{ms:fujie-doubleroot})\\
+\file{Fujie/Derivative.lean} & the derivative step (\ms{ms:fujie-derivative-step})\\
+\file{Fujie/Easy.lean} & point masses, degree two (\ms{ms:fujie-easy}; postponed)\\
 \file{HeltonVinnikov/Statement.lean} & assumption: \lean{heltonVinnikov} (\cref{ssec:hv-interface})\\
 \file{HeltonVinnikov/Easy.lean} & split and $n=2$ cases (\ms{ms:hv-easy})\\
 \file{HeltonVinnikov/*.lean} & the subproject (\cref{ssec:hv-plan})\\
