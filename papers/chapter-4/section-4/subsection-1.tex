@@ -32,44 +32,92 @@ all of its roots, hence $p_y$ splits with simple roots and its sorted root vecto
 $(x_1(y),\dots,x_n(y))$. The derivative formula is implicit differentiation of $p_y(x_i(y))=0$.
 \end{proof}
 
-\begin{milestone}[label=ms:roots-smooth]{Ordered roots are smooth at simple points}{FiniteFreeCurves/Score/RootMap.lean}
+\begin{milestone}[label=ms:roots-smooth]{Ordered roots are smooth at simple points}{FiniteFreeCurves/Polynomial/SmoothRoots.lean, FiniteFreeCurves/Score/RootMap.lean}
 \begin{lstlisting}
-/-- The coefficient vector of `P_α ⊞ P_β` is a polynomial function of `(α, β)`. -/
-theorem contDiff_coeff_conv (k : ℕ) :
-    ContDiff ℝ ⊤ (fun αβ : (Fin n → ℝ) × (Fin n → ℝ) =>
-      (rootPoly αβ.1 ⊞[n] rootPoly αβ.2).coeff k)
+-- Polynomial/SmoothRoots.lean: a family `P : E → ℝ[X]` over a Banach space `E`
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  {n : ℕ} {P : E → ℝ[X]} {y₀ : E} {k : ℕ∞ω}
 
 /-- Smooth dependence of ordered roots on smooth coefficients at a simple point. -/
-theorem contDiffAt_sortedRoots {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (c : E → Fin (n + 1) → ℝ) (hc : ContDiff ℝ ⊤ c) (y₀ : E)
-    (hmonic : ∀ y, c y (Fin.last n) = 1)  -- leading coefficient one
-    (hsimple : SimpleRooted (ofCoeffs (c y₀))) :
-    ContDiffAt ℝ ⊤ (fun y => sortedRoots n (ofCoeffs (c y))) y₀
+theorem contDiffAt_sortedRoots (hk : k ≠ 0)
+    (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀)
+    (hdeg : ∀ y, (P y).natDegree = n) (h₀ : SimpleRooted (P y₀)) :
+    ContDiffAt ℝ k (fun y ↦ sortedRoots n (P y)) y₀
+/-- The derivative: `∂γᵢ = -(∂P)(γᵢ) / P'(γᵢ)`. -/
+theorem hasFDerivAt_sortedRoots (hk : k ≠ 0) (hcoeff) (hdeg) (h₀) :
+    HasFDerivAt (fun y ↦ sortedRoots n (P y))
+      (ContinuousLinearMap.pi fun i ↦ -((derivative (P y₀)).eval (sortedRoots n (P y₀) i))⁻¹ •
+        fderiv ℝ (fun y ↦ (P y).eval (sortedRoots n (P y₀) i)) y₀) y₀
+theorem eventually_simpleRooted (hk : k ≠ 0) (hcoeff) (hdeg) (h₀) :
+    ∀ᶠ y in 𝓝 y₀, SimpleRooted (P y)
 
+-- Score/RootMap.lean
+/-- The coefficients of `P_α ⊞ P_β` are polynomial functions of `(α, β)`. -/
+theorem contDiff_coeff_conv (m : ℕ) :
+    ContDiff ℝ ω (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ (rootPoly w.1 ⊞[n] rootPoly w.2).coeff m)
 /-- The ordered root map `Ω` (paper eq. (22)). -/
 noncomputable def rootMap (α β : Fin n → ℝ) : Fin n → ℝ :=
   sortedRoots n (rootPoly α ⊞[n] rootPoly β)
 /-- The Jacobian `J = DΩ(α, β)` as a continuous linear map. -/
 noncomputable def jacobian (α β : Fin n → ℝ) :
     ((Fin n → ℝ) × (Fin n → ℝ)) →L[ℝ] (Fin n → ℝ) :=
-  fderiv ℝ (fun αβ : (Fin n → ℝ) × (Fin n → ℝ) => rootMap αβ.1 αβ.2) (α, β)
+  fderiv ℝ (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (α, β)
 
+theorem contDiffAt_rootMap (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ContDiffAt ℝ ω (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (α, β)
 theorem hasFDerivAt_rootMap (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
-    HasFDerivAt (fun αβ : (Fin n → ℝ) × (Fin n → ℝ) => rootMap αβ.1 αβ.2)
-      (jacobian α β) (α, β)
+    HasFDerivAt (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (jacobian α β) (α, β)
+/-- Any linear substitution of the velocity that leaves `Ω` alone passes through `J`. -/
+theorem jacobian_comp_of_rootMap_comp
+    (T : ((Fin n → ℝ) × (Fin n → ℝ)) →L[ℝ] (Fin n → ℝ) × (Fin n → ℝ))
+    (hT : ∀ w : (Fin n → ℝ) × (Fin n → ℝ), rootMap (T w).1 (T w).2 = rootMap w.1 w.2)
+    (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (h' : SimpleRooted (rootPoly (T (α, β)).1 ⊞[n] rootPoly (T (α, β)).2))
+    (w : (Fin n → ℝ) × (Fin n → ℝ)) :
+    jacobian (T (α, β)).1 (T (α, β)).2 (T w) = jacobian α β w
+theorem jacobian_comp_perm_left (σ : Equiv.Perm (Fin n))
+    (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) :
+    jacobian (α ∘ σ) β (u ∘ σ, v) = jacobian α β (u, v)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:conv-def}; Mathlib \lean{HasStrictFDerivAt.implicitFunction}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:conv-def}, \ms{ms:conv-realrooted}, \ms{ms:conv-atoms}; Mathlib \lean{ContDiffAt.implicitFunction}.}\\
+\statusdone{all of the above, together with \lean{exists_sortedRoots_eventually_eq} (the
+local root functions $\psi_i$ themselves), \lean{hasDerivAt_sortedRoots} (one-parameter
+families), \lean{contDiff_coeff_rootPoly}, \lean{rootPoly_rootMap} (Walsh),
+\lean{simpleRooted_conv_of_injective_left} (Fujie), \lean{strictMono_rootMap},
+\lean{rootMap_comm}, \lean{rootMap_comp_perm_left}, \lean{eventually_simpleRooted_conv},
+\lean{compPerm} (permuting the coordinates of one input, as a continuous linear map on the
+velocity space) and the other two instances of the substitution lemma, \lean{jacobian_swap} and
+\lean{jacobian_comp_perm_right}. Two changes of plan. The smooth-roots theorem is stated for an arbitrary
+family \lean{P : E → ℝ[X]} with $C^k$ coefficients, $k\ne0$, in its own module
+\file{Polynomial/SmoothRoots.lean} --- there is no \lean{ofCoeffs} and no coefficient vector, and
+``monic'' is replaced by ``of degree $n$ everywhere'', which is what the root count needs; it
+is applied with $k=\omega$ (analyticity, since the coefficients are polynomial) both here and to
+the heat flow in \cref{ssec:rootmap-heat}. And the Jacobian's behaviour under permutations of an
+input, which the plan did not mention, is proved by the chain rule along the corresponding
+linear isomorphism of $\R^n\oplus\R^n$; it is what lets score transport pass from sorted to
+merely injective inputs. Each of the three symmetries of $J$ is one line of
+\lean{jacobian_comp_of_rootMap_comp}, which is that chain-rule argument stated once; the
+review pass at the end of the session replaced three copies of it by the lemma, and the third
+symmetry, \lean{jacobian_comp_perm_right}, came for free. The evaluation map's joint smoothness,
+which mentions no vocabulary of this project, moved in the same pass to
+\file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean}
+(\lean{Polynomial.contDiffAt_eval_of_coeff}, \ms{ms:tomathlib})}{records/20260917_064020}
 \end{milestone}
 
 \begin{leannote}
 \lean{fderiv} is Mathlib's Fr\'echet derivative, defined for every function and equal to $0$
 where the function is not differentiable. Defining \lean{jacobian} by \lean{fderiv} is therefore
 total, and \lean{hasFDerivAt_rootMap} is the theorem that under the paper's hypothesis ``the
-output is simple'' it is the genuine derivative. Smoothness (\lean{ContDiff ℝ ⊤}) rather than
-analyticity is asserted because Mathlib's implicit function theorem comes in a $C^k$ version
-(\file{Analysis/Calculus/ImplicitContDiff.lean}) and the paper never uses analyticity beyond
-smoothness for anything before Section~6; the analytic statements of Section~6 are discussed
-in \cref{ch:collision}. The helper \lean{ofCoeffs} builds a polynomial from a coefficient vector
-and is defined in the same file.
+output is simple'' it is the genuine derivative. Mathlib's smoothness classes
+\lean{ContDiff ℝ k} are indexed by \lean{k : ℕ∞ω}: a natural number, $\infty$ (smooth) or
+$\omega$ (analytic). The theorem is proved for every $k\ne0$ at once, because Mathlib's implicit
+function theorem is (\lean{ContDiffAt.implicitFunction},
+\file{Analysis/Calculus/ImplicitContDiff.lean}), and the root map inherits $k=\omega$ from its
+polynomial coefficients; so the analyticity that the paper's Section~6 uses (\cref{ch:collision})
+is already available. The per-root implicit functions are obtained at the point
+$(y_0,\gamma_i)$ of $E\times\R$ from the map $(y,x)\mapsto P_y(x)$, whose partial derivative
+in $x$ is $P_{y_0}'(\gamma_i)\ne0$; that the $n$ local roots exhaust the roots of the
+degree-$n$ polynomial $P_y$ is a multiset count (\lean{Multiset.eq_of_le_of_card_le}), and the
+identification with \lean{sortedRoots} is \lean{sortedRoots_eq_of_monotone}
+(\file{Polynomial/RootVector.lean}).
 \end{leannote}

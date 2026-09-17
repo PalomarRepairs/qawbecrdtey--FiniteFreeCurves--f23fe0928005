@@ -10,37 +10,69 @@ $c^{-2}\partial_x^2$ (\cref{ssec:hermite-props}). The exponential is a finite su
 \begin{leannote}
 The heat-operator expression is taken as the Lean definition, and the dilation formula becomes a
 theorem. The reasons: it involves no square root, so it is a polynomial in $\tau$ and makes sense
-for every real $\tau$ (only $\tau\ge0$ gives real roots); its semigroup law is a one-line identity
-of symbols; and the convolution $p\ffc H_{n,\sigma}$ is then literally the heat operator applied to
+for every real $\tau$ (only $\tau\ge0$ gives real roots); its semigroup law is an identity of
+differential operators; and the convolution $p\ffc H_{n,\sigma}$ is then literally the heat operator applied to
 $p$, which is the paper's equation~(109) and the engine of score transport.
 \end{leannote}
 
 \begin{milestone}[label=ms:heatop]{Heat operator and heat polynomials}{FiniteFreeCurves/Score/Hermite.lean}
 \begin{lstlisting}
-/-- The heat operator `exp(-(σ/2) ∂²)` on polynomials, as a finite sum of iterated derivatives. -/
-noncomputable def heatOp (n : ℕ) (σ : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] :=
-  ∑ k ∈ Finset.range (n + 1), ((-σ / 2) ^ k / k.factorial) • (derivative ^ (2 * k))
+variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
 
-/-- The heat polynomial `H_{n,τ} = exp(-(τ/2) ∂²) xⁿ` (paper eq. (5)). -/
-noncomputable def heatPoly (n : ℕ) (τ : ℝ) : ℝ[X] := heatOp n τ (X ^ n)
+/-- The heat operator `exp(-(σ/2) ∂²)`, truncated after `n + 1` terms. -/
+noncomputable def heatOp (n : ℕ) (σ : K) : K[X] →ₗ[K] K[X] :=
+  ∑ k ∈ range (n + 1), ((-σ / 2) ^ k / k.factorial) • (derivative ^ (2 * k))
+/-- The Hermite polynomial `H_{n,τ} = exp(-(τ/2) ∂²) Xⁿ` (paper eq. (5)). -/
+noncomputable def heatPoly (n : ℕ) (τ : K) : K[X] := heatOp n τ (X ^ n)
 
-theorem heatPoly_monic (n : ℕ) (τ : ℝ) : (heatPoly n τ).Monic
-theorem heatPoly_one (n : ℕ) : heatPoly n 1 = hermiteR n
-theorem heatPoly_eq_dilate {τ : ℝ} (hτ : 0 < τ) : heatPoly n τ = dilate n (Real.sqrt τ) (hermiteR n)
+theorem derivative_heatOp (σ : K) (p : K[X]) : derivative (heatOp n σ p) = heatOp n σ (derivative p)
+/-- The commutator `[exp(-(σ/2)∂²), X] = -σ ∂ exp(-(σ/2)∂²)`. -/
+theorem heatOp_X_mul {p : K[X]} (hp : p.natDegree ≤ 2 * n) (σ : K) :
+    heatOp n σ (X * p) = X * heatOp n σ p - σ • derivative (heatOp n σ p)
+theorem heatPoly_monic (n : ℕ) (τ : K) : (heatPoly n τ).Monic
+theorem natDegree_heatPoly (n : ℕ) (τ : K) : (heatPoly n τ).natDegree = n
+theorem heatPoly_succ (n : ℕ) (τ : K) :
+    heatPoly (n + 1) τ = X * heatPoly n τ - τ • derivative (heatPoly n τ)
+theorem derivative_heatPoly (n : ℕ) (τ : K) :
+    derivative (heatPoly (n + 1) τ) = ((n : K) + 1) • heatPoly n τ
+/-- Paper eq. (5): the dilation formula `H_{n,c²} = cⁿ Hₙ(X / c)`. -/
+theorem heatPoly_sq_eq_scaleRoots (n : ℕ) (c : K) :
+    heatPoly n (c ^ 2) = (heatPoly n 1).scaleRoots c
 /-- Paper eq. (109): convolution with `H_{n,σ}` is the heat operator. -/
-theorem conv_heatPoly {p : ℝ[X]} (hp : p.natDegree ≤ n) (σ : ℝ) :
+theorem conv_heatPoly {p : K[X]} (hp : p.natDegree ≤ n) (σ : K) :
     p ⊞[n] heatPoly n σ = heatOp n σ p
 /-- Paper eq. (26): the semigroup law. -/
-theorem heatPoly_conv_heatPoly (n : ℕ) (τ σ : ℝ) :
+theorem heatPoly_conv_heatPoly (n : ℕ) (τ σ : K) :
     heatPoly n τ ⊞[n] heatPoly n σ = heatPoly n (τ + σ)
+theorem heatOp_heatOp {p : K[X]} (hp : p.natDegree ≤ 2 * n + 1) (σ τ : K) :
+    heatOp n σ (heatOp n τ p) = heatOp n (σ + τ) p
 \end{lstlisting}
-\deps{Milestones~\ms{ms:affine}, \ms{ms:conv-symbol}, \ms{ms:hermite-ode}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:affine}, \ms{ms:conv-symbol}.}\\
+\statusdone{all of the above, together with \lean{heatOp_zero}, \lean{heatOp_frozen} (the
+operator commutes with every frozen operator), \lean{heatOp_eq_of_le} (the truncation index is
+immaterial once large enough), \lean{natDegree_heatOp} and \lean{heatOp_monic} (the operator
+preserves degree and leading coefficient), \lean{heatPoly_ode} and \lean{eq_heatPoly_of_ode}
+(\cref{ssec:hermite-props}, \cref{ssec:hermite-mathlib}), and the two coefficients
+\lean{coeff_heatPoly_succ}, \lean{coeff_heatPoly_add_two} that give the mean and variance of
+the roots. Everything is over an arbitrary field of characteristic zero, like \lean{conv}. The
+route differs from the plan: the semigroup law is proved by uniqueness for the Hermite equation,
+not through the symbol, and the exponential law of the operator is deduced from it. The
+dilation formula is stated with Mathlib's \lean{scaleRoots} and the parameter $c^2$, so that it
+needs no square root and no hypothesis on $c$; over $\R$ it gives the paper's
+$H_{n,\tau}=\tau^{n/2}\He_n(x/\sqrt\tau)$ with $c=\sqrt\tau$
+(\lean{heatPoly_eq_scaleRoots_sqrt}, \file{Score/HermiteRoots.lean})}{records/20260917_064020}
 \end{milestone}
 
 The semigroup law is the finite free analogue of ``Gaussian plus independent Gaussian is
 Gaussian'', and it is what makes translated, scaled Hermite polynomials attain equality in Stam
-and entropy power. Its proof through symbols: the symbol of $H_{n,\sigma}$ is the truncation of
-$e^{-\sigma z^2/2}$ at degree $n$, and truncated exponentials multiply to the truncated exponential
-of the sum. The paper's $\Hcheck=H_{n,1/(n-1)}$, the unit-variance Hermite polynomial, is
+and entropy power. The proof planned here went through symbols: the symbol of $H_{n,\sigma}$ is
+the truncation of $e^{-\sigma z^2/2}$ at degree $n$, and truncated exponentials multiply to the
+truncated exponential of the sum. The proof written is shorter and avoids the Cauchy product:
+$H_{n,\tau}\ffc H_{n,\sigma}=e^{-\sigma\partial^2/2}H_{n,\tau}$ by \lean{conv_heatPoly}, and
+applying $e^{-\sigma\partial^2/2}$ to the Hermite equation of $H_{n,\tau}$, with the commutator
+\lean{heatOp_X_mul} to move the operator past the factor $x$, shows that the result satisfies
+the Hermite equation with parameter $\tau+\sigma$; the equation has a unique monic solution of
+degree $n$ (\lean{eq_heatPoly_of_ode}). The same commutator gives the recursion
+$H_{n+1,\tau}=xH_{n,\tau}-\tau H_{n,\tau}'$ and, from it, the Hermite equation itself. The
+paper's $\Hcheck=H_{n,1/(n-1)}$, the unit-variance Hermite polynomial, is
 \lean{heatPoly n (1 / (n - 1))}.

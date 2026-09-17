@@ -23,7 +23,9 @@ Besides the two predicates the file keeps the handful of facts about them that a
 more than one place and are not Mathlib lemmas about `Splits`: the two factors of a real-rooted
 product are real-rooted, and a real-rooted polynomial with only simple roots has as many
 distinct roots as its degree (`card_roots_toFinset_eq_natDegree`, which the Fujie subproject
-proved for itself until `records/20260917_053415`).
+proved for itself until `records/20260917_053415`), and the converse
+(`simpleRooted_of_natDegree_le_card_roots_toFinset`): as many distinct real roots as the degree
+forces simple real roots.
 
 The zero polynomial splits vacuously; the project always pairs `RealRooted` with `Monic`, which
 excludes it.
@@ -59,5 +61,15 @@ theorem card_roots_toFinset_eq_natDegree {p : ℝ[X]} (hp : RealRooted p)
     (h : ∀ β, p.rootMultiplicity β ≤ 1) : p.roots.toFinset.card = p.natDegree := by
   rw [Multiset.toFinset_card_of_nodup (Multiset.nodup_iff_count_le_one.2 fun β ↦ by
     rw [count_roots]; exact h β), hp.natDegree_eq_card_roots]
+
+/-- A polynomial with at least as many distinct real roots as its degree is simple-rooted:
+the distinct roots then exhaust the degree, so there is no room for a non-real or a repeated
+root. This is how real-rootedness is proved when the roots are found one at a time (Rolle's
+theorem for the heat polynomials, `Score/HermiteRoots.lean`). -/
+theorem simpleRooted_of_natDegree_le_card_roots_toFinset {p : ℝ[X]}
+    (h : p.natDegree ≤ p.roots.toFinset.card) : SimpleRooted p := by
+  have h1 := Multiset.toFinset_card_le p.roots
+  have h2 := p.card_roots'
+  exact ⟨splits_iff_card_roots.2 (by lia), Multiset.toFinset_card_eq_card_iff_nodup.1 (by lia)⟩
 
 end FiniteFree

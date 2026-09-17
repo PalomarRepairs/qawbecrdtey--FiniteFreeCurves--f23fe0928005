@@ -180,6 +180,10 @@
 \newcommand{\statusplanned}{\textcolor{milestoneframe}{\textbf{Status:} planned, no Lean code yet}}
 % \statusdone{Lean declarations}{records/YYYYMMDD_HHMMSS}: the milestone is proved in the library
 \newcommand{\statusdone}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; session \file{#2}}}
+% \statusdonesessions{Lean declarations}{\file{records/...}, \file{records/...}}: the same,
+% for a milestone that took more than one session; the records are written out by the caller,
+% since \file is \path and cannot hold a list.
+\newcommand{\statusdonesessions}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; sessions #2}}
 \newcommand{\statusassumed}{\textcolor{assumptionframe}{\textbf{Status:} to be taken as an assumption first, proved later}}
 \newcommand{\deps}[1]{\textbf{Depends on:} #1}
 \newcommand{\paperref}[1]{\textbf{Paper:} #1}

@@ -18,8 +18,8 @@ This innocent identity does real work in the paper. It shows that the score is n
 shows the constant $\rho$ in the proof of Proposition~4.1 is positive; it gives the inequality
 $\Var(p)\,\Fisher(p)\ge1$ via Cauchy--Schwarz in Section~8; and it shows the score of a cluster is
 nonzero in Corollary~6.4. The proof of \cref{lem:radial} in Lean is a sum-swapping argument; the
-pairing of $(i,j)$ with $(j,i)$ is \lean{Finset.sum_comm} followed by
-\lean{Finset.sum_involution} or an explicit split into $i<j$ and $i>j$.
+pairing of $(i,j)$ with $(j,i)$ is \lean{Finset.sum_comm'} on the off-diagonal double sum;
+no split into $i<j$ and $i>j$ is needed.
 
 \begin{milestone}[label=ms:radial]{Radial pairing (paper eq.~(51))}{FiniteFreeCurves/Score/Def.lean}
 \begin{lstlisting}
@@ -30,5 +30,9 @@ theorem inner_balance_score (hα : Function.Injective α) :
 theorem score_ne_zero (hα : Function.Injective α) (hn : 2 ≤ n) : score α ≠ 0
 \end{lstlisting}
 \deps{Milestones~\ms{ms:statistics}, \ms{ms:score}.}\\
-\statusplanned
+\statusdone{all three, in \file{FiniteFreeCurves/Score/Def.lean}. The pairing identity is
+proved as $2\ip{\alpha}{\score(\alpha)}=\sum_{i\ne j}1$ by adding the double sum to its
+swap (\lean{Finset.sum_comm'} again) and simplifying each pair with \lean{field_simp}; the count
+$n(n-1)$ of ordered pairs is \lean{Finset.card_erase_of_mem}, and \lean{Nat.cast_choose_two}
+turns it into $\binom n2$}{records/20260917_064020}
 \end{milestone}

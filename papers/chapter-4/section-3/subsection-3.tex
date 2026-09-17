@@ -12,7 +12,7 @@ Let $\tau>0$ and let $h=h^{(\tau)}$ be the root vector of $H_{n,\tau}$. Then
 
 \begin{proof}
 (1) is the Hermite equation transported through the dilation $x\mapsto x/\sqrt\tau$. (2): simplicity
-is inherited from $\He_n$ by dilation; the coefficient of $x^{n-1}$ in $H_{n,\tau}$ is $0$ and that
+is \cref{ssec:hermite-mathlib}, proved for every $\tau>0$ directly; the coefficient of $x^{n-1}$ in $H_{n,\tau}$ is $0$ and that
 of $x^{n-2}$ is $-\tau n(n-1)/2$ (first term of the heat expansion), so $\sum h_i=0$ and
 $\sum h_i^2=\tau n(n-1)$. (3): at a root $h_i$, (1) gives $\tau H''(h_i)=h_iH'(h_i)$, and
 \cref{lem:score-poly} gives $\score(h)_i=H''(h_i)/(2H'(h_i))=h_i/(2\tau)$. (4): from (3),
@@ -24,22 +24,42 @@ centered root vector. Proposition~4.1 of the paper is the converse, and it is th
 where the classification of equality cases becomes an ODE argument. In the dependency graph, this
 proposition sits directly under the Hermite equality theorem.
 
-\begin{milestone}[label=ms:heatpoly-props]{Properties of $H_{n,\tau}$}{FiniteFreeCurves/Score/Hermite.lean}
+\begin{milestone}[label=ms:heatpoly-props]{Properties of $H_{n,\tau}$}{FiniteFreeCurves/Score/Hermite.lean, FiniteFreeCurves/Score/HermiteRoots.lean}
 \begin{lstlisting}
-theorem heatPoly_ode (n : ℕ) (τ : ℝ) :
-    τ • derivative (derivative (heatPoly n τ)) - X * derivative (heatPoly n τ)
-      + (n : ℝ) • heatPoly n τ = 0
+-- Score/Hermite.lean, over any field `K` of characteristic zero
+theorem heatPoly_ode (n : ℕ) (τ : K) :
+    τ • derivative (derivative (heatPoly n τ)) - X * derivative (heatPoly n τ) +
+      (n : K) • heatPoly n τ = 0
+
+-- Score/HermiteRoots.lean
 theorem simpleRooted_heatPoly {τ : ℝ} (hτ : 0 < τ) : SimpleRooted (heatPoly n τ)
-theorem expect_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
+theorem realRooted_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) : RealRooted (heatPoly n τ)
+theorem expect_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) :
     𝔼 i, sortedRoots n (heatPoly n τ) i = 0
-theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 1 ≤ n) :
-    variance (sortedRoots n (heatPoly n τ)) = (n - 1) * τ
+theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) (hn : 1 ≤ n) :
+    variance (sortedRoots n (heatPoly n τ)) = ((n : ℝ) - 1) * τ
 /-- Paper eq. (27): the radial score of Hermite roots. -/
 theorem score_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
     score (sortedRoots n (heatPoly n τ)) = (2 * τ)⁻¹ • sortedRoots n (heatPoly n τ)
-theorem fisherInfo_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 2 ≤ n) :
-    fisherInfo (sortedRoots n (heatPoly n τ)) = 1 / ((n - 1) * τ)
+theorem fisherInfo_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 2 ≤ n) :
+    fisherInfo (sortedRoots n (heatPoly n τ)) = 1 / (((n : ℝ) - 1) * τ)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:info}, \ms{ms:hermite-ode}, \ms{ms:heatop}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:info}, \ms{ms:heatop}; Mathlib's Rolle
+theorem and the two half-line versions of \file{ToMathlib/}.}\\
+\statusdone{all of the above, together with \lean{rootPoly_sortedRoots_heatPoly},
+\lean{sum_sortedRoots_heatPoly}, \lean{sum_sq_sortedRoots_heatPoly} and the two ingredients of
+the Rolle argument, \lean{hasDerivAt_eval_heatPoly_mul_exp} (the derivative of
+$H_{n,\tau}(x)e^{-x^2/2\tau}$) and \lean{simpleRooted_heatPoly_succ} (the inductive step).
+Real-rootedness is proved by the classical Gaussian--Rolle induction described in
+\cref{ssec:hermite-mathlib}, directly for every $\tau>0$: between consecutive roots of
+$H_{n,\tau}$ Mathlib's \lean{exists_hasDerivAt_eq_zero} gives a root of $H_{n+1,\tau}$, and
+beyond the two extreme roots the half-line Rolle theorems of
+\file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean} do, the limits at $\pm\infty$ coming
+from \file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean}; the count is
+\lean{Finset.card_le_of_interleaved} applied to the roots with the two extreme ones removed,
+and \lean{simpleRooted_of_natDegree_le_card_roots_toFinset} closes. The statements that do not
+use distinctness hold for $\tau\ge0$ (at $\tau=0$ the polynomial is $x^n$), and are stated so;
+the variance needs $1\le n$ because for $n=0$ its left side is $0$ and its right side $-\tau$.
+The Fisher information statement is named \lean{fisherInfo_sortedRoots_heatPoly}, like its
+neighbours}{records/20260917_064020}
 \end{milestone}

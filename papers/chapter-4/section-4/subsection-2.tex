@@ -23,7 +23,11 @@ $\partial_\sigma L_\sigma p=-\tfrac12\partial_x^2L_\sigma p$. By \cref{thm:roots
 
 This is the paper's sentence ``Along the polynomial heat flow, each root moves with its score as
 velocity'', and it is proved in the paper after equation~(113). It is used twice: for score
-transport below, and for the de Bruijn identity in \cref{ssec:eq-debruijn}.
+transport below, and for the de Bruijn identity in \cref{ssec:eq-debruijn}. In Lean it is
+\cref{thm:roots-smooth} for the one-parameter family $\sigma\mapsto e^{-\sigma\partial^2/2}P_r$
+(\lean{hasDerivAt_sortedRoots}), whose coefficients are polynomial in $\sigma$ and whose degree
+is $n$ for every $\sigma$; neither Walsh's nor Fujie's theorem is involved, since the family is
+simple-rooted near $\sigma=0$ by the theorem itself.
 
 \begin{milestone}[label=ms:heat-velocity]{Heat flow velocity}{FiniteFreeCurves/Score/Transport.lean}
 \begin{lstlisting}
@@ -31,9 +35,18 @@ transport below, and for the de Bruijn identity in \cref{ssec:eq-debruijn}.
 noncomputable def heatFlow (r : Fin n → ℝ) (σ : ℝ) : Fin n → ℝ :=
   sortedRoots n (heatOp n σ (rootPoly r))
 
-theorem hasDerivAt_heatFlow (hr : Function.Injective r) :
-    HasDerivAt (heatFlow r) (score r) 0
+theorem heatFlow_zero (hr : Monotone r) : heatFlow r 0 = r
+theorem eventually_simpleRooted_heatOp (hr : Function.Injective r) :
+    ∀ᶠ σ in 𝓝 (0 : ℝ), SimpleRooted (heatOp n σ (rootPoly r))
+theorem hasDerivAt_heatFlow (hr : StrictMono r) : HasDerivAt (heatFlow r) (score r) 0
 \end{lstlisting}
 \deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:heatop}, \ms{ms:roots-smooth}.}\\
-\statusplanned
+\statusdone{all three, in \file{FiniteFreeCurves/Score/Transport.lean}, together with
+\lean{contDiff_coeff_heatOp} (the coefficients of $e^{-\sigma\partial^2/2}p$ are polynomial in
+$\sigma$) and \lean{hasDerivAt_eval_heatOp}, the derivative
+$\partial_\sigma(e^{-\sigma\partial^2/2}p)(x)|_{\sigma=0}=-p''(x)/2$. One change from the plan:
+the velocity statement assumes $r$ \emph{sorted} (\lean{StrictMono r}) rather than merely
+simple, because \lean{heatFlow r 0} is the sorted root vector of $P_r$, which is $r$ only when
+$r$ is increasing; for an unsorted simple $r$ the flow is the flow of the sorted vector, and the
+velocity is the permuted score}{records/20260917_064020}
 \end{milestone}

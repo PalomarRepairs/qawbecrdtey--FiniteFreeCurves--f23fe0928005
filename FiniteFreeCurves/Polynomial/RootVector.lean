@@ -76,6 +76,17 @@ theorem derivative_rootPoly (β : Fin n → R) :
     derivative (rootPoly β) = ∑ j, ∏ i ∈ Finset.univ.erase j, (X - C (β i)) := by
   simp [rootPoly, derivative_prod_finset]
 
+/-- `∂ P_α` at the root `αᵢ`: only the cofactor of `i` survives, giving `∏_{j ≠ i} (αᵢ - αⱼ)`.
+No hypothesis on `α`: with a repeated coordinate the product is `0`, as it should be. -/
+theorem eval_derivative_rootPoly (α : Fin n → R) (i : Fin n) :
+    (derivative (rootPoly α)).eval (α i) = ∏ j ∈ Finset.univ.erase i, (α i - α j) := by
+  rw [derivative_rootPoly, eval_finsetSum, Finset.sum_eq_single i]
+  · simp [eval_prod]
+  · intro j _ hji
+    rw [eval_prod]
+    exact Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hji.symm, Finset.mem_univ _⟩) (by simp)
+  · simp
+
 /-- `P_α = (X - α₀) · P_{α'}`, with `α'` the tail of `α`. -/
 theorem rootPoly_succ (α : Fin (n + 1) → R) :
     rootPoly α = (X - C (α 0)) * rootPoly (fun i ↦ α i.succ) :=
@@ -157,14 +168,20 @@ theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
     (hr : RealRooted p) : rootPoly (sortedRoots n p) = p := by
   simpa [hm.leadingCoeff] using leadingCoeff_smul_rootPoly_sortedRoots hn hr
 
+/-- A monotone vector whose coordinates are exactly the roots of `p`, with multiplicity, is
+the sorted root vector of `p`. -/
+theorem sortedRoots_eq_of_monotone {p : ℝ[X]} {v : Fin n → ℝ} (hv : Monotone v)
+    (h : Finset.univ.val.map v = p.roots) : sortedRoots n p = v := by
+  funext i
+  have hl : p.roots.sort (· ≤ ·) = List.ofFn v := by
+    apply List.Perm.eq_of_sortedLE (Multiset.pairwise_sort _ _).sortedLE hv.sortedLE_ofFn
+    rw [← Multiset.coe_eq_coe, Multiset.sort_eq, ← h, Fin.univ_val_map]
+  simp [sortedRoots, hl]
+
 /-- Sorting the roots of `P_α` for monotone `α` gives back `α`. -/
 theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :
-    sortedRoots n (rootPoly α) = α := by
-  funext i
-  have hl : (rootPoly α).roots.sort (· ≤ ·) = List.ofFn α := by
-    apply List.Perm.eq_of_sortedLE (Multiset.pairwise_sort _ _).sortedLE hα.sortedLE_ofFn
-    rw [← Multiset.coe_eq_coe, Multiset.sort_eq, roots_rootPoly, Fin.univ_val_map]
-  simp [sortedRoots, hl]
+    sortedRoots n (rootPoly α) = α :=
+  sortedRoots_eq_of_monotone hα (roots_rootPoly α).symm
 
 /-- The sorted root vector of a real-rooted polynomial of degree `n` is strictly increasing iff
 the roots are pairwise distinct. -/

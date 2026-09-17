@@ -92,7 +92,7 @@ additional capabilities" — `Init/Grind/Tactics.lean`). It is the house tactic 
 side goal, truncated subtraction included. `omega` is not used in this project. Reach for `grind`
 only when a goal needs a solver `lia` does not have — case splitting, congruence closure,
 ematching — and say in a comment which one, because as of `records/20260914_082611` no goal in the
-library needs it: every arithmetic side goal is `lia` (127 as of `records/20260915_145524`).
+library needs it: every arithmetic side goal is `lia` (162 as of `records/20260917_064020`).
 The point of the narrow tactic is that it documents the step as *only* arithmetic, and that a
 later edit which changes the goal's character fails loudly instead of succeeding slowly.
 
@@ -129,7 +129,16 @@ a lemma that produces a fresh `e` gives `lia` a different atom from `k` (`rw [�
 `k ≤ n` as a `have`); `classical` inside a proof whose *statement* mentions `Multiset.toFinset` on `ℝ`
 makes the `DecidableEq` instances disagree (drop `classical`); `push_neg` is deprecated at this
 version, use `push Not`; `natDegree_derivative` (unconditional, `= natDegree - 1`) exists, and
-`degree_derivative_eq` is deprecated.
+`degree_derivative_eq` is deprecated. More in `records/20260917_064020`: `convert … using 1` on a `HasDerivAt` goal with
+a `Pi`- or product-valued function leaves an unprovable instance goal, use
+`HasDerivAt.congr_deriv` + `funext`; `HasFDerivAt.comp`/`comp_hasDerivAt_of_eq` need the
+composition written syntactically (`(fun w ↦ …) ∘ fun σ ↦ …`) or elaboration times out;
+`HasDerivAt.sum` returns a `Finset` sum of *functions* (`Finset.sum_fn` converts);
+`ContDiffAt.differentiableAt`/`hasStrictFDerivAt` take `n ≠ 0`; `contDiff_apply 𝕜 E i` takes
+`𝕜 E` explicitly; `.comp` dot notation on a `HasDerivAt` resolves to `HasFDerivAtFilter.comp`
+when `Mathlib.Analysis.Calculus.Deriv.Comp` is not imported; `open Set` with `open Finset` makes
+`mem_Ioi`/`card_le_card` ambiguous; a literal `1` typed only through an implicit `K` elaborates
+as `ℕ` (write `(K := K)`); `𝔼` needs `open scoped BigOperators`.
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -223,6 +232,17 @@ What is planned to be proved where (from the book):
   lemma of `Fujie/Span.lean` is Fujie's Lemma A.1 via Mathlib's `Lagrange.interpolate`).
   `Fujie/Easy.lean` (easy cases) was postponed by the user's decision. Consumer file
   `Convolution/Atoms.lean` is written: "simple ⊞ real-rooted is simple" and the collision form.
+- **Chapter 4 layout** (`Score/`, done): `Def.lean` (score, log-derivative form, radial pairing),
+  `Information.lean` (`fisherInfo`, `invFisher`, `gapDisc`, `entropy`, `entropyPower`, scaling;
+  entropy and gap product use the ordered-pairs sum `∑ i, ∑ j ∈ univ.erase i`), `Hermite.lean`
+  (`heatOp`, `heatPoly`, Hermite equation and its uniqueness, `heatPoly_one`, `conv_heatPoly`,
+  semigroup law, `heatPoly_sq_eq_scaleRoots`; over any `[Field K] [CharZero K]`),
+  `HermiteRoots.lean` (simple real roots for `τ > 0`, mean, variance, radial score, Fisher
+  information; over `ℝ`), `RootMap.lean` (`rootMap`, `jacobian := fderiv …`, `hasFDerivAt_rootMap`,
+  swap and permutation covariance), `Transport.lean` (`heatFlow`, `hasDerivAt_heatFlow`,
+  `separatelyCentered`, `jacobian_score`). The smooth-roots theorem lives in
+  `Polynomial/SmoothRoots.lean`. `RootMap.lean` consumes Walsh through `Convolution/RealRooted`
+  and Fujie through `Convolution/Atoms`; no `Score/` module imports a `Statement.lean`.
 - **Helton–Vinnikov** (`HeltonVinnikov/`): `heltonVinnikov`, with hypotheses packaged as
   `IsMonicTernaryForm n h` on a family `h : ℝ → ℝ → ℝ[X]` and conclusion
   `∃ A B, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t`. Recommended route:
@@ -250,7 +270,9 @@ What is planned to be proved where (from the book):
   directories — a lemma destined for `Mathlib/Algebra/Polynomial/Coeff.lean` goes in
   `ToMathlib/Algebra/Polynomial/Coeff.lean` — so that the path says where it is to be
   upstreamed; its module docstring says what the merge would cost if an import is missing.
-  `ToMathlib/` imports Mathlib and nothing else; every other library may import it.
+  `ToMathlib/` imports Mathlib and nothing else; every other library may import it. Ten
+  modules as of `records/20260917_064020` (one under `Algebra/BigOperators/`, four under
+  `Algebra/Polynomial/`, two under `RingTheory/Polynomial/`, three under `Analysis/`).
   A lemma that is general but is about *this project's* vocabulary stays in the main library:
   facts about `RealRooted`/`SimpleRooted` go in `Polynomial/RealRooted.lean`, about root vectors
   in `Polynomial/RootVector.lean`, about means and variances of vectors in
@@ -290,9 +312,21 @@ Main results and where they are proved:
 
 Dependency order for formalization follows the paper: Section 2 (convolution, score, Hermite
 identities) → Section 3 (curve, defect, split locus) → Section 4 (equality) → Sections 5–7.
-**Status (2026-09-17):** book chapters 2 and 3 are fully formalized (`Polynomial/`, the four
-modules of `ToMathlib/`, nine modules of `Convolution/`, no `sorry`); the next chapter is 4 (`Score/`: score vector, Fisher
-information, entropy, Hermite polynomials, root map). Chapter 3 was done in
+**Status (2026-09-17):** book chapters 2, 3 and 4 are fully formalized (six modules of
+`Polynomial/`, nine of `Convolution/`, six of `Score/`, ten of `ToMathlib/`, no `sorry`); the
+next chapter is 5 (`Curve/`: the ternary form `h_w`, hyperbolicity from Walsh, determinantal
+pencils), the first that needs `HeltonVinnikov/` declared. Chapter 4 was done in
+`records/20260917_064020`, designed as a spec first and implemented by parallel workers each
+confined to its own modules; its non-obvious routes: the semigroup law of the heat polynomials
+and the dilation formula are both *uniqueness for the Hermite equation* (`eq_heatPoly_of_ode`,
+stated for every parameter `τ`, so chapter 8 needs no transport by dilation), the real roots of
+`H_{n,τ}` come from a Gaussian–Rolle induction on `n` run for every `τ > 0` at once (no
+`hermiteR`, no Rodrigues formula; Mathlib's `hermite` mapped to `ℝ` *is* `heatPoly n 1`), the
+smooth-roots theorem is stated for an arbitrary family `P : E → ℝ[X]` with `C^k` coefficients
+(`Polynomial/SmoothRoots.lean`, Mathlib's `ContDiffAt.implicitFunction`, applied with `k = ω`),
+the heat-flow velocity needs a *sorted* root vector (`heatFlow r 0 = r` only then), and score
+transport is proved for sorted inputs and transferred to injective ones by the permutation
+covariance of the Jacobian (`jacobian_comp_perm_left`). Chapter 3 was done in
 `records/20260915_053916`; its non-obvious route is the permutation formula (paper Lemma 2.1)
 proved by induction on `n` through a root-splitting recursion derived from the operator form
 (`X_sub_C_mul_conv_rootPoly` in `Convolution/Permutation.lean`) and Mathlib's

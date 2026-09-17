@@ -11,6 +11,7 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Polynomial/Statistics.lean} & \lean{variance} and its behaviour under scaling and translation; mean and centering from Mathlib\\
 \file{Polynomial/Affine.lean} & \lean{rootPoly} under \lean{taylor}, \lean{scaleRoots}\\
 \file{Polynomial/Rolle.lean} & Rolle, multiplicities under differentiation\\
+\file{Polynomial/SmoothRoots.lean} & ordered roots of a smooth family are smooth at a simple point, \lean{hasFDerivAt_sortedRoots} (\ms{ms:roots-smooth}) (done)\\
 \file{Convolution/Def.lean} & \lean{conv}, notation, algebra, \lean{map_conv}, operator form (done)\\
 \file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, frozen operator in lower degree (done)\\
 \file{Convolution/Derivative.lean} & derivative formula \lean{derivative_conv}, \lean{normDeriv}, paper eq.~(65) (done)\\
@@ -20,11 +21,12 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Convolution/Multiplicity.lean} & Fujie (i), \lean{rootMultiplicity_conv_add} (done)\\
 \file{Convolution/RealRooted.lean} & consumer of Walsh (\ms{ms:conv-realrooted}) (done)\\
 \file{Convolution/Atoms.lean} & consumer of Fujie (ii) (\ms{ms:conv-atoms}) (done)\\
-\file{Score/Def.lean} & \lean{score}, radial pairing\\
-\file{Score/Information.lean} & $\Fisher$, $\Ent$, $\Npow$, scaling\\
-\file{Score/Hermite.lean} & \lean{hermiteR}, \lean{heatOp}, \lean{heatPoly}\\
-\file{Score/RootMap.lean} & \lean{rootMap}, \lean{jacobian}, smoothness\\
-\file{Score/Transport.lean} & heat flow velocity, score transport\\
+\file{Score/Def.lean} & \lean{score}, logarithmic derivative, radial pairing (done)\\
+\file{Score/Information.lean} & $\Fisher$, $\Ent$, $\Npow$, scaling (done)\\
+\file{Score/Hermite.lean} & \lean{heatOp}, \lean{heatPoly}, Hermite equation, semigroup law, over any field of characteristic zero (done)\\
+\file{Score/HermiteRoots.lean} & simple real roots of $H_{n,\tau}$, mean, variance, radial score, Fisher information (done)\\
+\file{Score/RootMap.lean} & \lean{rootMap}, \lean{jacobian}, \lean{hasFDerivAt_rootMap}, permutation covariance (done)\\
+\file{Score/Transport.lean} & \lean{heatFlow}, heat flow velocity, $\Vsp$, score transport (done)\\
 \file{Curve/Form.lean} & \lean{curvePoly}, hyperbolicity\\
 \file{Curve/Pencil.lean} & \lean{Represents}, eigenvalue velocity, trace identities\\
 \file{Curve/Defect.lean} & Theorem 1.1; consumer of Helton--Vinnikov (\ms{ms:defect})\\
@@ -72,10 +74,16 @@ Mathlib's, so that each module names the Mathlib module its contents are destine
 \toprule
 File & Content \\
 \midrule
+\file{ToMathlib/Algebra/BigOperators/Group/Finset/Basic.lean} & reindexing \lean{univ.erase i} along an equivalence (\ms{ms:score}, \ms{ms:info-scaling}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Coeff.lean} & \lean{coeff_mul_eq_of_coeff_eq} (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Derivative.lean} & $\partial$ and its iterates (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Taylor.lean} & \lean{taylor} against $\partial$ (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/RingDivision.lean} & \lean{rootMultiplicity} (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/RingTheory/Polynomial/ScaleRoots.lean} & \lean{scaleRoots} as $c^{n}p(x/c)$ over a field (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/RingTheory/Polynomial/Hermite/Basic.lean} & Appell property and differential equation of Mathlib's \lean{hermite} (\ms{ms:hermite-ode}) (done)\\
+\file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean} & joint smoothness of a family of polynomials (\ms{ms:roots-smooth}) (done)\\
+\file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean} & Rolle's theorem on a half-line (\ms{ms:heatpoly-props}) (done)\\
+\file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean} & a polynomial times a Gaussian tends to $0$ (\ms{ms:heatpoly-props}) (done)\\
 \bottomrule
 \end{tabular}
 \end{center}

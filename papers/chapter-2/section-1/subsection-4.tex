@@ -50,10 +50,52 @@ theorem rootMultiplicity_taylor (s t : R) (p : R[X]) :
     (taylor s p).rootMultiplicity t = p.rootMultiplicity (t + s)
 theorem rootMultiplicity_le_natDegree [NoZeroDivisors R] [Nontrivial R] {p : R[X]}
     (hp : p ≠ 0) (a : R) : p.rootMultiplicity a ≤ p.natDegree
+
+-- RingTheory/Polynomial/ScaleRoots.lean (over a field `K`)
+theorem scaleRoots_eq_smul_comp (p : K[X]) {c : K} (hc : c ≠ 0) :
+    p.scaleRoots c = c ^ p.natDegree • p.comp (C c⁻¹ * X)
+
+-- RingTheory/Polynomial/Hermite/Basic.lean (over `ℤ`)
+theorem derivative_hermite_succ (n : ℕ) : derivative (hermite (n + 1)) = (n + 1) • hermite n
+theorem hermite_ode (n : ℕ) :
+    derivative (derivative (hermite n)) - X * derivative (hermite n) + n • hermite n = 0
+
+end Polynomial
+
+-- Algebra/BigOperators/Group/Finset/Basic.lean
+/-- Reindexing a product over `univ.erase i` along an equivalence: the `erase` analogue of
+`Equiv.prod_comp`. -/
+@[to_additive]
+theorem Equiv.prod_comp_erase {ι κ M : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    [DecidableEq κ] [CommMonoid M] (e : ι ≃ κ) (i : ι) (g : κ → M) :
+    ∏ j ∈ univ.erase i, g (e j) = ∏ j ∈ univ.erase (e i), g j
+
+-- Analysis/Calculus/ContDiff/Polynomial.lean
+/-- Evaluation of a family with `C^n` coefficients and bounded degree is jointly `C^n` in the
+parameter and the point. -/
+theorem Polynomial.contDiffAt_eval_of_coeff {𝕜 E 𝔸 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedRing 𝔸] [NormedAlgebra 𝕜 𝔸]
+    {n : WithTop ℕ∞} {d : ℕ} {P : E → 𝔸[X]} {y₀ : E}
+    (hcoeff : ∀ m, ContDiffAt 𝕜 n (fun y ↦ (P y).coeff m) y₀)
+    (hdeg : ∀ y, (P y).natDegree ≤ d) (x₀ : 𝔸) :
+    ContDiffAt 𝕜 n (fun u : E × 𝔸 ↦ (P u.1).eval u.2) (y₀, x₀)
+
+-- Analysis/Calculus/LocalExtr/Rolle.lean
+theorem exists_hasDerivAt_eq_zero_of_tendsto_atTop {f f' : ℝ → ℝ} {a l : ℝ} (hfa : f a = l)
+    (hfc : ContinuousWithinAt f (Set.Ici a) a) (hft : Tendsto f atTop (𝓝 l))
+    (hff' : ∀ x ∈ Set.Ioi a, HasDerivAt f (f' x) x) : ∃ c ∈ Set.Ioi a, f' c = 0
+theorem exists_hasDerivAt_eq_zero_of_tendsto_atBot {f f' : ℝ → ℝ} {a l : ℝ} (hfa : f a = l)
+    (hfc : ContinuousWithinAt f (Set.Iic a) a) (hft : Tendsto f atBot (𝓝 l))
+    (hff' : ∀ x ∈ Set.Iio a, HasDerivAt f (f' x) x) : ∃ c ∈ Set.Iio a, f' c = 0
+
+-- Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean
+theorem Polynomial.tendsto_eval_mul_exp_neg_mul_sq_cocompact (p : ℝ[X]) {a : ℝ} (ha : 0 < a) :
+    Tendsto (fun x ↦ p.eval x * Real.exp (-a * x ^ 2)) (cocompact ℝ) (𝓝 0)
 \end{lstlisting}
 \deps{Mathlib only.}\\
-\statusdone{the seven lemmas listed, in the four modules named in the comments. They were
-written, and proved, inside \file{Convolution/Covariance.lean} (the two \lean{taylor} lemmas),
+\statusdonesessions{the first seven lemmas listed, in the first four modules named in the
+comments. They were written, and proved, inside \file{Convolution/Covariance.lean} (the
+two \lean{taylor} lemmas),
 \file{Convolution/Derivative.lean} (\lean{iterate_derivative_X_mul_succ}),
 \file{Convolution/Symbol.lean} (\lean{coeff_mul_eq_of_coeff_eq}),
 \file{Convolution/Multiplicity.lean} (\lean{rootMultiplicity_taylor}) and \file{Fujie/Span.lean}
@@ -65,7 +107,22 @@ library \file{ToMathlib/}, each generalized to the weakest typeclass its proof s
 zero divisors. \lean{derivative_iterate_derivative} was added there as well: the same two-step
 rewrite had been written out twice, in \lean{derivative_conv_left} and in
 \lean{derivative_frozen}, and the two files cannot share a lemma because one imports the
-other}{records/20260917_053415}
+other. Session \file{records/20260917_064020} (\cref{ch:score}) added six more, in four new
+modules mirroring their Mathlib destinations: the Appell property and the differential equation
+of Mathlib's \lean{hermite} (\cref{ssec:hermite-mathlib}), \lean{scaleRoots} as a composition
+(the paper's formula $c^n p(x/c)$, for the dilation formula of \cref{ssec:hermite-heat}), Rolle's
+theorem on a half-line, and the decay of a polynomial against a Gaussian (both for the real
+roots of $H_{n,\tau}$, \cref{ssec:hermite-props}). The Rolle module needs
+\file{Mathlib/Analysis/Calculus/Deriv/Comp.lean}, which Mathlib's Rolle file does not import;
+that is the cost of the merge, recorded in its module docstring. The code review at the end of
+that session added the last two, in two more new modules: the \lean{erase} analogue of
+Mathlib's \lean{Equiv.prod_comp}, which is the shape the permutation covariance of every
+off-diagonal quantity of \cref{ch:score} takes (\lean{score_comp_perm},
+\lean{gapDisc_comp_perm}, \lean{entropy_comp_perm} had written it out three times), and the
+joint smoothness of a family of polynomials in the parameter and the point, which had been
+proved inside \file{Polynomial/SmoothRoots.lean} although it mentions nothing of this project;
+neither module costs its Mathlib destination a new
+import}{\file{records/20260917_053415}, \file{records/20260917_064020}}
 \end{milestone}
 
 \begin{leannote}

@@ -42,18 +42,37 @@ def separatelyCentered (n : ℕ) : Submodule ℝ ((Fin n → ℝ) × (Fin n → 
   carrier := {w | ∑ i, w.1 i = 0 ∧ ∑ i, w.2 i = 0}
   ...
 
+theorem mem_separatelyCentered {w : (Fin n → ℝ) × (Fin n → ℝ)} :
+    w ∈ separatelyCentered n ↔ ∑ i, w.1 i = 0 ∧ ∑ i, w.2 i = 0
 theorem score_mem_separatelyCentered (a b : ℝ) (α β : Fin n → ℝ) :
     (a • score α, b • score β) ∈ separatelyCentered n
+theorem balance_mem_separatelyCentered (α β : Fin n → ℝ) :
+    (Fintype.balance α, Fintype.balance β) ∈ separatelyCentered n
 
+/-- `Ω` intertwines the heat flow of the left input with the heat flow of the output. -/
+theorem rootMap_heatFlow_left (hσ : SimpleRooted (heatOp n σ (rootPoly α))) (β : Fin n → ℝ) :
+    rootMap (heatFlow α σ) β = heatFlow (rootMap α β) σ
 /-- One-sided score transport: `D₁Ω s(α) = s(γ)`. -/
 theorem jacobian_score_left (hα : Function.Injective α)
     (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     jacobian α β (score α, 0) = score (rootMap α β)
-
+theorem jacobian_score_right (hβ : Function.Injective β)
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    jacobian α β (0, score β) = score (rootMap α β)
 /-- Paper eq. (25): score transport. -/
 theorem jacobian_score (hα : Function.Injective α) (hβ : Function.Injective β) (a b : ℝ) :
     jacobian α β (a • score α, b • score β) = (a + b) • score (rootMap α β)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:conv-symbol}, \ms{ms:heatpoly-props}, \ms{ms:roots-smooth}, \ms{ms:heat-velocity}; \cref{cor:fujie-simple} for simplicity of the output.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:conv-symbol}, \ms{ms:heatop}, \ms{ms:roots-smooth}, \ms{ms:heat-velocity}, \ms{ms:conv-atoms} for simplicity of the output.}\\
+\statusdone{all of the above, in \file{FiniteFreeCurves/Score/Transport.lean}, exactly along
+the proof below: \lean{jacobian_score_left_of_strictMono} is the chain rule for a sorted
+simple $\alpha$ (the velocity of $\sigma\mapsto(\mathrm{heatFlow}\,\alpha\,\sigma,\beta)$ is
+$(\score(\alpha),0)$, its image under $\Omega$ is the heat flow of $\gamma$ by
+\lean{rootMap_heatFlow_left}, and \lean{HasDerivAt.unique} compares the two derivatives at
+$\sigma=0$); \lean{jacobian_score_left} removes the ordering by sorting $\alpha$ with Mathlib's
+\lean{Tuple.sort} and using the permutation covariance of $\Omega$ and $J$
+(\lean{rootMap_comp_perm_left}, \lean{jacobian_comp_perm_left}, \lean{score_comp_perm});
+\lean{jacobian_score_right} is the swap; and \lean{jacobian_score} is the linearity of $J$.
+Milestone~\ms{ms:heatpoly-props} is not needed: only the algebra of the heat operator enters,
+not the roots of $H_{n,\sigma}$}{records/20260917_064020}
 \end{milestone}
