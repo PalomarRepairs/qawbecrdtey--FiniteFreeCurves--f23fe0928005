@@ -8,5 +8,10 @@ public import FiniteFreeCurves.Polynomial.Affine
 public import FiniteFreeCurves.Polynomial.Rolle
 public import FiniteFreeCurves.Convolution.Def
 public import FiniteFreeCurves.Convolution.Covariance
+public import FiniteFreeCurves.Convolution.Moments
 public import FiniteFreeCurves.Convolution.Derivative
 public import FiniteFreeCurves.Convolution.Multiplicity
+public import FiniteFreeCurves.Convolution.Symbol
+public import FiniteFreeCurves.Convolution.Permutation
+public import FiniteFreeCurves.Convolution.RealRooted
+public import FiniteFreeCurves.Convolution.Atoms

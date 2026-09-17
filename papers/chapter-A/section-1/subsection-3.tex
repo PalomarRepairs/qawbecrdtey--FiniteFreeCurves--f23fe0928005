@@ -8,17 +8,18 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \midrule
 \file{Polynomial/RealRooted.lean} & \lean{RealRooted}, \lean{SimpleRooted}\\
 \file{Polynomial/RootVector.lean} & \lean{rootPoly}, \lean{sortedRoots}\\
-\file{Polynomial/Statistics.lean} & \lean{variance}; mean and centering from Mathlib\\
+\file{Polynomial/Statistics.lean} & \lean{variance} and its behaviour under scaling and translation; mean and centering from Mathlib\\
 \file{Polynomial/Affine.lean} & \lean{rootPoly} under \lean{taylor}, \lean{scaleRoots}\\
 \file{Polynomial/Rolle.lean} & Rolle, multiplicities under differentiation\\
 \file{Convolution/Def.lean} & \lean{conv}, notation, algebra, \lean{map_conv}, operator form (done)\\
-\file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, frozen operator in lower degree\\
-\file{Convolution/Derivative.lean} & derivative formula \lean{derivative_conv} (done)\\
-\file{Convolution/Permutation.lean} & Lemma 2.1\\
-\file{Convolution/Covariance.lean} & point mass, translation covariance (done); dilation, additivity\\
+\file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, frozen operator in lower degree (done)\\
+\file{Convolution/Derivative.lean} & derivative formula \lean{derivative_conv}, \lean{normDeriv}, paper eq.~(65) (done)\\
+\file{Convolution/Permutation.lean} & Lemma 2.1, \lean{permAvg_eq_conv} (done)\\
+\file{Convolution/Covariance.lean} & point mass, translation and dilation covariance (done)\\
+\file{Convolution/Moments.lean} & additivity of mean and variance, two top coefficients (done)\\
 \file{Convolution/Multiplicity.lean} & Fujie (i), \lean{rootMultiplicity_conv_add} (done)\\
-\file{Convolution/RealRooted.lean} & consumer of Walsh (\ms{ms:conv-realrooted})\\
-\file{Convolution/Atoms.lean} & consumer of Fujie (ii) (\ms{ms:conv-atoms})\\
+\file{Convolution/RealRooted.lean} & consumer of Walsh (\ms{ms:conv-realrooted}) (done)\\
+\file{Convolution/Atoms.lean} & consumer of Fujie (ii) (\ms{ms:conv-atoms}) (done)\\
 \file{Score/Def.lean} & \lean{score}, radial pairing\\
 \file{Score/Information.lean} & $\Fisher$, $\Ent$, $\Npow$, scaling\\
 \file{Score/Hermite.lean} & \lean{hermiteR}, \lean{heatOp}, \lean{heatPoly}\\
@@ -59,6 +60,25 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 The root module \file{FiniteFreeCurves.lean} imports every module of the main library. (The
 template placeholder \file{FiniteFreeCurves/Basic.lean} was removed when the first real modules,
 those of \file{Polynomial/}, were added in session \file{records/20260914_013701}.)
+
+A fifth library, \file{ToMathlib/}, holds the general lemmas about Mathlib's own objects that
+the formalization needed and Mathlib does not state (\cref{ssec:poly-tomathlib}). It is at the
+bottom of the import graph --- it imports Mathlib and nothing else --- and its directories mirror
+Mathlib's, so that each module names the Mathlib module its contents are destined for.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Content \\
+\midrule
+\file{ToMathlib/Algebra/Polynomial/Coeff.lean} & \lean{coeff_mul_eq_of_coeff_eq} (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/Derivative.lean} & $\partial$ and its iterates (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/Taylor.lean} & \lean{taylor} against $\partial$ (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/RingDivision.lean} & \lean{rootMultiplicity} (\ms{ms:tomathlib}) (done)\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 The three subprojects are separate libraries in their own top-level directories
 (\cref{ssec:intro-subprojects}), each with a root module of the same name.

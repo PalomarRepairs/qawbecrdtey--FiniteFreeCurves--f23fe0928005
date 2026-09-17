@@ -19,32 +19,39 @@ theorem Polynomial.coeff_scaleRoots (p : R[X]) (s : R) (i : ℕ) :
     (scaleRoots p s).coeff i = p.coeff i * s ^ (p.natDegree - i)
 \end{lstlisting}
 which is $c^n p(x/c)$ written so that it does not divide by $c$. What this project has to add is
-only the interaction of the two with $P_{\alpha}$ and with the variance.
+only the interaction of the two with $P_{\alpha}$; what they do to the mean and the variance of a
+root vector is a statement about vectors and not about polynomials, and is in
+Milestone~\ms{ms:statistics}.
 
 \begin{milestone}[label=ms:affine]{Translation and dilation}{FiniteFreeCurves/Polynomial/Affine.lean}
 \begin{lstlisting}
-theorem taylor_rootPoly (r : ℝ) (α : Fin n → ℝ) :
-    taylor r (rootPoly α) = rootPoly (fun i => α i - r)
-theorem scaleRoots_prod_X_sub_C {ι : Type*} (s : Finset ι) (f : ι → ℝ) (c : ℝ) :
-    (∏ i ∈ s, (X - C (f i))).scaleRoots c = ∏ i ∈ s, (X - C (f i * c))
-theorem scaleRoots_rootPoly (c : ℝ) (α : Fin n → ℝ) :
-    (rootPoly α).scaleRoots c = rootPoly (c • α)
+variable {R : Type*} [CommRing R]
 
-theorem balance_smul (c : ℝ) (ρ : Fin n → ℝ) :
-    Fintype.balance (c • ρ) = c • Fintype.balance ρ
-theorem balance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
-    Fintype.balance (fun i => ρ i + a) = Fintype.balance ρ
-theorem variance_smul (c : ℝ) (ρ : Fin n → ℝ) : variance (c • ρ) = c ^ 2 * variance ρ
-theorem variance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
-    variance (fun i => ρ i + a) = variance ρ
+theorem taylor_rootPoly (r : R) (α : Fin n → R) :
+    taylor r (rootPoly α) = rootPoly (fun i => α i - r)
+
+variable [NoZeroDivisors R]
+
+theorem scaleRoots_prod_X_sub_C {ι : Type*} (s : Finset ι) (f : ι → R) (c : R) :
+    (∏ i ∈ s, (X - C (f i))).scaleRoots c = ∏ i ∈ s, (X - C (f i * c))
+theorem scaleRoots_rootPoly (c : R) (α : Fin n → R) :
+    (rootPoly α).scaleRoots c = rootPoly (c • α)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:statistics}.}\\
-\statusdone{The seven lemmas listed. The operations themselves are Mathlib's
+\deps{Milestone~\ms{ms:rootpoly}.}\\
+\statusdone{The three lemmas listed. The operations themselves are Mathlib's
 \lean{Polynomial.taylor} and \lean{Polynomial.scaleRoots}; the earlier \lean{translate} and
 \lean{dilate} and their four purely algebraic lemmas were removed in favour of
 \lean{taylor_zero}, \lean{taylor_taylor}, \lean{scaleRoots_one} and \lean{scaleRoots_mul}, and
 \lean{mean_smul} and \lean{mean_add_const} in favour of \lean{Finset.smul_expect} and
-\lean{Finset.expect_add_distrib}}{records/20260914_030224}
+\lean{Finset.expect_add_distrib} (\file{records/20260914_030224}). The four lemmas about the
+centering and the variance of a scaled or translated vector were part of this box until
+\file{records/20260917_053415}; they are in Milestone~\ms{ms:statistics}, with the rest of the
+statistics. All three lemmas that are left were generalized from $\R$ to a commutative ring, as
+\lean{rootPoly} itself already was: \lean{taylor_rootPoly} needs nothing beyond \lean{CommRing R}, and the two
+\lean{scaleRoots} lemmas only \lean{NoZeroDivisors R}, which is the hypothesis of Mathlib's
+\lean{mul_scaleRoots_of_noZeroDivisors}. This is what lets \lean{rootPoly_smul_conv}
+(Milestone~\ms{ms:conv-covariance}) be stated over the same field $K$ as $\ffc$ itself, and it is
+why the file does not mention $\R$ at all}{records/20260915_145524}
 \end{milestone}
 
 \begin{leannote}
@@ -65,9 +72,5 @@ Likewise \lean{taylor} is already the linear map on \lean{ℝ[X]} that the bilin
 is $p\mapsto p(X+r)$, which moves each root \emph{down} by $r$, hence the \lean{α i - r} in
 \lean{taylor_rootPoly} where the old \lean{translate_rootPoly} had \lean{α i + a}.
 
-The mean of a translated vector is $\mean\alpha+a$ only for $n\ne0$ (for $n=0$ both means are $0$),
-which is why the old \lean{mean_add_const} carried \lean{[NeZero n]}. Stating the same fact about
-the \emph{centered} vector removes the hypothesis: \lean{balance_add_const} holds for every $n$,
-because for $n=0$ both sides are functions out of an empty type. \lean{variance_add_const} is then
-immediate from it, and no lemma in this file needs \lean{[NeZero n]}.
+No lemma in this file needs \lean{[NeZero n]}.
 \end{leannote}

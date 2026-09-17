@@ -17,9 +17,12 @@ of \cref{ch:walsh}; the Lean declaration is \lean{RealRooted.conv} in \file{Wals
 only the degrees, since a nonzero constant factor changes neither the roots nor, by bilinearity,
 the convolution up to the same factor.)
 
-The main library uses the theorem in two forms, for root vectors and for the family $h_w$; both
-are derived in one file, which is the only file of the main library that imports the subproject's
-statement.
+The main library uses the theorem for root vectors and, later, for the family $h_w$
+(\cref{ssec:curve-hyperbolic}); the root-vector forms are derived in one file, which is the only
+file of the main library that imports the subproject's statement. Its one downstream user so far,
+\file{Convolution/Atoms.lean}, also applies \lean{RealRooted.conv} itself to general
+polynomials, since that statement is already in the main library's vocabulary and a restatement
+would be a verbatim copy.
 
 \begin{milestone}[label=ms:conv-realrooted]{Real-rootedness of the output}{FiniteFreeCurves/Convolution/RealRooted.lean}
 \begin{lstlisting}
@@ -29,10 +32,14 @@ theorem exists_rootPoly_conv (α β : Fin n → ℝ) :
     ∃ γ : Fin n → ℝ, rootPoly α ⊞[n] rootPoly β = rootPoly γ
 
 theorem realRooted_rootPoly_conv (α β : Fin n → ℝ) : RealRooted (rootPoly α ⊞[n] rootPoly β)
+theorem rootPoly_sortedRoots_conv (α β : Fin n → ℝ) :
+    rootPoly (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = rootPoly α ⊞[n] rootPoly β
 \end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:conv-def}; \cref{thm:walsh} through
-\lean{RealRooted.conv} (Milestone~\ms{ms:walsh-thm}, proved).}\\
-\statusplanned{} (no longer dependent on an assumption: Walsh's theorem is proved. The
-root-vector form is available inside the subproject as \lean{Walsh.realRooted_rootPoly_conv};
-this file is to restate it under the name planned here.)
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:sortedroots}, \ms{ms:conv-def}; \cref{thm:walsh}
+through \lean{RealRooted.conv} (Milestone~\ms{ms:walsh-thm}, proved).}\\
+\statusdone{all three declarations, derived from \lean{RealRooted.conv} and not from the
+subproject's internal \lean{Walsh.realRooted_rootPoly_conv}; the file imports
+\file{Walsh/Statement.lean} and \file{Convolution/Covariance.lean} (for
+\lean{monic_rootPoly_conv} and \lean{natDegree_rootPoly_conv}). The form for the family $h_w$
+belongs to Milestone~\ms{ms:hyperbolic}}{records/20260915_053916}
 \end{milestone}

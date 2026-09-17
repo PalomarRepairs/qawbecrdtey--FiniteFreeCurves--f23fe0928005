@@ -31,51 +31,66 @@ Two further consequences fall out at once.
 
 \begin{milestone}[label=ms:conv-symbol]{Differential symbol, associativity, frozen operator}{FiniteFreeCurves/Convolution/Symbol.lean}
 \begin{lstlisting}
-/-- The differential symbol `𝒟_p(z) = ∑ₖ p.coeff (n-k) zᵏ / (n)ₖ` (paper eq. (108)). -/
-noncomputable def symbol (n : ℕ) (p : ℝ[X]) : ℝ[X] :=
-  ∑ k ∈ Finset.range (n + 1), C (p.coeff (n - k) / (n.descFactorial k : ℝ)) * X ^ k
+variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
 
-/-- `p = 𝒟_p(∂) xⁿ`. -/
-theorem symbol_apply_X_pow {p : ℝ[X]} (hp : p.natDegree ≤ n) :
-    ∑ k ∈ Finset.range (n + 1), (symbol n p).coeff k • derivative^[k] (X ^ n) = p
+/-- The differential symbol `𝒟_p(z) = ∑ₖ p.coeff (n-k) / (n)ₖ · zᵏ` (paper eq. (108)). -/
+noncomputable def symbol (n : ℕ) (p : K[X]) : K[X] :=
+  ∑ k ∈ range (n + 1), (p.coeff (n - k) / (n.descFactorial k : K)) • X ^ k
 
-/-- Paper: `𝒟_{p ⊞ q} ≡ 𝒟_p 𝒟_q (mod z^{n+1})`. -/
-theorem coeff_symbol_conv (p q : ℝ[X]) {k : ℕ} (hk : k ≤ n) :
+theorem coeff_symbol_of_le (p : K[X]) {k : ℕ} (hk : k ≤ n) :
+    (symbol n p).coeff k = p.coeff (n - k) / (n.descFactorial k : K)
+theorem coeff_symbol_eq_zero_of_lt (p : K[X]) {k : ℕ} (hk : n < k) :
+    (symbol n p).coeff k = 0
+theorem eq_of_symbol_eq {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
+    (h : symbol n p = symbol n q) : p = q
+
+/-- Paper Appendix A: `𝒟_{p ⊞[n] q} ≡ 𝒟_p 𝒟_q (mod z^{n+1})`. -/
+theorem coeff_symbol_conv (p q : K[X]) {k : ℕ} (hk : k ≤ n) :
     (symbol n (p ⊞[n] q)).coeff k = (symbol n p * symbol n q).coeff k
 
-theorem conv_assoc (p q r : ℝ[X]) : (p ⊞[n] q) ⊞[n] r = p ⊞[n] (q ⊞[n] r)
+theorem conv_assoc (p q r : K[X]) : (p ⊞[n] q) ⊞[n] r = p ⊞[n] (q ⊞[n] r)
 
 /-- The frozen operator `T_q = 𝒟_q(∂)` (paper eq. (64)). -/
-noncomputable def frozen (n : ℕ) (q : ℝ[X]) : ℝ[X] →ₗ[ℝ] ℝ[X] :=
-  ∑ k ∈ Finset.range (n + 1), (q.coeff (n - k) / (n.descFactorial k : ℝ)) • (derivative ^ k)
+noncomputable def frozen (n : ℕ) (q : K[X]) : K[X] →ₗ[K] K[X] :=
+  ∑ k ∈ range (n + 1), (q.coeff (n - k) / (n.descFactorial k : K)) • (derivative ^ k)
 
-theorem frozen_apply {p : ℝ[X]} (hp : p.natDegree ≤ n) (q : ℝ[X]) :
-    frozen n q p = p ⊞[n] q
-theorem derivative_frozen (q p : ℝ[X]) :
+theorem frozen_eq_sum_coeff_symbol (n : ℕ) (q : K[X]) :
+    frozen n q = ∑ k ∈ range (n + 1), (symbol n q).coeff k • (derivative ^ k)
+theorem frozen_apply {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) : frozen n q p = p ⊞[n] q
+/-- `p = 𝒟_p(∂) Xⁿ`. -/
+theorem frozen_X_pow {p : K[X]} (hp : p.natDegree ≤ n) : frozen n p (X ^ n) = p
+theorem derivative_frozen (q p : K[X]) :
     derivative (frozen n q p) = frozen n q (derivative p)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-algebra}.}\\
-\statusplanned{} --- except that the identity behind \lean{frozen_apply}, the
-differential-operator form of paper eq.~(64), is already proved in
-\file{FiniteFreeCurves/Convolution/Def.lean} as
-\begin{lstlisting}
-theorem conv_eq_sum_iterate_derivative [CharZero K] {p : K[X]} (hp : p.natDegree ≤ n)
-    (q : K[X]) :
-    p ⊞[n] q = ∑ k ∈ range (n + 1),
-      (((n - k).factorial : K) / n.factorial * q.coeff (n - k)) • derivative^[k] p
-\end{lstlisting}
-(session \file{records/20260914_055709}); it is what the point-mass identity of
-Milestone~\ms{ms:conv-covariance} and the Walsh subproject (\cref{ssec:walsh-gws}) use. The
-symbol, associativity, and \lean{frozen} as a linear map remain planned.
+\deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-algebra}, \ms{ms:conv-derivative} (for
+\lean{frozen_succ_apply}, listed there).}\\
+\statusdone{all declarations listed, over any field of characteristic zero. The identity behind
+\lean{frozen_apply}, the differential-operator form of paper eq.~(64), had been proved earlier in
+\file{FiniteFreeCurves/Convolution/Def.lean} as \lean{conv_eq_sum_iterate_derivative}
+(\file{records/20260914_055709}); it is what the point-mass identity of
+Milestone~\ms{ms:conv-covariance} and the Walsh subproject (\cref{ssec:walsh-gws}) use, and
+\lean{frozen_apply} is that identity with the factorials rewritten as $1/(n)_k$. The
+injectivity lemma was called \lean{symbol_injOn} until \file{records/20260917_053415}; it is an
+implication under degree bounds, not a \lean{Set.InjOn}, so it is now \lean{eq_of_symbol_eq},
+and the companion \lean{coeff_symbol_of_lt} is \lean{coeff_symbol_eq_zero_of_lt} after
+Mathlib's \lean{coeff_eq_zero_of_natDegree_lt}}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}
-Mathlib's \lean{derivative} is a linear map \lean{ℝ[X] →ₗ[ℝ] ℝ[X]}, so its powers
+Mathlib's \lean{derivative} is a linear map \lean{K[X] →ₗ[K] K[X]}, so its powers
 \lean{derivative ^ k} and linear combinations of them are linear maps too, and
-\lean{frozen n q} is defined directly as an element of \lean{Module.End ℝ ℝ[X]}. The lemma
-\lean{derivative_frozen} is then the statement that two elements of a commutative subalgebra of
-\lean{Module.End} commute, and \lean{conv_assoc} is associativity of polynomial multiplication
-transported through \lean{symbol}. This is why the symbol comes before associativity in the
-order of milestones: proving associativity from the coefficient formula directly would be a
-painful triple sum.
+\lean{frozen n q} is defined directly as an element of \lean{Module.End K K[X]}; applying it is
+\lean{Module.End.pow_apply} (\lean{(f ^ k) m = f^[k] m}) plus the sum and scalar lemmas of
+\lean{LinearMap}. The lemma \lean{derivative_frozen} is then the statement that two elements of a
+commutative subalgebra of \lean{Module.End} commute, and \lean{conv_assoc} is associativity of
+polynomial multiplication transported through \lean{symbol}: the symbol of either triple product
+agrees in degree $\le n$ with $\mathcal D_p\mathcal D_q\mathcal D_r$, because a product's
+coefficient of $z^k$ only sees the factors' coefficients of degree $\le k$
+(\lean{coeff_mul_eq_of_coeff_eq}, Milestone~\ms{ms:tomathlib}), and \lean{eq_of_symbol_eq}
+finishes. This is why the symbol
+comes before associativity in the order of milestones: proving associativity from the
+coefficient formula directly would be a painful triple sum. The identity
+$(n)_k/((n)_i(n)_j)=\frac{(n-i)!(n-j)!}{n!(n-k)!}$ behind \lean{coeff_symbol_conv} is three
+instances of Mathlib's \lean{Nat.factorial_mul_descFactorial}, $(n-k)!\,(n)_k=n!$, assembled by
+\lean{field_simp} and \lean{linear_combination}.
 \end{leannote}

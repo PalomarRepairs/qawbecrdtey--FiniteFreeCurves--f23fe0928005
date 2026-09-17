@@ -1,12 +1,10 @@
 \subsection{Current status}\label{ssec:tables-status}
 
-As of session \file{records/20260914_150828} (September 2026), the main library consists of the five
-modules of \cref{ch:poly} (\file{FiniteFreeCurves/Polynomial/}) and four modules of
-\cref{ch:conv} (\file{FiniteFreeCurves/Convolution/Def.lean}, \file{Derivative.lean},
-\file{Covariance.lean}, \file{Multiplicity.lean}: Milestones~\ms{ms:conv-def},
-\ms{ms:conv-algebra}, the operator form of \ms{ms:conv-symbol}, the derivative formula of
-\ms{ms:conv-derivative}, the point-mass identity and translation covariance of
-\ms{ms:conv-covariance}, and Fujie~(i), \ms{ms:conv-multiplicity}), and the Walsh and Fujie
+As of session \file{records/20260917_053415} (September 2026), the main library consists of the
+five modules of \cref{ch:poly} (\file{FiniteFreeCurves/Polynomial/}) and the nine modules of
+\cref{ch:conv} (\file{FiniteFreeCurves/Convolution/}: every milestone of that chapter,
+\ms{ms:conv-def}--\ms{ms:conv-atoms}, is done), the four modules of \file{ToMathlib/}
+(\ms{ms:tomathlib}) sit below it, and the Walsh and Fujie
 subprojects (\file{Walsh/}, \file{Fujie/}, \cref{ch:walsh,ch:fujie}) are complete; all of it
 proved, with no \lean{sorry} and no linter warning. Every other milestone is planned. The definitions and
 theorem statements displayed in \cref{ch:conv,ch:score,ch:curve,ch:defect,ch:split,ch:equality},
@@ -22,11 +20,12 @@ that mention helper objects not yet defined (\lean{CollisionData}, \lean{Composi
 \toprule
 Item & Status & Where recorded\\
 \midrule
-Lean library & \cref{ch:poly} done (five modules); \cref{ch:conv} started (definition, algebra, operator form, derivative formula, translation covariance, Fujie (i)); no \lean{sorry} & \file{records/20260914_013701}, \file{records/20260914_055709}, \file{records/20260914_150828}\\
+Lean library & \cref{ch:poly} done (five modules); \cref{ch:conv} done (nine modules); no \lean{sorry} & \file{records/20260914_013701}, \file{records/20260914_055709}, \file{records/20260914_150828}, \file{records/20260915_053916}, \file{records/20260915_145524}, \file{records/20260917_053415}\\
 Walsh's theorem & \emph{proved} (\lean{RealRooted.conv}, no \lean{sorry}) & \cref{ssec:walsh-interface}, \file{records/20260914_055709}\\
 Fujie's theorem & \emph{proved} (\lean{exists_atom_of_two_le_rootMultiplicity_conv}, no \lean{sorry}) & \cref{ssec:fujie-interface}, \file{records/20260914_150828}\\
 Assumption (Helton--Vinnikov) & not yet stated in Lean & \cref{ssec:hv-interface}\\
 Subproject libraries & \file{Walsh/}, \file{Fujie/} declared, built, complete; \file{HeltonVinnikov/} empty, not yet declared in \file{lakefile.toml} & \cref{ssec:intro-subprojects}\\
+\file{ToMathlib/} & declared, built; four modules, seven lemmas, all proved & \cref{ssec:poly-tomathlib}, \file{records/20260917_053415}\\
 This book & first complete draft & \file{papers/}\\
 \bottomrule
 \end{tabular}

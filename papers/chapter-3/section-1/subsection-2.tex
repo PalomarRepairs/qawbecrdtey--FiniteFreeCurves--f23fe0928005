@@ -31,6 +31,12 @@ theorem conv_smul_left (c : K) (p q : K[X]) : (c • p) ⊞[n] q = c • (p ⊞[
 theorem conv_smul_right (c : K) (p q : K[X]) : p ⊞[n] (c • q) = c • (p ⊞[n] q)
 theorem zero_conv (q : K[X]) : (0 : K[X]) ⊞[n] q = 0
 theorem conv_zero (p : K[X]) : p ⊞[n] (0 : K[X]) = 0
+theorem conv_sub_left (p r q : K[X]) : (p - r) ⊞[n] q = p ⊞[n] q - r ⊞[n] q
+theorem conv_sub_right (p q r : K[X]) : p ⊞[n] (q - r) = p ⊞[n] q - p ⊞[n] r
+theorem sum_conv {ι : Type*} (s : Finset ι) (f : ι → K[X]) (q : K[X]) :
+    (∑ i ∈ s, f i) ⊞[n] q = ∑ i ∈ s, f i ⊞[n] q
+theorem conv_sum {ι : Type*} (p : K[X]) (s : Finset ι) (f : ι → K[X]) :
+    p ⊞[n] (∑ i ∈ s, f i) = ∑ i ∈ s, p ⊞[n] f i
 theorem conv_comm (p q : K[X]) : p ⊞[n] q = q ⊞[n] p
 theorem X_pow_conv [CharZero K] {q : K[X]} (hq : q.natDegree ≤ n) : (X ^ n) ⊞[n] q = q
 theorem conv_X_pow [CharZero K] {p : K[X]} (hp : p.natDegree ≤ n) : p ⊞[n] (X ^ n) = p
@@ -39,5 +45,7 @@ theorem conv_X_pow [CharZero K] {p : K[X]} (hp : p.natDegree ≤ n) : p ⊞[n] (
 noncomputable def convBilin (n : ℕ) : K[X] →ₗ[K] K[X] →ₗ[K] K[X]
 \end{lstlisting}
 \deps{Milestone~\ms{ms:conv-def}.}\\
-\statusdone{all declarations listed, in \file{FiniteFreeCurves/Convolution/Def.lean}}{records/20260914_055709}
+\statusdone{all declarations listed, in \file{FiniteFreeCurves/Convolution/Def.lean}
+(\file{records/20260914_055709}); the subtraction and finite-sum forms, two-line corollaries of
+\lean{convBilin}, were added for the permutation formula}{records/20260915_053916}
 \end{milestone}

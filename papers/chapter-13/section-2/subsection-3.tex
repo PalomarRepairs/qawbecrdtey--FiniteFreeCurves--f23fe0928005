@@ -4,7 +4,8 @@ The assumption was discharged in session \file{records/20260914_150828}: the \le
 \lean{exists_atom_of_two_le_rootMultiplicity_conv} was replaced by a proof, the statement lost its
 two \lean{Monic} hypotheses (recorded there and in \cref{ssec:fujie-interface}), and nothing else
 changed, because the consumer \file{FiniteFreeCurves/Convolution/Atoms.lean}
-(Milestone~\ms{ms:conv-atoms}) had not been written yet. That milestone and its consumers in
+(Milestone~\ms{ms:conv-atoms}) had not been written yet; it was written in the following session
+(\file{records/20260915_053916}). Its consumers in
 \cref{ch:split,ch:contraction,ch:collision,ch:geometry} are therefore no longer ``assumed'' but
 simply planned; in particular the split classification (\cref{ch:split}), which needs Fujie but
 not Helton--Vinnikov (\cref{ssec:split-hvfree}), can now be proved in the main library with no

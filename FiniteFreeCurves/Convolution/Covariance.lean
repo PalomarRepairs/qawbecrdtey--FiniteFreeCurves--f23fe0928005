@@ -1,7 +1,8 @@
 module
 
 public import FiniteFreeCurves.Convolution.Def
-public import Mathlib.Algebra.Polynomial.Taylor
+public import FiniteFreeCurves.Polynomial.Affine
+public import ToMathlib.Algebra.Polynomial.Taylor
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -27,11 +28,21 @@ under `Walsh/` imports this module.)
 The second half of the file is translation covariance proper (book §3.3.1, paper eq. (22)):
 `taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q)`. It also follows from the
 differential-operator form, because `taylor s` is linear and commutes with `derivative`
-(`derivative_taylor`). The Fujie subproject uses it to move an atom `a + b` of `p ⊞[n] q` to
-the origin, where multiplicities are trailing degrees (`Convolution/Multiplicity.lean`).
+(`Polynomial.iterate_derivative_taylor`, `ToMathlib/Algebra/Polynomial/Taylor.lean`). The Fujie
+subproject uses it to move an atom `a + b` of `p ⊞[n] q` to the origin, where multiplicities are
+trailing degrees (`Convolution/Multiplicity.lean`).
 
-The dilation covariance and the additivity of mean and variance planned for this file (book,
-Milestones "Covariance of `⊞`" and "Additivity of mean and variance") are not yet formalized.
+The third part is dilation covariance (book §3.3.1): `scaleRoots` commutes with `⊞[n]` on
+polynomials of degree exactly `n`, with no hypothesis on the scale factor, straight from the
+coefficient formula (`scaleRoots_conv`); for root vectors, `P_{cα} ⊞[n] P_{cβ}` is the
+dilation of `P_α ⊞[n] P_β` (`rootPoly_smul_conv`).
+
+The file closes with the two facts about `P_α ⊞[n] P_β` that every consumer needs before it can
+speak of its roots: it is monic (`monic_rootPoly_conv`) and it has degree `n`
+(`natDegree_rootPoly_conv`). The additivity of mean and variance, which is the other half of
+book §3.3, is in `Convolution/Moments.lean`: it is a statement about real root vectors and needs
+the statistics of `Polynomial/Statistics.lean`, while everything here is an identity of
+polynomials over an arbitrary field of characteristic zero.
 -/
 
 open Polynomial Finset
@@ -48,28 +59,26 @@ theorem pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
   rw [conv_comm, conv_eq_sum_iterate_derivative hq]
   ext m
   rw [finsetSum_coeff, taylor_coeff,
-    eval_eq_sum_range' (n := n + 1) ((natDegree_hasseDeriv_le q m).trans_lt (by lia))]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  rw [Finset.mem_range] at hk
-  have h1 : ((m + k).factorial : K) = (m.factorial : K) * (m + k).descFactorial k := by
-    rw [← cast_mul, ← factorial_mul_descFactorial (le_add_left k m), Nat.add_sub_cancel]
-  have h2 : ((k + m).choose m : K) * k.factorial * m.factorial = (m + k).factorial := by
-    rw [← cast_mul, ← cast_mul, add_choose_mul_factorial_mul_factorial, add_comm]
-  have h4 : (n.factorial : K) ≠ 0 := cast_ne_zero.2 n.factorial_ne_zero
-  have h5 : (m.factorial : K) ≠ 0 := cast_ne_zero.2 m.factorial_ne_zero
-  have h6 : (k.factorial : K) ≠ 0 := cast_ne_zero.2 k.factorial_ne_zero
-  have h7 : ((n - k).factorial : K) ≠ 0 := cast_ne_zero.2 (n - k).factorial_ne_zero
-  have hd : ((m + k).descFactorial k : K) = (m + k).factorial / m.factorial := by
+    eval_eq_sum_range' (n := n + 1) ((q.natDegree_hasseDeriv_le m).trans_lt (by lia))]
+  refine sum_congr rfl fun k hk ↦ ?_
+  rw [mem_range] at hk
+  have h4 : (n ! : K) ≠ 0 := cast_ne_zero.mpr n.factorial_ne_zero
+  have h5 : (m ! : K) ≠ 0 := cast_ne_zero.mpr m.factorial_ne_zero
+  have h7 : ((n - k)! : K) ≠ 0 := cast_ne_zero.mpr (n - k).factorial_ne_zero
+  have h1 : ((m + k)! : K) = (m ! : K) * (m + k).descFactorial k := by
+    rw [← cast_mul, ← factorial_mul_descFactorial (k.le_add_left m), Nat.add_sub_cancel]
+  have hd : ((m + k).descFactorial k : K) = (m + k)! / m ! := by
     rw [eq_div_iff h5, h1]
     ring
-  have hc1 : ((k + m).choose m : K) = (m + k).factorial / (k.factorial * m.factorial) := by
-    rw [eq_div_iff (mul_ne_zero h6 h5), ← h2]
-    ring
-  have hc2 : (n.choose k : K) = n.factorial / (k.factorial * (n - k).factorial) :=
-    Nat.cast_choose K (show k ≤ n by lia)
+  have hc1 : ((k + m).choose m : K) = (m + k)! / (k ! * m !) := by
+    rw [k.add_comm, Nat.cast_choose K (m.le_add_right k), m.add_sub_cancel_left k]
+    congr 1
+    exact mul_comm _ _
+  have hc2 : (n.choose k : K) = n ! / (k ! * (n - k)!) :=
+    Nat.cast_choose K (by lia)
   rw [coeff_smul, coeff_iterate_derivative, hasseDeriv_coeff, sub_eq_add_neg, ← C_neg,
-    coeff_X_add_C_pow, Nat.sub_sub_self (by lia), choose_symm (by lia), smul_eq_mul,
-    nsmul_eq_mul, hd, hc1, hc2, add_comm k m]
+    coeff_X_add_C_pow, Nat.sub_sub_self (by lia), choose_symm (by lia), smul_eq_mul, nsmul_eq_mul,
+    hd, hc1, hc2, add_comm k m]
   field_simp
 
 /-- Evaluated form: `((X - a)ⁿ ⊞[n] q)(x) = q(x - a)`. -/
@@ -79,26 +88,13 @@ theorem eval_pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) (x : K
 
 /-! ### Translation covariance -/
 
-/-- `taylor s` commutes with `derivative`. -/
-theorem _root_.Polynomial.derivative_taylor {R : Type*} [CommRing R] (s : R) (p : R[X]) :
-    derivative (taylor s p) = taylor s (derivative p) := by
-  rw [taylor_apply, taylor_apply, derivative_comp, derivative_X_add_C, one_mul]
-
-/-- `taylor s` commutes with iterated derivatives. -/
-theorem _root_.Polynomial.iterate_derivative_taylor {R : Type*} [CommRing R] (s : R) (p : R[X])
-    (k : ℕ) : derivative^[k] (taylor s p) = taylor s (derivative^[k] p) := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [Function.iterate_succ_apply', ih, derivative_taylor,
-      ← Function.iterate_succ_apply' derivative]
-
 /-- Translation covariance in the left argument: `taylor s p ⊞[n] q = taylor s (p ⊞[n] q)` for
 `p` of degree `≤ n`. -/
 theorem taylor_conv (s : K) {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
     taylor s p ⊞[n] q = taylor s (p ⊞[n] q) := by
   rw [conv_eq_sum_iterate_derivative hp, conv_eq_sum_iterate_derivative (by rwa [natDegree_taylor]),
     map_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  refine sum_congr rfl fun k _ ↦ ?_
   rw [map_smul, iterate_derivative_taylor]
 
 /-- Translation covariance in the right argument. -/
@@ -110,5 +106,48 @@ theorem conv_taylor (s : K) (p : K[X]) {q : K[X]} (hq : q.natDegree ≤ n) :
 theorem taylor_conv_taylor (a b : K) {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
     taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q) := by
   rw [taylor_conv a hp, conv_taylor b _ hq, taylor_taylor]
+
+/-! ### Dilation covariance -/
+
+/-- Dilation covariance: `scaleRoots` commutes with `⊞[n]` on polynomials of degree exactly
+`n`. No hypothesis on `c`: at `c = 0` both sides are the product of the leading coefficients
+times `Xⁿ`. -/
+theorem scaleRoots_conv {p q : K[X]} (hp : p.natDegree = n) (hq : q.natDegree = n) (c : K) :
+    p.scaleRoots c ⊞[n] q.scaleRoots c = (p ⊞[n] q).scaleRoots c := by
+  rcases eq_or_ne p 0 with rfl | hp0
+  · simp
+  rcases eq_or_ne q 0 with rfl | hq0
+  · simp
+  have hpq : (p ⊞[n] q).natDegree = n :=
+    natDegree_conv (by rw [← hp]; exact leadingCoeff_ne_zero.2 hp0)
+      (by rw [← hq]; exact leadingCoeff_ne_zero.2 hq0)
+  ext m
+  rcases le_or_gt m n with hm | hm
+  · obtain ⟨k, hk, rfl⟩ : ∃ k, k ≤ n ∧ m = n - k := ⟨n - m, by lia, by lia⟩
+    rw [coeff_scaleRoots, hpq, coeff_conv _ _ hk, coeff_conv _ _ hk, sum_mul]
+    refine sum_congr rfl fun ij hij ↦ ?_
+    rw [mem_antidiagonal] at hij
+    rw [coeff_scaleRoots, coeff_scaleRoots, hp, hq, Nat.sub_sub_self (by lia),
+      Nat.sub_sub_self (by lia), Nat.sub_sub_self hk, ← hij, pow_add]
+    ring
+  · rw [coeff_conv_of_lt _ _ hm, coeff_scaleRoots, coeff_conv_of_lt _ _ hm, zero_mul]
+
+/-- Dilation covariance for root vectors: `P_{cα} ⊞[n] P_{cβ}` is the dilation by `c` of
+`P_α ⊞[n] P_β`. No hypothesis on `c`. -/
+theorem rootPoly_smul_conv (c : K) (α β : Fin n → K) :
+    rootPoly (c • α) ⊞[n] rootPoly (c • β) = (rootPoly α ⊞[n] rootPoly β).scaleRoots c := by
+  rw [← scaleRoots_rootPoly, ← scaleRoots_rootPoly,
+    scaleRoots_conv (natDegree_rootPoly α) (natDegree_rootPoly β)]
+
+/-! ### Monicity and degree of `P_α ⊞[n] P_β` -/
+
+/-- `P_α ⊞[n] P_β` is monic. -/
+theorem monic_rootPoly_conv (α β : Fin n → K) : (rootPoly α ⊞[n] rootPoly β).Monic :=
+  conv_monic (rootPoly_monic α) (rootPoly_monic β) (natDegree_rootPoly α) (natDegree_rootPoly β)
+
+/-- `P_α ⊞[n] P_β` has degree `n`. -/
+theorem natDegree_rootPoly_conv (α β : Fin n → K) : (rootPoly α ⊞[n] rootPoly β).natDegree = n :=
+  natDegree_conv (by rw [coeff_rootPoly_self]; exact one_ne_zero)
+    (by rw [coeff_rootPoly_self]; exact one_ne_zero)
 
 end FiniteFree

@@ -4,6 +4,7 @@ public import FiniteFreeCurves.Convolution.Derivative
 public import Fujie.Laguerre
 public import Fujie.Span
 public import Walsh.Statement
+public import ToMathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 

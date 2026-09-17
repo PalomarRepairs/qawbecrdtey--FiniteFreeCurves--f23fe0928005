@@ -47,7 +47,14 @@ theorem eq_smul_pow_mul_nodal {p : ℝ[X]} (hp : RealRooted p) (α : ℝ)
 \deps{Mathlib's \lean{Lagrange.interpolate}, \lean{Lagrange.eq_interpolate},
 \lean{Lagrange.basis_eq_prod_sub_inv_mul_nodal_div}.}\\
 \statusdone{both declarations, with the degree count
-\lean{natDegree_eq_rootMultiplicity_add_card} and \lean{rootMultiplicity_le_natDegree}}{records/20260914_150828}
+\lean{natDegree_eq_rootMultiplicity_add_card} and \lean{rootMultiplicity_le_natDegree}. Two
+lemmas of this file were general enough to be worth moving out in
+\file{records/20260917_053415}: \lean{rootMultiplicity_le_natDegree}, a fact about any
+polynomial over a domain, is in Milestone~\ms{ms:tomathlib}, and
+\lean{card_roots_toFinset_eq_natDegree}, a fact about real-rooted polynomials with simple roots,
+is in Milestone~\ms{ms:realrooted}. What is left carries the hypothesis ``every root other than
+$\alpha$ is simple'', which is the shape of Fujie's descent and of nothing
+else}{records/20260914_150828}
 \end{milestone}
 
 \begin{milestone}[label=ms:fujie-pencil]{The functionals $\Phi$, $\Psi$ and the cofactor lemma}{Fujie/Pencil.lean}

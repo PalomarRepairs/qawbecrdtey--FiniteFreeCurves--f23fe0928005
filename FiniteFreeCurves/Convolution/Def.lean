@@ -166,6 +166,26 @@ noncomputable def convBilin (n : ℕ) : K[X] →ₗ[K] K[X] →ₗ[K] K[X] :=
 @[simp] theorem convBilin_apply (p q : K[X]) : convBilin n p q = p ⊞[n] q := by
   simp [convBilin]
 
+/-- `⊞[n]` is subtractive in the left argument. -/
+theorem conv_sub_left (p r q : K[X]) : (p - r) ⊞[n] q = p ⊞[n] q - r ⊞[n] q := by
+  rw [← convBilin_apply, map_sub, LinearMap.sub_apply, convBilin_apply, convBilin_apply]
+
+/-- `⊞[n]` is subtractive in the right argument. -/
+theorem conv_sub_right (p q r : K[X]) : p ⊞[n] (q - r) = p ⊞[n] q - p ⊞[n] r := by
+  rw [← convBilin_apply, map_sub, convBilin_apply, convBilin_apply]
+
+/-- `⊞[n]` distributes over finite sums in the left argument. -/
+theorem sum_conv {ι : Type*} (s : Finset ι) (f : ι → K[X]) (q : K[X]) :
+    (∑ i ∈ s, f i) ⊞[n] q = ∑ i ∈ s, f i ⊞[n] q := by
+  rw [← convBilin_apply, map_sum, LinearMap.sum_apply]
+  simp only [convBilin_apply]
+
+/-- `⊞[n]` distributes over finite sums in the right argument. -/
+theorem conv_sum {ι : Type*} (p : K[X]) (s : Finset ι) (f : ι → K[X]) :
+    p ⊞[n] (∑ i ∈ s, f i) = ∑ i ∈ s, p ⊞[n] f i := by
+  rw [← convBilin_apply, map_sum]
+  simp only [convBilin_apply]
+
 /-- `⊞[n]` is commutative. -/
 theorem conv_comm (p q : K[X]) : p ⊞[n] q = q ⊞[n] p := by
   unfold conv

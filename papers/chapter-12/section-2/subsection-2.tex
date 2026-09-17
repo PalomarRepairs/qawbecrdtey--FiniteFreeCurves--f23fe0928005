@@ -1,10 +1,14 @@
 \subsection{Consumers}\label{ssec:walsh-consumers}
 
 The only file of the main library that imports \file{Walsh/Statement.lean} is
-\file{FiniteFreeCurves/Convolution/RealRooted.lean} (Milestone~\ms{ms:conv-realrooted}), which
-restates the theorem for root vectors and for the family $h_w$. Everything else consumes those
-restatements: \lean{hyperbolicFamily_curvePoly} (Milestone~\ms{ms:hyperbolic}), the root map
-(\cref{ssec:rootmap-analytic}), and the interpolation of Milestone~\ms{ms:thm43}. This is checked
-mechanically: a grep for \lean{RealRooted.conv} outside \file{Walsh/} and outside
+\file{FiniteFreeCurves/Convolution/RealRooted.lean} (Milestone~\ms{ms:conv-realrooted}, written
+in \file{records/20260915_053916}), which restates the theorem for root vectors. Everything else
+consumes those restatements, or \lean{RealRooted.conv} itself through that file's import:
+\lean{hyperbolicFamily_curvePoly} (Milestone~\ms{ms:hyperbolic}), the root map
+(\cref{ssec:rootmap-analytic}), the interpolation of Milestone~\ms{ms:thm43}, and
+\file{Convolution/Atoms.lean} (Milestone~\ms{ms:conv-atoms}), which applies \lean{RealRooted.conv}
+to general polynomials because the statement is already in the main library's vocabulary and a
+restatement would be a verbatim copy. The invariant checked mechanically is the import: a grep
+for \lean{import Walsh} outside \file{Walsh/}, \file{Fujie/} and
 \file{FiniteFreeCurves/Convolution/RealRooted.lean} returns nothing. The session records are
 expected to note any change to this invariant.

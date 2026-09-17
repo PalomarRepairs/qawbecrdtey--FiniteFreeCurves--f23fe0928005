@@ -1,33 +1,68 @@
-\subsection{Proof via elementary symmetric polynomials}\label{ssec:perm-proof}
+\subsection{Proof by splitting off one root}\label{ssec:perm-proof}
 
-Write $e_k$ for the $k$-th elementary symmetric polynomial, so that
-$\prod_r(x-\rho_r)=\sum_k(-1)^ke_k(\rho)x^{n-k}$ (Vieta). The signed coefficient of $x^{n-k}$ on the
-left of \cref{lem:perm} is the average over $\pi$ of $e_k(\alpha+\pi\beta)$, where
-$(\alpha+\pi\beta)_r=\alpha_r+\beta_{\pi(r)}$. Expand:
-\[
-  e_k(\alpha+\pi\beta)=\sum_{\abs S=k}\ \prod_{r\in S}(\alpha_r+\beta_{\pi(r)})
-  =\sum_{\abs S=k}\ \sum_{T\subseteq S}\ \prod_{r\in T}\alpha_r\prod_{r\in S\setminus T}\beta_{\pi(r)} .
-\]
-Fix $T$ of size $i$ and $R=S\setminus T$ of size $j=k-i$. As $\pi$ ranges over $S_n$, the image
-$\pi(R)$ is each $j$-subset of $\{1,\dots,n\}$ equally often, so the average over $\pi$ of
-$\prod_{r\in R}\beta_{\pi(r)}$ is $e_j(\beta)/\binom nj$. For fixed $T$ there are $\binom{n-i}j$
-choices of $R$ disjoint from $T$. Summing over $T$ gives
-\[
-  \frac1{n!}\sum_{\pi} e_k(\alpha+\pi\beta)=\sum_{i+j=k}e_i(\alpha)\,e_j(\beta)\,
-  \frac{\binom{n-i}j}{\binom nj},\qquad
-  \frac{\binom{n-i}j}{\binom nj}=\frac{(n-i)!\,(n-j)!}{n!\,(n-k)!},
-\]
-which is the coefficient $c_k$ of \cref{def:conv} with $a_i=e_i(\alpha)$, $b_j=e_j(\beta)$.
-\qed
+The paper's proof goes through elementary symmetric polynomials (recalled at the end of this
+section). The formalized proof is different: an induction on $n$ that removes one root of
+$\alpha$ and one root of $\beta$ at a time, and needs neither elementary symmetric polynomials
+nor any counting of permutations. It rests on one identity, which is of independent use.
 
-The proof is elementary but the formalization has two places where care is needed. The Vieta step
-is Mathlib's \lean{Multiset.prod_X_sub_C_coeff} (the coefficients of $\prod(x-\rho_r)$ are the
-signed elementary symmetric functions \lean{Multiset.esymm}). The averaging step is a double
-counting over permutations and subsets; the cleanest way to formalize it is to prove the
-intermediate identity
+\begin{lemma}[root-splitting recursion]\label{lem:perm-recursion}
+Let $P$ be a polynomial of degree $\le n$, $a$ a scalar, and $\beta\in\R^{n+1}$. Write
+$Q_j=\prod_{i\ne j}(x-\beta_i)$ for the cofactors of $P_{\beta}$. Then
 \[
-  \sum_{\pi\in S_n}\ \prod_{r\in R}\beta_{\pi(r)}=\frac{n!}{\binom nj}\,e_j(\beta)
-  \qquad(\abs R=j)
+  \bigl((x-a)P\bigr)\ffc[n+1]P_{\beta}
+  =\frac1{n+1}\sum_{j=1}^{n+1}\bigl(x-a-\beta_j\bigr)\,\bigl(P\ffc[n]Q_j\bigr).
 \]
-separately, by the bijection $\pi\mapsto(\pi|_R,\pi|_{R^c})$ and \lean{Finset.sum_comp}-style
-lemmas, and then assemble.
+\end{lemma}
+
+\begin{proof}
+Everything follows from the differential-operator form of \cref{ssec:conv-symbol},
+$p\ffc[n+1]q=T_q\,p$ with $T_q=\sum_k c_k\partial^k$, $c_k=\frac{(n+1-k)!}{(n+1)!}\,q_{n+1-k}$,
+and two of its consequences for $P$ of degree $\le n$:
+\begin{enumerate}[leftmargin=2em]
+\item $P\ffc[n+1]q=P\ffc[n]\hat q$ with $\hat q=q'/(n+1)$ (paper eq.~(65),
+  \cref{ssec:conv-frozen}): the term $k=n+1$ of $T_qP$ vanishes, and the remaining coefficients
+  are those of $T_{\hat q}$ in degree $n$;
+\item $(xP)\ffc[n+1]q=x\,(P\ffc[n+1]q)+P\ffc[n](q-x\hat q)$: by Leibniz,
+  $\partial^k(xP)=x\,\partial^kP+k\,\partial^{k-1}P$, and the second terms reassemble into a
+  convolution of degree $n$ whose right factor has coefficients
+  $\frac{k+1}{n+1}q_{n-k}$, which are those of $q-x\hat q$.
+\end{enumerate}
+Now take $q=P_{\beta}$. Then $q'=\sum_jQ_j$ and $q=(x-\beta_j)Q_j$ for every $j$, so
+$\hat q=\frac1{n+1}\sum_jQ_j$ and
+$q-x\hat q=\frac1{n+1}\sum_j\bigl((x-\beta_j)Q_j-xQ_j\bigr)=-\frac1{n+1}\sum_j\beta_jQ_j$.
+Expanding $(x-a)P=xP-aP$ and using (i), (ii) and bilinearity,
+\[
+  \bigl((x-a)P\bigr)\ffc[n+1]q
+  =\frac{1}{n+1}\sum_j\Bigl(x\,(P\ffc[n]Q_j)-\beta_j\,(P\ffc[n]Q_j)-a\,(P\ffc[n]Q_j)\Bigr),
+\]
+which is the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:perm}]
+Induction on $n$. For $n=0$ both sides are $1$. For $n+1$, write $\alpha=(\alpha_0,\alpha')$
+with $\alpha'\in\R^n$, so that $P_{\alpha}=(x-\alpha_0)P_{\alpha'}$, and decompose a permutation
+$\pi$ of $\{0,\dots,n\}$ into the image $j=\pi(0)$ and a permutation $e$ of the remaining $n$
+indices. The summand of $\pi$ factors as $(x-\alpha_0-\beta_j)$ times the summand of $e$ for
+the vectors $\alpha'$ and $\beta^{(j)}$, where $\beta^{(j)}$ is $\beta$ with the entry $j$
+removed, so that $P_{\beta^{(j)}}=Q_j$. Hence
+\begin{align*}
+  \frac1{(n+1)!}\sum_{\pi}\prod_i\bigl(x-\alpha_i-\beta_{\pi(i)}\bigr)
+  &=\frac1{n+1}\sum_j(x-\alpha_0-\beta_j)\cdot\frac1{n!}\sum_e\prod_r\bigl(x-\alpha'_r-\beta^{(j)}_{e(r)}\bigr)\\
+  &=\frac1{n+1}\sum_j(x-\alpha_0-\beta_j)\bigl(P_{\alpha'}\ffc[n]Q_j\bigr)
+\end{align*}
+by the induction hypothesis, and this is $P_{\alpha}\ffc[n+1]P_{\beta}$ by
+\cref{lem:perm-recursion}.
+\end{proof}
+
+\paragraph{The paper's proof, for comparison.} Write $e_k$ for the $k$-th elementary symmetric
+polynomial, so that $\prod_r(x-\rho_r)=\sum_k(-1)^ke_k(\rho)x^{n-k}$ (Vieta). The signed
+coefficient of $x^{n-k}$ on the left of \cref{lem:perm} is the average over $\pi$ of
+$e_k(\alpha+\pi\beta)$, where $(\alpha+\pi\beta)_r=\alpha_r+\beta_{\pi(r)}$; expanding each
+product $\prod_{r\in S}(\alpha_r+\beta_{\pi(r)})$ over subsets $T\subseteq S$ and averaging over
+$\pi$ gives, for $\abs T=i$ and $\abs{S\setminus T}=j$, the factor $e_j(\beta)/\binom nj$ times
+$\binom{n-i}j$ choices of $S\setminus T$, and $\binom{n-i}j/\binom nj$ is the weight of
+\cref{def:conv}. Formalizing this would have required the Vieta step
+(\lean{Multiset.prod_X_sub_C_coeff}), the transitivity of $S_n$ on $j$-subsets (to see that
+$\sum_\pi\prod_{r\in R}\beta_{\pi(r)}$ depends only on $\abs R$), and a reindexing of pairs
+$(S,T)$ as pairs $(T,S\setminus T)$; the recursion above replaces all three by Mathlib's
+decomposition $S_{n+1}\simeq\{0,\dots,n\}\times S_n$.

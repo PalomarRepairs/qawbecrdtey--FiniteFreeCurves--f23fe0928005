@@ -62,8 +62,7 @@ theorem coeff_conv_add_sub {p q : K[X]} {a b : ℕ} (ha : a ≤ n) (hb : b ≤ n
         · exact h'
         · exact absurd (Prod.ext (by simp; lia) (by simp; lia)) hne
       rw [hq _ hj]; ring
-  · intro h
-    exact absurd (Finset.mem_antidiagonal.2 (by simp)) h
+  · exact absurd (Finset.mem_antidiagonal.mpr (by simp))
 
 /-- The weight is nonzero (a quotient of factorials). -/
 theorem convWeight_ne_zero [CharZero K] (i j : ℕ) : convWeight K n i j ≠ 0 := by
@@ -95,16 +94,10 @@ theorem natTrailingDegree_conv [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0 : 
   have hne := coeff_conv_natTrailingDegree_add hp0 hq0 hp hq h
   refine le_antisymm (natTrailingDegree_le_of_ne_zero hne) (le_natTrailingDegree ?_ fun m hm ↦ ?_)
   · exact fun h0 ↦ hne (by rw [h0, coeff_zero])
-  · exact coeff_conv_eq_zero_of_lt ((natTrailingDegree_le_natDegree p).trans hp)
-      ((natTrailingDegree_le_natDegree q).trans hq)
-      (fun _ hm ↦ coeff_eq_zero_of_lt_natTrailingDegree hm)
-      (fun _ hm ↦ coeff_eq_zero_of_lt_natTrailingDegree hm) h hm
-
-/-- Translating a polynomial translates the multiplicities of its roots. -/
-theorem _root_.Polynomial.rootMultiplicity_taylor {R : Type*} [CommRing R] (s t : R) (p : R[X]) :
-    (taylor s p).rootMultiplicity t = p.rootMultiplicity (t + s) := by
-  rw [rootMultiplicity_eq_rootMultiplicity, ← taylor_apply, taylor_taylor,
-    rootMultiplicity_eq_rootMultiplicity (t := t + s), ← taylor_apply, add_comm]
+  · exact coeff_conv_eq_zero_of_lt (p.natTrailingDegree_le_natDegree.trans hp)
+      (q.natTrailingDegree_le_natDegree.trans hq)
+      (fun _ ↦ coeff_eq_zero_of_lt_natTrailingDegree)
+      (fun _ ↦ coeff_eq_zero_of_lt_natTrailingDegree) h hm
 
 /-- Fujie's theorem, part (i): if `a` is a root of `p` of multiplicity `m` and `b` a root of `q`
 of multiplicity `k` with `m + k ≥ n`, then `a + b` is a root of `p ⊞[n] q` of multiplicity
@@ -116,7 +109,7 @@ theorem rootMultiplicity_conv_add [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0
     (p ⊞[n] q).rootMultiplicity (a + b) = p.rootMultiplicity a + q.rootMultiplicity b - n := by
   simp only [rootMultiplicity_eq_natTrailingDegree, ← taylor_apply] at h ⊢
   rw [← taylor_conv_taylor a b hp hq]
-  exact natTrailingDegree_conv (mt (taylor_eq_zero _ _).1 hp0) (mt (taylor_eq_zero _ _).1 hq0)
+  exact natTrailingDegree_conv (mt (taylor_eq_zero _ _).mp hp0) (mt (taylor_eq_zero _ _).mp hq0)
     (by rwa [natDegree_taylor]) (by rwa [natDegree_taylor]) h
 
 end FiniteFree

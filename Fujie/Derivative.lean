@@ -2,6 +2,7 @@ module
 
 public import FiniteFreeCurves.Polynomial.Rolle
 public import Fujie.DoubleRoot
+public import ToMathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 

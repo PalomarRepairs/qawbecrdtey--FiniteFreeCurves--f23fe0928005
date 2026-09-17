@@ -2,6 +2,7 @@ module
 
 public import FiniteFreeCurves.Convolution.Multiplicity
 public import Fujie.Descent
+public import ToMathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 
@@ -60,10 +61,6 @@ theorem right_ne_zero_of_two_le_rootMultiplicity_conv {p q : ℝ[X]} {c : ℝ}
   rintro rfl
   rw [conv_zero] at h
   exact ne_zero_of_two_le_rootMultiplicity h rfl
-
-/-- `β` is a root of `(X - β) Q`. -/
-theorem isRoot_X_sub_C_mul (Q : ℝ[X]) (β : ℝ) : ((X - C β) * Q).IsRoot β := by
-  rw [IsRoot, eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul]
 
 /-- The cofactor of a root of multiplicity `≥ 2` still has that root. -/
 theorem isRoot_cofactor_of_two_le {p P : ℝ[X]} (hp0 : p ≠ 0) {α : ℝ} (hP : p = (X - C α) * P)
@@ -247,7 +244,8 @@ theorem exists_atom_of_two_le_of_three {q : ℝ[X]} (hq : RealRooted q) (hqn : q
   -- a second bad root: two-root descent
   by_cases hB : ∃ β, β ≠ α ∧ ∃ Q, p = (X - C β) * Q ∧ evalConvPair n q c Q ≠ 0
   · obtain ⟨β, hβα, Q, hQ, hbadβ⟩ := hB
-    have hPβ : P.IsRoot β := isRoot_cofactor_of_ne hP (hQ ▸ isRoot_X_sub_C_mul Q β) hβα
+    have hβQ : p.IsRoot β := hQ ▸ root_mul_right_of_isRoot Q (root_X_sub_C.2 rfl)
+    have hPβ : P.IsRoot β := isRoot_cofactor_of_ne hP hβQ hβα
     obtain ⟨R, hR⟩ := dvd_iff_isRoot.mpr hPβ
     have hQR : Q = (X - C α) * R :=
       mul_left_cancel₀ (X_sub_C_ne_zero β) (by rw [← hQ, hP, hR]; ring)

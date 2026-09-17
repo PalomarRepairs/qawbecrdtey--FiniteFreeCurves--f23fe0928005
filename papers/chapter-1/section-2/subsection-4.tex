@@ -1,12 +1,13 @@
-\subsection{The three subprojects}\label{ssec:intro-subprojects}
+\subsection{The libraries of the package}\label{ssec:intro-subprojects}
 
-The repository is one Lake package containing four Lean libraries:
+The repository is one Lake package containing five Lean libraries:
 \begin{center}
 \small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Directory & Root module & Content\\
 \midrule
+\file{ToMathlib/} & \file{ToMathlib.lean} & general lemmas destined for Mathlib, \cref{ssec:poly-tomathlib}\\
 \file{FiniteFreeCurves/} & \file{FiniteFreeCurves.lean} & the paper (Sections~2--8), \cref{ch:poly,ch:conv,ch:score,ch:curve,ch:defect,ch:split,ch:equality,ch:contraction,ch:collision,ch:geometry}\\
 \file{Walsh/} & \file{Walsh.lean} & Walsh's theorem, \cref{ch:walsh}\\
 \file{Fujie/} & \file{Fujie.lean} & Fujie's atom theorem, \cref{ch:fujie}\\
@@ -15,12 +16,20 @@ Directory & Root module & Content\\
 \end{tabular}
 \end{center}
 Each library is declared by its own \lean{[[lean_lib]]} entry in \file{lakefile.toml}, its root
-module imports every file under its directory, and all four are default targets, so that
+module imports every file under its directory, and all of them are default targets, so that
 \texttt{lake build} builds everything. (\file{Walsh/} was declared, given its root module, and
 made a default target in session \file{records/20260914_055709}, the session that proved Walsh's theorem,
 and \file{Fujie/} in session \file{records/20260914_150828}, the session that proved Fujie's theorem;
+\file{ToMathlib/} in session \file{records/20260917_053415};
 \file{HeltonVinnikov/} exists but is empty and not yet declared, and the first session that adds a
 file to it does the same for it.)
+
+\file{ToMathlib/} is not a subproject: it contains no mathematics of its own, only general facts
+about Mathlib's objects that this formalization needed and Mathlib does not state. It is a
+separate library for the same reason the subprojects are --- so that it can be worked on, or
+handed on, without touching the rest --- and because it is the one part of the package that is
+meant to leave it. It sits at the bottom of the import graph: it imports Mathlib and nothing
+else, and every other library may import it.
 
 The point of the separation is the one stated in \cref{ssec:intro-assumptions}: each external
 theorem is a piece of mathematics with its own literature, its own proof strategy, and its own

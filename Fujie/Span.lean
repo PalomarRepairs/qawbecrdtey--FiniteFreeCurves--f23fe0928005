@@ -19,7 +19,11 @@ polynomials, which are the cofactors up to nonzero constants.
 
 The second half writes a real-rooted polynomial all of whose roots other than `α` are simple
 as `c · (X - α)^m · ∏_{γ ≠ α} (X - γ)` with `m` the multiplicity of `α`
-(`eq_smul_pow_mul_nodal`); this is the shape to which the span lemma is applied.
+(`eq_smul_pow_mul_nodal`); this is the shape to which the span lemma is applied. Those
+statements carry the hypothesis "every root other than `α` is simple", which is the shape of
+Fujie's descent and of nothing else, so they stay here; the one fact of this file that is about
+real-rooted polynomials in general, `card_roots_toFinset_eq_natDegree`, is in
+`Polynomial/RealRooted.lean`.
 -/
 
 open Polynomial Finset FiniteFree
@@ -114,17 +118,5 @@ theorem eq_X_sub_C_mul_of_mem_erase {p : ℝ[X]} (hp : RealRooted p) (α : ℝ)
   conv_lhs => rw [eq_smul_pow_mul_nodal hp α hs, Lagrange.nodal_eq_mul_nodal_erase hγ]
   simp only [id, smul_eq_C_mul]
   ring
-
-/-- A real-rooted polynomial with only simple roots has as many distinct roots as its degree. -/
-theorem card_roots_toFinset_eq_natDegree {p : ℝ[X]} (hp : RealRooted p)
-    (h : ∀ β, p.rootMultiplicity β ≤ 1) : p.roots.toFinset.card = p.natDegree := by
-  rw [Multiset.toFinset_card_of_nodup (Multiset.nodup_iff_count_le_one.2 fun β ↦ by
-    rw [count_roots]; exact h β), hp.natDegree_eq_card_roots]
-
-/-- The multiplicity of a root is at most the degree. -/
-theorem _root_.Polynomial.rootMultiplicity_le_natDegree {p : ℝ[X]} (hp : p ≠ 0) (a : ℝ) :
-    p.rootMultiplicity a ≤ p.natDegree := by
-  have := natDegree_le_of_dvd (pow_rootMultiplicity_dvd p a) hp
-  rwa [(monic_X_sub_C a).natDegree_pow, natDegree_X_sub_C, mul_one] at this
 
 end Fujie

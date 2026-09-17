@@ -32,7 +32,9 @@ theorem rootMultiplicity_conv_add [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0
 \deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-covariance} (translation).}\\
 \statusdone{both declarations, over any field of characteristic zero, with
 \lean{Polynomial.rootMultiplicity_taylor} as the bridge between multiplicities at $a+b$ and
-trailing degrees}{records/20260914_150828}
+trailing degrees --- proved in this file until \file{records/20260917_053415}, and now in
+Milestone~\ms{ms:tomathlib}, being a fact about \lean{taylor} and nothing
+else}{records/20260914_150828}
 \end{milestone}
 
 The first draft planned to obtain part~(i) from the paper's own Theorem~6.1: with zero

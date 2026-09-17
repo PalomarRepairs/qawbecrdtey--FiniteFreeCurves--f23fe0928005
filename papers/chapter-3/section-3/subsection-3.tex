@@ -23,24 +23,36 @@ theorem derivative_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
 theorem derivative_conv_left {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
     derivative (p ⊞[n] q) = derivative p ⊞[n] q
 
-/-- Paper eq. (65): the frozen operator of degree `n` acts on degree `n - 1` as a convolution
-of degree `n - 1` with the normalized derivative `q' / n`. -/
-theorem frozen_apply_of_natDegree_le_pred {u : ℝ[X]} (hu : u.natDegree ≤ n - 1) (q : ℝ[X])
-    (hn : 1 ≤ n) :
-    frozen n q u = u ⊞[n - 1] ((n : ℝ)⁻¹ • derivative q)
+/-- The normalized derivative `p ↦ p' / n`. -/
+noncomputable def normDeriv (n : ℕ) (p : K[X]) : K[X] := (n : K)⁻¹ • derivative p
 
-/-- The normalized derivative `p ↦ p' / n`; monic of degree `n - 1` when `p` is monic of degree `n`. -/
-noncomputable def normDeriv (n : ℕ) (p : ℝ[X]) : ℝ[X] := (n : ℝ)⁻¹ • derivative p
+/-- Paper eq. (65): on a polynomial of degree `≤ n`, convolution of degree `n + 1` with `q`
+is convolution of degree `n` with `q' / (n + 1)`. -/
+theorem conv_succ {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    p ⊞[n + 1] q = p ⊞[n] normDeriv (n + 1) q
+theorem frozen_succ_apply {u : K[X]} (hu : u.natDegree ≤ n) (q : K[X]) :
+    frozen (n + 1) q u = u ⊞[n] normDeriv (n + 1) q
 
-theorem normDeriv_conv (p q : ℝ[X]) (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
-    normDeriv n (p ⊞[n] q) = normDeriv n p ⊞[n - 1] normDeriv n q
+/-- Moving a factor `X` across `⊞[n+1]`. -/
+theorem X_mul_conv {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    (X * p) ⊞[n + 1] q = X * (p ⊞[n + 1] q) + p ⊞[n] (q - X * normDeriv (n + 1) q)
+
+theorem normDeriv_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
+    normDeriv (n + 1) (p ⊞[n + 1] q) = normDeriv (n + 1) p ⊞[n] normDeriv (n + 1) q
 \end{lstlisting}
-\deps{Milestone~\ms{ms:conv-symbol}; for the first two declarations only the operator form of
-\ms{ms:conv-def}.}\\
+\deps{The operator form of \ms{ms:conv-def}. (\lean{frozen_succ_apply} is listed here because
+it is paper eq.~(65) in operator form, but it lives in \file{Convolution/Symbol.lean}, whose
+milestone \ms{ms:conv-symbol} depends on this one.)}\\
 \statusdone{\lean{derivative_conv} and \lean{derivative_conv_left}, over any field of
 characteristic zero, in \file{Convolution/Derivative.lean}; they are what the Fujie subproject
-uses (\cref{ssec:fujie-derivative})}{records/20260914_150828}. The frozen-operator form
-\lean{frozen_apply_of_natDegree_le_pred} and \lean{normDeriv} are still planned, in
-\file{Convolution/Symbol.lean}; \lean{normDeriv_conv} is \lean{derivative_conv} divided by
-$(n+1)^2$ and the shift of index, so it will be a two-line corollary.
+uses (\cref{ssec:fujie-derivative}) (\file{records/20260914_150828}). The rest in the same file:
+\lean{normDeriv}, paper eq.~(65) as \lean{conv_succ}, the Leibniz identity \lean{X_mul_conv}
+(from \lean{Polynomial.iterate_derivative_X_mul_succ},
+$\partial^{k+1}(xp)=x\,\partial^{k+1}p+(k+1)\partial^kp$, Mathlib's
+\lean{Polynomial.iterate_derivative_mul_X} with the factors commuted, in
+Milestone~\ms{ms:tomathlib} since \file{records/20260917_053415}), and
+\lean{normDeriv_conv}, which is \lean{derivative_conv} divided by $(n+1)^2$; the last needs a
+degree bound on $p$ only. The frozen-operator form \lean{frozen_succ_apply} is in
+\file{Convolution/Symbol.lean}. All are stated in degree $n+1$ rather than with $n-1$, so that no
+hypothesis $1\le n$ and no truncated subtraction appears}{records/20260915_053916}
 \end{milestone}

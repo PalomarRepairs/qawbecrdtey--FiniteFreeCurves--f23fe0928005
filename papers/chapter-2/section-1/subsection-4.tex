@@ -1,0 +1,91 @@
+\subsection{Lemmas Mathlib does not have}\label{ssec:poly-tomathlib}
+
+A formalization of this size accumulates small general facts that Mathlib happens not to state:
+that \lean{taylor s} commutes with $\partial$, that $\partial$ commutes with its own iterates,
+that two products agree in degree $k$ as soon as their factors agree in all degrees $\le k$.
+None of them is about the paper. Written where they were first needed, each would sit inside a
+file about a specific paper concept --- the covariance of $\ffc$, the differential symbol,
+Fujie's span lemma --- and no other file could reach it without importing that concept.
+
+They are therefore collected in a library of their own, \file{ToMathlib/}, which imports Mathlib
+and nothing else and which every other library of the package may import
+(\cref{ssec:intro-subprojects}). Inside it the directories mirror Mathlib's own, so that a
+module's path names the Mathlib module its contents are destined for: what belongs next to
+\lean{Polynomial.coeff_mul} is in \file{ToMathlib/Algebra/Polynomial/Coeff.lean}, what belongs
+next to \lean{Polynomial.iterate_derivative_mul_X} is in
+\file{ToMathlib/Algebra/Polynomial/Derivative.lean}, and so on. Everything is stated in Mathlib's
+own \lean{Polynomial} namespace and over the weakest typeclass its proof supports, so that a
+later reader has no way to tell, and no reason to care, that
+\lean{Polynomial.rootMultiplicity_taylor} is not upstream --- and so that the whole library can
+be offered to Mathlib as a block. Each lemma was searched for in Mathlib first (\lean{loogle},
+\lean{exact?}, and \lean{grep} over the pinned revision); the two that come closest to something
+Mathlib has say so in their docstrings.
+
+\begin{milestone}[label=ms:tomathlib]{General polynomial lemmas}{ToMathlib/Algebra/Polynomial/}
+\begin{lstlisting}
+namespace Polynomial
+
+-- Coeff.lean
+/-- Two products agree in degree `k` as soon as the factors agree in all degrees `≤ k`. -/
+theorem coeff_mul_eq_of_coeff_eq {R : Type*} [Semiring R] {a a' b b' : R[X]} {k : ℕ}
+    (ha : ∀ i ≤ k, a.coeff i = a'.coeff i) (hb : ∀ j ≤ k, b.coeff j = b'.coeff j) :
+    (a * b).coeff k = (a' * b').coeff k
+
+-- Derivative.lean
+theorem derivative_iterate_derivative {R : Type*} [Semiring R] (k : ℕ) (p : R[X]) :
+    derivative (derivative^[k] p) = derivative^[k] (derivative p)
+theorem iterate_derivative_X_mul_succ {R : Type*} [CommSemiring R] (p : R[X]) (k : ℕ) :
+    derivative^[k + 1] (X * p) = X * derivative^[k + 1] p + (k + 1) • derivative^[k] p
+
+variable {R : Type*} [CommRing R]
+
+-- Taylor.lean
+theorem derivative_taylor (s : R) (p : R[X]) :
+    derivative (taylor s p) = taylor s (derivative p)
+theorem iterate_derivative_taylor (s : R) (p : R[X]) (k : ℕ) :
+    derivative^[k] (taylor s p) = taylor s (derivative^[k] p)
+
+-- RingDivision.lean
+theorem rootMultiplicity_taylor (s t : R) (p : R[X]) :
+    (taylor s p).rootMultiplicity t = p.rootMultiplicity (t + s)
+theorem rootMultiplicity_le_natDegree [NoZeroDivisors R] [Nontrivial R] {p : R[X]}
+    (hp : p ≠ 0) (a : R) : p.rootMultiplicity a ≤ p.natDegree
+\end{lstlisting}
+\deps{Mathlib only.}\\
+\statusdone{the seven lemmas listed, in the four modules named in the comments. They were
+written, and proved, inside \file{Convolution/Covariance.lean} (the two \lean{taylor} lemmas),
+\file{Convolution/Derivative.lean} (\lean{iterate_derivative_X_mul_succ}),
+\file{Convolution/Symbol.lean} (\lean{coeff_mul_eq_of_coeff_eq}),
+\file{Convolution/Multiplicity.lean} (\lean{rootMultiplicity_taylor}) and \file{Fujie/Span.lean}
+(\lean{rootMultiplicity_le_natDegree}), and were gathered into a single
+\file{FiniteFreeCurves/Polynomial/ForMathlib.lean} and then, in the same session, into the
+library \file{ToMathlib/}, each generalized to the weakest typeclass its proof supports:
+\lean{Semiring} for the two coefficient and iterate lemmas, \lean{CommSemiring} for Leibniz,
+\lean{CommRing} for \lean{taylor}, and, for the degree bound, $\R$ to a commutative ring with no
+zero divisors. \lean{derivative_iterate_derivative} was added there as well: the same two-step
+rewrite had been written out twice, in \lean{derivative_conv_left} and in
+\lean{derivative_frozen}, and the two files cannot share a lemma because one imports the
+other}{records/20260917_053415}
+\end{milestone}
+
+\begin{leannote}
+Putting a theorem in Mathlib's \lean{Polynomial} namespace from outside Mathlib is written
+\lean{theorem _root_.Polynomial.foo} when the surrounding file is in another namespace, and
+plainly \lean{theorem foo} inside \lean{namespace Polynomial}, which is what these files do. The
+name is then found by \lean{exact?} and by dot notation exactly as a Mathlib lemma would be.
+
+\lean{derivative_iterate_derivative} is Mathlib's \lean{Function.Commute.self_iterate} --- for
+any \lean{f}, \lean{f} commutes with \lean{f^[k]} --- applied to \lean{derivative} and to a
+point. The general lemma is the right one to know; the named instance exists because a
+\lean{rw} needs the equation in exactly this shape, and because the alternative, the pair of
+rewrites \lean{← Function.iterate_succ_apply' derivative} and
+\lean{Function.iterate_succ_apply}, says nothing about why the step is true.
+
+The mirroring of Mathlib's directories is a plan, not a proof: it records where each lemma
+should be merged, and it is the module docstrings that say what the merge would cost. The one
+lemma whose home is not settled is \lean{rootMultiplicity_taylor}. It is filed under
+\file{RingDivision.lean}, with the rest of the \lean{rootMultiplicity} theory and with the
+\lean{rootMultiplicity_eq_rootMultiplicity} its proof turns on, but upstreaming it there would
+make \file{Mathlib/Algebra/Polynomial/RingDivision.lean} import
+\file{Mathlib/Algebra/Polynomial/Taylor.lean}, which at present it does not.
+\end{leannote}

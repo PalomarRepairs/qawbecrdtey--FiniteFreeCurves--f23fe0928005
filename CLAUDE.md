@@ -92,9 +92,9 @@ additional capabilities" — `Init/Grind/Tactics.lean`). It is the house tactic 
 side goal, truncated subtraction included. `omega` is not used in this project. Reach for `grind`
 only when a goal needs a solver `lia` does not have — case splitting, congruence closure,
 ematching — and say in a comment which one, because as of `records/20260914_082611` no goal in the
-library needs it: all 47 arithmetic side goals are `lia`. The point of the narrow tactic is that it
-documents the step as *only* arithmetic, and that a later edit which changes the goal's character
-fails loudly instead of succeeding slowly.
+library needs it: every arithmetic side goal is `lia` (127 as of `records/20260915_145524`).
+The point of the narrow tactic is that it documents the step as *only* arithmetic, and that a
+later edit which changes the goal's character fails loudly instead of succeeding slowly.
 
 **Unicode in Lean listings (the book).** `listings` only knows how to typeset characters up to
 U+00FF. Anything above that used to be emitted before the characters it should follow, silently:
@@ -134,9 +134,10 @@ version, use `push Not`; `natDegree_derivative` (unconditional, `= natDegree - 1
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
 
-## Repository layout: one main library and three subprojects
+## Repository layout: one main library, three subprojects, and `ToMathlib/`
 
 ```
+ToMathlib.lean, ToMathlib/                 general lemmas destined for Mathlib (imports Mathlib only)
 FiniteFreeCurves.lean, FiniteFreeCurves/   the paper itself (Sections 2–8)
 Walsh/                                     Walsh's theorem: ⊞_n preserves real-rootedness (proved)
 Fujie/                                     Fujie's atom theorem: multiplicities of repeated output roots
@@ -155,12 +156,21 @@ an assumption. The rules:
   `Fujie/Statement.lean`, `HeltonVinnikov/Statement.lean`), stubbed with a documented `sorry`
   until proved (`sorry -- the Fujie subproject; see the book, the chapter on Fujie's theorem`).
   Walsh's is **proved** (session `records/20260914_055709`, no `sorry`); Fujie's is **proved**
-  (session `records/20260914_150828`, no `sorry`). Exactly one
-  file of `FiniteFreeCurves/` imports it and restates it in the forms the rest of the library
-  uses; everything else consumes the restatements. No ad-hoc `axiom`s anywhere; no second copy
-  of the statement. Finishing a subproject must discharge the assumption without touching
-  consumers. The interface declarations live in namespace `FiniteFree`; a subproject's internal
-  lemmas live in its own namespace (`Walsh`, `Fujie`, `HeltonVinnikov`).
+  (session `records/20260914_150828`, no `sorry`). Exactly one file of `FiniteFreeCurves/`
+  imports it and restates it in the forms the rest of the library uses; everything else consumes
+  the restatements. Both consumer files exist since `records/20260915_053916`:
+  `Convolution/RealRooted.lean` (Walsh; root-vector forms `realRooted_rootPoly_conv`,
+  `rootPoly_sortedRoots_conv`, `exists_rootPoly_conv`) and `Convolution/Atoms.lean` (Fujie;
+  `SimpleRooted.conv_of_left/right`). `Atoms.lean` restates neither `RealRooted.conv` nor
+  `exists_atom_of_two_le_rootMultiplicity_conv`: both are already in main-library vocabulary, so
+  a restatement would be a verbatim copy, and downstream modules apply them directly, seeing them
+  through the `public import` (`records/20260915_145524`). The mechanical invariant is on
+  imports, not on the name: no module of `FiniteFreeCurves/` other than the consumer file
+  imports a subproject's `Statement.lean`. No ad-hoc `axiom`s anywhere; no second copy of the
+  statement.
+  Finishing a subproject must discharge the assumption without touching consumers. The interface
+  declarations live in namespace `FiniteFree`; a subproject's internal lemmas live in its own
+  namespace (`Walsh`, `Fujie`, `HeltonVinnikov`).
 - **Every session that touches the consumers leaves the statement unchanged** unless the change is
   recorded in the session summary and mirrored in the book in the same session.
 - **Import direction.** The statements are phrased in terms of the main library's foundational
@@ -172,7 +182,8 @@ an assumption. The rules:
   in one direction only: `Fujie/` imports `Walsh.Statement` (its pencil argument needs Walsh's
   theorem).
 - **Lake wiring.** `Walsh` and `Fujie` are declared (`[[lean_lib]]` entries, root modules
-  `Walsh.lean` / `Fujie.lean`, both in `defaultTargets`, since 2026-09-14). `HeltonVinnikov/` is
+  `Walsh.lean` / `Fujie.lean`, both in `defaultTargets`, since 2026-09-14); so is `ToMathlib`
+  (root module `ToMathlib.lean`, in `defaultTargets`, since 2026-09-17). `HeltonVinnikov/` is
   still empty and undeclared: the first session that adds code to it must add its `[[lean_lib]]`
   entry, create the root module importing every module under the directory, and add the library
   to `defaultTargets` so that plain `lake build` builds everything. Record the change in the
@@ -181,8 +192,9 @@ an assumption. The rules:
   the assumption boxes in the chapters "Walsh's theorem", "Fujie's atom theorem", and "The
   Helton–Vinnikov theorem" (Part VI, one chapter per subproject, same three-section shape:
   theorem / interface / proof strategies), and the file tables in Appendix A.1.3. The main
-  library's single importer of each statement is planned as `Convolution/RealRooted.lean`
-  (Walsh), `Convolution/Atoms.lean` (Fujie), `Curve/Defect.lean` (Helton–Vinnikov).
+  library's single importer of each statement is `Convolution/RealRooted.lean`
+  (Walsh, done), `Convolution/Atoms.lean` (Fujie, done), and planned as `Curve/Defect.lean`
+  (Helton–Vinnikov).
 
 What is planned to be proved where (from the book):
 
@@ -193,8 +205,9 @@ What is planned to be proved where (from the book):
   Grace–Walsh–Szegő theorem for open half-planes (`Walsh/Polarization.lean`), and the coincidence
   theorem for `⊞[n]` (`Walsh/Coincidence.lean`); no permutation formula and no
   `MvPolynomial`. Internal lemmas are in namespace `Walsh`. `Walsh/Easy.lean` (easy cases) was
-  postponed by the user's decision. First consumer: hyperbolicity of `h_w` (book §5.1.3), to be
-  written in `Convolution/RealRooted.lean` from `Walsh.realRooted_rootPoly_conv`.
+  postponed by the user's decision. Consumer file `Convolution/RealRooted.lean` is written
+  (derived from `RealRooted.conv`, not from the internal `Walsh.realRooted_rootPoly_conv`);
+  hyperbolicity of `h_w` (book §5.1.3) is to be derived from it in `Curve/Form.lean`.
 - **Fujie** (`Fujie/`): **done.** Part (ii), `FiniteFree.exists_atom_of_two_le_rootMultiplicity_conv
   {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q) (hpn : p.natDegree = n)
   (hqn : q.natDegree = n) {c : ℝ} (hc : 2 ≤ (p ⊞[n] q).rootMultiplicity c) : ∃ a b, a + b = c ∧
@@ -208,9 +221,8 @@ What is planned to be proved where (from the book):
   `Fujie/Derivative.lean`), and for multiplicity exactly 2 a descent on the number of distinct
   roots of `p` (`Fujie/Pencil.lean`, `Fujie/Descent.lean`, `Fujie/DoubleRoot.lean`; the span
   lemma of `Fujie/Span.lean` is Fujie's Lemma A.1 via Mathlib's `Lagrange.interpolate`).
-  `Fujie/Easy.lean` (easy cases) was postponed by the user's decision. First consumer:
-  `Convolution/Atoms.lean` (not yet written), which must derive "simple ⊞ real-rooted is simple"
-  and the collision form.
+  `Fujie/Easy.lean` (easy cases) was postponed by the user's decision. Consumer file
+  `Convolution/Atoms.lean` is written: "simple ⊞ real-rooted is simple" and the collision form.
 - **Helton–Vinnikov** (`HeltonVinnikov/`): `heltonVinnikov`, with hypotheses packaged as
   `IsMonicTernaryForm n h` on a family `h : ℝ → ℝ → ℝ[X]` and conclusion
   `∃ A B, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t`. Recommended route:
@@ -222,7 +234,7 @@ What is planned to be proved where (from the book):
 
 - `FiniteFreeCurves.lean` is the library root and must `import` every module under
   `FiniteFreeCurves/`. A file not reachable from the root is not built by `lake build`. The same
-  holds for each subproject's root module.
+  holds for `ToMathlib.lean` and for each subproject's root module.
 - The template placeholder `FiniteFreeCurves/Basic.lean` is gone (deleted when the modules of
   `Polynomial/` landed); do not recreate it.
 - Organise modules by the paper's sections, following the planned file table in the book's
@@ -231,6 +243,21 @@ What is planned to be proved where (from the book):
 - Every `theorem`/`def` that corresponds to a numbered statement in the paper carries a docstring
   naming it (`/-- Paper Lemma 3.4: common collapse time. -/`). This is what ties the Lean code,
   the book, and the records together.
+- **A lemma that is not about the paper does not live in a file about the paper.** A lemma that
+  is about Mathlib's own objects and nothing else does not live in this package's mathematics at
+  all: it goes in the **`ToMathlib/` library**, in Mathlib's own namespace, over the weakest
+  typeclass the proof supports (book §2.1.4, `ms:tomathlib`). `ToMathlib/` mirrors Mathlib's
+  directories — a lemma destined for `Mathlib/Algebra/Polynomial/Coeff.lean` goes in
+  `ToMathlib/Algebra/Polynomial/Coeff.lean` — so that the path says where it is to be
+  upstreamed; its module docstring says what the merge would cost if an import is missing.
+  `ToMathlib/` imports Mathlib and nothing else; every other library may import it.
+  A lemma that is general but is about *this project's* vocabulary stays in the main library:
+  facts about `RealRooted`/`SimpleRooted` go in `Polynomial/RealRooted.lean`, about root vectors
+  in `Polynomial/RootVector.lean`, about means and variances of vectors in
+  `Polynomial/Statistics.lean` — including when a subproject is what needs them, since `Walsh/`
+  and `Fujie/` may import `Polynomial/…`. Search Mathlib before adding one; if Mathlib has it,
+  use Mathlib's and do not restate. Set up in `records/20260917_053415`, which moved seven such
+  lemmas out of five files and into `ToMathlib/`.
 - `sorry` is allowed only as an explicit, documented stub for a milestone that is planned but not
   yet done; list every open `sorry` in the session record.
 
@@ -263,6 +290,15 @@ Main results and where they are proved:
 
 Dependency order for formalization follows the paper: Section 2 (convolution, score, Hermite
 identities) → Section 3 (curve, defect, split locus) → Section 4 (equality) → Sections 5–7.
+**Status (2026-09-17):** book chapters 2 and 3 are fully formalized (`Polynomial/`, the four
+modules of `ToMathlib/`, nine modules of `Convolution/`, no `sorry`); the next chapter is 4 (`Score/`: score vector, Fisher
+information, entropy, Hermite polynomials, root map). Chapter 3 was done in
+`records/20260915_053916`; its non-obvious route is the permutation formula (paper Lemma 2.1)
+proved by induction on `n` through a root-splitting recursion derived from the operator form
+(`X_sub_C_mul_conv_rootPoly` in `Convolution/Permutation.lean`) and Mathlib's
+`Equiv.Perm.decomposeFin`, not through elementary symmetric polynomials; associativity is proved
+through the differential symbol (`Convolution/Symbol.lean`); and every "`n - 1`" statement of the
+book (paper eq. (65), `normDeriv_conv`) is stated in degree `n + 1` instead.
 Section 4 needs Corollary 1.3, which needs Theorems 1.1–1.2. The book's Chapter 1 has the
 dependency graph and the milestone order; its Appendix A.1.1 maps every numbered paper statement
 to a book section and a planned Lean name. Design decisions already taken in the book (convolution

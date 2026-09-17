@@ -71,6 +71,40 @@ theorem map_rootPoly {S : Type*} [CommRing S] (f : R →+* S) (α : Fin n → R)
     (rootPoly α).map f = rootPoly (fun i ↦ f (α i)) := by
   simp [rootPoly, Polynomial.map_prod]
 
+/-- `∂ P_β = ∑ⱼ ∏_{i ≠ j} (X - βᵢ)`: the derivative of `P_β` is the sum of its cofactors. -/
+theorem derivative_rootPoly (β : Fin n → R) :
+    derivative (rootPoly β) = ∑ j, ∏ i ∈ Finset.univ.erase j, (X - C (β i)) := by
+  simp [rootPoly, derivative_prod_finset]
+
+/-- `P_α = (X - α₀) · P_{α'}`, with `α'` the tail of `α`. -/
+theorem rootPoly_succ (α : Fin (n + 1) → R) :
+    rootPoly α = (X - C (α 0)) * rootPoly (fun i ↦ α i.succ) :=
+  Fin.prod_univ_succ _
+
+/-- The top coefficient of `P_α` is `1`. -/
+theorem coeff_rootPoly_self [Nontrivial R] (α : Fin n → R) : (rootPoly α).coeff n = 1 := by
+  have h := (rootPoly_monic α).coeff_natDegree
+  rwa [natDegree_rootPoly] at h
+
+/-- Vieta: the coefficient of `Xⁿ` in `P_α` for `α ∈ Rⁿ⁺¹` is `-∑ᵢ αᵢ`. -/
+theorem coeff_rootPoly_succ (α : Fin (n + 1) → R) :
+    (rootPoly α).coeff n = -∑ i, α i := by
+  simpa [rootPoly] using
+    prod_X_sub_C_coeff_card_pred (Finset.univ : Finset (Fin (n + 1))) α (by simp)
+
+/-- Vieta: twice the coefficient of `Xⁿ` in `P_α` for `α ∈ Rⁿ⁺²` is `(∑ᵢ αᵢ)² - ∑ᵢ αᵢ²`. -/
+theorem two_mul_coeff_rootPoly (α : Fin (n + 2) → R) :
+    2 * (rootPoly α).coeff n = (∑ i, α i) ^ 2 - ∑ i, α i ^ 2 := by
+  induction n with
+  | zero =>
+    rw [rootPoly, Fin.prod_univ_two, mul_coeff_zero, Fin.sum_univ_two, Fin.sum_univ_two]
+    simp only [coeff_sub, coeff_X_zero, coeff_C_zero]
+    ring
+  | succ n ih =>
+    rw [rootPoly_succ, sub_mul, coeff_sub, coeff_X_mul, coeff_C_mul, coeff_rootPoly_succ,
+      mul_sub, ih, Fin.sum_univ_succ α, Fin.sum_univ_succ (fun i ↦ α i ^ 2)]
+    ring
+
 end CommRing
 
 /-- `P_α` is real-rooted. -/

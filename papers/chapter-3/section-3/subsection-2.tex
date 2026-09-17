@@ -17,35 +17,63 @@ by Newton's identity, $a_1b_1=n^2\mean\alpha\mean\beta$. The variance identity f
 subtracting $n(\mean\alpha+\mean\beta)^2$.
 
 Only real-rootedness of the output is needed to speak of $\Var(\gamma)$ as a variance of a root
-vector; the coefficient identities hold regardless. In Lean the statement is therefore split: a
-statement about Newton sums of the root multiset, which holds for any polynomial that splits, and
-a statement about \lean{variance} of the sorted root vector.
+vector; the coefficient identities hold regardless. In Lean the statement is therefore split:
+two unconditional identities for the coefficients of $x^{n-1}$ and $x^{n-2}$ of $p\ffc q$, valid
+for any polynomials over any field of characteristic zero, and the statements about the roots,
+which carry the real-rootedness of the output as a hypothesis. The coefficients are turned into
+sums over the roots by Vieta's formulas for $P_{\alpha}$, \lean{coeff_rootPoly_succ}
+($-\sum\alpha_i$) and \lean{two_mul_coeff_rootPoly} ($(\sum\alpha_i)^2-\sum\alpha_i^2$), of
+Milestone~\ms{ms:rootpoly}, applied to $\alpha$, to $\beta$, and to the sorted root vector
+$\gamma$ of $P_{\alpha}\ffc P_{\beta}$, for which $P_{\gamma}=P_{\alpha}\ffc P_{\beta}$
+(\lean{rootPoly_sortedRoots}).
 
-\begin{milestone}[label=ms:conv-additivity]{Additivity of mean and variance}{FiniteFreeCurves/Convolution/Covariance.lean}
+\begin{milestone}[label=ms:conv-additivity]{Additivity of mean and variance}{FiniteFreeCurves/Convolution/Moments.lean}
 \begin{lstlisting}
-/-- The first two Newton sums of the roots, read off from coefficients. -/
-theorem sum_roots_conv (α β : Fin n → ℝ) :
+/-- `c₁ = a₁ + b₁`. -/
+theorem coeff_conv_succ (p q : K[X]) :
+    (p ⊞[n + 1] q).coeff n = p.coeff (n + 1) * q.coeff n + p.coeff n * q.coeff (n + 1)
+/-- `c₂ = a₂ + b₂ + (n+1)/(n+2) · a₁ b₁`, in degree `n + 2`. -/
+theorem coeff_conv_add_two (p q : K[X]) :
+    (p ⊞[n + 2] q).coeff n = p.coeff (n + 2) * q.coeff n +
+      ((n : K) + 1) / (n + 2) * (p.coeff (n + 1) * q.coeff (n + 1)) +
+      p.coeff n * q.coeff (n + 2)
+
+theorem sum_roots_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
     (rootPoly α ⊞[n] rootPoly β).roots.sum = ∑ i, α i + ∑ i, β i
 /-- Paper eq. (31) at `t = 0`. -/
 theorem sum_sq_roots_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
     ((rootPoly α ⊞[n] rootPoly β).roots.map (· ^ 2)).sum =
-      ∑ i, (α i) ^ 2 + ∑ i, (β i) ^ 2 + 2 * n * mean α * mean β
-theorem mean_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
-    mean (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = mean α + mean β
-theorem variance_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+      ∑ i, α i ^ 2 + ∑ i, β i ^ 2 + 2 * n * (𝔼 i, α i) * (𝔼 i, β i)
+theorem expect_sortedRoots_conv (α β : Fin n → ℝ)
+    (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    𝔼 i, sortedRoots n (rootPoly α ⊞[n] rootPoly β) i = 𝔼 i, α i + 𝔼 i, β i
+theorem variance_sortedRoots_conv (α β : Fin n → ℝ)
+    (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
     variance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = variance α + variance β
 \end{lstlisting}
-\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:statistics}, \ms{ms:conv-def}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:sortedroots}, \ms{ms:statistics}, \ms{ms:conv-def}.}\\
+\statusdone{all declarations listed, together with the sorted-root forms
+\lean{sum_sortedRoots_conv} and \lean{sum_sq_sortedRoots_conv} from which the multiset forms
+follow by \lean{univ_val_map_sortedRoots}, and \lean{convWeight_one_one} for the one weight,
+$(n-1)/n$, that is not $1$. The first draft's \lean{mean_conv} and \lean{variance_conv} are the
+last two declarations, renamed after the Mathlib mean $\mathbb E$ (\cref{ssec:poly-variance});
+the earlier remark that \lean{sum_roots_conv} might not need \lean{hr} was wrong, since without
+real-rootedness the root multiset has fewer than $n$ elements. These declarations were written
+in \file{Convolution/Covariance.lean} and moved to a file of their own in
+\file{records/20260917_053415}, so that the covariance file stays an identity of polynomials
+over an arbitrary field and the modules above it do not carry the real-valued statistics of
+\file{Polynomial/Statistics.lean} for nothing}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}
 The hypothesis \lean{hr} is discharged by Walsh's theorem (\cref{ssec:conv-walsh}) in every
-application, but it is kept as a hypothesis here so that this file does not depend on the
-assumption. This is the pattern for the whole project: state with the minimal hypothesis, and let
-the consumer supply it. \lean{sum_roots_conv} needs no hypothesis because the sum of the roots of
-a monic polynomial that splits is $-$(second coefficient), and for a monic polynomial of degree $n$
-over $\R$ that does not split the multiset has fewer than $n$ elements; the statement as written
-is therefore only true under \lean{hr}, and the final form will carry it. The point of this remark
-is that the coefficient identity is unconditional while the root identity is not.
+application, but it is kept as a hypothesis here so that this file does not depend on the Walsh
+subproject; the consumer supplies \lean{realRooted_rootPoly_conv} (Milestone~\ms{ms:conv-realrooted}).
+This is the pattern for the whole project: state with the minimal hypothesis, and let the
+consumer supply it. The cases $n=0$ and $n=1$, where the coefficient of $x^{n-2}$ does not exist,
+are proved separately inside \lean{sum_sq_sortedRoots_conv} (for $n=1$ the single root is
+$\alpha_0+\beta_0$ and the identity is $(\alpha_0+\beta_0)^2=\alpha_0^2+\beta_0^2+2\alpha_0\beta_0$),
+so that no statement carries a hypothesis on $n$; likewise \lean{variance_sortedRoots_conv} uses
+\lean{variance_eq_sum_sq_div_sub_sq} (Milestone~\ms{ms:statistics}), which holds for $n=0$ by
+Lean's $x/0=0$ and the empty mean being $0$.
 \end{leannote}
