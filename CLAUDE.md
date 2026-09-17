@@ -92,7 +92,7 @@ additional capabilities" — `Init/Grind/Tactics.lean`). It is the house tactic 
 side goal, truncated subtraction included. `omega` is not used in this project. Reach for `grind`
 only when a goal needs a solver `lia` does not have — case splitting, congruence closure,
 ematching — and say in a comment which one, because as of `records/20260914_082611` no goal in the
-library needs it: every arithmetic side goal is `lia` (162 as of `records/20260917_064020`).
+library needs it: every arithmetic side goal is `lia` (166 as of `records/20260917_145632`).
 The point of the narrow tactic is that it documents the step as *only* arithmetic, and that a
 later edit which changes the goal's character fails loudly instead of succeeding slowly.
 
@@ -138,7 +138,16 @@ composition written syntactically (`(fun w ↦ …) ∘ fun σ ↦ …`) or elab
 `𝕜 E` explicitly; `.comp` dot notation on a `HasDerivAt` resolves to `HasFDerivAtFilter.comp`
 when `Mathlib.Analysis.Calculus.Deriv.Comp` is not imported; `open Set` with `open Finset` makes
 `mem_Ioi`/`card_le_card` ambiguous; a literal `1` typed only through an implicit `K` elaborates
-as `ℕ` (write `(K := K)`); `𝔼` needs `open scoped BigOperators`.
+as `ℕ` (write `(K := K)`); `𝔼` needs `open scoped BigOperators`. More in
+`records/20260917_145632`: `Set.mem_setOf_eq` is deprecated (use `change`); there is no
+`Pi.single_ne_zero` for plain `Pi`; `ℙ` is scoped to `LinearAlgebra.Projectivization`;
+`conjStarAlgAut_apply` is in namespace `Unitary`, not root; `submatrix_mul_equiv` with
+`Equiv.refl` does not match `id` (use `submatrix_mul … Function.bijective_id`); unqualified
+`add_apply`/`smul_apply` are ambiguous with `Matrix.*` under `open Matrix`;
+`X_pow_dvd_iff.1 … (by lia)` leaves the exponent a metavariable; `hasDerivAt_pi` needs
+`Mathlib.Analysis.Calculus.Deriv.Prod`; `Multiset.prod_X_sub_C_coeff` is in
+`Mathlib.RingTheory.Polynomial.Vieta`; Mathlib has no Jacobi formula for `det`, no
+`trace (Mᵀ * M) = ∑ Mᵢⱼ²`, and no ordered orthogonal diagonalisation (all now in `ToMathlib/`).
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -183,27 +192,32 @@ an assumption. The rules:
 - **Every session that touches the consumers leaves the statement unchanged** unless the change is
   recorded in the session summary and mirrored in the book in the same session.
 - **Import direction.** The statements are phrased in terms of the main library's foundational
-  definitions (`RealRooted`, `SimpleRooted`, `⊞[n]`, `IsMonicTernaryForm`), so a subproject may
+  definitions (`RealRooted`, `SimpleRooted`, `⊞[n]`, `IsMonicTernaryForm`, `Represents`), so a
+  subproject may
   import the foundational modules of `FiniteFreeCurves/` it needs (`Polynomial/…`,
   `Convolution/Def`), and downstream modules of `FiniteFreeCurves/` import the subproject's
   statement module. Keep the module import graph acyclic; put a definition in the lowest layer
   that needs it rather than duplicating it. Subprojects may import each other's `Statement.lean`
   in one direction only: `Fujie/` imports `Walsh.Statement` (its pencil argument needs Walsh's
   theorem).
-- **Lake wiring.** `Walsh` and `Fujie` are declared (`[[lean_lib]]` entries, root modules
-  `Walsh.lean` / `Fujie.lean`, both in `defaultTargets`, since 2026-09-14); so is `ToMathlib`
-  (root module `ToMathlib.lean`, in `defaultTargets`, since 2026-09-17). `HeltonVinnikov/` is
-  still empty and undeclared: the first session that adds code to it must add its `[[lean_lib]]`
-  entry, create the root module importing every module under the directory, and add the library
-  to `defaultTargets` so that plain `lake build` builds everything. Record the change in the
-  session summary.
+- **Lake wiring.** All five libraries are declared (`[[lean_lib]]` entries, root modules
+  `Walsh.lean` / `Fujie.lean` / `ToMathlib.lean` / `HeltonVinnikov.lean`, all in
+  `defaultTargets`); `HeltonVinnikov` since `records/20260917_145632`, which wrote
+  `HeltonVinnikov/Statement.lean` (the documented `sorry`, the only one in the package). The
+  statement's hypothesis `IsMonicTernaryForm` and its conclusion `Represents` both live in the
+  main library's `Curve/TernaryForm.lean`, the one module of `FiniteFreeCurves/` the subproject
+  imports. The conclusion names `Represents` rather than unfolding it: the consumers state their
+  side of the interface with that predicate, so unfolding it here would be the forbidden second
+  copy of the statement.
 - **Where the book describes them.** Chapter 1, §1.2.4 (the layout and the two rules above),
   the assumption boxes in the chapters "Walsh's theorem", "Fujie's atom theorem", and "The
   Helton–Vinnikov theorem" (Part VI, one chapter per subproject, same three-section shape:
   theorem / interface / proof strategies), and the file tables in Appendix A.1.3. The main
   library's single importer of each statement is `Convolution/RealRooted.lean`
   (Walsh, done), `Convolution/Atoms.lean` (Fujie, done), and planned as `Curve/Defect.lean`
-  (Helton–Vinnikov).
+  (Helton–Vinnikov; as of `records/20260917_145632` no module of `FiniteFreeCurves/` imports
+  `HeltonVinnikov.Statement` yet, and the restatement there is to be `exists_symm_pencil` in
+  terms of `Represents`).
 
 What is planned to be proved where (from the book):
 
@@ -232,6 +246,28 @@ What is planned to be proved where (from the book):
   lemma of `Fujie/Span.lean` is Fujie's Lemma A.1 via Mathlib's `Lagrange.interpolate`).
   `Fujie/Easy.lean` (easy cases) was postponed by the user's decision. Consumer file
   `Convolution/Atoms.lean` is written: "simple ⊞ real-rooted is simple" and the collision form.
+- **Chapter 5 layout** (`Curve/`, done in `records/20260917_145632`): `TernaryForm.lean`
+  (`IsMonicTernaryForm`, `HyperbolicFamily`, `SplitsIntoLines n h` — the last moved down from
+  the book's planned `Curve/Defect.lean`, defined with `rootPoly (y • γ + t • z)`; this is the
+  layer `HeltonVinnikov/` imports, no convolution), `Form.lean` (`curvePoly α β u v y t :=
+  rootPoly (y • α + t • u) ⊞[n] rootPoly (y • β + t • v)`, fibers, `curvePoly_smul` via
+  `scaleRoots` for every `c`, `isMonicTernaryForm_curvePoly` through
+  `Multiset.prod_X_sub_C_coeff`/`Finset.esymm_map_val`, `hyperbolicFamily_curvePoly` from
+  Walsh, `curve` as a subset of `Projectivization ℝ (Fin 3 → ℝ)` tested on `P.rep`), `Pencil.lean`
+  (`hyperbolicFamily_of_represents`, `hasDerivAt_sortedRoots_charpoly_add_smul` with hypotheses
+  `Uᵀ * U = 1`, `Uᵀ * A * U = diagonal γ`, `StrictMono γ` and *no* symmetry hypotheses,
+  `sum_sq_sortedRoots_charpoly`, `offDiagEnergy U B`). `Represents A B h := ∀ y t,
+  (y • A + t • B).charpoly = h y t` is in `TernaryForm.lean` with the four lemmas that only
+  unfold it, because it is the Helton–Vinnikov *conclusion* as well as the curve chapters'
+  hypothesis; only what needs the spectral theorem is in `Pencil.lean`. Matrix facts about
+  Mathlib's objects only are in `ToMathlib/` (`LinearAlgebra/Matrix/Charpoly/{Basic,Coeff}.lean`,
+  `LinearAlgebra/Matrix/Trace.lean` — including `Matrix.IsSymm.trace_mul_self` and
+  `Matrix.sum_sq_apply_conj` —, `Analysis/Matrix/Charpoly.lean`
+  (`Matrix.contDiff_coeff_charpoly_add_smul`), `Analysis/Matrix/Spectrum.lean`, the last with the
+  ordered orthogonal diagonalisation
+  `Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone` via `Tuple.sort`, which gives
+  only `Monotone γ` — the `StrictMono γ` of the velocity theorem is the extra assumption that the
+  eigenvalues are distinct).
 - **Chapter 4 layout** (`Score/`, done): `Def.lean` (score, log-derivative form, radial pairing),
   `Information.lean` (`fisherInfo`, `invFisher`, `gapDisc`, `entropy`, `entropyPower`, scaling;
   entropy and gap product use the ordered-pairs sum `∑ i, ∑ j ∈ univ.erase i`), `Hermite.lean`
@@ -243,9 +279,13 @@ What is planned to be proved where (from the book):
   `separatelyCentered`, `jacobian_score`). The smooth-roots theorem lives in
   `Polynomial/SmoothRoots.lean`. `RootMap.lean` consumes Walsh through `Convolution/RealRooted`
   and Fujie through `Convolution/Atoms`; no `Score/` module imports a `Statement.lean`.
-- **Helton–Vinnikov** (`HeltonVinnikov/`): `heltonVinnikov`, with hypotheses packaged as
-  `IsMonicTernaryForm n h` on a family `h : ℝ → ℝ → ℝ[X]` and conclusion
-  `∃ A B, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t`. Recommended route:
+- **Helton–Vinnikov** (`HeltonVinnikov/`): **stated** (`records/20260917_145632`, `sorry`
+  stub). `heltonVinnikov`, with hypotheses `IsMonicTernaryForm n h` on a family
+  `h : ℝ → ℝ → ℝ[X]` (fields `monic`, `natDegree`, and `homogeneous : ∀ m, ∃ P :
+  MvPolynomial (Fin 2) ℝ, P.IsHomogeneous (n - m) ∧ ∀ y t, (h y t).coeff m = eval ![y, t] P`,
+  indexed by the coefficient index for every `m`, not the book's first draft `∀ k ≤ n`) and
+  `∀ y t, RealRooted (h y t)`, conclusion
+  `∃ A B, A.IsSymm ∧ B.IsSymm ∧ Represents A B h`. Recommended route:
   Hanselka's algebraic proof (covers singular curves, which split curves are); flagged in the
   book as "verify against the sources before writing Lean". Theorem 1.2 does *not* need it;
   Theorem 1.1 and Corollary 1.3 do.
@@ -270,9 +310,10 @@ What is planned to be proved where (from the book):
   directories — a lemma destined for `Mathlib/Algebra/Polynomial/Coeff.lean` goes in
   `ToMathlib/Algebra/Polynomial/Coeff.lean` — so that the path says where it is to be
   upstreamed; its module docstring says what the merge would cost if an import is missing.
-  `ToMathlib/` imports Mathlib and nothing else; every other library may import it. Ten
-  modules as of `records/20260917_064020` (one under `Algebra/BigOperators/`, four under
-  `Algebra/Polynomial/`, two under `RingTheory/Polynomial/`, three under `Analysis/`).
+  `ToMathlib/` imports Mathlib and nothing else; every other library may import it. Fifteen
+  modules as of `records/20260917_145632` (one under `Algebra/BigOperators/`, four under
+  `Algebra/Polynomial/`, two under `RingTheory/Polynomial/`, five under `Analysis/`, three
+  under `LinearAlgebra/Matrix/`).
   A lemma that is general but is about *this project's* vocabulary stays in the main library:
   facts about `RealRooted`/`SimpleRooted` go in `Polynomial/RealRooted.lean`, about root vectors
   in `Polynomial/RootVector.lean`, about means and variances of vectors in
@@ -312,10 +353,12 @@ Main results and where they are proved:
 
 Dependency order for formalization follows the paper: Section 2 (convolution, score, Hermite
 identities) → Section 3 (curve, defect, split locus) → Section 4 (equality) → Sections 5–7.
-**Status (2026-09-17):** book chapters 2, 3 and 4 are fully formalized (six modules of
-`Polynomial/`, nine of `Convolution/`, six of `Score/`, ten of `ToMathlib/`, no `sorry`); the
-next chapter is 5 (`Curve/`: the ternary form `h_w`, hyperbolicity from Walsh, determinantal
-pencils), the first that needs `HeltonVinnikov/` declared. Chapter 4 was done in
+**Status (2026-09-17, evening):** book chapters 2, 3, 4 and 5 are fully formalized (six modules
+of `Polynomial/`, nine of `Convolution/`, six of `Score/`, three of `Curve/`, fifteen of
+`ToMathlib/`; the only `sorry` is the Helton–Vinnikov stub); the next chapter is 6 (`Curve/Defect.lean`,
+Theorem 1.1: the consumer of `heltonVinnikov`, `exists_symm_pencil`, `defect`,
+`defect_eq_offDiagEnergy`, the splitting criterion; then `Curve/Stam.lean`). Chapter 5 was done
+in `records/20260917_145632` with the same spec-first, parallel-workers method. Chapter 4 was done in
 `records/20260917_064020`, designed as a spec first and implemented by parallel workers each
 confined to its own modules; its non-obvious routes: the semigroup law of the heat polynomials
 and the dilation formula are both *uniqueness for the Hermite equation* (`eq_heatPoly_of_ode`,

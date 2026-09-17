@@ -32,27 +32,31 @@ theorem defect_nonneg (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[n] ro
 
 \begin{milestone}[label=ms:defect-split]{Theorem 1.1, splitting criterion}{FiniteFreeCurves/Curve/Defect.lean}
 \begin{lstlisting}
-/-- A monic family splits into real lines when it is a product of `n` forms `x - yγᵢ - tzᵢ`. -/
-def SplitsIntoLines (h : ℝ → ℝ → ℝ[X]) : Prop :=
-  ∃ γ z : Fin n → ℝ, ∀ y t, h y t = ∏ i, (X - C (y * γ i + t * z i))
-
-theorem offDiagEnergy_eq_zero_iff (hn : 2 ≤ n) (hout : ...) (hA hB hrep hU hdiag) :
-    offDiagEnergy U B = 0 ↔ SplitsIntoLines (curvePoly α β u v)
+theorem offDiagEnergy_eq_zero_iff_splitsIntoLines (hn : 2 ≤ n) (hout : ...)
+    (hA hB hrep hU hdiag) :
+    offDiagEnergy U B = 0 ↔ SplitsIntoLines n (curvePoly α β u v)
 
 theorem defect_eq_zero_iff (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
-    defect α β u v = 0 ↔ SplitsIntoLines (curvePoly α β u v)
+    defect α β u v = 0 ↔ SplitsIntoLines n (curvePoly α β u v)
 \end{lstlisting}
-\deps{Milestone~\ms{ms:defect}.}\\
+\deps{Milestones~\ms{ms:ternary}, \ms{ms:defect}.}\\
 \statusassumed
 \end{milestone}
 
 \begin{leannote}
-``$h_w$ is a product of $n$ real linear forms'' is stated as \lean{SplitsIntoLines}, with the
+``$h_w$ is a product of $n$ real linear forms'' is stated as \lean{SplitsIntoLines}
+(Milestone~\ms{ms:ternary}: it is a predicate on families that the Helton--Vinnikov subproject's
+easy cases need too, so it lives in \file{Curve/TernaryForm.lean}, not here), with the
 factors already normalized to be monic in $x$. For a family that is monic in $x$ the two are
 equivalent (a product of real linear forms that is monic in $x$ has all $x$-coefficients nonzero,
 and their product is $1$), and the normalized form is the one every later argument uses: it is
 literally ``the output roots are $y\gamma_i+tz_i$''. The proof of the equivalence with the
 unnormalized statement is a short lemma in the same file, recorded so that the docstring can
-honestly say ``Paper Theorem~1.1''. The last declaration, \lean{defect_eq_zero_iff}, is the form
+honestly say ``Paper Theorem~1.1''. The first declaration is named
+\lean{offDiagEnergy_eq_zero_iff_splitsIntoLines} and not \lean{offDiagEnergy_eq_zero_iff}:
+since session \file{records/20260917_145632} the latter is taken, by the elementary
+characterization ``$U^{\mathsf T}BU$ is diagonal'' of Milestone~\ms{ms:trace}, and both
+would live in the namespace \lean{FiniteFree} with \file{Curve/Defect.lean} importing
+\file{Curve/Pencil.lean}. The last declaration, \lean{defect_eq_zero_iff}, is the form
 consumed by \cref{ch:split,ch:equality}: it mentions no matrices at all.
 \end{leannote}

@@ -1,7 +1,7 @@
 name = "FiniteFreeCurves"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["ToMathlib", "FiniteFreeCurves", "Walsh", "Fujie"]
+defaultTargets = ["ToMathlib", "FiniteFreeCurves", "Walsh", "Fujie", "HeltonVinnikov"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -30,3 +30,6 @@ name = "Walsh"
 
 [[lean_lib]]
 name = "Fujie"
+
+[[lean_lib]]
+name = "HeltonVinnikov"

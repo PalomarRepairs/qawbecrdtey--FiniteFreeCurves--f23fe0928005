@@ -24,7 +24,7 @@ theorem mem_splitLocus_iff :
     (u, v) ∈ splitLocus α β ↔ ∃ a b c : ℝ, u = a • 1 + c • center α ∧ v = b • 1 + c • center β
 theorem splitsIntoLines_iff_mem_splitLocus (hn : 2 ≤ n) (hα : Function.Injective α)
     (hβ : Function.Injective β) :
-    SplitsIntoLines (curvePoly α β u v) ↔ (u, v) ∈ splitLocus α β
+    SplitsIntoLines n (curvePoly α β u v) ↔ (u, v) ∈ splitLocus α β
 theorem finrank_splitLocus (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
     Module.finrank ℝ (splitLocus α β) = 3
 theorem splitLocus_inf_separatelyCentered (hn : 2 ≤ n) (hα hβ) :

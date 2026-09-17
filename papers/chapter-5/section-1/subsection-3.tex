@@ -23,15 +23,17 @@ real-rooted, so $h_w(\cdot,y,t)$ is real-rooted by Walsh's theorem.
 
 \begin{milestone}[label=ms:hyperbolic]{Hyperbolicity of $h_w$}{FiniteFreeCurves/Curve/Form.lean}
 \begin{lstlisting}
-/-- Hyperbolicity in the `x`-direction of a family of monic polynomials indexed by `(y, t)`. -/
-def HyperbolicFamily (h : ℝ → ℝ → ℝ[X]) : Prop :=
-  (∀ y t, (h y t).Monic) ∧ (∀ y t, RealRooted (h y t))
+/-- Every fiber of `h_w` is real-rooted (Walsh's theorem). -/
+theorem realRooted_curvePoly : RealRooted (curvePoly α β u v y t)
 
 theorem hyperbolicFamily_curvePoly (α β u v : Fin n → ℝ) :
     HyperbolicFamily (curvePoly α β u v)
 \end{lstlisting}
-\deps{Milestone~\ms{ms:curvepoly}; \cref{thm:walsh}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:ternary}, \ms{ms:curvepoly}; \cref{thm:walsh} through
+Milestone~\ms{ms:conv-realrooted}.}\\
+\statusdone{\lean{realRooted_curvePoly}, \lean{hyperbolicFamily_curvePoly}, and
+\lean{SplitsIntoLines.hyperbolicFamily}, in \file{FiniteFreeCurves/Curve/Form.lean}
+(\lean{HyperbolicFamily} itself is Milestone~\ms{ms:ternary})}{records/20260917_145632}
 \end{milestone}
 
 In the first draft this was the first milestone that depended on an assumption, the dependence

@@ -34,19 +34,33 @@ Also $\partial_x\det(xI-A)|_{\gamma_i}=\prod_{k\ne i}(\gamma_i-\gamma_k)\ne0$. B
 
 \begin{milestone}[label=ms:eigvelocity]{Eigenvalue velocity}{FiniteFreeCurves/Curve/Pencil.lean}
 \begin{lstlisting}
-/-- The linear term of `det (D + t N)` for diagonal `D`. -/
-theorem coeff_one_det_diagonal_add_X_smul (d : Fin n → ℝ) (N : Matrix (Fin n) (Fin n) ℝ) :
-    ((Matrix.diagonal (fun i => C (d i)) + X • N.map C).det).coeff 1 =
-      ∑ j, N j j * ∏ k ∈ Finset.univ.erase j, d k
+/-- The linear term of `det (D + t N)` for diagonal `D` (`ToMathlib/`). -/
+theorem Matrix.coeff_one_det_diagonal_add_X_smul (d : n → R) (N : Matrix n n R) :
+    (det (diagonal (fun i ↦ C (d i)) + (X : R[X]) • N.map C)).coeff 1 =
+      ∑ j, N j j * ∏ k ∈ univ.erase j, d k
 
+/-- The coefficients of `det (X I - A - t B)` are polynomial, hence analytic, in `t`
+(`ToMathlib/`). -/
+theorem Matrix.contDiff_coeff_charpoly_add_smul (A B : Matrix n n 𝕜) (m : ℕ) (k : WithTop ℕ∞) :
+    ContDiff 𝕜 k (fun t : 𝕜 ↦ (A + t • B).charpoly.coeff m)
+theorem charpoly_eq_rootPoly_of_transpose_mul (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal γ) : A.charpoly = rootPoly γ
+theorem sortedRoots_charpoly_eq (hU : Uᵀ * U = 1) (hdiag : Uᵀ * A * U = diagonal γ)
+    (hγ : Monotone γ) : sortedRoots n A.charpoly = γ
 /-- Velocity of the `i`-th ordered eigenvalue of `A + t B` at `t = 0` is `(Uᵀ B U) i i`. -/
-theorem hasDerivAt_sortedRoots_charpoly_add_smul
-    (hA : A.IsSymm) (hB : B.IsSymm) (hU : Uᵀ * U = 1)
-    (hdiag : Uᵀ * A * U = Matrix.diagonal γ) (hγ : StrictMono γ) (i : Fin n) :
-    HasDerivAt (fun t : ℝ => sortedRoots n (A + t • B).charpoly i) ((Uᵀ * B * U) i i) 0
+theorem hasDerivAt_sortedRoots_charpoly_add_smul (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal γ) (hγ : StrictMono γ) (i : Fin n) :
+    HasDerivAt (fun t : ℝ ↦ sortedRoots n (A + t • B).charpoly i) ((Uᵀ * B * U) i i) 0
 \end{lstlisting}
-\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:roots-smooth}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:roots-smooth}, \ms{ms:tomathlib}.}\\
+\statusdone{all of the above, the first in
+\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} with its helper
+\lean{Polynomial.coeff_one_prod_C_add_X_mul_C} (in
+\file{ToMathlib/Algebra/Polynomial/Coeff.lean}: it has no matrix in it), the second in
+\file{ToMathlib/Analysis/Matrix/Charpoly.lean}, the rest in
+\file{FiniteFreeCurves/Curve/Pencil.lean}. Neither \lean{A.IsSymm} nor \lean{B.IsSymm} of the
+planned statement is needed: \lean{A = U (diagonal γ) Uᵀ} is symmetric by itself, and \lean{B}
+enters only through the linear term of a determinant}{records/20260917_145632}
 \end{milestone}
 
 \begin{leannote}
@@ -55,5 +69,21 @@ increasing order, rather than with Mathlib's \lean{IsHermitian.eigenvectorBasis}
 basis is a choice with no ordering guarantee, and matching it to \lean{sortedRoots} would need an
 extra permutation. In the application (Theorem~1.1) the paper itself says ``work in an orthonormal
 eigenbasis of $A$'', and any such basis, ordered increasingly, is a valid $U$. The existence of
-some $U$ is the spectral theorem; that it can be taken ordered is a permutation of columns.
+some $U$ is the spectral theorem; that it can be taken ordered is a permutation of columns:
+\lean{Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone}
+(\file{ToMathlib/Analysis/Matrix/Spectrum.lean}) sorts Mathlib's eigenvalues with
+\lean{Tuple.sort} and permutes the columns of \lean{eigenvectorUnitary} accordingly, so $hU$
+and $h\mathrm{diag}$ above can be supplied for any symmetric $A$. It gives only
+\lean{Monotone}~$\gamma$; the \lean{StrictMono}~$\gamma$ of the velocity statement is the
+extra assumption that the eigenvalues are distinct, which in Theorem~1.1 comes from the
+simplicity of the output. The smoothness hypothesis
+of \cref{thm:roots-smooth} is met because the coefficients of $\det(xI-A-tB)$ are polynomial in
+$t$: \lean{Matrix.charpoly_add_smul_eq_map} (\file{ToMathlib/}) writes $(A+tB).\mathrm{charpoly}$
+as the specialisation at $t$ of the characteristic polynomial of $A+XB$ over $\R[X]$, and
+\lean{Matrix.contDiff_coeff_charpoly_add_smul} reads off that each coefficient is
+\lean{aeval t} of a fixed polynomial. Both are \file{ToMathlib/} lemmas, because neither
+mentions anything of this project. The
+linear-term lemma is needed in the diagonal form because Mathlib's
+\lean{Matrix.coeff_det_one_add_X_smul_one} (the case $D=I$, value $\tr N$) cannot be applied
+when a diagonal entry vanishes, which is exactly the situation at $x=\gamma_i$.
 \end{leannote}

@@ -1,13 +1,15 @@
 \subsection{Current status}\label{ssec:tables-status}
 
-As of session \file{records/20260917_064020} (September 2026), the main library consists of the
+As of session \file{records/20260917_145632} (September 2026), the main library consists of the
 six modules of \cref{ch:poly} (\file{FiniteFreeCurves/Polynomial/}), the nine modules of
-\cref{ch:conv} (\file{FiniteFreeCurves/Convolution/}) and the six modules of \cref{ch:score}
-(\file{FiniteFreeCurves/Score/}): every milestone of those three chapters,
-\ms{ms:realrooted}--\ms{ms:transport}, is done. The eight modules of \file{ToMathlib/}
+\cref{ch:conv} (\file{FiniteFreeCurves/Convolution/}), the six modules of \cref{ch:score}
+(\file{FiniteFreeCurves/Score/}) and the three modules of \cref{ch:curve}
+(\file{FiniteFreeCurves/Curve/}): every milestone of those four chapters,
+\ms{ms:realrooted}--\ms{ms:trace}, is done. The fifteen modules of \file{ToMathlib/}
 (\ms{ms:tomathlib}) sit below it, and the Walsh and Fujie
 subprojects (\file{Walsh/}, \file{Fujie/}, \cref{ch:walsh,ch:fujie}) are complete; all of it
-proved, with no \lean{sorry} and no linter warning. Every other milestone is planned. The definitions and
+proved, with no linter warning and no \lean{sorry} but the one of \file{HeltonVinnikov/}
+(\cref{ch:hv}), which is an assumption, not a gap. Every other milestone is planned. The definitions and
 theorem statements displayed in \cref{ch:conv,ch:score,ch:curve,ch:defect,ch:split,ch:equality},
 and the interface declarations of \cref{ch:walsh,ch:fujie,ch:hv}, were checked to elaborate against Mathlib
 \lean{v4.33.1} in a scratch file (with \lean{sorry} for every proof); the result of that check is
@@ -21,12 +23,12 @@ that mention helper objects not yet defined (\lean{CollisionData}, \lean{Composi
 \toprule
 Item & Status & Where recorded\\
 \midrule
-Lean library & \cref{ch:poly} done (six modules); \cref{ch:conv} done (nine modules); \cref{ch:score} done (six modules); no \lean{sorry} & \file{records/20260914_013701}, \file{records/20260914_055709}, \file{records/20260914_150828}, \file{records/20260915_053916}, \file{records/20260915_145524}, \file{records/20260917_053415}, \file{records/20260917_064020}\\
+Lean library & \cref{ch:poly} done (six modules); \cref{ch:conv} done (nine modules); \cref{ch:score} done (six modules); \cref{ch:curve} done (three modules); no \lean{sorry} & \file{records/20260914_013701}, \file{records/20260914_055709}, \file{records/20260914_150828}, \file{records/20260915_053916}, \file{records/20260915_145524}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}\\
 Walsh's theorem & \emph{proved} (\lean{RealRooted.conv}, no \lean{sorry}) & \cref{ssec:walsh-interface}, \file{records/20260914_055709}\\
 Fujie's theorem & \emph{proved} (\lean{exists_atom_of_two_le_rootMultiplicity_conv}, no \lean{sorry}) & \cref{ssec:fujie-interface}, \file{records/20260914_150828}\\
-Assumption (Helton--Vinnikov) & not yet stated in Lean & \cref{ssec:hv-interface}\\
-Subproject libraries & \file{Walsh/}, \file{Fujie/} declared, built, complete; \file{HeltonVinnikov/} empty, not yet declared in \file{lakefile.toml} & \cref{ssec:intro-subprojects}\\
-\file{ToMathlib/} & declared, built; ten modules, fifteen lemmas, all proved & \cref{ssec:poly-tomathlib}, \file{records/20260917_053415}, \file{records/20260917_064020}\\
+Assumption (Helton--Vinnikov) & stated in Lean (\lean{heltonVinnikov}, documented \lean{sorry}), the only \lean{sorry} in the package & \cref{ssec:hv-interface}, \file{records/20260917_145632}\\
+Subproject libraries & \file{Walsh/}, \file{Fujie/} declared, built, complete; \file{HeltonVinnikov/} declared, built, one module (the statement) & \cref{ssec:intro-subprojects}\\
+\file{ToMathlib/} & declared, built; fifteen modules, twenty-six lemmas, all proved & \cref{ssec:poly-tomathlib}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}\\
 This book & first complete draft & \file{papers/}\\
 \bottomrule
 \end{tabular}

@@ -30,6 +30,10 @@ namespace Polynomial
 theorem coeff_mul_eq_of_coeff_eq {R : Type*} [Semiring R] {a a' b b' : R[X]} {k : ℕ}
     (ha : ∀ i ≤ k, a.coeff i = a'.coeff i) (hb : ∀ j ≤ k, b.coeff j = b'.coeff j) :
     (a * b).coeff k = (a' * b').coeff k
+/-- The linear coefficient of a product of linear polynomials `a i + b i X`. -/
+theorem coeff_one_prod_C_add_X_mul_C {R : Type*} [CommRing R] {ι : Type*} [DecidableEq ι]
+    (s : Finset ι) (a b : ι → R) :
+    (∏ i ∈ s, (C (a i) + X * C (b i))).coeff 1 = ∑ j ∈ s, b j * ∏ k ∈ s.erase j, a k
 
 -- Derivative.lean
 theorem derivative_iterate_derivative {R : Type*} [Semiring R] (k : ℕ) (p : R[X]) :
@@ -91,6 +95,38 @@ theorem exists_hasDerivAt_eq_zero_of_tendsto_atBot {f f' : ℝ → ℝ} {a l : �
 -- Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean
 theorem Polynomial.tendsto_eval_mul_exp_neg_mul_sq_cocompact (p : ℝ[X]) {a : ℝ} (ha : 0 < a) :
     Tendsto (fun x ↦ p.eval x * Real.exp (-a * x ^ 2)) (cocompact ℝ) (𝓝 0)
+
+-- LinearAlgebra/Matrix/Charpoly/Basic.lean
+theorem Matrix.charpoly_add_smul_eq_map (A B : Matrix n n R) (t : R) :
+    (A + t • B).charpoly = ((A.map C + (X : R[X]) • B.map C).charpoly).map (evalRingHom t)
+
+-- LinearAlgebra/Matrix/Charpoly/Coeff.lean
+theorem Matrix.coeff_one_det_diagonal_add_X_smul (d : n → R) (N : Matrix n n R) :
+    (det (diagonal (fun i ↦ C (d i)) + (X : R[X]) • N.map C)).coeff 1 =
+      ∑ j, N j j * ∏ k ∈ univ.erase j, d k
+
+-- LinearAlgebra/Matrix/Trace.lean
+theorem Matrix.trace_transpose_mul_self (M : Matrix m n R) : (Mᵀ * M).trace = ∑ i, ∑ j, M i j ^ 2
+theorem Matrix.IsSymm.trace_mul_self {M : Matrix n n R} (hM : M.IsSymm) :
+    (M * M).trace = ∑ i, ∑ j, M i j ^ 2
+theorem Matrix.trace_transpose_mul_self_conj {U : Matrix n n R} (hU : Uᵀ * U = 1) (B : Matrix n n R) :
+    ((Uᵀ * B * U)ᵀ * (Uᵀ * B * U)).trace = (Bᵀ * B).trace
+theorem Matrix.sum_sq_apply_conj {U : Matrix n n R} (hU : Uᵀ * U = 1) (B : Matrix n n R) :
+    ∑ i, ∑ j, (Uᵀ * B * U) i j ^ 2 = ∑ i, ∑ j, B i j ^ 2
+
+-- Analysis/Matrix/Charpoly.lean
+/-- The coefficients of the characteristic polynomial of a pencil are analytic in `t`. -/
+theorem Matrix.contDiff_coeff_charpoly_add_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {n : Type*} [Fintype n] [DecidableEq n] (A B : Matrix n n 𝕜) (m : ℕ) (k : WithTop ℕ∞) :
+    ContDiff 𝕜 k (fun t : 𝕜 ↦ (A + t • B).charpoly.coeff m)
+
+-- Analysis/Matrix/Spectrum.lean
+theorem Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow (hA : A.IsHermitian) (k : ℕ) :
+    (A ^ k).trace = ∑ i, (hA.eigenvalues i : 𝕜) ^ k
+theorem Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone {n : ℕ}
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) :
+    ∃ (U : Matrix (Fin n) (Fin n) ℝ) (γ : Fin n → ℝ),
+      Uᵀ * U = 1 ∧ Uᵀ * A * U = diagonal γ ∧ Monotone γ
 \end{lstlisting}
 \deps{Mathlib only.}\\
 \statusdonesessions{the first seven lemmas listed, in the first four modules named in the
@@ -122,7 +158,24 @@ off-diagonal quantity of \cref{ch:score} takes (\lean{score_comp_perm},
 joint smoothness of a family of polynomials in the parameter and the point, which had been
 proved inside \file{Polynomial/SmoothRoots.lean} although it mentions nothing of this project;
 neither module costs its Mathlib destination a new
-import}{\file{records/20260917_053415}, \file{records/20260917_064020}}
+import. Session \file{records/20260917_145632} (\cref{ch:curve}) added the last ten, in five
+new modules under \file{LinearAlgebra/Matrix/} and \file{Analysis/Matrix/}: the characteristic
+polynomial of a pencil $A+tB$ as a polynomial in $t$ and the analyticity of its coefficients, the
+linear term of $\det(D+tN)$ for diagonal $D$ (Mathlib has only $D=I$), the trace of
+$M^{\mathsf T}M$ as the sum of squared entries, its value $\tr(M^2)$ for symmetric $M$, and its
+orthogonal invariance in both forms, and, for Hermitian matrices, $\tr(A^k)=\sum\mu_i^k$ and
+the orthogonal diagonalisation of a real symmetric matrix with \emph{monotone} eigenvalues
+(\cref{ssec:pencil-perturb,ssec:pencil-trace}). The trace module needs
+\file{Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean} for \lean{Matrix.mul_eq_one_comm}
+and \file{Mathlib/LinearAlgebra/Matrix/Symmetric.lean} for \lean{Matrix.IsSymm}, the spectrum
+module \file{Mathlib/Data/Fin/Tuple/Sort.lean}, and \lean{coeff_one_prod_C_add_X_mul_C} the
+evaluation files for the constant term of a product; those are the costs of the merges. The code
+review of that session moved four of the ten: \lean{coeff_one_prod_C_add_X_mul_C} from the
+matrix module to \file{Algebra/Polynomial/Coeff.lean}, where a lemma with no matrix in it
+belongs, and \lean{IsSymm.trace_mul_self}, \lean{sum_sq_apply_conj} and
+\lean{contDiff_coeff_charpoly_add_smul} out of \file{Curve/Pencil.lean}, which had kept them
+although they name nothing of this project}{\file{records/20260917_053415}, \file{records/20260917_064020},
+\file{records/20260917_145632}}
 \end{milestone}
 
 \begin{leannote}

@@ -1,7 +1,7 @@
 \subsection{Consumers}\label{ssec:hv-consumers}
 
 The only Lean declaration that calls \lean{heltonVinnikov} is \lean{exists_symm_pencil}
-(Milestone~\ms{ms:defect}), which supplies the hypotheses from \lean{coeff_curvePoly_isHomogeneous}
+(Milestone~\ms{ms:defect}), which supplies the hypotheses from \lean{isMonicTernaryForm_curvePoly}
 (Milestone~\ms{ms:curvepoly}) and \lean{hyperbolicFamily_curvePoly} (Milestone~\ms{ms:hyperbolic}). Everything else consumes
 \lean{exists_symm_pencil}. This is checked mechanically: the file
 \file{FiniteFreeCurves/Curve/Defect.lean} is the only file outside the subproject that imports

@@ -12,13 +12,13 @@ used to test the interface and the consumers on examples.
 \begin{milestone}[label=ms:hv-easy]{Easy cases of Helton--Vinnikov}{HeltonVinnikov/Easy.lean}
 \begin{lstlisting}
 /-- A split form has a diagonal representation. -/
-theorem heltonVinnikov_of_splitsIntoLines (h : SplitsIntoLines h) :
-    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t
+theorem heltonVinnikov_of_splitsIntoLines (h : SplitsIntoLines n h) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h
 /-- The theorem in degree two. -/
 theorem heltonVinnikov_two {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm 2 h)
     (hhyp : ∀ y t, RealRooted (h y t)) :
-    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A.IsSymm ∧ B.IsSymm ∧ ∀ y t, (y • A + t • B).charpoly = h y t
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h
 \end{lstlisting}
-\deps{Milestones~\ms{ms:pencil}, \ms{ms:defect-split}.}\\
+\deps{Milestones~\ms{ms:ternary}, \ms{ms:pencil}.}\\
 \statusplanned
 \end{milestone}

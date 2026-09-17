@@ -22,3 +22,6 @@ public import FiniteFreeCurves.Score.Hermite
 public import FiniteFreeCurves.Score.HermiteRoots
 public import FiniteFreeCurves.Score.RootMap
 public import FiniteFreeCurves.Score.Transport
+public import FiniteFreeCurves.Curve.TernaryForm
+public import FiniteFreeCurves.Curve.Form
+public import FiniteFreeCurves.Curve.Pencil

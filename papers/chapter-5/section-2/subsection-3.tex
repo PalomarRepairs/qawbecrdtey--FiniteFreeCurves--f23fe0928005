@@ -18,24 +18,38 @@ decomposition of a matrix into diagonal and off-diagonal parts:
 \begin{milestone}[label=ms:trace]{Trace identities}{FiniteFreeCurves/Curve/Pencil.lean}
 \begin{lstlisting}
 /-- Sum of squared eigenvalues equals `tr (M²)` for symmetric `M`. -/
-theorem sum_sq_roots_charpoly_eq_trace_sq (hM : M.IsSymm) :
-    (M.charpoly.roots.map (· ^ 2)).sum = (M * M).trace
-theorem trace_sq_eq_frobenius (hM : M.IsSymm) : (M * M).trace = ∑ i, ∑ j, (M i j) ^ 2
-theorem frobenius_conj_orthogonal (hU : Uᵀ * U = 1) :
-    ∑ i, ∑ j, ((Uᵀ * B * U) i j) ^ 2 = ∑ i, ∑ j, (B i j) ^ 2
+theorem sum_sq_sortedRoots_charpoly (hM : M.IsSymm) :
+    ∑ i, sortedRoots n M.charpoly i ^ 2 = (M * M).trace
+/-- `tr (M²)` is the squared Frobenius norm of a symmetric `M`, and the latter is invariant
+under orthogonal conjugation (both `ToMathlib/`). -/
+theorem Matrix.IsSymm.trace_mul_self (hM : M.IsSymm) : (M * M).trace = ∑ i, ∑ j, M i j ^ 2
+theorem Matrix.sum_sq_apply_conj (hU : Uᵀ * U = 1) (B : Matrix n n R) :
+    ∑ i, ∑ j, (Uᵀ * B * U) i j ^ 2 = ∑ i, ∑ j, B i j ^ 2
 /-- The off-diagonal energy of `B` in the eigenbasis `U` of `A`. -/
 noncomputable def offDiagEnergy (U B : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
-  ∑ i, ∑ j ∈ Finset.univ.erase i, ((Uᵀ * B * U) i j) ^ 2
-theorem frobenius_eq_diag_add_offDiag (U B) :
-    ∑ i, ∑ j, ((Uᵀ * B * U) i j) ^ 2 = ∑ i, ((Uᵀ * B * U) i i) ^ 2 + offDiagEnergy U B
+  ∑ i, ∑ j ∈ Finset.univ.erase i, (Uᵀ * B * U) i j ^ 2
+theorem sum_sq_eq_diag_add_offDiagEnergy (U B : Matrix (Fin n) (Fin n) ℝ) :
+    ∑ i, ∑ j, (Uᵀ * B * U) i j ^ 2 = ∑ i, (Uᵀ * B * U) i i ^ 2 + offDiagEnergy U B
+theorem offDiagEnergy_nonneg (U B : Matrix (Fin n) (Fin n) ℝ) : 0 ≤ offDiagEnergy U B
+theorem offDiagEnergy_eq_zero_iff (U B : Matrix (Fin n) (Fin n) ℝ) :
+    offDiagEnergy U B = 0 ↔ ∀ i j, i ≠ j → (Uᵀ * B * U) i j = 0
 \end{lstlisting}
-\deps{Mathlib (\lean{Matrix.trace}, spectral theorem).}\\
-\statusplanned
+\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:tomathlib}; Mathlib (\lean{Matrix.trace}, spectral theorem).}\\
+\statusdone{all of the above; the statements that name something of this project
+(\lean{sortedRoots}, \lean{offDiagEnergy}) in \file{FiniteFreeCurves/Curve/Pencil.lean}, and
+the ones that name only Mathlib's matrices in \file{ToMathlib/}: $\tr(A^k)=\sum\mu_i^k$ for
+Hermitian $A$ (\lean{Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow}),
+$\tr(M^{\mathsf T}M)=\sum M_{ij}^2$ (\lean{Matrix.trace_transpose_mul_self}), its symmetric
+form (\lean{Matrix.IsSymm.trace_mul_self}) and its invariance under $U^{\mathsf T}(\cdot)U$ in
+both shapes (\lean{Matrix.trace_transpose_mul_self_conj}, \lean{Matrix.sum_sq_apply_conj}). The
+first draft planned all of them here; the code review of the session moved the last two out,
+where the first three had already gone}{records/20260917_145632}
 \end{milestone}
 
 The first lemma is where the spectral theorem is used: $M=U\diag(\mu)U^{\mathsf T}$ gives
-$\tr(M^2)=\sum\mu_i^2$ and the roots of the characteristic polynomial are the $\mu_i$. Mathlib has
-\lean{Matrix.IsHermitian.trace_eq_sum_eigenvalues} and
-\lean{Matrix.IsHermitian.det_eq_prod_eigenvalues}; the corresponding statement for the
-characteristic polynomial's roots is assembled from \lean{Matrix.charpoly} of a diagonal matrix
-and invariance of \lean{charpoly} under conjugation.
+$\tr(M^k)=\sum\mu_i^k$ for every $k$ (Mathlib has the case $k=1$,
+\lean{Matrix.IsHermitian.trace_eq_sum_eigenvalues}; the general case is the same proof, since
+\lean{conjStarAlgAut} is an algebra automorphism, and is the \file{ToMathlib/} lemma), and the
+roots of the characteristic polynomial are the $\mu_i$
+(\lean{Matrix.IsHermitian.roots_charpoly_eq_eigenvalues}), so the sorted root vector lists them
+(\lean{univ_val_map_sortedRoots}).

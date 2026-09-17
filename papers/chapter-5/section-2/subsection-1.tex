@@ -16,15 +16,15 @@ which is the paper's condition~(9).
 
 \begin{milestone}[label=ms:pencil]{Pencils and their fibers}{FiniteFreeCurves/Curve/Pencil.lean}
 \begin{lstlisting}
-/-- `(A, B)` represents the family `h` when `h y t = det(X I - y A - t B)` for all `y t`. -/
-def Represents (A B : Matrix (Fin n) (Fin n) ℝ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
-  ∀ y t, (y • A + t • B).charpoly = h y t
-
-theorem Represents.charpoly_eq (hrep : Represents A B h) : A.charpoly = h 1 0
 /-- A symmetric pencil is a hyperbolic family. -/
 theorem hyperbolicFamily_of_represents (hA : A.IsSymm) (hB : B.IsSymm) (hrep : Represents A B h) :
     HyperbolicFamily h
 \end{lstlisting}
-\deps{Mathlib (\lean{charpoly}, spectral theorem).}\\
-\statusplanned
+\deps{Milestone~\ms{ms:ternary}; Mathlib (\lean{charpoly}, spectral theorem).}\\
+\statusdone{this theorem, in \file{FiniteFreeCurves/Curve/Pencil.lean}; real-rootedness of
+the fibers is Mathlib's \lean{Matrix.IsHermitian.splits_charpoly} through
+\lean{Matrix.isHermitian_iff_isSymm}. \lean{Represents} itself and the four lemmas that only
+unfold it are one layer down, in \file{Curve/TernaryForm.lean} (Milestone~\ms{ms:ternary}), so
+that the Helton--Vinnikov statement can name the predicate instead of repeating its
+definition}{records/20260917_145632}
 \end{milestone}

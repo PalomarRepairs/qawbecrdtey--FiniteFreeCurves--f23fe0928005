@@ -3,7 +3,9 @@
 \Cref{fig:deps} shows the logical dependencies between the milestones of the project, grouped
 into one node per theme. An arrow points from a result to a result that uses it. The graph is
 transitively reduced: an arrow that follows from a chain of other arrows is not drawn, so the
-dependencies of a node are all of its ancestors, not only its direct predecessors. The external
+dependencies of a node are all of its ancestors, not only its direct predecessors. Two arrows are
+kept although a chain implies them, because dropping them would misdescribe where the work is;
+the paragraph after next says which and why. The external
 theorems of \cref{ssec:intro-assumptions} each have a node of their own, and a subproject and a
 chapter of their own; an orange node is one that is still taken as an assumption. Walsh's and
 Fujie's theorems are drawn blue because they have been proved (\file{records/20260914_055709}
@@ -12,15 +14,32 @@ main library still reaches it only through its interface milestone in \cref{ch:c
 from Walsh to Fujie records that the proof of Fujie's theorem uses Walsh's. The graph is the
 reason for the ordering of the chapters of this book, and of the Lean files.
 
-Two conventions of the drawing deserve a word. Walsh's and Fujie's theorems enter the main
+Three conventions of the drawing deserve a word. Walsh's and Fujie's theorems enter the main
 library only through the two interface milestones of \cref{ch:conv}
 (Milestones~\ms{ms:conv-realrooted} and~\ms{ms:conv-atoms}), so the graph shows them as inputs of
 the convolution node; their direct consumers are hyperbolicity of $h_w$
 (Milestone~\ms{ms:hyperbolic}) for Walsh, and score transport, Corollary~3.2, Lemma~3.3, the
 one-root pencil, Theorem~4.3, Lemma~6.2 and Theorems~7.1--7.2
 (Milestones~\ms{ms:transport}, \ms{ms:stam}, \ms{ms:lemma33}, \ms{ms:onerootpencil},
-\ms{ms:thm43}, \ms{ms:lemma62}, \ms{ms:thm71}, \ms{ms:thm72}) for Fujie. The Helton--Vinnikov
-theorem has a single consumer, Theorem~1.1 (Milestone~\ms{ms:defect}). The curve node depends on
+\ms{ms:thm43}, \ms{ms:lemma62}, \ms{ms:thm71}, \ms{ms:thm72}) for Fujie. The arrow from Walsh
+to the convolution node is one of the two that a strict transitive reduction would delete, since
+Fujie's theorem already sits on a path between them; it stays because the two interfaces are the
+point of that node.
+
+The Helton--Vinnikov theorem has a single consumer, Theorem~1.1 (Milestone~\ms{ms:defect}), and
+also one \emph{input}: the curve node. Its statement is phrased in the vocabulary of
+\cref{ch:curve} --- \lean{IsMonicTernaryForm} is the hypothesis and \lean{Represents} the
+conclusion, both from \file{FiniteFreeCurves/Curve/TernaryForm.lean}
+(Milestone~\ms{ms:ternary}), which is the one module of the main library that
+\file{HeltonVinnikov/} imports --- so the subproject cannot even be stated before that milestone
+is done. That is the second arrow kept against the transitive reduction: the chain from the curve
+node through Helton--Vinnikov to Theorem~1.1 now implies the direct arrow, but Theorem~1.1 uses
+\cref{ch:curve} substantially and by itself --- \lean{curvePoly}, the eigenvalue velocity lemma,
+\lean{offDiagEnergy} --- whereas the arrow into the subproject records only that its statement
+borrows that chapter's two predicates. Drawing the dependence of Theorem~1.1 on \cref{ch:curve}
+only through the assumption would read as though discharging the assumption removed it.
+
+The curve node depends on
 the root map only through the eigenvalue velocity lemma of the pencil calculus
 (Milestone~\ms{ms:eigvelocity}); everything else in it needs only \cref{ch:poly,ch:conv}.
 
@@ -63,6 +82,7 @@ the root map only through the eigenvalue velocity lemma of the pencil calculus
 \draw[arr] (rootmap) -- (strict);
 \draw[arr] (rootmap) -- (curve);
 \draw[arr] (curve) -- (split);
+\draw[arr] (curve) -- (hv);
 \draw[arr] (curve) -- (defect);
 \draw[arr] (hv) -- (defect);
 \draw[arr] (defect) -- (cor13);
@@ -74,7 +94,8 @@ the root map only through the eigenvalue velocity lemma of the pencil calculus
 \draw[arr] (eq) -- (crit);
 \end{tikzpicture}
 \caption{Dependencies between the milestones, transitively reduced: an arrow implied by a chain
-of arrows is omitted. Orange nodes are external theorems still taken as named assumptions;
+of arrows is omitted, with the two exceptions explained in the text. Orange nodes are external
+theorems still taken as named assumptions;
 Walsh's and Fujie's theorems are external theorems that have been proved, so they are blue.}
 \label{fig:deps}
 \end{figure}

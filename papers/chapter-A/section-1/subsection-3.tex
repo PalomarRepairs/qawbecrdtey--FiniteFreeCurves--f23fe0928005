@@ -27,8 +27,9 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Score/HermiteRoots.lean} & simple real roots of $H_{n,\tau}$, mean, variance, radial score, Fisher information (done)\\
 \file{Score/RootMap.lean} & \lean{rootMap}, \lean{jacobian}, \lean{hasFDerivAt_rootMap}, permutation covariance (done)\\
 \file{Score/Transport.lean} & \lean{heatFlow}, heat flow velocity, $\Vsp$, score transport (done)\\
-\file{Curve/Form.lean} & \lean{curvePoly}, hyperbolicity\\
-\file{Curve/Pencil.lean} & \lean{Represents}, eigenvalue velocity, trace identities\\
+\file{Curve/TernaryForm.lean} & \lean{IsMonicTernaryForm}, \lean{HyperbolicFamily}, \lean{SplitsIntoLines}, \lean{Represents}; imported by \file{HeltonVinnikov/Statement.lean} (\ms{ms:ternary}) (done)\\
+\file{Curve/Form.lean} & \lean{curvePoly}, \lean{curve}, homogeneity, hyperbolicity (\ms{ms:curvepoly}, \ms{ms:hyperbolic}) (done)\\
+\file{Curve/Pencil.lean} & symmetric pencils are hyperbolic, eigenvalue velocity, trace identities, \lean{offDiagEnergy} (\ms{ms:pencil}, \ms{ms:eigvelocity}, \ms{ms:trace}) (done)\\
 \file{Curve/Defect.lean} & Theorem 1.1; consumer of Helton--Vinnikov (\ms{ms:defect})\\
 \file{Curve/Stam.lean} & Corollary 3.2\\
 \file{Curve/Collision.lean} & Lemma 3.3\\
@@ -75,7 +76,7 @@ Mathlib's, so that each module names the Mathlib module its contents are destine
 File & Content \\
 \midrule
 \file{ToMathlib/Algebra/BigOperators/Group/Finset/Basic.lean} & reindexing \lean{univ.erase i} along an equivalence (\ms{ms:score}, \ms{ms:info-scaling}) (done)\\
-\file{ToMathlib/Algebra/Polynomial/Coeff.lean} & \lean{coeff_mul_eq_of_coeff_eq} (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/Coeff.lean} & \lean{coeff_mul_eq_of_coeff_eq}, \lean{coeff_one_prod_C_add_X_mul_C} (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Derivative.lean} & $\partial$ and its iterates (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Taylor.lean} & \lean{taylor} against $\partial$ (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/RingDivision.lean} & \lean{rootMultiplicity} (\ms{ms:tomathlib}) (done)\\
@@ -84,6 +85,11 @@ File & Content \\
 \file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean} & joint smoothness of a family of polynomials (\ms{ms:roots-smooth}) (done)\\
 \file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean} & Rolle's theorem on a half-line (\ms{ms:heatpoly-props}) (done)\\
 \file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean} & a polynomial times a Gaussian tends to $0$ (\ms{ms:heatpoly-props}) (done)\\
+\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean} & \lean{charpoly} of a pencil $A+tB$ as a polynomial in $t$ (\ms{ms:eigvelocity}) (done)\\
+\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} & linear term of $\det(D+tN)$, $D$ diagonal (\ms{ms:eigvelocity}) (done)\\
+\file{ToMathlib/LinearAlgebra/Matrix/Trace.lean} & $\tr(M^{\mathsf T}M)=\sum M_{ij}^2$, $\tr(M^2)$ for symmetric $M$, and their invariance under orthogonal conjugation (\ms{ms:trace}) (done)\\
+\file{ToMathlib/Analysis/Matrix/Charpoly.lean} & the coefficients of \lean{charpoly} of a pencil are analytic in $t$ (\ms{ms:eigvelocity}) (done)\\
+\file{ToMathlib/Analysis/Matrix/Spectrum.lean} & $\tr(A^k)=\sum\mu_i^k$ for Hermitian $A$; orthogonal diagonalization of a real symmetric matrix with monotone eigenvalues (\ms{ms:trace}, \ms{ms:eigvelocity}) (done)\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -110,7 +116,7 @@ File & Content \\
 \file{Fujie/DoubleRoot.lean} & the base case (\ms{ms:fujie-doubleroot})\\
 \file{Fujie/Derivative.lean} & the derivative step (\ms{ms:fujie-derivative-step})\\
 \file{Fujie/Easy.lean} & point masses, degree two (\ms{ms:fujie-easy}; postponed)\\
-\file{HeltonVinnikov/Statement.lean} & assumption: \lean{heltonVinnikov} (\cref{ssec:hv-interface})\\
+\file{HeltonVinnikov/Statement.lean} & assumption: \lean{heltonVinnikov}, stated with its documented \lean{sorry} (\cref{ssec:hv-interface}) (done)\\
 \file{HeltonVinnikov/Easy.lean} & split and $n=2$ cases (\ms{ms:hv-easy})\\
 \file{HeltonVinnikov/*.lean} & the subproject (\cref{ssec:hv-plan})\\
 \bottomrule
