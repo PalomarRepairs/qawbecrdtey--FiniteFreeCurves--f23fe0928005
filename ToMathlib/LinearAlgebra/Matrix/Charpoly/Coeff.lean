@@ -1,14 +1,30 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.RingTheory.Polynomial.ScaleRoots
 public import ToMathlib.Algebra.Polynomial.Coeff
 
 @[expose] public section
 
 /-!
-# The linear term of `det (D + X • N)` for a diagonal `D`
+# Two coefficient lemmas for `Mathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean`
 
-Destined for `Mathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean`, next to
+Both are destined for that file; they are unrelated to each other beyond their home. The
+first costs that file the import of `Mathlib/RingTheory/Polynomial/ScaleRoots.lean` (for
+`Polynomial.scaleRoots`; that file imports only `Algebra/Polynomial/Splits.lean`, so there is
+no cycle).
+
+## The characteristic polynomial of a rescaled matrix
+
+`Matrix.charpoly_smul`: `(c • M).charpoly = M.charpoly.scaleRoots c`, the algebraic form of
+"the eigenvalues of `c M` are `c` times the eigenvalues of `M`", with no invertibility
+hypothesis on `c`. It sits next to `Matrix.charpoly_coeff_eq_sum_minors`, from which it follows
+in one line per coefficient: the `k`-th principal minors of `c • M` are `c ^ k` times those of
+`M`.
+
+## The linear term of `det (D + X • N)` for a diagonal `D`
+
+Next to
 `Matrix.coeff_det_one_add_X_smul_one` (the case `D = 1`, whose value is `trace N`): for
 `D = diagonal d`,
 
@@ -29,6 +45,28 @@ open Polynomial Finset Equiv
 namespace Matrix
 
 variable {R : Type*} [CommRing R] {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- The characteristic polynomial of `c • M` is that of `M` with its roots scaled by `c`:
+`det (X I - c M) = cⁿ det ((X / c) I - M)`, written without dividing by `c`, so that no
+invertibility hypothesis is needed. -/
+theorem charpoly_smul (c : R) (M : Matrix n n R) :
+    (c • M).charpoly = M.charpoly.scaleRoots c := by
+  nontriviality R
+  ext i
+  rw [coeff_scaleRoots, charpoly_natDegree_eq_dim]
+  rcases le_or_gt i (Fintype.card n) with hi | hi
+  · obtain ⟨k, hk, rfl⟩ : ∃ k, k ≤ Fintype.card n ∧ i = Fintype.card n - k :=
+      ⟨Fintype.card n - i, by lia, by lia⟩
+    rw [charpoly_coeff_eq_sum_minors _ k hk, charpoly_coeff_eq_sum_minors _ k hk,
+      show Fintype.card n - (Fintype.card n - k) = k by lia, Finset.mul_sum, mul_comm _ (c ^ k),
+      Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun s hs ↦ ?_
+    have hsub : (c • M).submatrix (Subtype.val : s → n) (Subtype.val : s → n) =
+        c • M.submatrix (Subtype.val : s → n) (Subtype.val : s → n) := rfl
+    rw [hsub, det_smul, Fintype.card_coe, (Finset.mem_powersetCard.1 hs).2]
+    ring
+  · rw [coeff_eq_zero_of_natDegree_lt (by rwa [charpoly_natDegree_eq_dim]),
+      coeff_eq_zero_of_natDegree_lt (by rwa [charpoly_natDegree_eq_dim]), zero_mul]
 
 /-- The linear term of `det (D + t N)` for diagonal `D = diagonal d`:
 `∑ j, N j j * ∏ k ≠ j, d k`. -/

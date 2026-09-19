@@ -39,7 +39,8 @@ the main library. Two rules make that possible.
 \begin{itemize}[leftmargin=2em]
 \item \textbf{One statement, one file, one importer.} A subproject exports exactly one
   declaration, in its \file{Statement.lean}, stubbed with a documented \lean{sorry} until it is
-  proved (\cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}; Walsh's and Fujie's are proved). Exactly one file of
+  proved (\cref{ssec:walsh-interface,ssec:fujie-interface,ssec:hv-interface}; all three are now
+  proved, Helton--Vinnikov's from one assumption internal to its subproject). Exactly one file of
   the main library imports it and restates it in the forms the rest of the library uses
   (Milestones~\ms{ms:conv-realrooted}, \ms{ms:conv-atoms}, and \ms{ms:defect}). Finishing a
   subproject replaces the \lean{sorry} and changes nothing else. Any change to the shape of the

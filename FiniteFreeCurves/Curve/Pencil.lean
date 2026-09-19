@@ -155,9 +155,7 @@ eigenvalues (the ordered roots of the characteristic polynomial) is `tr (M²)`. 
 theorem sum_sq_sortedRoots_charpoly {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm) :
     ∑ i, sortedRoots n M.charpoly i ^ 2 = (M * M).trace := by
   have hH : M.IsHermitian := isHermitian_iff_isSymm.2 hM
-  have htr := hH.trace_pow_eq_sum_eigenvalues_pow 2
-  simp only [RCLike.ofReal_real_eq_id, id] at htr
-  rw [← pow_two, htr]
+  rw [hH.trace_mul_self_eq_sum_sq_eigenvalues]
   have hc : M.charpoly.roots.card = n := by rw [hH.roots_charpoly_eq_eigenvalues]; simp
   have hroots := univ_val_map_sortedRoots hc
   rw [hH.roots_charpoly_eq_eigenvalues, RCLike.ofReal_real_eq_id, Function.id_comp] at hroots

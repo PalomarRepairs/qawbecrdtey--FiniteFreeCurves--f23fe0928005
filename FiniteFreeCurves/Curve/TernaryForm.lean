@@ -1,8 +1,9 @@
 module
 
 public import FiniteFreeCurves.Polynomial.RootVector
+public import ToMathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.RingTheory.Polynomial.ScaleRoots
 
 @[expose] public section
 
@@ -91,6 +92,17 @@ theorem IsMonicTernaryForm.hyperbolicFamily {h : ℝ → ℝ → ℝ[X]} (hform 
 theorem IsMonicTernaryForm.natDegree_eq {h : ℝ → ℝ → ℝ[X]} {m : ℕ}
     (hform : IsMonicTernaryForm n h) (hm : IsMonicTernaryForm m h) : n = m := by
   rw [← hform.natDegree 0 0, hm.natDegree 0 0]
+
+/-- Homogeneity, in the form the rest of the project uses it: scaling the parameter `(y, t)`
+by `c` scales the roots of the fiber by `c`, i.e. `h (cy) (ct) = (h y t).scaleRoots c`. The
+statement holds for every `c`, `0` included, where both sides are `Xⁿ`. -/
+theorem IsMonicTernaryForm.scaleRoots {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (c y t : ℝ) : h (c * y) (c * t) = (h y t).scaleRoots c := by
+  ext m
+  obtain ⟨P, hP, hPe⟩ := hform.homogeneous m
+  have hsmul : (![c * y, c * t] : Fin 2 → ℝ) = c • ![y, t] := by
+    ext i; fin_cases i <;> simp
+  rw [coeff_scaleRoots, hform.natDegree y t, hPe, hPe, hsmul, hP.eval_smul, mul_comm]
 
 /-- The fibers of a monic ternary form are nonzero. -/
 theorem IsMonicTernaryForm.ne_zero {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)

@@ -1,0 +1,903 @@
+\subsection{The remaining chain}\label{ssec:hv-plan}\label{ssec:hv-chain}
+
+What is left of \cref{thm:hanselka} is one classical input. The theorem itself is
+\emph{proved} in Lean, by the chain below, from the $2$-divisibility of the class group of the
+complexified curve --- Hanselka's Theorem 4.1 --- and that divisibility, in the general form
+recalled below, is the project's only \lean{sorry}.
+
+\begin{milestone}[label=ms:hv-hanselka, colback=assumption, colframe=assumptionframe]{Hanselka's theorem}{HeltonVinnikov/Hanselka.lean}
+\begin{lstlisting}
+/-- Hanselka's theorem (arXiv:1610.06634, Theorem 1). -/
+theorem hanselka {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n)
+    (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f
+\end{lstlisting}
+Since \file{records/20260917_180012} this declaration is proved, by the chain below. What the
+file holds instead is the one statement that chain rests on, Hanselka's Theorem 4.1 ---
+restated, in the last part of the same session, for an arbitrary smooth affine curve instead of
+for the complexification of the curve of $f$:
+\begin{lstlisting}
+/-- Hanselka's Theorem 4.1: the class group of a Dedekind domain that is a finitely
+generated algebra over an algebraically closed field of characteristic zero --- the
+coordinate ring of a smooth affine curve --- is divisible. -/
+theorem classGroup_exists_pow_eq (k : Type*) {R : Type*} [Field k] [IsAlgClosed k]
+    [CharZero k] [CommRing R] [IsDedekindDomain R] [Algebra k R] [Algebra.FiniteType k R]
+    {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
+    ∃ D, D ^ n = C
+\end{lstlisting}
+No object of this package occurs in it, which is the point: a reader who wants to audit what
+the project assumes has one self-contained statement to check against the literature, rather
+than a predicate to unfold through three definitions and two \lean{Fact} instances. What the
+chain consumes is the instance of it for the rings Hanselka's proof meets, stated in
+\file{HeltonVinnikov/Main.lean} and, since the same session, \emph{proved} from the statement
+above:
+\begin{lstlisting}
+def IsClassGroupDivisible : Prop :=
+  ∀ (f : ℝ[X][X]) [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
+    [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]
+    (C : ClassGroup (ComplexNormalization f)), ∃ D, D ^ 2 = C
+
+theorem classGroupDivisible : IsClassGroupDivisible
+\end{lstlisting}
+The bridge is two steps, both proved. A Dedekind domain finitely generated over $\R$ in which
+$-1$ is a square contains $\R[i]\cong\C$, and generators over $\R$ generate over $\C$ too, so
+the assumption applies to it (\lean{classGroup_exists_pow_eq_of_isSquare_neg_one}); and $B[i]$
+is such a ring, being module-finite over $B$, which is module-finite over $\R[x]$.
+\deps{Milestone~\ms{ms:hv-bivariate}; and, for the proof, Milestones~\ms{ms:hv-irreducible}--\ms{ms:hv-main}.}\\
+\statusreduced{the divisibility of the class group of a smooth affine curve over an
+algebraically closed field, Hanselka's Theorem 4.1 (\lean{classGroup_exists_pow_eq}); the
+instance of it the chain uses, \lean{classGroupDivisible}, is proved from
+it}{records/20260917_180012}
+\end{milestone}
+
+\begin{leannote}
+The detour through $\R$ is not cosmetic. Giving a \emph{concrete} ring $R$ a $\C$-algebra
+structure when it already carries an $\R$-algebra structure sets off Mathlib's
+\lean{Algebra.complexToReal}, the instance that makes every $\C$-algebra an $\R$-algebra:
+its priority $900$ beats the $500$ of \lean{Subalgebra.algebra'}, so the $\R$-structure $R$
+already had is silently replaced by a different one, and the scalar tower over $\R[x]$ --- true
+for the old structure by definition --- is no longer found. In
+\lean{classGroup_exists_pow_eq_of_isSquare_neg_one} the ring is a variable and its
+$\R$-algebra structure is a local instance, which outranks every global one, so introducing the
+$\C$-structure inside the proof is harmless. This is the general lesson that a structure one
+adds to an abstract variable is under one's control and the same structure added to a concrete
+type is not.
+\end{leannote}
+
+The chain below is the proof of \cref{ssec:hv-algebraic} cut into pieces, in dependency order.
+Each box says what it costs, because the costs are very unequal: two of them are ordinary
+Mathlib developments, one is a research-scale import.
+
+\begin{milestone}[label=ms:hv-irreducible]{Reduction to an irreducible factor}{HeltonVinnikov/Irreducible.lean}
+A symmetric spectral representation of a product is the block sum of representations of the
+factors, and a monic factor of a real-rooted family is real rooted, so \cref{thm:hanselka} may
+be proved for $f$ irreducible. The reduction is stated with the irreducible case as a
+hypothesis, so that it carries no \lean{sorry} of its own and Milestone~\ms{ms:hv-main} closes
+\lean{hanselka} by supplying that case:
+\begin{lstlisting}
+theorem hanselka_of_irreducible
+    (H : ∀ {n : ℕ} {f : ℝ[X][X]}, f.Monic → f.natDegree = n → RealRootedFamily f →
+      Irreducible f → ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f)
+    {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f
+\end{lstlisting}
+The proof is a strong induction on the degree. A monic $f$ that is neither $1$ nor irreducible
+is $gh$ with $g$, $h$ monic of positive degree --- this is Mathlib's
+\lean{Polynomial.Monic.irreducible_iff_natDegree}, which already moves the unit leading
+coefficients of an arbitrary factorization across. Both are real-rooted families
+(\lean{RealRootedFamily.of_mul_left}, \lean{of_mul_right}), and the block sum
+$\begin{psmallmatrix}M_1&0\\0&M_2\end{psmallmatrix}$ of their representations, reindexed along
+$\operatorname{Fin} a\oplus\operatorname{Fin} b\simeq \operatorname{Fin}(a+b)$, is symmetric
+with characteristic polynomial $gh$ (\lean{Matrix.exists_isSymm_charpoly_eq_mul}, from
+\lean{Matrix.charpoly_fromBlocks_zero₁₂} and \lean{Matrix.charpoly_reindex}; with the empty
+matrix for the case $f=1$, \lean{Matrix.exists_isSymm_charpoly_eq_one}. Both are facts about
+Mathlib's objects over any commutative ring and live in
+\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean}). Gauss's lemma is \emph{not} needed
+for the reduction itself: \lean{Irreducible f} in $\R[x][t]$ is what the induction produces.
+It is needed to hand the irreducible case to Hanselka's proof, which works in the field
+$L=\R(x)[t]/(f)$ and so wants $f$ irreducible over $\R(x)$; for a monic polynomial over the
+integrally closed domain $\R[x]$ the two are equivalent
+(\lean{Polynomial.Monic.irreducible_iff_irreducible_map_fraction_map}), and
+\lean{hanselka_of_irreducible_ratFunc} restates the reduction with the hypothesis
+\lean{Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ)))} for Milestone~\ms{ms:hv-main} to use.
+\deps{Milestone~\ms{ms:hv-bivariate}.}\\
+\statusdone{\lean{hanselka_of_irreducible}, \lean{hanselka_of_irreducible_ratFunc}; in
+\file{ToMathlib/}, \lean{Matrix.exists_isSymm_charpoly_eq_mul} and
+\lean{Matrix.exists_isSymm_charpoly_eq_one}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-sylvester]{Sylvester's theorem for the trace form}{HeltonVinnikov/Sylvester.lean}
+The signature of the trace form of $K[t]/(f)$ over an ordered field $K$ is the number of distinct
+roots of $f$ in the real closure (Hanselka's Lemma 1.1), and its corollary: $f$ is real rooted at
+a point of the real spectrum iff the trace form is positive semidefinite there (his
+Corollary 3.1). Mathlib has \lean{Algebra.traceForm}, \lean{QuadraticForm.sigPos} and Sylvester's
+law of inertia (\file{Mathlib/LinearAlgebra/QuadraticForm/Signature.lean}) but not this. It is
+proved over $K=\R$, the one ordered field the subproject needs, where the real closure is $\R$
+itself and the roots live in $\C$; with $S$ the set of distinct complex roots of a monic $f$,
+$Q(x)=\operatorname{Tr}(x^2)$ the trace form of $\R[t]/(f)$, and \lean{sigPos}, \lean{sigNeg}
+Mathlib's positive and negative indices,
+\begin{lstlisting}
+theorem AdjoinRoot.sigPos_traceForm (hf : f.Monic) :
+    sigPos (Algebra.traceForm ℝ (AdjoinRoot f)).toQuadraticMap =
+      ((f.aroots ℂ).toFinset.filter fun z ↦ 0 ≤ z.im).card
+theorem AdjoinRoot.sigNeg_traceForm (hf : f.Monic) :
+    sigNeg (Algebra.traceForm ℝ (AdjoinRoot f)).toQuadraticMap =
+      ((f.aroots ℂ).toFinset.filter fun z ↦ 0 < z.im).card
+\end{lstlisting}
+so that the signature $\operatorname{sigPos}-\operatorname{sigNeg}$ is the number of distinct
+real roots (\lean{sigPos_traceForm_eq_sigNeg_add_card}, Lemma 1.1) and the rank
+$\operatorname{sigPos}+\operatorname{sigNeg}$ the number of distinct complex roots
+(\lean{sigPos_add_sigNeg_traceForm}); in particular $Q$ is positive semidefinite iff $f$ has
+only real roots (\lean{traceForm_nonneg_iff_splits}, Corollary 3.1 at the real point) and
+positive definite iff $f$ has $n$ distinct real roots (\lean{traceForm_posDef_iff}, the model
+case of \cref{ssec:hv-algebraic}). The proof is the classical one. The trace formula
+$\operatorname{Tr}(g)=\sum_{z}m_z\,g(z)$, the sum over the complex roots with multiplicity,
+gives $Q(x)=\sum_{z\in S}m_z\operatorname{Re}(x(z)^2)
+=\sum_{z\in S}m_z\big(\operatorname{Re}x(z)^2-\operatorname{Im}x(z)^2\big)$, and the values at
+conjugate roots are conjugate. Each bound on the inertia is then a subspace: the real parts of
+the values at the roots with $\operatorname{Im}z\ge0$ cut out a subspace of codimension at most
+$\#\{\operatorname{Im}z\ge0\}$ on which $Q\le0$, the imaginary parts at the roots with
+$\operatorname{Im}z>0$ one of codimension at most $\#\{\operatorname{Im}z>0\}$ on which
+$Q\ge0$, and real Lagrange interpolation produces elements that are $1$ (resp.\ $i$) at one root
+and its conjugate and $0$ at the others, which span a positive (resp.\ negative) definite
+subspace of the complementary dimension; Mathlib's
+\lean{QuadraticForm.sigPos_add_finrank_le_of_nonpos} and \lean{le_sigPos_of_posDef} turn the
+four into the two equalities. No orthogonal basis is ever constructed. The trace formula is the
+part that Mathlib lacks (it has only the case $g=t$, \lean{PowerBasis.trace_gen_eq_sum_roots},
+and only for field extensions): it is proved for $K[t]/(f)$ over any field $K$ over which $f$
+splits, by induction on the degree, splitting off the full multiplicity of one root with the
+Chinese remainder theorem $K[t]/(pq)\simeq K[t]/(p)\times K[t]/(q)$ and computing the trace on
+$K[t]/((t-a)^m)$ as $m\,g(a)$ because $t-a$ is nilpotent there; the trace commutes with base
+change along any ring homomorphism (\lean{AdjoinRoot.map_trace_mk}), which carries it from
+$\R$ to $\C$ and, below, from $\R[x]$ to its real points. All of this is about Mathlib's objects
+and is in \file{ToMathlib/} (\file{RingTheory/Trace/Signature.lean}, \file{RingTheory/Trace/Basic.lean},
+\file{RingTheory/AdjoinRoot.lean}, \file{Analysis/Complex/Polynomial/Basic.lean},
+\file{LinearAlgebra/QuadraticForm/Signature.lean}). What \file{HeltonVinnikov/Sylvester.lean}
+states is Corollary 3.1 in the subproject's vocabulary, at the real point and, for $A=\R[x]$,
+at every real point $a$ of the real spectrum:
+\begin{lstlisting}
+theorem realRooted_iff_traceForm_nonneg {f : ℝ[X]} (hf : f.Monic) :
+    RealRooted f ↔ ∀ x, 0 ≤ Algebra.traceForm ℝ (AdjoinRoot f) x x
+
+theorem realRootedFamily_iff_eval_trace_nonneg {f : ℝ[X][X]} (hf : f.Monic) :
+    RealRootedFamily f ↔ ∀ (a : ℝ) (g : ℝ[X][X]),
+      0 ≤ (Algebra.trace ℝ[X] (AdjoinRoot f) (AdjoinRoot.mk f g * AdjoinRoot.mk f g)).eval a
+\end{lstlisting}
+The second is the form in which the proof of \cref{thm:hanselka} uses Sylvester
+(Milestone~\ms{ms:hv-main}, Hanselka's \S5): the scaled trace form $\operatorname{Tr}(abc)$ with
+$c$ a sum of squares is positive semidefinite at the real points, so the constants on the
+diagonal of a Harder--Djokovi\'c basis (Milestone~\ms{ms:hv-harder}) are positive. The passage
+from this statement, about $\R[x][t]/(f)$, to the scaled trace form on a fractional ideal, whose
+elements have denominators, goes through $\R((x))$; that is the one step of the assembly that is
+not bookkeeping, and it is described in Milestone~\ms{ms:hv-main}. Hanselka's
+general statement, over an arbitrary ordered field and at an arbitrary point of the real
+spectrum, is not formalized: Mathlib has neither real closures nor the real spectrum, and the
+subproject needs only $\R$ and the real points of $\R[x]$.
+\deps{--}\\
+\statusdone{\lean{realRooted_iff_traceForm_nonneg}, \lean{realRootedFamily_iff_eval_trace_nonneg};
+in \file{ToMathlib/}, Sylvester's theorem \lean{AdjoinRoot.sigPos_traceForm_eq_sigNeg_add_card}
+with its corollaries, the trace formula \lean{AdjoinRoot.trace_mk_eq_sum_roots}, and real
+interpolation \lean{Polynomial.exists_aeval_eq_of_conj_mem}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-hensel]{Hensel's factorization lemma}{ToMathlib/RingTheory/PowerSeries/}
+Mathlib's \file{RingTheory/Henselian.lean} lifts \emph{roots} from the residue field of a
+complete local ring, and its own docstring says that lifting \emph{factorizations} is not done.
+Newton--Puiseux needs the factorization form, and only in the case where the residual
+factorization is $Y^m$ times a unit --- which is exactly Weierstrass preparation, and that
+Mathlib does have: \lean{PowerSeries.exists_isWeierstrassFactorization} writes a power series
+over a complete local ring whose image in the residue field is nonzero as a distinguished
+polynomial times a unit. Read inside the polynomial ring it gives
+\begin{lstlisting}
+theorem Polynomial.Monic.exists_monic_mul_of_notMem_maximalIdeal {A : Type*}
+    [CommRing A] [IsLocalRing A] [IsAdicComplete (IsLocalRing.maximalIdeal A) A]
+    {f : A[X]} (hf : f.Monic) {m : ℕ}
+    (hlt : ∀ i < m, f.coeff i ∈ IsLocalRing.maximalIdeal A)
+    (hm : f.coeff m ∉ IsLocalRing.maximalIdeal A) :
+    ∃ P Q : A[X], P.Monic ∧ P.natDegree = m ∧ Q.Monic ∧ f = P * Q
+\end{lstlisting}
+The two hypotheses say that the reduction of $f$ modulo the maximal ideal has order exactly $m$;
+no bound $m\le\deg f$ has to be assumed, because the leading coefficient of $f$ is a unit and so
+forces one. The only work beyond citing Weierstrass preparation is that the distinguished factor
+divides $f$ \emph{in $A[Y]$} and not merely in the power series ring $A[[Y]]$, and that is
+Mathlib's \lean{Polynomial.IsDistinguishedAt.algEquivQuotient}, the isomorphism
+$A[Y]/(P)\simeq A[[Y]]/(P)$.
+
+Weierstrass preparation is stated for a ring complete with respect to
+\lean{IsLocalRing.maximalIdeal}; Mathlib knows that $k[[x]]$ is complete for the ideal $(x)$ and,
+separately, that its maximal ideal \emph{is} $(x)$, but never puts the two together, so the
+instance is in \file{ToMathlib/} as well.
+\deps{--}\\
+\statusdone{\lean{Polynomial.Monic.exists_monic_mul_of_notMem_maximalIdeal}, in
+\file{ToMathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean}, with the completeness
+instance for the maximal ideal of \lean{k[[X]]} in
+\file{ToMathlib/RingTheory/AdicCompletion/Completeness.lean}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-puiseux]{The Newton--Puiseux theorem}{ToMathlib/RingTheory/PowerSeries/}
+Let $K$ be algebraically closed of characteristic zero. A monic polynomial in $Y$ whose
+coefficients are power series in $x$ need not have a root in $K[[x]]$ --- $Y^2-x$ does not --- but
+it always acquires one after the ramified substitution $x\mapsto x^e$, and then splits:
+\begin{lstlisting}
+variable {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
+
+theorem Polynomial.Monic.exists_isRoot_map_expand {f : K⟦X⟧[X]} (hf : f.Monic)
+    (hd : 0 < f.natDegree) :
+    ∃ (e : ℕ) (he : e ≠ 0) (y : K⟦X⟧),
+      (f.map (PowerSeries.expand (R := K) e he : K⟦X⟧ →+* K⟦X⟧)).IsRoot y
+
+theorem Polynomial.Monic.exists_map_expand_eq_prod {n : ℕ} {f : K⟦X⟧[X]}
+    (hf : f.Monic) (hfn : f.natDegree = n) :
+    ∃ (e : ℕ) (he : e ≠ 0) (y : Fin n → K⟦X⟧),
+      f.map (PowerSeries.expand (R := K) e he : K⟦X⟧ →+* K⟦X⟧)
+        = ∏ i, (X - C (y i))
+\end{lstlisting}
+Saying it with $x\mapsto x^e$ rather than with a field of Puiseux series is what makes the
+statement elementary: no new object has to be built, and \lean{PowerSeries.expand}, the
+substitution $\sum a_nx^n\mapsto\sum a_nx^{ne}$, is already in Mathlib.
+
+\paragraph{The proof.} Induction on the degree $n$. Three moves.
+
+First a \emph{Tschirnhaus shift}: replace $f(Y)$ by $f(Y+c)$ with
+$c=-f_{n-1}/n$, which is legitimate because the characteristic is zero, so that the coefficient
+of $Y^{n-1}$ is zero. In Lean this is \lean{Polynomial.taylor}, and what has to be computed is
+by how much a Taylor shift moves the second coefficient; that computation,
+\lean{Polynomial.coeff_taylor_natDegree_sub_one}, is a general fact about polynomials and lives
+with \lean{Polynomial.coeff_taylor_natDegree} in \file{ToMathlib/}.
+
+If the constant coefficient is now zero then $0$ is a root and there is nothing to do. Otherwise
+comes the \emph{Newton polygon}. Writing $f=Y^n+\sum_{j<n}a_jY^j$, choose an index $j_0<n$ with
+$a_{j_0}\neq0$ minimising $v(a_j)/(n-j)$, where $v$ is the order of vanishing at $x=0$, and put
+$q=n-j_0$ and $p=v(a_{j_0})$. Substituting $x\mapsto x^q$ and $Y\mapsto x^pY$ and dividing by
+$x^{np}$ leaves a polynomial that is again monic of degree $n$ and whose coefficients are again
+power series --- that last point is exactly the minimality of the slope. This is
+\lean{Polynomial.newtonShift}, and what it computes is the identity
+\lean{Polynomial.map_expand_comp}. Note that $p$ and $q$ are read off one vertex and are
+\emph{not} put in lowest terms; nothing needs them to be coprime, and a \lean{Nat.gcd} is
+avoided. The minimisation is over a \lean{Finset} with objective in $\Q$, so that the two
+slopes can be compared by \lean{div_le_div_iff}$_0$ without leaving the ordered field.
+
+The substituted polynomial reduces modulo $x$ to a monic $g\in K[Y]$ of degree $n$ whose
+coefficient at $j_0$ is nonzero and whose coefficient at $n-1$ is still zero. So $g$ is not
+$(Y-a)^n$ for any $a$: if it were, the Tschirnhaus computation applied to $g$ would give
+$na=0$, hence $a=0$, hence $g=Y^n$, which has no $Y^{j_0}$. Therefore a root $a$ of $g$ --- there
+is one, $K$ being algebraically closed --- has multiplicity $m$ with $1\le m<n$. Shifting $a$ to
+the origin and applying Milestone~\ms{ms:hv-hensel} splits off a monic factor of degree exactly
+$m$, and the induction hypothesis applies to it.
+
+The three substitutions are then undone: \lean{Polynomial.isRoot_map_of_taylor} and
+\lean{Polynomial.isRoot_map_expand_of_newtonShift} carry a root backwards, and Mathlib's
+\lean{PowerSeries.expand_mul_eq_comp}, in its ring-homomorphism form
+\lean{PowerSeries.expand_comp_expand}, composes the two ramifications into one. The splitting
+form follows by dividing off one linear factor at a time.
+
+What the proof does \emph{not} do is build the field of Puiseux series, define a Newton polygon
+as a geometric object, or use a valuation: the only ingredients are the order of a power series
+(\lean{PowerSeries.order}), division by a power of $x$ (\lean{PowerSeries.divXPow}, a
+generalisation of Mathlib's \lean{PowerSeries.divXPowOrder}), and Hensel. The Newton
+substitution itself is defined over any commutative ring; only the descent needs the field to
+be algebraically closed and of characteristic zero.
+\deps{Milestone~\ms{ms:hv-hensel}.}\\
+\statusdone{\lean{Polynomial.Monic.exists_isRoot_map_expand},
+\lean{Polynomial.Monic.exists_map_expand_eq_prod}, both in
+\file{ToMathlib/RingTheory/PowerSeries/NewtonPuiseux.lean}; with \lean{Polynomial.newtonShift},
+\lean{PowerSeries.divXPow} and \lean{Polynomial.coeff_taylor_natDegree_sub_one} in
+\file{ToMathlib/}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-laurent]{Newton--Puiseux over Laurent series}{ToMathlib/RingTheory/}
+The same theorem one field up. The fraction field of $K[[x]]$ is $K((x))$, which Mathlib has as
+\lean{LaurentSeries K}, an abbreviation for \lean{HahnSeries ℤ K}. Mathlib's own notation for it
+uses a bracket that this book's fonts have no glyph for, so the listings spell the type out.
+\begin{lstlisting}
+variable {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
+
+theorem LaurentSeries.exists_splits_map_expand
+    {f : (LaurentSeries K)[X]} (hf : f.Monic) :
+    ∃ (e : ℕ) (he : e ≠ 0), (f.map (LaurentSeries.expand K e he)).Splits
+
+theorem LaurentSeries.exists_isRoot_map_expand
+    {f : (LaurentSeries K)[X]} (hf : f.Monic) (hd : 0 < f.natDegree) :
+    ∃ (e : ℕ) (he : e ≠ 0) (y : LaurentSeries K),
+      (f.map (LaurentSeries.expand K e he)).IsRoot y
+\end{lstlisting}
+This is the statement that the field of Puiseux series over $K$ is algebraically closed, and it
+is still said without building that field: \lean{LaurentSeries.expand}, the substitution
+$x\mapsto x^{e}$, stands in for the inclusion of $K((x))$ into $K((x^{1/e}))$.
+
+Two things change from Milestone~\ms{ms:hv-puiseux}. First, $K((x))$ is a field, so the
+conclusion can be Mathlib's \lean{Polynomial.Splits}, which the power series form could not
+use; the splitting is therefore the theorem here and the root form is a corollary of it.
+Second, the substitution has to be defined. A Laurent series is a \lean{HahnSeries} over the
+value group $\Z$, and $x\mapsto x^{e}$ is multiplication by $e$ on $\Z$, so
+\lean{HahnSeries.embDomainRingHom} gives it at once. It is a ring homomorphism and not an
+algebra homomorphism because $K((x))$ carries two \lean{Algebra K} instances --- one through
+\lean{HahnSeries.C}, one through \lean{HahnSeries.ofPowerSeries} --- that are equal but not
+definitionally so; a ring homomorphism is in any case what \lean{Polynomial.map} consumes.
+
+\paragraph{The proof.} Clear denominators and quote Milestone~\ms{ms:hv-puiseux}. Write
+$f=Y^n+\sum_{j<n}a_jY^j$ with $a_j\in K((x))$. Scaling the roots by $x^N$, which is Mathlib's
+\lean{Polynomial.scaleRoots}, multiplies $a_j$ by $x^{(n-j)N}$, and that is a power series as
+soon as $N\ge-v(a_j)$, because $n-j\ge1$ below the degree; the leading coefficient is untouched,
+so the result is still monic. This is
+\lean{LaurentSeries.exists_scaleRoots_single_mem_lifts}, and Mathlib's
+\lean{Polynomial.lifts} API then turns ``every coefficient is a power series'' into an honest
+monic polynomial over $K[[x]]$ of the same degree. Split that one, map the splitting down to
+$K((x))$ --- which is where \lean{LaurentSeries.expand} has to agree with
+\lean{PowerSeries.expand} across the coercion, the lemma
+\lean{LaurentSeries.expand_ofPowerSeries} --- and scale the roots back by $x^{-eN}$, which is
+legitimate because $x^{eN}$ is a unit of $K((x))$ and \lean{Polynomial.Splits.scaleRoots} is
+already in Mathlib.
+\deps{Milestone~\ms{ms:hv-puiseux}.}\\
+\statusdone{\lean{LaurentSeries.exists_splits_map_expand},
+\lean{LaurentSeries.exists_isRoot_map_expand} in
+\file{ToMathlib/RingTheory/LaurentSeries/NewtonPuiseux.lean}; with \lean{LaurentSeries.expand},
+\lean{LaurentSeries.exists_scaleRoots_single_mem_lifts} and the clearing of denominators in
+\file{ToMathlib/RingTheory/LaurentSeries.lean}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-ramified]{The finite extensions of $K((x))$}{ToMathlib/RingTheory/LaurentSeries/}
+The classification Hanselka's proof of Lemma 3.4 rests on (Milestone~\ms{ms:hv-unramified}),
+proved here over an algebraically closed field of characteristic zero --- which, as
+Milestone~\ms{ms:hv-realsplit} shows, is as far as the chain needs it to go. There is still no new field to build: the
+extension $K((x))\subseteq K((x^{1/e}))$ is $K((x))$ regarded as an extension of itself along
+$x\mapsto x^{e}$, which is \lean{LaurentSeries.expand} from Milestone~\ms{ms:hv-laurent}, so the
+statement is that every finite extension is isomorphic to $K((x))$ as an algebra over that map.
+\begin{lstlisting}
+variable {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
+variable {L : Type*} [Field L] [Algebra (LaurentSeries K) L]
+  [FiniteDimensional (LaurentSeries K) L]
+
+theorem LaurentSeries.exists_ringEquiv_expand :
+    ∃ (e : ℕ) (he : e ≠ 0) (φ : L ≃+* LaurentSeries K), ∀ z : LaurentSeries K,
+      φ (algebraMap (LaurentSeries K) L z) = LaurentSeries.expand K e he z
+\end{lstlisting}
+
+\paragraph{Two facts about the ramified extension.} The first is its degree. Splitting a Laurent
+series by the residue class of its exponent modulo $e$ writes it as
+$\sum_{j<e}c_j(x^{e})\,x^{j}$ with $c_j\in K((x))$, uniquely, so $1,x,\dots,x^{e-1}$ is a basis
+and $[K((x)):K((x^{e}))]=e$ (\lean{LaurentSeries.finrank_fieldRange_expand}); the decomposition
+itself is proved for power series, where no well-ordering has to be checked, and transported by
+multiplying by a large power of $x$. The second is the Galois action. For a unit $u$ the map
+$\sum a_nx^n\mapsto\sum u^na_nx^n$ is a ring automorphism --- \lean{LaurentSeries.rescale}, the
+Laurent analogue of Mathlib's \lean{PowerSeries.rescale}, which cannot be used because the
+exponents are negative --- and rescaling by a primitive $e$-th root of unity fixes exactly the
+series in $x^{e}$ (\lean{LaurentSeries.rescale_eq_self_iff}). So the $e$ rescalings are $e$
+automorphisms of $K((x))$ over $K((x^{e}))$.
+
+\paragraph{The proof} is Newton--Puiseux plus a count, and needs no Galois correspondence. A
+generator $\alpha$ of $L$ has a minimal polynomial with a root $y\in K((x))$ after some
+$x\mapsto x^{e}$ (Milestone~\ms{ms:hv-laurent}), so $L$ embeds in $K((x^{1/e}))$; take $e$
+least. Then no rescaling by an $e$-th root of unity other than the identity fixes $y$: one that
+did would make $y$ a series in $x^{d}$ for $d=\operatorname{ord}u>1$, and $e/d$ would do. Hence
+the $e$ rescalings send $y$ to $e$ \emph{distinct} roots of its minimal polynomial over
+$K((x^{e}))$, so $y$ has degree at least $e$ there; but the whole of $K((x))$ has degree exactly
+$e$, so $K((x^{e}))(y)$ is everything and the embedding is onto.
+
+\paragraph{Over $\R$} the same argument gives, for any $f:R\to C$ into an algebraically closed
+field of characteristic zero, an embedding of every finite extension of $R((x))$ into
+$C((x^{1/e}))$ --- for $\R\subseteq\C$, the statement that every finite extension of $\R((x))$
+lies in a field of complex Puiseux series:
+\begin{lstlisting}
+theorem LaurentSeries.exists_ringHom_mapRingHom (f : R →+* C) :
+    ∃ (e : ℕ) (he : e ≠ 0) (ψ : M →+* LaurentSeries C), ∀ z : LaurentSeries R,
+      ψ (algebraMap (LaurentSeries R) M z)
+        = LaurentSeries.expand C e he (HahnSeries.mapRingHom f z)
+\end{lstlisting}
+Identifying that image --- it is the whole of $C((x^{1/e}))$, or the fixed field of an
+involution $\overline{\phantom{u}}\circ\rho_\zeta$, which after rescaling by a square root of
+$\zeta$ is $\R((x^{1/e}))$ up to the sign of $x$ --- would be the descent of the classification
+from $\C((x))$ to $\R((x))$. It is deliberately \emph{not} carried out: the only thing the
+chain wanted it for is Hanselka's Lemma 3.4, and the rescalings prove that lemma directly
+(Milestone~\ms{ms:hv-realsplit}).
+\deps{Milestone~\ms{ms:hv-laurent}.}\\
+\statusdone{\lean{LaurentSeries.exists_ringEquiv_expand},
+\lean{LaurentSeries.exists_ringHom_mapRingHom} in
+\file{ToMathlib/RingTheory/LaurentSeries/FiniteExtension.lean}; with
+\lean{LaurentSeries.rescale}, \lean{LaurentSeries.basisExpand} and
+\lean{LaurentSeries.finrank_fieldRange_expand} in \file{ToMathlib/}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-realsplit]{Splitting over $\R((x))$}{ToMathlib/RingTheory/LaurentSeries/Real.lean}
+Hanselka's Lemma 3.4, the second of the two lemmas Milestone~\ms{ms:hv-unramified} rests on:
+over $\R((x))$ every real rooted polynomial splits into linear factors. Real rootedness over an
+ordered field means that the roots lie in the real closure, and the real closure of $\R((x))$
+for either of its two orderings is the field of real Puiseux series, the union of the
+$\R((x^{1/e}))$ --- so, in the vocabulary of Milestone~\ms{ms:hv-laurent}, the hypothesis is
+that $f$ splits after $x\mapsto x^{e}$, once for each ordering. The two orderings differ by
+$x\mapsto-x$, which is the rescaling $\rho_{-1}$ of Milestone~\ms{ms:hv-ramified}, so the second
+hypothesis is the first one applied to $f$ with its coefficients rescaled:
+\begin{lstlisting}
+theorem LaurentSeries.splits_of_splits_map_expand_rescale_neg_one
+    {f : (LaurentSeries ℝ)[X]} {e : ℕ} (he : e ≠ 0)
+    (hsplit : (f.map (LaurentSeries.expand ℝ e he)).Splits) {d : ℕ} (hd : d ≠ 0)
+    (hsplit' : ((f.map (LaurentSeries.rescale (-1))).map
+      (LaurentSeries.expand ℝ d hd)).Splits) :
+    f.Splits
+\end{lstlisting}
+Both hypotheses are needed, and the statement does not mention the real closure at all: nothing
+in the file constructs one, exactly as Milestone~\ms{ms:hv-puiseux} constructs no field of
+Puiseux series. The example to keep in mind is $t^{2}-x$, which splits over $\R((x^{1/2}))$ but
+not over $\R((x))$; it is the second hypothesis that fails for it, as it must, since $-x$ is a
+square for one ordering only.
+
+\paragraph{The proof} is the orbit argument of Milestone~\ms{ms:hv-ramified} run over $\C$, and
+it uses no classification of the finite extensions of $\R((x))$. Let $\zeta$ be a primitive
+$e$-th root of unity. The rescaling $\rho_\zeta$ fixes every coefficient of $f$ after
+$x\mapsto x^{e}$, so it permutes the roots; all of them are real by hypothesis, so
+$\zeta^{n}y_n$ is real for every root $y$ and every $n$, and a real root of unity is $\pm1$, so
+$y_n=0$ unless $e\mid 2n$. Hence $f$ splits already over $\R((x^{1/2}))$
+(\lean{LaurentSeries.splits_map_expand_two}). The second ordering then removes the remaining
+square root: the substitution $x\mapsto -x$ becomes, after $x\mapsto x^{2}$, the rescaling by
+the square root $i$ of $-1$ --- the passage from one square root of $x$ to the other --- and the
+same comparison of coefficients forces $y_n=0$ for odd $n$, which is splitting over $\R((x))$.
+
+Both descents are the same lemma, \lean{Polynomial.splits_of_splits_map}: a polynomial splits as
+soon as its image under an injective change of coefficients splits and every root of that image
+comes from the source. Here the change of coefficients is $x\mapsto x^{e}$ and the condition on
+the roots is \lean{LaurentSeries.mem_range_expand_iff}.
+\deps{Milestones~\ms{ms:hv-laurent}, \ms{ms:hv-ramified}.}\\
+\statusdone{\lean{LaurentSeries.splits_of_splits_map_expand_rescale_neg_one},
+\lean{LaurentSeries.splits_map_expand_two} in
+\file{ToMathlib/RingTheory/LaurentSeries/Real.lean}; with
+\lean{Polynomial.splits_of_splits_map} in \file{ToMathlib/Algebra/Polynomial/Splits.lean},
+\lean{LaurentSeries.expand_rescale} and \lean{LaurentSeries.mapRingHom_rescale} in
+\file{ToMathlib/RingTheory/LaurentSeries.lean}, and
+\lean{IsPrimitiveRoot.dvd_two_mul_of_im_zpow_eq_zero} in
+\file{ToMathlib/RingTheory/RootsOfUnity/Complex.lean}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-laurentsplit]{From the real points to $\R((x))$}{HeltonVinnikov/Unramified.lean}
+Hanselka's Lemma 3.3, and with it the first of the two steps of
+Milestone~\ms{ms:hv-unramified}: a monic $f\in\R[x][t]$ whose fibers $f(a,t)$ are all real
+rooted splits into linear factors over the Laurent series field $\R((x))$.
+\begin{lstlisting}
+theorem RealRootedFamily.exists_splits_map_expand
+    (hf : f.Monic) (hr : RealRootedFamily f) :
+    ∃ (e : ℕ) (he : e ≠ 0), ((f.map (algebraMap ℝ[X] (LaurentSeries ℝ))).map
+      (LaurentSeries.expand ℝ e he)).Splits
+
+theorem RealRootedFamily.splits_map (hf : f.Monic) (hr : RealRootedFamily f) :
+    (f.map (algebraMap ℝ[X] (LaurentSeries ℝ))).Splits
+\end{lstlisting}
+The first is Lemma 3.3 in the vocabulary of Milestone~\ms{ms:hv-laurent}: ``real rooted over
+$\R((x))$'' means that the roots lie in the real closure, and that is, concretely, that the
+polynomial splits after the substitution $x\mapsto x^{e}$ for some $e$. The second adds Lemma
+3.4 (Milestone~\ms{ms:hv-realsplit}), which descends from $\R((x^{1/e}))$ to $\R((x))$ once the
+same is known for the second ordering, that is, for $f(-x,t)$;
+\lean{RealRootedFamily.splits_map_comp_X_add_C} is the same statement at an arbitrary real point
+$a$, by the substitution $x\mapsto x+a$, which is the form Corollary 3.5 wants.
+
+\paragraph{The proof.} Hanselka argues with the preordering of $\R(x)$ generated by
+$\varepsilon\pm x$: diagonalize the Hermite matrix over $\R(x)$, observe that the diagonal
+entries are nonnegative on $(-\varepsilon,\varepsilon)$ and hence lie in that preordering, which
+both orderings of $\R((x))$ make positive. Here it is the trace form throughout, in two halves,
+and neither the preordering nor a diagonalization appears.
+
+\emph{Positivity transfers from the real points to $\R((x))$.}
+Milestone~\ms{ms:hv-sylvester} says that the trace form of $\R[x][t]/(f)$ is positive
+semidefinite at every real point. Order $\R((x))$ lexicographically --- a series is positive when
+its lowest nonzero coefficient is, which is the ordering that makes $x$ a positive infinitesimal
+(\file{Mathlib/RingTheory/HahnSeries/Lex.lean}) --- and the transfer is an approximation.
+Multiplying the argument by a power of $x$, which is a square and so changes no sign, makes its
+coefficients power series; truncating them at order $M$ changes the trace by a multiple of
+$x^{M}$, because the trace commutes with the reduction modulo $x^{M}$
+(\lean{AdjoinRoot.map_trace_mk}); and a truncation is a polynomial, where the hypothesis applies.
+Since a real polynomial that is nonnegative at every real point has a nonnegative lowest
+coefficient, the value is nonnegative to order $M$ for every $M$, hence nonnegative
+(\lean{AdjoinRoot.nonneg_toLex_trace_mul_self}).
+
+\emph{A polynomial that does not split makes the trace form negative.} This is the half of
+Sylvester's theorem that counts nothing, over a pair $R\subseteq R[i]$ instead of
+$\R\subseteq\C$ (\lean{AdjoinRoot.exists_trace_mk_mul_self_eq_neg}). Newton--Puiseux
+(Milestone~\ms{ms:hv-laurent}) splits $f$ over $\C((x^{1/e}))$, which is
+$\R((x^{1/e}))[i]$ coefficientwise, so a monic irreducible factor of degree $>1$ over
+$\R((x^{1/e}))$ is the minimal polynomial of a root $z=\alpha+\beta i$ with $\beta\neq0$, that
+is, the quadratic $(t-\alpha)^{2}+\beta^{2}$; and the element of the quotient that is
+$t-\alpha$ at that factor and $0$ at the others --- a B\'ezout combination, not an interpolation
+--- has trace $-2m\beta^{2}$, with $m$ the multiplicity of the factor. In an ordered field that
+is negative, contradicting the first half. No signature is computed and no orthogonal basis is
+built, so Milestone~\ms{ms:hv-sylvester} does not have to be redone over $\R((x))$.
+
+Running the two halves over $\R((x^{1/e}))$, where $f(x^{e},t)$ is again a real rooted family,
+gives Lemma 3.3.
+\deps{Milestones~\ms{ms:hv-sylvester}, \ms{ms:hv-laurent}, \ms{ms:hv-realsplit}.}\\
+\statusdone{\lean{RealRootedFamily.exists_splits_map_expand}, \lean{splits_map} and
+\lean{splits_map_comp_X_add_C} in \file{HeltonVinnikov/Unramified.lean}; in \file{ToMathlib/},
+\lean{AdjoinRoot.nonneg_toLex_trace_mul_self}, \lean{AdjoinRoot.exists_trace_mk_mul_self_eq_neg},
+\lean{LaurentSeries.nonneg_toLex_ofPowerSeries},
+\lean{Polynomial.coeff_nonneg_of_forall_eval_nonneg}, \lean{HahnSeries.zero_lt_toLex_iff} and
+\lean{Polynomial.splits_of_splits_map}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-unramified]{No real ramification}{HeltonVinnikov/Unramified.lean}
+Hanselka's Corollary 3.5: a real rooted $f$ splits into linear factors over $\R((x-a))$ for
+every real $a$ (Milestone~\ms{ms:hv-laurentsplit}), hence the $(x-a)$-adic valuation is
+unramified in $L|K$, hence no real prime divides the different (\cref{ssec:hv-algebraic},
+item~\ref{it:han-ram}). In the vocabulary of Milestone~\ms{ms:hv-codifferent}, with $B$ the
+normalization:
+\begin{lstlisting}
+theorem RealRootedFamily.not_dvd_differentIdeal (hf : f.Monic)
+    (hr : RealRootedFamily f) (a : ℝ) (P : Ideal (Normalization f))
+    [P.IsPrime] (hP : algebraMap ℝ[X] (Normalization f) (X - C a) ∈ P) :
+    ¬ P ∣ differentIdeal ℝ[X] (Normalization f)
+\end{lstlisting}
+Reading this through Dedekind's different theorem --- Hanselka's Lemma 2.3, which is Mathlib's
+\lean{not_dvd_differentIdeal_iff} --- gives the same statement as
+\lean{Algebra.IsUnramifiedAt}, and that is \lean{RealRootedFamily.isUnramifiedAt}. The form
+above is the one \cref{ms:hv-main} uses, since what it needs is that the codifferent has even
+order at every real prime, and order zero is even.
+
+\paragraph{Hanselka's proof is local and was thought to block this milestone.} The completion
+$L_w$ at a place $w$ over $v=(x-a)$ is a factor of $L\otimes_KK_v$, and $L\otimes_KK_v=K_v[t]/(f)$
+is a product of copies of $K_v$ by the splitting, so every factor has degree one and $e(w|v)=1$.
+Mathlib has both ends of that argument --- $\R((x))$ is the completion of $\R(x)$ at $(x)$
+(\lean{LaurentSeries.ratfuncAdicComplRingEquiv}), and a prime missing from the different is
+exactly an unramified one --- but not its middle, the decomposition
+$L\otimes_KK_v\cong\prod_wL_w$ of a finite extension over a completion, which Mathlib does not
+have in any form and which is a development in its own right.
+
+\paragraph{What replaces it} is the splitting itself. Over $K_v=\R((x-a))$ the polynomial $f$
+has $n$ distinct roots, so there are $n$ embeddings $\sigma_1,\dots,\sigma_n\colon L\to K_v$ over
+$K$ --- no tensor product, no completion of $L$ --- and the whole argument is carried by the
+matrix $M_{ji}=\sigma_j(b_i)$ of those embeddings on an $A$-basis $b_1,\dots,b_n$ of $B$. Two
+observations finish it.
+\begin{enumerate}[leftmargin=2em]
+\item \emph{$M$ is invertible modulo $x-a$.} If not, some $b=\sum c_ib_i$ with $c_i\in\R$ not all
+  zero has $\sigma_j(b)\in(x-a)\R[[x-a]]$ for every $j$. Then every root of the minimal
+  polynomial of $b$ over $K$ is one of the $\sigma_j(b)$ --- because a root gives an embedding of
+  $K(b)$, and the splitting extends it to $L$ --- so those roots all lie in $(x-a)\R[[x-a]]$, so
+  the coefficients of the minimal polynomial lie in the right powers of $x-a$ (it is a product of
+  linear factors, and its coefficients are the elementary symmetric functions of the roots), so
+  $b/(x-a)$ satisfies a monic polynomial over $A$ and is again in $B$. That contradicts the
+  independence of the $b_i$. \emph{This is the one step that uses that $B$ is the full integral
+  closure}, and it is the substitute for ``$e(w|v)=1$''.
+\item \emph{The discriminant is the square of $\det M$}, because the trace of $L|K$ is the sum
+  over the embeddings. So the discriminant of the basis does not vanish at $a$; and the
+  discriminant lies in the different ideal, so the different is not contained in any prime over
+  $x-a$.
+\end{enumerate}
+The ``completion'' $\R[[x-a]]\subseteq\R((x-a))$ enters only through four elementary properties
+of $\R[x]\to\R[[x]]$, $p\mapsto p(x+a)$: that $x-a$ stays prime and maximal, that the residue
+field does not grow, and that divisibility by powers of $x-a$ is reflected. They are the
+hypotheses of the general statement, which knows nothing about Laurent series:
+\begin{lstlisting}
+theorem not_dvd_differentIdeal_of_splits
+    (hsplit : ∀ x : L, ((minpoly K x).map (algebraMap K F)).Splits)
+    {π : A} (hπ0 : π ≠ 0) (hπmax : (Ideal.span {π} : Ideal A).IsMaximal)
+    (hπprime : Prime (algebraMap A O π))
+    (hπmax' : (Ideal.span {algebraMap A O π} : Ideal O).IsMaximal)
+    (hπres : ∀ z : O, ∃ c : A, algebraMap A O π ∣ z - algebraMap A O c)
+    (hπdvd : ∀ (c : A) (i : ℕ),
+      (algebraMap A O π) ^ i ∣ algebraMap A O c → π ^ i ∣ c)
+    (P : Ideal B) [P.IsPrime] (hP : algebraMap A B π ∈ P) :
+    ¬ P ∣ differentIdeal A B
+\end{lstlisting}
+\deps{Milestones~\ms{ms:hv-laurentsplit}, \ms{ms:hv-codifferent}.}\\
+\statusdone{\lean{RealRootedFamily.not_dvd_differentIdeal},
+\lean{RealRootedFamily.isUnramifiedAt}; in \file{ToMathlib/},
+\lean{not_dvd_differentIdeal_of_splits} and
+\lean{IsIntegralClosure.dvd_of_forall_algHom_dvd} in
+\file{RingTheory/DedekindDomain/SplitUnramified.lean}, with
+\lean{algebraMap_discr_mem_differentIdeal}, \lean{Algebra.trace_eq_sum_algHom},
+\lean{AlgHom.bijective_comp_of_splits},
+\lean{splits_map_minpoly_of_adjoin_simple_eq_top} and
+\lean{Polynomial.coeff_prod_X_sub_C_mem_pow}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-codifferent]{Scaled trace forms and the codifferent}{HeltonVinnikov/Codifferent.lean}
+Hanselka's \S2. For a finite extension $B|A$ of integral domains whose fraction fields $L|K$
+form a separable extension, the \emph{complementary module} of an $A$-submodule $M\subseteq L$
+is $M'=\{x\in L\mid \operatorname{Tr}_{L|K}(xM)\subseteq A\}$, and the codifferent is
+$\Delta(B|A)=B'$. Bender's lemma (his Lemma 2.1): for $c\in L^\times$ and an $A$-submodule $I$
+that spans $L$, the scaled trace form $\beta(a,b)=\operatorname{Tr}_{L|K}(abc)$ restricted to
+$I$ is unimodular --- $a\mapsto\beta(a,\cdot)$ is an isomorphism $I\to\operatorname{Hom}_A(I,A)$
+--- iff $cI=I'$, and, for $B$ a Dedekind domain and $I$ a fractional ideal, iff
+$cI^2=\Delta(B|A)$. His Lemma 2.3: a prime at which $B|A$ is unramified does not divide the
+different.
+
+Mathlib has all the objects: \lean{Submodule.traceDual} is $M'$, \lean{FractionalIdeal.dual}
+the same for fractional ideals, with \lean{dual_eq_mul_inv}, $I'=\Delta I^{-1}$, which is
+parts (b) and (c) of the lemma; \lean{differentIdeal} is the inverse of $\Delta$
+(\lean{coeIdeal_differentIdeal}); and \lean{LinearMap.BilinForm.dualSubmodule} is the dual of a
+lattice under any bilinear form, with the pairing \lean{dualSubmoduleToDual} of $I'$ against
+$I$ --- and a \lean{TODO} asking to show that this pairing is perfect when $I$ is a lattice,
+which is exactly part (a). Lemma 2.3 is Mathlib's \lean{not_dvd_differentIdeal_iff}
+(Dedekind's different theorem, with \lean{Algebra.IsUnramifiedAt}) and is not restated. What
+is formalized is therefore part (a), in Mathlib's generality:
+\begin{lstlisting}
+theorem LinearMap.BilinForm.bijective_dualSubmoduleToDual_comp_inclusion_iff
+    (hB : B.Nondegenerate) {N : Submodule R M} (hN : Submodule.span S (N : Set M) = ⊤)
+    (hN' : N ≤ B.dualSubmodule N) :
+    Function.Bijective ((B.dualSubmoduleToDual N).comp (Submodule.inclusion hN')) ↔
+      B.dualSubmodule N = N
+\end{lstlisting}
+for a nondegenerate form $B$ on a finite-dimensional vector space $M$ over
+$S=\operatorname{Frac}R$ and an $R$-lattice $N$: the $R$-valued restriction of $B$ to $N$ is
+unimodular iff $N$ is its own dual. Surjectivity of the pairing is the \lean{TODO}: an
+$R$-linear functional on $N$ extends to an $S$-linear one on $M$ because $M$ is the localization
+of $N$ at $R\setminus\{0\}$ (\lean{Submodule.isLocalizedModule_subtype}), and nondegeneracy
+represents it by an element, which lies in $N'$. Then the scaled form: its dual lattice is
+$c^{-1}I'$, the trace dual of $cI$ (\lean{dualSubmodule_traceForm_compLeft_mulLeft}), a
+fractional ideal is a lattice (\lean{FractionalIdeal.span_eq_top}), and \lean{dual_eq_mul_inv}
+finishes:
+\begin{lstlisting}
+theorem FractionalIdeal.dualSubmodule_eq_self_iff {I : FractionalIdeal B⁰ L} (hI : I ≠ 0)
+    {c : L} (hc : c ≠ 0) :
+    ((traceForm K L).compLeft (LinearMap.mulLeft K c)).dualSubmodule
+        ((I : Submodule B L).restrictScalars A) = (I : Submodule B L).restrictScalars A ↔
+      spanSingleton B⁰ c * I ^ 2 = dual A K 1
+\end{lstlisting}
+The same lattice argument gives that a nonzero fractional ideal of $B$ is a free $A$-module of
+rank $[L:K]$ when $A$ is a principal ideal domain (\lean{FractionalIdeal.module_free},
+\lean{FractionalIdeal.finrank_eq}) --- Hanselka's ``since $A$ is a principal ideal domain and
+$I$ is finitely generated and torsion free, it is already free'', which his \S5 uses right after
+Bender's lemma. All of this is about Mathlib's objects and is in \file{ToMathlib/}
+(\file{LinearAlgebra/BilinearForm/DualLattice.lean}, \file{RingTheory/Localization/Module.lean},
+\file{LinearAlgebra/Dimension/Localization.lean}, \file{RingTheory/DedekindDomain/Different.lean},
+\file{LinearAlgebra/BilinearForm/Properties.lean}, and the nondegeneracy of the scaled form in
+\file{RingTheory/Trace/Basic.lean}).
+
+\file{HeltonVinnikov/Codifferent.lean} sets up Hanselka's \S5 notation for an $f$ irreducible
+over $\R(x)$ (the hypothesis of \lean{hanselka_of_irreducible_ratFunc}, as a \lean{Fact}):
+\lean{CurveField f} is $L=\R(x)[t]/(f)$, \lean{Normalization f} is $B$, with the instances
+that make Mathlib's Dedekind-domain machinery apply ($B$ is a Dedekind domain, finite and free
+over $\R[x]$, with fraction field $L$, and $[L:K]=\deg_tf$), and \lean{codifferent f} is
+$\Delta$. For $cI^2=\Delta$ it packages the scaled trace form on $I$ as an $\R[x]$-valued
+bilinear form on the free module $I$ of rank $\deg_tf$, which is what the Harder--Djokovi\'c
+theorem (Milestone~\ms{ms:hv-harder}) is to consume:
+\begin{lstlisting}
+noncomputable def scaledTraceForm (h : spanSingleton _ c * I ^ 2 = codifferent f) :
+    ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]) →ₗ[ℝ[X]]
+      ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]) →ₗ[ℝ[X]] ℝ[X]
+
+theorem bijective_scaledTraceForm (h : spanSingleton _ c * I ^ 2 = codifferent f) :
+    Function.Bijective (scaledTraceForm h)
+\end{lstlisting}
+together with its values (\lean{algebraMap_scaledTraceForm_apply}: the image in $\R(x)$ of
+$\beta(x,y)$ is $\operatorname{Tr}_{L|K}(cxy)$), its symmetry, and the self-adjointness of
+multiplication by an element of $B$ --- in particular by $\bar t$, whose matrix in an
+orthonormal basis is the symmetric matrix Hanselka's proof ends with.
+\deps{--}\\
+\statusdone{\lean{scaledTraceForm}, \lean{bijective_scaledTraceForm},
+\lean{finrank_fractionalIdeal}; in \file{ToMathlib/}, Bender's lemma
+\lean{LinearMap.BilinForm.bijective_dualSubmoduleToDual_comp_inclusion_iff} and
+\lean{FractionalIdeal.dualSubmodule_eq_self_iff}, and the lattice lemma
+\lean{Submodule.isLocalizedModule_subtype}; Lemma 2.3 is Mathlib's
+\lean{not_dvd_differentIdeal_iff}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-classgroup]{Squares in the narrow class group}{HeltonVinnikov/ClassGroup.lean}
+Hanselka's Corollary 4.2: a fractional ideal of a Dedekind domain finitely generated over $\R$
+is $cI^2$ with $c$ a sum of squares if every real prime occurs in it to even order. He deduces
+it from his Theorem 4.1, the \textbf{divisibility of the class group of a Dedekind domain
+finitely generated over $\C$} --- the surjectivity of multiplication by $n$ on the Jacobian of a
+curve, for which Mathlib has no foundation at all: no Jacobians, no Riemann--Roch, no
+Abel--Jacobi, and formalizing it is a project of the size of this one. That theorem is the one
+input of the chain that cannot be formalized today, and here it stays a \emph{hypothesis}.
+Everything else is proved, so this milestone is the reduction of Hanselka's Theorem~1 to a
+single classical statement about complex curves, and its status line is orange rather than
+green: the Lean code has no \lean{sorry}, but it has a hypothesis that nothing can discharge.
+
+Call the class of $J$ a \emph{narrow square} if $J=cI^2$ with $c$ a sum of squares; this is the
+Lean definition, the narrow class group itself not being needed:
+\begin{lstlisting}
+def FractionalIdeal.IsNarrowSquare (J : FractionalIdeal A⁰ F) : Prop :=
+  ∃ (c : F) (I : FractionalIdeal A⁰ F), IsSumSq c ∧ J = spanSingleton A⁰ c * I ^ 2
+\end{lstlisting}
+It is stable under products, inverses and integer powers, and it contains every square and every
+principal ideal generated by a sum of squares. Corollary 4.2 then splits in two.
+
+The first half is the factorization $J=\prod_v v^{v(J)}$: the primes of even order contribute a
+square, so $J$ is a narrow square as soon as every prime of odd order is one
+(\lean{isNarrowSquare_of_forall_heightOneSpectrum}). Mathlib's
+\lean{FractionalIdeal.count}, the $v$-adic order of a fractional ideal, and its factorization
+\lean{finprod_heightOneSpectrum_factorization'} do the work; the exponent is split as
+$v(J)=2a_v+b_v$ with $b_v$ supported on the primes of odd order, and the finite product over
+those is handled by \lean{Finset.prod_induction}.
+
+The second half is where Theorem 4.1 enters. Let $p$ be a prime whose residue field contains a
+square root of $-1$ --- a \emph{nonreal} prime; note that Lean's condition is ``$-1$ is a
+square'' rather than Hanselka's ``$-1$ is a sum of squares'', which makes this half stronger and
+is what the proof gives. Then $p$ stays maximal with the same residue field in $B=A[i]$, because
+every element of $B$ is $a+ci$ and $i\equiv\pm u$ modulo any prime over $p$, where $u^2=-1$ in
+$A/p$; so $p$ is the ideal norm of a prime $P$ of $B$ (\lean{Ideal.relNorm}, with
+\lean{Ideal.relNorm_eq_pow_of_isMaximal} and inertia degree $1$). If the class group of $B$ is
+$2$-divisible, the class of $P$ is $[D]^2$, that is $xD^2=yP$ for some $x,y\in B$; taking ideal
+norms gives $\operatorname{N}(x)\operatorname{N}(D)^2=\operatorname{N}(y)\,p$, and a norm from
+$A[i]$ is $a^2+c^2$, a sum of two squares. Hence $p=c\,I^2$ with
+$c=\operatorname{N}(x)/\operatorname{N}(y)$ and $I=\operatorname{N}(D)$:
+\begin{lstlisting}
+theorem FractionalIdeal.isNarrowSquare_of_forall_even [PerfectField (FractionRing A)]
+    (h2 : IsUnit (2 : A)) {i : F'} (hi : i * i = -1)
+    (hFi : ∀ a : F, algebraMap F F' a ≠ i) (hrank : finrank F F' = 2)
+    (hdiv : ∀ C : ClassGroup B, ∃ D, D ^ 2 = C)
+    {J : FractionalIdeal A⁰ F} (hJ : J ≠ 0)
+    (heven : ∀ v : HeightOneSpectrum A,
+      ¬ IsSquare (-1 : HasQuotient.Quotient A v.asIdeal) → Even (count F v J)) :
+    IsNarrowSquare J
+\end{lstlisting}
+(the residue field is written \lean{A / v.asIdeal} with the quotient sign in the source; that
+sign has no glyph in the listing font, so it is spelled out here).
+Here $B$ is the integral closure of $A$ in $F(i)$; that it equals $A[i]$, and that its norms are
+sums of two squares, is \lean{IsIntegralClosure.exists_intNorm_eq}, proved by the classical
+trace--norm argument ($2a$ is the trace of $a+ci$ and $a^2+c^2$ its norm, both integral, hence in
+$A$; then $c^2\in A$, so $c$ is integral too), which is where $2$ must be invertible. All of this
+is about Mathlib's objects and is in \file{ToMathlib/} (\file{RingTheory/DedekindDomain/NarrowClassGroup.lean},
+\file{RingTheory/Norm/Quadratic.lean}, \file{Algebra/Ring/SumsOfSquares.lean}).
+
+The converse --- that a narrow square has even order at every real prime, because a sum of
+squares has even value under a real valuation --- is \emph{not} formalized: nothing in the chain
+needs it, and it would require the other notion of real prime ($-1$ not a sum of squares) and a
+valuation-theoretic argument of its own.
+
+\file{HeltonVinnikov/ClassGroup.lean} applies this to Hanselka's setting. Its conclusion is the
+input of Milestone~\ms{ms:hv-harder}:
+\begin{lstlisting}
+theorem exists_spanSingleton_mul_sq_eq_codifferent (hf : f.Monic) (hr : RealRootedFamily f)
+    (hdiv : ∀ C : ClassGroup (ComplexNormalization f), ∃ D, D ^ 2 = C) :
+    ∃ (c : CurveField f) (I : FractionalIdeal (Normalization f)⁰ (CurveField f)),
+      IsSumSq c ∧ I ≠ 0 ∧ spanSingleton _ c * I ^ 2 = codifferent f
+\end{lstlisting}
+Three things have to be checked. First, $L$ is formally real, so that $L(i)$ is a field at all:
+$f$ splits over $\R((x))$ by Milestone~\ms{ms:hv-laurentsplit}, so $L$ embeds into it, and
+$\R((x))$ is ordered lexicographically (\lean{not_isSquare_neg_one},
+\lean{irreducible_X_sq_add_one}). Second, a prime of $B$ whose residue field has no square root
+of $-1$ lies over a real point $x-a$ of the line: its contraction to $\R[x]$ is generated by an
+irreducible polynomial, and over an irreducible \emph{quadratic} the residue field contains
+$\C$. The general fact is that $\R$ is relatively algebraically closed in any field without a
+square root of $-1$ (\lean{Real.exists_algebraMap_eq_of_isAlgebraic}, in \file{ToMathlib/}:
+an irreducible real polynomial has degree at most two, and a real quadratic without real roots
+has negative discriminant). Third, at such a prime the codifferent has order $0$
+(\lean{count_codifferent_eq_zero}), by Milestone~\ms{ms:hv-unramified} and Dedekind's different
+theorem. The complexification is \lean{ComplexCurveField f} $=L(i)$ and
+\lean{ComplexNormalization f} $=B[i]$, and the hypothesis \lean{hdiv} is Theorem 4.1 for that
+concrete ring.
+\deps{Milestones~\ms{ms:hv-codifferent}, \ms{ms:hv-unramified}, \ms{ms:hv-laurentsplit}.}\\
+\statusreduced{the $2$-divisibility of $\operatorname{Cl}(B[i])$, Hanselka's Theorem 4.1}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-harder]{Harder--Djokovi\'c}{HeltonVinnikov/Harder.lean}
+Hanselka's Theorem~1.2: a unimodular symmetric bilinear form on a free $k[x]$-module of finite
+rank ($\operatorname{char}k\ne2$) has an orthogonal basis, and the diagonal entries of any
+orthogonal basis are units, i.e.\ nonzero constants \cite{Djo76}. This generalizes ``$k[x]$ has
+only constant units'' and is what replaces Gram--Schmidt over a ring. Hanselka cites it without
+proof, so the proof had to be found: it is Djokovi\'c's, in the form given by Knus
+\cite[VII~\S2]{Knu91}, and it is the content of this milestone. Not in Mathlib, which has
+orthogonal bases only over fields.
+
+The proof is a reduction theory in which the degree plays the role of a norm. Call a family
+$v_1,\dots,v_k$ \emph{dominant} for $\beta$ if every $\beta(v_i,v_i)$ is nonzero and has larger
+degree than every $\beta(v_i,v_j)$, $j\ne i$ --- a ``dominant diagonal'' Gram matrix. Two facts
+are elementary. For $u=\sum_jx_jv_j$ with $x_i$ of maximal degree among the nonzero
+coefficients, $\deg\beta(v_i,u)=\deg\beta(v_i,v_i)+\deg x_i$; so a dominant family is linearly
+independent. And every $u$ can be reduced modulo $\operatorname{span}(v)$ until
+$\deg\beta(v_i,u)<\deg\beta(v_i,v_i)$ for all $i$, by cancelling leading coefficients one degree
+at a time (Knus VII (2.1.3), (2.1.4)). The reduction step: given a basis whose first $k$ vectors
+are dominant with nondecreasing diagonal degrees, reduce a further basis vector $w$ modulo
+them; if $\beta(w,w)=0$ stop; otherwise insert $w$ after the $v_i$ with
+$\deg\beta(v_i,v_i)\le\deg\beta(w,w)$ and return the others to the complement. The new prefix is
+again dominant and sorted, and the sequence of its diagonal degrees, padded with $\infty$ to
+length $n$, decreases lexicographically, so the process terminates (Knus VII (2.2.1)); in Lean
+this is a well-founded induction on \lean{Lex (Fin n → ℕ∞)}, and the insertion is a reindexing
+of the basis along an explicit bijection rather than a permutation of $\{1,\dots,n\}$. If the
+process ends with a dominant basis, unimodularity forces every diagonal degree to be $0$: the
+dual basis vector $u_i$ with $\beta(u_i,v_j)=\delta_{ij}$ exists, and the first fact applied to
+$u_i$ gives $\deg\beta(v_i,v_i)+\deg x_i=0$ (Knus VII (2.2.3)); the off-diagonal entries then
+have negative degree, i.e.\ vanish. If instead an isotropic basis vector $v$ appears,
+unimodularity pairs it to $1$ with some $y$, and $y+\tfrac12(1-\beta(y,y))v$ has value $1$; its
+orthogonal complement is free of rank one less and again unimodular, and induction on the rank
+finishes (Knus VII (2.3.1)). Characteristic $\ne2$ enters only there. Anisotropy is thus never
+assumed: the descent simply stops at the first isotropic vector it meets.
+
+All of this is about Mathlib's objects and is in \file{ToMathlib/}:
+\begin{lstlisting}
+theorem LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit {K : Type*} [Field K]
+    [NeZero (2 : K)] {M : Type*} [AddCommGroup M] [Module K[X] M] [Module.Free K[X] M]
+    [Module.Finite K[X] M] {B : BilinForm K[X] M} (hB : B.IsSymm)
+    (hu : Function.Bijective B) :
+    ∃ b : Basis (Fin (finrank K[X] M)) K[X] M, B.iIsOrtho b ∧ ∀ i, IsUnit (B (b i) (b i))
+\end{lstlisting}
+in \file{LinearAlgebra/BilinearForm/Harder.lean}, with the reduction theory in
+\file{LinearAlgebra/BilinearForm/DominantDiagonal.lean} and \file{Reduction.lean}, the splitting
+off of a vector of unit value, over any commutative ring, in
+\file{LinearAlgebra/BilinearForm/Orthogonal.lean}, and four general facts the descent needs in
+\file{LinearAlgebra/Basis/Defs.lean} (an elementary change of basis), \file{Order/Fin/Tuple.lean}
+(monotonicity of \lean{Fin.snoc}), \file{Logic/Equiv/Fin/Basic.lean} (the insertion bijection)
+and \file{Data/Nat/WithBot.lean}. ``Unimodular'' is
+\lean{Function.Bijective B}, the form as a map $M\to M^*$, which is exactly what
+Milestone~\ms{ms:hv-codifferent} produces. What \file{HeltonVinnikov/Harder.lean} states is the
+application to the scaled trace form: for $cI^2=\Delta$, the $\R[x]$-module $I$ has a basis of
+size $\deg_tf$, orthogonal for $\beta$, with nonzero real constants on the diagonal
+(\lean{exists_basis_scaledTraceForm_eq_ite_C}), and if $\beta$ is nonnegative at one real
+point $a$ those constants are positive and can be divided out:
+\begin{lstlisting}
+theorem exists_basis_scaledTraceForm_eq_ite_one (h : spanSingleton _ c * I ^ 2 = codifferent f)
+    {a : ℝ} (hpos : ∀ x, 0 ≤ (scaledTraceForm h x x).eval a) :
+    ∃ b : Basis (Fin f.natDegree) ℝ[X]
+        ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]),
+      ∀ i j, scaledTraceForm h (b i) (b j) = if i = j then 1 else 0
+\end{lstlisting}
+This is Hanselka's orthonormal basis $\mathcal B$ of his \S5, with the positivity turned into
+the hypothesis --- at a single point, since the diagonal values are constants, although Hanselka
+has it at every real point; the code review asked for the weaker form.
+Milestone~\ms{ms:hv-main} supplies it, from Sylvester's theorem and $c$ a sum of squares.
+\deps{Milestone~\ms{ms:hv-codifferent}.}\\
+\statusdone{\lean{exists_basis_scaledTraceForm_eq_ite_C},
+\lean{exists_basis_scaledTraceForm_eq_ite_one}; in \file{ToMathlib/}, Harder's theorem
+\lean{LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit} and Djokovi\'c's reduction
+\lean{LinearMap.BilinForm.exists_basis_isDominant_or_apply_self_eq_zero}}{records/20260917_180012}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-main]{Assembly of Hanselka's theorem}{HeltonVinnikov/Main.lean}
+For irreducible $f$: Milestone~\ms{ms:hv-classgroup} gives $\Delta=cI^2$ with $c$ a sum of
+squares; the scaled trace form $\beta(a,b)=\operatorname{Tr}(abc)$ on $I$ is then positive
+semidefinite at a real point; Milestone~\ms{ms:hv-harder} turns that into an orthonormal
+$\R[x]$-basis of $I$; and the matrix of multiplication by $\bar t$ in that basis is the
+symmetric matrix wanted. Milestone~\ms{ms:hv-irreducible} then removes the irreducibility:
+\begin{lstlisting}
+theorem hanselka_of_isClassGroupDivisible (hdiv : IsClassGroupDivisible) {n : ℕ} {f : ℝ[X][X]}
+    (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f
+\end{lstlisting}
+Two of those steps deserve a word.
+
+The matrix (\lean{exists_isSymm_charpoly_eq_of_basis}) is the matrix of multiplication by
+$\bar t$, an $\R[x]$-linear endomorphism of $I$ because $\bar t$ lies in $B$ ($f$ is monic).
+It is symmetric because multiplication by an element of $B$ is self-adjoint for $\beta$
+(\lean{scaledTraceForm_smul_left}) and because in a basis orthonormal for a bilinear form the
+coordinates of a vector are its values against the basis, $\beta(z,b_i)=(\text{repr }z)_i$
+(\lean{LinearMap.BilinForm.repr_eq_apply}, in \file{ToMathlib/}), so that the entries are
+$\beta(\bar tb_j,b_i)$, visibly symmetric in $i$ and $j$. Its characteristic polynomial is $f$
+because $I$ is a lattice in $L$: an $\R[x]$-basis of $I$ is an $\R(x)$-basis of $L$
+(Mathlib's \lean{Basis.ofIsLocalizedModule}, applicable by
+\lean{Submodule.isLocalizedModule_subtype} of Milestone~\ms{ms:hv-codifferent}), and over
+$\R(x)$ multiplication by $\bar t$ has characteristic polynomial $f$ in \emph{every} basis,
+since the characteristic polynomial of an endomorphism does not depend on one and in the power
+basis it is the minimal polynomial of $\bar t$.
+
+The positivity (\lean{nonneg_eval_scaledTraceForm}) is the only step that is not bookkeeping.
+Hanselka reads it off his Corollary 3.1 at every point of the real spectrum of $\R[x]$, generic
+points included; here it is needed at a single real point, but for every $x\in I$, and such an
+$x$ is a quotient of elements of $B$, so denominators have to be cleared. They are cleared not
+by hand but by carrying the form to the ordered field $\R((x))$, where being a sum of squares is
+visible: the trace form of $\R((x))[t]/(f)$ is positive semidefinite there by
+Milestone~\ms{ms:hv-laurentsplit}, the trace commutes with the base change $\R(x)\to\R((x))$, so
+$\operatorname{Tr}(cyy)=\sum_i\operatorname{Tr}((c_iy)(c_iy))\ge0$ in $\R((x))$ --- this is the
+induction that needs an ordered \emph{field}, and it is why the detour is shorter than clearing
+denominators --- and a polynomial that is nonnegative in $\R((x))$ has a nonnegative constant
+coefficient (\lean{LaurentSeries.nonneg_coeff_zero_of_nonneg_toLex}, in \file{ToMathlib/}).
+\deps{Milestones~\ms{ms:hv-irreducible}, \ms{ms:hv-sylvester}, \ms{ms:hv-laurentsplit},
+\ms{ms:hv-unramified}, \ms{ms:hv-codifferent}, \ms{ms:hv-classgroup}, \ms{ms:hv-harder}.}\\
+\statusdone{\lean{hanselka_of_isClassGroupDivisible}, \lean{hanselka_irreducible},
+\lean{exists_isSymm_charpoly_eq_of_basis}, \lean{nonneg_eval_scaledTraceForm}; and with them
+\lean{hanselka}, from \lean{classGroupDivisible} alone}{records/20260917_180012}
+\end{milestone}
+
+A word on size, revised. The first draft of this chapter estimated the subproject as
+``comparable to the rest of the project''. That was right for
+Milestones~\ms{ms:hv-irreducible}, \ms{ms:hv-sylvester}, \ms{ms:hv-codifferent},
+\ms{ms:hv-harder}, \ms{ms:hv-hensel}, \ms{ms:hv-puiseux}, \ms{ms:hv-unramified} and
+\ms{ms:hv-main} together (all of which are done), and a serious underestimate for
+Milestone~\ms{ms:hv-classgroup}, which is not a matter of effort but of a missing foundation.
+Twice a milestone that looked blocked on a missing Mathlib development turned out not to
+need it --- Milestone~\ms{ms:hv-realsplit} did not need the classification of the extensions of
+$\R((x))$, and Milestone~\ms{ms:hv-unramified} did not need $L\otimes_KK_v\cong\prod_wL_w$ ---
+because in each case the hypothesis was a \emph{splitting}, and a splitting hands one concrete
+roots where the general theory hands one abstract factors. Milestone~\ms{ms:hv-classgroup} is
+not of that kind: the divisibility of the class group is a statement about all of
+$\operatorname{Cl}$, with no polynomial in sight, and the search for a concrete substitute failed.
+Even in the simplest case, when the curve $f=0$ is already smooth and $\Delta$ is the principal
+ideal generated by $1/f'(\bar t)$, the question is whether $f'(\bar t)$ is a sum of squares times
+a square in $L$ --- and it is not: $f'$ alternates in sign along the $n$ branches over a real
+point. So what is missing is exactly the correction by a divisor class, which is the theorem.
+
+What \emph{was} done is to make that the only gap. Corollary 4.2 is proved from Theorem 4.1 as
+an explicit hypothesis, in the form the proof of Theorem~1 consumes, and
+Milestone~\ms{ms:hv-main} then carries the hypothesis all the way to \cref{thm:hanselka} and
+\cref{thm:hv}. The honest statement of the project's status is therefore that the
+Helton--Vinnikov theorem is reduced, in Lean and with nothing else assumed, to one classical
+theorem of the theory of algebraic curves: the whole chain is checked, and the single
+\lean{sorry} of the package is \lean{classGroup_exists_pow_eq}, which names that theorem and
+nothing of this project. Whether to wait for Mathlib to grow
+Jacobians, or to look for a fourth proof, is an open question of \cref{ch:outlook}.

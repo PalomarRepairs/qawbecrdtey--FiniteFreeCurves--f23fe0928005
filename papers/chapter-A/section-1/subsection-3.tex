@@ -1,11 +1,11 @@
 \subsection{Planned file layout}\label{sec:tables-files}
 
-\begin{center}
-\small
-\begin{tabular}{@{}ll@{}}
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
 \toprule
 File under \file{FiniteFreeCurves/} (main library) & Content \\
 \midrule
+\endhead
 \file{Polynomial/RealRooted.lean} & \lean{RealRooted}, \lean{SimpleRooted}\\
 \file{Polynomial/RootVector.lean} & \lean{rootPoly}, \lean{sortedRoots}\\
 \file{Polynomial/Statistics.lean} & \lean{variance} and its behaviour under scaling and translation; mean and centering from Mathlib\\
@@ -57,8 +57,7 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Geometry/EntropyCriterion.lean} & $\vartheta$, Corollary 7.8\\
 \file{Outlook/Stability.lean} & Conjecture 8.1 (optional)\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}}
 
 The root module \file{FiniteFreeCurves.lean} imports every module of the main library. (The
 template placeholder \file{FiniteFreeCurves/Basic.lean} was removed when the first real modules,
@@ -69,40 +68,91 @@ the formalization needed and Mathlib does not state (\cref{ssec:poly-tomathlib})
 bottom of the import graph --- it imports Mathlib and nothing else --- and its directories mirror
 Mathlib's, so that each module names the Mathlib module its contents are destined for.
 
-\begin{center}
-\small
-\begin{tabular}{@{}ll@{}}
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
 \toprule
 File & Content \\
 \midrule
+\endhead
 \file{ToMathlib/Algebra/BigOperators/Group/Finset/Basic.lean} & reindexing \lean{univ.erase i} along an equivalence (\ms{ms:score}, \ms{ms:info-scaling}) (done)\\
+\file{ToMathlib/Algebra/MvPolynomial/Degrees.lean} & the degree of a substitution of univariate polynomials (\ms{ms:hv-reduction}) (done)\\
+\file{ToMathlib/Algebra/MvPolynomial/Eval.lean} & evaluating such a substitution (\ms{ms:hv-reduction}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Coeff.lean} & \lean{coeff_mul_eq_of_coeff_eq}, \lean{coeff_one_prod_C_add_X_mul_C} (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/BigOperators.lean} & the degree of a sum of squares over an ordered ring (\ms{ms:hv-degree}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Derivative.lean} & $\partial$ and its iterates (\ms{ms:tomathlib}) (done)\\
-\file{ToMathlib/Algebra/Polynomial/Taylor.lean} & \lean{taylor} against $\partial$ (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/Taylor.lean} & \lean{taylor} against $\partial$ (\ms{ms:tomathlib}); the Tschirnhaus shift of the second coefficient, and a root of a Taylor shift as a root (\ms{ms:hv-puiseux}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/RingDivision.lean} & \lean{rootMultiplicity} (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/RingTheory/MvPolynomial/Homogeneous.lean} & $F(cx)=c^{n}F(x)$ for homogeneous $F$ (\ms{ms:ternary}) (done)\\
 \file{ToMathlib/RingTheory/Polynomial/ScaleRoots.lean} & \lean{scaleRoots} as $c^{n}p(x/c)$ over a field (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/RingTheory/Polynomial/Hermite/Basic.lean} & Appell property and differential equation of Mathlib's \lean{hermite} (\ms{ms:hermite-ode}) (done)\\
 \file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean} & joint smoothness of a family of polynomials (\ms{ms:roots-smooth}) (done)\\
 \file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean} & Rolle's theorem on a half-line (\ms{ms:heatpoly-props}) (done)\\
 \file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean} & a polynomial times a Gaussian tends to $0$ (\ms{ms:heatpoly-props}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean} & \lean{charpoly} of a pencil $A+tB$ as a polynomial in $t$ (\ms{ms:eigvelocity}) (done)\\
-\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} & linear term of $\det(D+tN)$, $D$ diagonal (\ms{ms:eigvelocity}) (done)\\
+\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} & linear term of $\det(D+tN)$, $D$ diagonal (\ms{ms:eigvelocity}); \lean{charpoly} of $cM$ as \lean{scaleRoots} (\ms{ms:hv-reduction}) (done)\\
+\file{ToMathlib/LinearAlgebra/Matrix/Polynomial.lean} & a symmetric matrix over $R[x]$ with linear entries is a pencil $A+xB$ (\ms{ms:hv-degree}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Trace.lean} & $\tr(M^{\mathsf T}M)=\sum M_{ij}^2$, $\tr(M^2)$ for symmetric $M$, and their invariance under orthogonal conjugation (\ms{ms:trace}) (done)\\
 \file{ToMathlib/Analysis/Matrix/Charpoly.lean} & the coefficients of \lean{charpoly} of a pencil are analytic in $t$ (\ms{ms:eigvelocity}) (done)\\
-\file{ToMathlib/Analysis/Matrix/Spectrum.lean} & $\tr(A^k)=\sum\mu_i^k$ for Hermitian $A$; orthogonal diagonalization of a real symmetric matrix with monotone eigenvalues (\ms{ms:trace}, \ms{ms:eigvelocity}) (done)\\
+\file{ToMathlib/Analysis/Matrix/Spectrum.lean} & $\tr(A^k)=\sum\mu_i^k$ for Hermitian $A$ and its case $\tr(A^2)=\sum\mu_i^2$ over $\R$; orthogonal diagonalization of a real symmetric matrix with monotone eigenvalues (\ms{ms:trace}, \ms{ms:eigvelocity}) (done)\\
+\file{ToMathlib/RingTheory/AdjoinRoot.lean} & Chinese remainder theorem $R[t]/(pq)\simeq R[t]/(p)\times R[t]/(q)$ (\ms{ms:hv-sylvester}) (done)\\
+\file{ToMathlib/RingTheory/Trace/Basic.lean} & the trace of $K[t]/(f)$ as a sum over the roots; base change (\ms{ms:hv-sylvester}); nondegeneracy of the scaled trace form (\ms{ms:hv-codifferent}); the trace as a sum over the embeddings into a field where the minimal polynomials split (\ms{ms:hv-unramified}) (done)\\
+\file{ToMathlib/RingTheory/Trace/Signature.lean} & Sylvester's theorem: inertia of the trace form of $\R[t]/(f)$ (\ms{ms:hv-sylvester}) (done)\\
+\file{ToMathlib/Analysis/Complex/Polynomial/Basic.lean} & conjugate roots; real Lagrange interpolation (\ms{ms:hv-sylvester}); $\R$ is relatively algebraically closed in a field without $\sqrt{-1}$ (\ms{ms:hv-classgroup}) (done)\\
+\file{ToMathlib/LinearAlgebra/QuadraticForm/Signature.lean} & semidefinite and definite forms through \lean{sigNeg}, \lean{sigPos}; bounds on \lean{sigPos} from linear conditions (\ms{ms:hv-sylvester}) (done)\\
+\file{ToMathlib/RingTheory/Localization/Module.lean} & a lattice in a vector space over the fraction field is a localized module (\ms{ms:hv-codifferent}) (done)\\
+\file{ToMathlib/LinearAlgebra/Dimension/Localization.lean} & the rank of such a lattice is the dimension of the space (\ms{ms:hv-codifferent}) (done)\\
+\file{ToMathlib/LinearAlgebra/BilinearForm/DualLattice.lean} & the pairing of a lattice with its dual is perfect; unimodular iff self-dual (Bender's lemma, abstract form) (\ms{ms:hv-codifferent}) (done)\\
+\file{ToMathlib/LinearAlgebra/BilinearForm/Properties.lean} & nondegeneracy is kept by composition with an automorphism (\ms{ms:hv-codifferent}) (done)\\
+\file{ToMathlib/RingTheory/DedekindDomain/Different.lean} & the dual of a lattice under the scaled trace form; Bender's lemma for fractional ideals; a fractional ideal is finite, free over a PID, of rank $[L:K]$ (\ms{ms:hv-codifferent}); the discriminant of an integral basis lies in the different (\ms{ms:hv-unramified}) (done)\\
+\file{ToMathlib/LinearAlgebra/BilinearForm/Orthogonal.lean} & splitting off a vector of unit value, over a commutative ring; an isotropic basis vector of a unimodular form gives a vector of value $1$ (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/BilinearForm/DominantDiagonal.lean} & families with dominant diagonal for a $K[X]$-valued form: independence, reduction modulo the family, constant diagonal when unimodular (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/BilinearForm/Reduction.lean} & Djokovi\'c's descent: a basis with dominant diagonal or an isotropic basis vector (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/BilinearForm/Harder.lean} & Harder's theorem: unimodular symmetric forms over $K[X]$ have orthogonal bases with unit diagonal (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/Basis/Bilinear.lean} & in a basis orthonormal for a bilinear form, coordinates are values of the form (\ms{ms:hv-main}) (done)\\
+\file{ToMathlib/LinearAlgebra/Basis/Defs.lean} & subtracting from a basis vector a combination of the others gives a basis (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/Order/Fin/Tuple.lean} & monotonicity of \lean{Fin.snoc} (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/Logic/Equiv/Fin/Basic.lean} & inserting an element into an initial segment of \lean{Fin k}, the reindexing of one reduction step (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/Data/Nat/WithBot.lean} & a strict inequality in \lean{WithBot ℕ}, for want of a \lean{SuccAddOrder} instance (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/RingTheory/AdicCompletion/Completeness.lean} & $k[[x]]$ is complete for its maximal ideal, and not only for $(x)$ (\ms{ms:hv-hensel}) (done)\\
+\file{ToMathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean} & Hensel's factorization lemma, from Weierstrass preparation (\ms{ms:hv-hensel}) (done)\\
+\file{ToMathlib/RingTheory/PowerSeries/Inverse.lean} & lying in the maximal ideal of $k[[x]]$ is the vanishing of the constant coefficient (\ms{ms:hv-puiseux}) (done)\\
+\file{ToMathlib/RingTheory/PowerSeries/Order.lean} & division by a power of $x$, generalizing \lean{PowerSeries.divXPowOrder} (\ms{ms:hv-puiseux}) (done)\\
+\file{ToMathlib/RingTheory/PowerSeries/Expand.lean} & composing two ramified substitutions, as ring homomorphisms; the image of one, and the splitting of a power series by the residue class of its exponent (\ms{ms:hv-puiseux}, \ms{ms:hv-ramified}); that the substitution extends the one on polynomials (\ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/RingTheory/PowerSeries/NewtonPuiseux.lean} & the Newton--Puiseux theorem: a root, and then a splitting into linear factors, after $x\mapsto x^{e}$ (\ms{ms:hv-puiseux}) (done)\\
+\file{ToMathlib/RingTheory/LaurentSeries.lean} & the substitution $x\mapsto x^{e}$ on Laurent series, and the clearing of denominators (\ms{ms:hv-laurent}); its image and its composites, and the rescaling $x\mapsto ux$ (\ms{ms:hv-ramified}); how the two commute (\ms{ms:hv-realsplit}); how both act on a polynomial (\ms{ms:hv-laurentsplit}); the embedding of $K(x)$ into $K((x))$ (\ms{ms:hv-main}) (done)\\
+\file{ToMathlib/RingTheory/LaurentSeries/NewtonPuiseux.lean} & the Newton--Puiseux theorem over $K((x))$: a monic polynomial splits after $x\mapsto x^{e}$ (\ms{ms:hv-laurent}) (done)\\
+\file{ToMathlib/RingTheory/HahnSeries/Multiplication.lean} & the coefficientwise map of Hahn series as a ring homomorphism (\ms{ms:hv-ramified}) (done)\\
+\file{ToMathlib/RingTheory/LaurentSeries/Ramified.lean} & the ramified extension $K((x^{e}))\subseteq K((x))$: its basis, its degree $e$, and the rescalings that fix it (\ms{ms:hv-ramified}) (done)\\
+\file{ToMathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean} & extending a ring homomorphism to a simple extension along a given root (\ms{ms:hv-ramified}) (done)\\
+\file{ToMathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean} & an algebraically closed field has a primitive $n$-th root of unity (\ms{ms:hv-ramified}) (done)\\
+\file{ToMathlib/RingTheory/LaurentSeries/FiniteExtension.lean} & every finite extension of $K((x))$, for $K$ algebraically closed, is a $K((x^{1/e}))$; over a subfield of such a $K$, every finite extension embeds into one (\ms{ms:hv-ramified}) (done)\\
+\file{ToMathlib/RingTheory/LaurentSeries/Real.lean} & a polynomial over $\R((x))$ that splits over $\R((x^{1/e}))$ for both orderings splits over $\R((x))$ (\ms{ms:hv-realsplit}); $\C((x))$ is $\R((x))[i]$ (\ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/RingTheory/RootsOfUnity/Complex.lean} & a power of a primitive root of unity in $\C$ is real only at the exponents $n$ with $e\mid 2n$ (\ms{ms:hv-realsplit}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/Splits.lean} & the descent of a splitting along an injective change of coefficients (\ms{ms:hv-realsplit}, \ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/Analysis/Polynomial/Order.lean} & a real polynomial nonnegative at every real point has a nonnegative lowest coefficient (\ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/RingTheory/HahnSeries/Lex.lean} & positivity for the lexicographic order, read off the coefficients (\ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/RingTheory/LaurentSeries/Positivity.lean} & a power series approximated by nonnegative polynomials is nonnegative in $\R((x))$ (\ms{ms:hv-laurentsplit}); a nonnegative one has a nonnegative constant coefficient (\ms{ms:hv-main}) (done)\\
+\file{ToMathlib/RingTheory/Trace/Splits.lean} & Sylvester's criterion, the negative half: over $R\subseteq R[i]$ a polynomial that does not split makes the trace form negative (\ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/RingTheory/Trace/LaurentSeries.lean} & the trace form of a form nonnegative at every real point is nonnegative over $\R((x))$ (\ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/RingTheory/Polynomial/Vieta.lean} & the coefficients of $\prod(X-w)$ lie in the powers of an ideal containing the $w$ (\ms{ms:hv-unramified}) (done)\\
+\file{ToMathlib/FieldTheory/Extension.lean} & an embedding into a larger field lands in $F$ when the minimal polynomials split in $F$; the induced bijection on embeddings (\ms{ms:hv-unramified}) (done)\\
+\file{ToMathlib/FieldTheory/Normal/Closure.lean} & every minimal polynomial splits where that of a primitive element does (\ms{ms:hv-unramified}) (done)\\
+\file{ToMathlib/RingTheory/DedekindDomain/SplitUnramified.lean} & a prime over which the extension splits does not divide the different (\ms{ms:hv-unramified}) (done)\\
+\file{ToMathlib/Algebra/Ring/SumsOfSquares.lean} & sums of squares under ring maps and division (\ms{ms:hv-classgroup}) (done)\\
+\file{ToMathlib/RingTheory/Norm/Quadratic.lean} & the extension $R[i]$: the basis $1,i$, the matrix, trace and norm of $a+ci$, and the integral closure in $F(i)$ (\ms{ms:hv-classgroup}) (done)\\
+\file{ToMathlib/RingTheory/DedekindDomain/NarrowClassGroup.lean} & squares in the narrow class group: Hanselka's Corollary 4.2 from his Theorem 4.1 (\ms{ms:hv-classgroup}) (done)\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}}
 
 The three subprojects are separate libraries in their own top-level directories
 (\cref{ssec:intro-subprojects}), each with a root module of the same name.
 
-\begin{center}
-\small
-\begin{tabular}{@{}ll@{}}
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
 \toprule
 File & Content \\
 \midrule
+\endhead
 \file{Walsh/Statement.lean} & \lean{RealRooted.conv}, proved (\ms{ms:walsh-thm})\\
 \file{Walsh/Laguerre.lean} & polar derivative, Laguerre (\ms{ms:walsh-laguerre})\\
 \file{Walsh/Polarization.lean} & pairing, Grace--Walsh--Szeg\H{o} (\ms{ms:walsh-gws})\\
@@ -116,9 +166,17 @@ File & Content \\
 \file{Fujie/DoubleRoot.lean} & the base case (\ms{ms:fujie-doubleroot})\\
 \file{Fujie/Derivative.lean} & the derivative step (\ms{ms:fujie-derivative-step})\\
 \file{Fujie/Easy.lean} & point masses, degree two (\ms{ms:fujie-easy}; postponed)\\
-\file{HeltonVinnikov/Statement.lean} & assumption: \lean{heltonVinnikov}, stated with its documented \lean{sorry} (\cref{ssec:hv-interface}) (done)\\
-\file{HeltonVinnikov/Easy.lean} & split and $n=2$ cases (\ms{ms:hv-easy})\\
-\file{HeltonVinnikov/*.lean} & the subproject (\cref{ssec:hv-plan})\\
+\file{HeltonVinnikov/Statement.lean} & \lean{heltonVinnikov}, proved from \ms{ms:hv-hanselka} (\cref{ssec:hv-interface}) (done)\\
+\file{HeltonVinnikov/Bivariate.lean} & real-rooted bivariate polynomials (\ms{ms:hv-bivariate}) (done)\\
+\file{HeltonVinnikov/Hanselka.lean} & \lean{hanselka}, proved from \lean{classGroup_exists_pow_eq}, Hanselka's Theorem 4.1 for an arbitrary smooth affine curve, which is the package's documented \lean{sorry} (\ms{ms:hv-hanselka}) (done)\\
+\file{HeltonVinnikov/Degree.lean} & the degree argument, Hanselka \S6 (\ms{ms:hv-degree}) (done)\\
+\file{HeltonVinnikov/Reduction.lean} & dehomogenization and the pencil (\ms{ms:hv-reduction}) (done)\\
+\file{HeltonVinnikov/Irreducible.lean} & reduction to an irreducible factor (\ms{ms:hv-irreducible}) (done)\\
+\file{HeltonVinnikov/Sylvester.lean} & signature of the trace form (\ms{ms:hv-sylvester}) (done)\\
+\file{HeltonVinnikov/Unramified.lean} & real rooted families split over $\R((x))$ (\ms{ms:hv-laurentsplit}); no real ramification (\ms{ms:hv-unramified}) (both done)\\
+\file{HeltonVinnikov/Codifferent.lean} & Hanselka's $L$, $B$, $\Delta$; the scaled trace form on a fractional ideal, unimodular (\ms{ms:hv-codifferent}) (done)\\
+\file{HeltonVinnikov/ClassGroup.lean} & $\Delta=cI^2$ with $c$ a sum of squares, from the divisibility of the class group of the complexified curve (\ms{ms:hv-classgroup}) (done from that hypothesis)\\
+\file{HeltonVinnikov/Harder.lean} & Harder--Djokovi\'c for the scaled trace form: an orthogonal basis with real constants on the diagonal, orthonormal under positivity (\ms{ms:hv-harder}) (done)\\
+\file{HeltonVinnikov/Main.lean} & assembly of Hanselka's theorem: positivity of the scaled trace form, and the matrix of multiplication by $\bar t$ (\ms{ms:hv-main}) (done)\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}}

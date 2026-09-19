@@ -6,16 +6,72 @@ form on a space of forms of degree $n-1$, using only linear algebra, B\'ezout's 
 the Hermite--Kakeya--Obreschkoff interlacing characterization. It is elementary, but the smoothness
 hypothesis excludes exactly the curves the equality case needs (\cref{ssec:hv-statement}).
 It may still serve as a stepping stone: the general case reduces to the smooth case by a limiting
-argument, but that limiting argument (compactness of the set of representations with bounded
-entries) needs its own proof.
+argument, and the compactness that argument needs is cheap here (if $h=\det(xI-yA-tB)$ with $A,B$
+symmetric, the entries of $A$ and $B$ are bounded by the largest root of $h(\cdot,1,0)$ and
+$h(\cdot,0,1)$, so a family of representations of forms with bounded coefficients is bounded).
+What is not cheap is the density of smooth hyperbolic forms among hyperbolic forms.
 
-\paragraph{Hanselka.} Hanselka's theorem \cite{Han17} states that a monic polynomial in $x$ with
-coefficients in $\R[t]$ that is real-rooted for every real $t$ is the characteristic polynomial
-of a symmetric matrix over $\R[t]$, and derives the Helton--Vinnikov theorem from it by a degree
-argument for homogeneous forms. The proof is algebraic (it works over any real closed field): it
-goes through the trace form and quadratic forms over the ring $\R[t]$, positivity of certain
-symmetric matrices over $\R[t]$, and a construction of the matrix from a positive definite trace
-form. No smoothness is assumed. Its ingredients, quadratic forms over a polynomial ring, trace
-forms of finite algebras, and sums of squares over $\R[t]$, are the kind of commutative algebra
-for which Mathlib has good foundations (\lean{QuadraticForm}, \lean{Algebra.trace},
-\lean{Polynomial} over a field), though not the specific theorems.
+\paragraph{Hanselka.} Hanselka's theorem \cite{Han17} is the route this subproject takes. The
+following is the proof as it stands in the paper, read in full in \file{records/20260917_160239};
+the description in the first draft of this book was from memory and was accurate in outline but
+not in its ingredients, so it is replaced here.
+
+\begin{theorem}[Hanselka \cite{Han17}, Theorem 1]\label{thm:hanselka}
+Let $R$ be a real closed field and let $f\in R[x][t]$ be monic in $t$ and such that $f(a,t)$ has
+only roots in $R$ for every $a\in R$. Then $f=\det(tI_n-M)$ for some symmetric
+$M\in\operatorname{Sym}_n R[x]$, $n=\deg_t f$.
+\end{theorem}
+
+The Helton--Vinnikov theorem follows from it by a degree count (\cref{ssec:hv-reduction}), so all
+the work is in \cref{thm:hanselka}. The model is the constant-coefficient case: for
+$f\in\R[t]$ monic with simple real roots, the algebra $B=\R[t]/(f)$ carries the trace form
+$\tau(g,h)=\operatorname{Tr}_{B|\R}(gh)$, which is positive definite; multiplication by $t$ is
+self-adjoint for $\tau$, so its matrix in a $\tau$-orthonormal basis is symmetric, and its
+characteristic polynomial is $f$. Nothing here needs the roots.
+
+Over $A=\R[x]$ the same plan runs into two obstructions, and the proof is the repair of both.
+Write $K=\R(x)$, $L=K[t]/(f)$ for $f$ irreducible (the reduction to this case is
+Milestone~\ms{ms:hv-irreducible}), $B$ for the integral closure of $A$ in $L$
+(the coordinate ring of the normalized curve), and $\Delta=\Delta(B|A)$ for the codifferent, the
+dual of $B$ for the trace form.
+\begin{enumerate}[leftmargin=2em]
+\item\label{it:han-ram} \emph{The trace form is singular where the projection to the $x$-axis
+  ramifies}, i.e.\ at the $a\in\C$ for which $f(a,t)$ has a multiple root. Rescaling it by
+  $\delta^{-1}$, $\delta=\partial f/\partial t$, makes it unimodular but destroys positivity: by
+  Rolle's theorem the derivative changes sign between consecutive real roots, so the rescaled form
+  is totally indefinite at every real point. The fix is to rescale instead by a factor $c$ with
+  the same zeros and poles up to squares \emph{and} positive at every real point: if
+  $\Delta=cI^2$ for a fractional ideal $I$ and a sum of squares $c$, then $(a,b)\mapsto
+  \operatorname{Tr}_{L|K}(abc)$ restricted to $I$ is unimodular (this is Bender's observation
+  \cite{Ben67}, his Lemma 2.1; Milestone~\ms{ms:hv-codifferent}) and positive definite at every
+  real point.
+\item\label{it:han-onb} \emph{There is no orthonormal basis in general.} Over $k[x]$ there is:
+  a unimodular bilinear form over a univariate polynomial ring has an orthogonal basis whose
+  diagonal entries are \emph{constants} (Harder, Djokovi\'c \cite{Djo76};
+  Milestone~\ms{ms:hv-harder}), and Sylvester's theorem
+  --- the signature of the trace form of $K[t]/(f)$ counts the distinct real roots
+  (Milestone~\ms{ms:hv-sylvester}) --- makes those constants positive, so they can be divided
+  out.
+\end{enumerate}
+That leaves the factorization $\Delta=cI^2$ of item~\ref{it:han-ram}. Real-rootedness enters
+exactly once, to produce it: a real-rooted $f$ splits into linear factors over the Laurent series
+field $\R((x))$, so the projection has no real ramification (his Corollary 3.5), so no real prime
+divides $\Delta$ (Dedekind's different theorem), and an ideal all of whose real primes occur to
+even order is $cI^2$ with $c$ a sum of squares (his Corollary 4.2). The last step is where the
+proof stops being elementary: it is deduced from the \textbf{divisibility of the class group of a
+smooth affine curve over $\C$} (his Theorem 4.1), equivalently from surjectivity of multiplication
+by $n$ on the Jacobian.
+
+That single input is the reason this chapter is a long one. Mathlib has Dedekind domains,
+fractional ideals, class groups and the different ideal, but no Jacobians, no Riemann--Roch and
+no Abel--Jacobi map; nor did it have Newton--Puiseux, which the absence of real ramification
+needs, and which is now in \file{ToMathlib/} (Milestones~\ms{ms:hv-puiseux},
+\ms{ms:hv-laurent}). Everything but Theorem 4.1 itself is done --- Corollary 4.2 is proved from
+it, so the divisibility of the class group is an explicit hypothesis rather than a gap in a
+proof; \cref{ssec:hv-chain} says what each step cost.
+
+Hanselka's \S7 notes that the Hermitian analogue needs no class group at all --- the codifferent
+of $B\otimes\C$ over $\C[x]$ is automatically a Hermitian square --- which is why the Hermitian
+form of the Lax conjecture is much older \cite{Dub85,Vin93}. It does not help here: the paper
+needs real symmetric matrices, because the off-diagonal energy of Theorem~1.1 is computed in a
+real orthonormal eigenbasis (\cref{ssec:hv-statement}).

@@ -13,6 +13,8 @@ Destined for `Mathlib/Analysis/Matrix/Spectrum.lean`, next to
 
 * `Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow`: `trace (A ^ k) = ∑ i, μᵢ ^ k`, by the
   spectral theorem (`conjStarAlgAut` is an algebra automorphism);
+* `Matrix.IsHermitian.trace_mul_self_eq_sum_sq_eigenvalues`: its case `k = 2` over `ℝ`, where
+  the coercion `ℝ → 𝕜` disappears and the statement becomes usable by `rw`;
 * `Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone`: a real symmetric matrix
   indexed by `Fin n` is `U * diagonal γ * Uᵀ` with `Uᵀ * U = 1` and `γ` *monotone*. The
   spectral theorem gives some orthogonal `U`; sorting the eigenvalues with `Tuple.sort` and
@@ -38,6 +40,16 @@ theorem IsHermitian.trace_pow_eq_sum_eigenvalues_pow (hA : A.IsHermitian) (k : �
   simp
 
 end RCLike
+
+/-- For a real Hermitian matrix, `trace (A * A)` is the sum of the squares of the eigenvalues.
+This is `trace_pow_eq_sum_eigenvalues_pow` at `k = 2` over `ℝ`, where the coercion of the
+eigenvalues into the scalar field is the identity and can be discharged once here rather than
+at each use. -/
+theorem IsHermitian.trace_mul_self_eq_sum_sq_eigenvalues {n : Type*} [Fintype n] [DecidableEq n]
+    {A : Matrix n n ℝ} (hA : A.IsHermitian) :
+    (A * A).trace = ∑ i, hA.eigenvalues i ^ 2 := by
+  rw [← pow_two, hA.trace_pow_eq_sum_eigenvalues_pow 2]
+  simp [RCLike.ofReal_real_eq_id]
 
 /-- A real symmetric matrix is orthogonally diagonalisable with its eigenvalues in
 non-decreasing order: `Uᵀ * A * U = diagonal γ` with `Uᵀ * U = 1` and `γ` monotone. (`γ` is

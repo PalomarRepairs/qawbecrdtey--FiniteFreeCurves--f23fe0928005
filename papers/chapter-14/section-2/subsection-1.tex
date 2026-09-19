@@ -16,16 +16,25 @@ monic in `x` and hyperbolic in the `x`-direction, is `det (x I - y A - t B)` for
 `A`, `B`. Stated once, here; every consumer refers to this declaration. -/
 theorem heltonVinnikov {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
     (hhyp : ∀ y t, RealRooted (h y t)) :
-    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h := by
-  sorry -- the Helton–Vinnikov subproject; see the book, the chapter on the Helton–Vinnikov theorem
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h
 \end{lstlisting}
 Files: \lean{IsMonicTernaryForm} and \lean{Represents} in
 \file{FiniteFreeCurves/Curve/TernaryForm.lean}
 (Milestone~\ms{ms:ternary}, the foundational layer of the main library that the subproject
 imports); \lean{heltonVinnikov} in \file{HeltonVinnikov/Statement.lean}.\\
-\statusassumed{} --- stated in Lean with its documented \lean{sorry}, and the library
-\file{HeltonVinnikov/} declared, in session \file{records/20260917_145632}.
+\statusreduced{Hanselka's theorem, Milestone~\ms{ms:hv-hanselka}}{records/20260917_160239}
 \end{assumption}
+
+The box is still orange, but it no longer holds a \lean{sorry}. Since
+\file{records/20260917_160239} the declaration \lean{heltonVinnikov} is \emph{proved}, from
+\lean{HeltonVinnikov.hanselka} (\cref{ssec:hv-plan}), and since
+\file{records/20260917_180012} that theorem is proved in its turn, so that the project's single
+remaining assumption is now \lean{HeltonVinnikov.classGroup_exists_pow_eq}, three layers
+down: Hanselka's Theorem 4.1, the divisibility of the class group of a smooth affine curve over
+an algebraically closed field. What this bought is the whole of \cref{ssec:hv-reduction}: the
+conversion between a homogeneous family and a bivariate polynomial, and the degree argument that
+turns a polynomial matrix into a linear pencil, are no longer part of what is assumed. The
+statement above, and therefore every consumer, is unchanged.
 
 \begin{leannote}
 The form is represented as a family of univariate polynomials with polynomial, homogeneous
@@ -42,7 +51,15 @@ first draft asked for the coefficient of $x^{n-k}$ for $k\le n$; the Lean struct
 coefficient of $x^{m}$ for \emph{every} $m$, homogeneous of degree $n-m$ (for $m>n$ the
 coefficient is $0$, which is homogeneous of degree $0$), so that the field is a total statement
 with no side condition and no truncated subtraction in the coefficient index --- a consumer
-obtains the witnesses with \lean{choose} and gets a total function.
+obtains the witnesses with \lean{choose} and gets a total function. Writing the proof of
+\lean{heltonVinnikov} confirmed the choice: \lean{choose} on the homogeneity field is exactly
+what \lean{exists_bivariate} does, and the only thing the proof ever needs from homogeneity is
+the consequence
+\begin{lstlisting}
+theorem IsMonicTernaryForm.scaleRoots (hform : IsMonicTernaryForm n h) (c y t : ℝ) :
+    h (c * y) (c * t) = (h y t).scaleRoots c
+\end{lstlisting}
+which is now in \file{Curve/TernaryForm.lean} next to the structure (Milestone~\ms{ms:ternary}).
 
 The conclusion is \lean{Represents A B h}, not the unfolded \lean{∀ y t, (y • A + t • B).charpoly
 = h y t}. The two are definitionally the same, but the consumers state their side of the interface

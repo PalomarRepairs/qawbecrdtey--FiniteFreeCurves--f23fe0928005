@@ -39,6 +39,11 @@ def SplitsIntoLines (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
 theorem IsMonicTernaryForm.hyperbolicFamily (hform : IsMonicTernaryForm n h)
     (hhyp : ∀ y t, RealRooted (h y t)) : HyperbolicFamily h
 
+/-- Homogeneity in the form the rest of the project uses it: scaling `(y, t)` by `c` scales the
+roots of the fiber by `c`. Holds for `c = 0` too, where both sides are `Xⁿ`. -/
+theorem IsMonicTernaryForm.scaleRoots (hform : IsMonicTernaryForm n h) (c y t : ℝ) :
+    h (c * y) (c * t) = (h y t).scaleRoots c
+
 /-- `(A, B)` represents `h` when `h y t = det (X I - y A - t B)` for all `y t`. -/
 def Represents (A B : Matrix (Fin n) (Fin n) ℝ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
   ∀ y t, (y • A + t • B).charpoly = h y t
@@ -50,23 +55,27 @@ theorem Represents.natDegree (hrep : Represents A B h) (y t : ℝ) : (h y t).nat
 \end{lstlisting}
 \deps{Milestone~\ms{ms:rootpoly}; Mathlib (\lean{MvPolynomial.IsHomogeneous},
 \lean{Matrix.charpoly}).}\\
-\statusdone{the four predicates and their trivial projections, in
+\statusdonesessions{the four predicates and their trivial projections, in
 \file{FiniteFreeCurves/Curve/TernaryForm.lean}; the examples (\lean{curvePoly}, split families)
 are Milestone~\ms{ms:curvepoly}, and everything about \lean{Represents} that needs the spectral
-theorem is Milestone~\ms{ms:pencil}}{records/20260917_145632}
+theorem is Milestone~\ms{ms:pencil}. \lean{IsMonicTernaryForm.scaleRoots} was added to the same
+file for the Helton--Vinnikov reduction (Milestone~\ms{ms:hv-reduction}), which is the only
+consequence of homogeneity that reduction uses}{\file{records/20260917_145632},
+\file{records/20260917_160239}}
 \end{milestone}
 
 This is the vocabulary shared by the curve chapters and the Helton--Vinnikov subproject
-(\cref{ssec:hv-interface}), which imports this one module of \file{Curve/} and nothing about
-the convolution. Three remarks on the shapes. The homogeneity field is indexed by the coefficient
+(\cref{ssec:hv-interface}), which imports this one module of \file{Curve/}, the two foundational
+modules \file{Polynomial/RealRooted.lean} and \file{Polynomial/RootVector.lean}, and nothing
+about the convolution. Three remarks on the shapes. The homogeneity field is indexed by the coefficient
 index $m$ and asked for \emph{every} $m$ (for $m>n$ the coefficient is $0$, homogeneous of every
 degree), rather than ``for $k\le n$, the coefficient of $x^{n-k}$'': a consumer then obtains the
 witnesses $P_m$ with \lean{choose} as a total function, with no side condition to discharge and no
 truncated subtraction in the coefficient index. \lean{HyperbolicFamily} is
 \cref{def:hyperbolic} verbatim. \lean{SplitsIntoLines} is planned in the first draft for
 \file{Curve/Defect.lean} (Milestone~\ms{ms:defect-split}); it moved down to this file because it
-is a predicate on families alone, needed by \cref{ch:defect} and by the easy cases of the
-subproject (Milestone~\ms{ms:hv-easy}), and it is written with \lean{rootPoly} so that ``the
+is a predicate on families alone, needed by \cref{ch:defect} both in the splitting criterion and
+through \lean{represents_diagonal_of_splitsIntoLines}, and it is written with \lean{rootPoly} so that ``the
 output roots are $y\gamma_i+tz_i$'' is literally the definition. \lean{Represents} moved down
 here for the same reason, from \file{Curve/Pencil.lean} where it was first written: it is the
 \emph{conclusion} of the Helton--Vinnikov theorem and a \emph{hypothesis} of everything

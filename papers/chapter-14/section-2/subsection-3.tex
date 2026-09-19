@@ -1,24 +1,71 @@
 \subsection{Discharging the assumption}\label{ssec:hv-discharge}
 
-When the subproject is complete, the \lean{sorry} in \lean{heltonVinnikov} is replaced by a proof
-and nothing else changes. At that point the status lines of Milestones~\ms{ms:defect}--\ms{ms:defect-example}, \ms{ms:cor13}, and all of
+Since \file{records/20260917_160239} the assumption is no longer \lean{heltonVinnikov} but
+Hanselka's theorem (Milestone~\ms{ms:hv-hanselka}), and since \file{records/20260917_180012} it
+is no longer that either: the assumption is Hanselka's Theorem 4.1,
+\lean{classGroup_exists_pow_eq}, which the same milestone box holds, and it is the only
+\lean{sorry} in the package. When it is replaced by a proof, nothing else changes: the status lines of
+Milestones~\ms{ms:defect}--\ms{ms:defect-example}, \ms{ms:cor13}, and all of
 \cref{ch:equality} change from ``assumed'' to ``planned'', and the project has no assumption
-left (Walsh's and Fujie's theorems are already proved, \cref{ch:walsh,ch:fujie}). Until then, a
-useful intermediate check is available: the \emph{split} case of the theorem is trivial (if
-$h=\prod_i(x-yc_i-tz_i)$ then $A=\diag(c)$, $B=\diag(z)$), and so is the case $n=2$ (a hyperbolic
-conic; Example~3.1 is the general such pencil up to translation). Both can be proved early and
-used to test the interface and the consumers on examples.
+left (Walsh's and Fujie's theorems are already proved, \cref{ch:walsh,ch:fujie}).
 
-\begin{milestone}[label=ms:hv-easy]{Easy cases of Helton--Vinnikov}{HeltonVinnikov/Easy.lean}
-\begin{lstlisting}
-/-- A split form has a diagonal representation. -/
-theorem heltonVinnikov_of_splitsIntoLines (h : SplitsIntoLines n h) :
-    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h
-/-- The theorem in degree two. -/
-theorem heltonVinnikov_two {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm 2 h)
-    (hhyp : ∀ y t, RealRooted (h y t)) :
-    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h
-\end{lstlisting}
-\deps{Milestones~\ms{ms:ternary}, \ms{ms:pencil}.}\\
-\statusplanned
-\end{milestone}
+\paragraph{No easy-cases milestone.} The first draft of this chapter scheduled a
+\file{HeltonVinnikov/Easy.lean} with the split case and the case $n=2$, on the model of
+\file{Walsh/Easy.lean} and \file{Fujie/Easy.lean}, so that the interface could be exercised on
+examples while the general proof was built. It is dropped, by the user's decision
+(\file{records/20260917_160239}), and unlike the Walsh and Fujie ones it is dropped rather than
+postponed, because after \cref{ssec:hv-reduction} neither half of it is in the right place any
+more.
+\begin{itemize}[leftmargin=2em]
+\item \emph{The split case is not about this theorem.} ``A split form has a diagonal
+  representation'' is
+  \[
+    y\operatorname{diag}(\gamma)+t\operatorname{diag}(z)=\operatorname{diag}(y\gamma+tz),
+    \qquad \det\big(xI-\operatorname{diag}(c)\big)=\prod_i(x-c_i)=P_c ,
+  \]
+  i.e.\ Mathlib's \lean{Matrix.charpoly_diagonal} against the definition of
+  \lean{SplitsIntoLines}, with no hyperbolicity, no homogeneity and no Hanselka in it. Both
+  predicates live in \file{Curve/TernaryForm.lean} (Milestone~\ms{ms:ternary}), so the lemma
+  belongs there, and its consumer is the splitting criterion of \cref{ch:defect}: it is listed
+  in Milestone~\ms{ms:defect-split} as \lean{represents_diagonal_of_splitsIntoLines}. Putting it
+  in the subproject would have made \cref{ch:defect} depend on \file{HeltonVinnikov/} for a fact
+  about diagonal matrices.
+\item \emph{The $n=2$ case has lost its purpose.} It was scheduled as a test of the interface,
+  and the interface is now tested by the proof of \lean{heltonVinnikov} itself, which runs the
+  whole reduction end to end. What a separate degree-two proof would still buy is an
+  \emph{unconditional} instance of the theorem --- one that does not go through
+  Milestone~\ms{ms:hv-hanselka} --- which is worth having only if some later chapter wants a
+  sorry-free example (Example~3.1 is the natural candidate). It can be written then; the route
+  is short and is recorded here so that it need not be found again. With
+  $\operatorname{tr}(yA+tB)=-c_1(y,t)$ and $\det(yA+tB)=c_0(y,t)$, writing $yA+tB$ as
+  $\begin{psmallmatrix}p&q\\q&r\end{psmallmatrix}$ makes the discriminant
+  $(p-r)^2+(2q)^2=c_1^2-4c_0$; hyperbolicity says exactly that the binary quadratic form
+  $c_1^2-4c_0$ is positive semidefinite, hence a sum of two squares of linear forms, and that
+  is the choice of $p-r$ and $2q$, so of $A$ and $B$.
+\end{itemize}
+The remaining chain is therefore \cref{ssec:hv-chain} unchanged. Its first link,
+Milestone~\ms{ms:hv-irreducible}, is done, and so are Sylvester's theorem,
+Milestone~\ms{ms:hv-sylvester}, Bender's lemma on the scaled trace form,
+Milestone~\ms{ms:hv-codifferent}, and the Harder--Djokovi\'c theorem,
+Milestone~\ms{ms:hv-harder} (all four \file{records/20260917_180012}). The same record's fifth,
+sixth and seventh parts supply what the first of the two blocked milestones was blocked on:
+Hensel's factorization lemma, Milestone~\ms{ms:hv-hensel}; the Newton--Puiseux theorem, over
+power series as Milestone~\ms{ms:hv-puiseux} and over Laurent series as
+Milestone~\ms{ms:hv-laurent}; the classification of the finite extensions of $K((x))$ for $K$
+algebraically closed, Milestone~\ms{ms:hv-ramified}; and, in the same record's eighth part,
+Hanselka's Lemma 3.4, Milestone~\ms{ms:hv-realsplit}, which is where that classification was
+headed --- over $\R$ the rescalings prove the lemma directly, so the descent of the
+classification from $\C((x))$ to $\R((x))$ is not needed and is not done. The ninth part adds
+Hanselka's Lemma 3.3, Milestone~\ms{ms:hv-laurentsplit}: a real rooted family splits over
+$\R((x))$ itself, by the trace form rather than by his preordering. The tenth adds his
+Corollary 3.5, Milestone~\ms{ms:hv-unramified}: no real prime divides the different. That one
+had been called blocked on the decomposition $L\otimes_KK_v\cong\prod_wL_w$ of a finite
+extension over a completion, which Mathlib does not have; it is not, because the splitting
+provides the $n$ embeddings of $L$ into $\R((x-a))$ directly, and they carry the argument. The
+eleventh part is Milestone~\ms{ms:hv-classgroup}, his Corollary 4.2, \emph{from} his Theorem 4.1
+as an explicit hypothesis: the divisibility of the class group of the complexified curve is the
+one input of the chain that Mathlib cannot support, and it is now the only one. The twelfth is
+the assembly, Milestone~\ms{ms:hv-main}, which carries that hypothesis to \cref{thm:hanselka}
+and so to the theorem of this chapter. The chain is therefore complete, and
+\lean{HeltonVinnikov.classGroup_exists_pow_eq} --- Theorem 4.1, stated for an arbitrary
+smooth affine curve over an algebraically closed field --- is the package's only \lean{sorry}.

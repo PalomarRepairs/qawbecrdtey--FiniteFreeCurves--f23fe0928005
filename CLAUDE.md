@@ -36,11 +36,12 @@ book's Lean listings were validated; see `records/20260912_082729`).
 
 The book: `make` in `papers/` builds `main.pdf` (LuaLaTeX + biber via latexmk); `make clean`
 removes everything generated, including the PDF. Build products are git-ignored.
-`make` also runs two guards, both of which fail the build, because both failures they catch are
-otherwise silent: `papers/tools/check-listings.py` before LuaLaTeX, for Unicode characters the
-`listings` package cannot place, and `make check-glyphs` after it, for characters LuaTeX had to
-drop for want of a glyph (see "Unicode in Lean listings" below). Either can be run on its own
-(`make check-listings`, `make check-glyphs`).
+`make` also runs three guards, all of which fail the build, because all three failures they catch
+are otherwise silent: `papers/tools/check-listings.py` before LuaLaTeX, for Unicode characters the
+`listings` package cannot place; `make check-glyphs` after it, for characters LuaTeX had to
+drop for want of a glyph; and `make check-overflow`, for content that ran off the bottom of a
+page (see "Unicode in Lean listings" and the two paragraphs after it). Each can be run on its own
+(`make check-listings`, `make check-glyphs`, `make check-overflow`).
 
 ### Searching Mathlib
 
@@ -114,6 +115,14 @@ DejaVu Sans Mono, which lacks many of the characters Lean uses (`ℓ`, `𝒟`, `
 such a character in an `lstlisting`, never in `\lean{}`. `make check-glyphs` greps the log and
 fails the build on any dropped character. Found in `records/20260914_030224`.
 
+**Content that runs off the page (the book).** A third silent failure: a `tabular` cannot break
+across pages, so once one outgrows a page its remaining rows are simply absent from the PDF, and
+LuaTeX says so only as `Overfull \vbox … while \output is active`. The file tables of Appendix
+A.1.3 had been losing rows that way for several sessions (found in `records/20260917_180012`,
+ninth part). They are `longtable` now — the package is loaded, and `\endhead` repeats the header
+row — and **any table that can grow must be one**; `make check-overflow` fails the build on any
+overfull `\vbox`.
+
 Pitfalls found at this Mathlib version (details in `records/20260912_082729`): the root-namespace
 `Finset.antidiagonal` resolves to the `Set.IsPWO` version, so write
 `Finset.HasAntidiagonal.antidiagonal k` from outside `namespace Finset`; infix notation for the
@@ -148,6 +157,295 @@ as `ℕ` (write `(K := K)`); `𝔼` needs `open scoped BigOperators`. More in
 `Mathlib.Analysis.Calculus.Deriv.Prod`; `Multiset.prod_X_sub_C_coeff` is in
 `Mathlib.RingTheory.Polynomial.Vieta`; Mathlib has no Jacobi formula for `det`, no
 `trace (Mᵀ * M) = ∑ Mᵢⱼ²`, and no ordered orthogonal diagonalisation (all now in `ToMathlib/`).
+More in `records/20260917_160239`: `Mathlib.Algebra.Order.Ring.Lemmas` does not exist (use
+`Order/Ring/Defs`); `Polynomial.natDegree_pow` needs `[NoZeroDivisors R]`, use
+`natDegree_pow_le` over a bare semiring; `Finset.le_sup hi` and `Finset.sum_le_sum` usually
+cannot infer the function, pass `(f := …)` or name the majorant in a `have`; after
+`set x := e with h` (`h : x = e`) a later lemma still mentions `e`, so chain equations
+(`h.trans h'`) instead of rewriting; `rw [submatrix_smul]` produces a `Pi`-smul of a *function*
+that `Matrix.det_smul` no longer matches (state the `rfl` yourself, with both coercions
+ascribed); `rw [Matrix.charpoly_map]` leaves the type displayed as `Fin n → Fin n → ℝ`, so
+dot-notation on the result fails without an ascription; `rw [Matrix.charpoly_add_smul_eq_map]`
+with no explicit arguments rewrites the wrong occurrence (`(A.map C + X • B.map C).charpoly`
+matches with `t := X`); `rw [← Fintype.sum_prod_type]` does not fire on `∑ i, ∑ j, f i j`
+(higher-order pattern) — supply the equation as a `have` proved by `(Fintype.sum_prod_type _).symm`;
+`ext i j` on an equation of `Matrix _ _ ℝ[X]` descends *three* levels (it also applies
+`Polynomial.ext`), use `refine Matrix.ext fun i j ↦ ?_`; `simp [mul_comm]` on
+`a * y = y * a` loops, finish with `ring`. Mathlib has `IsRealClosed`
+(`Mathlib/FieldTheory/IsRealClosed/Basic.lean`, very basic) and Sylvester's law of inertia
+(`Mathlib/LinearAlgebra/QuadraticForm/Signature.lean`), but **no Puiseux series** and no
+Jacobians of curves. Its code review added: `Polynomial.eq_of_infinite_eval_eq`
+(`Mathlib/Algebra/Polynomial/Roots.lean`) is the "two polynomials agreeing on an infinite set
+are equal" lemma — do not rebuild it from `eq_zero_of_infinite_isRoot`; `show` where `change`
+would do trips the `linter.style.show` linter; and `interval_cases n` can be avoided (and with
+it the `Mathlib.Tactic.IntervalCases` import) by `match n, hn, … with` listing the small cases,
+which also lets the dependent hypotheses be re-bound. More in `records/20260917_180012`
+(follow-up, `ms:hv-sylvester`): **a Mathlib `def` that is not `@[expose]`d (e.g.
+`QuadraticForm.sigNeg`) cannot be unfolded from a `module` file** — `unfold`, `change`, `rfl`
+all fail although they succeed in a plain `import Mathlib` scratch file, so a scratch file is
+not a faithful test of that; Mathlib exports the defining equation as a lemma for exactly this
+reason (`QuadraticForm.sigPos_neg : sigPos (-Q) = sigNeg Q`), so look for that lemma before
+restating the definition (the code review caught a duplicate). Bounds on `sigPos` are
+`QuadraticForm.sigPos_le_card_of_ker_nonpos` / `card_le_sigPos_of_pos` in `ToMathlib/`. `AdjoinRoot.liftHom` does not exist (use `liftAlgHom f (Algebra.ofId R S)`,
+and pass the `aeval` root proof directly, not through `rwa [aeval_def]`, or later `rw`s hit
+"motive is not type-correct"); `Complex.reLm_apply` is `reLm_coe`; `push_cast` does not move
+`ofReal` through an `if`; `Finset.sum_ite_eq'` is the `if x = a` form; `positivity` cannot use
+`a ≠ 0` (`sq_pos_iff.2`); `AdjoinRoot.powerBasis'_basis` is not generated by `@[simps]`;
+`Ideal.inf_eq_mul_of_isCoprime` is deprecated for `mul_eq_inf_of_isCoprime`; `roots_one` gives
+`∅` not `0`; `Monic.natDegree_eq_zero` is the `= 0 ↔ = 1` lemma; Mathlib has no trace formula
+for `AdjoinRoot` beyond the generator, no CRT for `AdjoinRoot`, no signature of a trace form
+(all now in `ToMathlib/`). More in the same record (third part, `ms:hv-codifferent`): Mathlib's
+`Different.lean` has the complementary module (`Submodule.traceDual`, `FractionalIdeal.dual`,
+`dual_eq_mul_inv`), the different (`differentIdeal`, `coeIdeal_differentIdeal`) and Dedekind's
+different theorem (`not_dvd_differentIdeal_iff`, with `Algebra.IsUnramifiedAt`) — use them, do
+not restate; what it lacked was the perfectness of `LinearMap.BilinForm.dualSubmoduleToDual` on
+a lattice (its own `TODO`), now `ToMathlib/LinearAlgebra/BilinearForm/DualLattice.lean`, via
+"a submodule spanning over the fraction field is a localized module"
+(`Submodule.isLocalizedModule_subtype`, `ToMathlib/RingTheory/Localization/Module.lean`).
+`FunctionField` is a Mathlib name (a `Prop`). `IsDedekindDomain (integralClosure A L)`,
+`IsFractionRing`, `Module.Finite` and `IsLocalization` for the integral closure are instances
+only when `K = FractionRing A`; with `K = RatFunc ℝ` apply `integralClosure.isDedekindDomain A K L`
+etc. explicitly. `IsTorsionFree ℝ[X] (AdjoinRoot g)` over `RatFunc ℝ` times out in instance
+search (prove it by hand); `IsTorsionFree B L` does not follow from `IsFractionRing B L` by
+instance search either. `LinearMap.BilinForm.Nondegenerate` is a pair
+`SeparatingLeft ∧ SeparatingRight`. `LinearEquiv.ofLinear` is deprecated for `ofLinearMap`.
+Passing a lemma about `((I : Submodule B L) : Set L)` where `(N : Set L)` with `N : Submodule R L`
+is expected unifies `R := B`; name `N := (…).restrictScalars A` explicitly. `rw [inv_inv]` on
+fractional ideals fails (instance path); `exact (inv_inv (…)).symm` works. A theorem that does
+not mention an explicit `variable` does not take it as an argument (`module_finite ℝ[X] I`).
+`Module.IsTorsionFree.trans_faithfulSMul R A M` is the torsion-freeness of a tower (do not
+prove it by hand). Before writing a ToMathlib docstring's "merge cost", check the import
+direction between the two Mathlib files involved (the review caught a cycle), and follow the
+destination's imports *transitively*, not just its header — a later review found four merge
+costs overstated because the import was already reached through an intermediate file. More in
+the same
+record (fourth part, `ms:hv-harder`): Mathlib has orthogonal bases of bilinear forms only over
+fields (`exists_orthogonal_basis`, `isCompl_span_singleton_orthogonal`), no Harder theorem and
+no reduction theory for `K[X]`-lattices (all now in `ToMathlib/LinearAlgebra/BilinearForm/`,
+following Knus, *Quadratic and Hermitian Forms over Rings*, VII §2 — Djoković's paper itself is
+behind a 403 for the fetch tool; Knus's scan on Ranicki's site has no text layer, render pages
+with `gs` and read them as images). `Basis` is `Module.Basis` (a file needs `open Module`, else
+"unknown identifier `Basis`" with a misleading auto-implicit note). `Real.sqrt` needs
+`Mathlib.Analysis.Real.Sqrt`. `WithTop ℕ` has no `WellFoundedLT` instance by that name, `ℕ∞`
+has; `WithBot ℕ` has no `SuccAddOrder` (so `Order.lt_add_one_iff` fails there). `Pi.Lex` is
+exposed: `toLex x < toLex y` is proved by `⟨i, fun j hj ↦ _, _⟩`; but define a measure as a
+plain function and apply `toLex` only in the `<`, or `rw [dif_pos]` fails under it.
+`Submodule.linearProjOfIsCompl` is deprecated for `Submodule.projectionOnto`;
+`LinearEquiv.ofLinear` for `ofLinearMap`; `ENat.coe_lt_top` for `natCast_lt_top`.
+`LinearMap.map_smul₂` rewrites `B (c • x) y` and leaves the result already applied. A
+class-valued `def` needs `@[instance_reducible]`; `letI` on a `Prop` goal is linted (use
+`let`/`have`); `unusedDecidableInType`/`unusedFintypeInType` fire only in `lake build`, not in
+`lake env lean`. `?_` inside `obtain … := ih _ (fun i ↦ ?_)` is silently absorbed (state the
+`∀ i` fact as a `have` first). `exact_mod_cast` does not identify `WithBot.some` with
+`Nat.cast` on `WithBot ℕ` (`Nat.cast_withBot`, `← WithBot.coe_add` first). `simp` turns
+`Fin.castSucc ⟨i, h⟩` into `⟨i, _⟩` before `Fin.lastCases_castSucc` can fire (`simp only` with
+the two lemmas, then `rfl`). `linear_combination` is not imported by the bilinear-form files.
+More in the same record (fifth part, Newton–Puiseux): Mathlib has **Weierstrass preparation**
+(`Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean`:
+`PowerSeries.exists_isWeierstrassFactorization`, `IsWeierstrassDivision.unique`,
+`Polynomial.IsDistinguishedAt.algEquivQuotient`, `IsWeierstrassFactorization.natDegree_eq_toNat_order_map`)
+and **`PowerSeries.expand p hp : R⟦X⟧ →ₐ[R] R⟦X⟧`** for `X ↦ X ^ p`
+(`Mathlib/RingTheory/PowerSeries/Expand.lean`, with `order_expand`, `expand_mul`, `expand_X`,
+`coeff_expand_mul`) — look for both before building anything; it has **nothing** named Puiseux,
+no Newton polygon, no henselian instance for `k⟦X⟧`, no factorization-lifting along a henselian
+ring (an explicit `TODO` in `RingTheory/Henselian.lean`), and no `Valued`/`NormedField` instance
+on `HahnSeries`. `IsAdicComplete (Ideal.span {X}) (PowerSeries R)` is an instance and
+`PowerSeries.maximalIdeal_eq_span_X` is a theorem, but Mathlib never combines them, so
+Weierstrass preparation does not apply to `k⟦X⟧` until one does (now in
+`ToMathlib/RingTheory/AdicCompletion/Completeness.lean`). `AlgHom.toRingHom` is **not** the
+simp-normal form (`AlgHom.toRingHom_eq_coe` is `@[simp]`), but the ascription
+`(PowerSeries.expand e he : K⟦X⟧ →+* K⟦X⟧)` does not elaborate — the implicit ring is still a
+metavariable when the coercion is inserted — so write
+`(PowerSeries.expand (R := K) e he : K⟦X⟧ →+* K⟦X⟧)`, and use `RingHom.coe_coe` inside proofs.
+**Inside `namespace PowerSeries` the `C` and `X` are the power-series ones**, and a `Finset.sum`
+of polynomials over `K⟦X⟧` then fails to elaborate ("typeclass instance problem is stuck"); a
+file mixing the two belongs in `namespace Polynomial` with `open scoped PowerSeries`, qualifying
+`PowerSeries.X`/`PowerSeries.coeff`/`PowerSeries.expand`. `div_le_div_iff` does not exist (it is
+`div_le_div_iff₀`); `WithTop.mul_top` does not rewrite in `ℕ∞` (use `ENat.mul_top`); `lia`
+cannot prove `(n - j) * p + p * j = n * p`, which is nonlinear (`mul_comm`, `← Nat.add_mul`,
+`Nat.sub_add_cancel`); `taylor_apply` takes `r` before `f`, so `taylor_apply e` silently fills
+`r`; a definition copied from Mathlib may need `noncomputable` here that it does not need there
+(`PowerSeries.divXPowOrder`); and `lake env lean` on a file whose `ToMathlib` dependency has
+never been built fails with "object file … does not exist". More in the same record (sixth
+part, Newton–Puiseux over Laurent series): `Polynomial.Splits` is **unary** at this version and
+has `Splits.prod`, `Splits.X_sub_C`, `Splits.map`, `Splits.roots_ne_zero`,
+`splits_iff_card_roots` and — the lemma that makes clearing denominators reversible —
+**`Polynomial.Splits.scaleRoots`**; `Polynomial.lifts_and_natDegree_eq_and_monic` turns "every
+coefficient is in the range of a ring hom" into an actual monic preimage of the same degree, so
+never build one by hand. `HahnSeries.embDomainAlgHom` **cannot** be used to define a
+substitution on `R⸨X⸩`: `Algebra R R⸨X⸩` resolves to `HahnSeries.powerSeriesAlgebra`, which is
+not defeq to the `HahnSeries.instAlgebra` that lemma produces, so the `AlgHom` is a type
+mismatch — use `embDomainRingHom` (a `RingHom` is what `Polynomial.map` wants anyway).
+`PowerSeries.coeff_coe (i : ℤ) : (↑f).coeff i = if i < 0 then 0 else coeff i.natAbs f` is the
+bridge every coefficient computation over `K⸨X⸩` goes through. `mul_le_mul_left` is not the iff
+(`mul_le_mul_iff_of_pos_left` is); `Int.neg_natAbs_le` does not exist (`neg_abs_le` with
+`Int.abs_eq_natAbs`); `positivity` does not prove `¬ (a < 0)` (`not_lt.2 (by positivity)`); a
+file mixing `Polynomial` and `HahnSeries` needs `open HahnSeries hiding C`, and one that only
+wants the `R[X]` notation needs `open scoped Polynomial` or `R⸨X⸩[X]` elaborates to nonsense
+("Invalid field notation"); `set` on `f.natDegree` inside a proof over `K⸨X⸩` causes
+"(deterministic) timeout at whnf". **The book cannot print `⸨⸩`**: U+2E28/U+2E29 have no glyph
+in `latinmodern-math.otf` and are outside `\lstuniRanges`, so write `(LaurentSeries K)[X]` in
+listings. More in the same record (seventh part, `ms:hv-ramified`): **`lake env lean` does not
+apply `lakefile.toml`'s `leanOptions`**, so `relaxedAutoImplicit = false` and the Mathlib linter
+set are *not* in force there — a file can typecheck under `lake env lean` and fail under
+`lake build` (an out-of-scope section variable was silently auto-bound twice); verify with
+`lake build <module>`. Mathlib has **no bundled ring hom for `HahnSeries.map`** (now
+`HahnSeries.mapRingHom` in `ToMathlib/`; it needs `Semiring`, not `NonAssocSemiring`, because
+`HahnSeries.map_one` needs `MonoidWithZero`, and the bundled coercions `f.toMonoidWithZeroHom`
+etc. do not unify inside `HahnSeries.map` unless the goal is first fixed with `change`), no
+statement of the degree of `K((x)) | K((x^e))`, and **nothing about the finite extensions of a
+Laurent series field**; `Mathlib/FieldTheory/IsRealClosed/Basic.lean` is still only the
+definition (no Artin–Schreier). `Finset.mem_val` is an `Eq` of `Prop`s, not an `Iff`, so `.1`
+does not apply (use `Finset.mem_def.2`); `minpoly.natDegree_le` names its rings `A`, `B`;
+`IntermediateField.finrank_top` is `finrank ↥⊤ E = 1` and the useful one is `finrank_top'`;
+`rw [← finrank_fieldRange_expand he]` fails with "motive is not type correct" because `e` occurs
+in the proof argument of `expand K e he` (rewrite forward in a hypothesis instead); `congr 2` on
+`A * single a 1 = A * single b 1` leaves an equation of *functions* `single a = single b`;
+a `ring` that only closes through `ring_nf` reports its failure as an **info**, and the build
+still succeeds; `lia` cannot see through `Nat.div`/`Nat.mod` with a variable modulus (supply
+`Nat.div_add_mod m p` first); and `omit … in` goes *before* the docstring, not between it and
+the `theorem`. More in the same record (eighth part, `ms:hv-realsplit`): with `open Polynomial`
+in scope a bare `mapRingHom` resolves to `Polynomial.mapRingHom`, silently and in the wrong
+direction, so qualify `HahnSeries.mapRingHom` in any file that opens both; `ext x` on an
+equation of ring homomorphisms of Laurent series descends *two* levels (it also applies
+`HahnSeries.ext`), use `refine RingHom.ext fun x ↦ ?_`; `lia` does not prove
+`(e * 2 : ℤ) ∣ 2 * n → (e : ℤ) ∣ n` (the divisor is not a literal, so the witness equation is
+nonlinear — destructure and cancel with `mul_left_cancel₀`); and chaining two lemmas that share
+an implicit unit leaves both metavariables open ("don't know how to synthesize implicit
+argument"), so name the intermediate step as a `have` or pin it with `(z := (u : ℂ))`. Mathlib
+**does** have the completion (`LaurentSeries.ratfuncAdicComplRingEquiv`), Dedekind's different
+theorem (`not_dvd_differentIdeal_iff`), signatures over any linearly ordered commutative ring
+(`QuadraticForm.sigPos`) and the lexicographic order on Hahn series
+(`Mathlib/RingTheory/HahnSeries/Lex.lean`, `IsStrictOrderedRing (Lex R⟦Γ⟧)`), but **no
+decomposition `L ⊗_K K_v ≅ ∏_w L_w`** of a finite extension over a completion, which is what
+Hanselka's Corollary 3.5 needs. More in the same record (ninth part, `ms:hv-laurentsplit`):
+`Lex α` carries the algebraic instances (`Algebra/Order/Ring/Synonym.lean`, `Field (Lex K)` in
+`Algebra/Field/Basic.lean`), so `Lex ℝ⸨X⸩` *is* a linearly ordered field and `toLex` commutes
+with the ring operations by `rfl` — positivity of `x : ℝ⸨X⸩` is written `0 ≤ toLex x` without
+leaving the type, with `HahnSeries.lt_iff` as the coefficient criterion; `Polynomial.continuousAt`
+applied to a neighbourhood membership returns a `(𝓝 0).1 …`, not an `∀ᶠ`, so bind it to a
+`have h : ∀ᶠ …` before using `.filter_mono`; a `?_` inside `obtain … := lemma a ?_ c` opened **no**
+second goal (the next bullet reported "no goals"), so prove such a side condition as a `have`
+first; `rw [Multiset.sum_eq_zero …]` rewrote the first sum in the goal rather than the intended
+one; naming a section variable `C` shadows `Polynomial.C`; `linear_combination` is the tool for
+`i * i = -1` computations, in the field and in the polynomial ring over it; `push_cast` does not
+push a ring homomorphism through `Nat.cast` (`simp only [map_neg, map_mul, map_pow, map_natCast]`
+first); a `rfl` equation `algebraMap R E = ψ` still has to be rewritten in both directions for
+`rw` and then `ring` to see one atom; `letI` for an instance in a proof of a `Prop` is linted
+(`let _ : Algebra R E := …`); and `(q : ℝ⟦X⟧)` and `algebraMap ℝ[X] ℝ⟦X⟧ q` are defeq but not
+syntactically equal. Mathlib has `WfDvdMonoid.max_power_factor`,
+`Irreducible.coprime_iff_not_dvd` (needs `[IsBezout R]`), `Polynomial.lifts_iff_coeff_lifts`
+(surjectivity on coefficients lifts a whole polynomial), `Polynomial.compRingHom`,
+`Polynomial.expand_eq_comp_X_pow` (a `rfl`), `Polynomial.comp_C_mul_X_coeff`,
+`PowerSeries.coeff_coe_trunc_of_lt`, and `algebraMap ℝ[X] ℝ⸨X⸩`, which is definitionally
+`(ofPowerSeries ℤ ℝ).comp coeToPowerSeries.ringHom`; but **`Mathlib/RingTheory/PowerSeries/Expand.lean`
+does not import `Mathlib/Algebra/Polynomial/Expand.lean`**, so `Polynomial.expand` is not in
+scope there. More in the same record (tenth part, `ms:hv-unramified`): **an error inside a
+`have h : _ := term` aborts the rest of the tactic block**, so a term-level error can surface as
+"unsolved goals" at the `by` with no error at the tactic that failed — read the *first* error;
+`open Algebra` makes `id` ambiguous with `Algebra.id`; `Matrix.dotProduct` is root-namespace
+`dotProduct` and `ᵀ` is scoped to `Matrix`; `Polynomial.coe_injective` takes the ring explicitly
+and is stated for `toPowerSeries`; `IsIntegralClosure.isIntegral A L b` is about `b : B`, not
+its image in `L` (compose with `.algebraMap`), and `IsIntegralClosure.isIntegral_iff` needs
+`(A := B)`; a `refine` whose type variables are pinned only by a later argument reports
+"typeclass instance problem is stuck" (name them); `AlgebraicClosure F` already carries
+`Algebra K (AlgebraicClosure F)` and the tower when `F` is a `K`-algebra, and defining them
+again gives a `SMul` diamond; `Basis.repr (∑ j, c j • b j) j = c j` needs
+`simp [Finsupp.single_apply]`; a theorem added to a file whose section variables already carry
+the same instances gets "Overlapping instance parameters". **Installing a non-canonical algebra
+structure locally works**: `ℝ[x] → ℝ⟦x⟧`, `p ↦ p(x + a)` is not the canonical instance, and
+`let _ : Algebra ℝ[X] ℝ⟦X⟧ := ψ.toAlgebra` inside a proof shadows it cleanly (together with
+`Algebra ℝ[X] ℝ⸨X⸩`, `Algebra (RatFunc ℝ) ℝ⸨X⸩` by `IsFractionRing.lift`, and the two
+`IsScalarTower`s) — but a theorem quoted inside that proof carries the *canonical* instance in
+its type, so a `have` whose statement is written by hand gets the local one and the two do not
+match; state such a `have` through maps that are unaffected (`algebraMap ℝ⟦X⟧ ℝ⸨X⸩` and a named
+`ψ`). Mathlib has `IntermediateField.exists_algHom_of_splits_of_aeval`,
+`IntermediateField.adjoin_root_eq_top`, `IntermediateField.adjoin_rootSet_isSplittingField`,
+`Normal.of_isSplittingField`, `minpoly.algHom_eq`, `Polynomial.Splits.roots_map_of_injective`,
+`minpoly.isIntegrallyClosed_eq_field_fractions'`, `Polynomial.scaleRoots_eval₂_mul`,
+`Algebra.discr_localizationLocalization`, `Basis.localizationLocalization`,
+`isIntegral_discr_mul_of_mem_traceDual`, `IsIntegralClosure.isLocalization_of_isSeparable`,
+`Module.free_of_finite_type_torsion_free'`, `Matrix.exists_mulVec_eq_zero_iff`,
+`PowerSeries.X_prime`, `PowerSeries.maximalIdeal_eq_span_X` and, crucially,
+**`AlgHom.card_of_splits`**, which already takes "all minimal polynomials split in `L`" as its
+hypothesis; it has **no** charpoly-of-multiplication formula for `AdjoinRoot` beyond the
+generator (`Algebra.charpoly_leftMulMatrix`), no `trace_eq_sum_embeddings` without
+`[IsAlgClosed E]`, no `discr_mem_differentIdeal` outside number fields, and no
+`L ⊗_K K_v ≅ ∏_w L_w` — which, as the tenth part shows, the chain never needed. More in the
+same record (eleventh part, `ms:hv-classgroup`): **an equality of ring homomorphisms into
+`ℝ⸨X⸩` that mentions `algebraMap ℝ[X] ℝ⸨X⸩` makes `isDefEq` diverge** (a million heartbeats is
+not enough), so state such facts pointwise (`∀ p, φ (algebraMap _ _ p) = algebraMap _ _ p`) and
+get the polynomial consequence with `Polynomial.ext` + `coeff_map`, never `RingHom.ext`;
+`Ideal.Quotient.field` is a `def`, activated with `attribute [local instance]` as Mathlib does,
+and without it `RingHom.injective` fails for want of `IsSimpleRing`; nested integral closures
+(`B[i] ⊆ L(i)` over `B ⊆ L`) exceed the default `synthInstance.maxHeartbeats`, the symptom being
+a search for a nonsensical `SMul`, and the style linter wants the explanatory comment *after*
+the `set_option … in` line; `set x := e with h` blocks a later `rw [← h']` whose motive mentions
+`x`, so introduce such data opaquely with `obtain ⟨a, b, …⟩ : ∃ a b, … := ⟨…⟩`;
+`Finset.prod_pow` is `∏ (f i)^n = (∏ f i)^n` (used forwards), and
+`finprod_eq_prod_of_mulSupport_subset` leaves the summand unbeta-reduced;
+`Ideal.comap_ne_bot_of_integral_mem` takes the integrality proof explicitly and
+`Algebra.IsIntegral.isIntegral` needs `(R := …)`; `set_option … in` goes *before* a docstring;
+`lia` is for `ℕ`/`ℤ` only, a discriminant argument over `ℝ` wants `linarith`; and **the book
+cannot print `⧸` (U+29F8) even inside an `lstlisting`** (neither the mono font nor the
+`latinmodern-math` fallback has it), so write `HasQuotient.Quotient A I`, which elaborates.
+Mathlib has `FractionalIdeal.count` (the `v`-adic order of a fractional ideal, *not* in
+`HeightOneSpectrum`) with `count_mul`/`count_zpow`/`count_inv`/`count_coe`/`finite_factors` and
+`finprod_heightOneSpectrum_factorization'`, `Ideal.relNorm` with `relNorm_singleton`,
+`relNorm_algebraMap` and `relNorm_eq_pow_of_isMaximal` (needing `PerfectField (FractionRing R)`),
+`Ideal.inertiaDeg_eq_of_isMaximal`, `ClassGroup.mk0_surjective`, `ClassGroup.mk0_eq_mk0_iff`
+(stated with integral ideals, so the whole argument can stay integral), `Algebra.intNorm` with
+`Algebra.algebraMap_intNorm`, `Ideal.comap_ne_bot_of_integral_mem`,
+`Associates.count_ne_zero_iff_dvd`, `Irreducible.natDegree_le_two` for `ℝ[X]`,
+`exists_quadratic_eq_zero`, `X_pow_sub_C_irreducible_of_prime` (root namespace),
+`PerfectField.ofCharZero`, `charZero_of_injective_algebraMap`,
+`basisOfLinearIndependentOfCardEqFinrank` and `differentIdeal_ne_bot`; it has **no** narrow
+class group, no notion of a real prime, no trace or norm formula for `F(i)`, no
+`IsSumSq.map`/`inv`/`div`, no `Polynomial.exists_root_of_splits` (extract a root from
+`Splits.roots_ne_zero`, which takes `natDegree ≠ 0`) and **no global `Algebra (RatFunc K) K⸨X⸩`
+instance** although its own `LaurentSeries.lean` uses that `algebraMap` — build the map with
+`IsFractionRing.lift`. `isUnit_of_mul_eq_one` is now `IsUnit.of_mul_eq_one`, and there is no
+`even_zero` to `exact`. More in the same record (twelfth part, `ms:hv-main`): **elaboration
+blows up on the size of the terms in the context, not on the tactic** — three timeouts, all
+cured by making a term opaque or by naming an implicit: `charpoly_leftMulMatrix` needs
+`(R := …) (S := …)` given (inferring them from `PowerBasis R S` is what diverges); a `have`
+that quotes it still timed out inside a long proof and had to become its own theorem; and a
+matrix `LinearMap.toMatrix b b (DistribSMul.toLinearMap ℝ[X] _ θ)` appearing in a later `have`
+made two rewrites diverge until the endomorphism was introduced opaquely with
+`obtain ⟨T, hT⟩ : ∃ T : … →ₗ[ℝ[X]] …, ∀ x, T x = θ • x := ⟨_, fun _ ↦ rfl⟩` (the same trick as
+the eleventh part's `obtain ⟨a, b, …⟩`). All three appeared **only under `lake build`**, because
+`lakefile.toml` sets `maxSynthPendingDepth = 3`. A `def` whose body fails to elaborate is
+reported again at every use site as "Function expected at … but this term has type …" — fix the
+definition, not the application. `conv_rhs => rw [← b.sum_repr x]` followed by a plain `simp` is
+a no-op, since `Basis.sum_repr` is itself `@[simp]` (use `simp only`). With two `set_option … in`
+stacked, the comment the style linter wants goes right after the `maxHeartbeats` one.
+`induction hc with | @sq_add a s hs ih` is how the implicit tail of `IsSumSq.sq_add` gets a name.
+`DistribMulAction.toLinearMap` is deprecated for `DistribSMul.toLinearMap`. Mathlib has
+`Module.Basis.ofIsLocalizedModule` with `ofIsLocalizedModule_apply` and
+`ofIsLocalizedModule_repr_apply` (a basis of a lattice is a basis of the ambient space),
+`charpoly_leftMulMatrix` (root namespace), `LinearMap.charpoly_toMatrix`,
+`Algebra.toMatrix_lmul_eq`, `AdjoinRoot.minpoly_root` and `Polynomial.map_injective`; it has
+**no `Algebra (RatFunc K) K⸨X⸩` instance even with all of Mathlib imported**, although its own
+`LaurentSeries.lean` defines `RatFunc.coeToLaurentSeries` as the coercion for one (hence
+`RatFunc.toLaurentSeries` in `ToMathlib/`), and no "the coordinates in a basis orthonormal for a
+bilinear form are the values of the form" outside inner product spaces. More in the same record
+(thirteenth part, restating the assumption): `Complex.liftAux (i : A) (h : i * i = -1) :
+ℂ →ₐ[ℝ] A` is the universal property of `ℂ` (`Mathlib/LinearAlgebra/Complex/Module.lean`;
+`Complex.lift` is the equiv form) — but **an `Algebra ℂ` instance on a concrete type that
+already has an `Algebra ℝ` one is a trap**, because `Algebra.complexToReal` (priority 900)
+then displaces the `Algebra ℝ` instance the type had (`Subalgebra.algebra'` has priority 500)
+and breaks every scalar tower through it; put the `ℂ`-structure on a *variable* instead, where
+the `Algebra ℝ R` binder is a local instance and wins. `algebraMap` of a `RingHom.toAlgebra`
+is not visible to `rfl` once the instance is named (the `Semiring` paths differ and the defeq
+needs Mathlib definitions the module system does not expose):
+`rw [RingHom.algebraMap_toAlgebra, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]` gets through.
+`Algebra.FiniteType.trans` leaves the middle ring a metavariable, pass `(S := …)`;
+`Algebra.FiniteType.of_restrictScalars_finiteType` takes its three rings explicitly;
+`Module.Finite R A → Algebra.FiniteType R A` is an instance. Mathlib has `FunctionField` and
+`FunctionField.ringOfIntegers` (`Mathlib/NumberTheory/FunctionField.lean`) and `CommRing.Pic`
+(`Mathlib/RingTheory/PicardGroup.lean`, with `ClassGroup.equivPic`), but **no genus, no
+Riemann–Roch, no Jacobian and no Picard group of a scheme**, which is why Hanselka's
+Theorem 4.1 cannot be proved and is the package's `sorry`.
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -174,8 +472,16 @@ an assumption. The rules:
   `Fujie/Statement.lean`, `HeltonVinnikov/Statement.lean`), stubbed with a documented `sorry`
   until proved (`sorry -- the Fujie subproject; see the book, the chapter on Fujie's theorem`).
   Walsh's is **proved** (session `records/20260914_055709`, no `sorry`); Fujie's is **proved**
-  (session `records/20260914_150828`, no `sorry`). Exactly one file of `FiniteFreeCurves/`
-  imports it and restates it in the forms the rest of the library uses; everything else consumes
+  (session `records/20260914_150828`, no `sorry`); Helton–Vinnikov's is **proved**
+  (`records/20260917_160239`) from an *internal* assumption, `HeltonVinnikov.hanselka`, which is
+  itself **proved** since `records/20260917_180012` from a smaller one,
+  `HeltonVinnikov.classGroup_exists_pow_eq` in `HeltonVinnikov/Hanselka.lean` (Hanselka's
+  Theorem 4.1: the class group of a Dedekind domain finitely generated over an algebraically
+  closed field of characteristic zero is divisible), the package's only `sorry`. A subproject
+  may hold such an internal documented stub for a planned milestone; what the rule forbids is a second
+  copy of the *interface* statement, and `heltonVinnikov` is still stated exactly once.
+  Exactly one file of `FiniteFreeCurves/` imports it and restates it in the forms the rest
+  of the library uses; everything else consumes
   the restatements. Both consumer files exist since `records/20260915_053916`:
   `Convolution/RealRooted.lean` (Walsh; root-vector forms `realRooted_rootPoly_conv`,
   `rootPoly_sortedRoots_conv`, `exists_rootPoly_conv`) and `Convolution/Atoms.lean` (Fujie;
@@ -205,8 +511,11 @@ an assumption. The rules:
   `defaultTargets`); `HeltonVinnikov` since `records/20260917_145632`, which wrote
   `HeltonVinnikov/Statement.lean` (the documented `sorry`, the only one in the package). The
   statement's hypothesis `IsMonicTernaryForm` and its conclusion `Represents` both live in the
-  main library's `Curve/TernaryForm.lean`, the one module of `FiniteFreeCurves/` the subproject
-  imports. The conclusion names `Represents` rather than unfolding it: the consumers state their
+  main library's `Curve/TernaryForm.lean`. That was the only module of `FiniteFreeCurves/` the
+  subproject imported while it was a stub; since `records/20260917_180012` it also imports
+  `Polynomial/RealRooted.lean` (in `Bivariate.lean`) and `Polynomial/RootVector.lean` (in
+  `Degree.lean`), both foundational modules the import rule allows.
+  The conclusion names `Represents` rather than unfolding it: the consumers state their
   side of the interface with that predicate, so unfolding it here would be the forbidden second
   copy of the statement.
 - **Where the book describes them.** Chapter 1, §1.2.4 (the layout and the two rules above),
@@ -263,7 +572,8 @@ What is planned to be proved where (from the book):
   Mathlib's objects only are in `ToMathlib/` (`LinearAlgebra/Matrix/Charpoly/{Basic,Coeff}.lean`,
   `LinearAlgebra/Matrix/Trace.lean` — including `Matrix.IsSymm.trace_mul_self` and
   `Matrix.sum_sq_apply_conj` —, `Analysis/Matrix/Charpoly.lean`
-  (`Matrix.contDiff_coeff_charpoly_add_smul`), `Analysis/Matrix/Spectrum.lean`, the last with the
+  (`Matrix.contDiff_coeff_charpoly_add_smul`), `LinearAlgebra/Matrix/Polynomial.lean`,
+  `Analysis/Matrix/Spectrum.lean`, the last with the
   ordered orthogonal diagonalisation
   `Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone` via `Tuple.sort`, which gives
   only `Monotone γ` — the `StrictMono γ` of the velocity theorem is the extra assumption that the
@@ -279,16 +589,261 @@ What is planned to be proved where (from the book):
   `separatelyCentered`, `jacobian_score`). The smooth-roots theorem lives in
   `Polynomial/SmoothRoots.lean`. `RootMap.lean` consumes Walsh through `Convolution/RealRooted`
   and Fujie through `Convolution/Atoms`; no `Score/` module imports a `Statement.lean`.
-- **Helton–Vinnikov** (`HeltonVinnikov/`): **stated** (`records/20260917_145632`, `sorry`
-  stub). `heltonVinnikov`, with hypotheses `IsMonicTernaryForm n h` on a family
+- **Helton–Vinnikov** (`HeltonVinnikov/`): **`heltonVinnikov` is proved**
+  (`records/20260917_160239`), from Hanselka's theorem, which is the one remaining assumption.
+  The interface is unchanged: hypotheses `IsMonicTernaryForm n h` on a family
   `h : ℝ → ℝ → ℝ[X]` (fields `monic`, `natDegree`, and `homogeneous : ∀ m, ∃ P :
   MvPolynomial (Fin 2) ℝ, P.IsHomogeneous (n - m) ∧ ∀ y t, (h y t).coeff m = eval ![y, t] P`,
   indexed by the coefficient index for every `m`, not the book's first draft `∀ k ≤ n`) and
   `∀ y t, RealRooted (h y t)`, conclusion
-  `∃ A B, A.IsSymm ∧ B.IsSymm ∧ Represents A B h`. Recommended route:
-  Hanselka's algebraic proof (covers singular curves, which split curves are); flagged in the
-  book as "verify against the sources before writing Lean". Theorem 1.2 does *not* need it;
-  Theorem 1.1 and Corollary 1.3 do.
+  `∃ A B, A.IsSymm ∧ B.IsSymm ∧ Represents A B h`. Theorem 1.2 does *not* need it; Theorem 1.1
+  and Corollary 1.3 do.
+  Hanselka's paper (arXiv:1610.06634) was read in full in `records/20260917_160239` and the
+  book's chapter 14 §3 now describes the actual proof. **The one deep input is the divisibility
+  of the class group of a smooth affine curve over ℂ** (his Theorem 4.1 — surjectivity of
+  multiplication by `n` on the Jacobian), which Mathlib cannot support at all (no Jacobians, no
+  Riemann–Roch, no Abel–Jacobi); his Corollary 3.5 needs Newton–Puiseux, also absent. So the
+  subproject is a milestone chain and the top of it is done:
+  `Bivariate.lean` (`RealRootedFamily (f : ℝ[X][X])`, closure lemmas, and the easy direction
+  `realRootedFamily_charpoly`), `Hanselka.lean` (`hanselka {n} {f : ℝ[X][X]} (hf : f.Monic)
+  (hn : f.natDegree = n) (hr : RealRootedFamily f) : ∃ M : Matrix (Fin n) (Fin n) ℝ[X],
+  M.IsSymm ∧ M.charpoly = f`, proved from `classGroup_exists_pow_eq`, which is **the only
+  `sorry`**;
+  the file sits at the *top* of the subproject's import graph since `ms:hv-main`), `Degree.lean` (Hanselka §6: for real
+  symmetric `S`, `∑ᵢⱼ Sᵢⱼ² = charpoly.coeff (n-1)² - 2·charpoly.coeff (n-2)` for `2 ≤ n`, whence
+  `natDegree_le_one_of_isSymm`; the Frobenius-norm route
+  replaces Hanselka's valuation argument, and the eigenvalue route through
+  `Matrix.IsHermitian.eigenvalues` is what avoids importing `Curve/Pencil.lean`),
+  `Reduction.lean` (`exists_bivariate`, dehomogenise at `t = 1`; `represents_of_forall_charpoly`,
+  rehomogenise by scaling, with `(1,0)` reached by a density argument in `t`), `Statement.lean`
+  (the proof). "Linear entries, therefore a pencil" is **not** in `Degree.lean`: it is
+  `Matrix.exists_isSymm_map_C_add_X_smul` in `ToMathlib/LinearAlgebra/Matrix/Polynomial.lean`,
+  over any `CommRing` and any index type, moved there by the code review of
+  `records/20260917_160239`. The two theorems that did stay in `Degree.lean` state only Mathlib
+  facts but *prove* them through `FiniteFree.rootPoly`, which is project vocabulary, so moving
+  them would mean reproving them through `Multiset.prod_X_sub_C_coeff`. `Unramified.lean` is done
+  and holds both `ms:hv-laurentsplit` and `ms:hv-unramified` (see below); `ClassGroup.lean` is
+  done from one hypothesis (`ms:hv-classgroup`, see below); `Main.lean` is the assembly
+  (`ms:hv-main`, see below) and closes the chain. **`Irreducible.lean` (`ms:hv-irreducible`) is done**
+  (`records/20260917_180012`): `hanselka_of_irreducible` takes the irreducible case as an
+  explicit hypothesis `H` (so it carries no `sorry` of its own; `ms:hv-main` closes `hanselka`
+  by supplying `H`), proved by strong induction on the degree with Mathlib's
+  `Polynomial.Monic.irreducible_iff_natDegree` (a reducible monic polynomial is a product of
+  two monic factors of positive degree — do not restate it) and
+  `Matrix.exists_isSymm_charpoly_eq_mul` (block sum reindexed along `finSumFinEquiv`, over any
+  commutative ring, in `ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean` with
+  `exists_isSymm_charpoly_eq_one`). Gauss's lemma is *not* part of the reduction;
+  `hanselka_of_irreducible_ratFunc` is the corollary whose hypothesis is irreducibility over
+  `RatFunc ℝ`, the form Hanselka's field `L` needs (`IsIntegrallyClosed ℝ[X]` comes from
+  `Mathlib.Algebra.GCDMonoid.IntegrallyClosed`, not from `GaussLemma.lean`'s own imports). **`Sylvester.lean` (`ms:hv-sylvester`) is done** (`records/20260917_180012`, follow-up):
+  Hanselka's Corollary 3.1 in project vocabulary, `realRooted_iff_traceForm_nonneg` (at the
+  real point) and `realRootedFamily_iff_eval_trace_nonneg` (for `ℝ[x]` at every real `a`, via
+  base change of the trace `AdjoinRoot.map_trace_mk`). Sylvester's theorem itself is in
+  `ToMathlib/RingTheory/Trace/Signature.lean` over `ℝ` (`AdjoinRoot.sigPos_traceForm`,
+  `sigNeg_traceForm`: the positive/negative index of the trace form of `ℝ[X]/(f)` is the number
+  of distinct complex roots with `0 ≤ Im`/`0 < Im`; hence signature = distinct real roots,
+  rank = distinct complex roots, PSD ↔ `f.Splits`, PosDef ↔ split and squarefree), proved by
+  bounding subspaces with Mathlib's `sigPos_add_finrank_le_of_nonpos`/`le_sigPos_of_posDef`
+  (no orthogonal basis), from a trace formula for `AdjoinRoot` in
+  `ToMathlib/RingTheory/Trace/Basic.lean` (`trace_mk_eq_sum_roots`, CRT + nilpotents; Mathlib
+  has only the generator's trace) and real interpolation in
+  `ToMathlib/Analysis/Complex/Polynomial/Basic.lean`. Hanselka's general ordered-field /
+  real-spectrum form is *not* formalized (Mathlib has no real closure, no `Sper`).
+  **`Codifferent.lean` (`ms:hv-codifferent`) is done** (`records/20260917_180012`, third part):
+  Hanselka's §2 in his §5 setting — `CurveField f` (`L = ℝ(x)[t]/(f)`, an `abbrev` for
+  `AdjoinRoot` under `[Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]`),
+  `Normalization f` (`B = integralClosure ℝ[X] L`, with the AKLB instances: Dedekind, finite
+  and torsion-free over `ℝ[X]`, fraction field `L`), `codifferent f` (`Δ = dual ℝ[X] (RatFunc ℝ) 1`,
+  the inverse of `differentIdeal`), every fractional ideal of `B` free over `ℝ[X]` of rank
+  `deg_t f` when nonzero, and for `c I² = Δ` the scaled trace form `scaledTraceForm h :
+  I →ₗ[ℝ[X]] I →ₗ[ℝ[X]] ℝ[X]`, symmetric, `B`-self-adjoint and **bijective** (Bender's lemma,
+  `bijective_scaledTraceForm`) — the input of Harder–Djoković. Bender's lemma is in
+  `ToMathlib/` in Mathlib's generality (`LinearMap.BilinForm.bijective_dualSubmoduleToDual_comp_inclusion_iff`:
+  a lattice is unimodular for a nondegenerate form iff it is its own dual;
+  `FractionalIdeal.dualSubmodule_eq_self_iff`: for the scaled trace form on a fractional ideal
+  of a Dedekind domain, iff `c I² = dual A K 1`). Hanselka's Lemma 2.3 is Mathlib's
+  `not_dvd_differentIdeal_iff` and is not restated.
+  **There is no `HeltonVinnikov/Easy.lean`**:
+  the easy-cases milestone was dropped by the user's decision (`records/20260917_160239`,
+  follow-up) — unlike `Walsh/Easy.lean` and `Fujie/Easy.lean` it is dropped, not postponed. Its
+  split case is a fact about diagonal matrices, not about this theorem
+  (`Matrix.charpoly_diagonal` against `SplitsIntoLines`), and belongs in the main library's
+  `Curve/TernaryForm.lean` as `represents_diagonal_of_splitsIntoLines`, listed in book
+  Milestone `ms:defect-split`; its `n = 2` case was a test of the interface, which the proof of
+  `heltonVinnikov` now performs end to end. **`Harder.lean` (`ms:hv-harder`) is done**
+  (`records/20260917_180012`, fourth part): `exists_basis_scaledTraceForm_eq_ite_C` (for
+  `c I² = Δ`, `I` has an `ℝ[X]`-basis of size `deg_t f` orthogonal for the scaled trace form
+  with nonzero real constants on the diagonal) and `exists_basis_scaledTraceForm_eq_ite_one`
+  (orthonormal, under the hypothesis `∀ x, 0 ≤ (scaledTraceForm h x x).eval a` at one real
+  point `a`, which `ms:hv-main` derives at `a = 0` from Sylvester and `c` a sum of squares).
+  Harder's theorem itself,
+  `LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit` (unimodular symmetric form on a free
+  `K[X]`-module of finite rank, `NeZero (2 : K)` ⟹ orthogonal basis with unit diagonal;
+  "unimodular" is `Function.Bijective B`), is in `ToMathlib/LinearAlgebra/BilinearForm/Harder.lean`,
+  from Djoković's reduction (`DominantDiagonal.lean`: `IsDominant`, the degree formula,
+  reduction modulo a dominant family, constant diagonal when unimodular; `Reduction.lean`: the
+  descent by well-founded induction on `Lex (Fin n → ℕ∞)`, with a prefix of a basis
+  `Basis (Fin k ⊕ J)` and an explicit bijection `Equiv.finSumInsert` instead of permutations — it never assumes
+  anisotropy, it stops at the first isotropic basis vector) and the splitting off of a vector of
+  unit value over a commutative ring (`Orthogonal.lean`, `Basis.mkFinCons` for the rank
+  induction). **Newton–Puiseux is done** (`records/20260917_180012`, fifth part), in
+  `ToMathlib/`, as two milestones: `ms:hv-hensel` is Hensel's factorization lemma over a
+  complete local ring (`Polynomial.Monic.exists_monic_mul_of_notMem_maximalIdeal`,
+  `ToMathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean`) — Mathlib lifts *roots* along
+  a henselian ring but says in its own docstring that it does not lift *factorizations*, and the
+  only case Newton–Puiseux needs is Weierstrass preparation, which Mathlib **does** have
+  (`PowerSeries.exists_isWeierstrassFactorization`) — and `ms:hv-puiseux` is the theorem itself
+  (`Polynomial.Monic.exists_isRoot_map_expand`, `exists_map_expand_eq_prod`,
+  `ToMathlib/RingTheory/PowerSeries/NewtonPuiseux.lean`): over `K` algebraically closed of
+  characteristic zero a monic `f : K⟦X⟧[X]` of positive degree has a root in `K⟦X⟧`, and then
+  splits, after the ramified substitution `X ↦ X ^ e` — which is Mathlib's `PowerSeries.expand`,
+  so **no field of Puiseux series has to be built**, and none is. The
+  **Laurent-series form is also done** (`records/20260917_180012`, sixth part), as
+  `ms:hv-laurent`: `LaurentSeries.exists_splits_map_expand` and `exists_isRoot_map_expand` in
+  `ToMathlib/RingTheory/LaurentSeries/NewtonPuiseux.lean`, with the substitution
+  `LaurentSeries.expand R e he : R⸨X⸩ →+* R⸨X⸩` and the clearing of denominators
+  (`exists_scaleRoots_single_mem_lifts`) in `ToMathlib/RingTheory/LaurentSeries.lean`. Over the
+  field `K⸨X⸩` the conclusion is Mathlib's `Polynomial.Splits`, so the splitting is the theorem
+  and the root form its corollary; the proof scales the roots by `X ^ N`, lifts to `K⟦X⟧[X]`,
+  quotes `ms:hv-puiseux` and unscales with `Polynomial.Splits.scaleRoots`. **The finite
+  extensions of `K⸨X⸩` are classified** (`records/20260917_180012`, seventh part), as
+  `ms:hv-ramified`: for `K` algebraically closed of characteristic zero every finite extension is
+  a ramified `K((x^(1/e)))`, i.e. is `K⸨X⸩` again as an algebra over `expand K e`
+  (`LaurentSeries.exists_ringEquiv_expand`), and over any `f : R →+* C` into such a `C` every
+  finite extension of `R⸨X⸩` at least embeds into one (`exists_ringHom_mapRingHom`), both in
+  `ToMathlib/RingTheory/LaurentSeries/FiniteExtension.lean`. **No Galois correspondence is
+  used**: the two inputs are the degree (`LaurentSeries.finrank_fieldRange_expand`, from the
+  basis `1, X, …, X^(e-1)` obtained by splitting a series by the residue class of its exponent,
+  proved for power series and transported) and the `e` rescalings
+  `LaurentSeries.rescale u : ∑ aₙ xⁿ ↦ ∑ uⁿ aₙ xⁿ` (the Laurent analogue of
+  `PowerSeries.rescale`, which needs `u` a unit), whose fixed series are exactly the series in
+  `x^e` (`rescale_eq_self_iff`); with `e` least, the orbit of a root has `e` elements, so its
+  degree is at least `e`, which is the whole degree. Supporting new modules:
+  `ToMathlib/RingTheory/LaurentSeries/Ramified.lean`,
+  `ToMathlib/RingTheory/HahnSeries/Multiplication.lean` (`HahnSeries.mapRingHom`, which Mathlib
+  lacks), `ToMathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean`
+  (`exists_ringHom_of_isRoot`: extend a ring hom to `F⟮α⟯` along a given root) and
+  `ToMathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean` (a primitive root of unity in an
+  algebraically closed field). **Hanselka's Lemma 3.4 is done** (`records/20260917_180012`,
+  eighth part), as `ms:hv-realsplit`: `LaurentSeries.splits_of_splits_map_expand_rescale_neg_one`
+  in `ToMathlib/RingTheory/LaurentSeries/Real.lean` — if `f` over `ℝ⸨X⸩` splits after
+  `X ↦ X ^ e` and `f.map (rescale (-1))` splits after `X ↦ X ^ d`, then `f` splits over `ℝ⸨X⸩`.
+  That is "real rooted for both orderings implies split", with the real closure of `ℝ((x))`
+  (= the union of the `ℝ((x^(1/e)))`) replaced by the concrete family, exactly as
+  `ms:hv-puiseux` replaces the field of Puiseux series by `expand`. **It needs no classification
+  of the extensions of `ℝ((x))`**, only the rescalings: `rescale ζ` fixes the coefficients of a
+  series in `X ^ e` and so permutes the roots, all of which are real, so `ζ ^ n * y n` is real
+  and a real root of unity is `±1`, forcing `e ∣ 2n`; the second ordering is `rescale (-1)`,
+  which after `X ↦ X ^ 2` becomes `rescale I` over `ℂ` and kills the remaining factor 2.
+  Supporting: `Polynomial.splits_of_splits_map` (descent of a splitting along any injective
+  change of coefficients, in `ToMathlib/Algebra/Polynomial/Splits.lean`),
+  `expand_rescale`/`mapRingHom_rescale`/`expand_comp_expand`/`expand_eq_expand`
+  (in `LaurentSeries.lean`) and `IsPrimitiveRoot.dvd_two_mul_of_im_zpow_eq_zero` (in
+  `ToMathlib/RingTheory/RootsOfUnity/Complex.lean`). **Therefore the descent of the
+  classification from `ℂ((x))` to `ℝ((x))` is not needed anywhere in the chain and is
+  deliberately not formalized** — Hanselka uses the classification only inside Lemma 3.4.
+  **Hanselka's Lemma 3.3 is done too** (`records/20260917_180012`, ninth part), as
+  `ms:hv-laurentsplit`, and with it the whole splitting: `RealRootedFamily.exists_splits_map_expand`
+  (a monic real rooted family splits after `x ↦ x ^ e` for some `e`, which is real rootedness over
+  `ℝ((x))`), `RealRootedFamily.splits_map` (with Lemma 3.4, it splits over `ℝ⸨X⸩` itself) and
+  `RealRootedFamily.splits_map_comp_X_add_C` (the same at every real point), in
+  `HeltonVinnikov/Unramified.lean`. **Hanselka's preordering argument is not the one formalized**
+  — no preordering, no diagonalization over `ℝ(x)`, and no Sylvester theorem over `ℝ((x))`.
+  Instead the trace form is carried to `ℝ⸨X⸩` in two halves: positivity transfers from the real
+  points by *approximation* (`AdjoinRoot.nonneg_toLex_trace_mul_self`, in
+  `ToMathlib/RingTheory/Trace/LaurentSeries.lean`) — multiply by a power of `x`, a square, to make
+  the argument a polynomial over `ℝ⟦x⟧`, reduce modulo `x ^ M`, which the trace commutes with, lift
+  the reduction to `ℝ[x]`, where `ms:hv-sylvester` applies, and use that a real polynomial
+  nonnegative at every real point has a nonnegative lowest coefficient
+  (`Polynomial.coeff_nonneg_of_forall_eval_nonneg`, `LaurentSeries.nonneg_toLex_ofPowerSeries`);
+  and a polynomial that splits over `R[i]` but not over `R` makes the trace form take the value
+  `-(m c²)` (`AdjoinRoot.exists_trace_mk_mul_self_eq_neg`, in `ToMathlib/RingTheory/Trace/Splits.lean`),
+  which is the half of Sylvester's theorem that counts nothing — a monic irreducible factor of
+  degree `> 1` is a quadratic `(t - α)² + β²`, and a Bézout combination, not an interpolation,
+  exhibits the negative value. The order on `ℝ⸨X⸩` is Mathlib's `Lex`, written `0 ≤ toLex x`.
+  **Hanselka's Corollary 3.5 is done** (`records/20260917_180012`, tenth part), as
+  `ms:hv-unramified`: `RealRootedFamily.not_dvd_differentIdeal` (no prime of `B` over a real
+  point `x - a` divides `differentIdeal ℝ[X] B`) and `RealRootedFamily.isUnramifiedAt` (the same
+  through Mathlib's `not_dvd_differentIdeal_iff`, Dedekind's different theorem, which is
+  Hanselka's Lemma 2.3 and is not restated), in `HeltonVinnikov/Unramified.lean`. **The
+  decomposition `L ⊗_K K_v ≅ ∏_w L_w`, which Mathlib does not have in any form and which the
+  milestone had been called blocked on, is not needed**: when `f` splits over `K_v = ℝ((x - a))`
+  it supplies the `n` embeddings `σ_j : L → K_v` directly, and they carry the argument. With
+  `b_i` an `ℝ[x]`-basis of `B` and `M_{ji} = σ_j(b_i)`: `M` is invertible mod `x - a` (else some
+  `b = ∑ c_i b_i` with real `c_i` has all `σ_j(b)` in `(x-a)ℝ⟦x-a⟧`, so every root of
+  `minpoly K b` — each root gives an embedding of `K(b)`, which
+  `IntermediateField.exists_algHom_of_splits_of_aeval` extends to `L` because `f` splits — lies
+  there too, so the coefficients of `minpoly ℝ[x] b` lie in the right powers of `x - a` and
+  `b/(x-a)` is again integral, **the one step that uses that `B` is the full integral closure**);
+  and `disc = (det M)²` because the trace is the sum over the embeddings, so the discriminant
+  does not vanish at `a`, and it lies in the different. The general statement is
+  `not_dvd_differentIdeal_of_splits` in
+  `ToMathlib/RingTheory/DedekindDomain/SplitUnramified.lean`, with the completion abstracted to
+  a domain `O ⊆ F` and four hypotheses on `A → O` (`π` stays prime, `π` stays maximal, the
+  residue field does not grow, divisibility by powers of `π` is reflected); supporting:
+  `Algebra.trace_eq_sum_algHom` (the trace as a sum over the embeddings into a field that need
+  not be algebraically closed) and `algebraMap_discr_mem_differentIdeal` in the two older
+  `ToMathlib/` files, `splits_map_minpoly_of_adjoin_simple_eq_top`
+  (`ToMathlib/FieldTheory/Normal/Closure.lean`), `AlgHom.mem_range_of_splits` and
+  `AlgHom.bijective_comp_of_splits` (`ToMathlib/FieldTheory/Extension.lean`) and
+  `Polynomial.coeff_prod_X_sub_C_mem_pow` (`ToMathlib/RingTheory/Polynomial/Vieta.lean`).
+  Mathlib's `AlgHom.card_of_splits` already takes the "all minimal polynomials split"
+  hypothesis, so no counting lemma was needed.
+  **Hanselka's Corollary 4.2 is done** (`records/20260917_180012`, eleventh part), as
+  `ms:hv-classgroup`, **from his Theorem 4.1 as an explicit hypothesis** — the 2-divisibility of
+  the class group of the complexified curve, which needs Jacobians and is the one input of the
+  chain Mathlib cannot support. `HeltonVinnikov/ClassGroup.lean`:
+  `exists_spanSingleton_mul_sq_eq_codifferent` gives `Δ = c I²` with `c` a sum of squares, from
+  `hdiv : ∀ C : ClassGroup (ComplexNormalization f), ∃ D, D ^ 2 = C`, where
+  `ComplexCurveField f = AdjoinRoot (X² + 1)` over `L` and `ComplexNormalization f` is the
+  integral closure of `B` in it. Supporting, in the same file: `not_isSquare_neg_one` (`L` is
+  formally real — it embeds into the ordered field `ℝ⸨x⸩` by `ms:hv-laurentsplit`), hence
+  `irreducible_X_sq_add_one`; `exists_algebraMap_X_sub_C_mem` (a prime whose residue field has
+  no square root of `-1` lies over a real point, since over an irreducible quadratic the residue
+  field contains `ℂ`); and `count_codifferent_eq_zero` (there `Δ` has order 0, by
+  `ms:hv-unramified`). **The search for a concrete substitute for Theorem 4.1 failed and should
+  not be repeated**: even when the curve is smooth, so that `Δ = (1/f'(t̄))` is principal, the
+  question is whether `f'(t̄)` is a sum of squares times a square, and it is not — `f'`
+  alternates in sign along the `n` branches over a real point — so what is missing is exactly
+  the correction by a divisor class. Corollary 4.2 itself is in `ToMathlib/`
+  (`FractionalIdeal.IsNarrowSquare`, `isNarrowSquare_of_forall_even` in
+  `RingTheory/DedekindDomain/NarrowClassGroup.lean`, with `RingTheory/Norm/Quadratic.lean` for
+  the extension `R[i]` and `Algebra/Ring/SumsOfSquares.lean`); its "real prime" is *`-1` is not
+  a square* in the residue field, which is what the proof gives and agrees with Hanselka's
+  notion over a finitely generated `ℝ`-algebra, and its converse is deliberately not formalized.
+  **The assembly is done too** (`records/20260917_180012`, twelfth part), as `ms:hv-main`, in
+  `HeltonVinnikov/Main.lean`: `hanselka_of_isClassGroupDivisible` proves Hanselka's theorem from
+  `IsClassGroupDivisible` (his Theorem 4.1, quantified over `f` and the two `Fact` instances, for
+  the concrete rings — the general "every Dedekind domain finitely generated over `ℂ`" form would
+  need `Algebra ℂ (ComplexNormalization f)` and `Algebra.FiniteType` built, and buys nothing).
+  Its two steps with content: `nonneg_eval_scaledTraceForm`, the positivity of the scaled trace
+  form at the real point `0`, and `exists_isSymm_charpoly_eq_of_basis`, the matrix. **The
+  positivity is not proved by clearing denominators** — an element of `I` is a quotient of
+  elements of `B`, and a sum of squares does not survive a common denominator — **but by
+  carrying the form to the ordered field `Lex ℝ⸨x⸩`**, where the induction over `IsSumSq` is
+  three lines: `Tr(c y y) = ∑ Tr((cᵢ y)(cᵢ y)) ≥ 0`, by
+  `AdjoinRoot.nonneg_toLex_trace_mul_self` (`ms:hv-laurentsplit`) and `AdjoinRoot.map_trace_mk`
+  for the base change `ℝ(x) → ℝ⸨x⸩`; a polynomial nonnegative in `ℝ⸨x⸩` has a nonnegative
+  constant coefficient (`LaurentSeries.nonneg_coeff_zero_of_nonneg_toLex`, in `ToMathlib/`).
+  The matrix is `LinearMap.toMatrix b b T` for `T` multiplication by `t̄`; symmetric by
+  `scaledTraceForm_smul_left` and `LinearMap.BilinForm.repr_eq_apply` (in `ToMathlib/`: in a
+  basis orthonormal for a bilinear form the coordinates are the values of the form), with
+  characteristic polynomial `f` because `Basis.ofIsLocalizedModule` promotes an `ℝ[x]`-basis of
+  the lattice `I` to an `ℝ(x)`-basis of `L`, where `charpoly_leftMulMatrix_root` applies.
+  **`Hanselka.lean` now sits at the top of the subproject's import graph**: it imports
+  `Main.lean`, holds the `sorry` and proves `hanselka` from it, so that the package's single
+  `sorry` names the missing classical theorem. The chain is complete. Since the last part of
+  the same record the `sorry` is `classGroup_exists_pow_eq`, Hanselka's Theorem 4.1 for an
+  arbitrary Dedekind domain finitely generated over an algebraically closed field of
+  characteristic zero — no object of this package occurs in it, so what is assumed can be
+  checked against the literature without unfolding anything, and `IsClassGroupDivisible` (the
+  instance the chain consumes) is **proved** from it, through the real form
+  `classGroup_exists_pow_eq_of_isSquare_neg_one` and the `Complexification` section of
+  `Hanselka.lean`. **Do not turn that real form back into a direct `ℂ` application**: giving a
+  concrete ring a `ℂ`-algebra structure when it already has an `ℝ`-algebra one makes Mathlib's
+  `Algebra.complexToReal` (priority 900) displace `Subalgebra.algebra'` (priority 500), after
+  which `IsScalarTower ℝ ℝ[X] _` is no longer found; over a *variable* ring the `Algebra ℝ R`
+  binder is a local instance and outranks it.
 
 ### Structural rules for the main library
 
@@ -309,11 +864,36 @@ What is planned to be proved where (from the book):
   typeclass the proof supports (book §2.1.4, `ms:tomathlib`). `ToMathlib/` mirrors Mathlib's
   directories — a lemma destined for `Mathlib/Algebra/Polynomial/Coeff.lean` goes in
   `ToMathlib/Algebra/Polynomial/Coeff.lean` — so that the path says where it is to be
-  upstreamed; its module docstring says what the merge would cost if an import is missing.
-  `ToMathlib/` imports Mathlib and nothing else; every other library may import it. Fifteen
-  modules as of `records/20260917_145632` (one under `Algebra/BigOperators/`, four under
-  `Algebra/Polynomial/`, two under `RingTheory/Polynomial/`, five under `Analysis/`, three
-  under `LinearAlgebra/Matrix/`).
+  upstreamed; its module docstring says what the merge would cost if an import is missing. The
+  path and that docstring must agree, or say why they do not (`Trace/Splits.lean` and
+  `BilinearForm/Reduction.lean` do say). A rename therefore visits four places besides the file:
+  `ToMathlib.lean`, the Appendix A.1.3 table, the chapter-2 census and the directory census
+  below — `FieldTheory/PrimitiveElement.lean` became
+  `FieldTheory/IntermediateField/Adjoin/Basic.lean` this way in `records/20260917_180012`.
+  `ToMathlib/` imports Mathlib and nothing else; every other library may import it.
+  Sixty-seven modules, two hundred and fifteen lemmas and fourteen definitions, as of
+  `records/20260917_180012` (twelfth part; the lemma count is mechanical, `^theorem` outside
+  comments, which is how it is to be recomputed — the older figures had drifted by two. One under
+  `Algebra/BigOperators/`, two under
+  `Algebra/MvPolynomial/`, six under `Algebra/Polynomial/`, one under `Algebra/Ring/`, one under
+  `Data/Nat/`, three under `FieldTheory/` (one of them under `FieldTheory/Normal/`, one under
+  `FieldTheory/IntermediateField/Adjoin/`), one under `Order/Fin/`, one under
+  `Logic/Equiv/Fin/`, one under `RingTheory/MvPolynomial/`, four under
+  `RingTheory/Polynomial/`, one
+  `RingTheory/AdjoinRoot.lean`, four under `RingTheory/Trace/`, one under `RingTheory/Norm/`,
+  three under
+  `RingTheory/DedekindDomain/`, one under `RingTheory/Localization/`, five under
+  `RingTheory/PowerSeries/`, two under `RingTheory/HahnSeries/`, one under
+  `RingTheory/AdicCompletion/`, one under `RingTheory/RootsOfUnity/`, one
+  `RingTheory/LaurentSeries.lean` with five under `RingTheory/LaurentSeries/`, seven under `Analysis/`,
+  four under `LinearAlgebra/Matrix/`, one under `LinearAlgebra/QuadraticForm/`, six under
+  `LinearAlgebra/BilinearForm/`, two under `LinearAlgebra/Basis/`, one under
+  `LinearAlgebra/Dimension/` — the last separate from `RingTheory/Localization/Module.lean`
+  because Mathlib's dimension file imports the localization file, so a lemma needing both goes
+  under `Dimension/`). General lemmas a proof needs go to *their* mirrored file, not to the file
+  of the theorem that needs them (the Harder part moved three such lemmas before its review and
+  its review moved a fourth, `Equiv.finSumInsert`, and relocated the sum-of-squares degree
+  lemma to `Algebra/Polynomial/BigOperators.lean`, the file whose lemma its proof uses).
   A lemma that is general but is about *this project's* vocabulary stays in the main library:
   facts about `RealRooted`/`SimpleRooted` go in `Polynomial/RealRooted.lean`, about root vectors
   in `Polynomial/RootVector.lean`, about means and variances of vectors in
@@ -353,9 +933,27 @@ Main results and where they are proved:
 
 Dependency order for formalization follows the paper: Section 2 (convolution, score, Hermite
 identities) → Section 3 (curve, defect, split locus) → Section 4 (equality) → Sections 5–7.
-**Status (2026-09-17, evening):** book chapters 2, 3, 4 and 5 are fully formalized (six modules
-of `Polynomial/`, nine of `Convolution/`, six of `Score/`, three of `Curve/`, fifteen of
-`ToMathlib/`; the only `sorry` is the Helton–Vinnikov stub); the next chapter is 6 (`Curve/Defect.lean`,
+**Status (2026-09-18):** book chapters 2, 3, 4 and 5 are fully formalized (six modules
+of `Polynomial/`, nine of `Convolution/`, six of `Score/`, three of `Curve/`, twenty of
+`ToMathlib/`), and chapter 14's reduction of Helton–Vinnikov to Hanselka's theorem is done
+(`records/20260917_160239`, five modules of `HeltonVinnikov/`, a sixth — the reduction to an
+irreducible factor, `ms:hv-irreducible` —, a seventh — Sylvester's theorem for the trace
+form, `ms:hv-sylvester` —, an eighth — Bender's lemma on the scaled trace form,
+`ms:hv-codifferent` —, a ninth — Harder–Djoković, `ms:hv-harder` — and a tenth —
+Hanselka's Lemmas 3.3 and 3.4 and his Corollary 3.5, `ms:hv-laurentsplit` and
+`ms:hv-unramified`, both in `Unramified.lean` — in
+`records/20260917_180012`, whose fifth to eighth parts add no `HeltonVinnikov/` module
+but work in `ToMathlib/`: Newton–Puiseux over power series as `ms:hv-hensel` and
+`ms:hv-puiseux`, over Laurent series as `ms:hv-laurent`, the classification of the finite
+extensions of `K⸨X⸩` as `ms:hv-ramified`, and Hanselka's Lemma 3.4 — splitting over `ℝ((x))` —
+as `ms:hv-realsplit`; an eleventh — his Corollary 4.2 from his Theorem 4.1 as an explicit
+hypothesis, `ms:hv-classgroup`, in `ClassGroup.lean` —; and a twelfth — the assembly,
+`ms:hv-main`, in `Main.lean`, which carries that one hypothesis to `hanselka` itself, so that
+**the chain is complete**). The only `sorry` in the package is
+`HeltonVinnikov.classGroup_exists_pow_eq` (Hanselka's Theorem 4.1, stated for an arbitrary
+Dedekind domain finitely generated over an algebraically closed field of characteristic zero,
+in `Hanselka.lean`, which imports `Main.lean` and proves `classGroupDivisible` and `hanselka`
+from it). The next chapter is 6 (`Curve/Defect.lean`,
 Theorem 1.1: the consumer of `heltonVinnikov`, `exists_symm_pencil`, `defect`,
 `defect_eq_offDiagEnergy`, the splitting criterion; then `Curve/Stam.lean`). Chapter 5 was done
 in `records/20260917_145632` with the same spec-first, parallel-workers method. Chapter 4 was done in

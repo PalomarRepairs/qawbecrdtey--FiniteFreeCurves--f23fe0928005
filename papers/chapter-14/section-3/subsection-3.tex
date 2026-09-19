@@ -1,30 +1,110 @@
-\subsection{The plan}\label{ssec:hv-plan}
+\subsection{From Helton--Vinnikov to Hanselka}\label{ssec:hv-reduction}
 
-The recommendation is Hanselka's route: it is the only known proof that is both algebraic and
-covers singular curves, and its ingredients are closest to Mathlib. The subproject is organized
-as follows; each item is a milestone whose precise statement is to be fixed when the source has
-been read in detail.
+Everything between the interface and \cref{thm:hanselka} is proved
+(\file{records/20260917_160239}). It is Hanselka's \S6 plus the homogeneity bookkeeping, and it
+is worth spelling out because it is the part of the argument that is specific to this project's
+representation of forms as families.
 
-\begin{enumerate}[leftmargin=2em]
-\item \textbf{Representations and reductions}
-  (\file{HeltonVinnikov/Reduction.lean}). Conversion between the family representation
-  \lean{IsMonicTernaryForm} and \lean{MvPolynomial (Fin 3) ℝ}; dehomogenization to a monic
-  polynomial in $x$ over $\R[t]$ (setting $y=1$) and the degree argument that recovers the
-  linear pencil from a symmetric matrix over $\R[t]$ whose characteristic polynomial has the
-  right degrees.
-\item \textbf{Real-rooted polynomials over $\R[t]$} (\file{HeltonVinnikov/Hyperbolic.lean}).
-  The predicate ``real-rooted for all real $t$'' and its basic closure properties; the
-  interlacing theory needed (Hermite--Kakeya--Obreschkoff), shared with Milestone~\ms{ms:thm51}.
-\item \textbf{Trace forms} (\file{HeltonVinnikov/TraceForm.lean}). For the finite
-  $\R[t]$-algebra $\R[t][x]/(h)$, the trace form and its positivity properties under
-  hyperbolicity.
-\item \textbf{The main construction} (\file{HeltonVinnikov/Main.lean}). Hanselka's theorem: a
-  symmetric matrix over $\R[t]$ with characteristic polynomial $h$.
-\item \textbf{Assembly} (\file{HeltonVinnikov/Statement.lean}): the proof of
-  \lean{heltonVinnikov}, replacing the \lean{sorry}.
-\end{enumerate}
+\emph{Dehomogenize at $t=1$.} A monic ternary form $h$ of degree $n$ has
+$h(\cdot,y,t)$ monic of degree $n$ with $\operatorname{coeff}_m$ homogeneous of degree $n-m$ in
+$(y,t)$; setting $t=1$ leaves a monic $f\in\R[x][t]$ of degree $n$ in $t$ --- the eigenvalue
+variable is the outer one --- whose $m$-th coefficient has degree at most $n-m$ in $x=y$, and
+whose specialisations $x\mapsto y$ are the fibers $h(\cdot,y,1)$. Real-rootedness transfers
+verbatim.
 
-A word on size. Each item is a serious piece of commutative algebra and the whole is comparable to
-the rest of the project. That is why it is a separate subproject, why its statement was frozen
-first, and why the split and $n=2$ cases (Milestone~\ms{ms:hv-easy}) are scheduled early: they let the rest
-of the development be exercised on examples while the general proof is built.
+\emph{Apply \cref{thm:hanselka}} to get a symmetric $M\in\operatorname{Sym}_n\R[x]$ with
+$\det(tI-M)=f$.
+
+\emph{The degree argument} (Hanselka's Proposition 6.1 and Corollary 6.2) says that the entries
+of $M$ are then \emph{linear}, so $M=A_0+xA_1$ with $A_0,A_1$ real symmetric. Hanselka proves it
+with the degree valuation: rescaling $M$ by an entry of maximal degree gives a symmetric matrix
+over the valuation ring whose reduction is nonzero, and a nonzero symmetric matrix over a
+formally real field is not nilpotent, so some non-leading coefficient of its characteristic
+polynomial is nonzero and the bound $\deg a_i\le(n-i)\deg M$ is attained. The Lean proof
+(Milestone~\ms{ms:hv-degree}) makes the same point without valuations, through the squared
+Frobenius norm: for a real symmetric $S$,
+\[
+  \sum_{i,j}S_{ij}^2=\operatorname{tr}(S^2)=\Big(\sum_k\lambda_k\Big)^2-2\!\!\sum_{k<l}\lambda_k\lambda_l
+  =c_{n-1}^2-2c_{n-2},\qquad \det(tI-S)=\sum_i c_it^i ,
+\]
+so over $\R[x]$ the polynomial $\sum_{i,j}M_{ij}^2$ has degree at most $2$; and a sum of squares
+of real polynomials has degree exactly twice the largest degree of its summands, because leading
+coefficients cannot cancel. The displayed identity needs $n\ge2$ --- for $n\le1$ the two
+coefficient indices collide under truncated subtraction --- and \lean{natDegree_le_one_of_isSymm}
+dispatches $n\le1$ separately, so the corollary carries no hypothesis on $n$.
+Hence every entry is linear. ``Nonzero symmetric $\Rightarrow$ not
+nilpotent'' has become ``a sum of squares does not cancel'', which is the same fact about formally
+real fields with no valuation theory around it.
+
+\emph{Rehomogenize.} The pencil $(A_1,A_0)$ satisfies $\det(xI-yA_1-A_0)=h(x,y,1)$ for every $y$,
+and homogeneity upgrades this to every $(y,t)$: for $t\ne0$ by
+$h(\cdot,y,t)=h(\cdot,y/t,1)$ with its roots scaled by $t$, and at $t=0$ by scaling from
+$(1,0)$ once $\det(xI-A_1)=h(x,1,0)$ is known. That last point is the only one scaling cannot
+reach --- the line $t=0$ is not in the orbit of the line $t=1$ --- and it is obtained by
+continuity: both sides are polynomial functions of $t$ and they agree for $t\ne0$.
+
+\begin{milestone}[label=ms:hv-bivariate]{Real-rooted bivariate polynomials}{HeltonVinnikov/Bivariate.lean}
+\begin{lstlisting}
+/-- Hanselka's real-rootedness for `f ∈ ℝ[x][t]`, monic in the outer variable `t`. -/
+def RealRootedFamily (f : ℝ[X][X]) : Prop :=
+  ∀ a : ℝ, RealRooted (f.map (Polynomial.evalRingHom a))
+
+theorem RealRootedFamily.mul : RealRootedFamily f → RealRootedFamily g →
+    RealRootedFamily (f * g)
+theorem RealRootedFamily.of_mul_left (h : RealRootedFamily (f * g)) (hg : g.Monic) :
+    RealRootedFamily f
+theorem realRootedFamily_charpoly {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ[X]} (hM : M.IsSymm) :
+    RealRootedFamily M.charpoly
+\end{lstlisting}
+\deps{Milestone~\ms{ms:realrooted}.}\\
+\statusdone{the predicate, its closure under products and monic factors, and the easy direction
+of \cref{thm:hanselka}}{records/20260917_160239}
+\end{milestone}
+
+The last declaration is the converse of \cref{thm:hanselka}, and the reason its hypothesis is the
+right one: over $\R[x]$ the monic real-rooted polynomials are exactly the characteristic
+polynomials of symmetric matrices.
+
+\begin{milestone}[label=ms:hv-degree]{The degree argument}{HeltonVinnikov/Degree.lean}
+\begin{lstlisting}
+/-- The squared Frobenius norm of a real symmetric matrix, from its characteristic polynomial. -/
+theorem sum_sq_apply_eq_charpoly_coeff {n : ℕ} (hn : 2 ≤ n) {S : Matrix (Fin n) (Fin n) ℝ}
+    (hS : S.IsSymm) :
+    ∑ i, ∑ j, S i j ^ 2 = S.charpoly.coeff (n - 1) ^ 2 - 2 * S.charpoly.coeff (n - 2)
+
+/-- Hanselka Corollary 6.2. -/
+theorem natDegree_le_one_of_isSymm {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ[X]} (hM : M.IsSymm)
+    (h₁ : (M.charpoly.coeff (n - 1)).natDegree ≤ 1)
+    (h₂ : (M.charpoly.coeff (n - 2)).natDegree ≤ 2) (i j : Fin n) : (M i j).natDegree ≤ 1
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:tomathlib}.}\\
+\statusdone{Hanselka's \S6}{records/20260917_160239}
+\end{milestone}
+
+The last step --- ``linear entries, therefore a pencil'' --- is not in this milestone, because it
+is not about this theorem: a symmetric matrix over $R[x]$ whose entries have degree at most one
+is $A+xB$ with $A,B$ symmetric over $R$, for any commutative ring $R$ and any index type, by
+\lean{Polynomial.eq_X_add_C_of_natDegree_le_one} entrywise. It is therefore in
+\file{ToMathlib/LinearAlgebra/Matrix/Polynomial.lean} as
+\lean{Matrix.exists_isSymm_map_C_add_X_smul} (Milestone~\ms{ms:tomathlib}), and
+\file{HeltonVinnikov/Statement.lean} calls it directly. The two theorems above do stay here even
+though their statements also mention only Mathlib's objects: their proofs go through
+\lean{rootPoly} and its Vieta formulas, which are this project's vocabulary
+(Milestone~\ms{ms:rootpoly}), so moving them would mean reproving them through Mathlib's
+\lean{Multiset.prod_X_sub_C_coeff}.
+
+\begin{milestone}[label=ms:hv-reduction]{Dehomogenization and the pencil}{HeltonVinnikov/Reduction.lean}
+\begin{lstlisting}
+theorem exists_bivariate {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h) :
+    ∃ f : ℝ[X][X], f.Monic ∧ f.natDegree = n ∧ (∀ m, (f.coeff m).natDegree ≤ n - m) ∧
+      ∀ y : ℝ, f.map (Polynomial.evalRingHom y) = h y 1
+
+theorem represents_of_forall_charpoly {n : ℕ} {h : ℝ → ℝ → ℝ[X]}
+    (hform : IsMonicTernaryForm n h) {A B : Matrix (Fin n) (Fin n) ℝ}
+    (hAB : ∀ y : ℝ, (y • A + B).charpoly = h y 1) : Represents A B h
+\end{lstlisting}
+\deps{Milestones~\ms{ms:ternary}, \ms{ms:hv-degree}, \ms{ms:hv-hanselka}.}\\
+\statusdone{both directions of the conversion, and with them the proof of
+\lean{heltonVinnikov} in \file{HeltonVinnikov/Statement.lean} from
+Milestone~\ms{ms:hv-hanselka}}{records/20260917_160239}
+\end{milestone}

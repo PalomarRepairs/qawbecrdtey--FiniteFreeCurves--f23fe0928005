@@ -55,6 +55,12 @@ theorem rootMultiplicity_taylor (s t : R) (p : R[X]) :
 theorem rootMultiplicity_le_natDegree [NoZeroDivisors R] [Nontrivial R] {p : R[X]}
     (hp : p ≠ 0) (a : R) : p.rootMultiplicity a ≤ p.natDegree
 
+-- BigOperators.lean (over a linearly ordered commutative ring, for the second)
+theorem coeff_sq_two_mul {p : R[X]} {d : ℕ} (h : p.natDegree ≤ d) :
+    (p ^ 2).coeff (2 * d) = p.coeff d ^ 2
+theorem natDegree_sum_sq (s : Finset ι) (f : ι → R[X]) :
+    (∑ i ∈ s, f i ^ 2).natDegree = 2 * s.sup fun i ↦ (f i).natDegree
+
 -- RingTheory/Polynomial/ScaleRoots.lean (over a field `K`)
 theorem scaleRoots_eq_smul_comp (p : K[X]) {c : K} (hc : c ≠ 0) :
     p.scaleRoots c = c ^ p.natDegree • p.comp (C c⁻¹ * X)
@@ -65,6 +71,22 @@ theorem hermite_ode (n : ℕ) :
     derivative (derivative (hermite n)) - X * derivative (hermite n) + n • hermite n = 0
 
 end Polynomial
+
+namespace MvPolynomial
+
+-- Algebra/MvPolynomial/Eval.lean
+theorem eval_aeval (f : σ → Polynomial R) (P : MvPolynomial σ R) (x : R) :
+    Polynomial.eval x (aeval f P) = eval (fun i ↦ Polynomial.eval x (f i)) P
+
+-- Algebra/MvPolynomial/Degrees.lean
+theorem natDegree_aeval_le {f : σ → Polynomial R} (hf : ∀ i, (f i).natDegree ≤ 1)
+    (P : MvPolynomial σ R) : (aeval f P).natDegree ≤ P.totalDegree
+
+-- RingTheory/MvPolynomial/Homogeneous.lean
+theorem IsHomogeneous.eval_smul {φ : MvPolynomial σ R} {n : ℕ} (hφ : φ.IsHomogeneous n) (c : R)
+    (x : σ → R) : eval (c • x) φ = c ^ n * eval x φ
+
+end MvPolynomial
 
 -- Algebra/BigOperators/Group/Finset/Basic.lean
 /-- Reindexing a product over `univ.erase i` along an equivalence: the `erase` analogue of
@@ -104,6 +126,13 @@ theorem Matrix.charpoly_add_smul_eq_map (A B : Matrix n n R) (t : R) :
 theorem Matrix.coeff_one_det_diagonal_add_X_smul (d : n → R) (N : Matrix n n R) :
     (det (diagonal (fun i ↦ C (d i)) + (X : R[X]) • N.map C)).coeff 1 =
       ∑ j, N j j * ∏ k ∈ univ.erase j, d k
+theorem Matrix.charpoly_smul (c : R) (M : Matrix n n R) :
+    (c • M).charpoly = M.charpoly.scaleRoots c
+
+-- LinearAlgebra/Matrix/Polynomial.lean
+theorem Matrix.exists_isSymm_map_C_add_X_smul {M : Matrix n n R[X]} (hM : M.IsSymm)
+    (h : ∀ i j, (M i j).natDegree ≤ 1) :
+    ∃ A B : Matrix n n R, A.IsSymm ∧ B.IsSymm ∧ M = A.map C + (X : R[X]) • B.map C
 
 -- LinearAlgebra/Matrix/Trace.lean
 theorem Matrix.trace_transpose_mul_self (M : Matrix m n R) : (Mᵀ * M).trace = ∑ i, ∑ j, M i j ^ 2
@@ -123,6 +152,9 @@ theorem Matrix.contDiff_coeff_charpoly_add_smul {𝕜 : Type*} [NontriviallyNorm
 -- Analysis/Matrix/Spectrum.lean
 theorem Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow (hA : A.IsHermitian) (k : ℕ) :
     (A ^ k).trace = ∑ i, (hA.eigenvalues i : 𝕜) ^ k
+theorem Matrix.IsHermitian.trace_mul_self_eq_sum_sq_eigenvalues {n : Type*} [Fintype n]
+    [DecidableEq n] {A : Matrix n n ℝ} (hA : A.IsHermitian) :
+    (A * A).trace = ∑ i, hA.eigenvalues i ^ 2
 theorem Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) :
     ∃ (U : Matrix (Fin n) (Fin n) ℝ) (γ : Fin n → ℝ),
@@ -174,8 +206,146 @@ review of that session moved four of the ten: \lean{coeff_one_prod_C_add_X_mul_C
 matrix module to \file{Algebra/Polynomial/Coeff.lean}, where a lemma with no matrix in it
 belongs, and \lean{IsSymm.trace_mul_self}, \lean{sum_sq_apply_conj} and
 \lean{contDiff_coeff_charpoly_add_smul} out of \file{Curve/Pencil.lean}, which had kept them
-although they name nothing of this project}{\file{records/20260917_053415}, \file{records/20260917_064020},
-\file{records/20260917_145632}}
+although they name nothing of this project. Session \file{records/20260917_160239}
+(\cref{ch:hv}) added the remaining eight. Six are what the reduction of the Helton--Vinnikov
+theorem to \cref{thm:hanselka} needs and nothing of that theorem appears in any of them: the
+top coefficient of a square and, from it, the degree of a sum of squares over a linearly
+ordered ring (three new \file{MvPolynomial} and \file{Degree} modules and the observation that
+leading coefficients of squares cannot cancel), the evaluation and the degree of a substitution
+of univariate polynomials into a multivariate one, the scaling law $F(cx)=c^{n}F(x)$ of a
+homogeneous polynomial, and \lean{charpoly} of $cM$ as \lean{scaleRoots} of \lean{charpoly} of
+$M$. The code review of that session added the last two: $\tr(A^2)=\sum\mu_i^2$ over $\R$,
+which \file{Curve/Pencil.lean} and \file{HeltonVinnikov/Degree.lean} had each derived for
+themselves from $\tr(A^k)=\sum\mu_i^k$, and ``a symmetric matrix over $R[x]$ with linear
+entries is a pencil'', which had been written inside \file{HeltonVinnikov/Degree.lean} at
+\lean{Fin n} and over $\R$ although it needs neither. Session \file{records/20260917_180012}
+added two more to the \lean{charpoly} module (the block sum of symmetric matrices and the empty
+matrix, for Milestone~\ms{ms:hv-irreducible}) and then, for Sylvester's theorem
+(Milestone~\ms{ms:hv-sylvester}), twenty-nine lemmas and two definitions in five new modules mirroring
+\file{RingTheory/AdjoinRoot.lean}, \file{RingTheory/Trace/Basic.lean},
+\file{Analysis/Complex/Polynomial/Basic.lean} and
+\file{LinearAlgebra/QuadraticForm/Signature.lean}, and a new
+\file{RingTheory/Trace/Signature.lean}: the Chinese remainder theorem for \lean{AdjoinRoot},
+the trace of $K[t]/(f)$ as a sum over the roots with multiplicity (Mathlib has only the
+generator, \lean{PowerBasis.trace_gen_eq_sum_roots}, and only for field extensions) and its
+compatibility with base change, real Lagrange interpolation of conjugation-symmetric data, the
+characterisations of positive semidefinite and positive definite forms through \lean{sigNeg} and
+\lean{sigPos} with the two bounds on \lean{sigPos} that the proof of Sylvester's theorem uses
+(from a nonpositive kernel of finitely many linear conditions, and from a family on whose
+nonzero combinations the form is positive), and Sylvester's theorem itself over $\R$. The code
+review of that part found that the definition of \lean{sigNeg}, which the first draft had
+restated because Mathlib's module does not expose it, is exported by Mathlib as
+\lean{QuadraticForm.sigPos_neg} for exactly that reason; the restatement was removed. The merges cost
+\file{Analysis/Complex/Polynomial/Basic.lean} the import of \file{LinearAlgebra/Lagrange.lean}
+and \file{FieldTheory/IsAlgClosed/Basic.lean}, and the trace module the new
+\lean{AdjoinRoot} equivalence. The same session's third part, Bender's lemma
+(Milestone~\ms{ms:hv-codifferent}), added eighteen lemmas: five new modules mirroring
+\file{RingTheory/Localization/Module.lean} (a submodule that spans a vector space over the
+fraction field is a localized module), \file{LinearAlgebra/Dimension/Localization.lean} (and
+so has the rank of the space; a separate module because Mathlib's dimension file imports its
+localization file, which the code review of this part noticed),
+\file{LinearAlgebra/BilinearForm/DualLattice.lean} (the pairing of a lattice with its dual is
+perfect --- Mathlib's own \lean{TODO} in that file --- and so the restriction of a form to a
+lattice is unimodular iff the lattice is its own dual), \file{LinearAlgebra/BilinearForm/Properties.lean}
+(nondegeneracy is kept by composition with an automorphism) and
+\file{RingTheory/DedekindDomain/Different.lean} (the dual of a lattice under the scaled trace
+form, Bender's lemma for fractional ideals of a Dedekind domain, and the finiteness, freeness
+and rank of a fractional ideal over a principal ideal domain), and one lemma to
+\file{RingTheory/Trace/Basic.lean}. The merges cost the dual-lattice module the import of
+\file{RingTheory/Localization/Module.lean}, the different module those of
+\file{LinearAlgebra/FreeModule/PID.lean} and of \file{LinearAlgebra/Dimension/Localization.lean},
+and the trace module the new \lean{Nondegenerate.compLeft}. Its fourth part, the
+Harder--Djokovi\'c theorem (Milestone~\ms{ms:hv-harder}), added twenty-two lemmas and four
+definitions in eight new modules: \file{LinearAlgebra/BilinearForm/Orthogonal.lean} (splitting
+off a vector of unit value over a commutative ring, where Mathlib's version needs a field),
+\file{LinearAlgebra/BilinearForm/DominantDiagonal.lean} and \file{Reduction.lean} (Djokovi\'c's
+reduction theory for $K[X]$-valued forms, with its lexicographic descent),
+\file{LinearAlgebra/BilinearForm/Harder.lean} (the theorem), and four general facts the descent
+needs, in \file{LinearAlgebra/Basis/Defs.lean}, \file{Order/Fin/Tuple.lean},
+\file{Logic/Equiv/Fin/Basic.lean} and \file{Data/Nat/WithBot.lean}. The merges cost the reduction module the imports of
+\file{Data/DFinsupp/WellFounded.lean} (well-foundedness of the lexicographic order on tuples)
+and of free modules, and the theorem module those of \file{LinearAlgebra/Basis/Fin.lean} and
+\file{LinearAlgebra/FreeModule/PID.lean}. Its fifth part, the Newton--Puiseux theorem
+(Milestones~\ms{ms:hv-hensel} and~\ms{ms:hv-puiseux}), added twenty-one lemmas and two
+definitions in six new modules, all under \file{RingTheory/}:
+\file{PowerSeries/NewtonPuiseux.lean} (the theorem and the Newton substitution),
+\file{PowerSeries/WeierstrassPreparation.lean} (Hensel's factorization lemma, which Mathlib's
+own \file{RingTheory/Henselian.lean} says it lacks), and four small ones,
+\file{PowerSeries/Order.lean} (division by a power of $x$),
+\file{PowerSeries/Inverse.lean} (membership in the maximal ideal),
+\file{PowerSeries/Expand.lean} (the composition of two ramified substitutions, as ring
+homomorphisms) and \file{AdicCompletion/Completeness.lean} (the completeness instance for the
+maximal ideal), together with two additions to the existing
+\file{Algebra/Polynomial/Taylor.lean}, the Tschirnhaus shift and the transport of a root along
+a Taylor shift. Only the last of the six costs the merge an import,
+\file{FieldTheory/IsAlgClosed/Basic.lean} and \file{RingTheory/PowerSeries/Expand.lean} for
+\file{PowerSeries/NewtonPuiseux.lean}; the other five are at home where they land. Its sixth
+part, the same theorem over Laurent series (Milestone~\ms{ms:hv-laurent}), added eleven lemmas
+and one definition in two more modules under \file{RingTheory/}:
+\file{LaurentSeries.lean} (the substitution $x\mapsto x^{e}$ there, which Mathlib does not have,
+and the clearing of denominators that reduces a polynomial over $K((x))$ to one over $K[[x]]$)
+and \file{LaurentSeries/NewtonPuiseux.lean} (the theorem). The first costs the merge one
+import, \file{RingTheory/PowerSeries/Expand.lean}, which does not import Laurent series, so
+there is no cycle; the second is a new file either way. Its seventh part, the finite extensions
+of $K((x))$ (Milestone~\ms{ms:hv-ramified}), added twenty-eight lemmas and five definitions in
+five new modules --- \file{RingTheory/HahnSeries/Multiplication.lean} (the coefficientwise map,
+bundled), \file{RingTheory/LaurentSeries/Ramified.lean} (the basis, the degree and the
+rescalings), \file{RingTheory/LaurentSeries/FiniteExtension.lean} (the classification),
+\file{FieldTheory/IntermediateField/Adjoin/Basic.lean} (extending a ring homomorphism along a
+given root) and
+\file{RingTheory/Polynomial/Cyclotomic/Roots.lean} (a primitive root of unity in an
+algebraically closed field) --- and to \file{RingTheory/LaurentSeries.lean} the rescaling and
+the image of the substitution. Only the last of the five costs an import,
+\file{FieldTheory/IsAlgClosed/Basic.lean}, which the cyclotomic files do not import. Its eighth
+part, splitting over $\R((x))$ (Milestone~\ms{ms:hv-realsplit}), added eleven lemmas in two
+new modules --- \file{RingTheory/LaurentSeries/Real.lean} and
+\file{RingTheory/RootsOfUnity/Complex.lean}, the second of them for the one lemma of the proof
+that is about roots of unity and not about Laurent series at all --- and to the two older
+Laurent series files the commutation of the substitution with the rescaling and the descent of
+a splitting. Its ninth part, Hanselka's Lemma 3.3 (Milestone~\ms{ms:hv-laurentsplit}), added
+eleven lemmas --- one of them the general form of a lemma of the eighth part, which is deleted
+--- in six new modules: \file{Algebra/Polynomial/Splits.lean} (the descent of a splitting along
+an injective change of coefficients, proved in the eighth part for the ramified substitution
+only and moved here in its natural generality, with both call sites turned over to it),
+\file{Analysis/Polynomial/Order.lean} (a real polynomial nonnegative at every real point has a
+nonnegative lowest coefficient), \file{RingTheory/HahnSeries/Lex.lean} (positivity for the
+lexicographic order, read off the coefficients),
+\file{RingTheory/LaurentSeries/Positivity.lean} (the transfer of positivity from the real points
+to $\R((x))$), \file{RingTheory/Trace/Splits.lean} (the half of Sylvester's theorem that counts
+nothing, over a pair $R\subseteq R[i]$) and \file{RingTheory/Trace/LaurentSeries.lean}
+(positivity of the trace form over $\R((x))$); and, to three older files, the compatibility of
+the substitution and of the rescaling with polynomials and the decomposition of a complex
+Laurent series into real and imaginary parts. Only one of them costs the merge an import,
+\file{Algebra/Polynomial/Expand.lean} for \file{RingTheory/PowerSeries/Expand.lean}, which is a
+file about polynomials alone. Its tenth part, the absence of real ramification
+(Milestone~\ms{ms:hv-unramified}), added eight lemmas in four new modules ---
+\file{RingTheory/Polynomial/Vieta.lean} (the coefficients of a product of linear factors lie in
+the powers of an ideal containing the roots), \file{FieldTheory/Extension.lean} and
+\file{FieldTheory/Normal/Closure.lean} (where the embeddings of a finite extension go, and when
+every minimal polynomial splits) and
+\file{RingTheory/DedekindDomain/SplitUnramified.lean} (a prime over which the extension splits
+does not divide the different) --- and, to two older files, the trace as a sum over the
+embeddings into a field that need not be algebraically closed and the fact that the
+discriminant of an integral basis lies in the different. The last new module is a new Mathlib
+file rather than a section of \file{RingTheory/DedekindDomain/Different.lean}, because it needs
+\file{RingTheory/Polynomial/Vieta.lean}, which that file does not
+import. Its eleventh part, squares in the narrow class group
+(Milestone~\ms{ms:hv-classgroup}), added seventeen lemmas and one definition in three new
+modules --- \file{Algebra/Ring/SumsOfSquares.lean} (sums of squares under ring maps and
+division), \file{RingTheory/Norm/Quadratic.lean} (the extension $R[i]$: the basis $1,i$, the
+matrix, trace and norm of $a+ci$, and the integral closure of $A$ in $F(i)$) and
+\file{RingTheory/DedekindDomain/NarrowClassGroup.lean} (Hanselka's Corollary 4.2 from his
+Theorem 4.1) --- and, to one older file, that $\R$ is relatively algebraically closed in a field
+without a square root of $-1$. Its twelfth part, the assembly (Milestone~\ms{ms:hv-main}), added
+three lemmas and one definition: one new module,
+\file{LinearAlgebra/Basis/Bilinear.lean} (in a basis orthonormal for a bilinear form, the
+coordinates of a vector are its values against the basis), and, to two older files, that a
+nonnegative power series has a nonnegative constant coefficient and the embedding of $K(x)$ into
+$K((x))$ --- which Mathlib's own Laurent series file uses without having, since the
+\lean{Algebra (RatFunc K) (LaurentSeries K)} instance its \lean{coeToLaurentSeries} needs is
+not in scope
+outside that file}{\file{records/20260917_053415}, \file{records/20260917_064020},
+\file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012}}
 \end{milestone}
 
 \begin{leannote}

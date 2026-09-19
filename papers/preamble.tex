@@ -185,6 +185,9 @@
 % since \file is \path and cannot hold a list.
 \newcommand{\statusdonesessions}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; sessions #2}}
 \newcommand{\statusassumed}{\textcolor{assumptionframe}{\textbf{Status:} to be taken as an assumption first, proved later}}
+% \statusreduced{what it now rests on}{records/YYYYMMDD_HHMMSS}: the statement is proved in Lean,
+% but from an assumption that is itself not proved yet, so the box stays orange.
+\newcommand{\statusreduced}[2]{\textcolor{assumptionframe}{\textbf{Status:} proved in Lean from #1; session \file{#2}}}
 \newcommand{\deps}[1]{\textbf{Depends on:} #1}
 \newcommand{\paperref}[1]{\textbf{Paper:} #1}
 

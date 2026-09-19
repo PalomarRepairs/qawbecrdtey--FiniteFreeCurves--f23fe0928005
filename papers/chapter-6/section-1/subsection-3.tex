@@ -38,6 +38,11 @@ theorem offDiagEnergy_eq_zero_iff_splitsIntoLines (hn : 2 ≤ n) (hout : ...)
 
 theorem defect_eq_zero_iff (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     defect α β u v = 0 ↔ SplitsIntoLines n (curvePoly α β u v)
+
+/-- A split family is represented by a pair of diagonal matrices
+(`FiniteFreeCurves/Curve/TernaryForm.lean`). -/
+theorem represents_diagonal_of_splitsIntoLines {h : ℝ → ℝ → ℝ[X]} (hs : SplitsIntoLines n h) :
+    ∃ γ z : Fin n → ℝ, Represents (Matrix.diagonal γ) (Matrix.diagonal z) h
 \end{lstlisting}
 \deps{Milestones~\ms{ms:ternary}, \ms{ms:defect}.}\\
 \statusassumed
@@ -45,8 +50,11 @@ theorem defect_eq_zero_iff (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[
 
 \begin{leannote}
 ``$h_w$ is a product of $n$ real linear forms'' is stated as \lean{SplitsIntoLines}
-(Milestone~\ms{ms:ternary}: it is a predicate on families that the Helton--Vinnikov subproject's
-easy cases need too, so it lives in \file{Curve/TernaryForm.lean}, not here), with the
+(Milestone~\ms{ms:ternary}: it is a predicate on families, so it lives in
+\file{Curve/TernaryForm.lean}, not here, together with
+\lean{represents_diagonal_of_splitsIntoLines}, which is Mathlib's \lean{Matrix.charpoly_diagonal}
+against that definition and was scheduled in the Helton--Vinnikov subproject until
+\file{records/20260917_160239} moved it here, \cref{ssec:hv-discharge}), with the
 factors already normalized to be monic in $x$. For a family that is monic in $x$ the two are
 equivalent (a product of real linear forms that is monic in $x$ has all $x$-coefficients nonzero,
 and their product is $1$), and the normalized form is the one every later argument uses: it is
