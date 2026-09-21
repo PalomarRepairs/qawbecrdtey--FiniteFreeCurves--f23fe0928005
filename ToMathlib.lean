@@ -1,6 +1,7 @@
 module
 
 -- The root module of the `ToMathlib` library: every module under `ToMathlib/` is imported here.
+public import ToMathlib.Algebra.BigOperators.Fin
 public import ToMathlib.Algebra.BigOperators.Group.Finset.Basic
 public import ToMathlib.Algebra.BigOperators.Ring.Finset
 public import ToMathlib.Algebra.Module.Torsion.Free
@@ -10,22 +11,31 @@ public import ToMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import ToMathlib.Algebra.Polynomial.BigOperators
 public import ToMathlib.Algebra.Polynomial.Coeff
 public import ToMathlib.Algebra.Polynomial.Derivative
+public import ToMathlib.Algebra.Polynomial.FieldDivision
 public import ToMathlib.Algebra.Polynomial.RingDivision
+public import ToMathlib.Algebra.Polynomial.Roots
 public import ToMathlib.Algebra.Polynomial.Splits
 public import ToMathlib.Algebra.Polynomial.Taylor
 public import ToMathlib.Algebra.Ring.SumsOfSquares
 public import ToMathlib.Analysis.Calculus.ContDiff.Polynomial
+public import ToMathlib.Analysis.Calculus.ImplicitFunction.Polynomial
 public import ToMathlib.Analysis.Calculus.LocalExtr.Rolle
 public import ToMathlib.Analysis.Complex.Polynomial.Basic
+public import ToMathlib.Analysis.Convex.DoublyStochasticMatrix
+public import ToMathlib.Analysis.Convex.SpecificFunctions.Basic
 public import ToMathlib.Analysis.Matrix.Charpoly
 public import ToMathlib.Analysis.Matrix.Spectrum
 public import ToMathlib.Analysis.Polynomial.Order
+public import ToMathlib.Analysis.Polynomial.Wronskian
 public import ToMathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import ToMathlib.Combinatorics.Enumerative.Composition
 public import ToMathlib.Data.Fintype.Card
+public import ToMathlib.Data.Fintype.EquivFin
 public import ToMathlib.Data.Nat.WithBot
 public import ToMathlib.FieldTheory.Extension
 public import ToMathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import ToMathlib.FieldTheory.Normal.Closure
+public import ToMathlib.GroupTheory.Perm.Fin
 public import ToMathlib.LinearAlgebra.Basis.Bilinear
 public import ToMathlib.LinearAlgebra.Basis.Defs
 public import ToMathlib.LinearAlgebra.BilinearForm.DominantDiagonal
@@ -42,6 +52,7 @@ public import ToMathlib.LinearAlgebra.Matrix.Symmetric
 public import ToMathlib.LinearAlgebra.Matrix.Trace
 public import ToMathlib.LinearAlgebra.QuadraticForm.Signature
 public import ToMathlib.Logic.Equiv.Fin.Basic
+public import ToMathlib.Logic.Nontrivial.Basic
 public import ToMathlib.Order.Fin.Tuple
 public import ToMathlib.RingTheory.AdicCompletion.Completeness
 public import ToMathlib.RingTheory.AdjoinRoot
@@ -63,6 +74,7 @@ public import ToMathlib.RingTheory.Polynomial.Cyclotomic.Roots
 public import ToMathlib.RingTheory.Polynomial.Hermite.Basic
 public import ToMathlib.RingTheory.Polynomial.ScaleRoots
 public import ToMathlib.RingTheory.Polynomial.Vieta
+public import ToMathlib.RingTheory.Polynomial.Wronskian
 public import ToMathlib.RingTheory.PowerSeries.Expand
 public import ToMathlib.RingTheory.PowerSeries.Inverse
 public import ToMathlib.RingTheory.PowerSeries.NewtonPuiseux

@@ -45,6 +45,17 @@ The curve node depends on
 the root map only through the eigenvalue velocity lemma of the pencil calculus
 (Milestone~\ms{ms:eigvelocity}); everything else in it needs only \cref{ch:poly,ch:conv}.
 
+One milestone is deliberately absent: \cref{ch:outlook}'s Milestone~\ms{ms:conj81}, the
+degree-three case of Conjecture 8.1. What it really rests on is the additivity of the first
+three moments (Milestone~\ms{ms:conv-additivity}) and their differentiated forms
+(Milestone~\ms{ms:roots-smooth}), reached through the root map node, together with
+\lean{splitLocus} from the split node; from \cref{ch:defect} it borrows only the
+\emph{definition} \lean{defect}, and it uses nothing of Theorem~1.1 ---
+\lean{#print axioms} reports no \lean{sorryAx} for any of its declarations. An arrow from the
+defect node would therefore read as though it rested on the Helton--Vinnikov assumption, which
+it does not, and an arrow that stopped at the split node would hide the \lean{defect} it is
+stated with; the graph says nothing rather than either.
+
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[

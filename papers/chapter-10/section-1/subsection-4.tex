@@ -1,38 +1,49 @@
 \subsection{Lemma 6.2: simplicity of the tangent configuration}\label{ssec:tangent-simple}
 
 \begin{lemma}[Paper Lemma 6.2]\label{lem:tangent-simple}
-If $\Disc_x(h_{\varepsilon})$ is not identically zero as a function of $\varepsilon$ (equivalently,
-$h_{\varepsilon}$ is simple-rooted for some $\varepsilon$), then $Q$ is simple-rooted.
+If $h_{\varepsilon}$ is simple-rooted for some $\varepsilon$, then $Q$ is simple-rooted.
 \end{lemma}
 
 \begin{proof}
-For $r=1$ there is nothing to prove. Let $r\ge2$ and suppose $Q$ has a root of multiplicity
-$\rho\ge2$. By \cref{cor:fujie-simple} in degree $r$ it is an atom: a sum of roots of the two
-degree-$r$ factors with multiplicities $\mu,\nu$, $\mu+\nu-r=\rho\ge2$, hence $\mu,\nu\ge2$. By
-the multiplicity lemma for derivatives of real-rooted polynomials (Milestone~\ms{ms:deriv-roots}), a multiple root
-of $U^{(m-r)}$ is inherited from a root $u_0$ of $U$ of multiplicity $M=m-r+\mu$, and likewise
-$v_0$ of $V$ with $K=k-r+\nu$. So $M$ input roots of the first family are exactly
-$a+\varepsilon u_0$ for all $\varepsilon$, and $K$ of the second are $b+\varepsilon v_0$; for small
-$\varepsilon\ne0$ no other root joins them, so these are the exact multiplicities, and
-$M+K-n=\rho\ge2$. Fujie (i) then gives an output root of multiplicity $\rho$ at
-$a+b+\varepsilon(u_0+v_0)$ for all small $\varepsilon$, so the discriminant vanishes on a punctured
-interval, hence identically.
+Suppose $Q$ has a root $c$ of multiplicity $\rho\ge2$. Then $\rho\le r$, so $r\ge2$ and
+$m+k=n+r$. By \cref{cor:fujie-simple} in degree $r$, $c$ is an atom: a sum $u_0+v_0$ of roots of
+the two degree-$r$ factors with multiplicities $\mu,\nu$ satisfying $\mu+\nu=r+\rho$; since
+$\mu,\nu\le r$, both are at least $\rho\ge2$. By the multiplicity lemma for derivatives of
+real-rooted polynomials (Milestone~\ms{ms:deriv-roots}) a multiple root of $U^{(m-r)}$ is
+inherited from a root $u_0$ of $U$ of multiplicity $M=m-r+\mu$, and likewise $v_0$ of $V$ with
+$K=k-r+\nu$; so $M+K-n=\rho$.
+
+The $M$ indices $i\in I$ with $u_i=u_0$ satisfy $\alpha_i+\varepsilon u_i=a+\varepsilon u_0$
+for \emph{every} $\varepsilon$, and likewise the $K$ indices of $J$ with $v_j=v_0$. The blocks of
+the moving inputs at $a+\varepsilon u_0$ and $b+\varepsilon v_0$ therefore have at least $M$ and
+$K$ elements, so Fujie~(i) gives an output root of multiplicity at least $M+K-n=\rho\ge2$ at
+$a+b+\varepsilon c$, at every $\varepsilon$. No fiber is simple.
 \end{proof}
+
+The paper's hypothesis is that $\Disc_x(h_{\varepsilon})$ is not identically zero as a polynomial
+in $\varepsilon$, and its last step is ``the discriminant vanishes on a punctured interval, hence
+identically''. Neither is needed. Blocks can only \emph{grow} with $\varepsilon$, never shrink,
+so the conclusion of the argument holds at every parameter and not merely at small ones; the Lean
+hypothesis is therefore a single simple fiber, which is what every application supplies, and no
+discriminant --- an object this project does not have (\cref{ssec:intro-scope}) --- occurs
+anywhere.
 
 \begin{milestone}[label=ms:lemma62]{Lemma 6.2}{FiniteFreeCurves/Tangent/Simplicity.lean}
 \begin{lstlisting}
+/-- Paper Lemma 6.2, in the form the proof gives: a root of the tangent polynomial of
+multiplicity `ρ ≥ 2` is the tangent direction of an output collision of multiplicity at least
+`ρ` at every parameter. -/
+theorem le_rootMultiplicity_conv_of_two_le_rootMultiplicity_tangentPoly (a b : ℝ) {c : ℝ}
+    (hc : 2 ≤ (tangentPoly α β u v a b).rootMultiplicity c) (ε : ℝ) :
+    (tangentPoly α β u v a b).rootMultiplicity c ≤
+      (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)).rootMultiplicity (a + b + ε * c)
+
 /-- Paper Lemma 6.2. -/
-theorem simpleRooted_tangentPoly_of_exists_simple
-    (h : ∃ ε : ℝ, SimpleRooted (curvePolyAffine α β u v ε)) :
+theorem simpleRooted_tangentPoly {ε₀ : ℝ}
+    (h : SimpleRooted (rootPoly (α + ε₀ • u) ⊞[n] rootPoly (β + ε₀ • v))) (a b : ℝ) :
     SimpleRooted (tangentPoly α β u v a b)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:deriv-roots}, \ms{ms:tangent-data}; \cref{thm:fujie} in degree $r$ and degree $n$.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:deriv-roots}, \ms{ms:tangent-data}, \ms{ms:conv-atoms}; \cref{thm:fujie} in degree $r$ and degree $n$.}\\
+\statusdone{the two theorems above in \file{FiniteFreeCurves/Tangent/Simplicity.lean},
+unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_033602}
 \end{milestone}
-
-In Lean the hypothesis is stated as ``some fiber is simple'', which is what every application
-supplies (the base fiber of a curve through a simple pair). ``Vanishes on a punctured interval,
-hence identically'' becomes: a polynomial in $\varepsilon$ with infinitely many zeros is zero,
-once the discriminant is known to be a polynomial in $\varepsilon$; with the ``some fiber is
-simple'' formulation this step disappears, since the conclusion is reached at any single simple
-$\varepsilon$ close to $0$.

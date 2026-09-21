@@ -32,10 +32,14 @@ differential-operator form, because `taylor s` is linear and commutes with `deri
 subproject uses it to move an atom `a + b` of `p ⊞[n] q` to the origin, where multiplicities are
 trailing degrees (`Convolution/Multiplicity.lean`).
 
-The third part is dilation covariance (book §3.3.1): `scaleRoots` commutes with `⊞[n]` on
-polynomials of degree exactly `n`, with no hypothesis on the scale factor, straight from the
-coefficient formula (`scaleRoots_conv`); for root vectors, `P_{cα} ⊞[n] P_{cβ}` is the
-dilation of `P_α ⊞[n] P_β` (`rootPoly_smul_conv`).
+The third part is dilation covariance (book §3.3.1), in its two normalizations. `scaleRoots`
+commutes with `⊞[n]` on polynomials of degree exactly `n`, with no hypothesis on the scale
+factor, straight from the coefficient formula (`scaleRoots_conv`); for root vectors,
+`P_{cα} ⊞[n] P_{cβ}` is the dilation of `P_α ⊞[n] P_β` (`rootPoly_smul_conv`). Substituting
+`cX` for the *variable* instead — which is not the same thing, and is what survives when the
+roots run off to infinity — costs a factor `cⁿ`: `p(cX) ⊞[n] q(cX) = cⁿ (p ⊞[n] q)(cX)`
+(`comp_C_mul_X_conv`), the identity behind the rescaled polynomial of a collision
+(`Tangent/Convolution.lean`).
 
 The file closes with the two facts about `P_α ⊞[n] P_β` that every consumer needs before it can
 speak of its roots: it is monic (`monic_rootPoly_conv`) and it has degree `n`
@@ -85,10 +89,15 @@ theorem pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
 `P_0 = Xⁿ` is the unit of `⊞[n]` on polynomials of degree `≤ n`. -/
 theorem rootPoly_zero_conv {q : K[X]} (hq : q.natDegree ≤ n) :
     rootPoly (0 : Fin n → K) ⊞[n] q = q := by
-  have h : rootPoly (0 : Fin n → K) = (X - C (0 : K)) ^ n := by
-    rw [rootPoly]
-    simp
-  rw [h, pow_X_sub_C_conv 0 hq, neg_zero, taylor_zero]
+  rw [show (0 : Fin n → K) = fun _ ↦ (0 : K) from rfl, rootPoly_const,
+    pow_X_sub_C_conv 0 hq, neg_zero, taylor_zero]
+
+/-- Convolving a root vector with a point mass translates it: `P_ρ ⊞[n] P_{b 1} = P_{ρ + b}`.
+This is `pow_X_sub_C_conv` read on root vectors, and `rootPoly_zero_conv` is its case `b = 0`. -/
+theorem conv_rootPoly_const (ρ : Fin n → K) (b : K) :
+    rootPoly ρ ⊞[n] rootPoly (fun _ : Fin n ↦ b) = rootPoly (fun i ↦ ρ i + b) := by
+  rw [rootPoly_const, conv_comm, pow_X_sub_C_conv b (natDegree_rootPoly ρ).le, taylor_rootPoly]
+  exact congrArg rootPoly (funext fun i ↦ by ring)
 
 /-- Evaluated form: `((X - a)ⁿ ⊞[n] q)(x) = q(x - a)`. -/
 theorem eval_pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) (x : K) :
@@ -147,6 +156,37 @@ theorem rootPoly_smul_conv (c : K) (α β : Fin n → K) :
     rootPoly (c • α) ⊞[n] rootPoly (c • β) = (rootPoly α ⊞[n] rootPoly β).scaleRoots c := by
   rw [← scaleRoots_rootPoly, ← scaleRoots_rootPoly,
     scaleRoots_conv (natDegree_rootPoly α) (natDegree_rootPoly β)]
+
+omit [CharZero K] in
+/-- Dilation of the *variable* rather than of the roots: substituting `cX` in both inputs
+multiplies the substitution in the output by `cⁿ`,
+
+  `p(cX) ⊞[n] q(cX) = cⁿ · (p ⊞[n] q)(cX)`.
+
+Straight from the coefficient formula, with no hypothesis on `p`, `q` or `c`: the weight of
+`(i, j)` pairs `p.coeff (n-i)` with `q.coeff (n-j)` in degree `n - i - j`, and
+`(n-i) + (n-j) = n + (n-i-j)`. This is the normalization in which the *rescaled* polynomial of
+a collision is computed (`Tangent/Convolution.lean`), where the roots of the two inputs run off
+to infinity as `c → 0` and `scaleRoots_conv` says nothing. -/
+theorem comp_C_mul_X_conv (c : K) (p q : K[X]) :
+    p.comp (C c * X) ⊞[n] q.comp (C c * X) = c ^ n • (p ⊞[n] q).comp (C c * X) := by
+  ext m
+  rcases le_or_gt m n with hm | hm
+  · obtain ⟨k, hk, rfl⟩ : ∃ k, k ≤ n ∧ m = n - k := ⟨n - m, by lia, by lia⟩
+    rw [coeff_conv _ _ hk, coeff_smul, comp_C_mul_X_coeff, coeff_conv _ _ hk, smul_eq_mul,
+      Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun ij hij ↦ ?_
+    rw [Finset.mem_antidiagonal] at hij
+    have hexp : (n - ij.1) + (n - ij.2) = n + (n - k) := by lia
+    rw [comp_C_mul_X_coeff, comp_C_mul_X_coeff]
+    calc convWeight K n ij.1 ij.2 * (p.coeff (n - ij.1) * c ^ (n - ij.1)) *
+          (q.coeff (n - ij.2) * c ^ (n - ij.2))
+        = convWeight K n ij.1 ij.2 * p.coeff (n - ij.1) * q.coeff (n - ij.2) *
+            (c ^ ((n - ij.1) + (n - ij.2))) := by rw [pow_add]; ring
+      _ = c ^ n * (convWeight K n ij.1 ij.2 * p.coeff (n - ij.1) * q.coeff (n - ij.2) *
+            c ^ (n - k)) := by rw [hexp, pow_add]; ring
+  · rw [coeff_conv_of_lt _ _ hm, coeff_smul, comp_C_mul_X_coeff, coeff_conv_of_lt _ _ hm,
+      smul_eq_mul, zero_mul, mul_zero]
 
 /-! ### Monicity and degree of `P_α ⊞[n] P_β` -/
 

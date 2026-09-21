@@ -3,11 +3,11 @@
 In degree two everything can be written down, and the example doubles as a test of the Lean
 definitions. Let $\alpha=(-a,a)$, $\beta=(-b,b)$, $u=(-r,r)$, $v=(-s,s)$ with $a,b>0$, and put
 $c=\sqrt{a^2+b^2}$, $d=ar+bs$, $e=(as-br)/c$. Then
-\[
-  h_w(x,y,t)=x^2-(ay+rt)^2-(by+st)^2=\det(xI-yA-tB),\qquad
-  A=\begin{pmatrix}-c&0\\0&c\end{pmatrix},\quad
+\begin{gather*}
+  h_w(x,y,t)=x^2-(ay+rt)^2-(by+st)^2=\det(xI-yA-tB),\\
+  A=\begin{pmatrix}-c&0\\0&c\end{pmatrix},\qquad
   B=\begin{pmatrix}-d/c&e\\e&d/c\end{pmatrix},
-\]
+\end{gather*}
 because $d^2/c^2+e^2=r^2+s^2$. The output roots at $t=0$ are $(-c,c)$, $Jw=(-d/c,d/c)$, and
 \[
   \norm w^2-\norm{Jw}^2=2(r^2+s^2)-2d^2/c^2=\frac{2(as-br)^2}{a^2+b^2}=2e^2=\norm{\off_A(B)}_F^2 .

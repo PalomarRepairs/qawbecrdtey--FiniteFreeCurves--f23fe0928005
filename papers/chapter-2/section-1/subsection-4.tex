@@ -377,10 +377,87 @@ is stated for the pointwise action on $\iota\to M$ instead of for the compositio
 $c\cdot{}$: the composition is only \emph{definitionally} the pointwise action, so a hypothesis
 obtained that way cannot be rewritten in and every use has to pin an implicit argument.
 \cref{ch:equality} had written it out six times, and four of those pinnings disappeared with
-it; the merge costs its destination nothing}{\file{records/20260917_053415}, \file{records/20260917_064020},
+it; the merge costs its destination nothing. Session \file{records/20260921_020638}
+(\cref{ch:contraction}) added the seventy-third to seventy-eighth modules, and two lemmas to
+older ones. Three of them, with a lemma added to
+\file{Algebra/Polynomial/RingDivision.lean}, are the Wronskian criterion of
+\cref{ssec:contr-thm51}:
+\file{Algebra/Polynomial/FieldDivision.lean} (at a root of a polynomial whose roots are pairwise
+distinct the derivative does not vanish, which is Mathlib's
+\lean{one_lt_rootMultiplicity_iff_isRoot} read backwards --- the simplicity hypothesis of the
+implicit function theorem, so \cref{ch:score,ch:collision} use it too since the code review of
+session \file{records/20260921_043053}),
+\file{RingTheory/Polynomial/Wronskian.lean} (for $a$ monic of degree $n+1$ and $b$ monic of
+degree $n$, $W(b,a)=ba'-b'a$ is monic of degree $2n$, and over any field it has no root at all as
+soon as the roots of $b$ and of every $a-tb$ are pairwise distinct),
+\file{Analysis/Polynomial/Wronskian.lean} (hence, over $\R$, positive everywhere), and the added
+lemma is that a monic polynomial with a root of multiplicity its own degree is the corresponding
+power of $x-a$ --- which is how ``$q$ is not a point mass'' bounds every multiplicity of $q$. The Wronskian file costs its destination
+\file{Mathlib/Algebra/Polynomial/Degree/IsMonicOfDegree.lean} and
+\file{Mathlib/Algebra/Polynomial/FieldDivision.lean}, neither of which reaches it, so there is no
+cycle; the analysis file would be a new Mathlib module above
+\file{Mathlib/Analysis/Polynomial/Order.lean}. The other three, with the lemma added to
+\file{Algebra/BigOperators/Group/Finset/Basic.lean} that a nonzero family with vanishing
+coordinate sum is not constant, belong to \cref{ssec:contr-thm52,ssec:contr-thm53}:
+\file{Analysis/Convex/SpecificFunctions/Basic.lean}
+($x\mapsto\abs x^p$ is strictly convex on the whole line for $p>1$, where Mathlib has
+$x\mapsto x^p$ on $[0,\infty)$), \file{Analysis/Convex/DoublyStochasticMatrix.lean} (strict
+Jensen for a doubly stochastic matrix with strictly positive entries, for any strictly convex
+function --- it is stated once and used with $\abs x^p$ and with $x^2$) and
+\file{Data/Fintype/EquivFin.lean} (a family indexed by a fintype with at most one element is
+constant, so a non-constant one forces two indices --- which is why \cref{ch:contraction} needs
+no hypothesis $n\ge2$). The first and the third cost their destinations nothing, the second
+\file{Mathlib/Analysis/Convex/Jensen.lean}. A fourth module was written and then deleted: the
+square-root form of Cauchy--Schwarz for finsets is already Mathlib's
+\lean{Real.sum_mul_le_sqrt_mul_sqrt}, in the very file it would have been destined for, two
+lines below the \lean{sum_sqrt_mul_sqrt_le} a first search had turned up. Session
+\file{records/20260921_033602} (\cref{ch:collision}) added the seventy-ninth,
+\file{Analysis/Calculus/ImplicitFunction/Polynomial.lean}: a simple root of a family of
+polynomials with $C^k$ coefficients and bounded degree continues to a $C^k$ family of roots.
+That statement was inside the proof of the smooth-roots theorem
+(Milestone~\ms{ms:roots-smooth}), which now takes it from there; \cref{ssec:tangent-roots} needs it on
+a family whose \emph{degree drops} at the parameter value considered, where the smooth-roots
+theorem does not apply. It would be a new Mathlib module, above
+\file{Mathlib/Analysis/Calculus/ImplicitContDiff.lean} --- it cannot go below, since the implicit
+function theorem already imports the \lean{ContDiff} hierarchy. The same session added two
+lemmas to \file{Analysis/Calculus/ContDiff/Polynomial.lean} (the coefficients of a product, and
+of a finite product, of families of polynomials are $C^k$ when those of the factors are) and one
+to \file{Algebra/Polynomial/RingDivision.lean} (a nonzero scalar moves no root multiplicity),
+all of which cost their destinations nothing. Session \file{records/20260921_043053}
+(\cref{ch:geometry}) added four more modules and extended five. The four: that
+\lean{Multiset.Nodup} of the roots is ``every multiplicity is at most one'' --- a three-line
+unfolding that ten files of \file{FiniteFreeCurves/} had written out, and that they now reach
+through the two \lean{SimpleRooted} wrappers of \file{Polynomial/RealRooted.lean} ---, the
+characterisation of \lean{Composition.index} by its two bounds together with the size of a
+block, and the powers of \lean{finRotate} (Mathlib has the iterate form with an exponent in
+\lean{Fin n}, but not the group power that a use of \lean{orderOf_pow} produces), and the
+instance that the elements of a nontrivial type other than a given one form a nonempty subtype,
+which is what lets a supremum be taken over the nonzero parameters of the projective line. The
+five extensions: the restriction of a multivariate polynomial to a line through the origin,
+which reads its homogeneous components off one univariate polynomial, together with the
+converse for two variables (a binary form is determined by its dehomogenisation); the
+coefficients of a real polynomial read off a limit $p(y)/y^{r}$; the discrete convexity
+$\sum_if_i^2\le(N-1)^2+1$ for positive natural weights of total $N$ on at least two indices,
+with its equality case; and the split of a fintype into the indices where a family takes a
+given value and those where it does not. None of the nine costs its destination a new
+import. Session \file{records/20260921_070719} (\cref{ch:outlook}) added one module and
+extended one. The module, \file{Algebra/BigOperators/Fin.lean}, holds the three identities a
+vector of \lean{Fin 3 → R} with vanishing coordinate sum satisfies because it lies in a plane:
+the sum of the squares of a quadratic in it, in terms of its power sums --- which contains
+Newton's $2\sum\rho_i^4=(\sum\rho_i^2)^2$ as the case of a pure square ---, the vanishing
+of the Gram determinant of three such vectors, and
+$(\sum\rho_i^2)^3-6(\sum\rho_i^3)^2=2\bigl((\rho_0-\rho_1)(\rho_0-\rho_2)(\rho_1-\rho_2)\bigr)^2$,
+the discriminant of the depressed cubic with roots $\rho$. All three are polynomial identities,
+so they hold over any commutative ring; the merge would cost
+\file{Mathlib/Algebra/BigOperators/Fin.lean} the import of \file{Mathlib/Tactic/Ring.lean},
+which does not reach it. The extension is
+Cauchy--Schwarz for two families at once, that is on the disjoint union of two index sets, which
+is the shape a velocity $w=u\oplus v$ needs}{\file{records/20260917_053415}, \file{records/20260917_064020},
 \file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012},
 \file{records/20260919_091713}, \file{records/20260919_154912},
-\file{records/20260921_003521}}
+\file{records/20260921_003521}, \file{records/20260921_020638},
+\file{records/20260921_033602}, \file{records/20260921_043053},
+\file{records/20260921_070719}}
 \end{milestone}
 
 \begin{leannote}

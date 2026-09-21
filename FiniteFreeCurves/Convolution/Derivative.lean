@@ -2,6 +2,7 @@ module
 
 public import FiniteFreeCurves.Convolution.Def
 public import ToMathlib.Algebra.Polynomial.Derivative
+public import ToMathlib.Algebra.Polynomial.RingDivision
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -41,6 +42,18 @@ than with an `n - 1`, so that no truncated subtraction and no hypothesis `1 ≤ 
   formula of `Convolution/Permutation.lean`.
 
 `normDeriv_conv` is the derivative formula above written in the paper's normalization.
+
+The last section iterates paper eq. (65) all the way down. `normIterDeriv m r p = (r!/m!) ∂^{m-r} p`
+sends a monic polynomial of degree `m` to a monic polynomial of degree `r`, and
+
+  `p ⊞[n] q = (m! k!)/(n! r!) • (normIterDeriv m r p ⊞[r] normIterDeriv k r q)`,  `r = m + k - n`
+
+(`conv_eq_smul_normIterDeriv_conv`) for `p`, `q` of degrees at most `m`, `k`. Both sides carry the
+same information: the convolution of two monic polynomials whose degrees add up to `n + r` is
+determined by a monic polynomial of degree `r`. This is what paper eq. (70) computes, and it is
+the algebraic half of the tangent convolution (`Tangent/Convolution.lean`); it is proved by
+applying `conv_succ` from degree `n` down to degree `m`, then, after `conv_comm`, from degree `m`
+down to degree `r` (`conv_eq_smul_conv_iterate_derivative`).
 -/
 
 open Polynomial Finset
@@ -95,6 +108,32 @@ theorem coeff_normDeriv (n : ℕ) (p : K[X]) (m : ℕ) :
     (normDeriv n p).coeff m = (n : K)⁻¹ * (p.coeff (m + 1) * (m + 1)) := by
   rw [normDeriv, coeff_smul, coeff_derivative, smul_eq_mul]
 
+omit [CharZero K] in
+/-- The normalized derivative lowers the degree by one, like the derivative. -/
+theorem natDegree_normDeriv_le (m : ℕ) (p : K[X]) :
+    (normDeriv m p).natDegree ≤ p.natDegree - 1 :=
+  (natDegree_smul_le _ _).trans (natDegree_derivative_le p)
+
+/-- The top coefficient of the normalized derivative of a monic polynomial of degree `n + 1`. -/
+theorem coeff_normDeriv_self {q : K[X]} (hq : q.Monic) (hqn : q.natDegree = n + 1) :
+    (normDeriv (n + 1) q).coeff n = 1 := by
+  rw [coeff_normDeriv, ← hqn, hq.coeff_natDegree, hqn]
+  have h3 : ((n : K) + 1) ≠ 0 := by exact_mod_cast n.succ_ne_zero
+  push_cast
+  field_simp
+
+/-- The normalized derivative of a monic polynomial of degree `n + 1` is monic. -/
+theorem monic_normDeriv {q : K[X]} (hq : q.Monic) (hqn : q.natDegree = n + 1) :
+    (normDeriv (n + 1) q).Monic :=
+  monic_of_natDegree_le_of_coeff_eq_one n ((natDegree_normDeriv_le _ q).trans (by simp [hqn]))
+    (coeff_normDeriv_self hq hqn)
+
+/-- The normalized derivative of a monic polynomial of degree `n + 1` has degree `n`. -/
+theorem natDegree_normDeriv {q : K[X]} (hq : q.Monic) (hqn : q.natDegree = n + 1) :
+    (normDeriv (n + 1) q).natDegree = n :=
+  natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_normDeriv_le _ q).trans (by simp [hqn]))
+    (by rw [coeff_normDeriv_self hq hqn]; exact one_ne_zero)
+
 /-- Paper eq. (65): on a polynomial of degree `≤ n`, convolution of degree `n + 1` with `q` is
 convolution of degree `n` with the normalized derivative `q' / (n + 1)`. -/
 theorem conv_succ {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
@@ -148,6 +187,109 @@ theorem X_mul_conv {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
   have h1 : (n.factorial : K) ≠ 0 := Nat.cast_ne_zero.2 n.factorial_ne_zero
   have h3 : ((n : K) + 1) ≠ 0 := by exact_mod_cast n.succ_ne_zero
   push_cast
+  field_simp
+
+/-! ### Lowering the degree all the way down: the normalized iterated derivative -/
+
+/-- The normalized iterated derivative `(r! / m!) • ∂^{m-r} p`, which sends a monic polynomial
+of degree `m` to a monic polynomial of degree `r` (`monic_normIterDeriv`). It is what the paper
+writes `(r!/m!) U^{(m-r)}` in eq. (70); `normDeriv m` is `normIterDeriv m (m - 1)`. -/
+noncomputable def normIterDeriv (m r : ℕ) (p : K[X]) : K[X] :=
+  ((r.factorial : K) / m.factorial) • derivative^[m - r] p
+
+omit [CharZero K] in
+/-- The normalized iterated derivative lowers the degree by `m - r`. -/
+theorem natDegree_normIterDeriv_le (m r : ℕ) (p : K[X]) :
+    (normIterDeriv m r p).natDegree ≤ p.natDegree - (m - r) :=
+  (natDegree_smul_le _ _).trans (natDegree_iterate_derivative p _)
+
+/-- The coefficient of `X^r` in the normalized iterated derivative of a monic polynomial of
+degree `m` is `1`: the `m - r` differentiations turn the leading `1` into `m!/r!`, which is
+exactly what the normalization divides out. -/
+theorem coeff_normIterDeriv_self {m r : ℕ} {p : K[X]} (hp : p.Monic) (hpm : p.natDegree = m)
+    (hr : r ≤ m) : (normIterDeriv m r p).coeff r = 1 := by
+  have hrm : r + (m - r) = m := by lia
+  have hc : p.coeff m = 1 := by rw [← hpm]; exact hp.coeff_natDegree
+  have hfac : (r.factorial * m.descFactorial (m - r) : ℕ) = m.factorial := by
+    have h := Nat.factorial_mul_descFactorial (Nat.sub_le m r)
+    rwa [Nat.sub_sub_self hr] at h
+  have hm0 : (m.factorial : K) ≠ 0 := Nat.cast_ne_zero.2 m.factorial_ne_zero
+  rw [normIterDeriv, coeff_smul, coeff_iterate_derivative, hrm, hc, smul_eq_mul, nsmul_eq_mul,
+    mul_one, div_mul_eq_mul_div, ← Nat.cast_mul, hfac, div_self hm0]
+
+/-- The normalized iterated derivative of a monic polynomial of degree `m` is monic of
+degree `r`, for `r ≤ m`. -/
+theorem monic_normIterDeriv {m r : ℕ} {p : K[X]} (hp : p.Monic) (hpm : p.natDegree = m)
+    (hr : r ≤ m) : (normIterDeriv m r p).Monic :=
+  monic_of_natDegree_le_of_coeff_eq_one r
+    ((natDegree_normIterDeriv_le m r p).trans (by rw [hpm]; lia))
+    (coeff_normIterDeriv_self hp hpm hr)
+
+/-- The degree of the normalized iterated derivative of a monic polynomial of degree `m`. -/
+theorem natDegree_normIterDeriv {m r : ℕ} {p : K[X]} (hp : p.Monic) (hpm : p.natDegree = m)
+    (hr : r ≤ m) : (normIterDeriv m r p).natDegree = r :=
+  natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_normIterDeriv_le m r p).trans (by rw [hpm]; lia))
+    (by rw [coeff_normIterDeriv_self hp hpm hr]; exact one_ne_zero)
+
+/-- The normalization does not move any root multiplicity: `normIterDeriv m r p` and
+`∂^{m-r} p` have the same ones. -/
+theorem rootMultiplicity_normIterDeriv (m r : ℕ) (p : K[X]) (x : K) :
+    (normIterDeriv m r p).rootMultiplicity x = (derivative^[m - r] p).rootMultiplicity x :=
+  rootMultiplicity_smul
+    (div_ne_zero (Nat.cast_ne_zero.2 r.factorial_ne_zero)
+      (Nat.cast_ne_zero.2 m.factorial_ne_zero)) _ _
+
+/-- Paper eq. (65), iterated: on a polynomial of degree `≤ m`, convolution of degree `n` with
+`q` is convolution of degree `m` with `(m!/n!) ∂^{n-m} q`. The factor is the product of the
+`n - m` normalizations `1/n, 1/(n-1), …, 1/(m+1)` of `conv_succ`. -/
+theorem conv_eq_smul_conv_iterate_derivative {p : K[X]} {m : ℕ} (hp : p.natDegree ≤ m)
+    (hmn : m ≤ n) (q : K[X]) :
+    p ⊞[n] q = ((m.factorial : K) / n.factorial) • (p ⊞[m] derivative^[n - m] q) := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hmn
+  clear hmn
+  rw [Nat.add_sub_cancel_left]
+  induction d generalizing q with
+  | zero => simp [div_self (Nat.cast_ne_zero.2 m.factorial_ne_zero : (m.factorial : K) ≠ 0)]
+  | succ d ih =>
+    have h1 : p ⊞[m + d + 1] q = p ⊞[m + d] normDeriv (m + d + 1) q :=
+      conv_succ (hp.trans (Nat.le_add_right m d)) q
+    have h2 : derivative^[d] (normDeriv (m + d + 1) q) =
+        (((m + d + 1 : ℕ) : K))⁻¹ • derivative^[d + 1] q := by
+      rw [normDeriv, iterate_derivative_smul, ← Function.iterate_succ_apply]
+    have h3 : ((m : K) + d + 1) ≠ 0 := by exact_mod_cast (m + d).succ_ne_zero
+    have h4 : (((m + d).factorial : K)) ≠ 0 := Nat.cast_ne_zero.2 (m + d).factorial_ne_zero
+    rw [show m + (d + 1) = m + d + 1 from rfl, h1, ih, h2, conv_smul_right, smul_smul,
+      Nat.factorial_succ]
+    congr 1
+    push_cast
+    field_simp
+
+/-- Paper eq. (70) as an identity of convolutions: if `p` and `q` have degrees at most `m` and
+`k`, with `m ≤ n`, `k ≤ n` and `n ≤ m + k`, then the degree-`n` convolution is a fixed multiple
+of the degree-`r` convolution of the two normalized iterated derivatives, `r = m + k - n`,
+
+  `p ⊞[n] q = (m! k!) / (n! r!) • (normIterDeriv m r p ⊞[r] normIterDeriv k r q)`.
+
+Both sides lose the same information: the convolution of two monic polynomials whose degrees
+add up to `n + r` is determined by, and determines, a monic polynomial of degree `r`. This is
+the algebraic half of the tangent convolution (`Tangent/Convolution.lean`). -/
+theorem conv_eq_smul_normIterDeriv_conv {p q : K[X]} {m k : ℕ} (hp : p.natDegree ≤ m)
+    (hq : q.natDegree ≤ k) (hmn : m ≤ n) (hkn : k ≤ n) (hn : n ≤ m + k) :
+    p ⊞[n] q = ((m.factorial * k.factorial : K) / (n.factorial * (m + k - n).factorial)) •
+      (normIterDeriv m (m + k - n) p ⊞[m + k - n] normIterDeriv k (m + k - n) q) := by
+  set r := m + k - n with hrdef
+  have hrm : r ≤ m := by lia
+  have hkr : k - r = n - m := by lia
+  have hw : (derivative^[n - m] q).natDegree ≤ r :=
+    (natDegree_iterate_derivative q _).trans (by lia)
+  have hn0 : (n.factorial : K) ≠ 0 := Nat.cast_ne_zero.2 n.factorial_ne_zero
+  have hm0 : (m.factorial : K) ≠ 0 := Nat.cast_ne_zero.2 m.factorial_ne_zero
+  have hk0 : (k.factorial : K) ≠ 0 := Nat.cast_ne_zero.2 k.factorial_ne_zero
+  have hr0 : (r.factorial : K) ≠ 0 := Nat.cast_ne_zero.2 r.factorial_ne_zero
+  rw [conv_eq_smul_conv_iterate_derivative hp hmn, conv_comm p,
+    conv_eq_smul_conv_iterate_derivative hw hrm, normIterDeriv, normIterDeriv, hkr,
+    conv_smul_left, conv_smul_right, conv_comm, smul_smul, smul_smul, smul_smul]
+  congr 1
   field_simp
 
 /-- The derivative formula in the paper's normalization: the normalized derivative of

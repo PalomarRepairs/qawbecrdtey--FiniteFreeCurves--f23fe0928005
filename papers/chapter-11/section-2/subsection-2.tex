@@ -17,29 +17,51 @@ list after a half-turn of the parameter circle. The \emph{global} layer identifi
 resulting permutation with connected components of the normalization and derives absolute
 irreducibility from a single cycle.
 
-Only the local layer is in the plan. Concretely: parametrize the real projective line by
-$(y,t)=(\cos\theta,\sin\theta)$, $\theta\in[\theta_0,\theta_0+\pi]$ with simple endpoints;
-follow the ordered root vector $\gamma(\theta)$ of the fiber, which is continuous on every
-nonsingular interval; through the singular fiber the labels of the branches are permuted by
-$\sigma_{\mathrm{blk}}$; at $\theta_0+\pi$ the roots are the negatives of those at $\theta_0$,
-which as an ordered list is $\sigma_{\mathrm{rev}}$ of the original labels. The output of the
-formalization is the statement that the branch continuation around the circle induces the
-permutation $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ on the labels of the base fiber. The
-global layer (normalization, components, irreducibility) is out of scope
-(\cref{ssec:intro-scope}); its statement will be recorded in the Lean file as a docstring, not as a
+Only the local layer is formalized, and it is formalized as two facts rather than as a single
+continuation statement. The book's first draft planned to follow the labelled roots along the
+half-circle $(y,t)=(\cos\theta,\sin\theta)$ and to conclude that the continuation induces
+$\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$. That is not available: continuing a root
+\emph{along a path through a singular fiber} needs a covering-space argument that Mathlib does
+not have, and the project's own root-continuation theorems
+(Milestones~\ms{ms:roots-smooth}, \ms{ms:thm61-branches}) are local. What the paper's proof
+actually uses at each of the two places is local, and that is what the milestone delivers:
+\begin{itemize}
+\item the half-turn negates the roots and therefore reverses the whole ordered fiber, which is
+  $\sigma_{\mathrm{rev}}$;
+\item through the collision the branches of one block exchange their order, which is
+  $\sigma_{\mathrm{blk}}$. Stated as an order: for small $\varepsilon>0$ the branches are
+  ordered lexicographically by $(\gamma_i,\lambda_i)$ and for small $\varepsilon<0$ by
+  $(\gamma_i,-\lambda_i)$, where $\gamma$ is the collision fiber and $\lambda$ the branch
+  velocities of \lean{IsBranchData}. Since $\gamma$ is sorted, that is exactly ``reverse each
+  block''.
+\end{itemize}
+The global layer (normalization, components, irreducibility) is out of scope
+(\cref{ssec:intro-scope}); its statement is recorded in the Lean file as a docstring, not as a
 theorem.
 
 \begin{milestone}[label=ms:thm74]{Theorem 7.4, local layer}{FiniteFreeCurves/Geometry/Covering.lean}
 \begin{lstlisting}
-/-- Analytic continuation of the labelled roots around the real parameter circle induces
-`σ_rev σ_blk` on the labels of the base fiber. -/
-theorem monodromy_eq (hα hβ) (c : Composition' n) (hc : c = collisionComposition α β u v) :
-    ∃ x : Fin n → ℝ → ℝ,  -- labelled root branches in the angle θ
-      (∀ i, Continuous (x i)) ∧
-      (∀ θ i, (curvePoly α β u v (Real.cos θ) (Real.sin θ)).IsRoot (x i θ)) ∧
-      (∀ i, x i 0 = rootMap α β i) ∧
-      ∀ i, x i Real.pi = - rootMap α β (monodromy c i)
+/-- σ_rev: the half-turn of the parameter circle negates and reverses the fiber. -/
+theorem sortedRoots_curvePoly_neg (α β u v : Fin n → ℝ) (y t : ℝ) :
+    sortedRoots n (curvePoly α β u v (-y) (-t))
+      = fun i ↦ -sortedRoots n (curvePoly α β u v y t) i.rev
+
+/-- σ_blk: on the right of the collision the branches are ordered by their velocities … -/
+theorem IsBranchData.eventually_lt_iff_pos (hb : IsBranchData α β u v x lam) :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ i j : Fin n, x i ε < x j ε ↔
+      (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+          < sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∨
+        (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+            = sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∧ lam i < lam j))
+/-- … and on the left by the opposite order, so each block is reversed. -/
+theorem IsBranchData.eventually_lt_iff_neg (hb : IsBranchData α β u v x lam) :
+    ∀ᶠ ε in 𝓝[<] (0 : ℝ), ∀ i j : Fin n, x i ε < x j ε ↔
+      (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+          < sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∨
+        (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+            = sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∧ lam j < lam i))
 \end{lstlisting}
 \deps{Milestones~\ms{ms:lemma33}, \ms{ms:thm61-branches}, \ms{ms:thm71}, \ms{ms:reversal}.}\\
-\statusplanned
+\statusdone{the declarations above in \file{FiniteFreeCurves/Geometry/Covering.lean},
+unconditional; the global layer is out of scope}{records/20260921_043053}
 \end{milestone}

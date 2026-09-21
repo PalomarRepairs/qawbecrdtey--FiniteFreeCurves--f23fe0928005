@@ -40,6 +40,9 @@ theorem coeff_rootPoly_succ (α : Fin (n + 1) → R) :
     (rootPoly α).coeff n = -∑ i, α i
 theorem two_mul_coeff_rootPoly (α : Fin (n + 2) → R) :
     2 * (rootPoly α).coeff n = (∑ i, α i) ^ 2 - ∑ i, α i ^ 2
+theorem six_mul_coeff_rootPoly (α : Fin (n + 3) → R) :
+    -6 * (rootPoly α).coeff n =
+      (∑ i, α i) ^ 3 - 3 * (∑ i, α i) * (∑ i, α i ^ 2) + 2 * ∑ i, α i ^ 3
 
 theorem realRooted_rootPoly (α : Fin n → ℝ) : RealRooted (rootPoly α)
 theorem nodup_roots_rootPoly_iff (α : Fin n → ℝ) :
@@ -56,7 +59,12 @@ Vieta formulas for the top coefficients added for \cref{ch:conv}. The multiplici
 as a cardinality and the criterion \lean{nodup_roots_rootPoly_iff} --- the latter extracted
 from the proof of \lean{simpleRooted_rootPoly_iff}, where it had been an anonymous step ---
 were added for the incidence count of \cref{ssec:split-lemma33}
-(\file{records/20260919_154912})}{records/20260915_053916}
+(\file{records/20260919_154912}). \lean{six_mul_coeff_rootPoly}, Vieta for the third
+coefficient written in power sums, was added in \file{records/20260921_070719} for the
+third-moment identity of Milestone~\ms{ms:conv-additivity}; its induction step splits off
+$\alpha_0$ and uses \lean{two_mul_coeff_rootPoly} for the tail, because
+$(X-\alpha_0)P_{\alpha'}$ reads the two top coefficients of
+$P_{\alpha'}$}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}

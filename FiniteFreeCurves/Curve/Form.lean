@@ -143,6 +143,22 @@ theorem curvePoly_smul (c : ℝ) :
 theorem realRooted_curvePoly : RealRooted (curvePoly α β u v y t) :=
   realRooted_rootPoly_conv _ _
 
+/-- A fiber of `h_w` is the root polynomial of its own increasingly ordered root vector: it is
+monic, of degree `n` and real-rooted. This is the bridge every statement about the
+multiplicities of a fiber goes through (`Geometry/`). -/
+theorem rootPoly_sortedRoots_curvePoly :
+    rootPoly (sortedRoots n (curvePoly α β u v y t)) = curvePoly α β u v y t :=
+  rootPoly_sortedRoots (curvePoly_monic α β u v y t) (natDegree_curvePoly α β u v y t)
+    (realRooted_curvePoly α β u v y t)
+
+/-- The multiplicity of `x` in a fiber of `h_w` is the number of coordinates of its ordered root
+vector equal to `x`. -/
+theorem rootMultiplicity_curvePoly (x : ℝ) :
+    (curvePoly α β u v y t).rootMultiplicity x =
+      #{i | sortedRoots n (curvePoly α β u v y t) i = x} := by
+  conv_lhs => rw [← rootPoly_sortedRoots_curvePoly α β u v y t]
+  exact rootMultiplicity_rootPoly _ x
+
 /-- Milestone `ms:curvepoly`: `h_w` is a monic ternary form of degree `n`, i.e. its
 coefficient of `Xᵐ` is a homogeneous polynomial of degree `n - m` in `(y, t)`. -/
 theorem isMonicTernaryForm_curvePoly : IsMonicTernaryForm n (curvePoly α β u v) where

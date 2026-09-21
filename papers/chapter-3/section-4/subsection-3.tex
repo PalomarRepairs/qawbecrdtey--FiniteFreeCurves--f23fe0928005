@@ -9,7 +9,9 @@ their consequences.
 
 \begin{center}
 \small
-\begin{tabular}{@{}lll@{}}
+% Fixed widths: with `lll' the widest row made the table 53pt wider than the text block and
+% the last column ran into the margin.  3.1+6.6+5.2cm plus two \tabcolsep pairs fits 15.8cm.
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
 Assumption & Used by (paper) & Used by (book)\\
 \midrule

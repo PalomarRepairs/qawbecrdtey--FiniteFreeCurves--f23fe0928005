@@ -45,14 +45,11 @@ variable {n : ℕ}
 /-- A simple-rooted left input makes the output simple-rooted. -/
 theorem SimpleRooted.conv_of_left {p q : ℝ[X]} (hp : SimpleRooted p) (hq : RealRooted q)
     (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q) := by
-  refine ⟨hp.realRooted.conv hq hpn hqn, Multiset.nodup_iff_count_le_one.mpr fun c ↦ ?_⟩
-  rw [count_roots]
+  refine simpleRooted_of_rootMultiplicity_le_one (hp.realRooted.conv hq hpn hqn) fun c ↦ ?_
   by_contra h
   obtain ⟨a, b, -, -, -, hab⟩ := exists_atom_of_two_le_rootMultiplicity_conv hp.realRooted
     hq hpn hqn (c := c) (by lia)
-  have h1 : p.rootMultiplicity a ≤ 1 := by
-    rw [← count_roots]
-    exact Multiset.nodup_iff_count_le_one.mp hp.nodup a
+  have h1 : p.rootMultiplicity a ≤ 1 := hp.rootMultiplicity_le_one a
   have hq0 : q ≠ 0 := by
     rintro rfl
     simp at h
@@ -73,8 +70,8 @@ discarded — and it is the form in which Fujie's theorem enters the split class
 theorem exists_collision_blocks_of_not_nodup {ρ σ : Fin n → ℝ}
     (h : ¬ (rootPoly ρ ⊞[n] rootPoly σ).roots.Nodup) :
     ∃ a b : ℝ, n + 2 ≤ #{i | ρ i = a} + #{i | σ i = b} := by
-  obtain ⟨c, hc⟩ := not_forall.1 fun H ↦ h (Multiset.nodup_iff_count_le_one.2 H)
-  rw [not_le, count_roots] at hc
+  obtain ⟨c, hc⟩ := not_forall.1 fun H ↦ h (nodup_roots_iff_rootMultiplicity_le_one.2 H)
+  rw [not_le] at hc
   obtain ⟨a, b, -, -, -, hab⟩ := exists_atom_of_two_le_rootMultiplicity_conv
     (realRooted_rootPoly ρ) (realRooted_rootPoly σ) (natDegree_rootPoly ρ)
     (natDegree_rootPoly σ) (c := c) (by lia)

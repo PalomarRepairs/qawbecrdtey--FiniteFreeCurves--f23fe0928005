@@ -32,7 +32,7 @@ all of its roots, hence $p_y$ splits with simple roots and its sorted root vecto
 $(x_1(y),\dots,x_n(y))$. The derivative formula is implicit differentiation of $p_y(x_i(y))=0$.
 \end{proof}
 
-\begin{milestone}[label=ms:roots-smooth]{Ordered roots are smooth at simple points}{FiniteFreeCurves/Polynomial/SmoothRoots.lean, FiniteFreeCurves/Score/RootMap.lean}
+\begin{milestone}[label=ms:roots-smooth]{Ordered roots are smooth at simple points}{FiniteFreeCurves/Polynomial/SmoothRoots.lean, FiniteFreeCurves/Convolution/Smooth.lean, FiniteFreeCurves/Score/RootMap.lean}
 \begin{lstlisting}
 -- Polynomial/SmoothRoots.lean: a family `P : E → ℝ[X]` over a Banach space `E`
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -51,10 +51,12 @@ theorem hasFDerivAt_sortedRoots (hk : k ≠ 0) (hcoeff) (hdeg) (h₀) :
 theorem eventually_simpleRooted (hk : k ≠ 0) (hcoeff) (hdeg) (h₀) :
     ∀ᶠ y in 𝓝 y₀, SimpleRooted (P y)
 
--- Score/RootMap.lean
+-- Convolution/Smooth.lean
 /-- The coefficients of `P_α ⊞ P_β` are polynomial functions of `(α, β)`. -/
-theorem contDiff_coeff_conv (m : ℕ) :
+theorem contDiff_coeff_rootPoly_conv (m : ℕ) :
     ContDiff ℝ ω (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ (rootPoly w.1 ⊞[n] rootPoly w.2).coeff m)
+
+-- Score/RootMap.lean
 /-- The ordered root map `Ω` (paper eq. (22)). -/
 noncomputable def rootMap (α β : Fin n → ℝ) : Fin n → ℝ :=
   sortedRoots n (rootPoly α ⊞[n] rootPoly β)
@@ -85,9 +87,22 @@ theorem rootMap_balance (α β : Fin n → ℝ) :
 theorem hasDerivAt_rootMap_line (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
     (u v : Fin n → ℝ) :
     HasDerivAt (fun t : ℝ ↦ rootMap (α + t • u) (β + t • v)) (jacobian α β (u, v)) 0
+/-- Paper eq. (23), differentiated. -/
+theorem sum_jacobian (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) :
+    ∑ i, jacobian α β (u, v) i = ∑ i, u i + ∑ i, v i
+/-- Paper eq. (48), differentiated along a separately centered line. -/
+theorem sum_mul_balance_jacobian (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hu : ∑ i, u i = 0) (hv : ∑ i, v i = 0) :
+    ∑ i, Fintype.balance (rootMap α β) i * jacobian α β (u, v) i =
+      ∑ i, Fintype.balance α i * u i + ∑ i, Fintype.balance β i * v i
+/-- Its third-moment companion. -/
+theorem sum_sq_mul_balance_jacobian (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hu : ∑ i, u i = 0) (hv : ∑ i, v i = 0) :
+    ∑ i, Fintype.balance (rootMap α β) i ^ 2 * jacobian α β (u, v) i =
+      ∑ i, Fintype.balance α i ^ 2 * u i + ∑ i, Fintype.balance β i ^ 2 * v i
 \end{lstlisting}
 \deps{Milestones~\ms{ms:sortedroots}, \ms{ms:conv-def}, \ms{ms:conv-realrooted}, \ms{ms:conv-atoms}; Mathlib \lean{ContDiffAt.implicitFunction}.}\\
-\statusdone{all of the above, together with \lean{exists_sortedRoots_eventually_eq} (the
+\statusdonesessions{all of the above, together with \lean{exists_sortedRoots_eventually_eq} (the
 local root functions $\psi_i$ themselves), \lean{hasDerivAt_sortedRoots} (one-parameter
 families), \lean{contDiff_coeff_rootPoly}, \lean{rootPoly_rootMap} (Walsh),
 \lean{simpleRooted_conv_of_injective_left} (Fujie), \lean{strictMono_rootMap},
@@ -121,7 +136,20 @@ the dilation covariance $\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$ for $c\
 matters --- a negative $c$ reverses the order, so the two sides would agree only as multisets),
 and \lean{injective_rootMap_of_injective_left}, Fujie's theorem in the form every consumer of
 the output's simplicity actually uses, which four files had each derived from
-\lean{strictMono_rootMap}}{records/20260917_064020}
+\lean{strictMono_rootMap}. \file{records/20260921_033602} moved the two coefficient lemmas out of
+\file{Score/RootMap.lean} into the new \file{Convolution/Smooth.lean}, because
+\cref{ch:collision} needs them on families that are not root polynomials: there
+\lean{contDiff_coeff_conv} is stated for an arbitrary pair of families over an arbitrary
+parameter space, and \lean{contDiff_coeff_rootPoly_conv}, displayed above, is the
+specialisation this chapter uses. \file{records/20260921_070719} added the three differentiated
+moment identities displayed above, together with the two \lean{HasDerivAt} lemmas they are
+proved from (\lean{hasDerivAt_sum_pow_line} and \lean{hasDerivAt_sum_pow_rootMap_line}, the
+velocity of a power sum measured from a fixed origin), their common generalisation
+\lean{sum_pow_mul_balance_jacobian} --- ``if the $(k+1)$-st central moment adds, then along a
+separately centered line its polarization does'' --- and \lean{sum_cube_balance_rootMap}, the
+centered form of the third-moment identity of Milestone~\ms{ms:conv-additivity}. They are what
+determines $J$ on $\Vsp$ in degree three (Milestone~\ms{ms:conj81})}{\file{records/20260917_064020},
+\file{records/20260921_033602}, \file{records/20260921_070719}}
 \end{milestone}
 
 \begin{leannote}

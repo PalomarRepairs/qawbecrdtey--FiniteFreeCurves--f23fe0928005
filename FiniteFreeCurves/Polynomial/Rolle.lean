@@ -104,12 +104,12 @@ theorem RealRooted.rootMultiplicity_derivative_le_one {p : ℝ[X]} (hp : RealRoo
 /-- The derivative of a simple-rooted polynomial is simple-rooted. -/
 theorem SimpleRooted.derivative {p : ℝ[X]} (hp : SimpleRooted p) :
     SimpleRooted (Polynomial.derivative p) := by
-  refine ⟨hp.realRooted.derivative, Multiset.nodup_iff_count_le_one.2 fun a ↦ ?_⟩
+  refine simpleRooted_of_rootMultiplicity_le_one hp.realRooted.derivative fun a ↦ ?_
   by_cases ha : p.IsRoot a
-  · rw [count_roots, derivative_rootMultiplicity_of_root ha, ← count_roots]
-    have := Multiset.nodup_iff_count_le_one.1 hp.nodup a
+  · rw [derivative_rootMultiplicity_of_root ha]
+    have := hp.rootMultiplicity_le_one a
     lia
-  · exact p.derivative.count_roots ▸ hp.realRooted.rootMultiplicity_derivative_le_one ha
+  · exact hp.realRooted.rootMultiplicity_derivative_le_one ha
 
 /-- Iterated form: a root of multiplicity `ρ ≥ 2` of `derivative^[k] p` is a root of
 multiplicity `ρ + k` of `p`. -/

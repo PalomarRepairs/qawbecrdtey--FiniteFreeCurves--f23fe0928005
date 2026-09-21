@@ -36,12 +36,13 @@ book's Lean listings were validated; see `records/20260912_082729`).
 
 The book: `make` in `papers/` builds `main.pdf` (LuaLaTeX + biber via latexmk); `make clean`
 removes everything generated, including the PDF. Build products are git-ignored.
-`make` also runs three guards, all of which fail the build, because all three failures they catch
+`make` also runs four guards, all of which fail the build, because all four failures they catch
 are otherwise silent: `papers/tools/check-listings.py` before LuaLaTeX, for Unicode characters the
 `listings` package cannot place; `make check-glyphs` after it, for characters LuaTeX had to
-drop for want of a glyph; and `make check-overflow`, for content that ran off the bottom of a
-page (see "Unicode in Lean listings" and the two paragraphs after it). Each can be run on its own
-(`make check-listings`, `make check-glyphs`, `make check-overflow`).
+drop for want of a glyph; `make check-overflow`, for content that ran off the bottom of a
+page; and `make check-hbox`, for content that ran off the right margin (see "Unicode in Lean
+listings" and the three paragraphs after it). Each can be run on its own
+(`make check-listings`, `make check-glyphs`, `make check-overflow`, `make check-hbox`).
 
 ### Searching Mathlib
 
@@ -122,6 +123,29 @@ A.1.3 had been losing rows that way for several sessions (found in `records/2026
 ninth part). They are `longtable` now — the package is loaded, and `\endhead` repeats the header
 row — and **any table that can grow must be one**; `make check-overflow` fails the build on any
 overfull `\vbox`.
+
+**Content that runs off the *right* margin (the book).** A fourth silent failure, guarded since
+`records/20260921_043053` by `make check-hbox`, which fails the build on any `Overfull \hbox` in
+`main.log`. It is usually only ugly — but not always: **a `tcolorbox` title bar clips what does
+not fit**, and Milestone 3.8's header had been losing the last characters of its file name
+(`…/RealRooted.lea`) with nothing in the log but the overfull warning. The book is clean; keep it
+so. Four shapes produce one, and the first two now cure themselves:
+
+- prose holding a long unbreakable `\lean{}`/`\file{}` — `\emergencystretch=2em` in
+  `preamble.tex` re-breaks it. That is TeX's third line-breaking pass, which runs *only* on a
+  paragraph that would otherwise be overfull, so paragraphs that already fit are untouched: over
+  the whole book it cost exactly one loose line (Definition 3.1, badness 1424, against 40
+  pre-existing ones);
+- a milestone header — `after title` uses `\path{#3}`, not `\texttt{\detokenize{#3}}`, so the
+  path breaks after a `/` and the header wraps instead of clipping. Only a *title* so long that
+  the path has no room left needs shortening (Milestone 3.8 became "Walsh for root vectors");
+- a `tabular` whose column widths plus `\tabcolsep` exceed the **15.8cm** text block (a4paper,
+  `margin=2.6cm`) — give it `p{}` columns that add up. Appendix A.1.1's `longtable` had been
+  16.07cm wide in *every* row and chapter 3's assumption table used bare `lll`;
+- a display — narrow the `\qquad` separators or split it with `gather*`.
+
+Do not measure a header or a table by eye at 150 dpi; measure it with `\savebox` and
+`\the\wd`, which is how the replacement title was chosen.
 
 Pitfalls found at this Mathlib version (details in `records/20260912_082729`): the root-namespace
 `Finset.antidiagonal` resolves to the `Set.IsPWO` version, so write
@@ -528,6 +552,176 @@ needed. **A fourth silent failure mode of the book:** `\lean{}` is
 every math character is then typeset in the *text* font, which the log reports as
 `Missing character: There is no 𝛼 (U+1D6FC) in font "Latin Modern Roman"` — the
 missing-character messages are the symptom, and the cause is a few lines earlier in the log.
+**A fifth silent failure mode of the book** (`records/20260921_020638`): an em-dash `---` placed
+at the *start of the line following* a `\lean{…}` is dropped from the PDF, leaving only
+whitespace; on the same line as the closing brace it renders, which is what the rest of the book
+does. Neither `make check-glyphs` (no character is missing from a font) nor `make check-overflow`
+sees it, so **render the pages a session changed** —
+`gs -sDEVICE=png16m -r200 -dFirstPage=N -dLastPage=N -o out.png main.pdf` — before reporting.
+Render at **400 dpi before believing the eye**, though: at 150 dpi
+`records/20260921_043053` mistook three em-dashes and a pair of brackets for dropped
+characters. The cheap discriminator is the text layer — a character this failure mode drops is
+missing from `pypdf`'s `extract_text()` as well, so a character that is *in* the text layer is
+drawn.
+More in `records/20260921_020638` (chapter 9): `abs_add` is `abs_add_le`; `add_le_add_right h s`
+proves `s + a ≤ s + b`, the one that adds on the *right* is `add_le_add_left`;
+`hasDerivAt_id t` introduces an `id` that `ring` cannot see through (add `id_eq` to the
+`simp only` set, or let `rw [hfun]; simp` compute the derivative); `HasDerivAt.sub` on `ℝ → ℝ`
+can elaborate to the `Pi` subtraction with an inner-product module instance instead of
+`Semiring.toModule`, so `hd.deriv` then matches nothing — name the first factor in its own
+`have` with an explicit type; `LinearMap.sum_apply` leaves the scalar outside
+(`(∑ k, c k • f k) x` becomes `∑ k, ((c k • f k) x)`, so follow it with
+`simp only [LinearMap.smul_apply, Module.End.pow_apply]`); `Finset.sum_subset h hf` runs from
+the *small* set to the big one, so a sum over `range (n+2)` collapses with
+`rw [← Finset.sum_subset …]` and the side condition needs
+`simp only [mem_range, not_lt] at hk2`; `rw [← hsq]` with `hsq : √a ^ 2 = a` also rewrites the
+`a` *under* the square root (state the cancellation and `rw` it in the goal instead);
+`![a, b, c] 2` is `rfl` but neither `simp` nor `norm_num` evaluates it, while indices `0` and
+`1` are fine — every numeric `Fin 3` goal needs a `have : ![…] 2 = … := rfl` in its `rw` set,
+and `norm_num` normalises `-1/2` to `-(1/2)` inside `![…]`, so such a `rfl` fact must be
+rewritten *before* `norm_num` runs. `Finset.card_univ` and `NoZeroSMulDivisors` are not in
+scope in `Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean` (use `Finset.card_pos` and
+`IsAddTorsionFree`), and `field_simp`/`linear_combination` are not in scope below
+`Mathlib/RingTheory/Polynomial/Wronskian.lean` — introduce a quotient opaquely with
+`obtain ⟨c, hc⟩ : ∃ c, a = c * b := ⟨a / b, (div_mul_cancel₀ _ h).symm⟩` and finish with `ring`.
+Mathlib has `doublyStochastic` with `mem_doublyStochastic_iff_sum`,
+`StrictConvexOn.map_sum_lt`, `strictConvexOn_rpow`, `Even.strictConvexOn_pow`,
+`Polynomial.wronskian` (**`wronskian a b = a b' - a' b`**, so the Wronskian of the pencil is
+`wronskian b a`), `Polynomial.IsMonicOfDegree` with `.mul`/`.sub`/`.ne_zero`,
+`Polynomial.zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg` (its root hypothesis is vacuous for
+a rootless polynomial, which is the whole of "monic with no real root ⟹ positive"),
+`Polynomial.one_lt_rootMultiplicity_iff_isRoot`, `Polynomial.natDegree_derivative` and
+`leadingCoeff_derivative` (both unconditional under `IsAddTorsionFree`),
+`Finset.sum_mul_sq_le_sq_mul_sq` and — the lemma a first search missed, costing a whole
+`ToMathlib/` module that the code review then deleted — **`Real.sum_mul_le_sqrt_mul_sqrt`**, the
+square-root form `∑ fg ≤ ‖f‖₂‖g‖₂` of Cauchy–Schwarz for finsets, two lines below the
+`Real.sum_sqrt_mul_sqrt_le` the search did find (`Mathlib/Analysis/Real/Sqrt.lean`); also
+`strictMonoOn_of_deriv_pos`, `Finset.sum_erase_eq_sub`, `Fintype.card_le_one_iff_subsingleton`
+(in `Data/Fintype/EquivFin.lean`, *not* `Card.lean`),
+`Fin.prod_univ_succAbove`, `Fin.succAbove_right_injective`, `Function.update_eq_self`,
+`Fintype.expect_balance` and `Monic.of_mul_monic_left`; it has **no** strict convexity of
+`|x|^p` on `ℝ` (only `x^p` on `[0,∞)`), no
+Jensen statement for `doublyStochastic`, nothing about `Polynomial.wronskian` over `ℝ`, and
+neither "a monic polynomial whose multiplicity at a point is its degree is `(X - C a)^n`" nor
+"a root of a polynomial with `roots.Nodup` is simple" (all now in `ToMathlib/`).
+More in `records/20260921_033602` (chapter 10): **`ring` cannot compute with a fraction under
+`Polynomial.C`** — `map_ofNat` turns `C 2` into `2` but `C (14/3)` stays an atom, `module` after
+converting every `C a * p` to `a • p` does not help (products of `smul`s), and
+`linear_combination` would need division by numerals in `ℝ[X]`; check such an identity pointwise
+with **`Polynomial.funext`** (two polynomials over an infinite domain agreeing everywhere are
+equal), where `C (14/3)` becomes a real number. A full `simp` applies `map_pow` and turns
+`C (ε^2)` into `C ε ^ 2`, after which `derivative_C` and `coeff_C` no longer fire and the goal
+fills with `derivative (C ε ^ 2)`: apply the derivative and coefficient lemmas in a `simp only`
+*first*, then `Polynomial.funext`, then `simp`. `set` folds only what is in the context at the
+time, so a term produced later by `obtain` or by `refine` from a structure's field is a different
+atom for `lia` (do the `set`s after the `obtain`s; `have hx0 : ∀ k, x k 0 = γ k := hb.apply_zero`
+is accepted by defeq; fold a `def` back with a `… = … := rfl` lemma such as `tangentPoly_eq`).
+`rw [show (0 : ℝ) = 0 * c from …]` also rewrites the `0` of `𝓝[≠] 0` (state the `Tendsto` with
+the unnormalized limit in a `have` and `simpa`). `Tendsto (f i j)` is eta-reduced, so
+`simp only [hf]` with `hf : ∀ i j ε, f i j ε = …` does not fire (use
+`Tendsto.congr (fun ε ↦ (hf i j ε).symm)`). `Finset.sum_comm'` needs its target fixed by a `calc`
+step, not just a `rw`. `Finset.sum_pos_iff_exists_pos` does not exist (`Nat.pos_iff_ne_zero` and
+`Finset.sum_eq_zero_iff`). `Multiset.mem_map.2` wants `∈ univ.val`, not `∈ univ` (close it with
+`by simp`). Mathlib has `Polynomial.one_lt_rootMultiplicity_iff_isRoot` (`p ≠ 0` ⟹
+`1 < rootMultiplicity t p ↔ p.IsRoot t ∧ (derivative p).IsRoot t`), which is the short way to say
+"a simple root is not a root of the derivative", `Polynomial.funext`, `Polynomial.natDegree_iterate_derivative`,
+`Polynomial.coeff_iterate_derivative`, `Nat.factorial_mul_descFactorial`,
+`Polynomial.comp_C_mul_X_coeff`, `hasDerivAt_iff_tendsto_slope` with `slope_def_field`,
+`tendsto_finsetProd`, `Finset.prod_pow_eq_pow_sum`, `Finset.ssubset_iff_of_subset`,
+`Finset.one_lt_card`, `Even.pow_abs` and `ContDiffAt.abs`; it has **no** single-root implicit
+function theorem for polynomials, no "the coefficients of a product of polynomial families are
+`C^k`" and no "a nonzero scalar does not move a root multiplicity" (all now in `ToMathlib/`), and
+still no discriminant of a polynomial as a polynomial in its coefficients. **A sixth silent
+failure mode of the book**: `\ref{…}` inside an `lstlisting` is typeset *literally*, and none of
+the three `make` guards sees it — it was found by rendering the page, which is why the rule to
+render the pages a session changed exists. More in `records/20260921_043053` (chapter 11):
+**`decide` cannot evaluate `Composition.index`** (it is `Nat.find`, and the kernel does not
+reduce well-founded recursion) **nor `Equiv.Perm.cycleType`** (`cycleFactorsAux` likewise), so a
+concrete monodromy is computed by `Composition.val_index_eq_of` + `fin_cases` + `decide` and its
+cycle type through `List.formPerm` (`List.isCycle_formPerm`, `List.support_formPerm_of_nodup`,
+`Equiv.Perm.IsCycle.cycleType`); `decide` *does* work on `Composition.sizeUpTo` for a literal
+block list and on the two `Composition` constructor fields, provided the type is ascribed.
+**A `private` helper cannot back a public `def` in a `module` file** ("would need to be
+public"), and a `rfl` lemma about that `def` then fails with "Not a definitional equality".
+`Module.finrank ℝ (p ⊔ q)` does not elaborate — the expected type `Type` is propagated into the
+`⊔` and the error is `failed to synthesize Max Type`; write `↥(p ⊔ q)` (a single
+`Submodule`-headed argument needs no arrow). The `{i | p i}` Finset-comprehension elaborates as
+a **`Set`** in *any* position without a propagated `Finset` expected type — inside `⊆`, inside
+`.toLeft`, and on either side of a `have … = …` — so ascribe *both* sides.
+`Filter.Tendsto.eventually_lt_const (hv) (h)` with `(by linarith)` for `hv` leaves the *bound* a
+metavariable, the same trap as `(by lia)`. `Monotone fun i ↦ -f i.rev` needs the binder
+annotated (`fun i : Fin n ↦ …`), although the identical expression in a theorem statement does
+not. `Finset.card_erase_of_mem (mem_filter.2 ⟨mem_univ i, rfl⟩)` guesses the wrong finset,
+because the `rfl` leaves the predicate a metavariable — bind the membership to a `have` with the
+finset ascribed; `Finset.add_sum_erase _ _ hx` does not infer `f`; `simpa using
+Finset.card_image_le` is "typeclass instance problem is stuck" unless `f` and `s` are pinned.
+**`SimpleRooted.nodup` is a positive field**, so after `refine ⟨_, ?_⟩` the goal is
+`roots.Nodup` and `intro` fails with "There are no additional binders"; use `by_contra` — or,
+better, the two wrappers `SimpleRooted.rootMultiplicity_le_one` and
+`simpleRooted_of_rootMultiplicity_le_one` added to `Polynomial/RealRooted.lean` this session,
+which ten files now use instead of unfolding through `Multiset.nodup_iff_count_le_one`.
+`rw [← h]` with `h : rootPoly (sortedRoots r Q) = Q` rewrites the `Q` *inside* `sortedRoots r Q`
+as well (and the same hazard applies to `block`, `tangentPoly`, `tangentConst`, all functions of
+their configuration): introduce the root vector opaquely with
+`obtain ⟨ζ, _, _⟩ : ∃ ζ, StrictMono ζ ∧ rootPoly ζ = … := ⟨sortedRoots …, …⟩`.
+`div_eq_div_iff` takes `≠ 0` where `div_le_div_iff₀` takes `0 <`.
+`Polynomial.not_nodup_roots_of_one_lt_rootMultiplicity (by lia)` leaves the root a metavariable
+(pin `(x := x)`). Inside `namespace MvPolynomial` a theorem named `IsHomogeneous.foo` resolves a
+bare `aeval` to `MvPolynomial.IsHomogeneous.aeval`, so qualify it. `MvPolynomial.funext`,
+`bind₁` and `funext_set` are **not** reachable from `Mathlib/RingTheory/MvPolynomial/Homogeneous.lean`
+(but `IsHomogeneous.funext` is, in that file), and `comp_aeval`/`aeval_bind₁` are the
+composition laws for a substitution. Mathlib has `MvPolynomial.funext_set` (a box with infinite
+sides), `Finset.sum_sq_le_sq_sum_of_nonneg`, `Finset.exists_subsuperset_card_eq` and its
+`Fintype` form `Finset.exists_superset_card_eq`, `Finset.toLeft`/`toRight`/
+`card_toLeft_add_card_toRight` for splitting a `Finset (α ⊕ β)`,
+`Finset.sum_fiberwise_of_maps_to'` (the *primed* one sums `f j`, which is what a squared
+multiplicity needs), `Finset.card_eq_sum_card_image`, `nhdsGT_le_nhdsNE`/`nhdsLT_le_nhdsNE`,
+`Filter.Tendsto.eventually_lt_const`, `Composition.mem_range_embedding_iff'`,
+`cycleType_finRotate_of_le` with `Equiv.Perm.lcm_cycleType` (whence `orderOf (finRotate m) = m`),
+`orderOf_pow`, `Polynomial.taylor_coeff_zero`/`taylor_coeff_one`, `Prod.mk_eq_zero`,
+`MvPolynomial.homogeneousComponent` with `sum_homogeneousComponent` and
+`homogeneousComponent_isHomogeneous`, and `Mathlib`'s `Composition` in full; it has **no** link
+between `Polynomial.roots.Nodup` and `rootMultiplicity`, no `rootMultiplicity` lemma for
+`scaleRoots`, no converse characterisation of `Composition.index` and no cardinality of a block,
+no group power of `finRotate` (only the iterate form `finCycle_eq_finRotate_iterate`), **no
+cycle type of a power of a cycle**, and nothing relating a homogeneous decomposition to the
+restriction of the polynomial to a line (all but the cycle type now in `ToMathlib/`).
+More in `records/20260921_070719` (chapter 15): **`ω` is not a legal identifier in a file that
+`open scoped ContDiff`s** — it is the smoothness index, so `∀ ρ ω : Fin n → ℝ` fails with
+`unexpected token 'ω'`, the same family as the `π` and `λ` traps — and **`𝔼` needs
+`open scoped BigOperators`** even where `Finset` is open; `HasDerivAt.sum` names its finset
+argument `u`, not `s`, and returns a `Finset` sum of *functions* (`simpa [Finset.sum_fn]`);
+`simpa using hf.pow k` on a `HasDerivAt` goal rewrites `fun t ↦ f t ^ k` to `(fun t ↦ f t) ^ k`
+(`Pi.pow`) *and* picks the `NormedAlgebra.toNormedSpace` module path where the goal has
+`Semiring.toModule`, so the two do not unify — `HasDerivAt.congr_deriv` takes the function from
+the goal and leaves only the derivative to massage; `Fintype.expect_add_distrib` does not exist
+(it is `Finset.expect_add_distrib`, and `Fintype.expect_eq_sum_div_card` plus the `Finset` sum
+lemmas is shorter); `⨅ z ∈ S, f z` is wrong for a real infimum, since `⨅ _ : False, a` is
+`sInf ∅ = 0`, so use the subtype form `⨅ z : ↥S, f z`; `rw [← h]` under a `Subtype.mk` whose
+proof mentions the rewritten term is "motive is not type correct" (`change` to the folded form
+works, and the style linter prefers `change` to `show` there); and `field_simp` closes goals
+that a following `ring` then reports as "No goals to be solved". **`set` does not scale to a
+proof with a dozen abbreviations**: fourteen `set`s of sums made `isDefEq` diverge at an
+`nlinarith`, because the lemmas produce the unfolded sums while the goal carries the let-bound
+names. Do every step that needs the definitional unfolding first, each as one explicitly-typed
+`have`, then `clear_value` all of them and do the algebra on opaque atoms; the defining
+equations survive, so `simp only [← hAdef, …]` folds a sum a later lemma produces. A term that
+appears only *under a binder* cannot be folded by `set` at all — introduce it opaquely with
+`obtain ⟨Q, hQ⟩ : ∃ Q, ∀ i, Q i = … := ⟨_, fun _ ↦ rfl⟩` and rewrite with `simp only [hQ]`.
+Mathlib has `Finset.sum_mul_sq_le_sq_mul_sq` (Cauchy–Schwarz, squared version, in
+`Algebra/Order/BigOperators/Ring/Finset.lean`), `Finset.sum_disjSum`, `Fintype.sum_sumElim`,
+`ciInf_le_of_le`, `le_ciInf`, `Fintype.balance_add`, `Fintype.expect_balance`,
+`HasDerivAt.congr_deriv`, `Finset.sum_fn`, `le_of_mul_le_mul_right` and
+`eq_neg_of_add_eq_zero_left` (`a + b = 0 → a = -b`); it has **no** Cauchy–Schwarz for a pair of
+families, no `Fin 3` Gram identity, no `Fin 3` Newton identity and no discriminant of a cubic
+(all four now in `ToMathlib/`). The follow-up part of the same record (the optimality of `c₃`)
+adds: **`linear_combination` cannot use `R ≠ 0`**, so coefficients containing `R⁻¹` leave a
+residual of terms `X - X·R·R⁻¹` — multiply the goal through instead, with
+`refine mul_left_cancel₀ (a := 3 * R) (by positivity) ?_`, and give integer coefficients;
+`nlinarith` on a degree-6 goal in ten atoms hits the heartbeat limit, and the explicit
+cancellation `le_of_sub_nonneg (le_of_mul_le_mul_left ?_ (by positivity : (0:ℝ) < c))` followed
+by `rw [mul_zero, key]` is instant; and `pow_pos_iff` is not the `0 < a ^ 2` lemma, which is
+`sq_pos_of_ne_zero`.
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -745,6 +939,171 @@ What is planned to be proved where (from the book):
   chain-rule corollary nothing uses). `entropy_concave` carries no hypothesis on `n`
   (`entropy_of_le_one`); `entropyPower_add_le` genuinely needs `2 ≤ n`, since in degree `n ≤ 1`
   every entropy power is `1`.
+- **Chapter 9 layout** (`Contraction/`, done in `records/20260921_020638`): five modules, one
+  more than the book planned. `Frozen.lean` is the one-root pencil (`pencilConst` = `a_j`,
+  `pencilSlope` = `b_j`, paper eqs. (65)–(66), simplicity of `b_j` and of every member of the
+  pencil, and the positivity of the Wronskian), `Jacobian.lean` is Theorem 5.1 (`jacobianLeft`,
+  the row and column sums, `jacobianLeft_eq_div`, `jacobianLeft_pos`,
+  `jacobianLeft_mem_doublyStochastic`), `Score.lean` Theorem 5.2, `Transport.lean` Theorem 5.3
+  (`centeredDist`) and `Mixing.lean` Example 5.4 with paper eq. (69) — the fifth module, because
+  eq. (69) is a paper statement in its own right and the file rule is one paper concept per file;
+  like paper Example 3.1 it is named theorems, not anonymous `example`s.
+  **The whole chapter is unconditional** (`#print axioms` reports no `sorryAx` for any of its
+  declarations) and nothing in `Contraction/` imports `Curve/`. **The book's planned
+  Hermite–Kakeya–Obreschkoff interlacing milestone was dropped**: with
+  `W = wronskian b_j a_j = b_j a_j' - b_j' a_j` monic of degree `2n` and (from the two simplicity
+  facts already in `ms:onerootpencil`) *rootless* on `ℝ`, Mathlib's
+  `Polynomial.zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg` — whose root hypothesis is vacuous
+  for a rootless polynomial — gives `W > 0`, and `E_ij = b_j(γ_i)/r'(γ_i) = W(γ_i)/r'(γ_i)²` is
+  positive in one step, with no limit and no approximation of `β` by simple vectors.
+  `b.roots.Nodup` is *not* droppable there: `a = X³ - X`, `b = X²` has every `a - tb` with three
+  distinct real roots but `W = X⁴ + X²` vanishing at `0`. Theorem 5.3 also avoids the book's
+  planned `Convex.norm_image_sub_le_of_norm_fderiv_le` plus compactness: `Fin n → ℝ` carries the
+  *sup* norm, so instead the path is paired with the fixed vector `e = Ω(α̃°,β) - Ω(α°,β)` and
+  `t ↦ ‖v‖₂‖e‖₂ t - ⟨Ω(α_t,β), e⟩` is strictly increasing on `[0,1]`
+  (`strictMonoOn_of_deriv_pos`), which needs no integral, no compactness and no continuity of
+  `t ↦ E_t`. Both Theorem 5.2 and Theorem 5.3 are packaged as the paper's equivalences
+  (`sum_abs_score_rootMap_rpow_eq_iff`, `centeredDist_rootMap_lt_iff`). No statement of the chapter has a hypothesis on `n` (`¬ ∃ b, β = fun _ ↦ b` already
+  forces `2 ≤ n`, `Fintype.two_le_card_of_not_const` in
+  `ToMathlib/Data/Fintype/EquivFin.lean`), Theorem 5.1 needs only `Function.Injective α` and not
+  `StrictMono α`, and the book's planned `score_rootMap_const : score (rootMap α (fun _ ↦ b)) =
+  score α` **is false** for an unsorted `α` — `Ω` sorts its output, so the score comes back
+  permuted (`exists_perm_score_rootMap_const`) and what is preserved is every `ℓᵖ` norm.
+- **Chapter 10 layout** (`Tangent/`, done in `records/20260921_033602`): six modules, two more
+  than the book planned, plus `Convolution/Smooth.lean`. `Convolution.lean` is eq. (70)–(72)
+  (`block`, `blockPoly`, `tangentDegree`, `tangentPoly`, `tangentConst`, `outerPoly`,
+  `rescaledPoly`, `eval_conv_eq`, `rescaledPoly_zero`, `isRoot_conv_iff`), `Simplicity.lean`
+  Lemma 6.2, `Branches.lean` eq. (73) (`IsBranchData`, `exists_isBranchData`,
+  `exists_isBranchData_of_simpleRooted`), `Discriminant.lean` Proposition 6.3,
+  `Information.lean` Corollary 6.4 and `Example.lean` Example 6.5 (whose two halves were only
+  connected in `records/20260921_070719`: `rootPoly_doubleCollision_left`/`_right` say that the
+  polynomials `conv_doubleCollision` convolves *are* `rootPoly (α + εu)` and `rootPoly (β + εv)`,
+  and `eval_conv_doubleCollision` states the rescaling `ε⁻²h_ε(εz) = -2(z²-7/3) + ε(z³-5z)` the
+  module docstring had only claimed). **The whole chapter is
+  unconditional** (`#print axioms` reports no `sorryAx`), and nothing in `Tangent/` imports
+  `Curve/` — the affine family is written in convolution vocabulary
+  (`rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)`), so the book's planned `curvePolyAffine` was
+  not defined. **Theorem 6.1 is not proved by the paper's double counting over permutations.**
+  Two identities suffice: `conv_eq_smul_normIterDeriv_conv` in `Convolution/Derivative.lean`
+  (paper eq. (65) iterated from degree `n` down to `m` and, after `conv_comm`, from `m` down to
+  `r`, giving `p ⊞[n] q = (m!k!)/(n!r!) • (normIterDeriv m r p ⊞[r] normIterDeriv k r q)`, which
+  *is* eq. (70)) and `comp_C_mul_X_conv` in `Convolution/Covariance.lean`
+  (`p(cX) ⊞[n] q(cX) = cⁿ (p ⊞[n] q)(cX)`, from the coefficient formula). No permutation, no
+  subset average, no `MvPolynomial`: the book's planned `rescaled : MvPolynomial (Fin 2) ℝ` and
+  the averaging formula for `(r!/m!)U^{(m-r)}` are gone, and so is the planned rederivation of
+  Fujie (i) from eq. (72). Lemma 6.2 **needs no discriminant**: blocks only grow with `ε`, so the
+  repeated output root exists at *every* parameter and the hypothesis is one simple fiber.
+  The branches are continued **one root at a time**, because `rescaledPoly ε` has degree `n` for
+  `ε ≠ 0` and degree `r` at `ε = 0`, so `Polynomial/SmoothRoots.lean` (constant degree) does not
+  apply; the single-root continuation was extracted from its proof into
+  `ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean` and `SmoothRoots.lean` now uses
+  it too. `IsBranchData` carries **no** `z i` with `x i ε = γ i + ε z i ε` — the consumers need
+  only the difference quotient, which `hasDerivAt` gives, and producing `z i` for a *singleton*
+  cluster would need Hadamard's lemma. The atom pair of a cluster is chosen as a function of the
+  root *value*, not of the index, so **the paper's uniqueness argument for the atom pair is
+  needed nowhere**; indices inside a cluster are matched to the roots of `Q` by rank
+  (`sortedRoots_mk_eq`). Proposition 6.3 and Corollary 6.4 drop the book's planned
+  `structure CollisionData`: `M` and `D_*` are single products over ordered pairs
+  (`collisionPairs`, `collisionConst`), and likewise `collisionScore`, `collisionFisher`. Their
+  statements are `Tendsto … (𝓝[≠] 0) (𝓝 …)`, not the paper's analytic extension; `Even
+  (collisionPairs γ)` is proved so that the `|ε|^M` form (which the logarithm wants) and the
+  paper's `ε^M` form are both available. Paper eq. (80)'s second, cluster-weighted expression for
+  `K` is **not** a separate statement (it would need the clusters enumerated and reindexed by
+  `Fin r`); `K > 0` is the radial identity of eq. (51) restricted to the clusters
+  (`sum_mul_collisionScore`), proved by the same pairing as `inner_score_self` and not as a
+  corollary of it.
+- **Chapter 11 layout** (`Geometry/`, done in `records/20260921_043053`): six modules, one more
+  than the book planned. `LocalEquation.lean` is the vocabulary — `IsLocalEquation h x₀ y₀ G`
+  (`G(X,Y) = h(x₀+X, y₀+Y, 1)`), its existence from `IsMonicTernaryForm` and its uniqueness,
+  and the two bridges `IsLocalEquation.homogeneousComponent_eq_of_tendsto` (the tangent cone
+  read off a rescaled limit) and `IsLocalEquation.coeff_taylor` (the fiber read off the
+  components at the direction `(1,0)`) —, then `Singularities.lean` (Theorem 7.1),
+  `Arrangement.lean` (Theorem 7.2 and Example 7.3), `Covering.lean` (§7.2), `Discriminant.lean`
+  (Corollary 7.7's core) and `EntropyCriterion.lean` (eq. (93)–(97) and Corollary 7.8).
+  **Everything is unconditional except the four theorems about `optimalDirection`** in the last
+  module, which reach `sorryAx` through Corollary 1.3 and Theorem 1.5.
+  The whole chapter is chapter 10 read through **one substitution**,
+  `curvePoly_sub_smul`: in the chart `t = 1` with `Y = y + c` the fibers are the affine family
+  of `Tangent/` with base configurations `u - cα`, `v - cβ` and *velocities* `α`, `β`. The
+  "one simple fiber" hypothesis of Lemma 6.2 is supplied not by the paper's base fiber `[1:0]`,
+  which is outside the chart, but by Lemma 3.3: the collision is at `Y = 0`, so `Y = 1` will
+  do. Four deviations from the book's plan, all mirrored in it: the planned bespoke
+  `Composition'` is **Mathlib's `Composition`** (`sizeUpTo`, `index`, `blocksFun` are exactly
+  eq. (90)'s data); **Theorem 7.4's milestone is restated** as the two *local* facts the
+  paper's proof uses — `sortedRoots_curvePoly_neg` (the half-turn negates and reverses the
+  fiber, `σ_rev`) and `IsBranchData.eventually_lt_iff_pos`/`_neg` (through the collision the
+  branches are ordered lexicographically by `(γ, lam)` on the right and by `(γ, -lam)` on the
+  left, `σ_blk`) — because continuing a root *along a path through a singular fiber* is a
+  covering-space argument Mathlib does not have and the project's own continuation theorems are
+  local; **Corollary 7.6 delivers the rotation and its order, not the cycle count**
+  (`monodromy_twoBlocks : monodromy (twoBlocks r s _ _) = finRotate (r+s) ^ s` and
+  `orderOf_monodromy_twoBlocks = (r+s)/gcd r s`; Mathlib has `cycleType_finRotate_of_le` but
+  nothing for a power of a cycle); and **`ϑ` is a supremum over the nonzero parameters** of
+  `collisionRate` (chapter 10's entropy divergence rate, which is what paper eq. (94) says `ϑ`
+  is), not a sum over a chosen collision fiber — that makes it projective with no case split,
+  and Lemma 3.3 plus the invariance of `collisionPairs` under a dilation and a permutation
+  (`collisionPairs_sortedRoots_scaleRoots`, added to `Tangent/Discriminant.lean`) makes the
+  supremum attained. Corollary 7.7's combinatorial core is stated for root vectors, not
+  compositions (`collisionPairs_le_of_not_const`, `collisionPairs_eq_iff`), and needs no
+  `3 ≤ n`: "not constant" already forces `2 ≤ n`, and at `n = 2` the pattern `(1,1)` *is*
+  `(n-1,1)`. Planned hypotheses dropped as unnecessary: `hβ` from `collisionLocus_eq`
+  and `collisionLocus_self` (simplicity is used only to rule out `t = 0`, where `yα` supplies
+  it) and hence from eq. (95)–(97); and the paper's `3 ≤ n` from all of (95)–(97), which hold
+  degenerately at `n = 2`. Conversely `StrictMono b` in Corollary 7.5 was *kept* and made
+  load-bearing by adding the ordered conclusion
+  `sortedRoots n (curvePoly α β u v (-1) 1) = b ∘ c.index` — without it the proof used only
+  `hb.injective` and the statement said nothing about the *order* of the composition, which is
+  the whole point of the corollary. Out of scope and said so in the module docstrings: the
+  global layer of Theorem 7.4 (normalization, components, absolute irreducibility), the
+  identification of the subspaces of Theorem 7.2 as irreducible components of a real algebraic
+  set, the count of *zeros of the binary form* `Disc_x h_w` and the rationality half of
+  Corollary 7.7 (the project has no discriminant as a polynomial in the coefficients and no
+  genus), and any `collisionComposition` definition.
+  Two code-review findings were **declined on the record** and should not be re-raised without
+  new evidence: unifying `IsBranchData.eventually_lt_iff_pos` and `_neg` (the sign-parameterised
+  private lemma was drafted and measured at about as many lines as the two it would replace),
+  and factoring the shared coefficientwise skeleton of `scaleRoots_conv` and `comp_C_mul_X_conv`
+  in `Convolution/Covariance.lean` (a chapter-3 foundational module, outside the session's diff
+  — a deliberate change for the project owner to make).
+- **Chapter 15 layout** (`Outlook/`, done in `records/20260921_070719`): one module,
+  `Stability.lean`, holding paper Conjecture 8.1 and its degree-three case, eq. (102). **The
+  book's planned `Metric.infDist` was wrong**: Mathlib's metric on `(Fin n → ℝ) × (Fin n → ℝ)`
+  is the *sup* metric, so the planned statement was a different and strictly weaker conjecture;
+  `sqDistSplitLocus α β w` is the infimum over the split locus of the explicit squared Euclidean
+  distance, and `sqDistSplitLocus_eq` evaluates it on `𝒱` as `‖w‖² - ⟨w, α°⊕β°⟩²/‖α°⊕β°‖²`, with
+  no hypothesis (for constant inputs Lean's `x/0 = 0` gives the right answer). **The whole
+  chapter is unconditional** — `#print axioms` reports no `sorryAx`, because only the
+  *definition* `defect` comes from `Curve/Defect.lean` and Theorem 1.1 is not used. The proof is
+  the paper's: centered vectors of `ℝ³` form a plane, `Q = 3Rg² - 3Tg - R²` is the component of
+  the squared output vector orthogonal to `1` and to `g`, the Gram determinant of `Jw, g, Q`
+  vanishes, and Cauchy–Schwarz on the complement of the radial line finishes it. It needs three
+  things that were not there: the **third central moment adds** under `⊞[n]`
+  (`sum_cube_sortedRoots_conv`, `Convolution/Moments.lean`, stated for centered inputs in every
+  degree — the additivity of the third free cumulant; the *fourth* does not add), its
+  **polarizations** (`sum_jacobian`, `sum_mul_balance_jacobian`, `sum_sq_mul_balance_jacobian`,
+  `Score/RootMap.lean`, all instances of `sum_pow_mul_balance_jacobian`: "if the `(k+1)`-st
+  central moment adds then along a separately centered line its polarization does"), and two
+  `Fin 3` identities in `ToMathlib/Algebra/BigOperators/Fin.lean`. **`c₃ = 1/2` is proved
+  optimal** (`isGreatest_isStabilityConstant_three`), at the paper's example
+  `α = β = (-1,0,1)`, `u = v = (1,-2,1)`. That needs the *closed formula*
+  `R(R³-6T²)‖Jw‖² = 6(RP-TS)² + S²(R³-6T²)` (`sum_sq_jacobian_three`, with `R, T, S, P` named
+  parameters pinned by hypotheses) — in degree three the output speed is determined by four
+  numbers — which is the whole geometric half of eq. (102) and is what the example computes
+  `‖Jw‖² = 6` from, without ever writing `Ω(α,β) = (-√2, 0, √2)` down. `IsStabilityConstant n c`
+  is the inequality for one constant and `StabilityConjecture n` is `∃ c > 0, …`. The positivity
+  `6T² < R³` of eq. (102)'s denominator is the **discriminant of the depressed cubic**:
+  `R³ - 6T²` is twice the squared Vandermonde of the centered output vector
+  (`Fin.cube_sub_six_sq_of_sum_eq_zero`), which is positive because Fujie makes that vector
+  injective. **Mathlib's metric is not the reason the distance is written out by hand**: Mathlib
+  *does* have the Euclidean structure (`EuclideanSpace ℝ (Fin n)`, `WithLp 2 (· × ·)`); what is
+  true is that this project's root vectors are bare `Fin n → ℝ` by design, and the *bare* product
+  carries the sup metric, so `Metric.infDist` there states a different, weaker inequality. Two
+  code-review findings were **declined on the record**: the five `![…] 2 = … := rfl` workarounds
+  of `Contraction/Mixing.lean`, only two of which are duplicates, and binding the two vector
+  literals of the optimality example with `set` — both because the example files of this project
+  (`Curve/Defect.lean`, `Contraction/Mixing.lean`, `Tangent/Example.lean`) deliberately write
+  their literals inline, and a `set` hides them from the `norm_num` calls that must compute with
+  them.
 - **Chapter 4 layout** (`Score/`, done): `Def.lean` (score, log-derivative form, radial pairing),
   `Information.lean` (`fisherInfo`, `invFisher`, `gapDisc`, `entropy`, `entropyPower`, scaling;
   entropy and gap product use the ordered-pairs sum `∑ i, ∑ j ∈ univ.erase i`), `Hermite.lean`
@@ -1023,7 +1382,7 @@ What is planned to be proved where (from the book):
   `Polynomial/` landed); do not recreate it.
 - Organise modules by the paper's sections, following the planned file table in the book's
   Appendix A.1.3: `Polynomial/`, `Convolution/`, `Score/`, `Curve/`, `Equality/`,
-  `Contraction/`, `Tangent/`, `Geometry/`. One paper concept per file, small files.
+  `Contraction/`, `Tangent/`, `Geometry/`, `Outlook/`. One paper concept per file, small files.
 - Every `theorem`/`def` that corresponds to a numbered statement in the paper carries a docstring
   naming it (`/-- Paper Lemma 3.4: common collapse time. -/`). This is what ties the Lean code,
   the book, and the records together.
@@ -1045,29 +1404,42 @@ What is planned to be proved where (from the book):
   (`Finset.card_le_univ` is in `Mathlib/Data/Fintype/Card.lean`), not where its own namespace
   would suggest.
   `ToMathlib/` imports Mathlib and nothing else; every other library may import it.
-  Seventy-two modules, two hundred and twenty-two lemmas and fourteen definitions, as of
-  `records/20260921_003521` (the lemma count is mechanical, `^theorem` outside
-  comments, which is how it is to be recomputed — the older figures had drifted by two. Two under
+  Eighty-four modules, two hundred and fifty-four lemmas and fourteen definitions, as of
+  `records/20260921_070719` (the lemma count is mechanical, `^theorem` outside
+  comments, which is how it is to be recomputed — the older figures had drifted by two. Three under
   `Algebra/BigOperators/` (one of them the parallelogram law for a sum of squares, which
   `Curve/Defect.lean` had expanded by hand although `Polynomial/Statistics.lean` states the same
-  second difference for the variance as a named lemma), one under
+  second difference for the variance as a named lemma; the other also holds that a nonzero family
+  with vanishing coordinate sum is not constant; the third, `Algebra/BigOperators/Fin.lean`, holds
+  the two identities a vector of `Fin 3 → R` with vanishing coordinate sum satisfies because it
+  lies in a plane — the sum of the squares of a quadratic in it, in terms of its power sums, the
+  vanishing of a Gram determinant, and the discriminant of the depressed cubic as a squared
+  Vandermonde), one under
   `Algebra/Order/BigOperators/Ring/` (a sum of squares is
   positive unless the summand vanishes, which `Score/Def.lean` and `Polynomial/Statistics.lean`
-  had each proved for themselves), one under `Algebra/Module/Torsion/` (a nonzero multiple of an
+  had each proved for themselves; also Cauchy–Schwarz for two families at once, on the disjoint
+  union of two index sets, which is the shape a velocity `w = u ⊕ v` needs), one under `Algebra/Module/Torsion/` (a nonzero multiple of an
   injective family is injective, stated for the pointwise action on `ι → M` so that the result
   needs no pinned implicits — see the `smul_right_injective` pitfall below), two under
-  `Algebra/MvPolynomial/`, six under `Algebra/Polynomial/`, one under `Algebra/Ring/`, one under
-  `Data/Fintype/`, one under
+  `Algebra/MvPolynomial/`, eight under `Algebra/Polynomial/`, one under `Algebra/Ring/`,
+  one under `Combinatorics/Enumerative/`, one under `GroupTheory/Perm/`,
+  one under `Logic/Nontrivial/`,
+  two under `Data/Fintype/`, one under
   `Data/Nat/`, three under `FieldTheory/` (one of them under `FieldTheory/Normal/`, one under
   `FieldTheory/IntermediateField/Adjoin/`), one under `Order/Fin/`, one under
-  `Logic/Equiv/Fin/`, one under `RingTheory/MvPolynomial/`, four under
+  `Logic/Equiv/Fin/`, one under `RingTheory/MvPolynomial/`, five under
   `RingTheory/Polynomial/`, one
   `RingTheory/AdjoinRoot.lean`, four under `RingTheory/Trace/`, one under `RingTheory/Norm/`,
   three under
   `RingTheory/DedekindDomain/`, one under `RingTheory/Localization/`, five under
   `RingTheory/PowerSeries/`, two under `RingTheory/HahnSeries/`, one under
   `RingTheory/AdicCompletion/`, one under `RingTheory/RootsOfUnity/`, one
-  `RingTheory/LaurentSeries.lean` with five under `RingTheory/LaurentSeries/`, seven under `Analysis/`,
+  `RingTheory/LaurentSeries.lean` with five under `RingTheory/LaurentSeries/`, eleven under
+  `Analysis/` (two of them under `Analysis/Convex/`, two under `Analysis/Polynomial/`, one under
+  `Analysis/Calculus/ImplicitFunction/` — the last is a new Mathlib file: neither
+  `Mathlib/Analysis/Calculus/ImplicitContDiff.lean` nor
+  `Mathlib/Analysis/Calculus/ContDiff/Polynomial.lean` reaches the other, so either import
+  direction is acyclic, and the implicit function theorem is the higher layer),
   five under `LinearAlgebra/Matrix/`, one under `LinearAlgebra/QuadraticForm/`, six under
   `LinearAlgebra/BilinearForm/`, two under `LinearAlgebra/Basis/`, one under
   `LinearAlgebra/Dimension/` — the last separate from `RingTheory/Localization/Module.lean`
@@ -1115,13 +1487,17 @@ Main results and where they are proved:
 
 Dependency order for formalization follows the paper: Section 2 (convolution, score, Hermite
 identities) → Section 3 (curve, defect, split locus) → Section 4 (equality) → Sections 5–7.
-**Status (2026-09-21):** book chapters 2, 3, 4, 5, 6, 7 and 8 are fully formalized (six modules
-of `Polynomial/`, nine of `Convolution/`, six of `Score/`, nine of `Curve/`, seven of
-`Equality/`, and twenty modules of `ToMathlib/` below them — that last figure is the number of
+**Status (2026-09-21):** book chapters 2 to 11 and 15 are fully formalized — that is, all of the
+paper's Sections 2 to 8 (six
+modules of `Polynomial/`, ten of `Convolution/`, six of `Score/`, nine of `Curve/`, seven of
+`Equality/`, five of `Contraction/`, six of `Tangent/`, six of `Geometry/`, one of `Outlook/`,
+and thirty-three
+modules of `ToMathlib/`
+below them — that last figure is the number of
 distinct `ToMathlib` modules `FiniteFreeCurves/` imports, mechanically
 `grep -rho 'ToMathlib\.[A-Za-z0-9_.]*' FiniteFreeCurves/ | sort -u | wc -l`, which is how it is
-to be recomputed; it had drifted to "twenty-two" before the code review of
-`records/20260921_003521`), and chapter 14's reduction of Helton–Vinnikov to Hanselka's theorem is done
+to be recomputed; it had drifted to "twenty-five" before the code review of
+`records/20260921_043053`), and chapter 14's reduction of Helton–Vinnikov to Hanselka's theorem is done
 (`records/20260917_160239`, five modules of `HeltonVinnikov/`, a sixth — the reduction to an
 irreducible factor, `ms:hv-irreducible` —, a seventh — Sylvester's theorem for the trace
 form, `ms:hv-sylvester` —, an eighth — Bender's lemma on the scaled trace form,
@@ -1143,11 +1519,16 @@ from it). Chapter 6 was done in `records/20260919_091713` (`Curve/Defect.lean`, 
 `exists_symm_pencil` — the single consumer of `heltonVinnikov` —, `defect`,
 `diag_eq_jacobian`, `trace_mul_self_eq_of_represents`, `defect_eq_offDiagEnergy`, the splitting
 criterion, and paper Example 3.1 as two named theorems; and `Curve/Stam.lean`, Corollary 3.2).
-Chapter 7 was done in `records/20260919_154912` and chapter 8 in
-`records/20260921_003521`; see the layout paragraphs above. The next chapter is 9
-(`Contraction/`: Theorems 5.1–5.3, strict contraction of the root map), whose interface into
-chapter 8 is nothing — Section 5 of the paper uses Fujie and not the determinantal
-representation, so chapter 9 should be largely unconditional. Chapter 5 was done
+Chapter 7 was done in `records/20260919_154912`, chapter 8 in
+`records/20260921_003521`, chapter 9 in `records/20260921_020638`, chapter 10 in
+`records/20260921_033602`, chapter 11 in `records/20260921_043053` and chapter 15 in
+`records/20260921_070719`; see the layout
+paragraphs above. Chapters 9, 10 and 15 are entirely
+unconditional, as predicted for 9 and 10 — Sections 5 and 6 of the paper use Fujie and not the
+determinantal representation — and so is all of chapter 11 but its last four theorems. **The
+main library now covers the whole mathematical content of the paper**, and the only milestone
+boxes of the book that are not done are the two postponed "easy cases" boxes, `ms:walsh-easy`
+and `ms:fujie-easy`. Chapter 5 was done
 in `records/20260917_145632` with the same spec-first, parallel-workers method. Chapter 4 was done in
 `records/20260917_064020`, designed as a spec first and implemented by parallel workers each
 confined to its own modules; its non-obvious routes: the semigroup law of the heat polynomials

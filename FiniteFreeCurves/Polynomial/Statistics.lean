@@ -164,6 +164,14 @@ theorem balance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
   simp only [Fintype.balance_apply, expect_add_distrib, expect_const univ_nonempty]
   ring
 
+/-- Moving along a vector with vanishing coordinate sum does not move the mean. This is what
+makes a separately centered velocity keep the means of both inputs — and hence, by
+`expect_rootMap`, the mean of the output — fixed along the whole line. -/
+theorem expect_add_smul {u : Fin n → ℝ} (hu : ∑ i, u i = 0) (ρ : Fin n → ℝ) (t : ℝ) :
+    (𝔼 i, (ρ + t • u) i) = 𝔼 i, ρ i := by
+  simp only [Fintype.expect_eq_sum_div_card, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    sum_add_distrib, ← mul_sum, hu, mul_zero, add_zero]
+
 /-- The coordinate sum of `a 1 + c ρ°`: the centered part contributes nothing, so the sum
 sees only the translation speed. This is what makes a velocity of the split locus separately
 centered exactly when its two translation speeds vanish (`Curve/SingularDirection.lean`), and

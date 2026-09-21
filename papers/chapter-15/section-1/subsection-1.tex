@@ -8,24 +8,137 @@ $V_p=\Var(P_{\alpha})$, $V_q=\Var(P_{\beta})$, and every $w=u\oplus v\in\Vsp$,
 \]
 \end{conjecture}
 
-The paper proves the conjecture in degree three with the optimal constant $c_3=1/2$ by an explicit
-computation (its equation~(102)), and derives from it a quantitative form of Stam. A
-formalization of the conjecture's \emph{statement} is immediate from the definitions of this book
-(\lean{defect}, \lean{splitLocus}, and Mathlib's \lean{Metric.infDist}); the degree-three proof is
-a concrete algebraic computation and would be a reasonable milestone once
-\cref{ch:defect,ch:split} are complete. Neither is scheduled.
+The conjecture's \emph{statement} is immediate from the definitions of this book
+(\lean{defect} of \cref{ch:defect} and \lean{splitLocus} of \cref{ch:split}) together with a
+squared Euclidean distance to the split locus; the paper proves the conjecture in degree three
+with the constant $c_3=1/2$ by an explicit computation, its equation~(102), and shows by an
+example that $1/2$ cannot be improved. All of that is formalized in
+\file{FiniteFreeCurves/Outlook/Stability.lean}; the quantitative form of Stam the paper derives
+from the conjecture, its equation~(101), is not, since the conjecture itself is open.
+
+\paragraph{The distance.}
+The book's first draft wrote the right-hand side with Mathlib's \lean{Metric.infDist}. That is
+wrong. Mathlib \emph{does} have the Euclidean structure --- it is \lean{EuclideanSpace} and
+\lean{WithLp 2} --- but this project's root vectors are bare functions
+$\mathtt{Fin}\ n\to\R$ by design (\cref{ssec:poly-rootpoly}), and on the \emph{bare} product
+$(\mathtt{Fin}\ n\to\R)\times(\mathtt{Fin}\ n\to\R)$ the metric is the \emph{supremum} one: the
+sup norm on each factor, the maximum of the two. So the draft stated a different (and strictly
+weaker) inequality, for which $c_3=1/2$ would not be the right constant, and stating it
+correctly through \lean{WithLp} would mean carrying that equivalence through the split locus and
+the defect. The centered root distance of \cref{ch:contraction} is written out by hand for the
+same reason. Here the squared distance is an infimum of explicit sums of squares over the split
+locus, and
+\lean{sqDistSplitLocus_eq} evaluates it on the separately centered space, where the split locus
+meets $\Vsp$ in the radial line (Milestone~\ms{ms:splitlocus}):
+\[
+  \dist(w,\Lsplit)^2
+    = \norm u^2+\norm v^2
+      -\frac{\bigl(\langle u,\alpha^\circ\rangle+\langle v,\beta^\circ\rangle\bigr)^2}
+            {\norm{\alpha^\circ}^2+\norm{\beta^\circ}^2}.
+\]
+No hypothesis is needed: if both inputs are constant the radial line is $\{0\}$, and Lean's
+convention $x/0=0$ makes the formula give $\norm w^2$, which is correct.
+
+\paragraph{The degree-three proof.}
+Centered vectors of $\R^3$ form a \emph{plane}, and the whole of equation~(102) is
+two-dimensional linear algebra in that plane. Write $a=\alpha^\circ$, $b=\beta^\circ$,
+$g=\Omega(\alpha,\beta)^\circ$,
+\[
+  R=\norm a^2+\norm b^2,\qquad T=\textstyle\sum_i a_i^3+\sum_i b_i^3 ,
+\]
+so that $\norm g^2=R$ and $\sum_i g_i^3=T$: the second central moment adds by
+equation~(48), and the third adds too. That third identity is new here
+(\lean{sum_cube_sortedRoots_conv}, Milestone~\ms{ms:conv-additivity}); it holds in every degree,
+and is the additivity of the third free cumulant. The fourth central moment does not add.
+
+The component of the coordinatewise square vector orthogonal both to $1$ and to the vector
+itself is $Q=3Rg^2-3Tg-R^2$ on the output side and
+\[
+  Q_a=3Ra^2-3Ta-R\norm a^2,\qquad Q_b=3Rb^2-3Tb-R\norm b^2
+\]
+on the input side, and write $S=\langle w,a\oplus b\rangle$, $P=\langle w,a^2\oplus b^2\rangle$.
+Differentiating the three moment identities along the line $t\mapsto(\alpha+tu,\beta+tv)$ gives
+$\sum_i(Jw)_i=0$, $\langle Jw,g\rangle=S$ and $\langle Jw,Q\rangle=3(RP-TS)$, which are the
+three differentiated moment identities of Milestone~\ms{ms:roots-smooth}. Since $g\perp Q$ span
+the plane, the Gram determinant of $Jw$, $g$ and $Q$ vanishes, and $\norm{Jw}^2$ becomes the sum
+of the two Rayleigh quotients: with $\norm Q^2=\tfrac32R^4-9RT^2$ that is the closed formula
+\[
+  R\,(R^3-6T^2)\,\norm{Jw}^2=6\,(RP-TS)^2+S^2(R^3-6T^2)
+\]
+of \lean{sum_sq_jacobian_three}, which says that in degree three the output speed is determined
+by four numbers. Cauchy--Schwarz on the orthogonal complement of the radial line bounds the
+second quotient, using $\norm{Q_a\oplus Q_b}^2=\tfrac32R^2(\norm a^4+\norm b^4)-9RT^2$, and the
+paper's
+\[
+  1-\frac{\norm{Q_a\oplus Q_b}^2}{\norm Q^2}=\frac{2\norm a^2\norm b^2}{R^2-6T^2/R}
+    \ \ge\ \frac{2\norm a^2\norm b^2}{R^2}
+\]
+is then arithmetic. Both squared norms come from one identity for three coordinates summing to
+zero. The denominator is positive because the output is simple: $R^3-6T^2$ is \emph{twice the
+squared Vandermonde of $g$}, being the discriminant of the depressed cubic with roots $g$
+(\lean{Fin.cube_sub_six_sq_of_sum_eq_zero}), and $g$ has distinct coordinates by Fujie's
+theorem.
+
+\paragraph{The constant is optimal.}
+Take $\alpha=\beta=(-1,0,1)$ and $u=v=(1,-2,1)$. Then $R=4$, $T=0$, $S=0$ and $P=4$, so the
+closed formula reads $4\cdot64\cdot\norm{Jw}^2=6\cdot16^2$, that is $\norm{Jw}^2=6$ against
+$\norm w^2=12$. The velocity is orthogonal to the radial direction, so its squared distance to
+the split locus is the whole of $\norm w^2$; the two inputs have the same variance, so the
+variance factor is $1$; and the inequality of the conjecture reads $12c\le6$. Hence no constant
+above $1/2$ works, and \lean{isGreatest_isStabilityConstant_three} says that $1/2$ is the
+largest one. This is where the closed formula for $\norm{Jw}^2$ earns its place: without it the
+example would need the output roots $\Omega(\alpha,\beta)=(-\sqrt2,0,\sqrt2)$ computed
+explicitly and then differentiated.
 
 \begin{milestone}[label=ms:conj81]{Conjecture 8.1, statement and $n=3$}{FiniteFreeCurves/Outlook/Stability.lean}
 \begin{lstlisting}
-/-- The statement of paper Conjecture 8.1 for a given degree. -/
-def StabilityConjecture (n : ℕ) : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∀ α β : Fin n → ℝ, Function.Injective α → Function.Injective β →
-    ∀ w ∈ separatelyCentered n,
-      c * (4 * variance α * variance β / (variance α + variance β) ^ 2) *
-        (Metric.infDist w (splitLocus α β : Set _)) ^ 2 ≤ defect α β w.1 w.2
+/-- The squared Euclidean distance from `w` to the split locus, paper eq. (100). -/
+noncomputable def sqDistSplitLocus (α β : Fin n → ℝ) (w : (Fin n → ℝ) × (Fin n → ℝ)) : ℝ :=
+  ⨅ z : splitLocus α β,
+    ∑ i, (w.1 i - (z : (Fin n → ℝ) × (Fin n → ℝ)).1 i) ^ 2 +
+      ∑ i, (w.2 i - (z : (Fin n → ℝ) × (Fin n → ℝ)).2 i) ^ 2
 
-theorem stabilityConjecture_three : StabilityConjecture 3   -- paper eq. (102), c₃ = 1/2
+theorem sqDistSplitLocus_eq {u v : Fin n → ℝ} (hw : (u, v) ∈ separatelyCentered n) :
+    sqDistSplitLocus α β (u, v) = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 -
+      (∑ i, Fintype.balance α i * u i + ∑ i, Fintype.balance β i * v i) ^ 2 /
+        (∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2)
+
+/-- The inequality of paper Conjecture 8.1 for one constant, and its existence. -/
+def IsStabilityConstant (n : ℕ) (c : ℝ) : Prop :=
+  ∀ α β : Fin n → ℝ, Function.Injective α → Function.Injective β →
+    ∀ u v : Fin n → ℝ, (u, v) ∈ separatelyCentered n →
+      c * (4 * variance α * variance β / (variance α + variance β) ^ 2) *
+        sqDistSplitLocus α β (u, v) ≤ defect α β u v
+
+def StabilityConjecture (n : ℕ) : Prop := ∃ c : ℝ, 0 < c ∧ IsStabilityConstant n c
+
+/-- The denominator of paper eq. (102) is positive because the output is simple. -/
+theorem six_mul_sq_lt_cube_three (hα : Function.Injective α)
+    (hR : ∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2 = R)
+    (hT : ∑ i, Fintype.balance α i ^ 3 + ∑ i, Fintype.balance β i ^ 3 = T) :
+    6 * T ^ 2 < R ^ 3
+/-- The squared output speed in degree three, in closed form. -/
+theorem sum_sq_jacobian_three (hα : Function.Injective α)
+    (hw : (u, v) ∈ separatelyCentered 3) (hR) (hT)
+    (hS : ∑ i, Fintype.balance α i * u i + ∑ i, Fintype.balance β i * v i = S)
+    (hP : ∑ i, Fintype.balance α i ^ 2 * u i + ∑ i, Fintype.balance β i ^ 2 * v i = P) :
+    R * (R ^ 3 - 6 * T ^ 2) * ∑ i, jacobian α β (u, v) i ^ 2 =
+      6 * (R * P - T * S) ^ 2 + S ^ 2 * (R ^ 3 - 6 * T ^ 2)
+
+theorem isStabilityConstant_three : IsStabilityConstant 3 (1 / 2)   -- paper eq. (102)
+theorem stabilityConjecture_three : StabilityConjecture 3
+theorem le_half_of_isStabilityConstant_three {c : ℝ} (h : IsStabilityConstant 3 c) : c ≤ 1 / 2
+theorem isGreatest_isStabilityConstant_three :
+    IsGreatest {c : ℝ | IsStabilityConstant 3 c} (1 / 2)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:defect}, \ms{ms:splitlocus}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:defect} (for \lean{defect} itself, not for Theorem 1.1),
+\ms{ms:splitlocus}, \ms{ms:conv-additivity}, \ms{ms:roots-smooth}.}\\
+\statusdone{the ten declarations above in \file{FiniteFreeCurves/Outlook/Stability.lean},
+unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_070719}
 \end{milestone}
+
+The milestone is \emph{unconditional}: \lean{#print axioms} reports no \lean{sorryAx} for any of
+its declarations. The Helton--Vinnikov assumption is not used --- only the definition
+\lean{defect} comes from \cref{ch:defect}, not Theorem~1.1 --- so the degree-three case of the
+conjecture, like \cref{ch:split}, rests on Walsh's theorem, Fujie's theorem and the moment
+identities alone.

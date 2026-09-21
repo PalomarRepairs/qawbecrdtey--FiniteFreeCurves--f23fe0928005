@@ -36,6 +36,21 @@ The book is part of the project, and the following rules keep it truthful.
   from the PDF; LuaTeX records it in \file{main.log} as \texttt{Missing character}, but only as a
   warning. \texttt{make} therefore runs \texttt{make check-glyphs} after LuaLaTeX, which fails the
   build on any such line.
+\item A table that can grow is a \texttt{longtable}, never a \texttt{tabular}: a
+  \texttt{tabular} cannot break across pages, so once it outgrows one its remaining rows are
+  simply absent from the PDF, which LuaTeX reports only as \texttt{Overfull \textbackslash vbox
+  \dots\ while \textbackslash output is active}. The file tables of \cref{sec:tables-files} had
+  been losing rows that way. \texttt{make check-overflow} fails the build on any overfull
+  \texttt{\textbackslash vbox}.
+\item Nothing runs into the right margin. That is usually only ugly, but a milestone box's title
+  bar \emph{clips} what does not fit, and Milestone~\ms{ms:conv-realrooted} had been losing the
+  last characters of its file name. \texttt{make check-hbox} fails the build on any overfull
+  \texttt{\textbackslash hbox}. Two of the four causes cure themselves --- \lean{\emergencystretch}
+  re-breaks a paragraph holding a long unbreakable \lean{\lean{...}} or \lean{\file{...}}, and a
+  milestone box's path is \lean{\path}, so it wraps after a \texttt{/} --- and two do not: a
+  \texttt{tabular} needs \lean{p{}} columns adding up to at most the 15.8\,cm text block, and a
+  display needs its \lean{\qquad} separators narrowed or a split into a \lean{gather*}. A
+  milestone title long enough to leave its path no room is shortened.
 \item When a definition the book plans turns out to exist in Mathlib, the book switches to
   Mathlib's, and a statement keeps only the hypotheses it actually needs. This is why the mean and
   the centered vector are \lean{Finset.expect} and \lean{Fintype.balance} rather than a local
@@ -45,4 +60,7 @@ The book is part of the project, and the following rules keep it truthful.
 
 Build the book with \texttt{make} in \file{papers/} (\texttt{make clean} removes everything generated, including the PDF); the
 Unicode in Lean listings requires LuaLaTeX or XeLaTeX, and \texttt{python3} for the listing
-check that \texttt{make} runs first. The glyph check that it runs last needs only \texttt{grep}.
+check that \texttt{make} runs first. The three checks it runs last read \file{main.log} and need
+only \texttt{grep}. Each of the four can also be run on its own, as
+\texttt{make check-listings}, \texttt{make check-glyphs}, \texttt{make check-overflow} and
+\texttt{make check-hbox}.

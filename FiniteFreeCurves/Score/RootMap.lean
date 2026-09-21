@@ -1,9 +1,12 @@
 module
 
 public import FiniteFreeCurves.Polynomial.SmoothRoots
+public import FiniteFreeCurves.Convolution.Smooth
 public import FiniteFreeCurves.Convolution.Moments
 public import FiniteFreeCurves.Convolution.RealRooted
 public import FiniteFreeCurves.Convolution.Atoms
+
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 @[expose] public section
 
@@ -25,10 +28,18 @@ differentiable; the theorem `hasFDerivAt_rootMap` says that under the paper's st
 "the output is simple" it is the genuine derivative, and `contDiffAt_rootMap` that `Ω` is in fact
 analytic there. Both come from `Polynomial/SmoothRoots.lean` applied to the family
 `(α, β) ↦ P_α ⊞[n] P_β`, whose coefficients are polynomial in `(α, β)`
-(`contDiff_coeff_rootPoly`, `contDiff_coeff_conv`) and whose degree is `n` everywhere
+(`contDiff_coeff_rootPoly_conv`, `Convolution/Smooth.lean`) and whose degree is `n` everywhere
 (`natDegree_rootPoly_conv`). Fujie's theorem, through `Convolution/Atoms.lean`, supplies the
 hypothesis whenever one input is simple (`simpleRooted_conv_of_injective_left`), which is the
 paper's remark that `J` exists even when the other input has repeated coordinates.
+
+The section "The moment identities, differentiated" carries the additivity of the first three
+moments (`Convolution/Moments.lean`) over to the Jacobian, by differentiating it along the line
+`t ↦ (α + tu, β + tv)`: `∑ᵢ (Jw)ᵢ = ∑u + ∑v` always (`sum_jacobian`), and on the separately
+centered space also `⟨γ°, Jw⟩ = ⟨α°, u⟩ + ⟨β°, v⟩` and `⟨(γ°)², Jw⟩ = ⟨(α°)², u⟩ + ⟨(β°)², v⟩`
+(`sum_mul_balance_jacobian`, `sum_sq_mul_balance_jacobian`, both instances of
+`sum_pow_mul_balance_jacobian`). In degree three those three linear functionals determine `J` on
+`𝒱`, which is what the stability conjecture of `Outlook/Stability.lean` needs.
 
 The last section records how `Ω` and `J` behave under the two symmetries that cost nothing at the
 level of polynomials: swapping the inputs (`rootMap_comm`, `jacobian_swap`) and permuting the
@@ -44,42 +55,6 @@ open scoped ContDiff BigOperators
 namespace FiniteFree
 
 variable {n : ℕ}
-
-/-! ### The coefficients of `P_α ⊞[n] P_β` are polynomial in `(α, β)` -/
-
-/-- Each coefficient of `P_α` is an analytic (indeed polynomial) function of `α`. -/
-theorem contDiff_coeff_rootPoly (m : ℕ) :
-    ContDiff ℝ ω (fun α : Fin n → ℝ ↦ (rootPoly α).coeff m) := by
-  induction n generalizing m with
-  | zero =>
-    simp only [rootPoly, Finset.univ_eq_empty, Finset.prod_empty]
-    exact contDiff_const
-  | succ n ih =>
-    have htail : ContDiff ℝ ω (fun α : Fin (n + 1) → ℝ ↦ fun i : Fin n ↦ α i.succ) :=
-      contDiff_pi.2 fun i ↦ contDiff_apply ℝ ℝ i.succ
-    have h0 : ContDiff ℝ ω (fun α : Fin (n + 1) → ℝ ↦ α 0) := contDiff_apply ℝ ℝ 0
-    simp_rw [rootPoly_succ, sub_mul, coeff_sub, coeff_C_mul]
-    cases m with
-    | zero =>
-      simp only [coeff_X_mul_zero, zero_sub]
-      exact (h0.mul ((ih 0).comp htail)).neg
-    | succ m =>
-      simp only [coeff_X_mul]
-      exact ((ih m).comp htail).sub (h0.mul ((ih (m + 1)).comp htail))
-
-/-- Each coefficient of `P_α ⊞[n] P_β` is an analytic (indeed polynomial) function of `(α, β)`:
-the coefficient formula is a finite sum of products of coefficients of `P_α` and `P_β`. -/
-theorem contDiff_coeff_conv (m : ℕ) :
-    ContDiff ℝ ω
-      (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ (rootPoly w.1 ⊞[n] rootPoly w.2).coeff m) := by
-  rcases le_or_gt m n with hm | hm
-  · obtain ⟨k, hk, rfl⟩ : ∃ k, k ≤ n ∧ m = n - k := ⟨n - m, by lia, by lia⟩
-    simp_rw [coeff_conv _ _ hk]
-    refine ContDiff.sum fun ij _ ↦ ?_
-    exact (contDiff_const.mul ((contDiff_coeff_rootPoly _).comp contDiff_fst)).mul
-      ((contDiff_coeff_rootPoly _).comp contDiff_snd)
-  · simp_rw [coeff_conv_of_lt _ _ hm]
-    exact contDiff_const
 
 /-! ### The root map -/
 
@@ -111,6 +86,16 @@ theorem monotone_rootMap (α β : Fin n → ℝ) : Monotone (rootMap α β) :=
   sortedRoots_monotone (((realRooted_rootPoly_conv α β).natDegree_eq_card_roots).symm.trans
     (natDegree_rootPoly_conv α β)).ge
 
+/-- The output roots add up to the sum of the input roots (paper eq. (23)). This is the
+`E ᵀ 1 = 1` of paper Theorem 5.1 (`Contraction/Jacobian.lean`). -/
+theorem sum_rootMap (α β : Fin n → ℝ) : ∑ i, rootMap α β i = ∑ i, α i + ∑ i, β i :=
+  sum_sortedRoots_conv α β (realRooted_rootPoly_conv α β)
+
+/-- The mean of the output roots is the sum of the input means. -/
+theorem expect_rootMap (α β : Fin n → ℝ) :
+    (𝔼 i, rootMap α β i) = (𝔼 i, α i) + 𝔼 i, β i :=
+  expect_sortedRoots_conv α β (realRooted_rootPoly_conv α β)
+
 open Finset in
 /-- Centering commutes with the root map: `Ω(α°, β°) = Ω(α, β)°`. Translation covariance of
 `⊞[n]` moves the two input means out of the convolution and the mean of the output is their
@@ -121,14 +106,59 @@ theorem rootMap_balance (α β : Fin n → ℝ) :
     rootMap (Fintype.balance α) (Fintype.balance β) = Fintype.balance (rootMap α β) := by
   have hbal : ∀ ρ : Fin n → ℝ, rootPoly (Fintype.balance ρ) = taylor (𝔼 i, ρ i) (rootPoly ρ) :=
     fun ρ ↦ by rw [taylor_rootPoly]; congr 1 with i
-  have hmean : (𝔼 i, rootMap α β i) = (𝔼 i, α i) + 𝔼 i, β i :=
-    expect_sortedRoots_conv α β (realRooted_rootPoly_conv α β)
+  have hmean := expect_rootMap α β
   have hconv : rootPoly (Fintype.balance α) ⊞[n] rootPoly (Fintype.balance β) =
       rootPoly (Fintype.balance (rootMap α β)) := by
     rw [hbal, hbal, taylor_conv_taylor _ _ (natDegree_rootPoly α).le (natDegree_rootPoly β).le,
       ← rootPoly_rootMap, hbal, hmean]
   rw [rootMap, hconv, sortedRoots_rootPoly fun i j hij ↦ by
     simpa only [Fintype.balance_apply] using sub_le_sub_right (monotone_rootMap α β hij) _]
+
+/-- The third central moment adds under `Ω`, in centered form:
+`∑ᵢ (Ω(α,β)°ᵢ)³ = ∑ᵢ (α°ᵢ)³ + ∑ᵢ (β°ᵢ)³`. It is `sum_cube_sortedRoots_conv`
+(`Convolution/Moments.lean`), whose centering hypotheses `rootMap_balance` supplies. -/
+theorem sum_cube_balance_rootMap (α β : Fin n → ℝ) :
+    ∑ i, Fintype.balance (rootMap α β) i ^ 3 =
+      ∑ i, Fintype.balance α i ^ 3 + ∑ i, Fintype.balance β i ^ 3 := by
+  rw [← rootMap_balance]
+  exact sum_cube_sortedRoots_conv _ _ (realRooted_rootPoly_conv _ _) (Fintype.sum_balance α)
+    (Fintype.sum_balance β)
+
+/-- Translation covariance: `Ω(α + s·1, β) = Ω(α, β) + s·1`. Translating one input translates
+every output root by the same amount; both sides are increasingly ordered, so they agree as
+vectors and not merely as multisets. This is the `E 1 = 1` of paper Theorem 5.1
+(`Contraction/Jacobian.lean`), and it is what lets the centered root distance of paper
+Theorem 5.3 be computed from the centered inputs. -/
+theorem rootMap_add_const (α β : Fin n → ℝ) (s : ℝ) :
+    rootMap (fun i ↦ α i + s) β = fun i ↦ rootMap α β i + s := by
+  have h : rootPoly (fun i ↦ α i + s) ⊞[n] rootPoly β =
+      rootPoly (fun i ↦ rootMap α β i + s) := by
+    rw [show (fun i ↦ α i + s) = (fun i ↦ α i - -s) from funext fun i ↦ by ring,
+      ← taylor_rootPoly, taylor_conv _ (natDegree_rootPoly α).le, ← rootPoly_rootMap,
+      taylor_rootPoly]
+    exact congrArg rootPoly (funext fun i ↦ by ring)
+  rw [rootMap, h]
+  exact sortedRoots_rootPoly fun i j hij ↦ add_le_add_left (monotone_rootMap α β hij) s
+
+/-- Convolving with a point mass translates the root vector: `Ω(ρ, b 1) = ρ + b` for an
+increasing `ρ`. The hypothesis cannot be dropped, since `Ω` returns its output sorted. -/
+theorem rootMap_const {ρ : Fin n → ℝ} (hρ : Monotone ρ) (b : ℝ) :
+    rootMap ρ (fun _ ↦ b) = fun i ↦ ρ i + b := by
+  rw [rootMap, conv_rootPoly_const]
+  exact sortedRoots_rootPoly fun i j hij ↦ add_le_add_left (hρ hij) b
+
+open Finset in
+/-- Centering the left input does not move the centering of the output: by translation
+covariance the output only moves by the constant `-𝔼α`. This is what lets the centered root
+distance of paper Theorem 5.3 (`Contraction/Transport.lean`) be computed from the centered
+inputs. -/
+theorem balance_rootMap_balance (α β : Fin n → ℝ) :
+    Fintype.balance (rootMap (Fintype.balance α) β) = Fintype.balance (rootMap α β) := by
+  have h : rootMap (Fintype.balance α) β = fun i ↦ rootMap α β i + -(𝔼 i, α i) := by
+    rw [show Fintype.balance α = fun i ↦ α i + -(𝔼 i, α i) from
+      funext fun i ↦ by rw [Fintype.balance_apply, sub_eq_add_neg], rootMap_add_const]
+  rw [h]
+  exact balance_add_const _ _
 
 /-- Dilation commutes with the root map: `Ω(cα, cβ) = c Ω(α, β)` for `c ≥ 0`. This is the
 dilation covariance of `⊞[n]` (`rootPoly_smul_conv`) plus the observation that a nonnegative
@@ -178,13 +208,15 @@ theorem eventually_simpleRooted_conv {α β : Fin n → ℝ}
     (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     ∀ᶠ w in 𝓝 (α, β), SimpleRooted (rootPoly w.1 ⊞[n] rootPoly w.2) :=
   eventually_simpleRooted (P := fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootPoly w.1 ⊞[n] rootPoly w.2)
-    (by simp) (fun m ↦ (contDiff_coeff_conv m).contDiffAt) (fun w ↦ natDegree_rootPoly_conv _ _) h
+    (by simp) (fun m ↦ (contDiff_coeff_rootPoly_conv m).contDiffAt)
+    (fun w ↦ natDegree_rootPoly_conv _ _) h
 
 /-- `Ω` is analytic at a pair with simple-rooted output. -/
 theorem contDiffAt_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     ContDiffAt ℝ ω (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (α, β) :=
   contDiffAt_sortedRoots (P := fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootPoly w.1 ⊞[n] rootPoly w.2)
-    (by simp) (fun m ↦ (contDiff_coeff_conv m).contDiffAt) (fun w ↦ natDegree_rootPoly_conv _ _) h
+    (by simp) (fun m ↦ (contDiff_coeff_rootPoly_conv m).contDiffAt)
+    (fun w ↦ natDegree_rootPoly_conv _ _) h
 
 /-- Paper eq. (22): at a pair with simple-rooted output, `J` is the derivative of `Ω`. -/
 theorem hasFDerivAt_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
@@ -255,5 +287,132 @@ theorem jacobian_comp_perm_right {α β : Fin n → ℝ} (σ : Equiv.Perm (Fin n
   jacobian_comp_of_rootMap_comp ((ContinuousLinearMap.id ℝ (Fin n → ℝ)).prodMap (compPerm σ))
     (fun w ↦ rootMap_comp_perm_right w.1 w.2 σ) h
     (show SimpleRooted (rootPoly α ⊞[n] rootPoly (β ∘ σ)) by rwa [rootPoly_comp_perm]) (u, v)
+
+/-! ### The moment identities, differentiated
+
+Paper equations (23), (48) and their third-moment companion, differentiated along the line
+`t ↦ (α + tu, β + tv)`: each says that a linear functional of the output velocity `Jw` is the
+same functional of the input velocity `w`. The last two are what pins `J` down in degree three
+(`Outlook/Stability.lean`), where the centered space is a plane and these two functionals are a
+basis of its dual.
+-/
+
+open Finset in
+/-- Differentiating paper eq. (23): the output velocity has the same coordinate sum as the
+input velocity, so `J` maps the separately centered space `𝒱` into the centered vectors. -/
+theorem sum_jacobian {α β : Fin n → ℝ} (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (u v : Fin n → ℝ) : ∑ i, jacobian α β (u, v) i = ∑ i, u i + ∑ i, v i := by
+  have hline : ∀ ρ ν : Fin n → ℝ, ∀ t : ℝ, ∑ i, (ρ + t • ν) i = ∑ i, ρ i + t * ∑ i, ν i :=
+    fun ρ ν t ↦ by simp [sum_add_distrib, mul_sum]
+  have h1 : HasDerivAt (fun t : ℝ ↦ ∑ i, rootMap (α + t • u) (β + t • v) i)
+      (∑ i, jacobian α β (u, v) i) 0 := by
+    have h := HasDerivAt.sum (u := (univ : Finset (Fin n)))
+      fun i _ ↦ hasDerivAt_pi.1 (hasDerivAt_rootMap_line hout u v) i
+    simpa [Finset.sum_fn] using h
+  have h2 : HasDerivAt (fun t : ℝ ↦ ∑ i, rootMap (α + t • u) (β + t • v) i)
+      (∑ i, u i + ∑ i, v i) 0 := by
+    have heq : ∀ t : ℝ, ∑ i, rootMap (α + t • u) (β + t • v) i =
+        ∑ i, α i + ∑ i, β i + t * (∑ i, u i + ∑ i, v i) := by
+      intro t
+      rw [sum_rootMap, hline, hline]
+      ring
+    simp only [heq]
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (∑ i, u i + ∑ i, v i)).const_add
+      (∑ i, α i + ∑ i, β i)
+  exact h1.unique h2
+
+open Finset in
+/-- The velocity of the `(k+1)`-st power sum of a moving vector, measured from a fixed origin
+`m`: the derivative at `t = 0` of `t ↦ ∑ᵢ ((ρ + tu)ᵢ - m)^{k+1}`. -/
+theorem hasDerivAt_sum_pow_line (ρ u : Fin n → ℝ) (m : ℝ) (k : ℕ) :
+    HasDerivAt (fun t : ℝ ↦ ∑ i, ((ρ + t • u) i - m) ^ (k + 1))
+      ((k + 1) * ∑ i, (ρ i - m) ^ k * u i) 0 := by
+  have h : ∀ i : Fin n, HasDerivAt (fun t : ℝ ↦ ((ρ + t • u) i - m) ^ (k + 1))
+      ((k + 1) * (ρ i - m) ^ k * u i) 0 := by
+    intro i
+    have h0 : HasDerivAt (fun t : ℝ ↦ (ρ + t • u) i - m) (u i) 0 := by
+      simpa using (((hasDerivAt_id (0 : ℝ)).mul_const (u i)).const_add (ρ i)).sub_const m
+    refine (h0.pow (k + 1)).congr_deriv ?_
+    simp
+  simpa [Finset.sum_fn, mul_sum, mul_assoc] using
+    HasDerivAt.sum (u := (univ : Finset (Fin n))) fun i _ ↦ h i
+
+open Finset in
+/-- The velocity of the `(k+1)`-st power sum of the *output* roots, measured from a fixed
+origin `m`: the derivative at `t = 0` of `t ↦ ∑ᵢ (Ω(α + tu, β + tv)ᵢ - m)^{k+1}`. -/
+theorem hasDerivAt_sum_pow_rootMap_line {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) (m : ℝ) (k : ℕ) :
+    HasDerivAt (fun t : ℝ ↦ ∑ i, (rootMap (α + t • u) (β + t • v) i - m) ^ (k + 1))
+      ((k + 1) * ∑ i, (rootMap α β i - m) ^ k * jacobian α β (u, v) i) 0 := by
+  have hroot := hasDerivAt_rootMap_line hout u v
+  have h : ∀ i : Fin n,
+      HasDerivAt (fun t : ℝ ↦ (rootMap (α + t • u) (β + t • v) i - m) ^ (k + 1))
+        ((k + 1) * (rootMap α β i - m) ^ k * jacobian α β (u, v) i) 0 :=
+    fun i ↦ (((hasDerivAt_pi.1 hroot i).sub_const m).pow (k + 1)).congr_deriv (by simp)
+  simpa [Finset.sum_fn, mul_sum, mul_assoc] using
+    HasDerivAt.sum (u := (univ : Finset (Fin n))) fun i _ ↦ h i
+
+open Finset in
+/-- The derivative of an additive central moment. If the `(k+1)`-st central moment adds under
+`Ω`, then along a separately centered line its polarization does: the pairing of the output
+velocity `Jw` with the `k`-th powers of the centered output roots is the pairing of `w` with
+the `k`-th powers of the centered input roots. The two instances used are `k = 1`, paper
+eq. (48), and `k = 2`, which is what pins `J` down in degree three
+(`Outlook/Stability.lean`). -/
+theorem sum_pow_mul_balance_jacobian {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) {u v : Fin n → ℝ}
+    (hu : ∑ i, u i = 0) (hv : ∑ i, v i = 0) {k : ℕ}
+    (hmom : ∀ ρ σ : Fin n → ℝ, ∑ i, Fintype.balance (rootMap ρ σ) i ^ (k + 1) =
+      ∑ i, Fintype.balance ρ i ^ (k + 1) + ∑ i, Fintype.balance σ i ^ (k + 1)) :
+    ∑ i, Fintype.balance (rootMap α β) i ^ k * jacobian α β (u, v) i =
+      ∑ i, Fintype.balance α i ^ k * u i + ∑ i, Fintype.balance β i ^ k * v i := by
+  set a := 𝔼 i, α i with ha
+  set b := 𝔼 i, β i with hb
+  have hbα : ∀ (t : ℝ) (i : Fin n), Fintype.balance (α + t • u) i = (α + t • u) i - a :=
+    fun t i ↦ by rw [Fintype.balance_apply, expect_add_smul hu]
+  have hbβ : ∀ (t : ℝ) (i : Fin n), Fintype.balance (β + t • v) i = (β + t • v) i - b :=
+    fun t i ↦ by rw [Fintype.balance_apply, expect_add_smul hv]
+  have hbγ : ∀ (t : ℝ) (i : Fin n), Fintype.balance (rootMap (α + t • u) (β + t • v)) i =
+      rootMap (α + t • u) (β + t • v) i - (a + b) :=
+    fun t i ↦ by rw [Fintype.balance_apply, expect_rootMap, expect_add_smul hu, expect_add_smul hv]
+  have heq : ∀ t : ℝ, ∑ i, (rootMap (α + t • u) (β + t • v) i - (a + b)) ^ (k + 1) =
+      ∑ i, ((α + t • u) i - a) ^ (k + 1) + ∑ i, ((β + t • v) i - b) ^ (k + 1) := fun t ↦ by
+    simp only [← hbα, ← hbβ, ← hbγ]
+    exact hmom _ _
+  have h2 : HasDerivAt
+      (fun t : ℝ ↦ ∑ i, (rootMap (α + t • u) (β + t • v) i - (a + b)) ^ (k + 1))
+      (((k : ℝ) + 1) * (∑ i, (α i - a) ^ k * u i) +
+        ((k : ℝ) + 1) * ∑ i, (β i - b) ^ k * v i) 0 := by
+    simp only [heq]
+    exact (hasDerivAt_sum_pow_line α u a k).add (hasDerivAt_sum_pow_line β v b k)
+  have hkey := (hasDerivAt_sum_pow_rootMap_line hout u v (a + b) k).unique h2
+  have hbal : ∀ i, Fintype.balance (rootMap α β) i = rootMap α β i - (a + b) :=
+    fun i ↦ by rw [Fintype.balance_apply, expect_rootMap]
+  simp only [hbal, Fintype.balance_apply, ← ha, ← hb]
+  field_simp at hkey
+  linarith [hkey]
+
+open Finset in
+/-- Paper eq. (48) differentiated along a separately centered line: `⟨γ°, Jw⟩ = ⟨α°, u⟩ +
+⟨β°, v⟩`, where `γ = Ω(α, β)`. The radial pairing of the output velocity is the radial pairing
+of the input velocity. -/
+theorem sum_mul_balance_jacobian {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) {u v : Fin n → ℝ}
+    (hu : ∑ i, u i = 0) (hv : ∑ i, v i = 0) :
+    ∑ i, Fintype.balance (rootMap α β) i * jacobian α β (u, v) i =
+      ∑ i, Fintype.balance α i * u i + ∑ i, Fintype.balance β i * v i := by
+  simpa using sum_pow_mul_balance_jacobian (k := 1) hout hu hv
+    fun ρ σ ↦ sum_sq_balance_sortedRoots_conv ρ σ (realRooted_rootPoly_conv ρ σ)
+
+open Finset in
+/-- The third-moment companion of paper eq. (48), differentiated: `⟨(γ°)², Jw⟩ = ⟨(α°)², u⟩ +
+⟨(β°)², v⟩`. Together with `sum_mul_balance_jacobian` and `sum_jacobian` it determines `J` on
+the separately centered space in degree three, where that space is a plane. -/
+theorem sum_sq_mul_balance_jacobian {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) {u v : Fin n → ℝ}
+    (hu : ∑ i, u i = 0) (hv : ∑ i, v i = 0) :
+    ∑ i, Fintype.balance (rootMap α β) i ^ 2 * jacobian α β (u, v) i =
+      ∑ i, Fintype.balance α i ^ 2 * u i + ∑ i, Fintype.balance β i ^ 2 * v i :=
+  sum_pow_mul_balance_jacobian (k := 2) hout hu hv fun ρ σ ↦ sum_cube_balance_rootMap ρ σ
 
 end FiniteFree

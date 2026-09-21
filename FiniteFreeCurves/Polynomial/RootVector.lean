@@ -4,6 +4,8 @@ public import FiniteFreeCurves.Polynomial.RealRooted
 public import Mathlib.Data.List.GetD
 public import Mathlib.Data.Fin.Tuple.Sort
 
+import Mathlib.Tactic.LinearCombination
+
 @[expose] public section
 
 /-!
@@ -19,6 +21,11 @@ algebraic properties (monic, degree, roots, evaluation, permutation invariance, 
 `Polynomial.map`) are stated at that generality: the Walsh subproject applies the same
 polynomial to complex root vectors, and `map_rootPoly` is how a real `P_α` is transported to
 `ℂ`. Only `sortedRoots` and the statements about `RealRooted` are specific to `ℝ`.
+
+Vieta's formulas for the three top coefficients of `P_α` are `coeff_rootPoly_succ`,
+`two_mul_coeff_rootPoly` and `six_mul_coeff_rootPoly`, written in power sums rather than in
+elementary symmetric functions, which is the form the moment identities of
+`Convolution/Moments.lean` consume.
 
 Root vectors are plain functions `Fin n → ℝ`, not elements of `EuclideanSpace`; the paper's
 norms are written as explicit sums of squares wherever they occur.
@@ -77,6 +84,35 @@ theorem rootPoly_comp_perm (α : Fin n → R) (σ : Equiv.Perm (Fin n)) :
     rootPoly (α ∘ σ) = rootPoly α :=
   Equiv.prod_comp σ fun i ↦ X - C (α i)
 
+/-- A constant root vector gives a point mass: `P_{b 1} = (X - b)ⁿ`. -/
+theorem rootPoly_const (b : R) : rootPoly (fun _ : Fin n ↦ b) = (X - C b) ^ n := by
+  rw [rootPoly, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+/-- Splitting off the `j`-th linear factor of `P_α`: `P_α = (X - αⱼ) ∏_{k ≠ j} (X - α_k)`, with
+the cofactor written as the `P` of the root vector `α ∘ succAbove j` on `Fin n`. This is the
+polynomial the paper calls `pⱼ` (eq. (66)); stating it in degree `n + 1` avoids both a
+truncated subtraction and a subtype index. -/
+theorem rootPoly_eq_X_sub_C_mul (α : Fin (n + 1) → R) (j : Fin (n + 1)) :
+    rootPoly α = (X - C (α j)) * rootPoly (α ∘ j.succAbove) :=
+  Fin.prod_univ_succAbove (fun i ↦ X - C (α i)) j
+
+/-- `X · P_α` is monic. -/
+theorem monic_X_mul_rootPoly (α : Fin n → R) : (X * rootPoly α).Monic :=
+  monic_X.mul (rootPoly_monic α)
+
+/-- `X · P_α` has degree `n + 1`: it is `P_α` with one extra root at the origin. -/
+theorem natDegree_X_mul_rootPoly [Nontrivial R] (α : Fin n → R) :
+    (X * rootPoly α).natDegree = n + 1 := by
+  rw [monic_X.natDegree_mul (rootPoly_monic α), natDegree_X, natDegree_rootPoly, add_comm]
+
+/-- `P_α` with the `j`-th root moved to `t` (the paper's `f_t`, eq. (66)): only the `j`-th
+linear factor changes. -/
+theorem rootPoly_update (α : Fin (n + 1) → R) (j : Fin (n + 1)) (t : R) :
+    rootPoly (Function.update α j t) = (X - C t) * rootPoly (α ∘ j.succAbove) := by
+  have h : Function.update α j t ∘ j.succAbove = α ∘ j.succAbove :=
+    funext fun i ↦ Function.update_of_ne (j.succAbove_ne i) _ _
+  rw [rootPoly_eq_X_sub_C_mul (Function.update α j t) j, h, Function.update_self]
+
 /-- `P_α` under a ring homomorphism: `map f P_α = P_{f ∘ α}`. -/
 theorem map_rootPoly {S : Type*} [CommRing S] (f : R →+* S) (α : Fin n → R) :
     (rootPoly α).map f = rootPoly (fun i ↦ f (α i)) := by
@@ -127,6 +163,25 @@ theorem two_mul_coeff_rootPoly (α : Fin (n + 2) → R) :
       mul_sub, ih, Fin.sum_univ_succ α, Fin.sum_univ_succ (fun i ↦ α i ^ 2)]
     ring
 
+/-- Vieta: `-6` times the coefficient of `Xⁿ` in `P_α` for `α ∈ Rⁿ⁺³` is
+`(∑ᵢ αᵢ)³ - 3 (∑ᵢ αᵢ)(∑ᵢ αᵢ²) + 2 ∑ᵢ αᵢ³`, which is `6 e₃` written in power sums (Newton). The
+induction step splits off `α₀` and uses both this statement and `two_mul_coeff_rootPoly` for the
+tail, since `(X - C α₀) · P_{α'}` reads the two top coefficients of `P_{α'}`. -/
+theorem six_mul_coeff_rootPoly (α : Fin (n + 3) → R) :
+    -6 * (rootPoly α).coeff n =
+      (∑ i, α i) ^ 3 - 3 * (∑ i, α i) * (∑ i, α i ^ 2) + 2 * ∑ i, α i ^ 3 := by
+  induction n with
+  | zero =>
+    rw [rootPoly, Fin.prod_univ_three, mul_coeff_zero, mul_coeff_zero, Fin.sum_univ_three,
+      Fin.sum_univ_three, Fin.sum_univ_three]
+    simp only [coeff_sub, coeff_X_zero, coeff_C_zero]
+    ring
+  | succ n ih =>
+    rw [rootPoly_succ, sub_mul, coeff_sub, coeff_X_mul, coeff_C_mul, Fin.sum_univ_succ α,
+      Fin.sum_univ_succ fun i ↦ α i ^ 2, Fin.sum_univ_succ fun i ↦ α i ^ 3]
+    linear_combination ih (fun i ↦ α i.succ) +
+      3 * α 0 * two_mul_coeff_rootPoly (n := n + 1) fun i ↦ α i.succ
+
 end CommRing
 
 /-- `P_α` is real-rooted. -/
@@ -147,12 +202,41 @@ theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
   ⟨((nodup_roots_rootPoly_iff α).1 ·.nodup),
     (⟨realRooted_rootPoly α, (nodup_roots_rootPoly_iff α).2 ·⟩)⟩
 
+/-- A monic polynomial of degree `n` with `n` pairwise distinct roots `α` is `P_α`: the `n`
+distinct roots already exhaust the degree, so there is no room for another one. This is how a
+family of branches is recognised as *all* the roots of the polynomial it solves
+(`Tangent/Branches.lean`), and it is the only place where the count is made. -/
+theorem rootPoly_eq_of_injective_isRoot {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
+    {α : Fin n → ℝ} (hα : Function.Injective α) (hr : ∀ i, p.IsRoot (α i)) : rootPoly α = p := by
+  have hnodup : (Finset.univ.val.map α).Nodup := by
+    rw [Fin.univ_val_map, Multiset.coe_nodup]
+    exact List.nodup_ofFn.2 hα
+  have hle : Finset.univ.val.map α ≤ p.roots := by
+    rw [Multiset.le_iff_subset hnodup]
+    intro x hx
+    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.1 hx
+    exact mem_roots'.2 ⟨hm.ne_zero, hr i⟩
+  have heq : Finset.univ.val.map α = p.roots :=
+    Multiset.eq_of_le_of_card_le hle (by simpa [hn] using p.card_roots')
+  have hsplit : RealRooted p := splits_iff_card_roots.2 (by rw [← heq, hn]; simp)
+  rw [rootPoly_eq_multiset_prod, heq]
+  conv_rhs => rw [hsplit.eq_prod_roots]
+  rw [hm.leadingCoeff, map_one, one_mul]
+
 /-! ### Sorted roots -/
 
 /-- The increasingly ordered roots of `p`, as a vector of length `n`: the `i`-th entry of the
 sorted list of roots, with default `0` if there are fewer than `n` roots. -/
 noncomputable def sortedRoots (n : ℕ) (p : ℝ[X]) : Fin n → ℝ :=
   ((p.roots.sort (· ≤ ·)).getD · 0)
+
+/-- The sorted root vector does not depend on the declared length, only on the index: both
+sides are the same entry of the same sorted list. This is what lets the roots of polynomials of
+*varying* degree — the tangent polynomials of the several clusters of a collision — be indexed
+uniformly by `Fin n` (`Tangent/Branches.lean`). -/
+theorem sortedRoots_mk_eq (p : ℝ[X]) {m m' j : ℕ} (hj : j < m) (hj' : j < m') :
+    sortedRoots m p ⟨j, hj⟩ = sortedRoots m' p ⟨j, hj'⟩ :=
+  rfl
 
 /-- The sorted root vector is monotone as long as `p` has at least `n` roots. -/
 theorem sortedRoots_monotone {p : ℝ[X]} (hn : n ≤ p.roots.card) :
@@ -219,6 +303,15 @@ theorem exists_comp_perm_of_rootPoly_eq {ρ σ : Fin n → ℝ} (h : rootPoly ρ
     rw [← sortedRoots_rootPoly_comp_sort, ← sortedRoots_rootPoly_comp_sort, h]
   refine ⟨(Tuple.sort ρ).symm.trans (Tuple.sort σ), funext fun i ↦ ?_⟩
   simpa using congrFun hs ((Tuple.sort ρ).symm i)
+
+/-- `P_β` is a point mass exactly when `β` is constant: a root vector with the same root
+polynomial as a constant one is a permutation of it, hence constant. This is how the paper's
+hypothesis "`q` is not a point mass" is read on root vectors (`Contraction/Jacobian.lean`). -/
+theorem rootPoly_eq_pow_iff (β : Fin n → ℝ) (b : ℝ) :
+    rootPoly β = (X - C b) ^ n ↔ β = fun _ ↦ b := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, rootPoly_const]⟩
+  obtain ⟨π, hπ⟩ := exists_comp_perm_of_rootPoly_eq (h.trans (rootPoly_const b).symm)
+  exact hπ
 
 /-- The sorted root vector of a real-rooted polynomial of degree `n` is strictly increasing iff
 the roots are pairwise distinct. -/

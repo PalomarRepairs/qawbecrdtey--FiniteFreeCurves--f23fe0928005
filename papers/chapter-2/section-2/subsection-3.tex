@@ -63,9 +63,12 @@ theorem variance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
 /-- The coordinate sum of `a 1 + c ρ°`: the centered part contributes nothing. -/
 theorem sum_smul_one_add_smul_balance (a c : ℝ) (ρ : Fin n → ℝ) :
     ∑ i, (a • (1 : Fin n → ℝ) + c • Fintype.balance ρ) i = n * a
+/-- Moving along a vector with vanishing coordinate sum does not move the mean. -/
+theorem expect_add_smul {u : Fin n → ℝ} (hu : ∑ i, u i = 0) (ρ : Fin n → ℝ) (t : ℝ) :
+    (𝔼 i, (ρ + t • u) i) = 𝔼 i, ρ i
 \end{lstlisting}
 \deps{Milestone~\ms{ms:rootpoly}.}\\
-\statusdone{\lean{variance} and the fifteen lemmas listed. The mean and the centered vector are
+\statusdone{\lean{variance} and the sixteen lemmas listed. The mean and the centered vector are
 Mathlib's \lean{Finset.expect} and \lean{Fintype.balance}; the earlier
 \lean{mean}, \lean{center}, \lean{card_mul_mean}, \lean{sum_center} and \lean{mean_comp_perm} were
 removed in favour of them (\file{records/20260914_030224}); \lean{variance_eq_sum_sq_div_sub_sq},
@@ -85,7 +88,10 @@ $t\mapsto\Var(\rho+t\omega)$ without seeing it as a polynomial; and
 \lean{sum_smul_one_add_smul_balance}, the coordinate sum of a velocity of the split locus,
 which both halves of Milestone~\ms{ms:splitlocus} use. \file{records/20260921_003521} added
 \lean{sum_sq_balance_pos}, the positivity of $\norm{\cen\rho}^2$ for a simple $\rho$ of degree
-at least two, which \cref{ch:equality} uses twice}{records/20260915_053916}
+at least two, which \cref{ch:equality} uses twice. \file{records/20260921_070719} added
+\lean{expect_add_smul}: along a separately centered velocity the mean of each input --- and
+hence, by \lean{expect_rootMap}, the mean of the output --- does not move, which is what makes
+centering along such a line the subtraction of one fixed constant (Milestone~\ms{ms:roots-smooth})}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}

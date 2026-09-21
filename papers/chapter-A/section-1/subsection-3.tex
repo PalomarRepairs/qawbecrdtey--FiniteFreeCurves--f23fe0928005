@@ -6,26 +6,27 @@
 File under \file{FiniteFreeCurves/} (main library) & Content \\
 \midrule
 \endhead
-\file{Polynomial/RealRooted.lean} & \lean{RealRooted}, \lean{SimpleRooted}\\
-\file{Polynomial/RootVector.lean} & \lean{rootPoly}, \lean{sortedRoots}\\
-\file{Polynomial/Statistics.lean} & \lean{variance} and its behaviour under scaling and translation; mean and centering from Mathlib\\
+\file{Polynomial/RealRooted.lean} & \lean{RealRooted}, \lean{SimpleRooted}, with the two multiplicity wrappers \lean{SimpleRooted.rootMultiplicity_le_one} and \lean{simpleRooted_of_rootMultiplicity_le_one} (\ms{ms:realrooted}) (done)\\
+\file{Polynomial/RootVector.lean} & \lean{rootPoly}, \lean{sortedRoots}; the point mass \lean{rootPoly_const} and its criterion \lean{rootPoly_eq_pow_iff}, splitting off one linear factor \lean{rootPoly_eq_X_sub_C_mul}, \lean{rootPoly_update}, \lean{monic_X_mul_rootPoly} (\ms{ms:onerootpencil})\\
+\file{Polynomial/Statistics.lean} & \lean{variance} and its behaviour under scaling and translation, \lean{expect_add_smul}; mean and centering from Mathlib (\ms{ms:statistics}) (done)\\
 \file{Polynomial/Affine.lean} & \lean{rootPoly} under \lean{taylor}, \lean{scaleRoots}\\
 \file{Polynomial/Rolle.lean} & Rolle, multiplicities under differentiation\\
 \file{Polynomial/SmoothRoots.lean} & ordered roots of a smooth family are smooth at a simple point, \lean{hasFDerivAt_sortedRoots} (\ms{ms:roots-smooth}) (done)\\
 \file{Convolution/Def.lean} & \lean{conv}, notation, algebra, \lean{map_conv}, operator form (done)\\
 \file{Convolution/Symbol.lean} & \lean{symbol}, \lean{frozen}, associativity, frozen operator in lower degree (done)\\
-\file{Convolution/Derivative.lean} & derivative formula \lean{derivative_conv}, \lean{normDeriv}, paper eq.~(65) (done)\\
+\file{Convolution/Derivative.lean} & derivative formula \lean{derivative_conv}, \lean{normDeriv}, paper eq.~(65); \lean{normIterDeriv} and \lean{conv_eq_smul_normIterDeriv_conv}, paper eq.~(70) (\ms{ms:conv-derivative}, \ms{ms:thm61-identity}) (done)\\
 \file{Convolution/Permutation.lean} & Lemma 2.1, \lean{permAvg_eq_conv} (done)\\
 \file{Convolution/Covariance.lean} & point mass, translation and dilation covariance (done)\\
-\file{Convolution/Moments.lean} & additivity of mean and variance, two top coefficients (done)\\
+\file{Convolution/Moments.lean} & additivity of mean and variance and, for centered inputs, of the third moment (\lean{sum_cube_sortedRoots_conv}); the three top coefficients (\ms{ms:conv-additivity}) (done)\\
 \file{Convolution/Multiplicity.lean} & Fujie (i), \lean{rootMultiplicity_conv_add} (done)\\
 \file{Convolution/RealRooted.lean} & consumer of Walsh (\ms{ms:conv-realrooted}) (done)\\
 \file{Convolution/Atoms.lean} & consumer of Fujie (ii) (\ms{ms:conv-atoms}) (done)\\
+\file{Convolution/Smooth.lean} & the coefficients of \lean{rootPoly} and of \lean{conv} are analytic in the data (\ms{ms:roots-smooth}) (done)\\
 \file{Score/Def.lean} & \lean{score}, logarithmic derivative, radial pairing (done)\\
 \file{Score/Information.lean} & $\Fisher$, $\Ent$, $\Npow$, scaling (done)\\
 \file{Score/Hermite.lean} & \lean{heatOp}, \lean{heatPoly}, Hermite equation, semigroup law, over any field of characteristic zero (done)\\
 \file{Score/HermiteRoots.lean} & simple real roots of $H_{n,\tau}$, mean, variance, radial score, Fisher information (done)\\
-\file{Score/RootMap.lean} & \lean{rootMap}, \lean{jacobian}, \lean{hasFDerivAt_rootMap}, permutation covariance (done)\\
+\file{Score/RootMap.lean} & \lean{rootMap}, \lean{jacobian}, \lean{hasFDerivAt_rootMap}, permutation covariance; \lean{sum_rootMap}, \lean{expect_rootMap}, translation covariance \lean{rootMap_add_const}, \lean{balance_rootMap_balance} (\ms{ms:thm51}, \ms{ms:thm53}); \lean{sum_cube_balance_rootMap} and the differentiated moment identities \lean{sum_jacobian}, \lean{sum_mul_balance_jacobian}, \lean{sum_sq_mul_balance_jacobian} (\ms{ms:conj81}) (done)\\
 \file{Score/Transport.lean} & \lean{heatFlow}, heat flow velocity, $\Vsp$, score transport (done)\\
 \file{Curve/TernaryForm.lean} & \lean{IsMonicTernaryForm}, \lean{HyperbolicFamily}, \lean{SplitsIntoLines}, \lean{IsProductOfLinearForms}, \lean{Represents}; imported by \file{HeltonVinnikov/Statement.lean} (\ms{ms:ternary}) (done)\\
 \file{Curve/Form.lean} & \lean{curvePoly}, \lean{curve}, homogeneity, hyperbolicity (\ms{ms:curvepoly}, \ms{ms:hyperbolic}) (done)\\
@@ -43,20 +44,24 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Equality/DeBruijn.lean} & (55) (\ms{ms:debruijn}) (done)\\
 \file{Equality/EntropyConcavity.lean} & Theorem 4.3 (\ms{ms:thm43}) (done)\\
 \file{Equality/EntropyPower.lean} & Theorem 4.4, Theorem 1.5 (\ms{ms:thm44}) (done)\\
-\file{Contraction/Frozen.lean} & one-root pencil\\
-\file{Contraction/Jacobian.lean} & Theorem 5.1, HKO interlacing\\
-\file{Contraction/Score.lean} & Theorem 5.2\\
-\file{Contraction/Transport.lean} & Theorem 5.3\\
-\file{Tangent/Convolution.lean} & Theorem 6.1\\
-\file{Tangent/Simplicity.lean} & Lemma 6.2\\
-\file{Tangent/Discriminant.lean} & Proposition 6.3\\
-\file{Tangent/Information.lean} & Corollary 6.4\\
-\file{Geometry/Singularities.lean} & Theorem 7.1\\
-\file{Geometry/Arrangement.lean} & Theorem 7.2\\
-\file{Geometry/Covering.lean} & permutations, Theorem 7.4 (local), Cor.\ 7.5--7.6\\
-\file{Geometry/Discriminant.lean} & Corollary 7.7 (core)\\
-\file{Geometry/EntropyCriterion.lean} & $\vartheta$, Corollary 7.8\\
-\file{Outlook/Stability.lean} & Conjecture 8.1 (optional)\\
+\file{Contraction/Frozen.lean} & one-root pencil, its Wronskian (\ms{ms:onerootpencil}) (done)\\
+\file{Contraction/Jacobian.lean} & Theorem 5.1, \lean{jacobianLeft} (\ms{ms:thm51}) (done)\\
+\file{Contraction/Score.lean} & Theorem 5.2 (\ms{ms:thm52}) (done)\\
+\file{Contraction/Transport.lean} & Theorem 5.3, \lean{centeredDist} (\ms{ms:thm53}) (done)\\
+\file{Contraction/Mixing.lean} & Example 5.4, paper eq.~(69) (\ms{ms:ex54}) (done)\\
+\file{Tangent/Convolution.lean} & Theorem 6.1, eq.~(70)--(72) (\ms{ms:tangent-data}, \ms{ms:thm61-identity}) (done)\\
+\file{Tangent/Simplicity.lean} & Lemma 6.2 (\ms{ms:lemma62}) (done)\\
+\file{Tangent/Branches.lean} & Theorem 6.1, eq.~(73), \lean{IsBranchData} (\ms{ms:thm61-branches}) (done)\\
+\file{Tangent/Discriminant.lean} & Proposition 6.3 (\ms{ms:prop63}) (done)\\
+\file{Tangent/Information.lean} & Corollary 6.4 (\ms{ms:cor64}) (done)\\
+\file{Tangent/Example.lean} & Example 6.5 (\ms{ms:ex65}) (done)\\
+\file{Geometry/LocalEquation.lean} & \lean{IsLocalEquation}, the tangent cone from a rescaled limit (\ms{ms:localeq}) (done)\\
+\file{Geometry/Singularities.lean} & Theorem 7.1 (\ms{ms:thm71}) (done)\\
+\file{Geometry/Arrangement.lean} & Theorem 7.2, Example 7.3 (\ms{ms:thm72}, \ms{ms:ex73}) (done)\\
+\file{Geometry/Covering.lean} & permutations, Theorem 7.4 (local layer), Cor.\ 7.5--7.6 (\ms{ms:reversal}, \ms{ms:thm74}, \ms{ms:cor7576}) (done)\\
+\file{Geometry/Discriminant.lean} & Corollary 7.7, combinatorial core (\ms{ms:cor77}) (done)\\
+\file{Geometry/EntropyCriterion.lean} & $\vartheta$, Corollary 7.8 (\ms{ms:cor78}) (done)\\
+\file{Outlook/Stability.lean} & the squared distance to the split locus, Conjecture 8.1, its degree-three case with the optimal constant (\ms{ms:conj81}) (done)\\
 \bottomrule
 \end{longtable}}
 
@@ -75,21 +80,29 @@ Mathlib's, so that each module names the Mathlib module its contents are destine
 File & Content \\
 \midrule
 \endhead
-\file{ToMathlib/Algebra/BigOperators/Group/Finset/Basic.lean} & reindexing \lean{univ.erase i} along an equivalence (\ms{ms:score}, \ms{ms:info-scaling}) (done)\\
+\file{ToMathlib/Algebra/BigOperators/Fin.lean} & for three coordinates summing to zero: the sum of the squares of a quadratic in terms of the power sums, the vanishing of a Gram determinant, and the discriminant of the depressed cubic as a squared Vandermonde (\ms{ms:conj81}) (done)\\
+\file{ToMathlib/Algebra/BigOperators/Group/Finset/Basic.lean} & reindexing \lean{univ.erase i} along an equivalence (\ms{ms:score}, \ms{ms:info-scaling}); a nonzero family with vanishing sum is not constant (\ms{ms:thm52}, \ms{ms:thm53}) (done)\\
 \file{ToMathlib/Algebra/BigOperators/Ring/Finset.lean} & the parallelogram law for a sum of squares (\ms{ms:defect}) (done)\\
 \file{ToMathlib/Algebra/Module/Torsion/Free.lean} & a nonzero multiple of an injective family is injective (\ms{ms:thm43}, \ms{ms:thm44}) (done)\\
-\file{ToMathlib/Algebra/Order/BigOperators/Ring/Finset.lean} & a sum of squares over a \lean{Fintype} is positive unless the summand vanishes identically (\ms{ms:hermite-vector}) (done)\\
+\file{ToMathlib/Algebra/Order/BigOperators/Ring/Finset.lean} & a sum of squares over a \lean{Fintype} is positive unless the summand vanishes identically (\ms{ms:hermite-vector}); positive natural weights of total $N$ on at least two indices have $\sum f_i^2\le(N-1)^2+1$, with its equality case (\ms{ms:cor77}); Cauchy--Schwarz for two families at once (\ms{ms:conj81}) (done)\\
 \file{ToMathlib/Algebra/MvPolynomial/Degrees.lean} & the degree of a substitution of univariate polynomials (\ms{ms:hv-reduction}) (done)\\
-\file{ToMathlib/Algebra/MvPolynomial/Eval.lean} & evaluating such a substitution (\ms{ms:hv-reduction}) (done)\\
+\file{ToMathlib/Algebra/MvPolynomial/Eval.lean} & evaluating such a substitution (\ms{ms:hv-reduction}); its restriction to a line through the origin (\ms{ms:localeq}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Coeff.lean} & \lean{coeff_mul_eq_of_coeff_eq}, \lean{coeff_one_prod_C_add_X_mul_C} (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/BigOperators.lean} & the degree of a sum of squares over an ordered ring (\ms{ms:hv-degree}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Derivative.lean} & $\partial$ and its iterates (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Taylor.lean} & \lean{taylor} against $\partial$ (\ms{ms:tomathlib}); the Tschirnhaus shift of the second coefficient, and a root of a Taylor shift as a root (\ms{ms:hv-puiseux}) (done)\\
-\file{ToMathlib/Algebra/Polynomial/RingDivision.lean} & \lean{rootMultiplicity} (\ms{ms:tomathlib}) (done)\\
-\file{ToMathlib/RingTheory/MvPolynomial/Homogeneous.lean} & $F(cx)=c^{n}F(x)$ for homogeneous $F$ (\ms{ms:ternary}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/Roots.lean} & pairwise distinct roots are multiplicities at most one (\ms{ms:thm71}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/RingDivision.lean} & \lean{rootMultiplicity} (\ms{ms:tomathlib}); a monic polynomial with a root of multiplicity its degree is a power of a linear factor (\ms{ms:onerootpencil}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/FieldDivision.lean} & at a root of a polynomial with pairwise distinct roots the derivative does not vanish (\ms{ms:onerootpencil}, \ms{ms:roots-smooth}, \ms{ms:thm61-branches}) (done)\\
+\file{ToMathlib/RingTheory/Polynomial/Wronskian.lean} & the Wronskian of a monic pencil: monic of degree $2n$, and rootless when the pencil has simple roots (\ms{ms:onerootpencil}) (done)\\
+\file{ToMathlib/Analysis/Polynomial/Wronskian.lean} & hence positive on $\R$ (\ms{ms:onerootpencil}) (done)\\
+\file{ToMathlib/Analysis/Convex/SpecificFunctions/Basic.lean} & $x\mapsto\abs x^p$ is strictly convex on $\R$ for $p>1$ (\ms{ms:thm52}) (done)\\
+\file{ToMathlib/Analysis/Convex/DoublyStochasticMatrix.lean} & strict Jensen for a doubly stochastic matrix with positive entries (\ms{ms:thm52}, \ms{ms:thm53}) (done)\\
+\file{ToMathlib/RingTheory/MvPolynomial/Homogeneous.lean} & $F(cx)=c^{n}F(x)$ for homogeneous $F$ (\ms{ms:ternary}); the restriction of a polynomial to a line reads off its homogeneous components, and a binary form is determined by its dehomogenisation (\ms{ms:localeq}) (done)\\
 \file{ToMathlib/RingTheory/Polynomial/ScaleRoots.lean} & \lean{scaleRoots} as $c^{n}p(x/c)$ over a field (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/RingTheory/Polynomial/Hermite/Basic.lean} & Appell property and differential equation of Mathlib's \lean{hermite} (\ms{ms:hermite-ode}) (done)\\
-\file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean} & joint smoothness of a family of polynomials (\ms{ms:roots-smooth}) (done)\\
+\file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean} & joint smoothness of a family of polynomials; smoothness of the coefficients of a product (\ms{ms:roots-smooth}, \ms{ms:thm61-branches}) (done)\\
+\file{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean} & a simple root of a family of polynomials continues smoothly (\ms{ms:roots-smooth}, \ms{ms:thm61-branches}) (done)\\
 \file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean} & Rolle's theorem on a half-line (\ms{ms:heatpoly-props}) (done)\\
 \file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean} & a polynomial times a Gaussian tends to $0$ (\ms{ms:heatpoly-props}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean} & \lean{charpoly} of a pencil $A+tB$ as a polynomial in $t$ (\ms{ms:eigvelocity}) (done)\\
@@ -116,8 +129,12 @@ File & Content \\
 \file{ToMathlib/LinearAlgebra/Basis/Bilinear.lean} & in a basis orthonormal for a bilinear form, coordinates are values of the form (\ms{ms:hv-main}) (done)\\
 \file{ToMathlib/LinearAlgebra/Basis/Defs.lean} & subtracting from a basis vector a combination of the others gives a basis (\ms{ms:hv-harder}) (done)\\
 \file{ToMathlib/Order/Fin/Tuple.lean} & monotonicity of \lean{Fin.snoc} (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/Logic/Nontrivial/Basic.lean} & the elements other than a given one form a nonempty subtype (\ms{ms:cor78}) (done)\\
 \file{ToMathlib/Logic/Equiv/Fin/Basic.lean} & inserting an element into an initial segment of \lean{Fin k}, the reindexing of one reduction step (\ms{ms:hv-harder}) (done)\\
-\file{ToMathlib/Data/Fintype/Card.lean} & two finsets of a fintype overlap unless they are small (\ms{ms:lemma33}) (done)\\
+\file{ToMathlib/Combinatorics/Enumerative/Composition.lean} & the block of an index, characterised and monotone; the size of a block (\ms{ms:reversal}, \ms{ms:cor7576}) (done)\\
+\file{ToMathlib/GroupTheory/Perm/Fin.lean} & the powers of \lean{finRotate} (\ms{ms:cor7576}) (done)\\
+\file{ToMathlib/Data/Fintype/Card.lean} & two finsets of a fintype overlap unless they are small (\ms{ms:lemma33}); the indices where a family takes a value and those where it does not (\ms{ms:thm72}) (done)\\
+\file{ToMathlib/Data/Fintype/EquivFin.lean} & a non-constant family on a fintype forces at least two indices (\ms{ms:thm51}) (done)\\
 \file{ToMathlib/Data/Nat/WithBot.lean} & a strict inequality in \lean{WithBot ℕ}, for want of a \lean{SuccAddOrder} instance (\ms{ms:hv-harder}) (done)\\
 \file{ToMathlib/RingTheory/AdicCompletion/Completeness.lean} & $k[[x]]$ is complete for its maximal ideal, and not only for $(x)$ (\ms{ms:hv-hensel}) (done)\\
 \file{ToMathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean} & Hensel's factorization lemma, from Weierstrass preparation (\ms{ms:hv-hensel}) (done)\\
@@ -135,7 +152,7 @@ File & Content \\
 \file{ToMathlib/RingTheory/LaurentSeries/Real.lean} & a polynomial over $\R((x))$ that splits over $\R((x^{1/e}))$ for both orderings splits over $\R((x))$ (\ms{ms:hv-realsplit}); $\C((x))$ is $\R((x))[i]$ (\ms{ms:hv-laurentsplit}) (done)\\
 \file{ToMathlib/RingTheory/RootsOfUnity/Complex.lean} & a power of a primitive root of unity in $\C$ is real only at the exponents $n$ with $e\mid 2n$ (\ms{ms:hv-realsplit}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Splits.lean} & the descent of a splitting along an injective change of coefficients (\ms{ms:hv-realsplit}, \ms{ms:hv-laurentsplit}) (done)\\
-\file{ToMathlib/Analysis/Polynomial/Order.lean} & a real polynomial nonnegative at every real point has a nonnegative lowest coefficient (\ms{ms:hv-laurentsplit}) (done)\\
+\file{ToMathlib/Analysis/Polynomial/Order.lean} & a real polynomial nonnegative at every real point has a nonnegative lowest coefficient (\ms{ms:hv-laurentsplit}); the coefficients read off a limit $p(y)/y^{r}$ (\ms{ms:localeq}) (done)\\
 \file{ToMathlib/RingTheory/HahnSeries/Lex.lean} & positivity for the lexicographic order, read off the coefficients (\ms{ms:hv-laurentsplit}) (done)\\
 \file{ToMathlib/RingTheory/LaurentSeries/Positivity.lean} & a power series approximated by nonnegative polynomials is nonnegative in $\R((x))$ (\ms{ms:hv-laurentsplit}); a nonnegative one has a nonnegative constant coefficient (\ms{ms:hv-main}) (done)\\
 \file{ToMathlib/RingTheory/Trace/Splits.lean} & Sylvester's criterion, the negative half: over $R\subseteq R[i]$ a polynomial that does not split makes the trace form negative (\ms{ms:hv-laurentsplit}) (done)\\

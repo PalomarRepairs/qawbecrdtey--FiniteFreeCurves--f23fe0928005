@@ -7,61 +7,83 @@ In the setup above, with $r=m+k-n>0$, there is a polynomial $R\in\R[z,\varepsilo
 \]
 \end{theorem}
 
-\begin{proof}
-Use the permutation formula for $h_{\varepsilon}$. For $\pi\in S_n$ let $d_{\pi}$ be the number of
-$i\in I$ with $\pi(i)\in J$; at most $n-k$ indices of $I$ can be matched outside $J$, so
-$d_{\pi}\ge m-(n-k)=r$. After substituting $x=a+b+\varepsilon z$, an internal match $(i,\pi(i))$
-contributes the factor $x-\alpha_i-\varepsilon u_i-\beta_{\pi(i)}-\varepsilon v_{\pi(i)}=
-\varepsilon(z-u_i-v_{\pi(i)})$; hence every summand is divisible by $\varepsilon^r$, and summands
-with $d_{\pi}>r$ contribute nothing to the quotient at $\varepsilon=0$.
+The paper proves this by a double counting over the permutations of Lemma~2.1 with exactly $r$
+internal matches. The formalization does not: two covariance identities give it directly, and no
+permutation, no subset count and no averaging formula appear.
 
-For a matching with exactly $r$ internal matches, with matched subsets $S\subseteq I$, $T\subseteq J$
-of size $r$, the remaining $m-r=n-k$ indices of $I$ go bijectively to $J^c$, the indices of $I^c$
-go bijectively to the remaining $k-r=n-m$ indices of $J$, and there are no matches between $I^c$
-and $J^c$. At $\varepsilon=0$ the outside matches contribute
-$G=\prod_{i\notin I}(a-\alpha_i)\prod_{j\notin J}(b-\beta_j)$ independently of how they are
-assigned, and there are $(n-k)!(n-m)!$ assignments. Summing over the $r!$ internal bijections
-$S\to T$ gives $r!\,(P_{u_S}\ffc[r]P_{v_T})(z)$ by the permutation formula in degree $r$. So the
-quotient at $\varepsilon=0$ is
+\begin{proof}
+Substituting $x=a+b+\varepsilon z$ is a translation followed by the substitution
+$x\mapsto\varepsilon x$. Translation commutes with $\ffc$ outright (paper eq.~(22)), and
+substituting $\varepsilon x$ in \emph{both} inputs costs exactly $\varepsilon^n$:
+\begin{equation}\label{eq:comp-conv}
+  p(\varepsilon x)\ffc q(\varepsilon x)=\varepsilon^n\,(p\ffc q)(\varepsilon x),
+\end{equation}
+straight from the coefficient formula, because the weight of $(i,j)$ pairs the coefficients in
+degrees $n-i$ and $n-j$ in degree $n-i-j$, and $(n-i)+(n-j)=n+(n-i-j)$.
+
+Apply both to the inputs. For $i\in I$ the factor $x-\alpha_i-\varepsilon u_i$ of
+$p_{\varepsilon}$ becomes $\varepsilon(z-u_i)$, and for $i\notin I$ it becomes
+$(a-\alpha_i)+\varepsilon(z-u_i)$; so
 \[
-  \frac{G\,r!\,(n-k)!\,(n-m)!}{n!}\sum_{\abs S=\abs T=r}\bigl(P_{u_S}\ffc[r]P_{v_T}\bigr)(z)
-  =\frac{G\,r!\,(n-k)!\,(n-m)!}{n!}\binom mr\binom kr\,Q(z)=\ctan Q(z),
+  p_{\varepsilon}(a+\varepsilon z)=\varepsilon^m\,U(z)\,\check A_{\varepsilon}(z),\qquad
+  \check A_{\varepsilon}(z)=\prod_{i\notin I}\bigl((a-\alpha_i)+\varepsilon(z-u_i)\bigr),
 \]
-using bilinearity of $\ffc[r]$ and \eqref{eq:normderiv-avg} for the middle step, and
-$n-k=m-r$, $n-m=k-r$ for the last.
+and likewise $q_{\varepsilon}(b+\varepsilon z)=\varepsilon^k\,V(z)\,\check B_{\varepsilon}(z)$.
+With \eqref{eq:comp-conv} and $m+k=n+r$ this reads
+\[
+  h_{\varepsilon}(a+b+\varepsilon z)=\varepsilon^{r}\,
+    \bigl((U\check A_{\varepsilon})\ffc(V\check B_{\varepsilon})\bigr)(z),
+\]
+an identity of polynomials in $z$ for every $\varepsilon\ne0$. The right-hand factor is a
+polynomial family in $\varepsilon$ defined at $\varepsilon=0$ as well, where
+$\check A_0=\prod_{i\notin I}(a-\alpha_i)$ and $\check B_0=\prod_{j\notin J}(b-\beta_j)$ are
+constants, so it equals
+\[
+  \Bigl(\prod_{i\notin I}(a-\alpha_i)\Bigr)\Bigl(\prod_{j\notin J}(b-\beta_j)\Bigr)\,(U\ffc V)
+  =\ctan\,Q
+\]
+by \eqref{eq:conv-reduce} applied to $U$, $V$, whose degrees are $m$ and $k$ with $m+k=n+r$.
 \end{proof}
+
+There is no $R$ in the Lean statement. The remainder of eq.~(72) is
+$(\text{\lean{rescaledPoly} }\varepsilon-\text{\lean{rescaledPoly} }0)/\varepsilon$, and every
+use the paper makes of it is a statement about the family at small $\varepsilon$, which the
+family itself provides --- it is an honest polynomial family, not an asymptotic expansion, and
+it is the object the implicit function theorem is applied to in \cref{ssec:tangent-roots}.
 
 \begin{milestone}[label=ms:thm61-identity]{Theorem 6.1, identity (72)}{FiniteFreeCurves/Tangent/Convolution.lean}
 \begin{lstlisting}
-/-- The rescaled family `(z, ε) ↦ h_ε(a + b + ε z)` as a bivariate polynomial. -/
-noncomputable def rescaled (α β u v : Fin n → ℝ) (a b : ℝ) : MvPolynomial (Fin 2) ℝ := ...
+/-- Substituting `cX` in both inputs, in `Convolution/Covariance.lean`. -/
+theorem comp_C_mul_X_conv (c : K) (p q : K[X]) :
+    p.comp (C c * X) ⊞[n] q.comp (C c * X) = c ^ n • (p ⊞[n] q).comp (C c * X)
 
-/-- Paper Theorem 6.1, eq. (72). -/
-theorem rescaled_eq (hr : 0 < (block α a).card + (block β b).card - n)
-    (ha : p₀.IsRoot a) (hb : q₀.IsRoot b) :
-    ∃ R : MvPolynomial (Fin 2) ℝ,
-      rescaled α β u v a b =
-        (MvPolynomial.X 1) ^ r *
-          (MvPolynomial.C (tangentConst α β a b) * (tangentPoly α β u v a b).toMvPolynomial 0
-            + MvPolynomial.X 1 * R)
+/-- The outer factor `∏_(i ∉ I) ((a - αᵢ) + ε(X - uᵢ))`. -/
+noncomputable def outerPoly (α u : Fin n → ℝ) (a ε : ℝ) : ℝ[X] :=
+  ∏ i ∈ (block α a)ᶜ, (C (a - α i) + C ε * (X - C (u i)))
+/-- The rescaled family `z ↦ ε^(-r) h_ε(a + b + ε z)`, defined at `ε = 0` as well. -/
+noncomputable def rescaledPoly (α β u v : Fin n → ℝ) (a b ε : ℝ) : ℝ[X] :=
+  (blockPoly u (block α a) * outerPoly α u a ε) ⊞[n] (blockPoly v (block β b) * outerPoly β v b ε)
 
-/-- Consequence: Fujie's theorem, part (i), in root-vector form (a consistency check: the
-statement is already proved in `Convolution/Multiplicity.lean`). -/
-theorem rootMultiplicity_conv_add_of_blocks (hn ...) :
-    (rootPoly α ⊞[n] rootPoly β).rootMultiplicity (a + b) = (block α a).card + (block β b).card - n
+/-- Paper Theorem 6.1, eq. (72), evaluated. -/
+theorem eval_conv_eq (hn : n ≤ #(block α a) + #(block β b)) {ε : ℝ} (hε : ε ≠ 0) (z : ℝ) :
+    (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)).eval (a + b + ε * z) =
+      ε ^ tangentDegree α β a b * (rescaledPoly α β u v a b ε).eval z
+
+/-- Paper eq. (70)-(71): the value of the rescaled family at `ε = 0`. -/
+theorem rescaledPoly_zero (hn : n ≤ #(block α a) + #(block β b)) :
+    rescaledPoly α β u v a b 0 = tangentConst α β a b • tangentPoly α β u v a b
 \end{lstlisting}
-\deps{Milestones~\ms{ms:conv-algebra}, \ms{ms:perm}, \ms{ms:tangent-data}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:tangent-data}.}\\
+\statusdone{the four declarations above, with \lean{comp_C_mul_X_taylor_conv} and
+\lean{isRoot_conv_iff}, unconditional (\lean{#print axioms} reports no
+\lean{sorryAx})}{records/20260921_033602}
 \end{milestone}
 
 \begin{leannote}
-The proof is a large but finite double counting over permutations, and the natural Lean encoding
-is the bijection $\pi\mapsto(S,T,\pi|_S,\pi|_{I\setminus S},\pi|_{I^c})$ on the set of
-permutations with exactly $r$ internal matches. All of this is \lean{Finset} combinatorics with no
-analysis, which is why the milestone can be done early. The last theorem is Fujie~(i) in
-root-vector form: at $u=v=0$ the identity reads $h_0(a+b+y)=\ctan y^r+O(y^{r+1})$ with $\ctan\ne0$,
-so $a+b$ has multiplicity exactly $r$; when $m+k=n$ (so $r=0$) it says $h_0(a+b)=\ctan\ne0$.
-Since Fujie~(i) is already proved directly (\lean{rootMultiplicity_conv_add},
-\cref{ssec:fujie-part-i}), this is a consistency check on the identity rather than a new
-result, and it can be dropped from the milestone if it is not needed.
+Fujie's part~(i) is \emph{not} rederived here. The first draft of this chapter proposed to
+recover it from eq.~(72) at $u=v=0$, as a consistency check; it is already proved directly from
+the coefficient formula (\lean{rootMultiplicity_conv_add}, \cref{ssec:fujie-part-i}), the check
+would be a second proof of a statement nothing doubts, and the identity above is used in the
+opposite direction --- \lean{isRoot_conv_iff} turns a root of the rescaled family into a root of
+$h_{\varepsilon}$, which is what the branches of \cref{ssec:tangent-roots} need.
 \end{leannote}

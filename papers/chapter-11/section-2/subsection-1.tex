@@ -13,27 +13,37 @@ covering is computed by reversing each block, then reversing everything}; the cy
 $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ are the covering degrees. In degree four,
 $(2,1,1)$ gives the four-cycle $(1324)$ and $(1,2,1)$ gives $(14)$ with two fixed points.
 
-This is pure combinatorics of permutations and is formalized as such.
+This is pure combinatorics of permutations and is formalized as such. An ordered composition of
+$n$ is Mathlib's \lean{Composition}, which carries exactly the data above: \lean{blocks},
+\lean{blocksFun}, \lean{length}, the partial sums \lean{sizeUpTo} (the $N_j$) and the block
+index \lean{index} of a label. Lean counts from zero, so the two permutations are
+$i\mapsto n-1-i$ and $i\mapsto N_{j-1}+N_j-1-i$; the second is an involution, which is how it is
+built.
 
-\begin{milestone}[label=ms:reversal]{Block reversal and full reversal}{FiniteFreeCurves/Geometry/Covering.lean}
+\begin{milestone}[label=ms:reversal]{The two reversals}{FiniteFreeCurves/Geometry/Covering.lean}
 \begin{lstlisting}
-/-- An ordered composition of `n`. -/
-structure Composition' (n : ℕ) where
-  parts : List ℕ
-  pos : ∀ r ∈ parts, 0 < r
-  sum : parts.sum = n
+/-- Block reversal for a composition (paper eq. (90), 0-indexed). -/
+def blockReversal (c : Composition n) : Equiv.Perm (Fin n)
+theorem blockReversal_apply (c : Composition n) (i : Fin n) :
+    (blockReversal c i : ℕ)
+      = c.sizeUpTo (c.index i) + c.sizeUpTo ((c.index i : ℕ) + 1) - 1 - (i : ℕ)
 
-/-- Full reversal `i ↦ n + 1 - i` (0-indexed: `i ↦ n - 1 - i`). -/
-def fullReversal (n : ℕ) : Equiv.Perm (Fin n) := Fin.revPerm
-/-- Block reversal for a composition (paper eq. (90)). -/
-def blockReversal (c : Composition' n) : Equiv.Perm (Fin n) := ...
-
-/-- The real monodromy permutation. -/
-def monodromy (c : Composition' n) : Equiv.Perm (Fin n) := fullReversal n * blockReversal c
-
-example : (monodromy ⟨[2, 1, 1], by decide, rfl⟩).cycleType = {4} := by decide
-example : (monodromy ⟨[1, 2, 1], by decide, rfl⟩).cycleType = {2} := by decide
+/-- The real monodromy permutation `σ_rev σ_blk`; full reversal is Mathlib's `Fin.revPerm`. -/
+def monodromy (c : Composition n) : Equiv.Perm (Fin n) := Fin.revPerm * blockReversal c
 \end{lstlisting}
-\deps{Mathlib \lean{Equiv.Perm.cycleType}; Mathlib's own \lean{Composition} may be reused.}\\
-\statusplanned
+\deps{Mathlib's \lean{Composition} and \lean{Equiv.Perm.cycleType}.}\\
+\statusdone{\lean{blockReversal}, \lean{monodromy} and their computation lemmas in
+\file{FiniteFreeCurves/Geometry/Covering.lean}, unconditional}{records/20260921_043053}
 \end{milestone}
+
+\begin{leannote}
+The book's first draft planned a bespoke \lean{Composition'} structure. Mathlib's
+\lean{Composition} is that structure, with the partial sums and the block index already proved,
+so it is used instead --- the project's standing rule, ``use Mathlib's definition whenever one
+exists''.
+
+The degree-four examples cannot be settled by \lean{decide}: \lean{Composition.index} is defined
+through \lean{Nat.find} and \lean{Equiv.Perm.cycleFactorsAux} through well-founded recursion, and
+the kernel reduces neither. They are proved by identifying the permutation with an explicit
+cycle, \lean{List.formPerm}, whose support and cycle type Mathlib computes.
+\end{leannote}

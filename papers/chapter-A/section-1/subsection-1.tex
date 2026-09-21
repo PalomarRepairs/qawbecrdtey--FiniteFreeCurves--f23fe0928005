@@ -6,7 +6,7 @@ Lean declaration. ``---'' in the Lean column means the statement is not schedule
 
 \begin{center}
 \small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
 \toprule
 Paper & Content & Book & Lean (planned) \\
 \midrule
@@ -36,27 +36,29 @@ Eq.~(56) & entropy concavity & \cref{ssec:eq-concavity} & \lean{entropy_concave}
 Theorem 4.3 & entropy concavity equality & \cref{ssec:eq-concavity} & \lean{entropy_concave_eq_iff}\\
 Theorem 4.4 & entropy-power equality & \cref{ssec:eq-epi} & \lean{entropyPower_eq_iff}\\
 Theorem 1.5 & the two equality cases agree & \cref{ssec:eq-epi} & \lean{invFisher_eq_iff_entropyPower_eq}\\
-Eq.~(64)--(65) & frozen operator & \cref{ssec:conv-symbol,ssec:conv-frozen} & \lean{frozen}, \lean{frozen_apply_of_natDegree_le_pred}\\
-Theorem 5.1 & positive one-sided Jacobian & \cref{ssec:contr-thm51} & \lean{jacobianLeft_pos}\\
-Theorem 5.2 & strict score monotonicity & \cref{ssec:contr-thm52} & \lean{score_lp_norm_lt}\\
-Theorem 5.3 & strict transport & \cref{ssec:contr-thm53} & \lean{centeredDist_rootMap_lt}\\
-Example 5.4 & repeated-root factor & \cref{ssec:contr-example} & \lean{example} blocks\\
-Theorem 6.1 & tangent convolution & \cref{ssec:tangent-identity,ssec:tangent-roots} & \lean{rescaled_eq}, \lean{exists_branches}\\
-Lemma 6.2 & tangent simplicity & \cref{ssec:tangent-simple} & \lean{simpleRooted_tangentPoly_of_exists_simple}\\
-Proposition 6.3 & discriminant at collision & \cref{ssec:tangent-disc} & \lean{gapDisc_curvePolyAffine_eq}\\
-Corollary 6.4 & information localization & \cref{ssec:tangent-info} & \lean{entropy_curvePolyAffine_asymp}, \lean{fisherInfo_curvePolyAffine_asymp}\\
-Example 6.5 & double collision & \cref{ssec:tangent-example} & \lean{example} blocks\\
-Theorem 7.1 & ordinary singularities & \cref{ssec:geom-thm71} & \lean{homogeneousComponent_localEq}\\
+Eq.~(64)--(65) & frozen operator & \cref{ssec:conv-symbol,ssec:conv-frozen} & \lean{frozen}, \lean{frozen_apply}, \lean{frozen_succ_apply}\\
+Theorem 5.1 & positive one-sided Jacobian & \cref{ssec:contr-thm51} & \lean{jacobianLeft_pos}, \lean{jacobianLeft_mem_doublyStochastic}\\
+Theorem 5.2 & strict score monotonicity & \cref{ssec:contr-thm52} & \lean{sum_abs_score_rootMap_rpow_lt}, \lean{sum_abs_score_rootMap_rpow_eq_iff}\\
+Theorem 5.3 & strict transport & \cref{ssec:contr-thm53} & \lean{centeredDist_rootMap_lt}, \lean{centeredDist_rootMap_const}\\
+Example 5.4 & repeated-root factor & \cref{ssec:contr-example} & \lean{jacobianLeft_eq_inv_sq_div}, \lean{jacobianLeft_example}\\
+Theorem 6.1 & tangent convolution & \cref{ssec:tangent-identity,ssec:tangent-roots} & \lean{eval_conv_eq}, \lean{rescaledPoly_zero}, \lean{exists_isBranchData}\\
+Lemma 6.2 & tangent simplicity & \cref{ssec:tangent-simple} & \lean{simpleRooted_tangentPoly}\\
+Proposition 6.3 & discriminant at collision & \cref{ssec:tangent-disc} & \lean{tendsto_gapDisc_div}, \lean{tendsto_gapDisc_div_pow}\\
+Corollary 6.4 & information localization & \cref{ssec:tangent-info} & \lean{tendsto_entropy_sub}, \lean{tendsto_entropyPower_mul}, \lean{tendsto_fisherInfo_mul}\\
+Example 6.5 & double collision & \cref{ssec:tangent-example} & \lean{tangentPoly_doubleCollision}, \lean{conv_doubleCollision}\\
+Theorem 7.1 & ordinary singularities & \cref{ssec:geom-thm71} & \lean{homogeneousComponent_localEq}, \lean{two_le_rootMultiplicity_of_homogeneousComponent}\\
 Theorem 7.2 & arrangement $\Sigma_r$ & \cref{ssec:geom-thm72} & \lean{collisionLocus_eq}\\
 Theorem 1.6 & = 7.1 + 7.2 & \cref{sec:geom-sing} & (both)\\
-Example 7.3 & reducible, no real singularity & \cref{ssec:geom-ex73} & \lean{example}\\
-Theorem 7.4 & real covering & \cref{ssec:geom-covering} & \lean{monodromy_eq} (local layer only)\\
-Corollary 7.5 & realization & \cref{ssec:geom-cor756} & \lean{exists_direction_with_composition}\\
-Corollary 7.6 & two blocks & \cref{ssec:geom-cor756} & \lean{monodromy_two_blocks}\\
-Corollary 7.7 & discriminant gap & \cref{ssec:geom-cor77} & \lean{sum_mul_pred_le} (core); rationality ---\\
-Eq.~(93)--(97) & $\vartheta$ & \cref{ssec:geom-cor78} & \lean{collisionProportion}, \lean{collisionProportion_eq_one_iff}\\
-Corollary 7.8 & entropy criterion & \cref{ssec:geom-cor78} & \lean{collisionProportion_optimal_eq_one_iff}\\
+Example 7.3 & reducible, no real singularity & \cref{ssec:geom-ex73} & \lean{curvePoly_example}, \lean{notMem_collisionLocus_example}\\
+Theorem 7.4 & real covering & \cref{ssec:geom-covering} & \lean{sortedRoots_curvePoly_neg}, \lean{IsBranchData.eventually_lt_iff_pos} (local layer only)\\
+Corollary 7.5 & realization & \cref{ssec:geom-cor756} & \lean{exists_velocity_fiber_eq}\\
+Corollary 7.6 & two blocks & \cref{ssec:geom-cor756} & \lean{monodromy_twoBlocks}, \lean{orderOf_monodromy_twoBlocks} (cycle count ---)\\
+Corollary 7.7 & discriminant gap & \cref{ssec:geom-cor77} & \lean{collisionPairs_le_of_not_const}, \lean{collisionPairs_eq_iff}, \lean{two_mul_sub_two_le} (core); zero count and rationality ---\\
+Eq.~(93)--(97) & $\vartheta$ & \cref{ssec:geom-cor78} & \lean{collisionProportion}, \lean{collisionProportion_eq_one_iff}, \lean{collisionProportion_le}, \lean{collisionProportion_eq_iff}\\
+Corollary 7.8 & entropy criterion & \cref{ssec:geom-cor78} & \lean{collisionProportion_optimalDirection_eq_one_iff}\\
+Eq.~(100) & distance to $\Lsplit$ & \cref{ssec:outlook-conj} & \lean{sqDistSplitLocus}, \lean{sqDistSplitLocus_eq}\\
 Conjecture 8.1 & stability & \cref{ssec:outlook-conj} & \lean{StabilityConjecture}\\
+Eq.~(102) & stability in degree three, with the optimal constant & \cref{ssec:outlook-conj} & \lean{isStabilityConstant_three}, \lean{stabilityConjecture_three}, \lean{isGreatest_isStabilityConstant_three}\\
 Questions 8.2--8.5 & open & \cref{ssec:outlook-questions} & ---\\
 Theorem A.1 & Hermite coupling spectrum & \cref{ssec:outlook-appA} & ---\\
 Prop.~B.1, Thm~B.2, Cor.~B.3 & local convergence & \cref{ssec:outlook-appB} & ---\\

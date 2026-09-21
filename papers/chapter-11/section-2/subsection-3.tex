@@ -14,6 +14,16 @@ polynomial. At every other parameter the first input has distinct roots $(y+t)\a
 output is simple.
 \end{proof}
 
+The partition is Mathlib's \lean{Composition.index}: the label $i$ lies in the block
+\lean{c.index i}, and the fiber at $[-1:1]$ is $P_{b\circ\text{\lean{index}}}$, whose
+multiplicity at $b_j$ is the size \lean{c.blocksFun j} of the $j$-th block --- the fourth
+conjunct, and the one that makes the multiplicities the \emph{prescribed} ones. That they occur
+in the prescribed \emph{order} is the second: since $b$ is strictly increasing and
+\lean{c.index} is monotone, the fiber listed increasingly \emph{is} $b\circ\text{\lean{index}}$,
+and that is what the hypothesis $b_1<\dots<b_{\kappa}$ buys (the rest of the statement needs
+only injectivity). ``Unique singular real fiber'' is the third: every parameter with
+$y+t\ne0$, that is every parameter not proportional to $[-1:1]$, has a simple fiber.
+
 \begin{corollary}[Paper Corollary 7.6]
 Let $n\ge3$. If a real fiber has exactly two distinct roots of multiplicities $r,s$ with
 $r+s=n$, then $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ is rotation by $s$ modulo $n$ and has
@@ -21,15 +31,39 @@ $\gcdop(r,s)$ cycles of length $n/\gcdop(r,s)$. (Paper: hence $\gcdop(r,s)$ comp
 normalization, and absolute irreducibility when $r,s$ are coprime.)
 \end{corollary}
 
-\begin{milestone}[label=ms:cor7576]{Corollaries 7.5 and 7.6, combinatorial content}{FiniteFreeCurves/Geometry/Covering.lean}
+The rotation is the content, and it is what is formalized, together with its order --- which is
+the covering degree, the number Theorem 7.4 reads off. The \emph{number} of cycles is not: it
+would need the cycle type of a power of a cycle, and Mathlib has the cycle type of
+\lean{finRotate} but nothing for its powers. The two degree-four examples below show the
+phenomenon the paper highlights, that moving the double block from the edge of the ordered fiber
+to its middle turns one real component of degree four into three components of degrees $2,1,1$.
+
+\begin{milestone}[label=ms:cor7576]{Corollaries 7.5 and 7.6}{FiniteFreeCurves/Geometry/Covering.lean}
 \begin{lstlisting}
 /-- Paper Corollary 7.5: every ordered composition is realized through every simple base pair. -/
-theorem exists_direction_with_composition (hα hβ) (c : Composition' n) :
-    ∃ u v, collisionComposition α β u v = c
-/-- Paper Corollary 7.6: two blocks give a rotation with `gcd r s` cycles. -/
-theorem monodromy_two_blocks (r s : ℕ) (hr : 0 < r) (hs : 0 < s) (h : r + s = n) :
-    (monodromy ⟨[r, s], _, h⟩).cycleType = Multiset.replicate (Nat.gcd r s) (n / Nat.gcd r s)
+theorem exists_velocity_fiber_eq (hα : Function.Injective α) (β : Fin n → ℝ)
+    (c : Composition n) (b : Fin c.length → ℝ) (hb : StrictMono b) :
+    ∃ u v : Fin n → ℝ,
+      curvePoly α β u v (-1) 1 = rootPoly (fun i ↦ b (c.index i)) ∧
+      sortedRoots n (curvePoly α β u v (-1) 1) = (fun i ↦ b (c.index i)) ∧
+      (∀ y t : ℝ, y + t ≠ 0 → SimpleRooted (curvePoly α β u v y t)) ∧
+      ∀ j : Fin c.length,
+        (curvePoly α β u v (-1) 1).rootMultiplicity (b j) = c.blocksFun j
+
+/-- Paper Corollary 7.6: two collision blocks give the rotation by `s`, … -/
+theorem monodromy_twoBlocks (r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    monodromy (twoBlocks r s hr hs) = finRotate (r + s) ^ s
+/-- … whose order is the covering degree `n / gcd(r, s)`. -/
+theorem orderOf_monodromy_twoBlocks (r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    orderOf (monodromy (twoBlocks r s hr hs)) = (r + s) / Nat.gcd r s
+
+/-- In degree four the composition `(2,1,1)` gives a single four-cycle … -/
+theorem cycleType_monodromy_twoOneOne : (monodromy twoOneOne).cycleType = {4}
+/-- … and `(1,2,1)` a transposition with two fixed points. -/
+theorem cycleType_monodromy_oneTwoOne : (monodromy oneTwoOne).cycleType = {2}
 \end{lstlisting}
-\deps{Milestone~\ms{ms:reversal}.}\\
-\statusplanned
+\deps{Milestone~\ms{ms:reversal}; \cref{cor:fujie-simple} for the simplicity of the other
+fibers.}\\
+\statusdone{the declarations above in \file{FiniteFreeCurves/Geometry/Covering.lean},
+unconditional}{records/20260921_043053}
 \end{milestone}

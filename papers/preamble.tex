@@ -13,6 +13,11 @@
 \setmathfont{Latin Modern Math}
 \usepackage[a4paper,margin=2.6cm]{geometry}
 \usepackage{microtype}
+% A paragraph holding a long unbreakable \lean{}/\file{} could not always be set inside the
+% text block and ran into the margin.  \emergencystretch is TeX's third line-breaking pass and
+% runs *only* on a paragraph that would otherwise be overfull, so paragraphs that already fit
+% are untouched; see `make check-hbox'.
+\emergencystretch=2em
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{array}
@@ -151,7 +156,11 @@
   code={\refstepcounter{milestone}},
   title={Milestone \themilestone\quad #2},
   subtitle style={colback=milestoneframe!70, coltext=white},
-  after title={\hfill\normalfont\small\texttt{\detokenize{#3}}},
+  % \path, not \texttt{\detokenize{...}}: the latter has no breakpoint, so a title plus a
+  % path too long for the bar ran past its right edge and tcolorbox *clipped* the last
+  % characters of the file name out of the PDF (Milestone 3.8 lost the `n' of `.lean').
+  % \path breaks after a `/', so the header wraps instead; short headers are unchanged.
+  after title={\hfill\normalfont\small\path{#3}},
   left=1mm, right=1mm, top=1mm, bottom=1mm,
   before skip=1em, after skip=1em,
   #1,

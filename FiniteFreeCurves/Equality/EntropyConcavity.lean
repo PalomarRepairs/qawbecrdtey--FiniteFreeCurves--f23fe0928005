@@ -187,7 +187,7 @@ theorem continuousAt_entropy_rootMap_smul (x : Fin n → ℝ) :
     contDiffAt_sortedRoots
       (P := fun c : ℝ ↦ rootPoly (c • x) ⊞[n] rootPoly (sortedRoots n (heatPoly n 1)))
       (by simp)
-      (fun m ↦ ((contDiff_coeff_conv m).comp
+      (fun m ↦ ((contDiff_coeff_rootPoly_conv m).comp
         ((contDiff_id.smul contDiff_const).prodMk contDiff_const)).contDiffAt)
       (fun c ↦ natDegree_rootPoly_conv _ _) (by rw [h0]; exact simpleRooted_heatPoly one_pos)
   have hinj : Function.Injective (rootMap ((0 : ℝ) • x) (sortedRoots n (heatPoly n 1))) := by

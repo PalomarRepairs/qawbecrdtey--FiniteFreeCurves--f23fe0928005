@@ -34,25 +34,58 @@ The paper also identifies the subspaces as the irreducible components of $\Sigma
 algebraic set; that part is not formalized (it needs the notion of irreducible component of a real
 algebraic set, which Mathlib does not have in this form).
 
+That the parameter can be taken in the chart $t=1$, which both directions use, is the same
+observation as in \cref{ssec:geom-thm71}, in its cheapest form: at $t=0$ the two moving inputs
+are $y\alpha$ and $y\beta$ with $y\ne0$, and $y\alpha$ is simple, so the fiber is simple by
+Fujie; and every parameter with $t\ne0$ is a nonzero multiple of one with $t=1$, under which the
+roots and their multiplicities are only rescaled. In Lean the rescaling is not even needed: the
+blocks of $y\alpha+tu$ at the value $a$ are the blocks of $(y/t)\alpha+u$ at $a/t$, because the
+two configurations differ by the nonzero scalar $t$, so Fujie may be applied to the fiber as it
+stands and the block equations divided by $t$ afterwards.
+
 \begin{milestone}[label=ms:thm72]{Theorem 7.2}{FiniteFreeCurves/Geometry/Arrangement.lean}
 \begin{lstlisting}
-/-- `Σ_r`: directions with a real fiber having a root of multiplicity `≥ r`. -/
+/-- The coordinate functional of an input label on a velocity `w = u ⊕ v`. -/
+def coordFun (j : Fin n ⊕ Fin n) : ((Fin n → ℝ) × (Fin n → ℝ)) →ₗ[ℝ] ℝ
+/-- `ℝ^S`: the velocities supported on the labels of `S`. -/
+def coordSubspace (S : Finset (Fin n ⊕ Fin n)) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ))
+/-- `Σ_r`: the directions with a real fiber carrying a root of multiplicity `≥ r`. -/
 def collisionLocus (α β : Fin n → ℝ) (r : ℕ) : Set ((Fin n → ℝ) × (Fin n → ℝ)) :=
-  {w | ∃ y t : ℝ, (y, t) ≠ 0 ∧ ∃ c, r ≤ (curvePoly α β w.1 w.2 y t).rootMultiplicity c}
-/-- `ℝ^S` for `S ⊆ Fin n ⊕ Fin n`. -/
-def coordSubspace (S : Finset (Fin n ⊕ Fin n)) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) := ...
+  {w | ∃ y t x : ℝ, (y, t) ≠ 0 ∧ r ≤ (curvePoly α β w.1 w.2 y t).rootMultiplicity x}
 
 /-- Paper Theorem 7.2, eq. (89). -/
-theorem collisionLocus_eq (hα hβ) {r : ℕ} (h2 : 2 ≤ r) (hn : r ≤ n) :
+theorem collisionLocus_eq (hα : Function.Injective α) (h2 : 2 ≤ r) (hrn : r ≤ n) :
     collisionLocus α β r =
       ⋃ S ∈ (Finset.univ : Finset (Fin n ⊕ Fin n)).powersetCard (n - r),
         ((splitLocus α β ⊔ coordSubspace S : Submodule ℝ _) : Set _)
-theorem finrank_splitLocus_sup_coord (hα hβ) (hS : S.card ≤ n - 2) :
-    Module.finrank ℝ (splitLocus α β ⊔ coordSubspace S) = 3 + S.card
-theorem splitLocus_sup_coord_injective (hα hβ) :
-    Set.InjOn (fun S => splitLocus α β ⊔ coordSubspace S) {S | S.card ≤ n - 2}
-theorem collisionLocus_top (hα hβ) : collisionLocus α β n = splitLocus α β
+theorem collisionLocus_self (hα : Function.Injective α) (hn : 2 ≤ n) :
+    collisionLocus α β n = (splitLocus α β : Set _)
+
+/-- The support bound: a nonzero velocity of the split locus has `n` nonzero coordinates. -/
+theorem card_support_of_mem_splitLocus (hα : Function.Injective α) (hβ : Function.Injective β)
+    (hn : 2 ≤ n) (hw : w ∈ splitLocus α β) (hw0 : w ≠ 0) :
+    n ≤ #{j : Fin n ⊕ Fin n | coordFun j w ≠ 0}
+theorem finrank_splitLocus_sup_coordSubspace (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) (hS : #S ≤ n - 2) :
+    Module.finrank ℝ ↥(splitLocus α β ⊔ coordSubspace S) = 3 + #S
+theorem splitLocus_sup_coordSubspace_injOn (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    Set.InjOn (fun S : Finset (Fin n ⊕ Fin n) ↦ splitLocus α β ⊔ coordSubspace S)
+      {S | #S ≤ n - 2}
 \end{lstlisting}
-\deps{Milestones~\ms{ms:splitlocus}, \ms{ms:thm61-identity}; \cref{thm:fujie}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:splitlocus}, \ms{ms:conv-atoms}; Fujie (i),
+\lean{rootMultiplicity_conv_add}.}\\
+\statusdone{the declarations above in \file{FiniteFreeCurves/Geometry/Arrangement.lean},
+unconditional}{records/20260921_043053}
 \end{milestone}
+
+\begin{leannote}
+The two statements about $\Sigma_r$ need only $\alpha$ simple. Simplicity of an input enters
+their proof only to rule out the parameter $t=0$, and $y\alpha$ already supplies it; $\beta$
+simple is needed for the dimension and the distinctness, which go through the support bound.
+
+The coercion arrow in \lean{Module.finrank} of a join is not decoration: without it the
+expected type \lean{Type} is propagated into the $\sqcup$ before the coercion to a type can
+fire, and the error is \lean{failed to synthesize Max Type}. A single \lean{Submodule}-headed
+argument, as in \lean{Module.finrank} of \lean{coordSubspace S}, needs no arrow.
+\end{leannote}

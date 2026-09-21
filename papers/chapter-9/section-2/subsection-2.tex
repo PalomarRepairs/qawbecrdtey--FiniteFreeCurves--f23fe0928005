@@ -28,26 +28,59 @@ If $q=(x-b)^n$, convolution is a translation and $d_2$ is preserved.
 
 \begin{milestone}[label=ms:thm53]{Theorem 5.3}{FiniteFreeCurves/Contraction/Transport.lean}
 \begin{lstlisting}
-/-- The centered root distance `d₂`. -/
+/-- The centered root distance `d_2`. -/
 noncomputable def centeredDist (r r' : Fin n → ℝ) : ℝ :=
-  Real.sqrt (∑ i, (center r i - center r' i) ^ 2)
+  Real.sqrt (∑ i, (Fintype.balance r i - Fintype.balance r' i) ^ 2)
+
+/-- Only the centerings matter, and the two centered outputs have the same mean. -/
+theorem centeredDist_rootMap_eq (α α' β : Fin n → ℝ) :
+    centeredDist (rootMap α β) (rootMap α' β) = Real.sqrt
+      (∑ i, (rootMap (Fintype.balance α) β i - rootMap (Fintype.balance α') β i) ^ 2)
+-- the first step is `balance_rootMap_balance`, in `Score/RootMap.lean`
 
 /-- Paper Theorem 5.3, strict contraction. -/
-theorem centeredDist_rootMap_lt (hn : 2 ≤ n) (hα : StrictMono α) (hα' : StrictMono α')
-    (hne : center α ≠ center α') (hβ' : ∃ i j, β i ≠ β j) :
+theorem centeredDist_rootMap_lt (hα : StrictMono α) (hα' : StrictMono α')
+    (hne : Fintype.balance α ≠ Fintype.balance α') (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) :
     centeredDist (rootMap α β) (rootMap α' β) < centeredDist α α'
 /-- Paper Theorem 5.3, the point-mass case. -/
-theorem centeredDist_rootMap_const (hα : Function.Injective α) (hα' : Function.Injective α') (b : ℝ) :
-    centeredDist (rootMap α (fun _ => b)) (rootMap α' (fun _ => b)) = centeredDist α α'
+theorem centeredDist_rootMap_const (hα : Monotone α) (hα' : Monotone α') (b : ℝ) :
+    centeredDist (rootMap α fun _ ↦ b) (rootMap α' fun _ ↦ b) = centeredDist α α'
+/-- Paper Theorem 5.3 as the paper states it, as an equivalence. -/
+theorem centeredDist_rootMap_lt_iff (hα : StrictMono α) (hα' : StrictMono α')
+    (hne : Fintype.balance α ≠ Fintype.balance α') :
+    centeredDist (rootMap α β) (rootMap α' β) < centeredDist α α'
+      ↔ ¬ ∃ b : ℝ, β = fun _ ↦ b
 \end{lstlisting}
 \deps{Milestones~\ms{ms:conv-additivity}, \ms{ms:roots-smooth}, \ms{ms:thm51}.}\\
-\statusplanned
+\statusdone{\lean{centeredDist} and the four theorems above in
+\file{FiniteFreeCurves/Contraction/Transport.lean}, unconditional (\lean{#print axioms} reports
+no \lean{sorryAx})}{records/20260921_020638}
 \end{milestone}
 
 \begin{leannote}
-The integral is replaced by Mathlib's mean value inequality
+This box first planned Mathlib's mean value inequality
 \lean{Convex.norm_image_sub_le_of_norm_fderiv_le}, applied to $\alpha\mapsto\Omega(\alpha,\beta)$
-on the segment, with the bound $\kappa$ obtained from compactness of $[0,1]$ and continuity of
-$t\mapsto\norm{E_tv}$ (\lean{IsCompact.exists_isMaxOn}). The Wasserstein reformulation is not
-formalized; it is a remark about optimal transport on the line and plays no role downstream.
+on the segment, with $\kappa$ obtained from compactness of $[0,1]$ and continuity of
+$t\mapsto\norm{E_tv}$. Neither ingredient is used. The norm Mathlib puts on
+\lean{Fin n → ℝ} is the \emph{supremum} norm, not the Euclidean one, so the mean value
+inequality would have to be transported through \lean{EuclideanSpace}; and the compactness step
+needs $t\mapsto E_t$ to be continuous, which is one more application of the smooth-roots theorem.
+
+Both disappear if the path is paired with the \emph{fixed} vector
+$e=\Omega(\tilde\alpha^{\circ},\beta)-\Omega(\alpha^{\circ},\beta)$. Then
+$\psi(t)=\langle\Omega(\alpha_t,\beta),e\rangle$ is a real function of a real variable with
+\[
+  \psi'(t)=\langle E_tv,e\rangle\le\norm{E_tv}_2\norm e_2<\norm v_2\norm e_2=:M
+\]
+by Cauchy--Schwarz and the strict Jensen inequality for $x\mapsto x^2$
+(Mathlib's \lean{Even.strictConvexOn_pow}), so $t\mapsto Mt-\psi(t)$ has positive derivative on
+$(0,1)$ and is continuous on $[0,1]$, hence is strictly increasing
+(\lean{strictMonoOn_of_deriv_pos}). That gives $\norm e_2^2=\psi(1)-\psi(0)<M$ and so
+$\norm e_2<\norm v_2$, which is the theorem. The case $e=0$ is separated out first, since the
+Cauchy--Schwarz step is strict only for $e\ne0$. No integral, no compactness, no continuity of
+the Jacobian. The square-root form of Cauchy--Schwarz for finsets is Mathlib's
+\lean{Real.sum_mul_le_sqrt_mul_sqrt}.
+
+The Wasserstein reformulation is not formalized; it is a remark about optimal transport on the
+line and plays no role downstream.
 \end{leannote}
