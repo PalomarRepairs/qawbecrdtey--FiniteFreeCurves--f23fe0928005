@@ -1,10 +1,214 @@
 \subsection{Appendix B: local convergence in root distance}\label{ssec:outlook-appB}
 
-On the manifold $\mathcal M_n$ of increasing root vectors with mean $0$ and $\norm r^2=n(n-1)$,
-the normalized self-convolution $T_n(r)=\roots(2^{-1/2}*(P_r\ffc P_r))$ fixes the Hermite vector
-$h$, has derivative $\sqrt2E_n$ there, and is a local contraction with rate $2^{-1/2}+\epsilon$
-(Theorem~B.2), with the exact dyadic rate $\exp(B_ne_0)2^{-k/2}e_0$ after $k$ steps
-(Corollary~B.3). The proofs are standard local dynamics (Taylor expansion with quadratic remainder,
-constrained displacement) and would be a clean exercise in Mathlib's calculus once Theorem~A.1's
-eigenvalue statement is available. The cumulant description (paper eq.~(118)--(119)), through the
-logarithm of the differential symbol, is another natural extension of \cref{ssec:conv-symbol}.
+Appendix~B is the dynamical companion of Appendix~A. Work on
+\[
+  \mathcal M_n=\bigl\{r\in\R^n: r_1<\dots<r_n,\ \ip{r}{\one_n}=0,\ \norm{r}_2^2=n(n-1)\bigr\}
+\]
+(paper eq.~(116)), the increasing root vectors with mean $0$ and the squared length of the
+Hermite vector $h=h^{(1)}$, and let
+\[
+  T_n(r)=\roots\bigl(2^{-1/2}*(P_r\ffc P_r)\bigr)
+\]
+(paper eq.~(117)) be the \emph{normalized self-convolution}, the roots listed increasingly. Since
+convolution adds means and variances and the dilation by $2^{-1/2}$ halves the variance back,
+$T_n(\mathcal M_n)\subset\mathcal M_n$; Fujie's theorem makes the output simple, so the output
+vector really does increase. The semigroup law $H_{n,1}\ffc H_{n,1}=H_{n,2}$ and the dilation
+formula make $h$ a fixed point. Appendix~B says that it is an attracting one, with one-step rate
+arbitrarily close to $2^{-1/2}$ in the ordinary Euclidean norm.
+
+\begin{leannote}
+A nonnegative dilation of a polynomial dilates its \emph{sorted} root vector, so
+$T_n(r)=2^{-1/2}\,\Omega(r,r)$ and the Lean definition is that; \lean{selfConvMap_eq_sortedRoots}
+is the paper's form. Membership of $\mathcal M_n$ is the three-field structure
+\lean{IsNormalizedRoots}, not a \lean{Set}: nothing here needs $\mathcal M_n$ as a set, still
+less as a manifold, and its tangent space enters only through the two orthogonality conditions
+of paper eq.~(120).
+\end{leannote}
+
+\begin{milestone}[label=ms:appB-manifold]{The normalized root manifold and $T_n$}{FiniteFreeCurves/Outlook/Convergence.lean}
+\begin{lstlisting}
+/-- Paper eq. (116). -/
+structure IsNormalizedRoots {n : ℕ} (r : Fin n → ℝ) : Prop where
+  strictMono : StrictMono r
+  sum_eq_zero : ∑ i, r i = 0
+  sum_sq_eq : ∑ i, r i ^ 2 = n * ((n : ℝ) - 1)
+
+/-- Paper eq. (117): normalized self-convolution. -/
+noncomputable def selfConvMap (r : Fin n → ℝ) : Fin n → ℝ := (Real.sqrt 2)⁻¹ • rootMap r r
+
+theorem selfConvMap_eq_sortedRoots (r : Fin n → ℝ) :
+    selfConvMap r = sortedRoots n ((rootPoly r ⊞[n] rootPoly r).scaleRoots (Real.sqrt 2)⁻¹)
+theorem IsNormalizedRoots.selfConvMap {r : Fin n → ℝ} (hr : IsNormalizedRoots r) :
+    IsNormalizedRoots (FiniteFree.selfConvMap r)
+theorem isNormalizedRoots_sortedRoots_heatPoly (n : ℕ) :
+    IsNormalizedRoots (sortedRoots n (heatPoly n 1))
+theorem selfConvMap_sortedRoots_heatPoly (n : ℕ) :
+    selfConvMap (sortedRoots n (heatPoly n 1)) = sortedRoots n (heatPoly n 1)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:heatop}, \ms{ms:heatpoly-props}, \ms{ms:conv-additivity}, \ms{ms:conv-atoms}.}\\
+\statusdone{the six declarations above, together with \lean{monotone_selfConvMap},
+\lean{strictMono_selfConvMap}, \lean{rootPoly_selfConvMap}, \lean{sum_selfConvMap} and
+\lean{sum_sq_selfConvMap}}{records/20260921_070719}
+\end{milestone}
+
+\paragraph{Proposition B.1: the derivative at the fixed point.}
+Because $T_n(r)=2^{-1/2}\Omega(r,r)$, the chain rule needs only that the two inputs contribute
+the \emph{same} partial derivative --- which is $\Omega(\alpha,\beta)=\Omega(\beta,\alpha)$ read
+through the Jacobian (\lean{jacobian_diag}, \cref{ssec:rootmap-def}) --- so that
+\[
+  DT_n(h)=2^{-1/2}\bigl(E_n+E_n\bigr)=\sqrt2\,E_n .
+\]
+Everything else is Appendix~A. The multiplier on the $m$-th mode is
+$\sqrt2\cdot2^{-(m-1)/2}=2^{(2-m)/2}$, so on the tangent space
+\[
+  T_h\mathcal M_n=\{u:\ip u{\one_n}=0,\ \ip uh=0\}
+\]
+(paper eq.~(120)), which the modes $v^{(3)},\dots,v^{(n)}$ span because $v^{(1)}=-\one_n$ and
+$v^{(2)}=-h$, the eigenvalues are $2^{-1/2},2^{-2/2},\dots,2^{-(n-2)/2}$ (paper eq.~(121)) and
+the Euclidean operator norm is $2^{-1/2}$, attained at $v^{(3)}$. For $n=2$ the set
+$\mathcal M_2$ is the single point $(-1,1)$ and the tangent space is $0$, which is why the paper
+assumes $n\ge3$ from here on.
+
+The only thing Appendix~A did not already supply is the sharpening ``$E$ kills two modes, not
+one''. Milestone~\ms{ms:appA-spectrum} gained it: \lean{sum_sq_hermiteCoupling_le_pow} bounds
+$\norm{E_{n;\tau,\sigma}u}^2$ by $(\tau/(\tau+\sigma))^{j}\norm u^2$ for $u$ orthogonal to the
+first $j$ modes, which at $j=1$ is the old statement and at $j=2$ is what the tangent space
+needs.
+
+\begin{milestone}[label=ms:appB-linear]{Proposition B.1, the linearization}{FiniteFreeCurves/Outlook/Convergence.lean}
+\begin{lstlisting}
+/-- Paper Prop. B.1: `DT_n(h) = √2 Eₙ`. -/
+noncomputable def selfConvDeriv (n : ℕ) : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
+  Real.sqrt 2 • hermiteCoupling n 1 1
+
+theorem hasFDerivAt_selfConvMap (n : ℕ) :
+    HasFDerivAt (selfConvMap (n := n)) (selfConvDeriv n) (sortedRoots n (heatPoly n 1))
+/-- Paper eq. (121). -/
+theorem selfConvDeriv_hermiteMode (hm : 2 ≤ m) (n : ℕ) :
+    selfConvDeriv n (hermiteMode n m 1) = (Real.sqrt 2)⁻¹ ^ (m - 2) • hermiteMode n m 1
+/-- The radial mode has multiplier `1`. -/
+theorem selfConvDeriv_sortedRoots_heatPoly (n : ℕ) :
+    selfConvDeriv n (sortedRoots n (heatPoly n 1)) = sortedRoots n (heatPoly n 1)
+/-- The Euclidean operator norm on the tangent space of paper eq. (120). -/
+theorem isGreatest_euclidNorm_selfConvDeriv (hn : 3 ≤ n) :
+    IsGreatest {c : ℝ | ∃ u : Fin n → ℝ, u ≠ 0 ∧ ∑ i, u i = 0 ∧
+        ∑ i, u i * sortedRoots n (heatPoly n 1) i = 0 ∧
+        c = euclidNorm (selfConvDeriv n u) / euclidNorm u} (Real.sqrt 2)⁻¹
+\end{lstlisting}
+\deps{Milestones~\ms{ms:appA-spectrum}, \ms{ms:appB-manifold}, \ms{ms:roots-smooth}.}\\
+\statusdone{the five declarations above, together with \lean{selfConvDeriv_apply},
+\lean{simpleRooted_conv_self_sortedRoots_heatPoly}, \lean{contDiffAt_selfConvMap} and the
+upper bound \lean{euclidNorm_selfConvDeriv_le}; in Milestone~\ms{ms:appA-spectrum} this needed
+\lean{hermiteMode_two} ($v^{(2)}=-h^{(\tau)}/\tau$, the Hermite equation at a root),
+\lean{hermiteCoupling_sortedRoots_heatPoly}, the two tangency statements
+\lean{sum_hermiteMode} and \lean{sum_hermiteMode_mul_sortedRoots_heatPoly} of paper eq.~(120),
+\lean{hermiteMode_ne_zero}, and the generalization \lean{sum_sq_hermiteCoupling_le_pow} with its
+case \lean{sum_sq_hermiteCoupling_le_sq}; and in \cref{ssec:rootmap-def} the diagonal chain
+rule \lean{jacobian_diag}}{records/20260921_070719}
+\end{milestone}
+
+\paragraph{Theorem B.2 and Corollary B.3: the nonlinear estimate.}
+Everything after Proposition~B.1 rests on one inequality, paper eq.~(125): there are $K,R_0>0$
+with
+\[
+  \norm{T_n(r)-h}_2\le2^{-1/2}\norm{r-h}_2+K\norm{r-h}_2^2
+  \qquad\text{for }r\in\mathcal M_n,\ \norm{r-h}_2<R_0 .
+\]
+It has two halves. The first is the Taylor expansion with quadratic remainder, paper eq.~(124):
+$T_n$ is analytic near $h$ because the output roots stay simple, and a $C^2$ map satisfies
+$\norm{f(y)-f(x)-Df(x)(y-x)}\le C\norm{y-x}^2$ near $x$. That statement is missing from Mathlib
+--- it has the first-order expansion in every form but nothing that turns $C^2$ into a quadratic
+remainder --- and is now \file{ToMathlib/Analysis/Calculus/ContDiff/RCLike.lean}.
+
+The second half is the \emph{constraint}. The displacement $d=r-h$ of a point of $\mathcal M_n$
+satisfies $\ip d{\one_n}=0$ and, from $\norm r_2^2=\norm h_2^2$,
+\[
+  2\ip hd+\norm d_2^2=0 .
+\]
+Writing $d=u+ah$ with $u\in T_h\mathcal M_n$ therefore gives $a=-\norm d_2^2/(2\norm h_2^2)$: the
+one direction on which $DT_n(h)$ has multiplier $1$ is entered only \emph{quadratically}. Since
+$\norm u_2\le\norm d_2$ and $DT_n(h)$ contracts $u$ by $2^{-1/2}$,
+\[
+  \norm{DT_n(h)d}_2\le2^{-1/2}\norm u_2+\abs a\norm h_2
+  \le2^{-1/2}\norm d_2+\frac{\norm d_2^2}{2\norm h_2},
+\]
+which is eq.~(125) with $K=C+1/(2\norm h_2)$.
+
+Theorem~B.2 is then bookkeeping: choose $\delta$ so small that $K\delta\le\varepsilon_0$, where
+$\varepsilon_0=\min\{\varepsilon,(1-2^{-1/2})/2\}$, and the factor $2^{-1/2}+\varepsilon_0<1$
+makes the ball forward invariant, so the estimate iterates (paper eq.~(122)--(123)).
+Corollary~B.3 runs the same induction at the intermediate rate $\rho=(1+2^{-1/2})/2$ and then
+uses $1+x\le e^x$:
+\[
+  e_k\le q^ke_0\prod_{j<k}\Bigl(1+\frac Kqe_j\Bigr)\le q^ke_0\exp\Bigl(\frac Kq\sum_{j<k}e_j\Bigr)
+  \le\exp(B_ne_0)\,2^{-k/2}e_0 ,
+\]
+the sum being finite because $e_j\le\rho^je_0$. The prefactor tends to $1$ as $e_0\to0$, which is
+the point of the corollary: the dyadic rate $2^{-k/2}$ is exact, not merely $(2^{-1/2}+\varepsilon)^k$.
+
+\begin{leannote}
+$\R^n$ is a bare \lean{Fin n → ℝ} in this project and carries the \emph{supremum} norm
+(\cref{ssec:poly-rootpoly}), so the Euclidean length is written out as
+\lean{euclidNorm ρ = Real.sqrt (∑ i, ρ i ^ 2)}, added to \file{Polynomial/Statistics.lean}
+next to the mean and the variance. The two comparisons \lean{norm_le_euclidNorm} and
+\lean{euclidNorm_le_sqrt_card_mul_norm} are what lets the Taylor bound, which Mathlib proves in
+its own norm, be read in this one: nothing is lost, because that bound's constant is existential
+and the two norms differ by at most $\sqrt n$, while the \emph{linear} term --- the one whose
+constant $2^{-1/2}$ is sharp --- never leaves the Euclidean length.
+\end{leannote}
+
+\begin{milestone}[label=ms:appB-contraction]{Theorem B.2 and Corollary B.3}{FiniteFreeCurves/Outlook/Convergence.lean}
+\begin{lstlisting}
+/-- Paper eq. (125). -/
+theorem exists_forall_euclidNorm_selfConvMap_sub_le (n : ℕ) :
+    ∃ K > 0, ∃ R₀ > 0, ∀ r : Fin n → ℝ, IsNormalizedRoots r →
+      euclidNorm (r - sortedRoots n (heatPoly n 1)) < R₀ →
+        euclidNorm (selfConvMap r - sortedRoots n (heatPoly n 1)) ≤
+          (Real.sqrt 2)⁻¹ * euclidNorm (r - sortedRoots n (heatPoly n 1)) +
+            K * euclidNorm (r - sortedRoots n (heatPoly n 1)) ^ 2
+
+/-- Paper Theorem B.2, eq. (122): forward invariance and the one-step rate. -/
+theorem exists_forall_euclidNorm_selfConvMap_sub_le_mul (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ r : Fin n → ℝ, IsNormalizedRoots r →
+      euclidNorm (r - sortedRoots n (heatPoly n 1)) < δ →
+        euclidNorm (selfConvMap r - sortedRoots n (heatPoly n 1)) < δ ∧
+          euclidNorm (selfConvMap r - sortedRoots n (heatPoly n 1)) ≤
+            ((Real.sqrt 2)⁻¹ + ε) * euclidNorm (r - sortedRoots n (heatPoly n 1))
+
+/-- Paper eq. (123). -/
+theorem exists_forall_euclidNorm_iterate_selfConvMap_sub_le (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ r : Fin n → ℝ, IsNormalizedRoots r →
+      euclidNorm (r - sortedRoots n (heatPoly n 1)) < δ → ∀ k : ℕ,
+        euclidNorm (selfConvMap^[k] r - sortedRoots n (heatPoly n 1)) ≤
+          ((Real.sqrt 2)⁻¹ + ε) ^ k * euclidNorm (r - sortedRoots n (heatPoly n 1))
+
+/-- Paper Corollary B.3, eq. (126): the exact dyadic rate. -/
+theorem exists_forall_euclidNorm_iterate_selfConvMap_sub_le_exp (n : ℕ) :
+    ∃ δ > 0, ∃ B > 0, ∀ r : Fin n → ℝ, IsNormalizedRoots r →
+      euclidNorm (r - sortedRoots n (heatPoly n 1)) < δ → ∀ k : ℕ,
+        euclidNorm (selfConvMap^[k] r - sortedRoots n (heatPoly n 1)) ≤
+          Real.exp (B * euclidNorm (r - sortedRoots n (heatPoly n 1))) *
+            ((Real.sqrt 2)⁻¹ ^ k * euclidNorm (r - sortedRoots n (heatPoly n 1)))
+\end{lstlisting}
+\deps{Milestones~\ms{ms:appB-linear}, \ms{ms:tomathlib}.}\\
+\statusdone{the four declarations above, together with the shared induction
+\lean{iterate_selfConvMap_of_forall}, its packaged form
+\lean{exists_forall_euclidNorm_iterate_selfConvMap_sub_le_pow}, the constraint
+\lean{sum_sub_mul_sortedRoots_heatPoly}, the rate \lean{inv_sqrt_two_lt_one} and the derivative
+cocycle \lean{iterate_selfConvDeriv_hermiteMode}, which carries the appendix's last claim, the
+Lyapunov exponents $\Lambda_j=-\frac j2\log2$. Everything is unconditional:
+\lean{#print axioms} reports no \lean{sorryAx} for any declaration of the file. The whole of
+Appendix~B was checked numerically for $3\le n\le6$ --- the fixed point, the identity
+$DT_n(h)=\sqrt2E_n$ against a finite difference of $T_n$, the eigenvalues, the tangency of the
+modes, the operator norm on $T_h\mathcal M_n$, and the dyadic rate along orbits}{records/20260921_070719}
+\end{milestone}
+
+\paragraph{What is not formalized.}
+Paper equations~(118)--(119) describe the same dynamics by finite free cumulants:
+$\kappa_m(P_{T_n^k(r)})=2^{k(1-m/2)}\kappa_m(P_r)$, an exact linearization in the coordinates
+$(\kappa_3,\dots,\kappa_n)$. That is the appendix's own aside on \cite{AP18} and is not
+formalized. It would need the formal logarithm of the differential symbol of
+\cref{ssec:conv-symbol} --- a development of its own --- and its statement about local
+coordinates would need $\mathcal M_n$ as an analytic manifold, which nothing else here needs. It
+proves none of B.1--B.3; the largest Lyapunov exponent it predicts, $-\frac12\log2$, is the one
+Proposition~B.1 computes.

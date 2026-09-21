@@ -721,7 +721,73 @@ residual of terms `X - X·R·R⁻¹` — multiply the goal through instead, with
 `nlinarith` on a degree-6 goal in ten atoms hits the heartbeat limit, and the explicit
 cancellation `le_of_sub_nonneg (le_of_mul_le_mul_left ?_ (by positivity : (0:ℝ) < c))` followed
 by `rw [mul_zero, key]` is instant; and `pow_pos_iff` is not the `0 < a ^ 2` lemma, which is
-`sq_pos_of_ne_zero`.
+`sq_pos_of_ne_zero`. The third part of the same record (Appendix A, the coupling spectrum) adds:
+**the postfix factorial `n !` is scoped notation in `namespace Nat`**, so writing `(a ! : K)` in a
+file that does not `open Nat` fails with `unexpected token ':'; expected no space before or term`
+— this project spells it `a.factorial` throughout, and that is the convention to follow;
+`Polynomial.coeff_eq_zero_of_natDegree_lt` matches the *first* `?p.coeff ?n` in the goal, which
+in `p.coeff d • q.coeff m` is the scalar, so pin `(p := …) (n := …)`;
+`basisOfLinearIndependentOfCardEqFinrank` needs `[Nonempty ι]` and so fails at `n = 0`, while the
+primed `basisOfLinearIndependentOfCardEqFinrank' b hb hι` needs only `[FiniteDimensional K V]`
+and is the one to use (its `coe_…'` lemma is `@[simp]`); `pow_two a : a ^ 2 = a * a` is the
+lemma, not `sq`; and the `rw [← h]` motive hazard has two new instances worth naming, both cured
+the same way — `rw [← rootPoly_sortedRoots_heatPoly h]` and `conv_lhs => rw [heatPoly_eq_X_sub_C_mul …]`
+both rewrite the `heatPoly n τ` *inside* `sortedRoots n (heatPoly n τ)`, so state the fact
+forward instead, as `congrArg (eval (h i)) hfac` or a `have … := lemma …; rwa [hP] at this`.
+A `linear_combination` coefficient after `field_simp` is best *read off the failure*: if
+`linear_combination e * h` leaves a residual `R`, the right coefficient is `e` corrected by
+`R/(h.lhs - h.rhs)`, which the error message prints in full. Mathlib has
+`Polynomial.scaleRoots_eval_mul (p) (r s) : eval (s * r) (p.scaleRoots s) = s ^ p.natDegree * eval r p`,
+`Polynomial.natDegree_divByMonic`, `Polynomial.modByMonic_add_div` (no `Monic` hypothesis),
+`Polynomial.natDegree_modByMonic_lt`, `Polynomial.natDegree_sum_le_of_forall_le`,
+`Fin.exists_succAbove_eq (h : x ≠ y) : ∃ z, y.succAbove z = x`,
+`Nat.factorial_mul_descFactorial`, `Nat.descFactorial_succ`, `Nat.descFactorial_eq_zero_iff_lt`,
+`Finset.sum_sub_distrib`/`sum_neg_distrib`, `pow_le_pow_of_le_one` and
+`Fintype.linearIndependent_iff`; it has **no Gauss quadrature of any kind, no orthogonal
+polynomials, and no orthogonality of `Polynomial.hermite`** — its Hermite files are
+`RingTheory/Polynomial/Hermite/{Basic,Gaussian}.lean` and neither mentions an inner product — so
+all of that is `FiniteFreeCurves/Score/Quadrature.lean`, in the main library and not `ToMathlib/`,
+because every statement in it mentions `heatPoly`.
+The fourth part of the same record (Appendix B, local convergence) adds: **`WithLp` is a
+*structure* at this Mathlib version**, so `EuclideanSpace ℝ (Fin n)` is not a transparent synonym
+of `Fin n → ℝ` and transporting an estimate through it costs a `ContinuousLinearEquiv` — which is
+why the Euclidean length is `euclidNorm` (`Polynomial/Statistics.lean`) and the bridge to
+Mathlib's analysis is the pair of *inequalities* `‖ρ‖ ≤ euclidNorm ρ ≤ √n ‖ρ‖`, enough whenever
+the constant is existential; `mem_nhds_iff` is ambiguous between the root namespace and `Metric`
+(qualify `Metric.mem_nhds_iff`) while `mem_ball_iff_norm` is root-namespace only;
+`Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le'` needs `NormedSpace ℝ E`, so over an
+`RCLike 𝕂` open the proof with `let _ : NormedSpace ℝ E := NormedSpace.restrictScalars ℝ 𝕂 E`,
+as Mathlib's own `lipschitzWith_of_nnnorm_fderiv_le` does; one `rw [← dist_eq_norm]` rewrote
+*both* norms of `‖A - B‖ ≤ K * ‖z - x‖` at once, so a second copy errors; `ContDiffAt.comp` and
+`HasFDerivAt.comp` unify `g ∘ f` from the *first* argument and picked `f := Prod.mk r` for the
+diagonal `fun s ↦ (s, s)` — pass `(f := fun s : Fin n → ℝ ↦ (s, s))` and give the inner `have` an
+explicit type, since `contDiffAt_id.prodMk contDiffAt_id` elaborates as `fun x ↦ (id x, id x)`;
+`ContDiffAt.const_smul` takes the scalar *first*, `HasFDerivAt.const_smul` last; a type ascription
+`(by tac : ∀ i ∈ s, P i)` makes the tactic see the `∀` goal, so write `fun i _ ↦ by tac`;
+`nlinarith [f (by norm_num), …]` is a *parse* error (`unexpected token; expected ']'`), hoist the
+`by` into a `have`; `simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum]` normalises
+`∑(A - B + C)` unpredictably — push the scalars in with `simp only [mul_sum]`, combine with
+`← sum_sub_distrib, ← sum_add_distrib`, then `sum_congr` and `ring`; `Function.iterate_succ`
+leaves a `^[0]` behind (add `Function.iterate_zero, id_eq`); `le_or_lt` is not an identifier at
+this version (use `by_cases`); `smul_right_injective` names its scalar `r`, not `c`, and applying
+it to `c • a = c • b` needs the equation stated beta-reduced (`show (c : ℝ) • _ = c • _`); and
+`field_simp` closes some of these goals and not others, so check each before adding a `ring`.
+Mathlib has `Real.sum_mul_le_sqrt_mul_sqrt` (Cauchy–Schwarz for a finset in square-root form, in
+`Analysis/Real/Sqrt.lean`), `ContDiffAt.exists_lipschitzOnWith` (`ContDiff/RCLike.lean`),
+`ContDiffAt.fderiv_right` (`ContDiff/Comp.lean`), `ContDiffAt.eventually`,
+`Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le'`, `pi_norm_le_iff_of_nonneg` and
+`norm_le_pi_norm` (`Analysis/Normed/Group/Constructions.lean`, with `Real.norm_eq_abs` in
+`Analysis/Normed/Group/Real.lean`), `inv_lt_one_of_one_lt₀`, `Real.add_one_le_exp`,
+`Real.log_pow`, `Real.log_sqrt`, `Real.exp_le_exp`, `pow_le_pow_left₀`, `sum_le_card_nsmul`,
+`Function.iterate_succ_apply'`, `mul_le_of_le_one_left`, `geom_sum_eq` (`Algebra/Field/GeomSum.lean`)
+and `IsGreatest`; it has **no Minkowski inequality for a bare `√(∑ fᵢ²)`** (only through
+`EuclideanSpace`/`PiLp`, or `Real.Lp_add_le` in `rpow` form), **no quadratic Taylor remainder for
+a `C²` map** (every first-order form exists, nothing turns `C²` into `O(‖y-x‖²)`) and no
+`∑_{i<k} ρⁱ ≤ 1/(1-ρ)` (both of the first two now in `ToMathlib/`). **A sixth shape that makes a
+milestone header wrong in the book**: `after title={\hfill…\path{#3}}` leaves *no* gap at all
+when the path's first line happens to fill the bar exactly, and the title then runs straight into
+the file name (Milestone 15.5). `preamble.tex` now uses `\hskip 1em plus 1fill`, a floor on that
+gap; `make check-hbox` does not see this, because nothing overflows — only a render does.
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -1065,8 +1131,9 @@ What is planned to be proved where (from the book):
   and factoring the shared coefficientwise skeleton of `scaleRoots_conv` and `comp_C_mul_X_conv`
   in `Convolution/Covariance.lean` (a chapter-3 foundational module, outside the session's diff
   — a deliberate change for the project owner to make).
-- **Chapter 15 layout** (`Outlook/`, done in `records/20260921_070719`): one module,
-  `Stability.lean`, holding paper Conjecture 8.1 and its degree-three case, eq. (102). **The
+- **Chapter 15 layout** (`Outlook/`, done in `records/20260921_070719`): three modules —
+  `Stability.lean`, `Coupling.lean` (Appendix A) and `Convergence.lean` (Appendix B).
+  `Stability.lean` holds paper Conjecture 8.1 and its degree-three case, eq. (102). **The
   book's planned `Metric.infDist` was wrong**: Mathlib's metric on `(Fin n → ℝ) × (Fin n → ℝ)`
   is the *sup* metric, so the planned statement was a different and strictly weaker conjecture;
   `sqDistSplitLocus α β w` is the infimum over the split locus of the explicit squared Euclidean
@@ -1104,6 +1171,86 @@ What is planned to be proved where (from the book):
   (`Curve/Defect.lean`, `Contraction/Mixing.lean`, `Tangent/Example.lean`) deliberately write
   their literals inline, and a `set` hides them from the `norm_num` calls that must compute with
   them.
+- **Appendix A layout** (`Outlook/Coupling.lean` and `Score/Quadrature.lean`, done in
+  `records/20260921_070719`, third prompt): the paper's Theorem A.1, the Hermite coupling
+  spectrum. `hermiteCoupling n τ σ` is `jacobian h(τ) h(σ) ∘ inl` (paper eq. (103)) and
+  `hermiteMode n m τ` is eq. (104). **The eigenvalue equation splits into two halves that are
+  independent of each other.** `hermiteCoupling_hermiteMode` (eq. (110)) carries the `m`-th mode
+  at parameter `τ` to the `m`-th mode at parameter `τ + σ`, with no scalar and no hypothesis on
+  `m`: the perturbed family `H_{n,τ} + t ∂ᵐH_{n,τ}` is monic of degree `n` for *every* `t`
+  (so `Polynomial/SmoothRoots.lean` applies with no restriction) and convolving with `H_{n,σ}` is
+  the heat operator, which is linear and commutes with `∂ᵐ`, so it is the *same* family at
+  parameter `τ + σ`; both ends of the chain rule are implicit differentiation of that one family.
+  `pow_smul_hermiteMode` (eq. (111)) is the scalar half, from the Appell iterate
+  `iterate_derivative_heatPoly` (added to `Score/Hermite.lean`,
+  `∂ᵐH_{n,τ} = (n)ₘ H_{n-m,τ}` with `Nat.descFactorial`, unconditional because `descFactorial`
+  vanishes for `m > n`), `scaleRoots_heatPoly` and the bookkeeping `(m-1)+(n-m) = n-1`. The
+  eigenvalue is written `√(τ/(τ+σ)) ^ (m-1)`, so no `Real.rpow` appears.
+  **Orthogonality (eq. (112)) needed Gauss–Hermite quadrature, which Mathlib does not have**;
+  `Score/Quadrature.lean` builds it *algebraically*, with no measure and no integral: the
+  Gaussian is the moment functional `gaussExpect τ p = (heatOp _ (-τ) p).eval 0`, the inverse
+  heat operator at the origin, whose three needed properties are one line each from
+  `heatOp_heatOp`, `heatOp_X_mul` (integration by parts `𝓛(Xp) = τ𝓛(p')`) and
+  `heatOp_eq_of_le`. Hermite orthogonality `𝓛(H_aH_b) = δ_{ab} a! τᵃ` is then a three-line
+  induction on `a` with `b` universally quantified — `H_{a+1,τ} = XH_{a,τ} - τH'_{a,τ}` plus
+  integration by parts gives `𝓛(H_{a+1}H_b) = τ𝓛(H_aH_b')`, and the Appell property finishes
+  it, with no three-term recurrence and no `a = 0` case split. Christoffel–Darboux is an
+  induction on `n`; at a node it collapses the cofactor onto the kernel, which gives
+  `𝓛(H_{n+1,τ}/(X - hᵢ)) = (n+1)!τⁿ/H'(hᵢ)` and hence the weight `n!τⁿ⁻¹/H'(hᵢ)²`, and
+  exactness on degree `< 2n` follows by division by `H_{n,τ}` plus Lagrange interpolation done by
+  hand through `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero` (Mathlib's
+  `Lagrange.interpolate` is not needed: the basis is `rootPoly (h ∘ i.succAbove)`).
+  Orthogonality plus the norms `τᵐ⁻¹‖v⁽ᵐ'τ⁾‖² = (n)ₘ` gives independence, a basis, symmetry,
+  positive definiteness, the spectrum (eq. (106), stated elementarily as
+  `∃ u ≠ 0, E u = μ • u ↔ ∃ k : Fin n, μ = √(τ/(τ+σ))^k`) and the centered contraction
+  `∑ (Ew)ᵢ² ≤ (τ/(τ+σ)) ∑ wᵢ²`, which is the paper's "operator norm on `1⊥`" written out because
+  `Fin n → ℝ` carries the sup norm. **The whole thing is unconditional.** Paper eq. (113)–(114),
+  `E = exp(-Aₙ log((τ+σ)/τ))`, is deliberately *not* formalized (it needs a matrix ODE and
+  `Matrix.exp`, and proves nothing the eigenbasis does not); neither is Example A.2, which was
+  checked numerically instead — as were the modes and the eigenvalue equation itself, against a
+  finite difference of `Ω`. Appendices B and C stay unscheduled. The session's code-quality pass
+  moved five facts down to the lowest layer that has them, each of which had been proved inline
+  somewhere already: `eval_rootPoly_self` (`P_α(αᵢ) = 0`, `Polynomial/RootVector.lean`, over any
+  `CommRing`, inline in four files before), `eval_heatPoly_mul` (`Score/Hermite.lean`) and
+  `sortedRoots_heatPoly_sq_mul`, `eval_heatPoly_sortedRoots`, `injective_sortedRoots_heatPoly`,
+  `eval_derivative_heatPoly_ne_zero` (`Score/HermiteRoots.lean`; the injectivity was rebuilt from
+  `strictMono_sortedRoots_iff` in three places).
+- **Appendix B layout** (`Outlook/Convergence.lean`, done in `records/20260921_070719`, fourth
+  prompt): the paper's Proposition B.1, Theorem B.2 and Corollary B.3, the local convergence of
+  normalized self-convolution in root distance. `IsNormalizedRoots r` is eq. (116) as a
+  three-field structure (increasing, `∑ rᵢ = 0`, `∑ rᵢ² = n(n-1)`) — *not* a `Set` and not a
+  manifold: nothing in the appendix needs either, and the tangent space of eq. (120) enters only
+  as the two orthogonality conditions `∑ uᵢ = 0`, `∑ uᵢhᵢ = 0`. `selfConvMap r` is eq. (117),
+  defined as `2^{-1/2} • rootMap r r` because a nonnegative dilation dilates the *sorted* root
+  vector, with `selfConvMap_eq_sortedRoots` the paper's form. **Proposition B.1 is one chain
+  rule and then all of Appendix A**: `jacobian_diag` (added to `Score/RootMap.lean`:
+  `J(u,u) = 2 J(u,0)`, from `jacobian_swap` on the diagonal) gives `DT_n(h) = √2 E_n`, and
+  eq. (121), the radial multiplier `1` and the Euclidean operator norm `2^{-1/2}` on
+  `T_h M_n` (stated as `IsGreatest`, attained at the third mode, hence the paper's `n ≥ 3`) are
+  read off the eigenbasis. **Theorem B.2 and Corollary B.3 both come from one inequality**,
+  eq. (125), `‖T_n(r) - h‖₂ ≤ 2^{-1/2}‖r-h‖₂ + K‖r-h‖₂²`, whose two halves are a quadratic
+  Taylor bound and the *constraint*: `‖r‖₂² = n(n-1)` forces `2⟨h,d⟩ + ‖d‖₂² = 0`, so the one
+  direction with multiplier `1` is entered only quadratically. The iteration is shared
+  (`iterate_selfConvMap_of_forall`), at rate `2^{-1/2} + min(ε,(1-2^{-1/2})/2)` for B.2 and
+  eq. (123) and at `(1+2^{-1/2})/2` for B.3, which then uses `1 + x ≤ exp x` and a geometric
+  bound. **The whole thing is unconditional** and was checked numerically for `3 ≤ n ≤ 6`.
+  Paper eq. (118)–(119), the cumulant description, is deliberately *not* formalized (it needs the
+  formal logarithm of the differential symbol and proves none of B.1–B.3); Appendix C stays
+  unscheduled. Two things the appendix needed do not exist in Mathlib and are now in `ToMathlib/`:
+  Minkowski's inequality for a bare `√(∑ fᵢ²)` (`Analysis/Real/Sqrt.lean` — Mathlib has the
+  triangle inequality only through `EuclideanSpace`/`PiLp`, and `Real.Lp_add_le` only in `rpow`
+  form) and the quadratic Taylor remainder of a `C²` map (`Analysis/Calculus/ContDiff/RCLike.lean`
+  — Mathlib turns `C¹` into a first-order expansion in every form but has nothing for `C²`). The
+  Euclidean length itself is `euclidNorm` in `Polynomial/Statistics.lean`, the third statistic of
+  a root vector after the mean and the variance, with `norm_le_euclidNorm` and
+  `euclidNorm_le_sqrt_card_mul_norm` as the two comparisons with Mathlib's sup norm — which is
+  what lets an analytic estimate proved in Mathlib's norm be read in this one, the constant being
+  existential. The session's code-quality pass also rewired `centeredDist`
+  (`Contraction/Transport.lean`) through `euclidNorm`, which it had been spelling out, generalized
+  `sum_sq_hermiteCoupling_le` to `sum_sq_hermiteCoupling_le_pow` (orthogonality to the first `j`
+  modes gives the factor `(τ/(τ+σ))^j`; `j = 1` is the old statement, `j = 2` the tangent space),
+  and moved `∑(f-g)² = ∑f² - 2∑fg + ∑g²` to `ToMathlib/Algebra/BigOperators/Ring/Finset.lean`
+  next to the parallelogram law.
 - **Chapter 4 layout** (`Score/`, done): `Def.lean` (score, log-derivative form, radial pairing),
   `Information.lean` (`fisherInfo`, `invFisher`, `gapDisc`, `entropy`, `entropyPower`, scaling;
   entropy and gap product use the ordered-pairs sum `∑ i, ∑ j ∈ univ.erase i`), `Hermite.lean`
@@ -1404,12 +1551,14 @@ What is planned to be proved where (from the book):
   (`Finset.card_le_univ` is in `Mathlib/Data/Fintype/Card.lean`), not where its own namespace
   would suggest.
   `ToMathlib/` imports Mathlib and nothing else; every other library may import it.
-  Eighty-four modules, two hundred and fifty-four lemmas and fourteen definitions, as of
+  Eighty-six modules, two hundred and fifty-seven lemmas and fourteen definitions, as of
   `records/20260921_070719` (the lemma count is mechanical, `^theorem` outside
   comments, which is how it is to be recomputed — the older figures had drifted by two. Three under
   `Algebra/BigOperators/` (one of them the parallelogram law for a sum of squares, which
   `Curve/Defect.lean` had expanded by hand although `Polynomial/Statistics.lean` states the same
-  second difference for the variance as a named lemma; the other also holds that a nonzero family
+  second difference for the variance as a named lemma, and beside it the expansion
+  `∑(f-g)² = ∑f² - 2∑fg + ∑g²`, which turns the two constraints of paper eq. (116) into a
+  statement about the displacement; the other also holds that a nonzero family
   with vanishing coordinate sum is not constant; the third, `Algebra/BigOperators/Fin.lean`, holds
   the two identities a vector of `Fin 3 → R` with vanishing coordinate sum satisfies because it
   lies in a plane — the sum of the squares of a quadratic in it, in terms of its power sums, the
@@ -1434,12 +1583,17 @@ What is planned to be proved where (from the book):
   `RingTheory/DedekindDomain/`, one under `RingTheory/Localization/`, five under
   `RingTheory/PowerSeries/`, two under `RingTheory/HahnSeries/`, one under
   `RingTheory/AdicCompletion/`, one under `RingTheory/RootsOfUnity/`, one
-  `RingTheory/LaurentSeries.lean` with five under `RingTheory/LaurentSeries/`, eleven under
+  `RingTheory/LaurentSeries.lean` with five under `RingTheory/LaurentSeries/`, thirteen under
   `Analysis/` (two of them under `Analysis/Convex/`, two under `Analysis/Polynomial/`, one under
+  `Analysis/Real/` — Minkowski for a bare `√(∑ fᵢ²)`, next to Mathlib's own Cauchy–Schwarz in
+  that form —, two under `Analysis/Calculus/ContDiff/` and one under
   `Analysis/Calculus/ImplicitFunction/` — the last is a new Mathlib file: neither
   `Mathlib/Analysis/Calculus/ImplicitContDiff.lean` nor
   `Mathlib/Analysis/Calculus/ContDiff/Polynomial.lean` reaches the other, so either import
-  direction is acyclic, and the implicit function theorem is the higher layer),
+  direction is acyclic, and the implicit function theorem is the higher layer; the quadratic
+  Taylor bound of `Analysis/Calculus/ContDiff/RCLike.lean` is the same situation, since nothing
+  in the `ContDiff` chain imports `RCLike.lean` and the merge would cost it one import of
+  `ContDiff/Comp.lean` for `ContDiffAt.fderiv_right`),
   five under `LinearAlgebra/Matrix/`, one under `LinearAlgebra/QuadraticForm/`, six under
   `LinearAlgebra/BilinearForm/`, two under `LinearAlgebra/Basis/`, one under
   `LinearAlgebra/Dimension/` — the last separate from `RingTheory/Localization/Module.lean`
@@ -1489,9 +1643,9 @@ Dependency order for formalization follows the paper: Section 2 (convolution, sc
 identities) → Section 3 (curve, defect, split locus) → Section 4 (equality) → Sections 5–7.
 **Status (2026-09-21):** book chapters 2 to 11 and 15 are fully formalized — that is, all of the
 paper's Sections 2 to 8 (six
-modules of `Polynomial/`, ten of `Convolution/`, six of `Score/`, nine of `Curve/`, seven of
-`Equality/`, five of `Contraction/`, six of `Tangent/`, six of `Geometry/`, one of `Outlook/`,
-and thirty-three
+modules of `Polynomial/`, ten of `Convolution/`, seven of `Score/`, nine of `Curve/`, seven of
+`Equality/`, five of `Contraction/`, six of `Tangent/`, six of `Geometry/`, three of `Outlook/`,
+and thirty-five
 modules of `ToMathlib/`
 below them — that last figure is the number of
 distinct `ToMathlib` modules `FiniteFreeCurves/` imports, mechanically

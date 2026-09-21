@@ -8,7 +8,7 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \endhead
 \file{Polynomial/RealRooted.lean} & \lean{RealRooted}, \lean{SimpleRooted}, with the two multiplicity wrappers \lean{SimpleRooted.rootMultiplicity_le_one} and \lean{simpleRooted_of_rootMultiplicity_le_one} (\ms{ms:realrooted}) (done)\\
 \file{Polynomial/RootVector.lean} & \lean{rootPoly}, \lean{sortedRoots}; the point mass \lean{rootPoly_const} and its criterion \lean{rootPoly_eq_pow_iff}, splitting off one linear factor \lean{rootPoly_eq_X_sub_C_mul}, \lean{rootPoly_update}, \lean{monic_X_mul_rootPoly} (\ms{ms:onerootpencil})\\
-\file{Polynomial/Statistics.lean} & \lean{variance} and its behaviour under scaling and translation, \lean{expect_add_smul}; mean and centering from Mathlib (\ms{ms:statistics}) (done)\\
+\file{Polynomial/Statistics.lean} & \lean{variance} and its behaviour under scaling and translation, \lean{expect_add_smul}, the Euclidean length \lean{euclidNorm}; mean and centering from Mathlib (\ms{ms:statistics}) (done)\\
 \file{Polynomial/Affine.lean} & \lean{rootPoly} under \lean{taylor}, \lean{scaleRoots}\\
 \file{Polynomial/Rolle.lean} & Rolle, multiplicities under differentiation\\
 \file{Polynomial/SmoothRoots.lean} & ordered roots of a smooth family are smooth at a simple point, \lean{hasFDerivAt_sortedRoots} (\ms{ms:roots-smooth}) (done)\\
@@ -26,6 +26,7 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Score/Information.lean} & $\Fisher$, $\Ent$, $\Npow$, scaling (done)\\
 \file{Score/Hermite.lean} & \lean{heatOp}, \lean{heatPoly}, Hermite equation, semigroup law, over any field of characteristic zero (done)\\
 \file{Score/HermiteRoots.lean} & simple real roots of $H_{n,\tau}$, mean, variance, radial score, Fisher information (done)\\
+\file{Score/Quadrature.lean} & \lean{gaussExpect}, Hermite orthogonality, Christoffel--Darboux, Gauss--Hermite quadrature (\ms{ms:hermite-quadrature}) (done)\\
 \file{Score/RootMap.lean} & \lean{rootMap}, \lean{jacobian}, \lean{hasFDerivAt_rootMap}, permutation covariance; \lean{sum_rootMap}, \lean{expect_rootMap}, translation covariance \lean{rootMap_add_const}, \lean{balance_rootMap_balance} (\ms{ms:thm51}, \ms{ms:thm53}); \lean{sum_cube_balance_rootMap} and the differentiated moment identities \lean{sum_jacobian}, \lean{sum_mul_balance_jacobian}, \lean{sum_sq_mul_balance_jacobian} (\ms{ms:conj81}) (done)\\
 \file{Score/Transport.lean} & \lean{heatFlow}, heat flow velocity, $\Vsp$, score transport (done)\\
 \file{Curve/TernaryForm.lean} & \lean{IsMonicTernaryForm}, \lean{HyperbolicFamily}, \lean{SplitsIntoLines}, \lean{IsProductOfLinearForms}, \lean{Represents}; imported by \file{HeltonVinnikov/Statement.lean} (\ms{ms:ternary}) (done)\\
@@ -62,6 +63,8 @@ File under \file{FiniteFreeCurves/} (main library) & Content \\
 \file{Geometry/Discriminant.lean} & Corollary 7.7, combinatorial core (\ms{ms:cor77}) (done)\\
 \file{Geometry/EntropyCriterion.lean} & $\vartheta$, Corollary 7.8 (\ms{ms:cor78}) (done)\\
 \file{Outlook/Stability.lean} & the squared distance to the split locus, Conjecture 8.1, its degree-three case with the optimal constant (\ms{ms:conj81}) (done)\\
+\file{Outlook/Coupling.lean} & \lean{hermiteMode}, \lean{hermiteCoupling}, Theorem A.1: the orthogonal eigenbasis and the coupling spectrum (\ms{ms:appA-spectrum}) (done)\\
+\file{Outlook/Convergence.lean} & \lean{IsNormalizedRoots}, \lean{selfConvMap}, \lean{selfConvDeriv}, Appendix B: Proposition B.1, Theorem B.2, Corollary B.3 (\ms{ms:appB-manifold}, \ms{ms:appB-linear}, \ms{ms:appB-contraction}) (done)\\
 \bottomrule
 \end{longtable}}
 
@@ -82,7 +85,7 @@ File & Content \\
 \endhead
 \file{ToMathlib/Algebra/BigOperators/Fin.lean} & for three coordinates summing to zero: the sum of the squares of a quadratic in terms of the power sums, the vanishing of a Gram determinant, and the discriminant of the depressed cubic as a squared Vandermonde (\ms{ms:conj81}) (done)\\
 \file{ToMathlib/Algebra/BigOperators/Group/Finset/Basic.lean} & reindexing \lean{univ.erase i} along an equivalence (\ms{ms:score}, \ms{ms:info-scaling}); a nonzero family with vanishing sum is not constant (\ms{ms:thm52}, \ms{ms:thm53}) (done)\\
-\file{ToMathlib/Algebra/BigOperators/Ring/Finset.lean} & the parallelogram law for a sum of squares (\ms{ms:defect}) (done)\\
+\file{ToMathlib/Algebra/BigOperators/Ring/Finset.lean} & the parallelogram law for a sum of squares (\ms{ms:defect}); the expansion $\sum(f-g)^2=\sum f^2-2\sum fg+\sum g^2$ (\ms{ms:appB-contraction}) (done)\\
 \file{ToMathlib/Algebra/Module/Torsion/Free.lean} & a nonzero multiple of an injective family is injective (\ms{ms:thm43}, \ms{ms:thm44}) (done)\\
 \file{ToMathlib/Algebra/Order/BigOperators/Ring/Finset.lean} & a sum of squares over a \lean{Fintype} is positive unless the summand vanishes identically (\ms{ms:hermite-vector}); positive natural weights of total $N$ on at least two indices have $\sum f_i^2\le(N-1)^2+1$, with its equality case (\ms{ms:cor77}); Cauchy--Schwarz for two families at once (\ms{ms:conj81}) (done)\\
 \file{ToMathlib/Algebra/MvPolynomial/Degrees.lean} & the degree of a substitution of univariate polynomials (\ms{ms:hv-reduction}) (done)\\
@@ -102,8 +105,10 @@ File & Content \\
 \file{ToMathlib/RingTheory/Polynomial/ScaleRoots.lean} & \lean{scaleRoots} as $c^{n}p(x/c)$ over a field (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/RingTheory/Polynomial/Hermite/Basic.lean} & Appell property and differential equation of Mathlib's \lean{hermite} (\ms{ms:hermite-ode}) (done)\\
 \file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean} & joint smoothness of a family of polynomials; smoothness of the coefficients of a product (\ms{ms:roots-smooth}, \ms{ms:thm61-branches}) (done)\\
+\file{ToMathlib/Analysis/Calculus/ContDiff/RCLike.lean} & a $C^2$ map has a quadratic Taylor remainder (\ms{ms:appB-contraction}) (done)\\
 \file{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean} & a simple root of a family of polynomials continues smoothly (\ms{ms:roots-smooth}, \ms{ms:thm61-branches}) (done)\\
 \file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean} & Rolle's theorem on a half-line (\ms{ms:heatpoly-props}) (done)\\
+\file{ToMathlib/Analysis/Real/Sqrt.lean} & Minkowski's inequality for the Euclidean length of a finite family (\ms{ms:statistics}, \ms{ms:appB-contraction}) (done)\\
 \file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean} & a polynomial times a Gaussian tends to $0$ (\ms{ms:heatpoly-props}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean} & \lean{charpoly} of a pencil $A+tB$ as a polynomial in $t$ (\ms{ms:eigvelocity}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} & linear term of $\det(D+tN)$, $D$ diagonal (\ms{ms:eigvelocity}); \lean{charpoly} of $cM$ as \lean{scaleRoots} (\ms{ms:hv-reduction}) (done)\\

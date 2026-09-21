@@ -55,7 +55,7 @@ variable {n : ℕ}
 translations, and is `√n` times the quadratic Wasserstein distance between the centered
 empirical measures — a remark of the paper that plays no role here and is not formalized. -/
 noncomputable def centeredDist (r r' : Fin n → ℝ) : ℝ :=
-  Real.sqrt (∑ i, (Fintype.balance r i - Fintype.balance r' i) ^ 2)
+  euclidNorm (Fintype.balance r - Fintype.balance r')
 
 /-- Only the centerings of the two arguments matter. -/
 theorem centeredDist_congr {r r' s s' : Fin n → ℝ} (h : Fintype.balance r = Fintype.balance s)
@@ -65,8 +65,9 @@ theorem centeredDist_congr {r r' s s' : Fin n → ℝ} (h : Fintype.balance r = 
 
 /-- When the two vectors have the same mean the centerings cancel. -/
 theorem centeredDist_eq_of_expect_eq {r r' : Fin n → ℝ} (h : (𝔼 i, r i) = 𝔼 i, r' i) :
-    centeredDist r r' = Real.sqrt (∑ i, (r i - r' i) ^ 2) :=
-  congrArg _ (Finset.sum_congr rfl fun i _ ↦ by
+    centeredDist r r' = Real.sqrt (∑ i, (r i - r' i) ^ 2) := by
+  rw [centeredDist, euclidNorm_sub]
+  exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ by
     simp only [Fintype.balance_apply, h]
     ring)
 
@@ -140,8 +141,9 @@ theorem centeredDist_rootMap_lt (hα : StrictMono α) (hα' : StrictMono α')
     exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ by
       simp only [he_def, hg_def, hpath0, hpath1]
       ring)
-  have hcd' : centeredDist α α' = Real.sqrt (∑ i, v i ^ 2) :=
-    congrArg _ (Finset.sum_congr rfl fun i _ ↦ by simp only [hv_def]; ring)
+  have hcd' : centeredDist α α' = Real.sqrt (∑ i, v i ^ 2) := by
+    rw [centeredDist, euclidNorm_sub, ← ha_def, ← ha'_def]
+    exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ by simp only [hv_def]; ring)
   rw [hcd, hcd']
   rcases eq_or_ne e 0 with he | he
   · rw [he]

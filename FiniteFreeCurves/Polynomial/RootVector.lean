@@ -79,6 +79,11 @@ theorem rootMultiplicity_rootPoly [IsDomain R] [DecidableEq R] (α : Fin n → R
 theorem eval_rootPoly (α : Fin n → R) (x : R) : (rootPoly α).eval x = ∏ i, (x - α i) := by
   simp [rootPoly, eval_prod]
 
+/-- Each coordinate of `α` is a root of `P_α`. -/
+theorem eval_rootPoly_self (α : Fin n → R) (i : Fin n) : (rootPoly α).eval (α i) = 0 := by
+  rw [eval_rootPoly]
+  exact Finset.prod_eq_zero (Finset.mem_univ i) (sub_self _)
+
 /-- `P_α` does not depend on the order of the coordinates of `α`. -/
 theorem rootPoly_comp_perm (α : Fin n → R) (σ : Equiv.Perm (Fin n)) :
     rootPoly (α ∘ σ) = rootPoly α :=

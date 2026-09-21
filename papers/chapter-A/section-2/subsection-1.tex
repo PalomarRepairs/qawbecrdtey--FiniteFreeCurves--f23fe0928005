@@ -2,17 +2,17 @@
 
 As of session \file{records/20260921_070719} (September 2026), the main library consists of the
 six modules of \cref{ch:poly} (\file{FiniteFreeCurves/Polynomial/}), the ten modules of
-\cref{ch:conv} (\file{FiniteFreeCurves/Convolution/}), the six modules of \cref{ch:score}
+\cref{ch:conv} (\file{FiniteFreeCurves/Convolution/}), the seven modules of \cref{ch:score}
 (\file{FiniteFreeCurves/Score/}), the nine modules of \cref{ch:curve,ch:defect,ch:split}
 (\file{FiniteFreeCurves/Curve/}), the seven modules of \cref{ch:equality}
 (\file{FiniteFreeCurves/Equality/}), the five modules of \cref{ch:contraction}
 (\file{FiniteFreeCurves/Contraction/}), the six modules of \cref{ch:collision}
 (\file{FiniteFreeCurves/Tangent/}), the six modules of \cref{ch:geometry}
-(\file{FiniteFreeCurves/Geometry/}) and the one module of \cref{ch:outlook}
+(\file{FiniteFreeCurves/Geometry/}) and the three modules of \cref{ch:outlook}
 (\file{FiniteFreeCurves/Outlook/}): every milestone of those eleven chapters,
-\ms{ms:realrooted}--\ms{ms:conj81}, is done. Indeed the only milestone boxes of the whole book
+\ms{ms:realrooted}--\ms{ms:appB-contraction}, is done. Indeed the only milestone boxes of the whole book
 that are not done are the two ``easy cases'' boxes \ms{ms:walsh-easy} and \ms{ms:fujie-easy},
-both postponed by decision. The eighty-four modules of \file{ToMathlib/}
+both postponed by decision. The eighty-six modules of \file{ToMathlib/}
 (\ms{ms:tomathlib}) sit below it, and the Walsh and Fujie
 subprojects (\file{Walsh/}, \file{Fujie/}, \cref{ch:walsh,ch:fujie}) are complete; all of it
 proved, with no linter warning and no \lean{sorry} but the one of \file{HeltonVinnikov/}
@@ -32,14 +32,14 @@ their first drafts had invented are gone --- \lean{Composition'} is Mathlib's
 \toprule
 Item & Status & Where recorded\\
 \midrule
-Lean library & \cref{ch:poly} done (six modules); \cref{ch:conv} done (ten modules); \cref{ch:score} done (six modules); \cref{ch:curve} done (three modules); \cref{ch:defect} done (two modules); \cref{ch:split} done (four modules); \cref{ch:equality} done (seven modules); \cref{ch:contraction} done (five modules); \cref{ch:collision} done (six modules); \cref{ch:geometry} done (six modules); \cref{ch:outlook} done (one module); no \lean{sorry} & \file{records/20260914_013701}, \file{records/20260914_055709}, \file{records/20260914_150828}, \file{records/20260915_053916}, \file{records/20260915_145524}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}, \file{records/20260919_091713}, \file{records/20260919_154912}, \file{records/20260921_003521}, \file{records/20260921_020638}, \file{records/20260921_033602}, \file{records/20260921_043053}, \file{records/20260921_070719}\\
+Lean library & \cref{ch:poly} done (six modules); \cref{ch:conv} done (ten modules); \cref{ch:score} done (seven modules); \cref{ch:curve} done (three modules); \cref{ch:defect} done (two modules); \cref{ch:split} done (four modules); \cref{ch:equality} done (seven modules); \cref{ch:contraction} done (five modules); \cref{ch:collision} done (six modules); \cref{ch:geometry} done (six modules); \cref{ch:outlook} done (three modules); no \lean{sorry} & \file{records/20260914_013701}, \file{records/20260914_055709}, \file{records/20260914_150828}, \file{records/20260915_053916}, \file{records/20260915_145524}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}, \file{records/20260919_091713}, \file{records/20260919_154912}, \file{records/20260921_003521}, \file{records/20260921_020638}, \file{records/20260921_033602}, \file{records/20260921_043053}, \file{records/20260921_070719}\\
 Walsh's theorem & \emph{proved} (\lean{RealRooted.conv}, no \lean{sorry}) & \cref{ssec:walsh-interface}, \file{records/20260914_055709}\\
 Fujie's theorem & \emph{proved} (\lean{exists_atom_of_two_le_rootMultiplicity_conv}, no \lean{sorry}) & \cref{ssec:fujie-interface}, \file{records/20260914_150828}\\
 Helton--Vinnikov theorem & \emph{proved} in Lean from Hanselka's theorem (\lean{heltonVinnikov}, no \lean{sorry} of its own) & \cref{ssec:hv-interface}, \file{records/20260917_160239}\\
 Hanselka's theorem & \emph{proved} in Lean from his Theorem 4.1 (\lean{hanselka}, no \lean{sorry} of its own) & \ms{ms:hv-hanselka}, \file{records/20260917_180012}\\
 Assumption (Hanselka's Theorem 4.1) & stated in Lean for an arbitrary smooth affine curve over an algebraically closed field (\lean{classGroup_exists_pow_eq}, documented \lean{sorry}), the only \lean{sorry} in the package; the instance the chain uses, \lean{classGroupDivisible}, is proved from it & \ms{ms:hv-hanselka}, \file{records/20260917_180012}\\
 Subproject libraries & \file{Walsh/}, \file{Fujie/} declared, built, complete; \file{HeltonVinnikov/} declared, built, twelve modules --- the whole chain, from the interface down to the assembly, with only Hanselka's Theorem 4.1 assumed & \cref{ssec:intro-subprojects}, \file{records/20260917_180012}\\
-\file{ToMathlib/} & declared, built; eighty-four modules, two hundred and fifty-four lemmas and fourteen definitions, all proved & \cref{ssec:poly-tomathlib}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012}, \file{records/20260919_091713}, \file{records/20260919_154912}, \file{records/20260921_003521}, \file{records/20260921_020638}, \file{records/20260921_033602}, \file{records/20260921_043053}, \file{records/20260921_070719}\\
+\file{ToMathlib/} & declared, built; eighty-six modules, two hundred and fifty-seven lemmas and fourteen definitions, all proved & \cref{ssec:poly-tomathlib}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012}, \file{records/20260919_091713}, \file{records/20260919_154912}, \file{records/20260921_003521}, \file{records/20260921_020638}, \file{records/20260921_033602}, \file{records/20260921_043053}, \file{records/20260921_070719}\\
 This book & first complete draft & \file{papers/}\\
 \bottomrule
 \end{tabular}

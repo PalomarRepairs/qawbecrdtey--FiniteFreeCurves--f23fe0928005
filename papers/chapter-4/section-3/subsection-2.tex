@@ -65,7 +65,13 @@ $\tau=1$ until \file{records/20260921_003521}, which needed the general paramete
 dilations of \cref{ch:equality} and generalized it in place, and which added
 \lean{heatOp_taylor}, the heat operator commuting with a Taylor shift --- both are polynomials
 in $\partial$ --- so that a \emph{translated} heat polynomial is again one after a further step
-of the flow}{records/20260917_064020}
+of the flow. \file{records/20260921_070719} added the iterated Appell property
+\lean{iterate_derivative_heatPoly}, $H_{n,\tau}^{(m)}=(n)_mH_{n-m,\tau}$ with
+\lean{Nat.descFactorial}, and its case $m=1$ in the uniform form
+\lean{derivative_heatPoly'}, $H_{n,\tau}'=nH_{n-1,\tau}$, valid at $n=0$ as well --- both are
+what turns a mode of \cref{ssec:outlook-appA} into a ratio of heat polynomials --- and
+\lean{eval_heatPoly_mul}, the evaluation form $H_{n,c^2\tau}(cx)=c^nH_{n,\tau}(x)$ of the
+dilation formula}{records/20260917_064020}
 \end{milestone}
 
 The semigroup law is the finite free analogue of ``Gaussian plus independent Gaussian is

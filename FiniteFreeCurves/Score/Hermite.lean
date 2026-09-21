@@ -244,6 +244,31 @@ theorem derivative_heatPoly (n : ℕ) (τ : K) :
     map_smul, heatOp_succ_apply (by rw [natDegree_X_pow]; lia), heatPoly]
   norm_cast
 
+omit [CharZero K] in
+/-- The Appell property iterated: `H_{n,τ}⁽ᵐ⁾ = (n)ₘ H_{n-m,τ}`, with `(n)ₘ` the descending
+factorial `n(n-1)⋯(n-m+1)`. No hypothesis on `m`: for `m > n` both sides vanish, since
+`Nat.descFactorial` does. This is the identity behind paper eq. (111). -/
+theorem iterate_derivative_heatPoly (m n : ℕ) (τ : K) :
+    derivative^[m] (heatPoly n τ) = (n.descFactorial m : K) • heatPoly (n - m) τ := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Function.iterate_succ_apply', ih, map_smul, Nat.descFactorial_succ]
+    rcases Nat.eq_zero_or_pos (n - m) with h0 | hpos
+    · rw [h0]
+      simp [heatPoly_zero_left]
+    · obtain ⟨j, hj⟩ : ∃ j, n - m = j + 1 := ⟨n - m - 1, by lia⟩
+      rw [hj, derivative_heatPoly, smul_smul, show n - (m + 1) = j by lia]
+      congr 1
+      push_cast
+      ring
+
+omit [CharZero K] in
+/-- The Appell property in the form `H_{n,τ}' = n H_{n-1,τ}`, valid at `n = 0` too. -/
+theorem derivative_heatPoly' (n : ℕ) (τ : K) :
+    derivative (heatPoly n τ) = (n : K) • heatPoly (n - 1) τ := by
+  simpa using iterate_derivative_heatPoly 1 n τ
+
 /-- Paper eq. (26)–(27): the Hermite differential equation `τ H'' - X H' + n H = 0` for
 `H = H_{n,τ}`. -/
 theorem heatPoly_ode (n : ℕ) (τ : K) :
@@ -401,6 +426,12 @@ theorem coeff_heatPoly_add_two (n : ℕ) (τ : K) :
     simp
   · intro h
     exact absurd (mem_range.2 (by lia)) h
+
+/-- Paper eq. (5) as a functional equation: `H_{n,c²τ}(c x) = cⁿ H_{n,τ}(x)`, the evaluation
+form of `scaleRoots_heatPoly`. -/
+theorem eval_heatPoly_mul (n : ℕ) (τ c x : K) :
+    (heatPoly n (c ^ 2 * τ)).eval (c * x) = c ^ n * (heatPoly n τ).eval x := by
+  rw [← scaleRoots_heatPoly, scaleRoots_eval_mul, natDegree_heatPoly]
 
 /-! ### Convolution with `H_{n,σ}`: the heat operator, and the semigroup law -/
 

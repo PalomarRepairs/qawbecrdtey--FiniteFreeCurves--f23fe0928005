@@ -18,6 +18,7 @@ public import ToMathlib.Algebra.Polynomial.Splits
 public import ToMathlib.Algebra.Polynomial.Taylor
 public import ToMathlib.Algebra.Ring.SumsOfSquares
 public import ToMathlib.Analysis.Calculus.ContDiff.Polynomial
+public import ToMathlib.Analysis.Calculus.ContDiff.RCLike
 public import ToMathlib.Analysis.Calculus.ImplicitFunction.Polynomial
 public import ToMathlib.Analysis.Calculus.LocalExtr.Rolle
 public import ToMathlib.Analysis.Complex.Polynomial.Basic
@@ -27,6 +28,7 @@ public import ToMathlib.Analysis.Matrix.Charpoly
 public import ToMathlib.Analysis.Matrix.Spectrum
 public import ToMathlib.Analysis.Polynomial.Order
 public import ToMathlib.Analysis.Polynomial.Wronskian
+public import ToMathlib.Analysis.Real.Sqrt
 public import ToMathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 public import ToMathlib.Combinatorics.Enumerative.Composition
 public import ToMathlib.Data.Fintype.Card

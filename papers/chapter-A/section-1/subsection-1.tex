@@ -60,8 +60,17 @@ Eq.~(100) & distance to $\Lsplit$ & \cref{ssec:outlook-conj} & \lean{sqDistSplit
 Conjecture 8.1 & stability & \cref{ssec:outlook-conj} & \lean{StabilityConjecture}\\
 Eq.~(102) & stability in degree three, with the optimal constant & \cref{ssec:outlook-conj} & \lean{isStabilityConstant_three}, \lean{stabilityConjecture_three}, \lean{isGreatest_isStabilityConstant_three}\\
 Questions 8.2--8.5 & open & \cref{ssec:outlook-questions} & ---\\
-Theorem A.1 & Hermite coupling spectrum & \cref{ssec:outlook-appA} & ---\\
-Prop.~B.1, Thm~B.2, Cor.~B.3 & local convergence & \cref{ssec:outlook-appB} & ---\\
+Eq.~(103)--(105) & Hermite coupling and its modes & \cref{ssec:outlook-appA} & \lean{hermiteCoupling}, \lean{hermiteMode}, \lean{hermiteCoupling_hermiteMode_eq_smul}\\
+Eq.~(106)--(107) & the coupling spectrum & \cref{ssec:outlook-appA} & \lean{exists_ne_zero_hermiteCoupling_eq_smul_iff}, \lean{hermiteCoupling_self_hermiteMode}\\
+Theorem A.1 & orthogonal eigenbasis, symmetric positive definite & \cref{ssec:outlook-appA} & \lean{sum_hermiteMode_mul_hermiteMode}, \lean{linearIndependent_hermiteModes}, \lean{sum_hermiteCoupling_mul}, \lean{sum_hermiteCoupling_mul_self_pos}, \lean{sum_sq_hermiteCoupling_le}\\
+Eq.~(109)--(112) & heat operator, dilation, quadrature & \cref{ssec:outlook-appA}, \cref{ssec:hermite-quadrature} & \lean{conv_heatPoly_add_smul}, \lean{pow_smul_hermiteMode}, \lean{sum_eval_heatPoly_mul_div_sq}\\
+Eq.~(113)--(114) & the classical matrix $A_n$ & \cref{ssec:outlook-appA} & --- (needs a matrix ODE)\\
+Example A.2 & four modes in degree four & \cref{ssec:outlook-appA} & --- (checked numerically)\\
+Eq.~(116)--(117) & the normalized root manifold and $T_n$ & \cref{ssec:outlook-appB} & \lean{IsNormalizedRoots}, \lean{selfConvMap}, \lean{IsNormalizedRoots.selfConvMap}, \lean{selfConvMap_sortedRoots_heatPoly}\\
+Eq.~(118)--(119) & finite free cumulants & \cref{ssec:outlook-appB} & --- (needs the logarithm of the symbol)\\
+Eq.~(120)--(121), Prop.~B.1 & the linearization $DT_n(h)=\sqrt2E_n$ & \cref{ssec:outlook-appB} & \lean{selfConvDeriv}, \lean{hasFDerivAt_selfConvMap}, \lean{selfConvDeriv_hermiteMode}, \lean{isGreatest_euclidNorm_selfConvDeriv}\\
+Eq.~(122)--(125), Thm~B.2 & nonlinear local contraction & \cref{ssec:outlook-appB} & \lean{exists_forall_euclidNorm_selfConvMap_sub_le}, \lean{exists_forall_euclidNorm_selfConvMap_sub_le_mul}, \lean{exists_forall_euclidNorm_iterate_selfConvMap_sub_le}\\
+Eq.~(126), Cor.~B.3 & the exact dyadic rate & \cref{ssec:outlook-appB} & \lean{exists_forall_euclidNorm_iterate_selfConvMap_sub_le_exp}\\
 Prop.~C.1, C.2, Ex.~C.3 & geometric interpretations & \cref{ssec:outlook-appC} & ---\\
 Helton--Vinnikov & external, subproject & \cref{ch:hv} & \lean{heltonVinnikov} (\file{HeltonVinnikov/Statement.lean})\\
 Walsh & external, subproject, \emph{proved} & \cref{ssec:conv-walsh}, \cref{ch:walsh} & \lean{RealRooted.conv} (\file{Walsh/Statement.lean})\\

@@ -2,8 +2,11 @@ module
 
 public import Mathlib.Algebra.BigOperators.Balance
 public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Group.Real
 public import Mathlib.Data.Real.Basic
 public import ToMathlib.Algebra.Order.BigOperators.Ring.Finset
+public import ToMathlib.Analysis.Real.Sqrt
 
 import Mathlib.Tactic.Ring
 
@@ -26,12 +29,20 @@ fact that the variance vanishes exactly when all coordinates of `ρ` agree — t
 field being `ℝ` (a sum of squares vanishes only if every term does) enters the split
 classification.
 
-The last section is the behaviour of the centered vector and the variance under the two affine
+The last two sections are the behaviour of the centered vector and the variance under the two
+affine
 changes of a root vector, `ρ ↦ c ρ` and `ρ ↦ ρ + a 1`: `Var(cρ) = c² Var(ρ)` and
 `Var(ρ + a 1) = Var(ρ)`. These are statements about vectors, not about polynomials, so they live
 here and not in `Polynomial/Affine.lean`, which is what keeps that file — and with it every
 module of `Convolution/` that is an identity of polynomials over an arbitrary field — free of
 the real-valued statistics.
+
+changes of a root vector, and the Euclidean length `‖ρ‖₂ = √(∑ᵢ ρᵢ²)`. The length is written
+out because a root vector is a bare `Fin n → ℝ`, which carries the *sup* norm: `‖ρ‖` in Mathlib
+is `maxᵢ |ρᵢ|`, not the length the paper measures with. The two comparisons
+`norm_le_euclidNorm` and `euclidNorm_le_sqrt_card_mul_norm` are what lets an analytic estimate
+that Mathlib proves in its own norm be read as one in this one, with a constant that the
+estimate does not care about (`Outlook/Convergence.lean`).
 
 Every statement below holds for `n = 0` as well, so none of them carries a `[NeZero n]`.
 -/
@@ -190,5 +201,81 @@ theorem variance_smul (c : ℝ) (ρ : Fin n → ℝ) : variance (c • ρ) = c ^
 theorem variance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
     variance (ρ · + a) = variance ρ := by
   rw [variance, variance, balance_add_const]
+
+/-! ### The Euclidean length -/
+
+/-- The Euclidean length `‖ρ‖₂ = √(∑ᵢ ρᵢ²)` of a vector, written out because `Fin n → ℝ` carries
+the sup norm. -/
+noncomputable def euclidNorm (ρ : Fin n → ℝ) : ℝ := Real.sqrt (∑ i, ρ i ^ 2)
+
+theorem euclidNorm_nonneg (ρ : Fin n → ℝ) : 0 ≤ euclidNorm ρ := Real.sqrt_nonneg _
+
+/-- The defining property: the square of the length is the sum of the squares. -/
+theorem sq_euclidNorm (ρ : Fin n → ℝ) : euclidNorm ρ ^ 2 = ∑ i, ρ i ^ 2 :=
+  Real.sq_sqrt (sum_nonneg fun _ _ ↦ sq_nonneg _)
+
+@[simp]
+theorem euclidNorm_zero : euclidNorm (0 : Fin n → ℝ) = 0 := by simp [euclidNorm]
+
+theorem euclidNorm_eq_zero_iff {ρ : Fin n → ℝ} : euclidNorm ρ = 0 ↔ ρ = 0 := by
+  rw [euclidNorm, Real.sqrt_eq_zero (sum_nonneg fun _ _ ↦ sq_nonneg _)]
+  constructor
+  · intro h
+    funext i
+    exact pow_eq_zero_iff two_ne_zero |>.1
+      ((sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).1 h i (mem_univ i))
+  · rintro rfl
+    simp
+
+/-- The length of a difference, with the subtraction pushed onto the coordinates. -/
+theorem euclidNorm_sub (ρ ω : Fin n → ℝ) :
+    euclidNorm (ρ - ω) = Real.sqrt (∑ i, (ρ i - ω i) ^ 2) := by
+  rw [euclidNorm]
+  exact congrArg _ (sum_congr rfl fun i _ ↦ by rw [Pi.sub_apply])
+
+theorem euclidNorm_le_euclidNorm_of_sum_sq_le {ρ ω : Fin n → ℝ}
+    (h : ∑ i, ρ i ^ 2 ≤ ∑ i, ω i ^ 2) : euclidNorm ρ ≤ euclidNorm ω := Real.sqrt_le_sqrt h
+
+theorem euclidNorm_pos {ρ : Fin n → ℝ} (hρ : ρ ≠ 0) : 0 < euclidNorm ρ :=
+  (euclidNorm_nonneg ρ).lt_of_ne fun h ↦ hρ (euclidNorm_eq_zero_iff.1 h.symm)
+
+@[simp]
+theorem euclidNorm_neg (ρ : Fin n → ℝ) : euclidNorm (-ρ) = euclidNorm ρ := by
+  simp [euclidNorm]
+
+theorem euclidNorm_sub_comm (ρ ω : Fin n → ℝ) : euclidNorm (ρ - ω) = euclidNorm (ω - ρ) := by
+  rw [← euclidNorm_neg, neg_sub]
+
+/-- Minkowski's inequality, `ToMathlib/Analysis/Real/Sqrt.lean`. -/
+theorem euclidNorm_add_le (ρ ω : Fin n → ℝ) :
+    euclidNorm (ρ + ω) ≤ euclidNorm ρ + euclidNorm ω :=
+  Real.sqrt_sum_add_sq_le univ ρ ω
+
+theorem euclidNorm_smul (c : ℝ) (ρ : Fin n → ℝ) : euclidNorm (c • ρ) = |c| * euclidNorm ρ := by
+  rw [euclidNorm, euclidNorm, ← Real.sqrt_sq_eq_abs, ← Real.sqrt_mul (sq_nonneg c), mul_sum]
+  exact congrArg _ (sum_congr rfl fun i _ ↦ by simp [mul_pow])
+
+/-- Every coordinate is bounded by the length. -/
+theorem abs_le_euclidNorm (ρ : Fin n → ℝ) (i : Fin n) : |ρ i| ≤ euclidNorm ρ := by
+  rw [← Real.sqrt_sq_eq_abs]
+  exact Real.sqrt_le_sqrt (single_le_sum (f := fun j ↦ ρ j ^ 2)
+    (fun j _ ↦ sq_nonneg _) (mem_univ i))
+
+/-- Mathlib's norm on `Fin n → ℝ` is the sup norm, which the Euclidean length dominates. -/
+theorem norm_le_euclidNorm (ρ : Fin n → ℝ) : ‖ρ‖ ≤ euclidNorm ρ :=
+  (pi_norm_le_iff_of_nonneg (euclidNorm_nonneg ρ)).2 fun i ↦
+    (Real.norm_eq_abs _).trans_le (abs_le_euclidNorm ρ i)
+
+/-- The comparison in the other direction, with the dimensional constant `√n`. -/
+theorem euclidNorm_le_sqrt_card_mul_norm (ρ : Fin n → ℝ) :
+    euclidNorm ρ ≤ Real.sqrt n * ‖ρ‖ := by
+  have hb : ∀ i ∈ univ, ρ i ^ 2 ≤ ‖ρ‖ ^ 2 := fun i _ ↦ by
+    have h := norm_le_pi_norm ρ i
+    rw [Real.norm_eq_abs] at h
+    nlinarith [abs_nonneg (ρ i), sq_abs (ρ i)]
+  calc euclidNorm ρ ≤ Real.sqrt ((n : ℝ) * ‖ρ‖ ^ 2) :=
+        Real.sqrt_le_sqrt (by simpa using sum_le_card_nsmul univ _ _ hb)
+    _ = Real.sqrt n * ‖ρ‖ := by
+        rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (norm_nonneg _)]
 
 end FiniteFree

@@ -21,6 +21,7 @@ public import FiniteFreeCurves.Score.Def
 public import FiniteFreeCurves.Score.Information
 public import FiniteFreeCurves.Score.Hermite
 public import FiniteFreeCurves.Score.HermiteRoots
+public import FiniteFreeCurves.Score.Quadrature
 public import FiniteFreeCurves.Score.RootMap
 public import FiniteFreeCurves.Score.Transport
 public import FiniteFreeCurves.Curve.TernaryForm
@@ -56,4 +57,6 @@ public import FiniteFreeCurves.Geometry.Arrangement
 public import FiniteFreeCurves.Geometry.Covering
 public import FiniteFreeCurves.Geometry.Discriminant
 public import FiniteFreeCurves.Geometry.EntropyCriterion
+public import FiniteFreeCurves.Outlook.Coupling
+public import FiniteFreeCurves.Outlook.Convergence
 public import FiniteFreeCurves.Outlook.Stability

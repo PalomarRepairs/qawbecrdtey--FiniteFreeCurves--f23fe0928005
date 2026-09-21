@@ -45,7 +45,8 @@ The curve node depends on
 the root map only through the eigenvalue velocity lemma of the pencil calculus
 (Milestone~\ms{ms:eigvelocity}); everything else in it needs only \cref{ch:poly,ch:conv}.
 
-One milestone is deliberately absent: \cref{ch:outlook}'s Milestone~\ms{ms:conj81}, the
+Six milestones are deliberately absent, all in \cref{ch:outlook} and
+\cref{ssec:hermite-quadrature}. The first is Milestone~\ms{ms:conj81}, the
 degree-three case of Conjecture 8.1. What it really rests on is the additivity of the first
 three moments (Milestone~\ms{ms:conv-additivity}) and their differentiated forms
 (Milestone~\ms{ms:roots-smooth}), reached through the root map node, together with
@@ -55,6 +56,19 @@ three moments (Milestone~\ms{ms:conv-additivity}) and their differentiated forms
 defect node would therefore read as though it rested on the Helton--Vinnikov assumption, which
 it does not, and an arrow that stopped at the split node would hide the \lean{defect} it is
 stated with; the graph says nothing rather than either.
+
+The other five are Milestones~\ms{ms:hermite-quadrature} and \ms{ms:appA-spectrum},
+Gauss--Hermite quadrature and Theorem A.1, and the three of \cref{ssec:outlook-appB},
+\ms{ms:appB-manifold}, \ms{ms:appB-linear} and \ms{ms:appB-contraction}. They form one chain
+hanging off the Hermite and root-map nodes and feeding nothing else in the book --- the
+quadrature exists only to make the modes of equation~(104) orthogonal, Theorem A.1 is an
+appendix, and Appendix~B is a corollary of Theorem A.1 --- so drawing them would add a
+five-node side branch to a figure whose purpose is the critical path to the paper's numbered
+theorems. Their dependencies are in the milestone boxes: \ms{ms:hermite-quadrature} needs
+\ms{ms:heatop} and \ms{ms:heatpoly-props}, \ms{ms:appA-spectrum} needs those two,
+\ms{ms:hermite-quadrature} and \ms{ms:roots-smooth}, and the Appendix~B chain needs
+\ms{ms:appA-spectrum} together with \ms{ms:conv-additivity} and \ms{ms:conv-atoms}. Like
+\ms{ms:conj81} they use nothing of \cref{ch:defect} and rest on no assumption.
 
 \begin{figure}[htbp]
 \centering

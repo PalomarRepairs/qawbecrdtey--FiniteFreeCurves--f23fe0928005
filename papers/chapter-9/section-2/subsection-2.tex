@@ -30,7 +30,7 @@ If $q=(x-b)^n$, convolution is a translation and $d_2$ is preserved.
 \begin{lstlisting}
 /-- The centered root distance `d_2`. -/
 noncomputable def centeredDist (r r' : Fin n → ℝ) : ℝ :=
-  Real.sqrt (∑ i, (Fintype.balance r i - Fintype.balance r' i) ^ 2)
+  euclidNorm (Fintype.balance r - Fintype.balance r')
 
 /-- Only the centerings matter, and the two centered outputs have the same mean. -/
 theorem centeredDist_rootMap_eq (α α' β : Fin n → ℝ) :
@@ -54,7 +54,9 @@ theorem centeredDist_rootMap_lt_iff (hα : StrictMono α) (hα' : StrictMono α'
 \deps{Milestones~\ms{ms:conv-additivity}, \ms{ms:roots-smooth}, \ms{ms:thm51}.}\\
 \statusdone{\lean{centeredDist} and the four theorems above in
 \file{FiniteFreeCurves/Contraction/Transport.lean}, unconditional (\lean{#print axioms} reports
-no \lean{sorryAx})}{records/20260921_020638}
+no \lean{sorryAx}). \file{records/20260921_070719} rewrote the definition through the Euclidean
+length \lean{euclidNorm} of Milestone~\ms{ms:statistics}, which it had been spelling out; only
+\lean{centeredDist_eq_of_expect_eq} changed proof}{records/20260921_020638}
 \end{milestone}
 
 \begin{leannote}

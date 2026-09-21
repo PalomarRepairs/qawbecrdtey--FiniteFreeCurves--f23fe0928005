@@ -1,15 +1,184 @@
 \subsection{Appendix A: the Hermite coupling spectrum}\label{ssec:outlook-appA}
 
 For $\tau,\sigma>0$ let $h^{(\tau)}$ be the root vector of $H_{n,\tau}$ and
-$E_{n;\tau,\sigma}=D_1\Omega(h^{(\tau)},h^{(\sigma)})$. Theorem~A.1 states that the vectors
-$v^{(m,\tau)}_i=-H_{n,\tau}^{(m)}(h_i)/H_{n,\tau}'(h_i)$, $1\le m\le n$, form an orthogonal
-eigenbasis of $E_{n;\tau,\sigma}$ with eigenvalues $(\tau/(\tau+\sigma))^{(m-1)/2}$; in
-particular $\spec(E_n)=\{1,2^{-1/2},\dots,2^{-(n-1)/2}\}$ at equal scales, which proves a
-conjecture of \cite{Has26}. The proof is short given the heat operator of
-\cref{ssec:hermite-heat}: perturbing $H_{n,\tau}$ by $\epsilon H_{n,\tau}^{(m)}$ and using that
-$L_{\sigma}$ commutes with differentiation gives the eigenvalue equation by implicit
-differentiation, and orthogonality comes from Gauss--Hermite quadrature. The eigenvalue equation
-is well within reach of the tools of \cref{ch:score}; orthogonality needs the quadrature formula,
-which Mathlib does not have. A related identity, $E_{n;\tau,\sigma}=\exp(-A_n\log\frac{\tau+\sigma}\tau)$
-with $A_n=-D\score(h)$ the classical inverse-square-gap matrix, connects the finite free
-Jacobian to the classical root spectrum \cite{Sas15}.
+\[
+  E_{n;\tau,\sigma}=D_1\Omega\bigl(h^{(\tau)},h^{(\sigma)}\bigr),\qquad E_n=E_{n;\tau,\tau}
+\]
+the partial Jacobian of the root map in its first argument (paper eq.~(103)). Theorem~A.1 states
+that the vectors
+\[
+  v^{(m,\tau)}_i=-\frac{H_{n,\tau}^{(m)}\bigl(h^{(\tau)}_i\bigr)}{H_{n,\tau}'\bigl(h^{(\tau)}_i\bigr)},
+  \qquad 1\le m\le n
+\]
+(paper eq.~(104)) form an orthogonal eigenbasis of $E_{n;\tau,\sigma}$ with eigenvalues
+$(\tau/(\tau+\sigma))^{(m-1)/2}$; consequently $E_{n;\tau,\sigma}$ is symmetric positive
+definite, its operator norm on $\one_n^\perp$ is $\sqrt{\tau/(\tau+\sigma)}$, and
+\[
+  \spec(E_{n;\tau,\sigma})=\Bigl\{\bigl(\tfrac\tau{\tau+\sigma}\bigr)^{(m-1)/2}:1\le m\le n\Bigr\},
+  \qquad
+  \spec(E_n)=\{1,2^{-1/2},\dots,2^{-(n-1)/2}\},
+\]
+which proves a conjecture of \cite{Has26}. All of this is formalized in
+\file{FiniteFreeCurves/Outlook/Coupling.lean}.
+
+\paragraph{The eigenvalue equation is a parameter shift.}
+The proof splits into two halves that are independent of each other, and the first carries no
+eigenvalue at all. Perturb $H_{n,\tau}$ to $H_{n,\tau}+tH_{n,\tau}^{(m)}$. Because $m\ge1$ the
+perturbation has degree $<n$, so the family is monic of degree $n$ for \emph{every} $t$ and the
+smooth-roots theorem (Milestone~\ms{ms:roots-smooth}) applies with no restriction; implicit
+differentiation at $t=0$ moves the $i$-th root with speed $v^{(m,\tau)}_i$, which is exactly what
+equation~(104) says. Now convolve with $H_{n,\sigma}$. That is the heat operator
+(\lean{conv_heatPoly}, paper eq.~(109)), which is linear and commutes with $\partial^m$, so
+\[
+  \bigl(H_{n,\tau}+tH_{n,\tau}^{(m)}\bigr)\ffc H_{n,\sigma}
+    =H_{n,\tau+\sigma}+tH_{n,\tau+\sigma}^{(m)} :
+\]
+the \emph{same} family, at parameter $\tau+\sigma$. The chain rule therefore reads
+\[
+  E_{n;\tau,\sigma}\,v^{(m,\tau)}=v^{(m,\tau+\sigma)}
+\]
+(paper eq.~(110), \lean{hermiteCoupling_hermiteMode}), with no scalar in sight and no hypothesis
+on $m$.
+
+The scalar appears only in the second half, paper eq.~(111): dilating the heat parameter by $c^2$
+scales the $m$-th mode by $c^{1-m}$. Here the Appell property $H_{n,\tau}^{(m)}=(n)_mH_{n-m,\tau}$
+(\lean{iterate_derivative_heatPoly}, Milestone~\ms{ms:heatop}) turns both modes into ratios of
+heat polynomials, the dilation $H_{a,c^2\tau}(cx)=c^aH_{a,\tau}(x)$ is Mathlib's \lean{scaleRoots}
+(\lean{eval_heatPoly_mul}, Milestone~\ms{ms:heatop} again), the roots scale by $c$
+(\lean{sortedRoots_heatPoly_sq_mul}, Milestone~\ms{ms:heatpoly-props}),
+and the exponent bookkeeping is $(m-1)+(n-m)=n-1$. With $c=\sqrt{(\tau+\sigma)/\tau}$ the two
+halves compose into equation~(105). The eigenvalue is written as
+$\sqrt{\tau/(\tau+\sigma)}^{\,m-1}$ rather than $(\tau/(\tau+\sigma))^{(m-1)/2}$, so that the
+statement uses only a natural-number power and no \lean{Real.rpow}.
+
+\paragraph{Orthogonality is quadrature.}
+This is the half the book previously called out of reach, because the paper proves it by
+Gauss--Hermite quadrature and Mathlib has neither quadrature nor the orthogonality of $\He_n$.
+It is out of reach only of \emph{Mathlib}: \cref{ssec:hermite-quadrature} builds both, and
+purely algebraically, with the Gaussian integral replaced by the moment functional
+$\mathcal L_\tau(p)=(\exp(\tfrac\tau2\partial^2)p)(0)$ --- the inverse heat operator at the
+origin, so that every property it needs is an identity of differential operators that
+\cref{ssec:hermite-heat} already has.
+
+Given that, orthogonality is a computation. The Appell property turns the inner product into
+\[
+  \ip{v^{(m,\tau)}}{v^{(\ell,\tau)}}
+    =(n)_m(n)_\ell\sum_i\frac{H_{n-m,\tau}(h_i)H_{n-\ell,\tau}(h_i)}{H_{n,\tau}'(h_i)^2} ,
+\]
+and the sum is quadrature applied to a product of two heat polynomials of degree $<n$, hence
+$\delta_{m,\ell}(n-m)!\,\tau^{n-m}$ divided by $n!\,\tau^{n-1}$. The diagonal value is
+\[
+  \tau^{m-1}\norm{v^{(m,\tau)}}^2=(n)_m ,
+\]
+which is also what shows the modes are nonzero. The first mode is the constant vector $-\one_n$,
+so $\one_n^\perp$ is exactly the span of the others.
+
+Orthogonality and nonvanishing give linear independence, hence a basis
+(\lean{hermiteModeBasis}); expanding in it gives symmetry, positive definiteness, the spectrum,
+and the contraction $\norm{E_{n;\tau,\sigma}w}^2\le\frac\tau{\tau+\sigma}\norm w^2$ for centered
+$w$, which is the paper's ``operator norm $\sqrt{\tau/(\tau+\sigma)}$ on $\one_n^\perp$''.
+
+\begin{leannote}
+As in \cref{ssec:outlook-conj}, $\R^n$ is a bare \lean{Fin n → ℝ} in this project and carries
+the supremum norm, so ``orthogonal'', ``operator norm'' and ``positive definite'' are all
+written out as sums of products and sums of squares. The spectrum is stated as
+``$\mu$ is an eigenvalue if and only if $\mu$ is one of the $n$ listed numbers'', with
+eigenvalue spelled out as $\exists u\ne0,\ Eu=\mu u$; for a finite-dimensional space that is the
+spectrum, and it needs no coercion of the continuous linear map to a \lean{Module.End}.
+\end{leannote}
+
+\begin{milestone}[label=ms:appA-spectrum]{Theorem A.1, the coupling spectrum}{FiniteFreeCurves/Outlook/Coupling.lean}
+\begin{lstlisting}
+/-- Paper eq. (104): the `m`-th Hermite mode at parameter `τ`. -/
+noncomputable def hermiteMode (n m : ℕ) (τ : ℝ) : Fin n → ℝ := fun i ↦
+  -(derivative^[m] (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i) /
+    (derivative (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i)
+
+/-- Paper eq. (103): the coupling operator `E_{n;τ,σ} = D₁Ω(h⁽τ⁾, h⁽σ⁾)`. -/
+noncomputable def hermiteCoupling (n : ℕ) (τ σ : ℝ) : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
+  (jacobian (sortedRoots n (heatPoly n τ)) (sortedRoots n (heatPoly n σ))).comp
+    (ContinuousLinearMap.inl ℝ (Fin n → ℝ) (Fin n → ℝ))
+
+/-- Paper eq. (110): the coupling shifts the heat parameter. -/
+theorem hermiteCoupling_hermiteMode (hτ : 0 < τ) (hσ : 0 ≤ σ) (m : ℕ) :
+    hermiteCoupling n τ σ (hermiteMode n m τ) = hermiteMode n m (τ + σ)
+/-- Paper eq. (111): dilation scales the `m`-th mode by `c¹⁻ᵐ`. -/
+theorem pow_smul_hermiteMode {c : ℝ} (hτ : 0 < τ) (hc : 0 < c) (hm : 1 ≤ m) :
+    c ^ (m - 1) • hermiteMode n m (c ^ 2 * τ) = hermiteMode n m τ
+/-- Paper eq. (105). -/
+theorem hermiteCoupling_hermiteMode_eq_smul (hτ : 0 < τ) (hσ : 0 ≤ σ) (hm : 1 ≤ m) :
+    hermiteCoupling n τ σ (hermiteMode n m τ) =
+      Real.sqrt (τ / (τ + σ)) ^ (m - 1) • hermiteMode n m τ
+/-- Paper eq. (107). -/
+theorem hermiteCoupling_self_hermiteMode (hτ : 0 < τ) (hm : 1 ≤ m) :
+    hermiteCoupling n τ τ (hermiteMode n m τ) = (Real.sqrt 2)⁻¹ ^ (m - 1) • hermiteMode n m τ
+
+/-- Paper eq. (112) and the squared norms. -/
+theorem sum_hermiteMode_mul_hermiteMode (hτ : 0 < τ) {l : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
+    (hl : 1 ≤ l) (hln : l ≤ n) :
+    τ ^ (m - 1) * ∑ i, hermiteMode n m τ i * hermiteMode n l τ i =
+      if m = l then (n.descFactorial m : ℝ) else 0
+/-- Paper Thm A.1, last step: the translation mode. -/
+theorem hermiteMode_one (hτ : 0 < τ) : hermiteMode n 1 τ = fun _ ↦ -1
+
+/-- The `n` modes indexed by `Fin n`, and the basis they form. -/
+noncomputable def hermiteModes (n : ℕ) (τ : ℝ) (k : Fin n) : Fin n → ℝ :=
+  hermiteMode n (k.1 + 1) τ
+theorem linearIndependent_hermiteModes (hτ : 0 < τ) :
+    LinearIndependent ℝ (hermiteModes n τ)
+noncomputable def hermiteModeBasis (n : ℕ) (τ : ℝ) (hτ : 0 < τ) :
+    Basis (Fin n) ℝ (Fin n → ℝ)
+
+theorem sum_hermiteCoupling_mul (hτ : 0 < τ) (hσ : 0 ≤ σ) (u v : Fin n → ℝ) :
+    ∑ i, hermiteCoupling n τ σ u i * v i = ∑ i, u i * hermiteCoupling n τ σ v i
+theorem sum_hermiteCoupling_mul_self_pos (hτ : 0 < τ) (hσ : 0 ≤ σ) {u : Fin n → ℝ}
+    (hu : u ≠ 0) : 0 < ∑ i, hermiteCoupling n τ σ u i * u i
+/-- Paper eq. (106). -/
+theorem exists_ne_zero_hermiteCoupling_eq_smul_iff (hτ : 0 < τ) (hσ : 0 ≤ σ) (μ : ℝ) :
+    (∃ u : Fin n → ℝ, u ≠ 0 ∧ hermiteCoupling n τ σ u = μ • u) ↔
+      ∃ k : Fin n, μ = Real.sqrt (τ / (τ + σ)) ^ k.1
+/-- The operator norm on `1⊥`. -/
+theorem sum_sq_hermiteCoupling_le (hτ : 0 < τ) (hσ : 0 ≤ σ) {u : Fin n → ℝ}
+    (hu : ∑ i, u i = 0) :
+    ∑ i, hermiteCoupling n τ σ u i ^ 2 ≤ τ / (τ + σ) * ∑ i, u i ^ 2
+\end{lstlisting}
+\deps{Milestones~\ms{ms:heatop}, \ms{ms:heatpoly-props}, \ms{ms:hermite-quadrature},
+\ms{ms:roots-smooth}.}\\
+\statusdone{the fourteen declarations above, together with the family lemmas
+\lean{coeff_iterate_derivative_heatPoly_self}, \lean{coeff_heatPoly_add_smul_self},
+\lean{natDegree_heatPoly_add_smul}, \lean{monic_heatPoly_add_smul},
+\lean{contDiff_coeff_heatPoly_add_smul}, \lean{eventually_simpleRooted_heatPoly_add_smul},
+\lean{hasDerivAt_sortedRoots_heatPoly_add} and \lean{conv_heatPoly_add_smul}; the degenerate
+cases \lean{hermiteMode_zero} and \lean{hermiteMode_of_lt}; the
+norms \lean{sum_sq_hermiteMode}, \lean{sum_sq_hermiteMode_pos}; and the \lean{Fin n}-indexed
+forms \lean{sum_hermiteModes_mul}, \lean{sum_sq_hermiteModes_pos}, \lean{hermiteModes_ne_zero},
+\lean{hermiteCoupling_hermiteModes}, \lean{coe_hermiteModeBasis},
+\lean{exists_sum_smul_hermiteModes}, \lean{sum_mul_of_sum_smul_hermiteModes},
+\lean{hermiteCoupling_sum_smul_hermiteModes} and \lean{sum_mul_hermiteModes_eq}. The whole
+chapter is unconditional: \lean{#print axioms} reports no \lean{sorryAx}, since only the
+\emph{definition} of the Jacobian comes from \cref{ch:score} and Theorem~1.1 is not used. The
+modes were checked numerically against paper Example~A.2 in degree four, and the eigenvalue
+equation against a finite difference of $\Omega$ itself. The same session's work on
+\cref{ssec:outlook-appB} added the second mode \lean{hermiteMode_two},
+$v^{(2,\tau)}=-h^{(\tau)}/\tau$, and with it the radial eigenvector
+\lean{hermiteCoupling_sortedRoots_heatPoly}; the two halves of paper eq.~(120),
+\lean{sum_hermiteMode} and \lean{sum_hermiteMode_mul_sortedRoots_heatPoly}, which say that the
+modes $m\ge3$ are tangent to the manifold of eq.~(116); \lean{hermiteMode_ne_zero}; and the
+generalization \lean{sum_sq_hermiteCoupling_le_pow} of the last theorem above, which bounds
+$\norm{Eu}^2$ by $(\tau/(\tau+\sigma))^j\norm u^2$ when $u$ is orthogonal to the first $j$
+modes --- \lean{sum_sq_hermiteCoupling_le} is its case $j=1$ and
+\lean{sum_sq_hermiteCoupling_le_sq}, the operator norm on that tangent space, its case
+$j=2$}{records/20260921_070719}
+\end{milestone}
+
+\paragraph{What is not formalized.}
+Paper equations~(113)--(114) identify $E_{n;\tau,\sigma}$ with $\exp(-A_n\log\frac{\tau+\sigma}\tau)$,
+where $A_n=-D\score(h)$ is the classical inverse-square-gap matrix of the Hermite zeros
+\cite{Sas15}, whose eigenvalues are $0,1,\dots,n-1$; the finite free coupling spectrum is thus
+the exponential of the classical one. This is not formalized: it needs the uniqueness of
+solutions of a \emph{matrix} ODE and \lean{Matrix.exp}, neither of which the rest of the project
+uses, and it yields nothing that the eigenbasis above does not already give. Example~A.2 (the
+four modes in degree four) is not formalized either --- the numerical check of the session
+record plays its role --- because it would need the explicit roots
+$\pm\sqrt{3\pm\sqrt6}$ of $H_{4,1}$ written down, which is the kind of computation
+\cref{ssec:outlook-conj} was designed to avoid.

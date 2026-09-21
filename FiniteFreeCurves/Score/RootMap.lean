@@ -272,6 +272,14 @@ theorem jacobian_swap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞
     (fun w ↦ rootMap_comm w.2 w.1) h
     (show SimpleRooted (rootPoly β ⊞[n] rootPoly α) by rwa [conv_comm]) (u, v)).symm
 
+/-- On the diagonal the two partial derivatives of `Ω` agree, so a velocity applied to both
+inputs counts twice: `J(u, u) = 2 J(u, 0)`. This is the chain rule behind the derivative of
+self-convolution (`Outlook/Convergence.lean`). -/
+theorem jacobian_diag {α : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly α))
+    (u : Fin n → ℝ) : jacobian α α (u, u) = (2 : ℝ) • jacobian α α (u, 0) := by
+  have hsplit : ((u, u) : (Fin n → ℝ) × (Fin n → ℝ)) = (u, 0) + (0, u) := by simp
+  rw [hsplit, map_add, jacobian_swap h 0 u, two_smul]
+
 /-- Permuting the coordinates of the left input permutes the left argument of `J`. -/
 theorem jacobian_comp_perm_left {α β : Fin n → ℝ} (σ : Equiv.Perm (Fin n))
     (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) :

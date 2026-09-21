@@ -213,6 +213,31 @@ theorem sortedRoots_heatPoly_eq_smul {τ : ℝ} (hτ : 0 ≤ τ) :
         rw [← (realRooted_heatPoly zero_le_one).natDegree_eq_card_roots, natDegree_heatPoly]) hij)
       (Real.sqrt_nonneg τ)
 
+/-- For `τ > 0` the root vector of `H_{n,τ}` has pairwise distinct coordinates. -/
+theorem injective_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
+    Function.Injective (sortedRoots n (heatPoly n τ)) :=
+  ((strictMono_sortedRoots_iff (natDegree_heatPoly n τ)
+    (realRooted_heatPoly hτ.le)).2 (simpleRooted_heatPoly hτ).nodup).injective
+
+/-- At a root of `H_{n,τ}` the derivative does not vanish: the roots are simple. -/
+theorem eval_derivative_heatPoly_ne_zero {τ : ℝ} (hτ : 0 < τ) (i : Fin n) :
+    (derivative (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i) ≠ 0 := by
+  have hne := eval_derivative_rootPoly_ne_zero (injective_sortedRoots_heatPoly hτ) i
+  rwa [rootPoly_sortedRoots_heatPoly hτ.le] at hne
+
+/-- Each root of `H_{n,τ}` is a root: `H_{n,τ}(hᵢ) = 0`. -/
+theorem eval_heatPoly_sortedRoots {τ : ℝ} (hτ : 0 ≤ τ) (i : Fin n) :
+    (heatPoly n τ).eval (sortedRoots n (heatPoly n τ) i) = 0 := by
+  have hz := eval_rootPoly_self (sortedRoots n (heatPoly n τ)) i
+  rwa [rootPoly_sortedRoots_heatPoly hτ] at hz
+
+/-- The general form of `sortedRoots_heatPoly_eq_smul`: dilating the heat parameter by `c²`
+dilates the root vector by `c`. -/
+theorem sortedRoots_heatPoly_sq_mul {τ c : ℝ} (hτ : 0 ≤ τ) (hc : 0 ≤ c) :
+    sortedRoots n (heatPoly n (c ^ 2 * τ)) = c • sortedRoots n (heatPoly n τ) := by
+  rw [sortedRoots_heatPoly_eq_smul (by positivity), sortedRoots_heatPoly_eq_smul hτ,
+    Real.sqrt_mul (by positivity : (0 : ℝ) ≤ c ^ 2), Real.sqrt_sq hc, smul_smul]
+
 /-! ### Mean and variance -/
 
 /-- The roots of `H_{n,τ}` add up to `0`: the coefficient of `Xⁿ⁻¹` vanishes. -/
@@ -261,13 +286,9 @@ theorem score_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
     score (sortedRoots n (heatPoly n τ)) = (2 * τ)⁻¹ • sortedRoots n (heatPoly n τ) := by
   set h := sortedRoots n (heatPoly n τ) with hh
   have hP : rootPoly h = heatPoly n τ := rootPoly_sortedRoots_heatPoly hτ.le
-  have hinj : Function.Injective h :=
-    ((strictMono_sortedRoots_iff (natDegree_heatPoly n τ) (realRooted_heatPoly hτ.le)).2
-      (simpleRooted_heatPoly hτ).nodup).injective
+  have hinj : Function.Injective h := injective_sortedRoots_heatPoly hτ
   funext i
-  have hroot : (heatPoly n τ).eval (h i) = 0 := by
-    rw [← hP, eval_rootPoly]
-    exact prod_eq_zero (mem_univ i) (sub_self _)
+  have hroot : (heatPoly n τ).eval (h i) = 0 := eval_heatPoly_sortedRoots hτ.le i
   have hode := congrArg (eval (h i)) (heatPoly_ode n τ)
   simp only [eval_add, eval_sub, eval_smul, eval_mul, eval_X, smul_eq_mul, hroot, mul_zero,
     add_zero, eval_zero] at hode

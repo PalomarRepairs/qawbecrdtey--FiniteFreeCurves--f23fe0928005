@@ -160,7 +160,10 @@
   % path too long for the bar ran past its right edge and tcolorbox *clipped* the last
   % characters of the file name out of the PDF (Milestone 3.8 lost the `n' of `.lean').
   % \path breaks after a `/', so the header wraps instead; short headers are unchanged.
-  after title={\hfill\normalfont\small\path{#3}},
+  % The glue is `1em plus 1fill', not \hfill: with \hfill a path whose first line happens to
+  % fill the bar exactly left no gap at all, and the title ran straight into the file name
+  % (Milestone 15.5, found in `records/20260921_070719'). The 1em is a floor on that gap.
+  after title={\hskip 1em plus 1fill\normalfont\small\path{#3}},
   left=1mm, right=1mm, top=1mm, bottom=1mm,
   before skip=1em, after skip=1em,
   #1,

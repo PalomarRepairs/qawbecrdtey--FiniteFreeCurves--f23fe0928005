@@ -66,9 +66,18 @@ theorem sum_smul_one_add_smul_balance (a c : ℝ) (ρ : Fin n → ℝ) :
 /-- Moving along a vector with vanishing coordinate sum does not move the mean. -/
 theorem expect_add_smul {u : Fin n → ℝ} (hu : ∑ i, u i = 0) (ρ : Fin n → ℝ) (t : ℝ) :
     (𝔼 i, (ρ + t • u) i) = 𝔼 i, ρ i
+
+/-- The Euclidean length, written out because `Fin n → ℝ` carries the sup norm. -/
+noncomputable def euclidNorm (ρ : Fin n → ℝ) : ℝ := Real.sqrt (∑ i, ρ i ^ 2)
+
+theorem euclidNorm_add_le (ρ ω : Fin n → ℝ) :
+    euclidNorm (ρ + ω) ≤ euclidNorm ρ + euclidNorm ω
+theorem norm_le_euclidNorm (ρ : Fin n → ℝ) : ‖ρ‖ ≤ euclidNorm ρ
+theorem euclidNorm_le_sqrt_card_mul_norm (ρ : Fin n → ℝ) :
+    euclidNorm ρ ≤ Real.sqrt n * ‖ρ‖
 \end{lstlisting}
 \deps{Milestone~\ms{ms:rootpoly}.}\\
-\statusdone{\lean{variance} and the sixteen lemmas listed. The mean and the centered vector are
+\statusdone{\lean{variance}, \lean{euclidNorm} and the nineteen lemmas listed. The mean and the centered vector are
 Mathlib's \lean{Finset.expect} and \lean{Fintype.balance}; the earlier
 \lean{mean}, \lean{center}, \lean{card_mul_mean}, \lean{sum_center} and \lean{mean_comp_perm} were
 removed in favour of them (\file{records/20260914_030224}); \lean{variance_eq_sum_sq_div_sub_sq},
@@ -91,7 +100,17 @@ which both halves of Milestone~\ms{ms:splitlocus} use. \file{records/20260921_00
 at least two, which \cref{ch:equality} uses twice. \file{records/20260921_070719} added
 \lean{expect_add_smul}: along a separately centered velocity the mean of each input --- and
 hence, by \lean{expect_rootMap}, the mean of the output --- does not move, which is what makes
-centering along such a line the subtraction of one fixed constant (Milestone~\ms{ms:roots-smooth})}{records/20260915_053916}
+centering along such a line the subtraction of one fixed constant (Milestone~\ms{ms:roots-smooth}).
+The same session added the Euclidean length \lean{euclidNorm} with \lean{euclidNorm_nonneg},
+\lean{sq_euclidNorm}, \lean{euclidNorm_zero}, \lean{euclidNorm_eq_zero_iff}, \lean{euclidNorm_sub},
+\lean{euclidNorm_le_euclidNorm_of_sum_sq_le}, \lean{euclidNorm_pos}, \lean{euclidNorm_neg},
+\lean{euclidNorm_sub_comm}, \lean{euclidNorm_add_le} (Minkowski, from Cauchy--Schwarz in
+\file{ToMathlib/Analysis/Real/Sqrt.lean}), \lean{euclidNorm_smul}, \lean{abs_le_euclidNorm} and
+the two comparisons with Mathlib's supremum norm: it is the third statistic of a root vector
+after the mean and the variance --- indeed \lean{sum_sq_balance} says
+$\norm{\cen\rho}_2^2=n\Var(P_\rho)$ --- and it is what \cref{ssec:outlook-appB} measures root
+distance with. \lean{centeredDist} of Milestone~\ms{ms:thm53} is now
+\lean{euclidNorm (balance r - balance r')}}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}

@@ -1,0 +1,133 @@
+\subsection{Gauss--Hermite quadrature}\label{ssec:hermite-quadrature}
+
+The paper needs one classical fact about the roots $h^{(\tau)}$ of $H_{n,\tau}$ that is not in
+Mathlib: they are the nodes of a quadrature rule for the Gaussian of variance $\tau$ that is
+exact on polynomials of degree $<2n$. It is used once, for the orthogonality of the coupling
+modes of Appendix~A (\cref{ssec:outlook-appA}), and this subsection is where it is proved; a
+reader following the main line of the paper can skip it.
+
+\paragraph{The moment functional.}
+Formalizing quadrature through the Gaussian \emph{integral} would drag in measure theory for a
+statement that is purely algebraic. Instead the integral is replaced by the \emph{moment
+functional}
+\[
+  \mathcal L_\tau(p)=\Bigl(\exp\bigl(\tfrac\tau2\partial_x^2\bigr)p\Bigr)(0),
+\]
+the inverse heat operator of \cref{ssec:hermite-heat} evaluated at the origin
+(\lean{gaussExpect}). For $p=x^{2k}$ it gives $\tau^k(2k-1)!!$ and for $p=x^{2k+1}$ it gives $0$,
+so it is the Gaussian expectation --- but no proof below needs to know that. What the proofs
+need is three properties, and each is one line from the operator identities already available:
+\begin{itemize}[leftmargin=2em]
+\item $\mathcal L_\tau(H_{k,\tau})=\delta_{k,0}$, because $\exp(\tfrac\tau2\partial^2)$ undoes
+  $\exp(-\tfrac\tau2\partial^2)$ and turns $H_{k,\tau}$ back into $x^k$ (\lean{heatOp_heatOp});
+\item \emph{integration by parts}, $\mathcal L_\tau(xp)=\tau\,\mathcal L_\tau(p')$: the
+  commutator \lean{heatOp_X_mul} says $\exp(\tfrac\tau2\partial^2)(xp)=
+  x\exp(\tfrac\tau2\partial^2)p+\tau\,\partial\exp(\tfrac\tau2\partial^2)p$, and the first term
+  dies at $x=0$;
+\item additivity, with no degree hypothesis: the truncation index of \lean{heatOp} is taken to be
+  $\deg p$, and \lean{gaussExpect_eq_eval_heatOp} says any larger index gives the same value.
+\end{itemize}
+Hermite orthogonality $\mathcal L_\tau(H_{a,\tau}H_{b,\tau})=\delta_{a,b}\,a!\,\tau^a$ then
+follows by a three-line induction: the recursion $H_{a+1,\tau}=xH_{a,\tau}-\tau H_{a,\tau}'$ and
+integration by parts give
+$\mathcal L_\tau(H_{a+1,\tau}H_{b,\tau})=\tau\,\mathcal L_\tau(H_{a,\tau}H_{b,\tau}')$, and the
+Appell property finishes it. No three-term recurrence and no case split on $a=0$ are needed.
+
+\paragraph{Christoffel--Darboux and the weights.}
+The kernel
+\[
+  K_n(x,y)=\sum_{k=0}^{n}\frac{n!\,\tau^n}{k!\,\tau^k}H_{k,\tau}(y)H_{k,\tau}(x)
+\]
+(\lean{cdKernel}, cleared of denominators so that the $\tau$-powers stay integral) satisfies
+\[
+  (x-y)K_n(x,y)=H_{n,\tau}(y)H_{n+1,\tau}(x)-H_{n+1,\tau}(y)H_{n,\tau}(x),
+\]
+by induction on $n$ from the three-term recursion and the scalar identity
+$(n+1)!\,\tau^{n+1}=(n+1)\tau\cdot n!\,\tau^n$. At a root $y=h_i$ of $H_{n+1,\tau}$ the
+right-hand side collapses to a multiple of the cofactor $G_i=H_{n+1,\tau}/(x-h_i)$; cancelling
+$x-h_i$ identifies the cofactor with the kernel, and $\mathcal L_\tau$ reads off its
+$H_{0,\tau}$-coefficient:
+\[
+  \mathcal L_\tau(G_i)\,H_{n,\tau}(h_i)=n!\,\tau^n,
+  \qquad\text{that is}\qquad
+  \mathcal L_\tau(G_i)=\frac{(n+1)!\,\tau^n}{H_{n+1,\tau}'(h_i)} ,
+\]
+using the Appell property once more. Read one degree lower and divided by $H_{n,\tau}'(h_i)$ a
+second time, that is the weight \lean{gaussWeight},
+\[
+  \omega_i=\frac{n!\,\tau^{n-1}}{H_{n,\tau}'(h_i)^2}>0 .
+\]
+
+\paragraph{Exactness.}
+For $\deg p<2n$ write $p=qH_{n,\tau}+r$ with $\deg q,\deg r<n$. The first term contributes
+nothing to either side: it vanishes at every node, and $\mathcal L_\tau(qH_{n,\tau})=0$ because
+$q$ is a combination of $H_{0,\tau},\dots,H_{n-1,\tau}$ (the heat polynomials are monic of
+increasing degree, \lean{exists_sum_heatPoly}) and each of those is $\mathcal L_\tau$-orthogonal
+to $H_{n,\tau}$. The remainder is its own Lagrange interpolant at the $n$ nodes, so
+$\mathcal L_\tau(r)=\sum_i(r(h_i)/H'(h_i))\mathcal L_\tau(G_i)=\sum_i\omega_ir(h_i)$.
+Interpolation is done by hand rather than through Mathlib's \lean{Lagrange.interpolate}: the
+difference of the two sides has degree $<n$ and vanishes at $n$ distinct points, which is
+Mathlib's \lean{Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero}, and the Lagrange basis
+is built from the cofactors $P_{h\circ\sigma_i}$ of \cref{ssec:poly-rootpoly}.
+
+\begin{milestone}[label=ms:hermite-quadrature]{Gauss--Hermite quadrature}{FiniteFreeCurves/Score/Quadrature.lean}
+\begin{lstlisting}
+/-- The Gaussian moment functional of variance `τ`, `𝓛 p = (exp((τ/2) ∂²) p)(0)`. -/
+noncomputable def gaussExpect (τ : K) (p : K[X]) : K := (heatOp p.natDegree (-τ) p).eval 0
+
+/-- Integration by parts for the Gaussian: `𝓛(X p) = τ 𝓛(p')`. -/
+theorem gaussExpect_X_mul (τ : K) (p : K[X]) :
+    gaussExpect τ (X * p) = τ * gaussExpect τ (derivative p)
+/-- Hermite orthogonality, algebraically. -/
+theorem gaussExpect_heatPoly_mul_heatPoly (τ : K) (a b : ℕ) :
+    gaussExpect τ (heatPoly a τ * heatPoly b τ) =
+      if a = b then (a.factorial : K) * τ ^ a else 0
+
+/-- The Christoffel--Darboux kernel, cleared of denominators. -/
+noncomputable def cdKernel (n : ℕ) (τ y : K) : K[X] :=
+  ∑ k ∈ range (n + 1),
+    ((n.factorial : K) * τ ^ n / ((k.factorial : K) * τ ^ k) * (heatPoly k τ).eval y) •
+      heatPoly k τ
+theorem christoffelDarboux {τ : K} (hτ : τ ≠ 0) (n : ℕ) (y : K) :
+    (X - C y) * cdKernel n τ y = ((heatPoly n τ).eval y) • heatPoly (n + 1) τ -
+      ((heatPoly (n + 1) τ).eval y) • heatPoly n τ
+
+/-- The Gauss--Hermite weight at the `i`-th root of `H_{n,τ}`. -/
+noncomputable def gaussWeight (n : ℕ) (τ : ℝ) (i : Fin n) : ℝ :=
+  (n.factorial : ℝ) * τ ^ (n - 1) /
+    ((derivative (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i)) ^ 2
+
+theorem gaussExpect_eq_sum_gaussWeight (hτ : 0 < τ) (hn : 1 ≤ n) {p : ℝ[X]}
+    (hp : p.natDegree < 2 * n) :
+    gaussExpect τ p = ∑ i, gaussWeight n τ i * p.eval (sortedRoots n (heatPoly n τ) i)
+/-- Paper eq. (112): orthogonality at the nodes. -/
+theorem sum_eval_heatPoly_mul_div_sq (hτ : 0 < τ) (hn : 1 ≤ n) {a b : ℕ}
+    (ha : a < n) (hb : b < n) :
+    (n.factorial : ℝ) * τ ^ (n - 1) *
+        ∑ i, (heatPoly a τ).eval (sortedRoots n (heatPoly n τ) i) *
+          (heatPoly b τ).eval (sortedRoots n (heatPoly n τ) i) /
+            ((derivative (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i)) ^ 2 =
+      if a = b then (a.factorial : ℝ) * τ ^ a else 0
+\end{lstlisting}
+\deps{Milestones~\ms{ms:heatop}, \ms{ms:heatpoly-props}, \ms{ms:rootpoly}.}\\
+\statusdone{all of the above, together with \lean{gaussExpect_eq_eval_heatOp},
+\lean{gaussExpect_add}, \lean{gaussExpect_smul}, \lean{gaussExpect_sub},
+\lean{gaussExpect_neg}, \lean{gaussExpect_sum}, \lean{gaussExpect_C},
+\lean{gaussExpect_heatPoly}, \lean{exists_sum_heatPoly}, \lean{gaussExpect_mul_heatPoly},
+\lean{cdKernel_succ}, \lean{gaussExpect_cdKernel}, \lean{gaussExpect_cofactor},
+\lean{heatPoly_eq_X_sub_C_mul}, \lean{eval_rootPoly_succAbove},
+\lean{eq_sum_smul_rootPoly_succAbove} and \lean{gaussWeight_pos}. The functional, Hermite
+orthogonality and Christoffel--Darboux are stated over an arbitrary field of characteristic
+zero; only the statements that mention the roots need $\R$ and $\tau>0$. Everything is
+unconditional: \lean{#print axioms} reports no \lean{sorryAx}}{records/20260921_070719}
+\end{milestone}
+
+\begin{leannote}
+Nothing here is about Mathlib's objects alone --- every statement mentions \lean{heatPoly},
+which is this project's generalization of $\He_n$ to an arbitrary heat parameter over an
+arbitrary field --- so the file belongs in the main library and not in \file{ToMathlib/}
+(\cref{ssec:intro-rules}). Mathlib has no quadrature, no orthogonal polynomials and no
+orthogonality of $\He_n$ at the pinned version, and its Gaussian integrals
+(\file{Mathlib/Analysis/SpecialFunctions/Gaussian/}) are about measures, which is exactly what
+the moment functional avoids.
+\end{leannote}

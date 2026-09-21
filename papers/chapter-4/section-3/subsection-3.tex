@@ -64,5 +64,9 @@ The Fisher information statement is named \lean{fisherInfo_sortedRoots_heatPoly}
 neighbours. \file{records/20260921_003521} added \lean{sortedRoots_heatPoly_eq_smul}: the root
 vector of $H_{n,\tau}$ is $\sqrt\tau$ times that of $H_{n,1}$, so the roots of the heat
 polynomials form one ray and every statistic of them follows from the case $\tau=1$ and the
-scaling laws (\cref{ssec:eq-hermite}).}{records/20260917_064020}
+scaling laws (\cref{ssec:eq-hermite}). \file{records/20260921_070719} added its general form
+\lean{sortedRoots_heatPoly_sq_mul} (dilating $\tau$ by $c^2$ dilates the root vector by $c$),
+\lean{eval_heatPoly_sortedRoots} ($H_{n,\tau}$ vanishes at its own roots),
+\lean{injective_sortedRoots_heatPoly} and \lean{eval_derivative_heatPoly_ne_zero}; the last two
+had been written out inline in three files}{records/20260917_064020}
 \end{milestone}

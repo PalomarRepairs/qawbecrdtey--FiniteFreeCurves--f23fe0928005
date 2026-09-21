@@ -1,13 +1,354 @@
-# FiniteFreeCurves
+# When Finite Free Curves Split — a Lean 4 formalization
 
-## GitHub configuration
+A [Lean 4](https://lean-lang.org/) / [Mathlib](https://github.com/leanprover-community/mathlib4)
+formalization of *When Finite Free Curves Split*, by Baran Hashemi and Jihoon Hyun
+([arXiv:2609.10367](https://arxiv.org/abs/2609.10367); the PDF is included at the repository
+root).
 
-To set up your new GitHub repository, follow these steps:
+**Every numbered result of the paper's Sections 2–8 is formalized.** `lake build` succeeds, and
+the package contains exactly one `sorry`: Hanselka's Theorem 4.1, a classical result about the
+class group of a smooth affine curve that Mathlib cannot currently express. Everything else —
+including Walsh's theorem and Fujie's atom theorem, the two external inputs the paper cites —
+is proved from Mathlib. See [What rests on the one `sorry`](#what-rests-on-the-one-sorry).
 
-* Under your repository name, click **Settings**.
-* In the **Actions** section of the sidebar, click "General".
-* Check the box **Allow GitHub Actions to create and approve pull requests**.
-* Click the **Pages** section of the settings sidebar.
-* In the **Source** dropdown menu, select "GitHub Actions".
+Alongside the Lean code the repository carries two deliverables that are part of the project:
 
-After following the steps above, you can remove this section from the README file.
+* [`papers/`](papers/) — a book (LaTeX) that lays out *what* is formalized, *in which order*, and
+  explains every milestone for undergraduates and early graduate students.
+* [`records/`](records/) — one directory per Claude Code session, logging what was attempted,
+  what compiled, which Mathlib lemmas were found or missing, and every dead end. The project is
+  also an experiment in autoformalization, so failures are recorded as carefully as successes.
+
+---
+
+## Where the paper's main results live
+
+All of these are in namespace `FiniteFree`.
+
+| Paper | Statement | Lean declaration | File |
+|---|---|---|---|
+| **Theorem 1.1** | matrix defect, eq. (9) — the pencil exists | `exists_symm_pencil` | [`FiniteFreeCurves/Curve/Defect.lean`](FiniteFreeCurves/Curve/Defect.lean) |
+| **Theorem 1.1** | matrix defect, eq. (10) — the identity | `defect_eq_offDiagEnergy` | [`FiniteFreeCurves/Curve/Defect.lean`](FiniteFreeCurves/Curve/Defect.lean) |
+| **Theorem 1.1** | matrix defect, eq. (34) — the splitting criterion | `defect_eq_zero_iff` | [`FiniteFreeCurves/Curve/Defect.lean`](FiniteFreeCurves/Curve/Defect.lean) |
+| **Theorem 1.2** | split classification, eq. (11) | `splitsIntoLines_curvePoly_iff` | [`FiniteFreeCurves/Curve/Split.lean`](FiniteFreeCurves/Curve/Split.lean) |
+| **Theorem 1.2** | the split locus, eq. (12) | `splitsIntoLines_curvePoly_iff_mem_splitLocus`, `finrank_splitLocus` | [`FiniteFreeCurves/Curve/Split.lean`](FiniteFreeCurves/Curve/Split.lean) |
+| **Corollary 1.3** | unit singular direction, eq. (13) | `sum_sq_jacobian_eq_iff` | [`FiniteFreeCurves/Curve/SingularDirection.lean`](FiniteFreeCurves/Curve/SingularDirection.lean) |
+| **Remark 1.4** | both simplicity hypotheses are needed | *(no declaration — see below)* | — |
+| **Theorem 1.5** | Hermite equality, Stam half | `stam_eq_iff` | [`FiniteFreeCurves/Equality/Stam.lean`](FiniteFreeCurves/Equality/Stam.lean) |
+| **Theorem 1.5** | Hermite equality, entropy-power half | `entropyPower_eq_iff` | [`FiniteFreeCurves/Equality/EntropyPower.lean`](FiniteFreeCurves/Equality/EntropyPower.lean) |
+| **Theorem 1.5** | the two equality cases agree | `invFisher_eq_iff_entropyPower_eq` | [`FiniteFreeCurves/Equality/EntropyPower.lean`](FiniteFreeCurves/Equality/EntropyPower.lean) |
+| **Theorem 1.6** | real singularities are ordinary, and lie in one fiber | `homogeneousComponent_localEq`, `two_le_rootMultiplicity_of_homogeneousComponent`, `eq_of_two_le_rootMultiplicity` | [`FiniteFreeCurves/Geometry/Singularities.lean`](FiniteFreeCurves/Geometry/Singularities.lean) |
+| **Theorem 1.6** | the arrangement `Σ_r`, eq. (16) | `collisionLocus_eq` | [`FiniteFreeCurves/Geometry/Arrangement.lean`](FiniteFreeCurves/Geometry/Arrangement.lean) |
+
+> **There is no Theorem 1.4 in the paper.** The number 1.4 is **Remark 1.4**, which observes that
+> both simplicity hypotheses are needed: if `P_β = xⁿ` then the output is `P_α` itself, every
+> centered direction `u ⊕ 0` preserves norm, and the classification fails. It is not a separate
+> Lean declaration; it is *why* `splitsIntoLines_curvePoly_iff` and `sum_sq_jacobian_eq_iff` each
+> carry a hypothesis `hβ : Function.Injective β`, and the computation behind the counterexample
+> is `conv_X_pow` (`p ⊞[n] Xⁿ = p`) in
+> [`FiniteFreeCurves/Convolution/Def.lean`](FiniteFreeCurves/Convolution/Def.lean). The
+> book states it as a remark in `papers/chapter-7/section-3.tex`.
+
+A complete map from *every* numbered statement of the paper (lemmas, propositions, examples,
+the appendices) to its Lean name is in the book, Appendix A.1.1
+(`papers/chapter-A/section-1/subsection-1.tex`).
+
+### The statements in full
+
+**Theorem 1.1 (the matrix defect).** The paper's identity is
+`‖w‖² − ‖Jw‖² + 2n ū v̄ = ‖off_{A_w}(B_w)‖²_F`. Its left-hand side is the definition `defect`,
+and its right-hand side is `offDiagEnergy U B`, the sum of the squared off-diagonal entries of
+`Uᵀ B U`:
+
+```lean
+/-- Paper eq. (9): a real symmetric pencil representing `h_w` exists. -/
+theorem exists_symm_pencil (α β u v : Fin n → ℝ) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B (curvePoly α β u v)
+
+/-- Paper Theorem 1.1, eq. (10): the matrix defect identity. -/
+theorem defect_eq_offDiagEnergy (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hB : B.IsSymm) (hrep : Represents A B (curvePoly α β u v)) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal (rootMap α β)) :
+    defect α β u v = offDiagEnergy U B
+
+/-- Paper Theorem 1.1, eq. (34): the defect vanishes exactly when `h_w` splits into lines. -/
+theorem defect_eq_zero_iff (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    defect α β u v = 0 ↔ SplitsIntoLines n (curvePoly α β u v)
+```
+
+Symmetry of `A` is not a hypothesis of the identity: `hU` and `hdiag` already force it.
+`exists_symm_pencil` is the **only** use of the Helton–Vinnikov theorem in the whole library.
+
+**Theorem 1.2 (classification of split finite free curves).**
+
+```lean
+theorem splitsIntoLines_curvePoly_iff (hα : Function.Injective α) (hβ : Function.Injective β)
+    (u v : Fin n → ℝ) :
+    SplitsIntoLines n (curvePoly α β u v) ↔
+      ∃ a b c : ℝ, u = a • 1 + c • Fintype.balance α ∧ v = b • 1 + c • Fintype.balance β
+
+theorem finrank_splitLocus (hn : 2 ≤ n) (hα : Function.Injective α) (β : Fin n → ℝ) :
+    Module.finrank ℝ (splitLocus α β) = 3
+```
+
+**Corollary 1.3 (the unit singular direction).** The paper's three assertions are three Lean
+theorems: the operator-norm bound is `sum_sq_jacobian_le` (`Curve/Stam.lean`), it is attained at
+the radial direction by `sum_sq_jacobian_balance`, and the singular value `1` is simple by
+
+```lean
+theorem sum_sq_jacobian_eq_iff (hα : Function.Injective α) (hβ : Function.Injective β)
+    {u v : Fin n → ℝ} (hw : (u, v) ∈ separatelyCentered n) :
+    ∑ i, jacobian α β (u, v) i ^ 2 = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 ↔
+      ∃ c : ℝ, (u, v) = c • (Fintype.balance α, Fintype.balance β)
+```
+
+**Theorem 1.5 (Hermite equality).**
+
+```lean
+theorem stam_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
+    invFisher (rootMap α β) = invFisher α + invFisher β ↔
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb
+
+theorem entropyPower_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    entropyPower (rootMap α β) = entropyPower α + entropyPower β ↔
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb
+
+theorem invFisher_eq_iff_entropyPower_eq (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    invFisher (rootMap α β) = invFisher α + invFisher β ↔
+      entropyPower (rootMap α β) = entropyPower α + entropyPower β
+```
+
+`IsHermiteRoots α τ` says `rootPoly α = taylor m (heatPoly n τ)` for some `m`: `α` is the root
+vector of a translated, positively scaled Hermite polynomial.
+
+**Theorem 1.6 (real singularities of finite free curves).** The paper's three assertions are
+four Lean theorems, in two files. First, every real singularity is an ordinary multiple point
+with distinct real tangent lines: at a root `x₀` of multiplicity `r ≥ 2` of the fiber over
+`[-c : 1]`, the local equation has no homogeneous component below degree `r`, and its degree-`r`
+component — the tangent cone — is a nonzero constant times a product of `r` *pairwise distinct
+real* linear forms.
+
+```lean
+theorem homogeneousComponent_localEq (hα : Function.Injective α) (hβ : Function.Injective β)
+    {c x₀ : ℝ} {G : MvPolynomial (Fin 2) ℝ}
+    (hG : IsLocalEquation (curvePoly α β u v) x₀ (-c) G)
+    (hr : 2 ≤ (curvePoly α β u v (-c) 1).rootMultiplicity x₀) :
+    (∀ d < (curvePoly α β u v (-c) 1).rootMultiplicity x₀,
+        MvPolynomial.homogeneousComponent d G = 0) ∧
+      ∃ κ : ℝ, κ ≠ 0 ∧ ∃ ζ : Fin ((curvePoly α β u v (-c) 1).rootMultiplicity x₀) → ℝ,
+        StrictMono ζ ∧
+          MvPolynomial.homogeneousComponent
+              ((curvePoly α β u v (-c) 1).rootMultiplicity x₀) G =
+            MvPolynomial.C κ *
+              ∏ ℓ, (MvPolynomial.X 0 - MvPolynomial.C (ζ ℓ) * MvPolynomial.X 1)
+```
+
+The constant is `tangentConst` and the slopes `ζ` are the roots of `tangentPoly` (paper
+eqs. (70)–(71), `Tangent/Convolution.lean`), for the colliding pair Fujie's atom theorem
+produces. Its converse says that no smooth point is mistaken for a singular one, so between them
+the two account for every real singularity in the chart:
+
+```lean
+theorem two_le_rootMultiplicity_of_homogeneousComponent {y₀ x₀ : ℝ}
+    {G : MvPolynomial (Fin 2) ℝ} (hG : IsLocalEquation (curvePoly α β u v) x₀ y₀ G)
+    (h0 : MvPolynomial.homogeneousComponent 0 G = 0)
+    (h1 : MvPolynomial.homogeneousComponent 1 G = 0) :
+    2 ≤ (curvePoly α β u v y₀ 1).rootMultiplicity x₀
+```
+
+Second, they all lie in at most one fiber of `[x : y : t] ↦ [y : t]` — in the chart `t = 1`, two
+repeated output roots occur at the same parameter, whatever their fibers:
+
+```lean
+theorem eq_of_two_le_rootMultiplicity (hα : Function.Injective α) (hβ : Function.Injective β)
+    {y₁ y₂ x₁ x₂ : ℝ} (h₁ : 2 ≤ (curvePoly α β u v y₁ 1).rootMultiplicity x₁)
+    (h₂ : 2 ≤ (curvePoly α β u v y₂ 1).rootMultiplicity x₂) : y₁ = y₂
+```
+
+Third, eq. (16): the velocities whose curve carries a real point of multiplicity at least `r`
+form the arrangement `Σ_r = ⋃_{|S| = n-r} (L_{α,β} + ℝ^S)`, where `coordSubspace S` is `ℝ^S`, the
+velocities supported on the input labels of `S`:
+
+```lean
+theorem collisionLocus_eq (hα : Function.Injective α) {r : ℕ} (h2 : 2 ≤ r) (hrn : r ≤ n) :
+    collisionLocus α β r =
+      ⋃ S ∈ (Finset.univ : Finset (Fin n ⊕ Fin n)).powersetCard (n - r),
+        ((splitLocus α β ⊔ coordSubspace S : Submodule ℝ _) : Set _)
+```
+
+All four are unconditional, and none of them carries the paper's `2 ≤ n`.
+
+---
+
+## What rests on the one `sorry`
+
+The package's single `sorry` is
+
+```lean
+/-- **Hanselka's Theorem 4.1** (arXiv:1610.06634): the class group of a Dedekind domain that is
+a finitely generated algebra over an algebraically closed field of characteristic zero is
+divisible. -/
+theorem HeltonVinnikov.classGroup_exists_pow_eq (k : Type*) {R : Type*} [Field k] [IsAlgClosed k]
+    [CharZero k] [CommRing R] [IsDedekindDomain R] [Algebra k R] [Algebra.FiniteType k R]
+    {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
+    ∃ D, D ^ n = C
+```
+
+in [`HeltonVinnikov/Hanselka.lean`](HeltonVinnikov/Hanselka.lean). Hanselka deduces it from the
+surjectivity of multiplication by `n` on the Jacobian of the projective model; Mathlib has no
+Jacobians, no Riemann–Roch and no Picard group of a scheme. Nothing from this project occurs in
+its statement, so what is assumed can be checked against the literature without unfolding
+anything. Everything else in the Helton–Vinnikov chain is proved — Sylvester's law for trace
+forms, Bender's lemma, Harder–Djoković, Newton–Puiseux over power and Laurent series, the
+classification of the finite extensions of `K⸨X⸩`, Dedekind's different theorem applied at real
+points, and the assembly.
+
+`#print axioms` separates the conditional results from the unconditional ones exactly:
+
+| Reaches `sorryAx` | Unconditional |
+|---|---|
+| `exists_symm_pencil`, `defect_nonneg`, `defect_eq_zero_iff` | `defect_eq_offDiagEnergy`, and everything that takes a representation as a hypothesis |
+| `sum_sq_jacobian_le`, `weighted_score_contraction`, `invFisher_le_invFisher_rootMap`, `stam` (Corollary 3.2) | `sum_sq_jacobian_balance`, paper Example 3.1, all of `Curve/Collision.lean` and `Curve/Rigidity.lean` |
+| `sum_sq_jacobian_eq_iff` (Corollary 1.3) | **`splitsIntoLines_curvePoly_iff` (Theorem 1.2)**, `splitLocus_inf_separatelyCentered`, `finrank_splitLocus` |
+| every inequality and every equality case of chapter 8, `stam_eq_iff` and `entropyPower_eq_iff` among them (Theorem 1.5) | `Equality/Hermite.lean` and `Equality/DeBruijn.lean` entire, and ten of the fourteen declarations of `Equality/EntropyConcavity.lean` |
+| the four `optimalDirection` theorems of `Geometry/EntropyCriterion.lean` | **Theorem 1.6, both halves**, and all of `Contraction/`, `Tangent/` and `Outlook/` |
+
+In particular Theorem 1.2 — the split classification — and the whole real-geometry chapter are
+proved outright, and so are Walsh's theorem (`RealRooted.conv`) and Fujie's atom theorem
+(`exists_atom_of_two_le_rootMultiplicity_conv`).
+
+---
+
+## Building
+
+Toolchain: `leanprover/lean4:v4.33.1`, Mathlib pinned at `v4.33.1` in `lakefile.toml`.
+
+```bash
+lake exe cache get      # fetch Mathlib .oleans (only needed after a fresh clone)
+lake build              # build every library
+```
+
+`lake build` prints exactly one warning:
+`HeltonVinnikov/Hanselka.lean:95:8: declaration uses 'sorry'`.
+
+Single modules and single files:
+
+```bash
+lake build FiniteFreeCurves.Curve.Defect     # one module
+lake env lean FiniteFreeCurves/Curve/Defect.lean   # typecheck one file
+```
+
+Note that `lake env lean` does **not** apply `lakefile.toml`'s `leanOptions`, so the Mathlib
+style linters and `relaxedAutoImplicit = false` are not in force there; verify with `lake build`.
+
+[Loogle](https://loogle.lean-lang.org/) is a workspace dependency, for searching Mathlib:
+
+```bash
+lake exe loogle 'Polynomial.roots'
+lake exe loogle '⊢ Polynomial.natDegree (_ * _) = _'
+```
+
+The book:
+
+```bash
+cd papers && make        # builds main.pdf with LuaLaTeX + biber
+```
+
+`make` also runs four guards that fail the build, because each catches an otherwise silent
+failure: Unicode characters `listings` cannot place, characters the mono font has no glyph for,
+content that runs off the bottom of a page, and content that runs off the right margin.
+
+---
+
+## Repository layout
+
+```
+FiniteFreeCurves.lean, FiniteFreeCurves/   the paper itself (Sections 2–8), 59 modules
+ToMathlib.lean,        ToMathlib/          general lemmas destined for Mathlib, 86 modules
+Walsh.lean,            Walsh/              Walsh's theorem: ⊞ₙ preserves real-rootedness (proved)
+Fujie.lean,            Fujie/              Fujie's atom theorem (proved)
+HeltonVinnikov.lean,   HeltonVinnikov/     the Helton–Vinnikov theorem (the one `sorry`)
+papers/                                    the book
+records/                                   session records
+```
+
+The main library follows the paper's sections, one paper concept per file:
+
+| Directory | Paper | Book | Content |
+|---|---|---|---|
+| `Polynomial/` | §2 | ch. 2 | `RealRooted`, `SimpleRooted`, root vectors, statistics, smooth roots |
+| `Convolution/` | §2 | ch. 3 | `⊞[n]`, the coefficient formula, moments, multiplicities, the symbol |
+| `Score/` | §2, §4 | ch. 4 | score, Fisher information, entropy, Hermite polynomials, the root map `Ω` and its Jacobian, Gauss–Hermite quadrature |
+| `Curve/` | §3 | ch. 5–7 | ternary forms, `curvePoly`, symmetric pencils, the defect, the split locus |
+| `Equality/` | §4 | ch. 8 | the Hermite equality case, de Bruijn, entropy concavity, entropy power |
+| `Contraction/` | §5 | ch. 9 | strict contraction of scores and of centered root distance |
+| `Tangent/` | §6 | ch. 10 | the tangent convolution at a collision, branches, discriminant |
+| `Geometry/` | §7 | ch. 11 | local equations, ordinary singularities, the arrangement, the real covering |
+| `Outlook/` | §8, App. A–B | ch. 15 | the stability conjecture, the Hermite coupling spectrum, local convergence |
+
+**Three subprojects.** Walsh's theorem, Fujie's atom theorem and the Helton–Vinnikov theorem are
+external results with substantial proofs, so each is its own Lean library with one named
+interface statement (`Walsh/Statement.lean`, `Fujie/Statement.lean`,
+`HeltonVinnikov/Statement.lean`) and its own book chapter. Exactly one module of the main library
+imports each interface and restates it in the vocabulary the rest of the library uses, so
+finishing a subproject changes nothing downstream.
+
+**`ToMathlib/`.** A lemma that is about Mathlib's own objects and nothing else does not live in
+this project's mathematics: it goes in `ToMathlib/`, in Mathlib's namespace, over the weakest
+typeclass the proof supports, in a file mirroring Mathlib's own directory tree — so the path says
+where it is to be upstreamed. It imports Mathlib and nothing else. Substantial pieces there
+include Newton–Puiseux over power and Laurent series, Harder's theorem on unimodular symmetric
+forms over `K[X]`, Sylvester's law of inertia for trace forms, and a quadratic Taylor remainder
+for `C²` maps.
+
+---
+
+## The vocabulary
+
+Mathlib's definition is used whenever one exists (so translation is `Polynomial.taylor`, dilation
+is `Polynomial.scaleRoots`, the mean is `Finset.expect`, centering is `Fintype.balance`), and
+hypotheses are kept minimal — Lean's `x/0 = 0` and the empty-`Finset` conventions usually make the
+degenerate cases come out right on their own. Root vectors are bare `Fin n → ℝ`; roots are
+Mathlib multisets; the Jacobian is an `fderiv`; ternary forms are families `ℝ → ℝ → ℝ[X]`.
+
+| Notion | Lean | Defined in |
+|---|---|---|
+| `P_α = ∏ᵢ (X − αᵢ)` | `rootPoly α` | `Polynomial/RootVector.lean` |
+| increasing roots of `p` | `sortedRoots n p` | `Polynomial/RootVector.lean` |
+| `p` splits over `ℝ` / has simple real roots | `RealRooted p` / `SimpleRooted p` | `Polynomial/RealRooted.lean` |
+| finite free convolution `p ⊞ₙ q` | `p ⊞[n] q`, i.e. `conv n p q` | `Convolution/Def.lean` |
+| score `s(α)ᵢ = ∑_{j≠i} (αᵢ−αⱼ)⁻¹` | `score α` | `Score/Def.lean` |
+| `Φₙ`, `1/Φₙ`, `χₙ`, `𝒩ₙ` | `fisherInfo`, `invFisher`, `entropy`, `entropyPower` | `Score/Information.lean` |
+| Hermite `H_{n,τ}`, heat operator | `heatPoly n τ`, `heatOp n σ` | `Score/Hermite.lean` |
+| root map `Ω(α,β)`, Jacobian `DΩ` | `rootMap α β`, `jacobian α β` | `Score/RootMap.lean` |
+| separately centered space `𝒱` | `separatelyCentered n` | `Score/Transport.lean` |
+| `h_w(·, y, t)` | `curvePoly α β u v y t` | `Curve/Form.lean` |
+| `h = det(xI − yA − tB)` | `Represents A B h` | `Curve/TernaryForm.lean` |
+| `h` is a product of `n` real lines | `SplitsIntoLines n h` | `Curve/TernaryForm.lean` |
+| the defect and the split locus | `defect`, `splitLocus` | `Curve/Defect.lean`, `Curve/Split.lean` |
+
+---
+
+## Conventions
+
+* **`lia`, never `omega`**, for `ℕ`/`ℤ` side goals — a narrow tactic documents the step as *only*
+  arithmetic and fails loudly if a later edit changes the goal's character. `grind` is reached for
+  only when a solver `lia` lacks is needed, with a comment saying which.
+* Mathlib's style linters run on this project (`weak.linter.mathlibStandardSet = true`), and
+  `relaxedAutoImplicit = false`. Linter warnings are treated as errors.
+* Every `theorem`/`def` corresponding to a numbered statement of the paper carries a docstring
+  naming it (`/-- Paper Lemma 3.4: common collapse time. -/`). That docstring is what ties the
+  Lean code, the book and the records together.
+* There is no test suite. A file compiling with no `sorry` warning is the test; `#check`/`example`
+  blocks are used while developing and removed before finishing.
+* `sorry` is allowed only as an explicit, documented stub for a planned milestone, and every open
+  one is listed in the session record.
+
+## Reading further
+
+* The book's Chapter 1 has the dependency graph of the formalization and the milestone order;
+  Appendix A.1.1 maps every numbered paper statement to a Lean name, and A.1.3 lists every file.
+* `records/` is the first place to look for a Mathlib name already confirmed or found missing;
+  `CLAUDE.md` collects the pitfalls found at this Mathlib version.

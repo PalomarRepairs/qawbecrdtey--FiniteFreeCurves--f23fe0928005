@@ -103,8 +103,7 @@ theorem isHermiteRoots_iff_exists (hτ : 0 ≤ τ) :
 /-- The root vector of `H_{n,1}` has pairwise distinct coordinates. -/
 theorem injective_sortedRoots_heatPoly_one (n : ℕ) :
     Function.Injective (sortedRoots n (heatPoly n 1)) :=
-  ((strictMono_sortedRoots_iff (natDegree_heatPoly n 1)
-    (realRooted_heatPoly zero_le_one)).2 (simpleRooted_heatPoly one_pos).nodup).injective
+  injective_sortedRoots_heatPoly one_pos
 
 /-- A Hermite root vector with a positive parameter has pairwise distinct coordinates. -/
 theorem IsHermiteRoots.injective (h : IsHermiteRoots α τ) (hτ : 0 < τ) :
@@ -127,9 +126,7 @@ theorem IsHermiteRoots.score_eq_smul (h : IsHermiteRoots α τ) (hα : Function.
     score α = (2 * τ)⁻¹ • Fintype.balance α := by
   obtain ⟨m, hm⟩ := h
   have hroot : ∀ i, (heatPoly n τ).eval (α i + m) = 0 := fun i ↦ by
-    have h0 : (rootPoly α).eval (α i) = 0 := by
-      rw [eval_rootPoly]
-      exact prod_eq_zero (mem_univ i) (sub_self _)
+    have h0 : (rootPoly α).eval (α i) = 0 := eval_rootPoly_self α i
     rwa [hm, taylor_eval] at h0
   have hderiv : ∀ i, (derivative (heatPoly n τ)).eval (α i + m) ≠ 0 := fun i ↦ by
     have h0 := eval_derivative_rootPoly_ne_zero hα i
