@@ -2,6 +2,7 @@ module
 
 public import FiniteFreeCurves.Score.Def
 public import FiniteFreeCurves.Score.Hermite
+public import FiniteFreeCurves.Score.HermiteRoots
 public import FiniteFreeCurves.Score.RootMap
 
 import Mathlib.Data.Fin.Tuple.Sort
@@ -66,6 +67,12 @@ noncomputable def heatFlow (r : Fin n → ℝ) (σ : ℝ) : Fin n → ℝ :=
 /-- At time `0` the heat flow of a sorted root vector is the root vector itself. -/
 theorem heatFlow_zero {r : Fin n → ℝ} (hr : Monotone r) : heatFlow r 0 = r := by
   simp [heatFlow, heatOp_zero, sortedRoots_rootPoly hr]
+
+/-- At time `0` the heat flow sorts the coordinates of `r`. Unlike `heatFlow_zero` this needs
+no hypothesis, which is what lets a statistic invariant under permutations — the entropy, say —
+be read at time `0` for an arbitrary `r` (`Equality/EntropyConcavity.lean`). -/
+theorem heatFlow_zero_eq_comp_sort (r : Fin n → ℝ) : heatFlow r 0 = r ∘ Tuple.sort r := by
+  rw [heatFlow, heatOp_zero, LinearMap.id_apply, sortedRoots_rootPoly_comp_sort]
 
 /-- The coefficients of `heatOp n σ p` are polynomial functions of `σ`. -/
 theorem contDiff_coeff_heatOp (p : ℝ[X]) (m : ℕ) :
@@ -138,6 +145,73 @@ theorem hasDerivAt_heatFlow {r : Fin n → ℝ} (hr : StrictMono r) :
   rw [score_eq_derivative_ratio hinj i, (hasDerivAt_eval_heatOp _ _).deriv]
   have := eval_derivative_rootPoly_ne_zero hinj i
   field_simp
+
+/-! ### The flow property and the velocity at a positive time -/
+
+/-- For `σ ≥ 0` the heat flow of `r` stays real-rooted: `exp(-(σ/2) ∂²) P_r` is
+`P_r ⊞[n] H_{n,σ}` and both factors are. -/
+theorem realRooted_heatOp_rootPoly (r : Fin n → ℝ) {σ : ℝ} (hσ : 0 ≤ σ) :
+    RealRooted (heatOp n σ (rootPoly r)) := by
+  rw [← conv_heatPoly (natDegree_rootPoly r).le]
+  exact (realRooted_rootPoly r).conv (realRooted_heatPoly hσ) (natDegree_rootPoly r)
+    (natDegree_heatPoly n σ)
+
+/-- For `σ > 0` the heat flow of *any* `r` is simple: `H_{n,σ}` has simple roots, so Fujie's
+theorem makes `P_r ⊞[n] H_{n,σ}` simple whatever `r` is. This is the smoothing property of the
+heat flow, and it is what lets the de Bruijn identity be differentiated at every positive time
+(`Equality/DeBruijn.lean`) with no hypothesis on the initial vector. -/
+theorem simpleRooted_heatOp_rootPoly (r : Fin n → ℝ) {σ : ℝ} (hσ : 0 < σ) :
+    SimpleRooted (heatOp n σ (rootPoly r)) := by
+  rw [← conv_heatPoly (natDegree_rootPoly r).le]
+  exact SimpleRooted.conv_of_right (realRooted_rootPoly r) (simpleRooted_heatPoly hσ)
+    (natDegree_rootPoly r) (natDegree_heatPoly n σ)
+
+/-- Wherever the flowed polynomial is simple, the heat flow is strictly increasing. -/
+theorem strictMono_heatFlow {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : SimpleRooted (heatOp n σ (rootPoly r))) : StrictMono (heatFlow r σ) :=
+  (strictMono_sortedRoots_iff (natDegree_heatOp_rootPoly r σ) hσ.realRooted).2 hσ.nodup
+
+/-- For `σ > 0` the heat flow of *any* root vector has pairwise distinct coordinates. -/
+theorem injective_heatFlow (r : Fin n → ℝ) {σ : ℝ} (hσ : 0 < σ) :
+    Function.Injective (heatFlow r σ) :=
+  (strictMono_heatFlow (simpleRooted_heatOp_rootPoly r hσ)).injective
+
+/-- `P` of the flowed vector is the flowed polynomial, as soon as the latter is real-rooted. -/
+theorem rootPoly_heatFlow {r : Fin n → ℝ} {σ : ℝ} (hσ : RealRooted (heatOp n σ (rootPoly r))) :
+    rootPoly (heatFlow r σ) = heatOp n σ (rootPoly r) :=
+  rootPoly_sortedRoots (heatOp_monic (rootPoly_monic r) σ) (natDegree_heatOp_rootPoly r σ) hσ
+
+/-- The heat flow is increasingly ordered, being a `sortedRoots`. -/
+theorem monotone_heatFlow {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : RealRooted (heatOp n σ (rootPoly r))) : Monotone (heatFlow r σ) :=
+  sortedRoots_monotone (by
+    rw [← hσ.natDegree_eq_card_roots, natDegree_heatOp_rootPoly])
+
+/-- The flow property `heatFlow (heatFlow r σ) t = heatFlow r (t + σ)`: the exponential law
+`heatOp_heatOp` of the heat operator, read on root vectors. -/
+theorem heatFlow_heatFlow {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : RealRooted (heatOp n σ (rootPoly r))) (t : ℝ) :
+    heatFlow (heatFlow r σ) t = heatFlow r (t + σ) := by
+  unfold heatFlow
+  rw [rootPoly_sortedRoots (heatOp_monic (rootPoly_monic r) σ) (natDegree_heatOp_rootPoly r σ) hσ,
+    heatOp_heatOp (by rw [natDegree_rootPoly]; lia)]
+
+/-- Paper, Appendix A after eq. (113), at an arbitrary time: wherever the flowed polynomial is
+simple, the velocity of the heat flow is the score of the flowed vector. The hypothesis holds
+at every `σ > 0` (`simpleRooted_heatOp_rootPoly`) and at `σ = 0` for a simple `r`; unlike
+`hasDerivAt_heatFlow` it needs no ordering hypothesis, because `heatFlow r σ` is sorted by
+construction. -/
+theorem hasDerivAt_heatFlow_of_simpleRooted {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : SimpleRooted (heatOp n σ (rootPoly r))) :
+    HasDerivAt (heatFlow r) (score (heatFlow r σ)) σ := by
+  have hmono : StrictMono (heatFlow r σ) := strictMono_heatFlow hσ
+  have heq : heatFlow r = fun s ↦ heatFlow (heatFlow r σ) (s - σ) := by
+    funext s
+    rw [heatFlow_heatFlow hσ.realRooted, sub_add_cancel]
+  have key : HasDerivAt (fun s ↦ heatFlow (heatFlow r σ) (s - σ)) (score (heatFlow r σ)) σ := by
+    simpa [Function.comp_def] using
+      (hasDerivAt_heatFlow hmono).scomp_of_eq σ ((hasDerivAt_id σ).sub_const σ) (by simp)
+  exact key.congr_of_eventuallyEq (Eventually.of_forall (congrFun heq))
 
 /-! ### The separately centered space -/
 

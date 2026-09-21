@@ -81,6 +81,15 @@ theorem pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
     hd, hc1, hc2, add_comm k m]
   field_simp
 
+/-- Convolution with the point mass at the origin is the identity, in root-vector form:
+`P_0 = Xⁿ` is the unit of `⊞[n]` on polynomials of degree `≤ n`. -/
+theorem rootPoly_zero_conv {q : K[X]} (hq : q.natDegree ≤ n) :
+    rootPoly (0 : Fin n → K) ⊞[n] q = q := by
+  have h : rootPoly (0 : Fin n → K) = (X - C (0 : K)) ^ n := by
+    rw [rootPoly]
+    simp
+  rw [h, pow_X_sub_C_conv 0 hq, neg_zero, taylor_zero]
+
 /-- Evaluated form: `((X - a)ⁿ ⊞[n] q)(x) = q(x - a)`. -/
 theorem eval_pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) (x : K) :
     ((X - C a) ^ n ⊞[n] q).eval x = q.eval (x - a) := by

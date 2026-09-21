@@ -35,9 +35,9 @@ theorem heatPoly_succ (n : ℕ) (τ : K) :
     heatPoly (n + 1) τ = X * heatPoly n τ - τ • derivative (heatPoly n τ)
 theorem derivative_heatPoly (n : ℕ) (τ : K) :
     derivative (heatPoly (n + 1) τ) = ((n : K) + 1) • heatPoly n τ
-/-- Paper eq. (5): the dilation formula `H_{n,c²} = cⁿ Hₙ(X / c)`. -/
-theorem heatPoly_sq_eq_scaleRoots (n : ℕ) (c : K) :
-    heatPoly n (c ^ 2) = (heatPoly n 1).scaleRoots c
+/-- Paper eq. (5): dilating by `c` multiplies the heat parameter by `c²`. -/
+theorem scaleRoots_heatPoly (n : ℕ) (τ c : K) :
+    (heatPoly n τ).scaleRoots c = heatPoly n (c ^ 2 * τ)
 /-- Paper eq. (109): convolution with `H_{n,σ}` is the heat operator. -/
 theorem conv_heatPoly {p : K[X]} (hp : p.natDegree ≤ n) (σ : K) :
     p ⊞[n] heatPoly n σ = heatOp n σ p
@@ -57,10 +57,15 @@ preserves degree and leading coefficient), \lean{heatPoly_ode} and \lean{eq_heat
 the roots. Everything is over an arbitrary field of characteristic zero, like \lean{conv}. The
 route differs from the plan: the semigroup law is proved by uniqueness for the Hermite equation,
 not through the symbol, and the exponential law of the operator is deduced from it. The
-dilation formula is stated with Mathlib's \lean{scaleRoots} and the parameter $c^2$, so that it
-needs no square root and no hypothesis on $c$; over $\R$ it gives the paper's
-$H_{n,\tau}=\tau^{n/2}\He_n(x/\sqrt\tau)$ with $c=\sqrt\tau$
-(\lean{heatPoly_eq_scaleRoots_sqrt}, \file{Score/HermiteRoots.lean})}{records/20260917_064020}
+dilation formula is stated with Mathlib's \lean{scaleRoots} and the parameter $c^2\tau$, so that
+it needs no square root and no hypothesis on $c$; over $\R$ it gives the paper's
+$H_{n,\tau}=\tau^{n/2}\He_n(x/\sqrt\tau)$ with $\tau=1$ and $c=\sqrt\tau$
+(\lean{heatPoly_eq_scaleRoots_sqrt}, \file{Score/HermiteRoots.lean}). It was stated at
+$\tau=1$ until \file{records/20260921_003521}, which needed the general parameter for the
+dilations of \cref{ch:equality} and generalized it in place, and which added
+\lean{heatOp_taylor}, the heat operator commuting with a Taylor shift --- both are polynomials
+in $\partial$ --- so that a \emph{translated} heat polynomial is again one after a further step
+of the flow}{records/20260917_064020}
 \end{milestone}
 
 The semigroup law is the finite free analogue of ``Gaussian plus independent Gaussian is

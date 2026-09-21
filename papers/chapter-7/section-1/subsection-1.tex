@@ -26,23 +26,56 @@ paper (pure translations collide at infinity).
 
 \begin{milestone}[label=ms:lemma33]{Lemma 3.3}{FiniteFreeCurves/Curve/Collision.lean}
 \begin{lstlisting}
+/-- The incidence count for one of the two inputs: at two non-proportional parameters the
+blocks on which the moving vector `y ρ + t ω` is constant meet in at most one index. -/
+theorem card_add_card_le_of_mul_ne_mul {ρ ω : Fin n → ℝ} (hρ : Function.Injective ρ)
+    {y₁ t₁ y₂ t₂ : ℝ} (hne : y₁ * t₂ ≠ y₂ * t₁) (a₁ a₂ : ℝ) :
+    #{i | (y₁ • ρ + t₁ • ω) i = a₁} + #{i | (y₂ • ρ + t₂ • ω) i = a₂} ≤ n + 1
+
 /-- Paper Lemma 3.3: uniqueness of the real collision parameter. Two parameters at which the
 fiber has a repeated root are proportional. -/
 theorem collision_param_unique (hα : Function.Injective α) (hβ : Function.Injective β)
-    {y₁ t₁ y₂ t₂ : ℝ} (h₁ : (y₁, t₁) ≠ 0) (h₂ : (y₂, t₂) ≠ 0)
+    {y₁ t₁ y₂ t₂ : ℝ}
     (hc₁ : ¬ (curvePoly α β u v y₁ t₁).roots.Nodup)
     (hc₂ : ¬ (curvePoly α β u v y₂ t₂).roots.Nodup) :
     y₁ * t₂ = y₂ * t₁
+
+/-- The same in the affine chart `y = 1`, the form the rest of the chapter uses. -/
+theorem collision_time_unique (hα : Function.Injective α) (hβ : Function.Injective β)
+    {t₁ t₂ : ℝ}
+    (hc₁ : ¬ (rootPoly (α + t₁ • u) ⊞[n] rootPoly (β + t₁ • v)).roots.Nodup)
+    (hc₂ : ¬ (rootPoly (α + t₂ • u) ⊞[n] rootPoly (β + t₂ • v)).roots.Nodup) :
+    t₁ = t₂
 \end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:curvepoly}; \cref{cor:fujie-simple}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:curvepoly}, \ms{ms:conv-atoms}; \cref{cor:fujie-simple}.}\\
+\statusdone{all three, in \file{FiniteFreeCurves/Curve/Collision.lean}; unconditional
+(\lean{#print axioms} reports no \lean{sorryAx})}{records/20260919_154912}
 \end{milestone}
 
 \begin{leannote}
 $\PP^1(\R)$ does not appear in the statement: ``at most one point of $\PP^1(\R)$'' is rendered as
 ``any two parameters with a collision are proportional''. This avoids Mathlib's
-\lean{Projectivization} in a lemma that is used a dozen times downstream, and it is also the form
+\lean{Projectivization} in a lemma that is used throughout the chapter, and it is also the form
 in which the proof naturally ends (``a linear form vanishing at two non-proportional points is
-zero''). The hypothesis $(y,t)\ne0$ is needed because the fiber at $(0,0)$ is $x^n$, which has a
-repeated root for trivial reasons.
+zero'').
+
+The first draft of the box also carried $(y_\ell,t_\ell)\ne0$, because the fiber at the origin is
+$x^n$, which has a repeated root for trivial reasons. Those two hypotheses were dropped when the
+box was proved: the conclusion $y_1t_2=y_2t_1$ is \emph{true} at the origin, since both sides are
+then $0$, so the degenerate parameter is harmless rather than excluded. This is the project's
+rule of checking whether a hypothesis is part of a statement before adding it
+(\cref{ssec:intro-rules}), and it saves every call site a side condition. What remains of the
+distinction is that ``at most one point of $\PP^1(\R)$'' is the statement restricted to nonzero
+parameters, which is what the Lean statement gives.
+
+Fujie's theorem enters as \lean{exists_collision_blocks_of_not_nodup} in
+\file{FiniteFreeCurves/Convolution/Atoms.lean} (Milestone~\ms{ms:conv-atoms}), the root-vector
+form of the second sentence of \cref{cor:fujie-simple}: a repeated root of
+$P_\rho\ffc P_\sigma$ produces two values $a$, $b$ whose \emph{blocks} $\{i:\rho_i=a\}$ and
+$\{j:\sigma_j=b\}$ have at least $n+2$ elements together, which is what an incidence count
+needs. The exact multiplicity $m+k-n$ that Fujie's statement gives is discarded, as the paper
+says it may be; it stays reachable, because every consumer also sees
+\lean{exists_atom_of_two_le_rootMultiplicity_conv} itself through the same import. The block
+sizes are counted by \lean{rootMultiplicity_rootPoly} (Milestone~\ms{ms:rootpoly}), the
+multiplicity of $a$ in $P_\rho$ as the number of coordinates of $\rho$ equal to $a$.
 \end{leannote}

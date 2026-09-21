@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.SemiringInverse
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 
 @[expose] public section
@@ -18,10 +18,12 @@ Destined for `Mathlib/LinearAlgebra/Matrix/Trace.lean`:
   matrix with `Uᵀ * U = 1`;
 * `Matrix.sum_sq_apply_conj`: the same invariance written on the entry sums.
 
-The last two need `U * Uᵀ = 1`, obtained from `Matrix.mul_eq_one_comm`, which lives in
-`Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean`, and the second needs `Matrix.IsSymm`
-from `Mathlib/LinearAlgebra/Matrix/Symmetric.lean`; merging them in either of those files
-instead of in `Trace.lean` costs nothing. The first only needs the definition of the trace.
+The last two need `U * Uᵀ = 1`, obtained from `mul_eq_one_comm`, whose `IsStablyFiniteRing`
+instance for a commutative ring is in `Mathlib/LinearAlgebra/Matrix/SemiringInverse.lean`, and
+the second needs `Matrix.IsSymm` from `Mathlib/LinearAlgebra/Matrix/Symmetric.lean`; merging
+them into `Trace.lean` costs those two imports, and neither of those two files imports
+`Trace.lean`, so there is no cycle (and merging in either of them instead would cost
+`Trace.lean`). The first only needs the definition of the trace.
 -/
 
 namespace Matrix

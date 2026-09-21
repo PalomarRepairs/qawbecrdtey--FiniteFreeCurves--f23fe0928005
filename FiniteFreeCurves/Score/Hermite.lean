@@ -2,6 +2,7 @@ module
 
 public import FiniteFreeCurves.Convolution.Symbol
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
+public import ToMathlib.Algebra.Polynomial.Taylor
 public import ToMathlib.RingTheory.Polynomial.Hermite.Basic
 public import ToMathlib.RingTheory.Polynomial.ScaleRoots
 
@@ -116,6 +117,14 @@ theorem heatOp_frozen {m : ℕ} (σ : K) (q p : K[X]) :
     heatOp n σ (frozen m q p) = frozen m q (heatOp n σ p) := by
   simp only [frozen, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.pow_apply, map_sum,
     map_smul, iterate_derivative_heatOp]
+
+omit [CharZero K] in
+/-- The heat operator commutes with every Taylor shift: both are polynomials in `∂`. This is
+what makes a *translated* heat polynomial again a translated heat polynomial after another
+step of the flow (`Equality/Hermite.lean`). -/
+theorem heatOp_taylor (σ m : K) (p : K[X]) :
+    heatOp n σ (taylor m p) = taylor m (heatOp n σ p) := by
+  simp only [heatOp_apply, map_sum, map_smul, iterate_derivative_taylor]
 
 omit [CharZero K] in
 /-- On polynomials of degree `≤ 2n + 1` the `(n + 1)`-th term of the sum vanishes. -/
@@ -318,31 +327,31 @@ theorem heatPoly_one (n : ℕ) : heatPoly n (1 : K) = (hermite n).map (Int.castR
 
 /-! ### Dilation: the paper's definition of `H_{n,τ}` -/
 
-/-- Paper eq. (5): `H_{n,c²} = cⁿ H_{n,1}(X / c)`, the dilation of `H_{n,1}` by `c` (Mathlib's
-`scaleRoots`). With `c = √τ` this is the paper's definition `H_{n,τ} = τ^{n/2} Heₙ(x/√τ)`
-(`heatPoly_eq_scaleRoots_sqrt`, `Score/HermiteRoots.lean`). The parameter `c²` avoids the square
-root and makes the identity hold for every `c`: at `c = 0` both sides are `Xⁿ`. For `c ≠ 0` it is
-the uniqueness of the Hermite equation, which dilation by `c` carries to parameter `c²`. -/
-theorem heatPoly_sq_eq_scaleRoots (n : ℕ) (c : K) :
-    heatPoly n (c ^ 2) = (heatPoly n 1).scaleRoots c := by
+/-- Dilating a heat polynomial multiplies its parameter by `c²`:
+`(H_{n,τ}).scaleRoots c = H_{n,c²τ}`. With `τ = 1` and `c = √τ` this is the paper's definition
+`H_{n,τ} = τ^{n/2} Heₙ(x/√τ)` of eq. (5) (`heatPoly_eq_scaleRoots_sqrt`,
+`Score/HermiteRoots.lean`); the parameter `c²` avoids the square root and makes the identity
+hold for every `c`, at `c = 0` too, where both sides are `Xⁿ`. For `c ≠ 0` it is the uniqueness
+of the Hermite equation, which dilation by `c` carries from parameter `τ` to `c²τ`. -/
+theorem scaleRoots_heatPoly (n : ℕ) (τ c : K) :
+    (heatPoly n τ).scaleRoots c = heatPoly n (c ^ 2 * τ) := by
   rcases eq_or_ne c 0 with rfl | hc
-  · rw [zero_pow two_ne_zero, heatPoly_zero_right]
+  · rw [zero_pow two_ne_zero, zero_mul, heatPoly_zero_right]
     ext i
     rw [coeff_scaleRoots, natDegree_heatPoly, coeff_X_pow]
     rcases lt_trichotomy i n with hi | rfl | hi
     · rw [if_neg hi.ne, zero_pow (by lia), mul_zero]
-    · have := (heatPoly_monic (K := K) i 1).coeff_natDegree
+    · have := (heatPoly_monic (K := K) i τ).coeff_natDegree
       rw [natDegree_heatPoly] at this
       simp [this]
     · rw [if_neg hi.ne', coeff_eq_zero_of_natDegree_lt (by rw [natDegree_heatPoly]; exact hi),
         zero_mul]
-  symm
-  refine eq_heatPoly_of_ode ((monic_scaleRoots_iff c).2 (heatPoly_monic n 1))
+  refine eq_heatPoly_of_ode ((monic_scaleRoots_iff c).2 (heatPoly_monic n τ))
     (by rw [natDegree_scaleRoots, natDegree_heatPoly]) ?_
   rw [scaleRoots_eq_smul_comp _ hc, natDegree_heatPoly]
-  set p := heatPoly n (1 : K) with hp
-  have h := heatPoly_ode n (1 : K)
-  rw [← hp, one_smul] at h
+  set p := heatPoly n τ with hp
+  have h := heatPoly_ode n τ
+  rw [← hp] at h
   have hd : ∀ q : K[X], derivative (q.comp (C c⁻¹ * X)) =
       C c⁻¹ * (derivative q).comp (C c⁻¹ * X) := fun q ↦ by
     rw [derivative_comp]
@@ -354,9 +363,9 @@ theorem heatPoly_sq_eq_scaleRoots (n : ℕ) (c : K) :
     congr 1
     field_simp
   simp only [derivative_smul, derivative_C_mul, hd]
-  simp only [smul_eq_C_mul, C_pow]
+  simp only [smul_eq_C_mul, C_pow, C_mul]
   linear_combination (C c ^ n) * key +
-    (C c ^ n * (derivative (derivative p)).comp (C c⁻¹ * X)) * hC
+    (C c ^ n * C τ * (derivative (derivative p)).comp (C c⁻¹ * X)) * hC
 
 /-! ### Two coefficients -/
 

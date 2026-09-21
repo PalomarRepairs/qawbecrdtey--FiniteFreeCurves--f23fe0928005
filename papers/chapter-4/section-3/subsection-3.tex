@@ -61,5 +61,8 @@ and \lean{simpleRooted_of_natDegree_le_card_roots_toFinset} closes. The statemen
 use distinctness hold for $\tau\ge0$ (at $\tau=0$ the polynomial is $x^n$), and are stated so;
 the variance needs $1\le n$ because for $n=0$ its left side is $0$ and its right side $-\tau$.
 The Fisher information statement is named \lean{fisherInfo_sortedRoots_heatPoly}, like its
-neighbours}{records/20260917_064020}
+neighbours. \file{records/20260921_003521} added \lean{sortedRoots_heatPoly_eq_smul}: the root
+vector of $H_{n,\tau}$ is $\sqrt\tau$ times that of $H_{n,1}$, so the roots of the heat
+polynomials form one ray and every statistic of them follows from the case $\tau=1$ and the
+scaling laws (\cref{ssec:eq-hermite}).}{records/20260917_064020}
 \end{milestone}

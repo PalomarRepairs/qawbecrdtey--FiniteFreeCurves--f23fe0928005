@@ -50,6 +50,12 @@ theorem SimpleRooted.conv_of_left {p q : ℝ[X]} (hp : SimpleRooted p) (hq : Rea
     (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q)
 theorem SimpleRooted.conv_of_right {p q : ℝ[X]} (hp : RealRooted p) (hq : SimpleRooted q)
     (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q)
+
+/-- The second sentence of the corollary, in root-vector form: a repeated root of
+`P_ρ ⊞[n] P_σ` comes from two blocks with at least `n + 2` elements together. -/
+theorem exists_collision_blocks_of_not_nodup {ρ σ : Fin n → ℝ}
+    (h : ¬ (rootPoly ρ ⊞[n] rootPoly σ).roots.Nodup) :
+    ∃ a b : ℝ, n + 2 ≤ #{i | ρ i = a} + #{i | σ i = b}
 \end{lstlisting}
 \deps{Milestones~\ms{ms:realrooted}, \ms{ms:conv-def}, \ms{ms:conv-algebra} (commutativity),
 \ms{ms:fujie-thm} (\cref{thm:fujie}(ii), through
@@ -66,5 +72,13 @@ $m+k=n+r\ge n+2$ contradicts $m\le1$, $k\le n$
 that made the exact multiplicity of a collision, which \cref{ch:contraction} and
 \cref{ch:collision} need, unreachable downstream. Strengthening it to $m+k=n+r$ turned it into a
 word-for-word copy of the atom theorem, so it was dropped instead
-(\file{records/20260915_145524}); see \cref{ssec:fujie-consumers}}{records/20260915_053916}
+(\file{records/20260915_145524}); see \cref{ssec:fujie-consumers}.
+\lean{exists_collision_blocks_of_not_nodup}, added in \file{records/20260919_154912} for the
+incidence count of \cref{ssec:split-lemma33}, is \emph{not} that dropped declaration
+returning: it is the passage to root vectors, where a multiplicity becomes the cardinality
+$\#\{i:\rho_i=a\}$ of a block (\lean{rootMultiplicity_rootPoly},
+Milestone~\ms{ms:rootpoly}), which is real work and is what an incidence argument counts; and
+it hides nothing, since the exact multiplicity is still reachable through
+\lean{exists_atom_of_two_le_rootMultiplicity_conv}, which every consumer sees through the same
+import}{records/20260915_053916}
 \end{milestone}

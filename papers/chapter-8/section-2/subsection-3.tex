@@ -9,62 +9,113 @@ with equality if and only if $p,q$ are independently translated Hermite polynomi
 same variance.
 \end{theorem}
 
-\begin{proof}
-Interpolate from $\Hcheck$ at $t=0$ to the inputs at $t=1$: for $0\le t\le1$ put
-\[
-  p_t=\sqrt t*p\ffc\sqrt{1-t}*\Hcheck,\qquad q_t=\sqrt t*q\ffc\sqrt{1-t}*\Hcheck,\qquad
-  r_t=\sqrt\lambda*p_t\ffc\sqrt{1-\lambda}*q_t,
-\]
-and $F(t)=\Ent[r_t]-\lambda\Ent[p_t]-(1-\lambda)\Ent[q_t]$. The semigroup law gives
-$r_t=\sqrt t*r_1\ffc\sqrt{1-t}*\Hcheck$. At $t=0$ all three are $\Hcheck$, so $F(0)=0$. Each
-of $p_t,q_t,r_t$ is simple for $t<1$ (convolution with the simple $\Hcheck$, \cref{cor:fujie-simple})
-and at $t=1$ (the inputs are simple), so $F$ is continuous on $[0,1]$ and differentiable on
-$(0,1)$. Factoring $\sqrt t$ out by dilation covariance, $p_t=\sqrt t*(p\ffc\sqrt{\epsilon_t}*\Hcheck)$
-with $\epsilon_t=(1-t)/t$, and the scaling laws with de Bruijn give
-$\frac d{dt}\Ent[p_t]=\frac1{2t}-\frac1{2t}\Fisher(p_t)$; the same for $q_t$ and $r_t$. Hence
-\begin{equation}\label{eq:60}
-  F'(t)=\frac1{2t}\bigl(\lambda\Fisher(p_t)+(1-\lambda)\Fisher(q_t)-\Fisher(r_t)\bigr)\ge0
-\end{equation}
-by \eqref{eq:53}. So $F(1)\ge F(0)=0$, which is \eqref{eq:56}.
+The paper interpolates from a common unit-variance Hermite polynomial at $t=0$ to the prescribed
+inputs at $t=1$ along $p_t=\sqrt t*p\ffc\sqrt{1-t}*\Hcheck$, and differentiates the entropy
+defect $F(t)=\Ent[r_t]-\lambda\Ent[p_t]-(1-\lambda)\Ent[q_t]$ of its eq.~(59). The formalization
+runs the same interpolation in \emph{heat time}, and the change pays for itself several times
+over.
 
-If $F(1)=0$, the nondecreasing $F$ vanishes on $[0,1]$, so $F'=0$ on $(0,1)$: equality in
-\eqref{eq:53} for $p_t,q_t$. Letting $t\uparrow1$, continuity of scores on the simple locus gives
-equality in \eqref{eq:53} for $p,q$, and \cref{cor:weighted-fisher-eq} concludes. Conversely
-equal-variance Hermite inputs make every polynomial in sight Hermite of the same variance, so
-$F\equiv0$.
+Substitute $t=1/(1+\sigma)$, so that the paper's $\epsilon_t=(1-t)/t$ is $\sigma$, and factor the
+dilation $\sqrt t$ out of each of $p_t,q_t,r_t$ --- which the paper does too, in its eq.~(60).
+Each of the three entropies then picks up the same $\log\sqrt t$, and the three cancel because
+the weights sum to $1$. What is left is
+\begin{equation}\label{eq:59}
+  G(\sigma)=\Ent[L_{\sigma}\rho]-\lambda\Ent[L_{\sigma}\alpha]-(1-\lambda)\Ent[L_{\sigma}\beta],
+  \qquad\rho=\Omega(\sqrt\lambda\alpha,\sqrt{1-\lambda}\beta),\ \sigma\in[0,\infty),
+\end{equation}
+where $L_{\sigma}$ is the heat flow. No square root of the variable survives, and that is the
+point: the paper's $p_t$ is not differentiable at $t=0$, and its endpoint continuity is the
+delicate step of the argument.
+
+\begin{proof}
+The heat flow commutes with the weighted convolution,
+$L_{\sigma}\rho=\Omega(\sqrt\lambda L_{\sigma}\alpha,\sqrt{1-\lambda}L_{\sigma}\beta)$: the two
+dilations turn the heat parameter $\sigma$ into $\lambda\sigma$ and $(1-\lambda)\sigma$, and the
+semigroup law adds them back to $\sigma$. So by de Bruijn and \eqref{eq:53},
+\begin{equation}\label{eq:60}
+  G'(\sigma)=\frac{n-1}2\bigl(\Fisher(L_{\sigma}\rho)-\lambda\Fisher(L_{\sigma}\alpha)
+    -(1-\lambda)\Fisher(L_{\sigma}\beta)\bigr)\le0 ,
+\end{equation}
+and $G$ is continuous at $\sigma=0$ by \cref{thm:roots-smooth}, so $G$ is antitone on
+$[0,\infty)$.
+
+It remains to see that $G(\sigma)\to0$. Dilate the flow back to unit heat parameter: for
+$\sigma>0$ and $c=\sigma^{-1/2}$ one has $\Omega(cx,\check h)=c\,L_{\sigma}x$ for every $x$,
+where $\check h$ is the root vector of $H_{n,1}$, so $G(\sigma)=g(\sigma^{-1/2})$ with
+\[
+  g(c)=\Ent[\Omega(c\rho,\check h)]-\lambda\Ent[\Omega(c\alpha,\check h)]
+    -(1-\lambda)\Ent[\Omega(c\beta,\check h)]
+\]
+--- the three $\log c$ again cancelling. Now $\Omega(0,\check h)=\check h$ is \emph{simple}, so
+\cref{thm:roots-smooth} applies at $c=0$ as well: $g$ is continuous there, and
+$g(0)=(1-\lambda-(1-\lambda))\Ent[\check h]=0$. Hence $0=\lim G\le G(0)$, which is \eqref{eq:56}.
+
+If $G(0)=0$ then $G$, being antitone with limit $0$, vanishes identically on $[0,\infty)$; so
+$G'(\sigma)=0$ at every $\sigma>0$, which by \eqref{eq:60} is equality in \eqref{eq:53} for
+$L_{\sigma}\alpha$ and $L_{\sigma}\beta$. Take $\sigma=1$: \cref{cor:weighted-fisher-eq} makes
+$L_1\alpha$ and $L_1\beta$ Hermite with a common parameter $\tau$, and the heat step is then
+cancelled (\cref{ssec:eq-hermite}), leaving $\alpha$ and $\beta$ Hermite with the common
+parameter $\tau-1$, positive by \lean{IsHermiteRoots.pos}. Conversely, equal-parameter Hermite
+inputs make $\rho$ Hermite of that same parameter, and all three entropies are then equal.
 \end{proof}
+
+\begin{leannote}
+\textbf{No limit $t\uparrow1$ is taken.} The paper lets $t\uparrow1$ and appeals to continuity of
+the score on the simple locus to recover equality in \eqref{eq:53} for $p,q$ themselves. Here the
+derivative vanishes at every positive time, so one value suffices, and the passage from
+$L_1\alpha$ back to $\alpha$ is algebraic: the heat operator is invertible.
+
+Three of the file's declarations are unconditional --- the flow identity
+\lean{heatFlow_rootMap_sqrt_smul}, the derivative \lean{hasDerivAt_entropyDefect} and the limit
+\lean{tendsto_entropyDefect_atTop}. The Helton--Vinnikov assumption enters only through the sign
+of the derivative, that is through \eqref{eq:53}.
+
+The analytic bookkeeping is Mathlib's \lean{antitoneOn_of_deriv_nonpos} on the convex set
+$[0,\infty)$, whose interior is $(0,\infty)$; continuity at the left endpoint is
+\lean{continuousAt_entropy_heatFlow} and differentiability in the interior is de Bruijn. Only
+the limit at infinity and the equality case carry a hypothesis on $n$: the concavity inequality,
+the antitonicity and the sign of the derivative do not, because below degree two all three
+entropies and all three Fisher informations vanish (\lean{entropy_of_le_one},
+\lean{fisherInfo_of_le_one}).
+\end{leannote}
 
 \begin{milestone}[label=ms:thm43]{Theorem 4.3}{FiniteFreeCurves/Equality/EntropyConcavity.lean}
 \begin{lstlisting}
-/-- The interpolation `p_t = √t ∗ p ⊞ √(1-t) ∗ Ȟₙ` on root vectors. -/
-noncomputable def hermiteInterp (α : Fin n → ℝ) (t : ℝ) : Fin n → ℝ :=
-  rootMap (Real.sqrt t • α) (Real.sqrt (1 - t) • sortedRoots n (heatPoly n (1 / (n - 1))))
+/-- The heat flow commutes with the weighted convolution. -/
+theorem heatFlow_rootMap_sqrt_smul (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) {σ : ℝ}
+    (hσ : 0 ≤ σ) (α β : Fin n → ℝ) :
+    heatFlow (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) σ =
+      rootMap (Real.sqrt a • heatFlow α σ) (Real.sqrt b • heatFlow β σ)
 
-theorem hasDerivAt_entropy_hermiteInterp (hn : 2 ≤ n) (hα : Function.Injective α)
-    {t : ℝ} (h0 : 0 < t) (h1 : t < 1) :
-    HasDerivAt (fun t => entropy (hermiteInterp α t))
-      (1 / (2 * t) - fisherInfo (hermiteInterp α t) / (2 * t)) t
+/-- Paper eq. (59) in heat time. -/
+noncomputable def entropyDefect (a b : ℝ) (α β : Fin n → ℝ) (σ : ℝ) : ℝ :=
+  entropy (heatFlow (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) σ)
+    - a * entropy (heatFlow α σ) - b * entropy (heatFlow β σ)
+
+theorem tendsto_entropyDefect_atTop (hn : 2 ≤ n) (hab : a + b = 1) (α β : Fin n → ℝ) :
+    Tendsto (entropyDefect a b α β) atTop (𝓝 0)
+theorem antitoneOn_entropyDefect (hα : Function.Injective α) (hβ : Function.Injective β)
+    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    AntitoneOn (entropyDefect a b α β) (Set.Ici 0)
 
 /-- Paper eq. (56): entropy concavity. -/
-theorem entropy_concave (hn : 2 ≤ n) (hα hβ) {λ : ℝ} (h0 : 0 < λ) (h1 : λ < 1) :
-    λ * entropy α + (1 - λ) * entropy β ≤
-      entropy (rootMap (Real.sqrt λ • α) (Real.sqrt (1 - λ) • β))
+theorem entropy_concave (hα : Function.Injective α) (hβ : Function.Injective β)
+    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    a * entropy α + b * entropy β
+      ≤ entropy (rootMap (Real.sqrt a • α) (Real.sqrt b • β))
+
 /-- Paper Theorem 4.3: equality in entropy concavity. -/
-theorem entropy_concave_eq_iff (hn : 2 ≤ n) (hα hβ) {λ : ℝ} (h0 : 0 < λ) (h1 : λ < 1) :
-    λ * entropy α + (1 - λ) * entropy β =
-        entropy (rootMap (Real.sqrt λ • α) (Real.sqrt (1 - λ) • β)) ↔
+theorem entropy_concave_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    a * entropy α + b * entropy β
+        = entropy (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) ↔
       ∃ τ : ℝ, 0 < τ ∧ IsHermiteRoots α τ ∧ IsHermiteRoots β τ
 \end{lstlisting}
-\deps{Milestones~\ms{ms:info-scaling}, \ms{ms:heatop}, \ms{ms:roots-smooth}, \ms{ms:weighted-fisher}, \ms{ms:debruijn}; \cref{cor:fujie-simple}.}\\
-\statusassumed
+\deps{Milestones~\ms{ms:info-scaling}, \ms{ms:heatop}, \ms{ms:roots-smooth}, \ms{ms:hermite-vector}, \ms{ms:weighted-fisher}, \ms{ms:debruijn}; \cref{cor:fujie-simple}.}\\
+\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
+Milestone~\ms{ms:hv-hanselka} --- which enters only through the sign of $G'$, that is through
+\eqref{eq:53}; \lean{heatFlow_rootMap_sqrt_smul}, \lean{entropyDefect_zero},
+\lean{hasDerivAt_entropyDefect}, \lean{continuousAt_entropyDefect},
+\lean{tendsto_entropyDefect_atTop} and the four auxiliary lemmas about the dilated flow are
+unconditional --- ten of the file's fourteen declarations}{records/20260921_003521}
 \end{milestone}
-
-\begin{leannote}
-The analytic bookkeeping (continuity of $F$ on $[0,1]$, differentiability on $(0,1)$, and
-``nondecreasing with $F(0)=F(1)=0$ implies constant'') is standard Mathlib real analysis
-(\lean{monotoneOn_of_deriv_nonneg}, \lean{image_le_of_deriv_right_le_deriv_boundary}). The
-delicate point is continuity at $t=1$ of the ordered roots of $p_t$, which follows from
-\cref{thm:roots-smooth} because $p_1=p$ is simple; the paper's phrase ``the endpoint is where the
-interpolation degenerates'' refers to $\sqrt{1-t}\to0$, which is harmless for the roots but is why
-one cannot simply evaluate \eqref{eq:60} at $t=1$.
-\end{leannote}

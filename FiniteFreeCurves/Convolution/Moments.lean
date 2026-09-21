@@ -160,6 +160,16 @@ theorem variance_sortedRoots_conv (hr : RealRooted (rootPoly α ⊞[n] rootPoly 
     field_simp
     ring
 
+/-- Paper eq. (48): the centered form of the second-moment identity. The squared norms of
+the *centered* root vectors add, with no `2n ᾱ β̄` correction — variance additivity, cleared of
+the `n⁻¹`. This is the identity that makes the radial direction `α° ⊕ β°` norm-preserving for
+the Jacobian (`Curve/SingularDirection.lean`). -/
+theorem sum_sq_balance_sortedRoots_conv (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ∑ i, Fintype.balance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) i ^ 2 =
+      ∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2 := by
+  rw [sum_sq_balance, sum_sq_balance, sum_sq_balance, variance_sortedRoots_conv α β hr]
+  ring
+
 end Real
 
 end FiniteFree

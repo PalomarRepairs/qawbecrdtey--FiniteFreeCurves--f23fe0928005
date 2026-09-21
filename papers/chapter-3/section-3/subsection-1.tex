@@ -62,7 +62,10 @@ three times, over the same field $K$ as the rest of the file since
 \lean{monic_rootPoly_conv} and \lean{natDegree_rootPoly_conv}, the two facts a consumer needs
 before it can speak of the roots of $P_{\alpha}\ffc P_{\beta}$; the additivity statements that
 shared the file until \file{records/20260917_053415} are Milestone~\ms{ms:conv-additivity}, in
-\file{Convolution/Moments.lean}}{records/20260915_053916}
+\file{Convolution/Moments.lean}. \file{records/20260921_003521} added \lean{rootPoly_zero_conv},
+the root-vector form of the point mass at the origin ($P_0=X^n$ is the unit of $\ffc$), which is
+what makes $\Omega(0,\check h)=\check h$ and so lets the entropy defect of
+\cref{ssec:eq-concavity} be evaluated at infinite heat time.}{records/20260915_053916}
 \end{milestone}
 
 The dilation identity for $c<0$ is also true and also used: in the proof of Theorem~1.2 the paper

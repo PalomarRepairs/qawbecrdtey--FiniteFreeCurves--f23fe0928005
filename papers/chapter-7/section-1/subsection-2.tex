@@ -31,20 +31,45 @@ terms; both vanish, and a real root vector has zero variance only if all its coo
 \begin{milestone}[label=ms:lemma34]{Lemma 3.4}{FiniteFreeCurves/Curve/Rigidity.lean}
 \begin{lstlisting}
 /-- Paper Lemma 3.4: rigidity of an affine convolution trajectory. -/
-theorem exists_common_collapse (hn : 2 ≤ n)
-    (hα : Function.Injective α) (hβ : Function.Injective β) (hγ : Function.Injective γ)
-    (hΩ : ∀ t : ℝ, (curvePoly α β u v 1 t).roots = Finset.univ.val.map (fun i => γ i + t * z i))
+theorem exists_common_collapse (hα : Function.Injective α) (hβ : Function.Injective β)
+    (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z))
     (hz : ∃ i j, z i ≠ z j) :
-    ∃ t₀ : ℝ, t₀ ≠ 0 ∧
-      (∀ i j, α i + t₀ * u i = α j + t₀ * u j) ∧
+    ∃ t₀ : ℝ, t₀ ≠ 0 ∧ (∀ i j, α i + t₀ * u i = α j + t₀ * u j) ∧
       (∀ i j, β i + t₀ * v i = β j + t₀ * v j) ∧
       (∀ i j, γ i + t₀ * z i = γ j + t₀ * z j)
 \end{lstlisting}
 \deps{Milestones~\ms{ms:statistics}, \ms{ms:conv-additivity}, \ms{ms:lemma33}.}\\
-\statusplanned
+\statusdone{in \file{FiniteFreeCurves/Curve/Rigidity.lean}, together with the variance
+identity of Milestone~\ms{ms:constant-output}, which shares its hypothesis; unconditional}{records/20260919_154912}
 \end{milestone}
 
-The hypothesis \eqref{eq:affine-traj} is stated as an equality of multisets of roots of the fiber
-at $(1,t)$, which is exactly the paper's ``as unordered root multisets''. Note that the lemma is
-purely about lines in the plane plus one use of variance additivity; the formal proof is mostly
-case analysis on indices.
+\begin{leannote}
+Hypothesis~\eqref{eq:affine-traj} is stated as the equality of \emph{polynomials}
+$P_{\alpha+tu}\ffc P_{\beta+tv}=P_{\gamma+tz}$ rather than of root multisets. The two say the
+same thing here --- both sides are monic real-rooted of degree $n$, and such polynomials are
+equal exactly when their root multisets are --- and the polynomial form is what both the
+producer of the hypothesis (a splitting of $h_w$, \cref{ssec:split-proof}) and the two consumers
+work with, so no conversion is ever performed. Nothing in the file mentions \lean{curvePoly}:
+Lemma~3.4 is a statement about the convolution, and the fiber of $h_w$ over the line $y=1$ is
+that convolution (\lean{curvePoly_one}, Milestone~\ms{ms:curvepoly}).
+
+Two hypotheses of the planned statement are not needed. It carried $n\ge2$: \lean{hz} already
+forces two distinct indices, hence $n\ge2$, so the hypothesis was dropped with the rest of the
+degree hypotheses of \cref{ch:defect,ch:split}. And it carried ``$\gamma$ simple'', which the
+statement already implies: \lean{hΩ} at $t=0$ says $P_\alpha\ffc P_\beta=P_\gamma$, and
+$\alpha$ is simple, so the output is simple by Fujie's theorem (\cref{cor:fujie-simple}) and
+$\gamma$ is injective. The lemma derives it rather than asking for it, which spares every call
+site the four-line derivation.
+
+Two steps of the informal proof are one line each in Lean and are worth naming. ``At time $t_0$
+the output is $(x-c)^n$, whose variance is $0$'' is \lean{sortedRoots_rootPoly_comp_sort}
+(Milestone~\ms{ms:sortedroots}: sorting the roots of $P_\rho$ sorts the coordinates of $\rho$)
+followed by \lean{variance_comp_perm}, which together say that the variance of the sorted output
+is the variance of $\gamma+t_0z$ --- no ordering of the collapsed roots has to be exhibited. And
+``two output lines with distinct slopes meet'' produces the meeting time
+$(\gamma_j-\gamma_i)/(z_i-z_j)$ opaquely, through an \lean{∃}, so that the divisions never
+appear in a later goal.
+\end{leannote}
+
+The hypothesis is purely about lines in the plane plus one use of variance additivity; the formal
+proof is mostly case analysis on indices.

@@ -8,9 +8,12 @@ changed, because the consumer \file{FiniteFreeCurves/Convolution/Atoms.lean}
 (\file{records/20260915_053916}). Its consumers in
 \cref{ch:split,ch:contraction,ch:collision,ch:geometry} are therefore no longer ``assumed'' but
 simply planned; in particular the split classification (\cref{ch:split}), which needs Fujie but
-not Helton--Vinnikov (\cref{ssec:split-hvfree}), can now be proved in the main library with no
-assumption at all (Walsh's theorem being proved too, \cref{ch:walsh}). The Helton--Vinnikov
-theorem is the last assumption standing (\cref{ch:hv}).
+not Helton--Vinnikov (\cref{ssec:split-hvfree}), could then be proved in the main library with
+no assumption at all (Walsh's theorem being proved too, \cref{ch:walsh}), and it was, in
+\file{records/20260919_154912}: \lean{#print axioms} reports no \lean{sorryAx} for
+Lemmas~3.3--3.4, Theorem~1.2 or the split locus. The Helton--Vinnikov theorem is the last
+assumption standing (\cref{ch:hv}), and inside \cref{ch:split} it reaches only the forward
+direction of Corollary~1.3.
 
 Two cases are elementary. If $q=(X-b)^n$ is a point mass, then $p\ffc q=p(X-b)$, so the
 multiplicity of $a+b$ in the output is the multiplicity $m$ of $a$ in $p$; this agrees with (i),

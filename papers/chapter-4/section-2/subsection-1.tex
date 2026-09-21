@@ -66,14 +66,28 @@ theorem entropyPower_eq_exp (hα : Function.Injective α) :
     entropyPower α = Real.exp (2 * entropy α)
 theorem entropyPower_eq_zero_iff (hn : 2 ≤ n) : entropyPower α = 0 ↔ ¬ Function.Injective α
 theorem fisherInfo_pos (hα : Function.Injective α) (hn : 2 ≤ n) : 0 < fisherInfo α
+theorem fisherInfo_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : fisherInfo α = 0
 theorem invFisher_of_injective (hα : Function.Injective α) : invFisher α = (fisherInfo α)⁻¹
 theorem invFisher_of_not_injective (hα : ¬ Function.Injective α) : invFisher α = 0
+theorem invFisher_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : invFisher α = 0
+/-- `1/Φₙ` is the fixed positive multiple `n(n-1)²/4` of `‖s(α)‖⁻²`. -/
+theorem invFisher_of_injective_eq_mul_inv (hα : Function.Injective α) :
+    invFisher α = (n : ℝ) * ((n : ℝ) - 1) ^ 2 / 4 * (∑ i, score α i ^ 2)⁻¹
 \end{lstlisting}
 \deps{Milestone~\ms{ms:score}.}\\
 \statusdone{all five definitions and the lemmas listed, plus the sign facts
 \lean{gapDisc_nonneg}, \lean{gapDisc_pos}, \lean{entropyPower_nonneg},
-\lean{fisherInfo_nonneg}, \lean{invFisher_nonneg}, in
-\file{FiniteFreeCurves/Score/Information.lean}. Two changes from the plan. The gap product and
+\lean{entropyPower_pos}, \lean{fisherInfo_nonneg}, \lean{invFisher_nonneg}, in
+\file{FiniteFreeCurves/Score/Information.lean}. \file{records/20260921_003521} added the last
+of those and two facts about the entropy that \cref{ch:equality} needs:
+\lean{entropy_of_le_one}, the analogue of \lean{fisherInfo_of_le_one} that lets entropy
+concavity be stated with no hypothesis on $n$, and \lean{continuousAt_entropy}, the only
+analytic property of $\Ent$ the book uses. Its code review added
+\lean{fisherInfo_const_pos} and \lean{mul_fisherInfo_add_mul_fisherInfo}, which name the
+normalising constant $4/(n(n-1)^2)$ once and turn any linear relation between Fisher
+informations into the same relation between squared score norms --- the $\Fisher$ analogue of
+\lean{invFisher_of_injective_eq_mul_inv}, and what keeps \cref{ssec:eq-weighted} from spelling
+the constant out nine times. Two changes from the plan. The gap product and
 the entropy are written with the sum over \emph{ordered} pairs $i\ne j$ (the same
 \lean{∑ i, ∑ j ∈ univ.erase i} as the score) and the normalization $(n(n-1))^{-1}$, instead of
 the paper's $i<j$ with $2/(n(n-1))$: the two agree because the summand is symmetric, and the
@@ -81,7 +95,12 @@ ordered form uses no order on the index set. And the two identities relating ent
 power and the gap product need no hypothesis on $n$: for $n\le1$ the exponent $2/(n(n-1))$ is
 $0$ in Lean, so both sides of \lean{entropyPower_eq_exp} are $1$ and both sides of
 \lean{entropy_eq_log_gapDisc} are $0$. Only \lean{entropyPower_eq_zero_iff} and the positivity
-of the Fisher information keep $2\le n$}{records/20260917_064020}
+of the Fisher information keep $2\le n$. The degenerate end of that positivity,
+\lean{fisherInfo_of_le_one} and \lean{invFisher_of_le_one}, and the computation
+\lean{invFisher_of_injective_eq_mul_inv} were added in \file{records/20260919_091713}: the
+first two let \cref{cor:stam} be stated with no hypothesis on $n$, and the third is how its
+proof compares reciprocal Fisher informations without ever naming the normalising
+constant}{records/20260917_064020}
 \end{milestone}
 
 The last lemma is the paper's remark ``for a monic degree-$n$ polynomial with simple real roots,

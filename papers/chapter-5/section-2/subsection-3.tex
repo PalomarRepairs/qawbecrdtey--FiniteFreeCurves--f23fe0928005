@@ -53,3 +53,9 @@ $\tr(M^k)=\sum\mu_i^k$ for every $k$ (Mathlib has the case $k=1$,
 roots of the characteristic polynomial are the $\mu_i$
 (\lean{Matrix.IsHermitian.roots_charpoly_eq_eigenvalues}), so the sorted root vector lists them
 (\lean{univ_val_map_sortedRoots}).
+
+One more declaration was added to \file{Curve/Pencil.lean} later, in
+\file{records/20260919_091713}: \lean{splitsIntoLines_of_offDiagEnergy_eq_zero}, the forward half
+of the splitting criterion of Theorem~1.1. It belongs to Milestone~\ms{ms:defect-split} and is
+listed there (\cref{ssec:defect-lean}); it is in this file because it says only that a pencil
+with vanishing off-diagonal energy is simultaneously diagonalized, with no convolution in it.

@@ -2,6 +2,7 @@ module
 
 public import FiniteFreeCurves.Polynomial.RealRooted
 public import Mathlib.Data.List.GetD
+public import Mathlib.Data.Fin.Tuple.Sort
 
 @[expose] public section
 
@@ -56,6 +57,16 @@ theorem rootPoly_eq_multiset_prod (α : Fin n → R) :
 theorem roots_rootPoly [IsDomain R] (α : Fin n → R) :
     (rootPoly α).roots = Finset.univ.val.map α := by
   rw [rootPoly_eq_multiset_prod, roots_multiset_prod_X_sub_C]
+
+open Finset in
+/-- The multiplicity of `a` as a root of `P_α` is the number of coordinates of `α` equal to
+`a`. This is how the *blocks* of a collision are counted in the incidence argument of
+`Curve/Collision.lean`. -/
+theorem rootMultiplicity_rootPoly [IsDomain R] [DecidableEq R] (α : Fin n → R) (a : R) :
+    (rootPoly α).rootMultiplicity a = #{i | α i = a} := by
+  rw [← count_roots, roots_rootPoly, Multiset.count_map]
+  simp only [eq_comm]
+  rfl
 
 /-- Evaluating `P_α`. -/
 theorem eval_rootPoly (α : Fin n → R) (x : R) : (rootPoly α).eval x = ∏ i, (x - α i) := by
@@ -123,12 +134,18 @@ theorem realRooted_rootPoly (α : Fin n → ℝ) : RealRooted (rootPoly α) := b
   refine splits_iff_card_roots.2 ?_
   simp [roots_rootPoly, natDegree_rootPoly]
 
+/-- `P_α` has pairwise distinct roots iff the coordinates of `α` are pairwise distinct. This
+is the form in which a *collision* is recognised: `¬ (rootPoly ρ).roots.Nodup` says that two
+coordinates of `ρ` agree. -/
+theorem nodup_roots_rootPoly_iff (α : Fin n → ℝ) :
+    (rootPoly α).roots.Nodup ↔ Function.Injective α := by
+  rw [roots_rootPoly, Fin.univ_val_map, Multiset.coe_nodup, List.nodup_ofFn]
+
 /-- `P_α` is simple-rooted iff the coordinates of `α` are pairwise distinct. -/
 theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
-    SimpleRooted (rootPoly α) ↔ Function.Injective α := by
-  have key : (rootPoly α).roots.Nodup ↔ Function.Injective α := by
-    rw [roots_rootPoly, Fin.univ_val_map, Multiset.coe_nodup, List.nodup_ofFn]
-  exact ⟨(key.1 ·.nodup), (⟨realRooted_rootPoly α, key.2 ·⟩)⟩
+    SimpleRooted (rootPoly α) ↔ Function.Injective α :=
+  ⟨((nodup_roots_rootPoly_iff α).1 ·.nodup),
+    (⟨realRooted_rootPoly α, (nodup_roots_rootPoly_iff α).2 ·⟩)⟩
 
 /-! ### Sorted roots -/
 
@@ -182,6 +199,26 @@ theorem sortedRoots_eq_of_monotone {p : ℝ[X]} {v : Fin n → ℝ} (hv : Monoto
 theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :
     sortedRoots n (rootPoly α) = α :=
   sortedRoots_eq_of_monotone hα (roots_rootPoly α).symm
+
+/-- Sorting the roots of `P_ρ` sorts the coordinates of `ρ`. Unlike `sortedRoots_rootPoly`
+this needs no hypothesis on `ρ`, which is what makes it the right tool for reading a statistic
+(the variance, say) off the sorted output of a convolution. -/
+theorem sortedRoots_rootPoly_comp_sort (ρ : Fin n → ℝ) :
+    sortedRoots n (rootPoly ρ) = ρ ∘ Tuple.sort ρ :=
+  sortedRoots_eq_of_monotone (Tuple.monotone_sort ρ)
+    (by rw [← roots_rootPoly (ρ ∘ Tuple.sort ρ), rootPoly_comp_perm, roots_rootPoly])
+
+/-- Two root vectors with the same root polynomial differ by a permutation of the
+coordinates: `sortedRoots` lists both, in increasing order, by
+`sortedRoots_rootPoly_comp_sort`. This is what carries a statistic proved for the *sorted*
+root vector of a polynomial — the mean, the variance, the entropy of the roots of `H_{n,τ}`,
+say — to every vector with that root polynomial, through the `_comp_perm` invariance lemmas. -/
+theorem exists_comp_perm_of_rootPoly_eq {ρ σ : Fin n → ℝ} (h : rootPoly ρ = rootPoly σ) :
+    ∃ π : Equiv.Perm (Fin n), ρ = σ ∘ π := by
+  have hs : ρ ∘ Tuple.sort ρ = σ ∘ Tuple.sort σ := by
+    rw [← sortedRoots_rootPoly_comp_sort, ← sortedRoots_rootPoly_comp_sort, h]
+  refine ⟨(Tuple.sort ρ).symm.trans (Tuple.sort σ), funext fun i ↦ ?_⟩
+  simpa using congrFun hs ((Tuple.sort ρ).symm i)
 
 /-- The sorted root vector of a real-rooted polynomial of degree `n` is strictly increasing iff
 the roots are pairwise distinct. -/

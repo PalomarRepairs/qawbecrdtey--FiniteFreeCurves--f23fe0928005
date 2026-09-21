@@ -33,6 +33,9 @@ theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
     (hr : RealRooted p) : rootPoly (sortedRoots n p) = p
 theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :
     sortedRoots n (rootPoly α) = α
+/-- With no hypothesis on `ρ`: sorting the roots of `P_ρ` sorts the coordinates of `ρ`. -/
+theorem sortedRoots_rootPoly_comp_sort (ρ : Fin n → ℝ) :
+    sortedRoots n (rootPoly ρ) = ρ ∘ Tuple.sort ρ
 theorem strictMono_sortedRoots_iff {p : ℝ[X]} (hn : p.natDegree = n) (hr : RealRooted p) :
     StrictMono (sortedRoots n p) ↔ p.roots.Nodup
 \end{lstlisting}
@@ -42,7 +45,14 @@ theorem strictMono_sortedRoots_iff {p : ℝ[X]} (hn : p.natDegree = n) (hr : Rea
 so that hypothesis was dropped (\file{records/20260914_013701}). The factorization
 \lean{leadingCoeff_smul_rootPoly_sortedRoots}, which needs no \lean{Monic} either, was added in
 \file{records/20260914_055709}, where it reduces Walsh's theorem for arbitrary real-rooted inputs to root
-vectors; \lean{rootPoly_sortedRoots} is now its special case}{records/20260914_013701}
+vectors; \lean{rootPoly_sortedRoots} is now its special case.
+\lean{sortedRoots_rootPoly_comp_sort} --- the unconditional form, with Mathlib's
+\lean{Tuple.sort} in place of the hypothesis \lean{Monotone α} --- was added in
+\file{records/20260919_154912}: it is how a statistic of the output of a convolution is read
+off an unsorted root vector (\cref{ssec:split-lemma34}). \file{records/20260921_003521} added
+\lean{exists_comp_perm_of_rootPoly_eq}: two root vectors with the same root polynomial differ by
+a permutation, which is how a statistic proved for the sorted root vector of $H_{n,\tau}$ reaches
+every Hermite root vector (\cref{ssec:eq-hermite})}{records/20260914_013701}
 \end{milestone}
 
 \begin{leannote}

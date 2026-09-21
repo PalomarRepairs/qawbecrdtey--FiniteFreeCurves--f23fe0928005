@@ -195,4 +195,21 @@ theorem offDiagEnergy_eq_zero_iff (U B : Matrix (Fin n) (Fin n) ℝ) :
     exact sum_eq_zero fun i _ ↦ sum_eq_zero fun j hj ↦ by
       rw [H i j (ne_of_mem_erase hj).symm, zero_pow two_ne_zero]
 
+/-- Paper eq. (34): a pencil whose off-diagonal energy in an eigenbasis of `A` vanishes is
+simultaneously diagonalised, so the form it represents is the product of the `n` real linear
+forms `x - yγᵢ - tzᵢ`, with `z` the diagonal of `Uᵀ B U`. -/
+theorem splitsIntoLines_of_offDiagEnergy_eq_zero (hrep : Represents A B h) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal γ) (h0 : offDiagEnergy U B = 0) : SplitsIntoLines n h := by
+  obtain ⟨z, hz⟩ : ∃ z : Fin n → ℝ, Uᵀ * B * U = diagonal z :=
+    ⟨fun i ↦ (Uᵀ * B * U) i i, Matrix.ext fun i j ↦ by
+      rcases eq_or_ne i j with rfl | hij
+      · rw [diagonal_apply_eq]
+      · rw [(offDiagEnergy_eq_zero_iff U B).1 h0 i j hij, diagonal_apply_ne _ hij]⟩
+  refine ⟨γ, z, fun y t ↦ ?_⟩
+  have hd : Uᵀ * (y • A + t • B) * U = diagonal (y • γ + t • z) := by
+    simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, hdiag, hz,
+      ← diagonal_smul, diagonal_add]
+    rfl
+  rw [← hrep, charpoly_eq_rootPoly_of_transpose_mul hU hd]
+
 end FiniteFree

@@ -176,4 +176,11 @@ theorem score_ne_zero {α : Fin n → ℝ} (hα : Function.Injective α) (hn : 2
   norm_cast at h0
   lia
 
+/-- The squared norm `‖s(α)‖² = ∑ᵢ s(α)ᵢ²` of the score of a simple root vector with at least
+two coordinates is positive. It is the quantity the Fisher information and the Stam inequality
+are built from (`Score/Information.lean`, `Curve/Stam.lean`). -/
+theorem sum_sq_score_pos {α : Fin n → ℝ} (hα : Function.Injective α) (hn : 2 ≤ n) :
+    0 < ∑ i, score α i ^ 2 :=
+  Fintype.sum_sq_pos_of_ne_zero (score_ne_zero hα hn)
+
 end FiniteFree

@@ -1,6 +1,7 @@
 module
 
 public import FiniteFreeCurves.Polynomial.SmoothRoots
+public import FiniteFreeCurves.Convolution.Moments
 public import FiniteFreeCurves.Convolution.RealRooted
 public import FiniteFreeCurves.Convolution.Atoms
 
@@ -38,7 +39,7 @@ produces them) be transported to merely injective inputs.
 -/
 
 open Polynomial Filter Topology
-open scoped ContDiff
+open scoped ContDiff BigOperators
 
 namespace FiniteFree
 
@@ -110,6 +111,36 @@ theorem monotone_rootMap (α β : Fin n → ℝ) : Monotone (rootMap α β) :=
   sortedRoots_monotone (((realRooted_rootPoly_conv α β).natDegree_eq_card_roots).symm.trans
     (natDegree_rootPoly_conv α β)).ge
 
+open Finset in
+/-- Centering commutes with the root map: `Ω(α°, β°) = Ω(α, β)°`. Translation covariance of
+`⊞[n]` moves the two input means out of the convolution and the mean of the output is their
+sum; both sides are increasingly ordered, so they agree as vectors and not merely as
+multisets. This is what identifies the output velocity of a dilation with `γ°`
+(`Curve/Split.lean`, paper eq. (46)). -/
+theorem rootMap_balance (α β : Fin n → ℝ) :
+    rootMap (Fintype.balance α) (Fintype.balance β) = Fintype.balance (rootMap α β) := by
+  have hbal : ∀ ρ : Fin n → ℝ, rootPoly (Fintype.balance ρ) = taylor (𝔼 i, ρ i) (rootPoly ρ) :=
+    fun ρ ↦ by rw [taylor_rootPoly]; congr 1 with i
+  have hmean : (𝔼 i, rootMap α β i) = (𝔼 i, α i) + 𝔼 i, β i :=
+    expect_sortedRoots_conv α β (realRooted_rootPoly_conv α β)
+  have hconv : rootPoly (Fintype.balance α) ⊞[n] rootPoly (Fintype.balance β) =
+      rootPoly (Fintype.balance (rootMap α β)) := by
+    rw [hbal, hbal, taylor_conv_taylor _ _ (natDegree_rootPoly α).le (natDegree_rootPoly β).le,
+      ← rootPoly_rootMap, hbal, hmean]
+  rw [rootMap, hconv, sortedRoots_rootPoly fun i j hij ↦ by
+    simpa only [Fintype.balance_apply] using sub_le_sub_right (monotone_rootMap α β hij) _]
+
+/-- Dilation commutes with the root map: `Ω(cα, cβ) = c Ω(α, β)` for `c ≥ 0`. This is the
+dilation covariance of `⊞[n]` (`rootPoly_smul_conv`) plus the observation that a nonnegative
+multiple of an increasing vector is increasing, so that the two sides agree as *vectors* and
+not merely as multisets. The sign hypothesis cannot be dropped: a negative `c` reverses the
+order, so the sorted root vector is the reversal of `c Ω(α, β)`. -/
+theorem rootMap_smul {c : ℝ} (hc : 0 ≤ c) (α β : Fin n → ℝ) :
+    rootMap (c • α) (c • β) = c • rootMap α β := by
+  rw [rootMap, rootPoly_smul_conv, ← rootPoly_rootMap, scaleRoots_rootPoly]
+  exact sortedRoots_rootPoly fun i j hij ↦ by
+    simpa using mul_le_mul_of_nonneg_left (monotone_rootMap α β hij) hc
+
 /-- `Ω(α, β)` is strictly increasing when the output is simple-rooted. -/
 theorem strictMono_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     StrictMono (rootMap α β) :=
@@ -126,6 +157,12 @@ theorem simpleRooted_conv_of_injective_right (α : Fin n → ℝ) {β : Fin n �
     (hβ : Function.Injective β) : SimpleRooted (rootPoly α ⊞[n] rootPoly β) := by
   rw [conv_comm]
   exact simpleRooted_conv_of_injective_left hβ α
+
+/-- Fujie's theorem in root-vector form: a simple left input makes the *output vector* simple.
+This is the form every consumer of the output's simplicity uses. -/
+theorem injective_rootMap_of_injective_left {α : Fin n → ℝ} (hα : Function.Injective α)
+    (β : Fin n → ℝ) : Function.Injective (rootMap α β) :=
+  (strictMono_rootMap (simpleRooted_conv_of_injective_left hα β)).injective
 
 /-! ### The Jacobian -/
 
@@ -153,6 +190,23 @@ theorem contDiffAt_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly �
 theorem hasFDerivAt_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     HasFDerivAt (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (jacobian α β) (α, β) :=
   ((contDiffAt_rootMap h).differentiableAt (by simp)).hasFDerivAt
+
+/-- The velocity of the output roots when both inputs move along straight lines: the chain
+rule for `t ↦ Ω(α + tu, β + tv)` at `t = 0`. Both the matrix defect (`Curve/Defect.lean`) and
+the unit singular direction (`Curve/SingularDirection.lean`) differentiate along such a line,
+so the chain-rule boilerplate is stated once here. -/
+theorem hasDerivAt_rootMap_line {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) :
+    HasDerivAt (fun t : ℝ ↦ rootMap (α + t • u) (β + t • v)) (jacobian α β (u, v)) 0 := by
+  have hline : HasDerivAt
+      (fun t : ℝ ↦ ((α + t • u, β + t • v) : (Fin n → ℝ) × (Fin n → ℝ))) (u, v) 0 := by
+    have hu : HasDerivAt (fun t : ℝ ↦ α + t • u) u 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add α
+    have hv : HasDerivAt (fun t : ℝ ↦ β + t • v) v 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add β
+    exact hu.prodMk hv
+  simpa [Function.comp_def] using
+    (hasFDerivAt_rootMap hout).comp_hasDerivAt_of_eq (0 : ℝ) hline (by simp)
 
 /-- The one fact behind every symmetry of `J`: a continuous linear substitution `T` of the
 velocity that leaves `Ω` unchanged passes through the Jacobian, `J(T w₀) ∘ T = J w₀`. Swapping the

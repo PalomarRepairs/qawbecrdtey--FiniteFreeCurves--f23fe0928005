@@ -69,9 +69,64 @@ def HyperbolicFamily (h : ℝ → ℝ → ℝ[X]) : Prop :=
 
 /-- A family splits into `n` real lines when it is the product of the `n` forms
 `x - yγᵢ - tzᵢ`, i.e. `h y t = P_{yγ + tz}` (paper: "`h_w` is a product of real linear forms",
-Theorem 1.1). -/
+Theorem 1.1). The linear forms are normalised to be monic in `x`; for a family whose fibers are
+monic this is no loss (`splitsIntoLines_iff_isProductOfLinearForms`). -/
 def SplitsIntoLines (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
   ∃ γ z : Fin n → ℝ, ∀ y t, h y t = rootPoly (y • γ + t • z)
+
+/-- The paper's unnormalised phrasing of the same thing: `h` is a product of `n` real linear
+forms `aᵢx + bᵢy + cᵢt`, with no condition on the `aᵢ`. `SplitsIntoLines` is the normalised
+version, and the two agree for a family whose fibers are monic
+(`splitsIntoLines_iff_isProductOfLinearForms`). -/
+def IsProductOfLinearForms (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∃ a b c : Fin n → ℝ, ∀ y t, h y t = ∏ i, (C (a i) * X + C (b i * y + c i * t))
+
+/-- A normalised splitting is a splitting: take `aᵢ = 1`. -/
+theorem SplitsIntoLines.isProductOfLinearForms {h : ℝ → ℝ → ℝ[X]} (hh : SplitsIntoLines n h) :
+    IsProductOfLinearForms n h := by
+  obtain ⟨γ, z, hγz⟩ := hh
+  refine ⟨1, -γ, -z, fun y t ↦ ?_⟩
+  rw [hγz y t, rootPoly]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  have : (-γ) i * y + (-z) i * t = -((y • γ + t • z) i) := by
+    simp only [Pi.neg_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  rw [this, map_neg, ← sub_eq_add_neg, Pi.one_apply, map_one, one_mul]
+
+/-- Paper Theorem 1.1, last assertion, in the paper's own phrasing: for a family whose fibers
+are monic, being a product of `n` real linear forms is being a product of `n` real
+linear forms *monic in `x`*. Each `aᵢ` is nonzero, because a vanishing one makes the `i`-th
+factor vanish at `(y, t) = (0, 0)`, where the fiber is monic and so nonzero; then `∏ aᵢ = 1`
+by monicity, so dividing the `i`-th factor by `aᵢ` normalises the splitting. No hypothesis on
+the degree of the fibers is needed: it is forced by the product. -/
+theorem splitsIntoLines_iff_isProductOfLinearForms {h : ℝ → ℝ → ℝ[X]}
+    (hm : ∀ y t, (h y t).Monic) :
+    SplitsIntoLines n h ↔ IsProductOfLinearForms n h := by
+  refine ⟨SplitsIntoLines.isProductOfLinearForms, ?_⟩
+  rintro ⟨a, b, c, habc⟩
+  have ha : ∀ i, a i ≠ 0 := fun i hai ↦ by
+    -- at `(y, t) = (0, 0)` the `i`-th factor is `0`, so the fiber is `0` and not monic
+    refine (hm 0 0).ne_zero ?_
+    rw [habc]
+    refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
+    rw [hai, map_zero, zero_mul, zero_add, mul_zero, mul_zero, add_zero, map_zero]
+  have hprod : ∏ i, a i = 1 := by
+    have hmon := (hm 0 0).leadingCoeff
+    rw [habc 0 0, leadingCoeff_prod] at hmon
+    rw [← hmon]
+    exact Finset.prod_congr rfl fun i _ ↦ (leadingCoeff_linear (ha i)).symm
+  refine ⟨fun i ↦ -(b i / a i), fun i ↦ -(c i / a i), fun y t ↦ ?_⟩
+  have hfac : ∀ i : Fin n, C (a i) * X + C (b i * y + c i * t) =
+      C (a i) * (X - C (((y • fun j ↦ -(b j / a j)) + t • fun j ↦ -(c j / a j)) i)) := fun i ↦ by
+    have hg : -(a i * ((y • fun j ↦ -(b j / a j)) + t • fun j ↦ -(c j / a j)) i) =
+        b i * y + c i * t := by
+      have hai := ha i
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      field_simp
+      ring
+    rw [mul_sub, ← C_mul, sub_eq_add_neg, ← C_neg, hg]
+  rw [habc y t, rootPoly, Finset.prod_congr rfl fun i _ ↦ hfac i, Finset.prod_mul_distrib,
+    ← map_prod, hprod, map_one, one_mul]
 
 /-- The fibers of a hyperbolic family are monic. -/
 theorem HyperbolicFamily.monic {h : ℝ → ℝ → ℝ[X]} (hh : HyperbolicFamily h) (y t : ℝ) :
@@ -133,5 +188,21 @@ theorem Represents.monic (hrep : Represents A B h) (y t : ℝ) : (h y t).Monic :
 /-- The fibers of a pencil have degree `n`. -/
 theorem Represents.natDegree (hrep : Represents A B h) (y t : ℝ) : (h y t).natDegree = n := by
   rw [← hrep, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+
+/-- A family that splits into `n` real lines is represented by the pair of diagonal matrices
+built from its lines, `x - yγᵢ - tzᵢ ↦ (γᵢ, zᵢ)` (paper eq. (34), read backwards). The lines
+may be listed in any order, so `γ` can be taken increasing; that is what identifies it with the
+output root vector `Ω(α, β)` in the splitting criterion of Theorem 1.1. -/
+theorem represents_diagonal_of_splitsIntoLines (hh : SplitsIntoLines n h) :
+    ∃ γ z : Fin n → ℝ, Monotone γ ∧ Represents (Matrix.diagonal γ) (Matrix.diagonal z) h := by
+  obtain ⟨γ, z, hγz⟩ := hh
+  refine ⟨γ ∘ Tuple.sort γ, z ∘ Tuple.sort γ, Tuple.monotone_sort γ, fun y t ↦ ?_⟩
+  have hsmul : y • Matrix.diagonal (γ ∘ Tuple.sort γ) + t • Matrix.diagonal (z ∘ Tuple.sort γ) =
+      Matrix.diagonal (y • (γ ∘ Tuple.sort γ) + t • (z ∘ Tuple.sort γ)) := by
+    rw [← Matrix.diagonal_smul, ← Matrix.diagonal_smul, Matrix.diagonal_add]
+    rfl
+  rw [hsmul, Matrix.charpoly_diagonal, hγz y t, ← rootPoly,
+    show y • (γ ∘ Tuple.sort γ) + t • (z ∘ Tuple.sort γ) = (y • γ + t • z) ∘ Tuple.sort γ from
+      rfl, rootPoly_comp_perm]
 
 end FiniteFree

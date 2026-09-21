@@ -50,6 +50,11 @@ theorem expect_sortedRoots_conv (α β : Fin n → ℝ)
 theorem variance_sortedRoots_conv (α β : Fin n → ℝ)
     (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
     variance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = variance α + variance β
+/-- Paper eq. (48): the centered form, with no correction term. -/
+theorem sum_sq_balance_sortedRoots_conv (α β : Fin n → ℝ)
+    (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ∑ i, Fintype.balance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) i ^ 2 =
+      ∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2
 \end{lstlisting}
 \deps{Milestones~\ms{ms:rootpoly}, \ms{ms:sortedroots}, \ms{ms:statistics}, \ms{ms:conv-def}.}\\
 \statusdone{all declarations listed, together with the sorted-root forms
@@ -62,7 +67,10 @@ real-rootedness the root multiset has fewer than $n$ elements. These declaration
 in \file{Convolution/Covariance.lean} and moved to a file of their own in
 \file{records/20260917_053415}, so that the covariance file stays an identity of polynomials
 over an arbitrary field and the modules above it do not carry the real-valued statistics of
-\file{Polynomial/Statistics.lean} for nothing}{records/20260915_053916}
+\file{Polynomial/Statistics.lean} for nothing. \lean{sum_sq_balance_sortedRoots_conv}, paper
+eq.~(48), was added in \file{records/20260919_154912}: it is variance additivity cleared of
+the $n^{-1}$, and it is what makes the radial direction norm-preserving for the Jacobian
+(\cref{sec:split-cor13})}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}

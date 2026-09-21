@@ -4,10 +4,24 @@ Since \file{records/20260917_160239} the assumption is no longer \lean{heltonVin
 Hanselka's theorem (Milestone~\ms{ms:hv-hanselka}), and since \file{records/20260917_180012} it
 is no longer that either: the assumption is Hanselka's Theorem 4.1,
 \lean{classGroup_exists_pow_eq}, which the same milestone box holds, and it is the only
-\lean{sorry} in the package. When it is replaced by a proof, nothing else changes: the status lines of
-Milestones~\ms{ms:defect}--\ms{ms:defect-example}, \ms{ms:cor13}, and all of
-\cref{ch:equality} change from ``assumed'' to ``planned'', and the project has no assumption
-left (Walsh's and Fujie's theorems are already proved, \cref{ch:walsh,ch:fujie}).
+\lean{sorry} in the package. When it is replaced by a proof, nothing else changes: the milestones
+of \cref{ch:defect}, which are done since \file{records/20260919_091713}, stop resting on an
+assumption, so does \ms{ms:cor13}, done since \file{records/20260919_154912}, the status lines
+of \cref{ch:equality} change from ``assumed'' to ``planned'', and the project has no assumption
+left (Walsh's and Fujie's theorems are already proved, \cref{ch:walsh,ch:fujie}). Inside
+\cref{ch:split} the assumption reaches exactly one declaration, the forward direction of
+\lean{sum_sq_jacobian_eq_iff}; Lemmas~3.3--3.4, Theorem~1.2 and the split locus are
+unconditional.
+
+How much of \cref{ch:defect} rests on the assumption is smaller than it looks, and
+\lean{#print axioms} says exactly which part (\file{records/20260919_091713}). Everything that
+takes a determinantal representation as a \emph{hypothesis} is unconditional: the defect
+identity \lean{defect_eq_offDiagEnergy} itself, its two ingredients \lean{diag_eq_jacobian} and
+\lean{trace_mul_self_eq_of_represents}, both halves of the splitting criterion in the form that
+names a representation, and Example~3.1, whose pencil is written down by hand. Only
+\lean{exists_symm_pencil} and its packaging \lean{exists_represents_and_eigenbasis} --- and
+with them \lean{defect_nonneg}, \lean{defect_eq_zero_iff} and the four declarations of
+\cref{ssec:defect-stam} --- reach \lean{sorryAx}.
 
 \paragraph{No easy-cases milestone.} The first draft of this chapter scheduled a
 \file{HeltonVinnikov/Easy.lean} with the split case and the case $n=2$, on the model of
@@ -34,9 +48,11 @@ more.
   and the interface is now tested by the proof of \lean{heltonVinnikov} itself, which runs the
   whole reduction end to end. What a separate degree-two proof would still buy is an
   \emph{unconditional} instance of the theorem --- one that does not go through
-  Milestone~\ms{ms:hv-hanselka} --- which is worth having only if some later chapter wants a
-  sorry-free example (Example~3.1 is the natural candidate). It can be written then; the route
-  is short and is recorded here so that it need not be found again. With
+  Milestone~\ms{ms:hv-hanselka} --- which was worth having only if some later chapter wanted a
+  sorry-free example. Example~3.1 was the natural candidate and it turned out not to need one:
+  \lean{represents_quadratic} (Milestone~\ms{ms:defect-example}) exhibits the pencil of
+  eq.~(36) explicitly and is sorry-free without any degree-two case of the theorem. The route
+  is nevertheless recorded here so that it need not be found again. With
   $\operatorname{tr}(yA+tB)=-c_1(y,t)$ and $\det(yA+tB)=c_0(y,t)$, writing $yA+tB$ as
   $\begin{psmallmatrix}p&q\\q&r\end{psmallmatrix}$ makes the discriminant
   $(p-r)^2+(2q)^2=c_1^2-4c_0$; hyperbolicity says exactly that the binary quadratic form

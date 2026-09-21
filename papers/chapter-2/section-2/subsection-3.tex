@@ -40,10 +40,18 @@ theorem sum_sq_eq_sum_sq_balance_add (ρ : Fin n → ℝ) :
     ∑ i, ρ i ^ 2 = ∑ i, Fintype.balance ρ i ^ 2 + n * (𝔼 i, ρ i) ^ 2
 theorem variance_eq_sum_sq_div_sub_sq (ρ : Fin n → ℝ) :
     variance ρ = (∑ i, ρ i ^ 2) / n - (𝔼 i, ρ i) ^ 2
+theorem sum_sq_balance (ρ : Fin n → ℝ) : ∑ i, Fintype.balance ρ i ^ 2 = n * variance ρ
 theorem variance_nonneg (ρ : Fin n → ℝ) : 0 ≤ variance ρ
 theorem variance_eq_zero_iff (ρ : Fin n → ℝ) : variance ρ = 0 ↔ ∀ i j, ρ i = ρ j
+theorem variance_eq_zero_iff_exists_smul_one (ρ : Fin n → ℝ) :
+    variance ρ = 0 ↔ ∃ a : ℝ, ρ = a • 1
+theorem balance_ne_zero_of_injective {ρ : Fin n → ℝ} (hρ : Function.Injective ρ) (hn : 2 ≤ n) :
+    Fintype.balance ρ ≠ 0
 theorem variance_comp_perm (ρ : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
     variance (ρ ∘ σ) = variance ρ
+/-- The second difference of the quadratic `t ↦ Var(ρ + tω)` at `t = 0, ±1`. -/
+theorem variance_add_add_variance_sub (ρ ω : Fin n → ℝ) :
+    variance (ρ + ω) + variance (ρ - ω) = 2 * variance ρ + 2 * variance ω
 
 theorem balance_smul (c : ℝ) (ρ : Fin n → ℝ) :
     Fintype.balance (c • ρ) = c • Fintype.balance ρ
@@ -52,9 +60,12 @@ theorem balance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
 theorem variance_smul (c : ℝ) (ρ : Fin n → ℝ) : variance (c • ρ) = c ^ 2 * variance ρ
 theorem variance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
     variance (fun i => ρ i + a) = variance ρ
+/-- The coordinate sum of `a 1 + c ρ°`: the centered part contributes nothing. -/
+theorem sum_smul_one_add_smul_balance (a c : ℝ) (ρ : Fin n → ℝ) :
+    ∑ i, (a • (1 : Fin n → ℝ) + c • Fintype.balance ρ) i = n * a
 \end{lstlisting}
 \deps{Milestone~\ms{ms:rootpoly}.}\\
-\statusdone{\lean{variance} and the nine lemmas listed. The mean and the centered vector are
+\statusdone{\lean{variance} and the fifteen lemmas listed. The mean and the centered vector are
 Mathlib's \lean{Finset.expect} and \lean{Fintype.balance}; the earlier
 \lean{mean}, \lean{center}, \lean{card_mul_mean}, \lean{sum_center} and \lean{mean_comp_perm} were
 removed in favour of them (\file{records/20260914_030224}); \lean{variance_eq_sum_sq_div_sub_sq},
@@ -63,8 +74,18 @@ convolution. The last four --- what scaling and translating a root vector do to 
 its variance --- were proved in \file{Polynomial/Affine.lean} until
 \file{records/20260917_053415}; they mention no polynomial, and moving them here is what lets
 \file{Polynomial/Affine.lean}, and through it every module of \cref{ch:conv} that is an identity
-of polynomials over an arbitrary field, not import the real-valued statistics at
-all}{records/20260915_053916}
+of polynomials over an arbitrary field, not import the real-valued statistics at all. Four
+more were added for the split classification in \file{records/20260919_154912}:
+\lean{sum_sq_balance} (the centered squared norm is $n\Var$), the constant-vector form
+\lean{variance_eq_zero_iff_exists_smul_one} of \lean{variance_eq_zero_iff}, which is how the
+translation speeds of \eqref{eq:11} are read off, \lean{balance_ne_zero_of_injective}, which
+makes the third generator of the split locus independent of the other two, and the second
+difference \lean{variance_add_add_variance_sub}, which extracts the $t^2$-coefficient of
+$t\mapsto\Var(\rho+t\omega)$ without seeing it as a polynomial; and
+\lean{sum_smul_one_add_smul_balance}, the coordinate sum of a velocity of the split locus,
+which both halves of Milestone~\ms{ms:splitlocus} use. \file{records/20260921_003521} added
+\lean{sum_sq_balance_pos}, the positivity of $\norm{\cen\rho}^2$ for a simple $\rho$ of degree
+at least two, which \cref{ch:equality} uses twice}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}

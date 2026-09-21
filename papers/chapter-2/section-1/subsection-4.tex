@@ -198,8 +198,9 @@ $M^{\mathsf T}M$ as the sum of squared entries, its value $\tr(M^2)$ for symmetr
 orthogonal invariance in both forms, and, for Hermitian matrices, $\tr(A^k)=\sum\mu_i^k$ and
 the orthogonal diagonalisation of a real symmetric matrix with \emph{monotone} eigenvalues
 (\cref{ssec:pencil-perturb,ssec:pencil-trace}). The trace module needs
-\file{Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean} for \lean{Matrix.mul_eq_one_comm}
-and \file{Mathlib/LinearAlgebra/Matrix/Symmetric.lean} for \lean{Matrix.IsSymm}, the spectrum
+\file{Mathlib/LinearAlgebra/Matrix/SemiringInverse.lean}, which is where the instance behind
+\lean{mul_eq_one_comm} for matrices over a commutative ring lives, and
+\file{Mathlib/LinearAlgebra/Matrix/Symmetric.lean} for \lean{Matrix.IsSymm}, the spectrum
 module \file{Mathlib/Data/Fin/Tuple/Sort.lean}, and \lean{coeff_one_prod_C_add_X_mul_C} the
 evaluation files for the constant term of a product; those are the costs of the merges. The code
 review of that session moved four of the ten: \lean{coeff_one_prod_C_add_X_mul_C} from the
@@ -344,8 +345,42 @@ nonnegative power series has a nonnegative constant coefficient and the embeddin
 $K((x))$ --- which Mathlib's own Laurent series file uses without having, since the
 \lean{Algebra (RatFunc K) (LaurentSeries K)} instance its \lean{coeToLaurentSeries} needs is
 not in scope
-outside that file}{\file{records/20260917_053415}, \file{records/20260917_064020},
-\file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012}}
+outside that file. Session \file{records/20260919_091713} (\cref{ch:defect}) added the last
+three, in one new module, \file{LinearAlgebra/Matrix/Symmetric.lean}: an orthogonal conjugation
+$M\mapsto UMU^{\mathsf T}$ preserves symmetry and, when $U^{\mathsf T}U=I$, reflects it, so a
+matrix an orthogonal $U$ diagonalizes is symmetric --- which is why Theorem~1.1 does not assume
+it (\cref{ssec:defect-lean}). The first costs its Mathlib destination nothing; the other two
+cost it the same \file{SemiringInverse.lean} the trace module needs, and that file does not
+import \file{Symmetric.lean}, so there is no cycle. Session \file{records/20260919_154912}
+(\cref{ch:split}) added one lemma in one new module,
+\file{Data/Fintype/Card.lean}: two finsets of a fintype overlap by at least
+$\#s+\#t-\#\alpha$, which is Mathlib's \lean{card_union_add_card_inter} together with
+\lean{card_le_univ} and is what an incidence count wants
+(\cref{ssec:split-lemma33}). Its destination
+\file{Mathlib/Data/Fintype/Card.lean} already imports the file the proof
+needs. Session \file{records/20260921_003521} (\cref{ch:equality}) added the seventieth module,
+\file{Algebra/Order/BigOperators/Ring/Finset.lean}: a sum of squares over a \lean{Fintype} is
+positive unless the summand vanishes identically, which is Mathlib's \lean{Finset.sum_pos'}
+together with \lean{sq_nonneg} and \lean{sq_pos_iff}, and which \lean{sum_sq_score_pos}
+(\cref{ssec:score-radial}) and \lean{sum_sq_balance_pos} (\cref{ssec:poly-variance}) had each
+proved for themselves in the same two lines; its destination already imports
+\file{Mathlib/Algebra/Order/BigOperators/Group/Finset.lean}, the home of
+\lean{sum_pos'}. The code review at the end of that session added the seventy-first and
+seventy-second. \file{Algebra/BigOperators/Ring/Finset.lean} is the parallelogram law for a sum
+of squares, $\sum_i(f_i+g_i)^2+\sum_i(f_i-g_i)^2=2\sum_i f_i^2+2\sum_i g_i^2$, which
+\cref{ssec:defect-lean} had expanded by hand although \cref{ssec:poly-variance} states the
+same second difference for the variance as a named lemma; the merge would add
+\file{Mathlib/Tactic/Ring} to its destination, and neither of the two files imports the other,
+so that costs no cycle. \file{Algebra/Module/Torsion/Free.lean} is the injectivity of $c\cdot f$
+for $c\ne0$ and $f$ injective, which is one line from Mathlib's \lean{smul_right_injective} but
+is stated for the pointwise action on $\iota\to M$ instead of for the composition with
+$c\cdot{}$: the composition is only \emph{definitionally} the pointwise action, so a hypothesis
+obtained that way cannot be rewritten in and every use has to pin an implicit argument.
+\cref{ch:equality} had written it out six times, and four of those pinnings disappeared with
+it; the merge costs its destination nothing}{\file{records/20260917_053415}, \file{records/20260917_064020},
+\file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012},
+\file{records/20260919_091713}, \file{records/20260919_154912},
+\file{records/20260921_003521}}
 \end{milestone}
 
 \begin{leannote}

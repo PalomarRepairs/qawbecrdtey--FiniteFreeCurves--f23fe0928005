@@ -21,6 +21,9 @@ theorem rootPoly_eq_multiset_prod (α : Fin n → R) :
     rootPoly α = ((Finset.univ.val.map α).map (X - C ·)).prod
 theorem roots_rootPoly [IsDomain R] (α : Fin n → R) :
     (rootPoly α).roots = Finset.univ.val.map α
+/-- The multiplicity of `a` in `P_α` is the number of coordinates of `α` equal to `a`. -/
+theorem rootMultiplicity_rootPoly [IsDomain R] [DecidableEq R] (α : Fin n → R) (a : R) :
+    (rootPoly α).rootMultiplicity a = #{i | α i = a}
 theorem eval_rootPoly (α : Fin n → R) (x : R) : (rootPoly α).eval x = ∏ i, (x - α i)
 theorem rootPoly_comp_perm (α : Fin n → R) (σ : Equiv.Perm (Fin n)) :
     rootPoly (α ∘ σ) = rootPoly α
@@ -39,6 +42,8 @@ theorem two_mul_coeff_rootPoly (α : Fin (n + 2) → R) :
     2 * (rootPoly α).coeff n = (∑ i, α i) ^ 2 - ∑ i, α i ^ 2
 
 theorem realRooted_rootPoly (α : Fin n → ℝ) : RealRooted (rootPoly α)
+theorem nodup_roots_rootPoly_iff (α : Fin n → ℝ) :
+    (rootPoly α).roots.Nodup ↔ Function.Injective α
 theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
     SimpleRooted (rootPoly α) ↔ Function.Injective α
 \end{lstlisting}
@@ -47,7 +52,11 @@ theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
 \file{records/20260914_013701}; generalized to a commutative ring, with
 \lean{rootPoly_eq_multiset_prod} and \lean{map_rootPoly} added, for the Walsh subproject
 (\file{records/20260914_055709}); the derivative, the splitting of the first root, and the two
-Vieta formulas for the top coefficients added for \cref{ch:conv}}{records/20260915_053916}
+Vieta formulas for the top coefficients added for \cref{ch:conv}. The multiplicity of a root
+as a cardinality and the criterion \lean{nodup_roots_rootPoly_iff} --- the latter extracted
+from the proof of \lean{simpleRooted_rootPoly_iff}, where it had been an anonymous step ---
+were added for the incidence count of \cref{ssec:split-lemma33}
+(\file{records/20260919_154912})}{records/20260915_053916}
 \end{milestone}
 
 \begin{leannote}

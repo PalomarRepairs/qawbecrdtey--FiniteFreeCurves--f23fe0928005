@@ -2,8 +2,11 @@ module
 
 -- The root module of the `ToMathlib` library: every module under `ToMathlib/` is imported here.
 public import ToMathlib.Algebra.BigOperators.Group.Finset.Basic
+public import ToMathlib.Algebra.BigOperators.Ring.Finset
+public import ToMathlib.Algebra.Module.Torsion.Free
 public import ToMathlib.Algebra.MvPolynomial.Degrees
 public import ToMathlib.Algebra.MvPolynomial.Eval
+public import ToMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import ToMathlib.Algebra.Polynomial.BigOperators
 public import ToMathlib.Algebra.Polynomial.Coeff
 public import ToMathlib.Algebra.Polynomial.Derivative
@@ -18,6 +21,7 @@ public import ToMathlib.Analysis.Matrix.Charpoly
 public import ToMathlib.Analysis.Matrix.Spectrum
 public import ToMathlib.Analysis.Polynomial.Order
 public import ToMathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import ToMathlib.Data.Fintype.Card
 public import ToMathlib.Data.Nat.WithBot
 public import ToMathlib.FieldTheory.Extension
 public import ToMathlib.FieldTheory.IntermediateField.Adjoin.Basic
@@ -34,6 +38,7 @@ public import ToMathlib.LinearAlgebra.Dimension.Localization
 public import ToMathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import ToMathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import ToMathlib.LinearAlgebra.Matrix.Polynomial
+public import ToMathlib.LinearAlgebra.Matrix.Symmetric
 public import ToMathlib.LinearAlgebra.Matrix.Trace
 public import ToMathlib.LinearAlgebra.QuadraticForm.Signature
 public import ToMathlib.Logic.Equiv.Fin.Basic

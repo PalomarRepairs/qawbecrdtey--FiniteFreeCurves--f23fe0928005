@@ -21,7 +21,12 @@ This is the only file of the main library that imports the subproject's statemen
   Downstream modules see `exists_atom_of_two_le_rootMultiplicity_conv` through this file's
   `public import` and use it directly, exactly as they use Walsh's `RealRooted.conv` through
   `Convolution/RealRooted.lean`. The invariant is the one on imports — no module of
-  `FiniteFreeCurves/` other than this one imports `Fujie/Statement.lean`;
+  `FiniteFreeCurves/` other than this one imports `Fujie/Statement.lean`. What the file *does*
+  add for this half is the passage to root vectors,
+  `exists_collision_blocks_of_not_nodup`: for `P_ρ ⊞[n] P_σ` a multiplicity becomes the size
+  of a *block* of coordinates (`rootMultiplicity_rootPoly`), which is the shape an incidence
+  count consumes (`Curve/Collision.lean`). It keeps only the bound `m + k ≥ n + 2`, and that is
+  not a loss, because the exact multiplicity stays available from the atom theorem itself;
 * if one input is simple-rooted, the output is simple-rooted (`SimpleRooted.conv_of_left`,
   `SimpleRooted.conv_of_right`): a collision would need `m ≤ 1` and `k ≤ n`, hence
   `m + k ≤ n + 1`, while `m + k = n + r ≥ n + 2`. This one does need to be derived, and is
@@ -31,7 +36,7 @@ The paper points out after Lemma 2.1 that the second consequence is what makes t
 of the root map well defined at pairs where one input has repeated roots.
 -/
 
-open Polynomial
+open Polynomial Finset
 
 namespace FiniteFree
 
@@ -59,5 +64,22 @@ theorem SimpleRooted.conv_of_right {p q : ℝ[X]} (hp : RealRooted p) (hq : Simp
     (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q) := by
   rw [conv_comm]
   exact hq.conv_of_left hp hqn hpn
+
+/-- Fujie's atom theorem in root-vector form, paper eq. (39): if `P_ρ ⊞[n] P_σ` has a repeated
+root, there are values `a` and `b` whose *blocks* `{i : ρᵢ = a}` and `{j : σⱼ = b}` have at
+least `n + 2` elements together. This weak form is all the incidence count of
+`Curve/Collision.lean` needs — the exact multiplicity `m + k - n` of the repeated root is
+discarded — and it is the form in which Fujie's theorem enters the split classification. -/
+theorem exists_collision_blocks_of_not_nodup {ρ σ : Fin n → ℝ}
+    (h : ¬ (rootPoly ρ ⊞[n] rootPoly σ).roots.Nodup) :
+    ∃ a b : ℝ, n + 2 ≤ #{i | ρ i = a} + #{i | σ i = b} := by
+  obtain ⟨c, hc⟩ := not_forall.1 fun H ↦ h (Multiset.nodup_iff_count_le_one.2 H)
+  rw [not_le, count_roots] at hc
+  obtain ⟨a, b, -, -, -, hab⟩ := exists_atom_of_two_le_rootMultiplicity_conv
+    (realRooted_rootPoly ρ) (realRooted_rootPoly σ) (natDegree_rootPoly ρ)
+    (natDegree_rootPoly σ) (c := c) (by lia)
+  refine ⟨a, b, ?_⟩
+  rw [← rootMultiplicity_rootPoly, ← rootMultiplicity_rootPoly, hab]
+  lia
 
 end FiniteFree

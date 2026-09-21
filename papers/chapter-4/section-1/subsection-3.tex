@@ -28,11 +28,15 @@ theorem inner_score_self (hα : Function.Injective α) :
 theorem inner_balance_score (hα : Function.Injective α) :
     ∑ i, Fintype.balance α i * score α i = (n.choose 2 : ℝ)
 theorem score_ne_zero (hα : Function.Injective α) (hn : 2 ≤ n) : score α ≠ 0
+theorem sum_sq_score_pos (hα : Function.Injective α) (hn : 2 ≤ n) :
+    0 < ∑ i, score α i ^ 2
 \end{lstlisting}
 \deps{Milestones~\ms{ms:statistics}, \ms{ms:score}.}\\
-\statusdone{all three, in \file{FiniteFreeCurves/Score/Def.lean}. The pairing identity is
+\statusdone{all four, in \file{FiniteFreeCurves/Score/Def.lean}. The pairing identity is
 proved as $2\ip{\alpha}{\score(\alpha)}=\sum_{i\ne j}1$ by adding the double sum to its
 swap (\lean{Finset.sum_comm'} again) and simplifying each pair with \lean{field_simp}; the count
 $n(n-1)$ of ordered pairs is \lean{Finset.card_erase_of_mem}, and \lean{Nat.cast_choose_two}
-turns it into $\binom n2$}{records/20260917_064020}
+turns it into $\binom n2$. The fourth, $I_{\alpha}=\norm{\score(\alpha)}^2>0$, is the form in
+which the third is used; it was extracted from the proof of \lean{fisherInfo_pos} when
+\cref{cor:stam} needed it as well (\file{records/20260919_091713})}{records/20260917_064020}
 \end{milestone}

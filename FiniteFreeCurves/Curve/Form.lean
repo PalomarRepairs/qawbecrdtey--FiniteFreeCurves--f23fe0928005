@@ -126,6 +126,11 @@ theorem curvePoly_one_zero : curvePoly α β u v 1 0 = rootPoly α ⊞[n] rootPo
 theorem curvePoly_zero_one : curvePoly α β u v 0 1 = rootPoly u ⊞[n] rootPoly v := by
   simp [curvePoly]
 
+/-- The fibers of `h_w` over the line `y = 1`, the affine chart in which the paper works:
+`h_w(·, 1, t) = P_{α + tu} ⊞[n] P_{β + tv}`, the output of the moving inputs. -/
+theorem curvePoly_one : curvePoly α β u v 1 t = rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) := by
+  rw [curvePoly, one_smul, one_smul]
+
 /-- Homogeneity of `h_w` of degree `n` in `(x, y, t)`, as dilation covariance: scaling
 `(y, t)` by `c` scales the roots by `c`. No hypothesis on `c`: at `c = 0` both sides are `Xⁿ`. -/
 theorem curvePoly_smul (c : ℝ) :

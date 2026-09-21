@@ -19,6 +19,15 @@ The following conventions are fixed for the whole project. They are repeated fro
 \item \textbf{\lean{sorry} is a documented stub.} The Lean keyword \lean{sorry} closes a goal
   without proof. It is allowed only as an explicit placeholder for a milestone that is planned but
   not done, and every open \lean{sorry} is listed in the session record.
+\item \textbf{Mathlib's definition, and no hypothesis that is not needed.} Where Mathlib already
+  has a notion, the project uses it instead of a private copy: \lean{Polynomial.taylor},
+  \lean{Polynomial.scaleRoots}, \lean{Finset.expect}, \lean{Fintype.balance} and
+  \lean{Polynomial.Splits} all replaced definitions planned in the first draft of this book.
+  And before a hypothesis is added to a statement, one checks whether the statement is true
+  without it: Lean's $x/0=0$, $x^{-1}=0$ at $x=0$ and empty-sum conventions usually make the
+  degenerate cases come out right by themselves, so a bound such as $2\le n$ is more often an
+  artifact of a proof than a part of a theorem
+  (\cref{ssec:conv-additivity,ssec:defect-lean}).
 \item \textbf{The user commits.} No automated commits; every change is described in a session
   record under \file{records/}.
 \end{enumerate}

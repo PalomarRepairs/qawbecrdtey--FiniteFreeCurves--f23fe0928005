@@ -1,5 +1,6 @@
 module
 
+public import FiniteFreeCurves.Polynomial.Affine
 public import FiniteFreeCurves.Score.Hermite
 public import FiniteFreeCurves.Score.Information
 public import ToMathlib.Analysis.Calculus.LocalExtr.Rolle
@@ -190,10 +191,27 @@ theorem simpleRooted_map_hermite (n : ℕ) :
 
 /-- Paper eq. (5): `H_{n,τ} = τ^{n/2} Heₙ(x / √τ)` for `τ ≥ 0`, with Mathlib's `scaleRoots` as
 the dilation. This is the paper's definition of `H_{n,τ}`, recovered from the heat-operator
-definition through `heatPoly_sq_eq_scaleRoots` with `c = √τ`. -/
+definition through `scaleRoots_heatPoly` with `c = √τ`. -/
 theorem heatPoly_eq_scaleRoots_sqrt {τ : ℝ} (hτ : 0 ≤ τ) :
     heatPoly n τ = ((hermite n).map (Int.castRingHom ℝ)).scaleRoots (Real.sqrt τ) := by
-  rw [← heatPoly_one, ← heatPoly_sq_eq_scaleRoots, Real.sq_sqrt hτ]
+  rw [← heatPoly_one, scaleRoots_heatPoly, Real.sq_sqrt hτ, mul_one]
+
+/-- The root vector of `H_{n,τ}` is `√τ` times the root vector of `H_{n,1}`: the roots of the
+heat polynomials form one ray, parametrised by the square root of the heat parameter. Every
+statistic of the roots of `H_{n,τ}` therefore follows from the case `τ = 1` and the scaling
+laws of `Score/Information.lean` — which is how `Equality/Hermite.lean` computes the entropy
+and the entropy power of a Hermite root vector. -/
+theorem sortedRoots_heatPoly_eq_smul {τ : ℝ} (hτ : 0 ≤ τ) :
+    sortedRoots n (heatPoly n τ) = Real.sqrt τ • sortedRoots n (heatPoly n 1) := by
+  have h1 : rootPoly (Real.sqrt τ • sortedRoots n (heatPoly n 1)) = heatPoly n τ := by
+    rw [← scaleRoots_rootPoly, rootPoly_sortedRoots_heatPoly zero_le_one, scaleRoots_heatPoly,
+      Real.sq_sqrt hτ, mul_one]
+  rw [← h1, sortedRoots_rootPoly]
+  exact fun i j hij ↦ by
+    simpa using mul_le_mul_of_nonneg_left
+      (sortedRoots_monotone (p := heatPoly n 1) (by
+        rw [← (realRooted_heatPoly zero_le_one).natDegree_eq_card_roots, natDegree_heatPoly]) hij)
+      (Real.sqrt_nonneg τ)
 
 /-! ### Mean and variance -/
 

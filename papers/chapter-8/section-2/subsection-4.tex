@@ -8,34 +8,77 @@ translated and positively scaled Hermite polynomials.
 
 \begin{proof}
 Put $A=\Npow(p)>0$, $B=\Npow(q)>0$, $P=A^{-1/2}*p$, $Q=B^{-1/2}*q$, $\lambda=A/(A+B)$. Then
-$\Npow(P)=\Npow(Q)=1$, i.e.\ $\Ent[P]=\Ent[Q]=0$, and dilation covariance gives
+$\Npow(P)=\Npow(Q)=1$, i.e.\ $\Ent[P]=\Ent[Q]=0$, and dilation covariance of the root map gives
+the paper's eq.~(63),
 \[
-  (A+B)^{-1/2}*(p\ffc q)=\sqrt\lambda*P\ffc\sqrt{1-\lambda}*Q .
+  (A+B)^{-1/2}*(p\ffc q)=\sqrt\lambda*P\ffc\sqrt{1-\lambda}*Q ,
 \]
-Entropy concavity for $P,Q$ says the entropy of the right side is $\ge0$, i.e.\ its entropy power
-is $\ge1$, i.e.\ $\Npow(p\ffc q)/(A+B)\ge1$. Equality is equality in \eqref{eq:56} for $P,Q$, which
-by \cref{thm:concavity-eq} means $P,Q$ are equal-variance translated Hermite; undoing the two
-independent normalizations gives independently scaled Hermite inputs. The converse is the
-semigroup law and $\Npow(H_{n,\tau})=\tau\Npow(H_{n,1})$.
+because $\sqrt\lambda A^{-1/2}=(A+B)^{-1/2}=\sqrt{1-\lambda}B^{-1/2}$. Entropy concavity for
+$P,Q$ says the entropy of the right side is $\ge0$, i.e.\ its entropy power is $\ge1$, i.e.\
+$\Npow(p\ffc q)/(A+B)\ge1$. Equality is equality in \eqref{eq:56} for $P,Q$, which by
+\cref{thm:concavity-eq} means $P,Q$ are Hermite of a common parameter $\tau$; undoing the two
+independent normalizations gives $\alpha,\beta$ Hermite of the independent parameters $A\tau$ and
+$B\tau$. Conversely, given independent parameters $\tau_{\alpha},\tau_{\beta}>0$, the entropy
+power of a Hermite root vector is proportional to its parameter, so
+$\tau_{\alpha}/A=\tau_{\beta}/B$ and $P,Q$ do have a common parameter.
 \end{proof}
+
+The asymmetry between \cref{thm:concavity-eq}, which forces the two parameters to agree, and
+\cref{thm:epi-eq}, which allows them to be independent, is exactly these two normalizations: the
+inequality of \cref{thm:epi-eq} is invariant under dilating each input separately, while
+\eqref{eq:56} is not.
 
 \begin{milestone}[label=ms:thm44]{Theorem 4.4}{FiniteFreeCurves/Equality/EntropyPower.lean}
 \begin{lstlisting}
+/-- Paper eq. (63): the two separate normalisations combine into one dilation. -/
+theorem rootMap_sqrt_smul_inv_sqrt_smul (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    rootMap (Real.sqrt (entropyPower α / (entropyPower α + entropyPower β)) •
+          (Real.sqrt (entropyPower α))⁻¹ • α)
+        (Real.sqrt (entropyPower β / (entropyPower α + entropyPower β)) •
+          (Real.sqrt (entropyPower β))⁻¹ • β)
+      = (Real.sqrt (entropyPower α + entropyPower β))⁻¹ • rootMap α β
+
 /-- Paper eq. (4)/(61): the finite free entropy-power inequality, simple inputs. -/
-theorem entropyPower_conv_ge (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
+theorem entropyPower_add_le (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
     entropyPower α + entropyPower β ≤ entropyPower (rootMap α β)
+
 /-- Paper Theorem 4.4: equality in the entropy-power inequality. -/
-theorem entropyPower_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
+theorem entropyPower_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
     entropyPower (rootMap α β) = entropyPower α + entropyPower β ↔
-      ∃ τα τβ : ℝ, 0 < τα ∧ 0 < τβ ∧ IsHermiteRoots α τα ∧ IsHermiteRoots β τβ
-/-- Paper Theorem 1.5, packaged: both equality statements. -/
-theorem hermite_equality ... 
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb
+
+/-- Paper Theorem 1.5: the two equality cases coincide. -/
+theorem invFisher_eq_iff_entropyPower_eq (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    invFisher (rootMap α β) = invFisher α + invFisher β ↔
+      entropyPower (rootMap α β) = entropyPower α + entropyPower β
 \end{lstlisting}
-\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:info-scaling}, \ms{ms:thm43}.}\\
-\statusassumed
+\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:info-scaling}, \ms{ms:hermite-vector}, \ms{ms:stam-eq}, \ms{ms:thm43}.}\\
+\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
+Milestone~\ms{ms:hv-hanselka} --- inherited from \ms{ms:thm43} and \ms{ms:stam-eq}: only the
+three statements displayed above reach \lean{sorryAx}, and the file's six preparatory lemmas
+are unconditional. The sixth, \lean{entropyPower_add_pos}, names the positivity of the scale
+factor $A+B$, which the four statements below eq.~(63) had each re-derived from two
+\lean{entropyPower_pos} calls. \lean{entropyPower_pos}, the companion of \lean{gapDisc_pos} and
+\lean{fisherInfo_pos}, was put in \file{Score/Information.lean} beside the definition it is
+about (Milestone~\ms{ms:info})}{records/20260921_003521}
 \end{milestone}
 
-The paper states the entropy-power theorem for simple inputs, which is what Theorem~1.5
-asserts. Its introduction remarks that if entropy power is extended by zero to repeated-root
-polynomials then $x^n\ffc g=g$ gives boundary equalities for arbitrary $g$; that extension is not
-part of the plan.
+\begin{leannote}
+Paper Theorem 1.5 is not formalized as the conjunction of \cref{thm:stam-eq,thm:epi-eq}, which
+would be a verbatim restatement of two theorems already proved. What it says beyond them is that
+the two equality cases \emph{coincide}, and that is
+\lean{invFisher_eq_iff_entropyPower_eq}, one line from the two \lean{iff}s.
+
+Degree at least two is genuinely needed for the inequality, and not only for the proof: in
+degree $n\le1$ the gap product is the empty product and every entropy power is $1$, so
+$\Npow(p)+\Npow(q)=2>1=\Npow(p\ffc q)$. This is the one inequality of \cref{ch:equality} that
+does carry a hypothesis on $n$.
+
+The paper remarks in its introduction that if entropy power is extended by zero to
+repeated-root polynomials then $x^n\ffc g=g$ gives boundary equalities for arbitrary $g$; that
+extension is not part of the plan, and the simplicity hypotheses are what exclude it.
+\end{leannote}

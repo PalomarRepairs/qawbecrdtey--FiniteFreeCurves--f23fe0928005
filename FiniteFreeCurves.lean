@@ -25,3 +25,16 @@ public import FiniteFreeCurves.Score.Transport
 public import FiniteFreeCurves.Curve.TernaryForm
 public import FiniteFreeCurves.Curve.Form
 public import FiniteFreeCurves.Curve.Pencil
+public import FiniteFreeCurves.Curve.Defect
+public import FiniteFreeCurves.Curve.Stam
+public import FiniteFreeCurves.Curve.Collision
+public import FiniteFreeCurves.Curve.Rigidity
+public import FiniteFreeCurves.Curve.Split
+public import FiniteFreeCurves.Curve.SingularDirection
+public import FiniteFreeCurves.Equality.Hermite
+public import FiniteFreeCurves.Equality.WeightedScore
+public import FiniteFreeCurves.Equality.Stam
+public import FiniteFreeCurves.Equality.WeightedFisher
+public import FiniteFreeCurves.Equality.DeBruijn
+public import FiniteFreeCurves.Equality.EntropyConcavity
+public import FiniteFreeCurves.Equality.EntropyPower

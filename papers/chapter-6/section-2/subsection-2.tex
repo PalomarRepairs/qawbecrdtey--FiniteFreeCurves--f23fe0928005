@@ -18,20 +18,32 @@ Theorem~1.2 in degree two, and it is the content of Figure~1 of the paper.
 
 \begin{milestone}[label=ms:defect-example]{Example 3.1 as a test}{FiniteFreeCurves/Curve/Defect.lean}
 \begin{lstlisting}
-example (a b r s : ℝ) :
+/-- Paper eq. (35). -/
+theorem curvePoly_quadratic (a b r s y t : ℝ) :
     curvePoly ![-a, a] ![-b, b] ![-r, r] ![-s, s] y t =
-      X ^ 2 - C ((a * y + r * t) ^ 2 + (b * y + s * t) ^ 2) := by
-  sorry -- unfold the coefficient formula for `n = 2` and `ring`
-example (a b r s : ℝ) (ha : 0 < a) (hb : 0 < b) :
-    let c := Real.sqrt (a ^ 2 + b ^ 2)
-    Represents !![-c, 0; 0, c] !![-(a * r + b * s) / c, (a * s - b * r) / c;
-                                  (a * s - b * r) / c, (a * r + b * s) / c]
-      (curvePoly ![-a, a] ![-b, b] ![-r, r] ![-s, s]) := by
-  sorry
+      X ^ 2 - C ((a * y + r * t) ^ 2 + (b * y + s * t) ^ 2)
+/-- Paper eq. (36), with `c = √(a² + b²)`, `d = ar + bs`, `e = (as - br)/c`. -/
+theorem represents_quadratic (a b r s : ℝ) (hab : 0 < a ^ 2 + b ^ 2) :
+    Represents
+      !![-Real.sqrt (a ^ 2 + b ^ 2), 0; 0, Real.sqrt (a ^ 2 + b ^ 2)]
+      !![-((a * r + b * s) / Real.sqrt (a ^ 2 + b ^ 2)),
+            (a * s - b * r) / Real.sqrt (a ^ 2 + b ^ 2);
+         (a * s - b * r) / Real.sqrt (a ^ 2 + b ^ 2),
+            (a * r + b * s) / Real.sqrt (a ^ 2 + b ^ 2)]
+      (curvePoly ![-a, a] ![-b, b] ![-r, r] ![-s, s])
 \end{lstlisting}
-\deps{Milestones~\ms{ms:curvepoly}, \ms{ms:pencil}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:curvepoly}, \ms{ms:ternary}, \ms{ms:conv-additivity}.}\\
+\statusdone{both, in \file{FiniteFreeCurves/Curve/Defect.lean}; unconditional, since the pencil
+is exhibited and \cref{thm:hv} is not used}{records/20260919_091713}
 \end{milestone}
 
-Such \lean{example} blocks are the project's substitute for a test suite: they check that the
-definitions compute what the paper says in a case where the paper gives the answer.
+Such blocks are the project's substitute for a test suite: they check that the definitions
+compute what the paper says in a case where the paper gives the answer. The first draft planned
+them as anonymous \lean{example}s; they are named theorems because the paper numbers the two
+equations, which the project's docstring convention then asks a declaration to carry, and
+because the second is proved from the first. The paper's hypotheses $a,b>0$ are replaced by
+$a^2+b^2>0$, which is all the computation needs: it is what makes $c\ne0$. The first is proved
+from the two-coefficient formulas of Milestone~\ms{ms:conv-additivity} --- in degree two the
+coefficients of $X^0$ and $X^1$ of a convolution are exactly \lean{coeff_conv_add_two} and
+\lean{coeff_conv_succ} --- and the second from Mathlib's \lean{Matrix.charpoly_fin_two} and the
+identity $d^2/c^2+e^2=r^2+s^2$.

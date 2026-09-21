@@ -34,19 +34,48 @@ from the formalization.
 
 \begin{milestone}[label=ms:stam]{Corollary 3.2}{FiniteFreeCurves/Curve/Stam.lean}
 \begin{lstlisting}
-/-- Paper Corollary 3.2 (1): `J` is a contraction on `𝒱`. -/
-theorem norm_jacobian_le (hn : 2 ≤ n) (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
-    (hw : (u, v) ∈ separatelyCentered n) :
-    ∑ i, (jacobian α β (u, v) i) ^ 2 ≤ ∑ i, (u i) ^ 2 + ∑ i, (v i) ^ 2
+/-- Paper Corollary 3.2 (1): `J` is a contraction on `𝒱`, and in fact as soon as `ū = 0`. -/
+theorem sum_sq_jacobian_le (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hu : ∑ i, u i = 0) :
+    ∑ i, jacobian α β (u, v) i ^ 2 ≤ ∑ i, u i ^ 2 + ∑ i, v i ^ 2
 /-- Paper eq. (38). -/
-theorem weighted_score_contraction (hn : 2 ≤ n) (hα : Function.Injective α)
+theorem weighted_score_contraction (hα : Function.Injective α)
     (hβ : Function.Injective β) (a b : ℝ) :
-    (a + b) ^ 2 * ∑ i, (score (rootMap α β) i) ^ 2 ≤
-      a ^ 2 * ∑ i, (score α i) ^ 2 + b ^ 2 * ∑ i, (score β i) ^ 2
+    (a + b) ^ 2 * ∑ i, score (rootMap α β) i ^ 2 ≤
+      a ^ 2 * ∑ i, score α i ^ 2 + b ^ 2 * ∑ i, score β i ^ 2
+/-- Paper Corollary 3.2, the mixed boundary case, with no limiting argument. -/
+theorem invFisher_le_invFisher_rootMap (hα : Function.Injective α) (β : Fin n → ℝ) :
+    invFisher α ≤ invFisher (rootMap α β)
 /-- Paper eq. (3): the finite free Stam inequality, for all real-rooted inputs. -/
-theorem stam (hn : 2 ≤ n) (α β : Fin n → ℝ) :
+theorem stam (α β : Fin n → ℝ) :
     invFisher α + invFisher β ≤ invFisher (rootMap α β)
+/-- The optimal weights `a = A⁻¹`, `b = B⁻¹`: at them, (38) *is* the Stam statement. -/
+theorem inv_add_inv_le_iff {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
+    (A⁻¹ + B⁻¹) ^ 2 * C ≤ (A⁻¹) ^ 2 * A + (B⁻¹) ^ 2 * B ↔ A⁻¹ + B⁻¹ ≤ C⁻¹
+theorem inv_add_inv_eq_iff {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
+    (A⁻¹ + B⁻¹) ^ 2 * C = (A⁻¹) ^ 2 * A + (B⁻¹) ^ 2 * B ↔ C⁻¹ = A⁻¹ + B⁻¹
 \end{lstlisting}
 \deps{Milestones~\ms{ms:info}, \ms{ms:transport}, \ms{ms:defect}; \cref{cor:fujie-simple}.}\\
-\statusassumed
+\statusreduced{\cref{thm:hv}, through Milestone~\ms{ms:defect}; the four mathematical
+declarations, in \file{FiniteFreeCurves/Curve/Stam.lean}. The two arithmetic lemmas
+\lean{inv_add_inv_le_iff} and \lean{inv_add_inv_eq_iff} --- which say what the optimal weights
+do, and mention no object of this project --- are unconditional; they were extracted from the
+proof of \lean{stam} in \file{records/20260921_003521}, when \cref{ssec:eq-stam} needed the
+\lean{=} form}{records/20260919_091713}
 \end{milestone}
+
+\begin{leannote}
+Four remarks on the shapes. The first declaration was planned as \lean{norm_jacobian_le}; it is
+renamed, because root vectors are plain functions and the statement contains no norm, only the
+two sums of squares (\cref{ssec:poly-rootpoly}). The hypothesis $n\ge2$ is dropped throughout, as
+in \cref{ssec:defect-lean}: in degree $n\le1$ there is no pair of roots, the score vanishes and
+all three terms of Stam are $0$ (\lean{invFisher_of_le_one}, added to
+\file{Score/Information.lean} for this), so $n\ge2$ is an artifact of the normalisation
+$\Fisher(P_{\alpha})=4\norm{\score(\alpha)}^2/(n(n-1)^2)$ and not part of the statement. Finally, the mixed boundary
+case is separated out as \lean{invFisher_le_invFisher_rootMap} and proved for an arbitrary
+second input, which is what makes the four cases of \lean{stam} --- both inputs simple, one
+simple, neither --- come out without any approximation. And the hypothesis of the contraction
+is $\sum_iu_i=0$, not $w\in\Vsp$: the second half $\sum_iv_i=0$ of the paper's membership is
+never used, because one vanishing mean already kills $2n\mean u\mean v$. A consumer that does
+have $w\in\Vsp$, as \cref{ch:split} will, passes \lean{(mem_separatelyCentered.1 hw).1}.
+\end{leannote}

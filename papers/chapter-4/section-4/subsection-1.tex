@@ -78,6 +78,13 @@ theorem jacobian_comp_of_rootMap_comp
 theorem jacobian_comp_perm_left (σ : Equiv.Perm (Fin n))
     (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) :
     jacobian (α ∘ σ) β (u ∘ σ, v) = jacobian α β (u, v)
+/-- Centering commutes with the root map: `Ω(α°, β°) = Ω(α, β)°`. -/
+theorem rootMap_balance (α β : Fin n → ℝ) :
+    rootMap (Fintype.balance α) (Fintype.balance β) = Fintype.balance (rootMap α β)
+/-- The velocity of the output roots when both inputs move along straight lines. -/
+theorem hasDerivAt_rootMap_line (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (u v : Fin n → ℝ) :
+    HasDerivAt (fun t : ℝ ↦ rootMap (α + t • u) (β + t • v)) (jacobian α β (u, v)) 0
 \end{lstlisting}
 \deps{Milestones~\ms{ms:sortedroots}, \ms{ms:conv-def}, \ms{ms:conv-realrooted}, \ms{ms:conv-atoms}; Mathlib \lean{ContDiffAt.implicitFunction}.}\\
 \statusdone{all of the above, together with \lean{exists_sortedRoots_eventually_eq} (the
@@ -101,7 +108,20 @@ review pass at the end of the session replaced three copies of it by the lemma, 
 symmetry, \lean{jacobian_comp_perm_right}, came for free. The evaluation map's joint smoothness,
 which mentions no vocabulary of this project, moved in the same pass to
 \file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean}
-(\lean{Polynomial.contDiffAt_eval_of_coeff}, \ms{ms:tomathlib})}{records/20260917_064020}
+(\lean{Polynomial.contDiffAt_eval_of_coeff}, \ms{ms:tomathlib}). \lean{rootMap_balance} was
+added in \file{records/20260919_154912}, which is when \cref{ch:split} first needed it; it is
+translation covariance of $\ffc$ plus the additivity of the mean, and it is a statement about
+$\Omega$, not about the curve, so it belongs in this file. Its proof is the one place where
+\file{Score/RootMap.lean} needs \file{Convolution/Moments.lean}. \lean{hasDerivAt_rootMap_line}
+was added in the same session: the chain rule for $t\mapsto\Omega(\alpha+tu,\beta+tv)$ at
+$t=0$ was written out twice, in \cref{ssec:defect-lean} and in \cref{sec:split-cor13}, and the
+code review of \file{records/20260919_154912} asked for it once. \file{records/20260921_003521}
+added the two further facts about $\Omega$ that \cref{ch:equality} needs: \lean{rootMap_smul},
+the dilation covariance $\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$ for $c\ge0$ (the sign
+matters --- a negative $c$ reverses the order, so the two sides would agree only as multisets),
+and \lean{injective_rootMap_of_injective_left}, Fujie's theorem in the form every consumer of
+the output's simplicity actually uses, which four files had each derived from
+\lean{strictMono_rootMap}}{records/20260917_064020}
 \end{milestone}
 
 \begin{leannote}

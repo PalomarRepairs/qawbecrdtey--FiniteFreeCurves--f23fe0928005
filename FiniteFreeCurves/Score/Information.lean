@@ -4,6 +4,7 @@ public import FiniteFreeCurves.Score.Def
 public import ToMathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.Monoid
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -119,6 +120,25 @@ theorem entropy_eq_log_gapDisc {α : Fin n → ℝ} (hα : Function.Injective α
   congr 1
   exact sum_congr rfl fun i _ ↦ (log_prod (hne i)).symm
 
+/-- In degree `n ≤ 1` the entropy vanishes: there is no pair of roots, so the sum is empty.
+This is the analogue of `fisherInfo_of_le_one`, and it is why the entropy concavity inequality
+needs no hypothesis on `n` (`Equality/EntropyConcavity.lean`): below degree two all three of
+its terms are `0`. -/
+theorem entropy_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : entropy α = 0 := by
+  match n, hn, α with
+  | 0, _, α => simp [entropy]
+  | 1, _, α => simp [entropy]
+
+/-- The entropy is continuous at a simple root vector: away from a collision every summand
+`log |αᵢ - αⱼ|` is. This is the only analytic property of the entropy that the entropy
+concavity argument needs, and it is used at the two degenerate ends of the heat flow
+(`Equality/EntropyConcavity.lean`). -/
+theorem continuousAt_entropy {α : Fin n → ℝ} (hα : Function.Injective α) :
+    ContinuousAt (entropy : (Fin n → ℝ) → ℝ) α := by
+  refine continuousAt_const.mul (tendsto_finsetSum _ fun i _ ↦ tendsto_finsetSum _ fun j hj ↦ ?_)
+  have hne : |α i - α j| ≠ 0 := abs_ne_zero.2 (sub_ne_zero.2 (hα.ne (ne_of_mem_erase hj).symm))
+  exact (((continuous_apply i).continuousAt.sub (continuous_apply j).continuousAt).abs).log hne
+
 /-- The entropy power is `exp (2 χₙ)` at simple root vectors. No hypothesis on `n`: for
 `n ≤ 1` both sides are `1`. -/
 theorem entropyPower_eq_exp {α : Fin n → ℝ} (hα : Function.Injective α) :
@@ -140,20 +160,49 @@ theorem entropyPower_eq_zero_iff {α : Fin n → ℝ} (hn : 2 ≤ n) :
   rw [entropyPower, rpow_eq_zero_iff_of_nonneg (gapDisc_nonneg α), gapDisc_eq_zero_iff,
     and_iff_left h]
 
+/-- The entropy power of a simple root vector of degree at least two is positive: the companion
+of `gapDisc_pos` and `fisherInfo_pos`. -/
+theorem entropyPower_pos {α : Fin n → ℝ} (hn : 2 ≤ n) (hα : Function.Injective α) :
+    0 < entropyPower α :=
+  lt_of_le_of_ne (entropyPower_nonneg α) fun h ↦ (entropyPower_eq_zero_iff hn).1 h.symm hα
+
 /-! ### The Fisher information and its reciprocal -/
 
 /-- The Fisher information is nonnegative. -/
 theorem fisherInfo_nonneg (α : Fin n → ℝ) : 0 ≤ fisherInfo α :=
   mul_nonneg (by positivity) (sum_nonneg fun _ _ ↦ sq_nonneg _)
 
+/-- The normalising constant `4 / (n (n-1)²)` of the Fisher information is positive as soon as
+`2 ≤ n`; below that it is `4/0 = 0`. -/
+theorem fisherInfo_const_pos (hn : 2 ≤ n) : (0 : ℝ) < 4 / ((n : ℝ) * ((n : ℝ) - 1) ^ 2) := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  exact div_pos four_pos (mul_pos (by linarith) (pow_pos (by linarith) 2))
+
+/-- A linear combination of Fisher informations is the normalising constant times the same
+combination of squared score norms. With `fisherInfo_const_pos` it turns any relation between
+Fisher informations into the same relation between squared score norms, and back
+(`Equality/WeightedFisher.lean`), so that the constant is named in one place only; the
+reciprocal analogue is `invFisher_of_injective_eq_mul_inv`. -/
+theorem mul_fisherInfo_add_mul_fisherInfo (a b : ℝ) (α β : Fin n → ℝ) :
+    a * fisherInfo α + b * fisherInfo β = 4 / ((n : ℝ) * ((n : ℝ) - 1) ^ 2) *
+      (a * ∑ i, score α i ^ 2 + b * ∑ i, score β i ^ 2) := by
+  rw [fisherInfo, fisherInfo]
+  ring
+
 /-- The Fisher information of a simple root vector with at least two coordinates is positive,
 because its score is nonzero (`score_ne_zero`). -/
 theorem fisherInfo_pos {α : Fin n → ℝ} (hα : Function.Injective α) (hn : 2 ≤ n) :
-    0 < fisherInfo α := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  obtain ⟨i, hi⟩ := Function.ne_iff.1 (score_ne_zero hα hn)
-  refine mul_pos (div_pos four_pos (mul_pos (by linarith) (pow_pos (by linarith) 2)))
-    (sum_pos' (fun _ _ ↦ sq_nonneg _) ⟨i, mem_univ i, sq_pos_iff.2 hi⟩)
+    0 < fisherInfo α :=
+  mul_pos (fisherInfo_const_pos hn) (sum_sq_score_pos hα hn)
+
+/-- In degree `n ≤ 1` the Fisher information vanishes: there is no pair of roots, so the score
+is `0`, and the normalising constant `4 / (n (n-1)²)` is `4 / 0 = 0` as well. This is the
+degenerate end of `fisherInfo_pos`, and it is why the Stam inequality needs no hypothesis on
+`n`: for `n ≤ 1` all three of its terms are `0`. -/
+theorem fisherInfo_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : fisherInfo α = 0 := by
+  match n, hn, α with
+  | 0, _, α => simp [fisherInfo]
+  | 1, _, α => simp [fisherInfo]
 
 /-- The reciprocal Fisher information at a simple root vector. -/
 theorem invFisher_of_injective {α : Fin n → ℝ} (hα : Function.Injective α) :
@@ -164,6 +213,22 @@ theorem invFisher_of_injective {α : Fin n → ℝ} (hα : Function.Injective α
 theorem invFisher_of_not_injective {α : Fin n → ℝ} (hα : ¬ Function.Injective α) :
     invFisher α = 0 := by
   rw [invFisher, if_neg hα]
+
+/-- In degree `n ≤ 1` the reciprocal Fisher information vanishes, by `fisherInfo_of_le_one`
+and `0⁻¹ = 0`. -/
+theorem invFisher_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : invFisher α = 0 := by
+  by_cases hα : Function.Injective α
+  · rw [invFisher_of_injective hα, fisherInfo_of_le_one hn, inv_zero]
+  · exact invFisher_of_not_injective hα
+
+/-- At a simple root vector the reciprocal Fisher information is the fixed multiple
+`n(n-1)²/4` of `‖s(α)‖⁻²` (positive as soon as `2 ≤ n`, and `0` below, where both sides
+vanish). Comparing reciprocal Fisher informations is therefore comparing
+reciprocal squared score norms, which is how the Stam inequality is assembled
+(`Curve/Stam.lean`). -/
+theorem invFisher_of_injective_eq_mul_inv {α : Fin n → ℝ} (hα : Function.Injective α) :
+    invFisher α = (n : ℝ) * ((n : ℝ) - 1) ^ 2 / 4 * (∑ i, score α i ^ 2)⁻¹ := by
+  rw [invFisher_of_injective hα, fisherInfo, mul_inv, inv_div]
 
 /-- The reciprocal Fisher information is nonnegative. -/
 theorem invFisher_nonneg (α : Fin n → ℝ) : 0 ≤ invFisher α := by

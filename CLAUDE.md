@@ -445,7 +445,89 @@ needs Mathlib definitions the module system does not expose):
 `FunctionField.ringOfIntegers` (`Mathlib/NumberTheory/FunctionField.lean`) and `CommRing.Pic`
 (`Mathlib/RingTheory/PicardGroup.lean`, with `ClassGroup.equivPic`), but **no genus, no
 Riemann–Roch, no Jacobian and no Picard group of a scheme**, which is why Hanselka's
-Theorem 4.1 cannot be proved and is the package's `sorry`.
+Theorem 4.1 cannot be proved and is the package's `sorry`. More in
+`records/20260919_091713` (chapter 6): **an implicit matrix argument that only the `by simp`
+side goals would determine stays a metavariable**, so
+`defect_eq_offDiagEnergy hout hB hrep (by simp) (by simp)` fails with
+"function expected `(?Uᵀ * diagonal z * ?U) i`" and a cascade of "simp made no progress" — pass
+`(U := 1)`; `rw [← Matrix.diag_apply]` fails because the pattern `?A ?i ?i` is a metavariable
+(use `congrFun` on the function-level equation and let defeq turn `M.diag i` into `M i i`);
+`rw [h]` rewrites *every* occurrence of the instantiated pattern, so in
+`U * (Uᵀ * A * U) * Uᵀ = A` a `rw [hU' : U * Uᵀ = 1]` fires on both copies at once; one
+`Matrix.mul_assoc` too many in a `rw` chain is an *error*, since `rw` closes a goal that has
+become `rfl` and the next rewrite then has nothing to match; `simp` turns `C (p ^ 2)` into
+`C p ^ 2` (`map_pow`) and the `coeff` lemmas stop applying, so state coefficient lemmas of
+`X ^ 2 - C w` for a generic `w`; `Polynomial.coeff_X_pow` produces `if n = k`, but after
+`coeff_sub` the goal shows `if k + 3 = 2`, so `if_neg (by lia : ¬(2 = k + 3))` fails where
+`¬(k + 3 = 2)` works; `norm_num` normalises `((0 : ℝ) + 1) / (0 + 2)` to `1 / 2`, not `2⁻¹`;
+`simp` on `(1ᵀ * diagonal z * 1) i j = 0` expands the products into sums and leaves
+`z i = 0 ∨ 1 i j = 0` (rewrite `transpose_one, Matrix.one_mul, Matrix.mul_one,
+diagonal_apply_ne` instead); and `field_simp` only clears `(a i)⁻¹` when `a i ≠ 0` is a
+hypothesis *in the context*, so `have hai := ha i` first. `Matrix.mul_eq_one_comm` does not
+exist at this version: it is the root-namespace `mul_eq_one_comm` for
+`IsDedekindFiniteMonoid`, whose instance for matrices over a commutative semiring is in
+`Mathlib/LinearAlgebra/Matrix/SemiringInverse.lean` (not `NonsingularInverse.lean`, which the
+`ToMathlib` trace module used to import for it). Mathlib has `Matrix.charpoly_fin_two`,
+`Matrix.trace_fin_two_of`, `Matrix.det_fin_two_of`, `Polynomial.natDegree_linear_le`,
+`Polynomial.leadingCoeff_linear`, `Polynomial.leadingCoeff_prod`, `Finset.sum_le_card_nsmul`,
+`Finset.add_sum_erase`, `inv_anti₀`, `Finset.expect_add_distrib`/`expect_sub_distrib`; it has
+**nothing about `Matrix.IsSymm` under conjugation** (now
+`ToMathlib/LinearAlgebra/Matrix/Symmetric.lean`). More in `records/20260919_154912`
+(chapter 7): the Finset-comprehension notation `#{i | p i}` is scoped to `Finset`, so a file
+that does not `open Finset` needs `open Finset in` before the declaration, and a `def` using it
+over `ℝ` needs `noncomputable` (`Real.decidableEq` is); `{i | p i}` in a position whose
+expected type is not propagated — inside `#(… ∩ …)`, say — elaborates as a **`Set`**, so
+introduce the finsets through a `∀ I J : Finset _` helper; `Multiset.count_map` produces
+`filter (fun a ↦ b = f a)`, with the equation reversed, so finish with `simp only [eq_comm]`
+and `rfl`; `Finset.card_le_univ` already gives `Fintype.card α`, with no `card_univ` step;
+`rw [Prod.ext_iff] at h` leaves `(u, v).1` unreduced, so a later `rw [h.1]` finds nothing —
+use `congrArg Prod.fst h`, whose type reduces; `simpa using hρ h01` does **not** reduce
+`(⟨0, _⟩ : Fin n) = ⟨1, _⟩` to `False` (apply `congrArg Fin.val` first); and a lemma stated
+about `sortedRoots n (…)` does not `rw` inside `rootMap` (a plain `def`) — quote it as a
+`have` with the `rootMap` spelling, which typechecks by unfolding. Mathlib has
+`Finset.card_le_one`, `Finset.card_union_add_card_inter`, `Fintype.linearIndependent_iff`,
+`finrank_span_eq_card` (root namespace, indexed by a `Fintype`), `Submodule.mem_span_insert`,
+`Submodule.mem_span_pair`, `Submodule.mem_span_singleton`, `Matrix.range_cons_cons_empty`,
+`Ioi_mem_nhds`, `Fintype.balance_add`/`balance_sub`/`sum_balance` and `Tuple.monotone_sort`;
+it has no "two finsets of a fintype overlap unless they are small" (now
+`ToMathlib/Data/Fintype/Card.lean`). More in `records/20260921_003521` (chapter 8): **`π` is
+`Real.pi` notation, so it is not a legal identifier in a file that `open`s `Real`** (the error
+is `unexpected token 'π'; expected identifier`, which does not mention the `open`) — and **`λ`
+is never a legal identifier**, being `fun`, so the paper's convex weights `λ, 1-λ` are `a, b`
+with `a + b = 1`; `HasDerivAt.scomp_of_eq` takes the point `x` explicitly *before* the two
+derivative hypotheses; `ContinuousAt.comp` unifies `g ∘ f` from its first argument, so for a
+goal `ContinuousAt (fun c ↦ entropy (F c)) 0` it picks the wrong split (`refine
+ContinuousAt.comp ?_ hf`, or rewrite the goal to `entropy ∘ F`, fixes it); `rw [hα]` with
+`hα : α = fun i ↦ …` rewrites `α` *everywhere*, including inside the intended right-hand side
+(state the target as a `have` and finish with `HasDerivAt.congr_of_eventuallyEq`);
+`Tendsto.congr'`/`rw` against a `𝓝 ((fun c ↦ e c) 0)` needs the value stated beta-reduced;
+`inv_pow` is `(a⁻¹)^n = (a^n)⁻¹`, used *forwards* to turn `(√a)⁻¹ ^ 2` into `a⁻¹`;
+`div_inv_eq_mul` is `a / b⁻¹ = a * b`; `Set.left_mem_Ici` does not exist (`Set.mem_Ici.2 le_rfl`);
+`congr 1` closes `(b * c⁻¹) • v = (b / c) • v` by itself, since `/` is `* ⁻¹`, so a following
+`field_simp` errors with "no goals". Mathlib has `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero`
+(a polynomial of degree `< #ι` vanishing at `ι` distinct points is zero),
+`antitoneOn_of_deriv_nonpos`, `tendsto_finsetSum` (the `ContinuousAt`-friendly form of
+`continuous_finsetSum`), `Real.tendsto_sqrt_atTop`, `Real.log_sqrt`, `Real.sqrt_div`,
+`Real.sqrt_inv`, `Real.exp_eq_one_iff`, `ContinuousAt.log` and — the one a first grep missed —
+**`smul_right_injective M hc : Function.Injective ((c • ·) : M → M)`** for a module with no zero
+smul divisors, so do *not* restate it (grep the use sites, not the file it "should" be in; its
+own file only shows the torsor version `smul_right_injective'`). Its shape is
+`Function.Injective ((fun x ↦ c • x) ∘ ρ)`, defeq to but not syntactically
+`Function.Injective (c • ρ)`, so a call that later gets `rw`n needs the implicit pinned
+(`(α := Real.sqrt a • α)`) — that pinning is gone since the code review of the same session,
+which put the pointwise form in `ToMathlib/Algebra/Module/Torsion/Free.lean` as
+`Function.Injective.const_smul` (`hρ.const_smul hc : Function.Injective (c • ρ)`); use it and do
+not go back to the composition. `positivity`, which cannot use a `≠ 0` hypothesis, *does* read
+`0 < atom` out of the local context — it is how `(√(𝒩 α))⁻¹ ≠ 0` is proved — so a
+`have hA := entropyPower_pos …` that no later line mentions is not dead and deleting it breaks
+the `by positivity` below it. `Polynomial/SmoothRoots.lean` has **no `k = 0` version** — its
+hypothesis is `ContDiffAt ℝ k` with `k ≠ 0` — so continuity of the ordered roots at a point
+where the family is merely continuous is not available; design the argument so that it is never
+needed. **A fourth silent failure mode of the book:** `\lean{}` is
+`\path`, so using it inside `\[ … \]` breaks the math environment (`! Extra \endgroup`) and
+every math character is then typeset in the *text* font, which the log reports as
+`Missing character: There is no 𝛼 (U+1D6FC) in font "Latin Modern Roman"` — the
+missing-character messages are the symptom, and the cause is a few lines earlier in the log.
 
 Git: the working branch is `master`. **Never create commits**; the user makes every commit
 themselves. Leave changes in the working tree and describe them in the session record.
@@ -485,10 +567,15 @@ an assumption. The rules:
   the restatements. Both consumer files exist since `records/20260915_053916`:
   `Convolution/RealRooted.lean` (Walsh; root-vector forms `realRooted_rootPoly_conv`,
   `rootPoly_sortedRoots_conv`, `exists_rootPoly_conv`) and `Convolution/Atoms.lean` (Fujie;
-  `SimpleRooted.conv_of_left/right`). `Atoms.lean` restates neither `RealRooted.conv` nor
+  `SimpleRooted.conv_of_left/right`, and since `records/20260919_154912` also
+  `exists_collision_blocks_of_not_nodup`). `Atoms.lean` restates neither `RealRooted.conv` nor
   `exists_atom_of_two_le_rootMultiplicity_conv`: both are already in main-library vocabulary, so
   a restatement would be a verbatim copy, and downstream modules apply them directly, seeing them
-  through the `public import` (`records/20260915_145524`). The mechanical invariant is on
+  through the `public import` (`records/20260915_145524`). What it does add for the atom theorem
+  is the passage to *root vectors*, `exists_collision_blocks_of_not_nodup`, where a multiplicity
+  becomes the size of a block of coordinates (`rootMultiplicity_rootPoly`) — that is real work,
+  not a copy, and it keeps only `m + k ≥ n + 2` without hiding the exact multiplicity, which
+  every consumer still reaches through the atom theorem itself. The mechanical invariant is on
   imports, not on the name: no module of `FiniteFreeCurves/` other than the consumer file
   imports a subproject's `Statement.lean`. No ad-hoc `axiom`s anywhere; no second copy of the
   statement.
@@ -523,10 +610,11 @@ an assumption. The rules:
   Helton–Vinnikov theorem" (Part VI, one chapter per subproject, same three-section shape:
   theorem / interface / proof strategies), and the file tables in Appendix A.1.3. The main
   library's single importer of each statement is `Convolution/RealRooted.lean`
-  (Walsh, done), `Convolution/Atoms.lean` (Fujie, done), and planned as `Curve/Defect.lean`
-  (Helton–Vinnikov; as of `records/20260917_145632` no module of `FiniteFreeCurves/` imports
-  `HeltonVinnikov.Statement` yet, and the restatement there is to be `exists_symm_pencil` in
-  terms of `Represents`).
+  (Walsh, done), `Convolution/Atoms.lean` (Fujie, done) and `Curve/Defect.lean`
+  (Helton–Vinnikov, done in `records/20260919_091713`: the restatement is `exists_symm_pencil`
+  in terms of `Represents`, and `#print axioms` separates what rests on the assumption —
+  the declarations asserting a pencil *exists* — from everything that takes a representation
+  as a hypothesis, which is unconditional).
 
 What is planned to be proved where (from the book):
 
@@ -578,15 +666,96 @@ What is planned to be proved where (from the book):
   `Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone` via `Tuple.sort`, which gives
   only `Monotone γ` — the `StrictMono γ` of the velocity theorem is the extra assumption that the
   eigenvalues are distinct).
+- **Chapter 6 layout** (`Curve/`, done in `records/20260919_091713`): `Defect.lean` (Theorem 1.1
+  and paper Example 3.1; **the single module of `FiniteFreeCurves/` that imports
+  `HeltonVinnikov.Statement`**) and `Stam.lean` (Corollary 3.2). Nothing in the chapter carries
+  a hypothesis on `n` (for `n ≤ 1` the defect is `0`, `h_w` already splits, and `invFisher` is
+  `0` because `4/(n(n-1)²)` is `4/0 = 0`) and `defect_eq_offDiagEnergy` does not assume
+  `A.IsSymm` (`hU` and `hdiag` force it, `Matrix.isSymm_of_transpose_mul_mul_eq_diagonal` in
+  `ToMathlib/LinearAlgebra/Matrix/Symmetric.lean`). Two routes are shorter than the paper's:
+  the `t²`-coefficient of eq. (31) is extracted as the **second difference**
+  `f(1) + f(-1) - 2f(0) = 2c₂` at `t = 0, ±1`, so neither side has to be seen as a
+  `Polynomial` in `t`; and "split ⟹ defect `0`" goes through
+  `represents_diagonal_of_splitsIntoLines` (`TernaryForm.lean`, strengthened with
+  `Monotone γ` for this) and the identity with `U = 1`, instead of the paper's
+  "`γ + tz` is still increasing for small `t`, so `Jw = z`", which would need an ε-argument.
+  `TernaryForm.lean` also gained `IsProductOfLinearForms` and
+  `splitsIntoLines_iff_isProductOfLinearForms`, which is what makes "Paper Theorem 1.1" an
+  honest docstring for the statements about `SplitsIntoLines`: the paper's conclusion is the
+  unnormalised product of linear forms. **`#print axioms` is the right tool for saying how much
+  of the chapter rests on the assumption**: everything taking a representation as a hypothesis
+  is unconditional, and only `exists_symm_pencil`, `exists_represents_and_eigenbasis`,
+  `defect_nonneg`, `defect_eq_zero_iff` and the four mathematical declarations of `Stam.lean`
+  (`sum_sq_jacobian_le`, `weighted_score_contraction`, `invFisher_le_invFisher_rootMap`, `stam`
+  — its two arithmetic lemmas `inv_add_inv_le_iff`/`inv_add_inv_eq_iff` are unconditional)
+  reach `sorryAx`. Paper
+  Example 3.1 is two named theorems (`curvePoly_quadratic`, `represents_quadratic`), not the
+  planned anonymous `example`s — the paper numbers eqs. (35) and (36), and the second is proved
+  from the first — and it is sorry-free, which retires the book's reason for wanting an
+  unconditional degree-two case of Helton–Vinnikov.
+- **Chapter 7 layout** (`Curve/`, done in `records/20260919_154912`): `Collision.lean`
+  (Lemma 3.3, `collision_param_unique` and its affine-chart form `collision_time_unique`),
+  `Rigidity.lean` (Lemma 3.4, `exists_common_collapse`, and `variance_velocity_add`),
+  `Split.lean` (`splitLocus`, eq. (46) as `curvePoly_smul_one_add_smul_balance`, Theorem 1.2 as
+  `splitsIntoLines_curvePoly_iff`, `finrank_splitLocus`) and `SingularDirection.lean`
+  (Corollary 1.3 as `sum_sq_jacobian_eq_iff`, with `jacobian_balance`,
+  `sum_sq_jacobian_balance` and `splitLocus_inf_separatelyCentered`). **The whole chapter is
+  unconditional except `sum_sq_jacobian_eq_iff`**, which is the only declaration reaching
+  `sorryAx` — so the split classification, which the book had listed as needing only Fujie,
+  really does rest on nothing. No statement carries a hypothesis on `n` except
+  `finrank_splitLocus`, which genuinely needs `2 ≤ n`. Three planned hypotheses were dropped as
+  unnecessary: `(y, t) ≠ 0` in Lemma 3.3 (the conclusion `y₁t₂ = y₂t₁` is true at the origin),
+  `hγ` in Lemma 3.4 (the trajectory at `t = 0` plus Fujie give it) and `hβ` in
+  `finrank_splitLocus` (one nonzero `α°` suffices). Two routes are shorter than the paper's:
+  paper eq. (42), the shear reducing to the separately centered space, is **not formalized at
+  all** — both branches of the classification produce the two translation speeds directly, so
+  nothing needs recentering — and the paper's one use of Theorem 1.1 is replaced by
+  `variance_velocity_add`, the `t²`-coefficient of variance additivity along the trajectory,
+  again as a second difference at `t = 0, ±1`. Lemma 3.4 and everything below it are phrased in
+  **convolution vocabulary** (`rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly
+  (γ + t • z)`), not with `curvePoly`, through the new `curvePoly_one`; the trajectory
+  hypothesis is the polynomial form of the paper's "as unordered root multisets", which is
+  equivalent for monic real-rooted polynomials of the same degree.
+- **Chapter 8 layout** (`Equality/`, done in `records/20260921_003521`): seven modules, one more
+  than the book planned. `Hermite.lean` is the vocabulary — `IsHermiteRoots α τ :=
+  ∃ m, rootPoly α = taylor m (heatPoly n τ)` with its calculus (the explicit form
+  `isHermiteRoots_iff_exists`, the radial score `IsHermiteRoots.score_eq_smul` and its converse
+  `isHermiteRoots_of_score_eq_smul`, `.pos`, the four statistics, dilation
+  `isHermiteRoots_smul_iff`, convolution `isHermiteRoots_rootMap`, heat flow
+  `isHermiteRoots_heatFlow` and its **cancellation** `IsHermiteRoots.of_heatFlow`) —, then
+  `WeightedScore.lean` (Proposition 4.1 as `weighted_score_eq_iff`), `Stam.lean`
+  (`stam_eq_iff`), `WeightedFisher.lean` (eq. (53), Corollary 4.2), `DeBruijn.lean` (eq. (55)),
+  `EntropyConcavity.lean` (eq. (56), Theorem 4.3) and `EntropyPower.lean` (Theorem 4.4, and
+  Theorem 1.5 as the equivalence `invFisher_eq_iff_entropyPower_eq`, not as a conjunction of the
+  two `iff`s already proved). **`Equality/Hermite.lean`, `Equality/DeBruijn.lean` and ten of the
+  fourteen declarations of `EntropyConcavity.lean` are unconditional**; every inequality and every
+  equality case reaches `sorryAx`, through `sum_sq_jacobian_eq_iff`/`sum_sq_jacobian_le`.
+  Four deviations from the book's plan, all mirrored in it: `IsHermiteRoots` got its own module;
+  **`λ` is not a legal Lean identifier** (it is `fun`), so the paper's `λ`, `1-λ` are `a`, `b`
+  with `a + b = 1`, Mathlib's convex-combination idiom, which the book's listings had wrong;
+  **Theorem 4.3 is proved along the heat flow, not along the book's `√t` interpolation** —
+  substituting `t = 1/(1+σ)` and factoring `√t` out makes the three `log √t` cancel (the weights
+  sum to 1) and leaves `G σ = χ[L_σ ρ] - a χ[L_σ α] - b χ[L_σ β]` on `[0,∞)`, with no square
+  root of the variable anywhere, so the endpoint non-differentiability of `Real.sqrt` never
+  arises and `Polynomial/SmoothRoots.lean`'s `k ≠ 0` (there is no `ContinuousAt`-only version)
+  is never a problem; the limit `G σ → 0` is `G σ = g(σ^{-1/2})` with `g` continuous at `0`,
+  which works because `Ω(0, ȟ) = ȟ` is *simple*; and **the equality case needs no limit
+  `t ↑ 1`**, since `G ≡ 0` gives `G' σ = 0` at every `σ > 0` and the heat operator is invertible.
+  de Bruijn is stated in heat time `σ`, not the paper's `t = (n-1)σ` (the `t`-form is a
+  chain-rule corollary nothing uses). `entropy_concave` carries no hypothesis on `n`
+  (`entropy_of_le_one`); `entropyPower_add_le` genuinely needs `2 ≤ n`, since in degree `n ≤ 1`
+  every entropy power is `1`.
 - **Chapter 4 layout** (`Score/`, done): `Def.lean` (score, log-derivative form, radial pairing),
   `Information.lean` (`fisherInfo`, `invFisher`, `gapDisc`, `entropy`, `entropyPower`, scaling;
   entropy and gap product use the ordered-pairs sum `∑ i, ∑ j ∈ univ.erase i`), `Hermite.lean`
   (`heatOp`, `heatPoly`, Hermite equation and its uniqueness, `heatPoly_one`, `conv_heatPoly`,
-  semigroup law, `heatPoly_sq_eq_scaleRoots`; over any `[Field K] [CharZero K]`),
+  semigroup law, `scaleRoots_heatPoly`; over any `[Field K] [CharZero K]`),
   `HermiteRoots.lean` (simple real roots for `τ > 0`, mean, variance, radial score, Fisher
   information; over `ℝ`), `RootMap.lean` (`rootMap`, `jacobian := fderiv …`, `hasFDerivAt_rootMap`,
-  swap and permutation covariance), `Transport.lean` (`heatFlow`, `hasDerivAt_heatFlow`,
-  `separatelyCentered`, `jacobian_score`). The smooth-roots theorem lives in
+  swap and permutation covariance), `Transport.lean` (`heatFlow`, `hasDerivAt_heatFlow` and, since
+  `records/20260921_003521`, its arbitrary-time form `hasDerivAt_heatFlow_of_simpleRooted` with
+  the flow property `heatFlow_heatFlow` and the smoothing property
+  `simpleRooted_heatOp_rootPoly`, `separatelyCentered`, `jacobian_score`). The smooth-roots theorem lives in
   `Polynomial/SmoothRoots.lean`. `RootMap.lean` consumes Walsh through `Convolution/RealRooted`
   and Fujie through `Convolution/Atoms`; no `Score/` module imports a `Statement.lean`.
 - **Helton–Vinnikov** (`HeltonVinnikov/`): **`heltonVinnikov` is proved**
@@ -868,14 +1037,27 @@ What is planned to be proved where (from the book):
   path and that docstring must agree, or say why they do not (`Trace/Splits.lean` and
   `BilinearForm/Reduction.lean` do say). A rename therefore visits four places besides the file:
   `ToMathlib.lean`, the Appendix A.1.3 table, the chapter-2 census and the directory census
-  below — `FieldTheory/PrimitiveElement.lean` became
-  `FieldTheory/IntermediateField/Adjoin/Basic.lean` this way in `records/20260917_180012`.
+  below — plus every consumer's import and the records that name the old path —
+  `FieldTheory/PrimitiveElement.lean` became
+  `FieldTheory/IntermediateField/Adjoin/Basic.lean` this way in `records/20260917_180012`, and
+  `Data/Finset/Card.lean` became `Data/Fintype/Card.lean` in the review of
+  `records/20260919_154912`: the destination is where the lemma the proof *uses* lives
+  (`Finset.card_le_univ` is in `Mathlib/Data/Fintype/Card.lean`), not where its own namespace
+  would suggest.
   `ToMathlib/` imports Mathlib and nothing else; every other library may import it.
-  Sixty-seven modules, two hundred and fifteen lemmas and fourteen definitions, as of
-  `records/20260917_180012` (twelfth part; the lemma count is mechanical, `^theorem` outside
-  comments, which is how it is to be recomputed — the older figures had drifted by two. One under
-  `Algebra/BigOperators/`, two under
+  Seventy-two modules, two hundred and twenty-two lemmas and fourteen definitions, as of
+  `records/20260921_003521` (the lemma count is mechanical, `^theorem` outside
+  comments, which is how it is to be recomputed — the older figures had drifted by two. Two under
+  `Algebra/BigOperators/` (one of them the parallelogram law for a sum of squares, which
+  `Curve/Defect.lean` had expanded by hand although `Polynomial/Statistics.lean` states the same
+  second difference for the variance as a named lemma), one under
+  `Algebra/Order/BigOperators/Ring/` (a sum of squares is
+  positive unless the summand vanishes, which `Score/Def.lean` and `Polynomial/Statistics.lean`
+  had each proved for themselves), one under `Algebra/Module/Torsion/` (a nonzero multiple of an
+  injective family is injective, stated for the pointwise action on `ι → M` so that the result
+  needs no pinned implicits — see the `smul_right_injective` pitfall below), two under
   `Algebra/MvPolynomial/`, six under `Algebra/Polynomial/`, one under `Algebra/Ring/`, one under
+  `Data/Fintype/`, one under
   `Data/Nat/`, three under `FieldTheory/` (one of them under `FieldTheory/Normal/`, one under
   `FieldTheory/IntermediateField/Adjoin/`), one under `Order/Fin/`, one under
   `Logic/Equiv/Fin/`, one under `RingTheory/MvPolynomial/`, four under
@@ -886,7 +1068,7 @@ What is planned to be proved where (from the book):
   `RingTheory/PowerSeries/`, two under `RingTheory/HahnSeries/`, one under
   `RingTheory/AdicCompletion/`, one under `RingTheory/RootsOfUnity/`, one
   `RingTheory/LaurentSeries.lean` with five under `RingTheory/LaurentSeries/`, seven under `Analysis/`,
-  four under `LinearAlgebra/Matrix/`, one under `LinearAlgebra/QuadraticForm/`, six under
+  five under `LinearAlgebra/Matrix/`, one under `LinearAlgebra/QuadraticForm/`, six under
   `LinearAlgebra/BilinearForm/`, two under `LinearAlgebra/Basis/`, one under
   `LinearAlgebra/Dimension/` — the last separate from `RingTheory/Localization/Module.lean`
   because Mathlib's dimension file imports the localization file, so a lemma needing both goes
@@ -933,9 +1115,13 @@ Main results and where they are proved:
 
 Dependency order for formalization follows the paper: Section 2 (convolution, score, Hermite
 identities) → Section 3 (curve, defect, split locus) → Section 4 (equality) → Sections 5–7.
-**Status (2026-09-18):** book chapters 2, 3, 4 and 5 are fully formalized (six modules
-of `Polynomial/`, nine of `Convolution/`, six of `Score/`, three of `Curve/`, twenty of
-`ToMathlib/`), and chapter 14's reduction of Helton–Vinnikov to Hanselka's theorem is done
+**Status (2026-09-21):** book chapters 2, 3, 4, 5, 6, 7 and 8 are fully formalized (six modules
+of `Polynomial/`, nine of `Convolution/`, six of `Score/`, nine of `Curve/`, seven of
+`Equality/`, and twenty modules of `ToMathlib/` below them — that last figure is the number of
+distinct `ToMathlib` modules `FiniteFreeCurves/` imports, mechanically
+`grep -rho 'ToMathlib\.[A-Za-z0-9_.]*' FiniteFreeCurves/ | sort -u | wc -l`, which is how it is
+to be recomputed; it had drifted to "twenty-two" before the code review of
+`records/20260921_003521`), and chapter 14's reduction of Helton–Vinnikov to Hanselka's theorem is done
 (`records/20260917_160239`, five modules of `HeltonVinnikov/`, a sixth — the reduction to an
 irreducible factor, `ms:hv-irreducible` —, a seventh — Sylvester's theorem for the trace
 form, `ms:hv-sylvester` —, an eighth — Bender's lemma on the scaled trace form,
@@ -953,9 +1139,15 @@ hypothesis, `ms:hv-classgroup`, in `ClassGroup.lean` —; and a twelfth — the 
 `HeltonVinnikov.classGroup_exists_pow_eq` (Hanselka's Theorem 4.1, stated for an arbitrary
 Dedekind domain finitely generated over an algebraically closed field of characteristic zero,
 in `Hanselka.lean`, which imports `Main.lean` and proves `classGroupDivisible` and `hanselka`
-from it). The next chapter is 6 (`Curve/Defect.lean`,
-Theorem 1.1: the consumer of `heltonVinnikov`, `exists_symm_pencil`, `defect`,
-`defect_eq_offDiagEnergy`, the splitting criterion; then `Curve/Stam.lean`). Chapter 5 was done
+from it). Chapter 6 was done in `records/20260919_091713` (`Curve/Defect.lean`, Theorem 1.1:
+`exists_symm_pencil` — the single consumer of `heltonVinnikov` —, `defect`,
+`diag_eq_jacobian`, `trace_mul_self_eq_of_represents`, `defect_eq_offDiagEnergy`, the splitting
+criterion, and paper Example 3.1 as two named theorems; and `Curve/Stam.lean`, Corollary 3.2).
+Chapter 7 was done in `records/20260919_154912` and chapter 8 in
+`records/20260921_003521`; see the layout paragraphs above. The next chapter is 9
+(`Contraction/`: Theorems 5.1–5.3, strict contraction of the root map), whose interface into
+chapter 8 is nothing — Section 5 of the paper uses Fujie and not the determinantal
+representation, so chapter 9 should be largely unconditional. Chapter 5 was done
 in `records/20260917_145632` with the same spec-first, parallel-workers method. Chapter 4 was done in
 `records/20260917_064020`, designed as a spec first and implemented by parallel workers each
 confined to its own modules; its non-obvious routes: the semigroup law of the heat polynomials

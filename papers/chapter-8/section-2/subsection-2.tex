@@ -8,35 +8,68 @@ identity of \cite{GVSS26} (paper eq.~(55)) is
 \end{equation}
 
 \begin{proof}
-$\sqrt t*\Hcheck=H_{n,t/(n-1)}$, so $p\ffc\sqrt t*\Hcheck=L_{t/(n-1)}p$ is the heat flow of $p$ at
-time $\sigma=t/(n-1)$. By \cref{prop:heat-velocity} its root vector $r(t)$ satisfies
-$r'(t)=\score(r(t))/(n-1)$. Differentiating the entropy,
+$\sqrt t*\Hcheck=H_{n,t/(n-1)}$, so $p\ffc\sqrt t*\Hcheck=L_{\sigma}p$ is the heat flow of $p$ at
+time $\sigma=t/(n-1)$. By \cref{prop:heat-velocity} its root vector $r(\sigma)$ satisfies
+$r'(\sigma)=\score(r(\sigma))$. Differentiating the entropy,
 \[
-  \frac{d}{dt}\Ent[r(t)]=\frac{2}{n(n-1)}\sum_{i<j}\frac{r_i'-r_j'}{r_i-r_j}
-  =\frac{2}{n(n-1)^2}\sum_{i<j}\frac{\score_i-\score_j}{r_i-r_j}
-  =\frac{2}{n(n-1)^2}\norm{\score(r(t))}^2=\frac12\Fisher(r(t)),
+  \frac{d}{d\sigma}\Ent[r(\sigma)]=\frac1{n(n-1)}\sum_{i\ne j}\frac{r_i'-r_j'}{r_i-r_j}
+  =\frac{2\norm{\score(r(\sigma))}^2}{n(n-1)}=\frac{n-1}2\Fisher(r(\sigma)),
 \]
 where the middle step is the identity
-$\sum_{i<j}\frac{\score_i-\score_j}{r_i-r_j}=\sum_i\score_i\sum_{j\ne i}\frac1{r_i-r_j}=\norm{\score}^2$.
+$\sum_{i\ne j}\frac{\score_i-\score_j}{r_i-r_j}
+ =\sum_i\score_i\sum_{j\ne i}\frac1{r_i-r_j}-\sum_j\score_j\sum_{i\ne j}\frac1{r_i-r_j}
+ =\norm{\score}^2+\norm{\score}^2$. The chain rule $d\sigma/dt=1/(n-1)$ turns this into
+\eqref{eq:55}.
 \end{proof}
+
+\begin{leannote}
+The Lean statement is the middle identity, in heat time, and the passage to the paper's $t$ is
+not formalized: nothing downstream uses it, and carrying the factor $n-1$ through the
+interpolation of \cref{ssec:eq-concavity} would only obscure it. The two parametrisations differ
+by $t=(n-1)\sigma$, so the rate is $(n-1)/2$ times $\Fisher$ rather than $\Fisher/2$.
+
+The hypothesis is that the flowed polynomial is simple, which holds at \emph{every} positive
+time and for every initial vector (\lean{simpleRooted_heatOp_rootPoly}, the smoothing property
+of the heat flow: $H_{n,\sigma}$ has simple roots, so Fujie's theorem makes
+$P_r\ffc H_{n,\sigma}$ simple whatever $r$ is), and at $\sigma=0$ when the initial vector is
+simple. The two cases are needed at the two ends of the interval in \cref{ssec:eq-concavity},
+which is why the statement is phrased by the conclusion rather than by $\sigma>0$.
+
+The velocity statement itself has to be extended from time $0$, where
+\cref{prop:heat-velocity} leaves it, to an arbitrary time: that is the flow property
+$L_t\circ L_{\sigma}=L_{t+\sigma}$ (\lean{heatFlow_heatFlow}), which is the exponential law of
+the heat operator read on root vectors, and it needs no ordering hypothesis because
+$L_{\sigma}r$ is a \lean{sortedRoots} by construction.
+
+The sum identity needs no hypothesis on $r$ at all, like \lean{sum_score}: both sides are the
+same sum, and a collision contributes $0$ to each, Lean's $x/0$ being $0$.
+\end{leannote}
 
 \begin{milestone}[label=ms:debruijn]{de Bruijn identity (paper eq.~(55))}{FiniteFreeCurves/Equality/DeBruijn.lean}
 \begin{lstlisting}
-/-- `∑_{i<j} (sᵢ - sⱼ)/(rᵢ - rⱼ) = ‖s‖²` for the score `s` of a simple `r`. -/
-theorem sum_score_diff_div_gap (hr : Function.Injective r) :
-    ∑ i, ∑ j ∈ Finset.univ.filter (i < ·), (score r i - score r j) / (r i - r j) =
-      ∑ i, (score r i) ^ 2
+/-- `∑_{i ≠ j} (sᵢ - sⱼ)/(rᵢ - rⱼ) = 2‖s‖²` for the score `s` of `r`. -/
+theorem sum_score_sub_div_sub (r : Fin n → ℝ) :
+    ∑ i, ∑ j ∈ univ.erase i, (score r i - score r j) / (r i - r j)
+      = 2 * ∑ i, score r i ^ 2
 
-/-- Paper eq. (55): the finite free de Bruijn identity. -/
-theorem hasDerivAt_entropy_heatFlow (hn : 2 ≤ n) (hr : Function.Injective r) {t : ℝ} (ht : 0 < t) :
-    HasDerivAt (fun t => entropy (heatFlow r (t / ((n : ℝ) - 1))))
-      (fisherInfo (heatFlow r (t / ((n : ℝ) - 1))) / 2) t
+/-- The entropy along the heat flow is continuous at time `0` at a simple start. -/
+theorem continuousAt_entropy_heatFlow {r : Fin n → ℝ} (hr : Function.Injective r) :
+    ContinuousAt (fun s ↦ entropy (heatFlow r s)) 0
+
+/-- Paper eq. (55), in heat time. -/
+theorem hasDerivAt_entropy_heatFlow {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : SimpleRooted (heatOp n σ (rootPoly r))) :
+    HasDerivAt (fun s ↦ entropy (heatFlow r s))
+      (((n : ℝ) - 1) * fisherInfo (heatFlow r σ) / 2) σ
 \end{lstlisting}
-\deps{Milestones~\ms{ms:info}, \ms{ms:heat-velocity}.}\\
-\statusplanned
+\deps{Milestones~\ms{ms:info}, \ms{ms:roots-smooth}, \ms{ms:heat-velocity}, \ms{ms:conv-atoms}.}\\
+\statusdone{\lean{sum_score_sub_div_sub}, \lean{continuousAt_entropy_heatFlow} and
+\lean{hasDerivAt_entropy_heatFlow} in \file{FiniteFreeCurves/Equality/DeBruijn.lean},
+unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_003521}
 \end{milestone}
 
 This is the only ingredient of \cite{GVSS26} used in Section~4 of the paper besides the
-inequalities themselves, and it is fully proved in-project. Its status is ``planned'' rather than
-``assumed'' because the heat-flow velocity (Milestone~\ms{ms:heat-velocity}) needs neither Walsh nor Fujie: the
-roots of $L_{\sigma} p$ for small $\sigma$ are simple by the implicit function theorem alone.
+inequalities themselves, and it is fully proved in-project, from Walsh and Fujie --- both
+proved --- and the implicit function theorem. It does \emph{not} use Helton--Vinnikov:
+\lean{#print axioms} reports no \lean{sorryAx} for any of its three declarations, and it is
+the analytic half of \cref{ssec:eq-concavity} that inherits that.

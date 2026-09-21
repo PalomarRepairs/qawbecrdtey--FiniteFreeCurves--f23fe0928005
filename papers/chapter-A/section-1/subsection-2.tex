@@ -6,17 +6,19 @@ labels, so they stay correct when boxes are added.
 
 \begin{center}
 \small
-\begin{tabular}{@{}lll@{}}
+% The third column keeps growing as milestones are discharged, so it wraps at a fixed width:
+% with a bare `l` the table overhangs the right margin (it did, by 110pt).
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7cm}@{}}
 \toprule
 Stage & Milestones & Needs assumption\\
 \midrule
 0: polynomials & \ms{ms:realrooted}--\ms{ms:deriv-roots} & none\\
 1: convolution & \ms{ms:conv-def}--\ms{ms:conv-atoms} & none; all done (Walsh and Fujie (ii) are proved)\\
 2: score, Hermite, root map & \ms{ms:score}--\ms{ms:transport} & none; all done (Fujie (ii), used by \ms{ms:roots-smooth} and \ms{ms:transport}, is proved)\\
-3a: curve and pencil & \ms{ms:curvepoly}--\ms{ms:trace} & none (Walsh is proved)\\
-3b: defect & \ms{ms:defect}--\ms{ms:defect-example} & Helton--Vinnikov\\
-3c: split & \ms{ms:lemma33}--\ms{ms:cor13} & Fujie (ii); \ms{ms:cor13} also Helton--Vinnikov\\
-4: equality & \ms{ms:prop41}--\ms{ms:thm44} & Helton--Vinnikov, Fujie (ii)\\
+3a: curve and pencil & \ms{ms:curvepoly}--\ms{ms:trace} & none (Walsh is proved); all done\\
+3b: defect & \ms{ms:defect}--\ms{ms:defect-example} & Helton--Vinnikov (itself proved from Hanselka's Theorem 4.1); all done\\
+3c: split & \ms{ms:lemma33}--\ms{ms:cor13} & Fujie (ii); \ms{ms:cor13} also Helton--Vinnikov; all done\\
+4: equality & \ms{ms:hermite-vector}--\ms{ms:thm44} & Helton--Vinnikov, Fujie (ii); all done\\
 5: contraction & \ms{ms:onerootpencil}--\ms{ms:ex54} & Fujie (ii)\\
 6: collision & \ms{ms:tangent-data}--\ms{ms:ex65} & \ms{ms:tangent-data}--\ms{ms:thm61-branches} none; \ms{ms:lemma62}--\ms{ms:ex65} Fujie (ii)\\
 7: geometry & \ms{ms:thm71}--\ms{ms:cor78} & Fujie (ii); \ms{ms:cor78} also Helton--Vinnikov\\

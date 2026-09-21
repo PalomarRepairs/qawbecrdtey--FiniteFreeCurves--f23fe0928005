@@ -25,26 +25,63 @@ avoids defining the adjoint of a restricted map.
 \begin{milestone}[label=ms:cor13]{Corollary 1.3}{FiniteFreeCurves/Curve/SingularDirection.lean}
 \begin{lstlisting}
 /-- Paper eq. (47): the radial direction maps to the radial direction. -/
-theorem jacobian_radial (hα : Function.Injective α) (hβ : Function.Injective β) :
+theorem jacobian_balance (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     jacobian α β (Fintype.balance α, Fintype.balance β) = Fintype.balance (rootMap α β)
-/-- Paper eq. (48). -/
-theorem sum_sq_balance_rootMap (hα hβ) :
-    ∑ i, (Fintype.balance (rootMap α β) i) ^ 2 =
-      ∑ i, (Fintype.balance α i) ^ 2 + ∑ i, (Fintype.balance β i) ^ 2
+/-- Paper Corollary 1.3, first assertion: eq. (47) followed by eq. (48). -/
+theorem sum_sq_jacobian_balance (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ∑ i, jacobian α β (Fintype.balance α, Fintype.balance β) i ^ 2 =
+      ∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2
 
 /-- Paper Corollary 1.3: on `𝒱`, norm is preserved exactly on the radial line. -/
-theorem norm_jacobian_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
-    (hβ : Function.Injective β) (hw : (u, v) ∈ separatelyCentered n) :
-    ∑ i, (jacobian α β (u, v) i) ^ 2 = ∑ i, (u i) ^ 2 + ∑ i, (v i) ^ 2 ↔
+theorem sum_sq_jacobian_eq_iff (hα : Function.Injective α) (hβ : Function.Injective β)
+    {u v : Fin n → ℝ} (hw : (u, v) ∈ separatelyCentered n) :
+    ∑ i, jacobian α β (u, v) i ^ 2 = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 ↔
       ∃ c : ℝ, (u, v) = c • (Fintype.balance α, Fintype.balance β)
 \end{lstlisting}
-\deps{Milestones~\ms{ms:defect-split}, \ms{ms:stam}, \ms{ms:split}.}\\
-\statusassumed
+\deps{Milestones~\ms{ms:defect-split}, \ms{ms:stam}, \ms{ms:split}, \ms{ms:splitlocus},
+\ms{ms:conv-additivity}.}\\
+\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
+Milestone~\ms{ms:hv-hanselka} --- which only \lean{sum_sq_jacobian_eq_iff} uses, and only in
+its forward direction, through \lean{defect_eq_zero_iff}. The two halves that say that $1$
+\emph{is} a singular value, \lean{jacobian_balance} and \lean{sum_sq_jacobian_balance}, are
+unconditional, and \lean{#print axioms} reports \lean{sorryAx} for
+\lean{sum_sq_jacobian_eq_iff} and for nothing else in
+\file{FiniteFreeCurves/Curve/SingularDirection.lean}}{records/20260919_154912}
 \end{milestone}
+
+\begin{leannote}
+The two halves are proved separately because only one of them needs the assumption, and the
+split is visible in \lean{#print axioms}.
+
+Paper eq.~(47) is the derivative at $t=0$ of eq.~\eqref{eq:46} with $a=b=0$, $c=1$, where
+the output roots are $\gamma_i+t\cen\gamma_i=\mean\gamma+(1+t)\cen\gamma_i$. That expression is
+increasing in $i$ for every $t>-1$, so it \emph{is} the ordered root vector there and not merely
+a listing of the roots --- which is what makes it legitimate to differentiate
+$\Omega(\alpha+t\cen\alpha,\beta+t\cen\beta)$ coordinatewise. The formal proof therefore proves
+the identity of vectors on $t>-1$, an open neighbourhood of $0$, and finishes with
+\lean{HasDerivAt.congr_of_eventuallyEq} and \lean{HasDerivAt.unique} against the chain rule for
+$t\mapsto(\alpha+t\cen\alpha,\beta+t\cen\beta)$ --- the same shape as \lean{diag_eq_jacobian}
+in \cref{ssec:defect-lean}. Paper eq.~(48) is then
+\lean{sum_sq_balance_sortedRoots_conv} (Milestone~\ms{ms:conv-additivity}).
+
+The forward direction of the corollary needs no separate contraction argument: norm equality
+plus $\mean u=0$ makes the defect $\norm w^2-\norm{Jw}^2+2n\mean u\,\mean v$ vanish outright,
+so \lean{defect_eq_zero_iff} applies and \cref{thm:split} puts $w$ in
+$\Lsplit\cap\Vsp$, which is the radial line by \lean{splitLocus_inf_separatelyCentered}. What
+\cref{cor:stam}(1) contributes is the word ``norm'': it is the inequality that turns ``equality
+holds exactly on the radial line'' into ``the operator norm is $1$''.
+
+No hypothesis on $n$. For $n\le1$ the space $\Vsp$ is $\{0\}$ and both sides hold, with $c=0$;
+$n=0$ is the one case that needs a word in the proof, since there the argument
+``$\sum_iu_i=na=0$, so $a=0$'' is empty, and it is dispatched by the vectors being unique.
+Both simplicity hypotheses are needed, and paper Remark~1.4 says why.
+\end{leannote}
 
 \begin{remark}[Paper Remark 1.4]
 Both simplicity hypotheses are needed for the classification, though only the output's for the
 identity. If $P_{\beta}=x^n$, the output is $P_{\alpha}$ and every centered direction $u\oplus0$
 preserves norm, a space of dimension $n-1$. This example is a useful sanity test for the Lean
-development: \lean{norm_jacobian_eq_iff} must fail to apply because $\beta=0$ is not injective.
+development: \lean{sum_sq_jacobian_eq_iff} must fail to apply because $\beta=0$ is not injective.
+Indeed for $\beta=0$ the fiber is $h_{u\oplus0}(\cdot,y,t)=P_{y\alpha+tu}\ffc x^n=P_{y\alpha+tu}$,
+which splits for \emph{every} $u$, so \cref{thm:split} is false without $\beta$ simple.
 \end{remark}
