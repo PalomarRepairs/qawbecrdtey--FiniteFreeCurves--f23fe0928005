@@ -19,7 +19,8 @@ irreducible over `K = ℝ(x)` and real rooted, with `L = K[t]/(f)`, `B` the inte
   nonzero fractional ideal of `B`;
 * the scaled trace form `β(a, b) = Tr_{L|K}(abc)` on `I` is then positive semidefinite at the
   real point `0` (`nonneg_eval_scaledTraceForm`) — this is where real rootedness enters, through
-  Sylvester's theorem (Milestone `ms:hv-sylvester`);
+  `nonneg_toLex_trace_mul_self` (`HeltonVinnikov/Unramified.lean`) and behind it Sylvester's
+  theorem (Milestone `ms:hv-sylvester`);
 * so Milestone `ms:hv-harder` gives an `ℝ[x]`-basis of `I` orthonormal for `β`;
 * in that basis the matrix of multiplication by `t̄` is symmetric, because multiplication by an
   element of `B` is self-adjoint for `β`, and its characteristic polynomial is `f`, because an
@@ -67,28 +68,6 @@ variable {f : ℝ[X][X]} [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc �
 
 section Positivity
 
-/-- The trace form of `L = ℝ(x)[t]/(f)` is positive semidefinite over the ordered field `ℝ⸨x⸩`,
-for `f` a monic real rooted family: the trace commutes with the base change `K → ℝ⸨x⸩`
-(`AdjoinRoot.map_trace_mk`), which turns the statement into Milestone `ms:hv-laurentsplit`.
-
-The embedding `φ` of `K = ℝ(x)` into `ℝ⸨x⸩` is a hypothesis rather than
-`RatFunc.toLaurentSeries ℝ` itself because only this property of it is used. -/
-theorem nonneg_toLex_trace_mul_self (hf : f.Monic) (hr : RealRootedFamily f)
-    {φ : RatFunc ℝ →+* ℝ⸨X⸩}
-    (hφ : ∀ p : ℝ[X], φ (algebraMap ℝ[X] (RatFunc ℝ) p) = algebraMap ℝ[X] ℝ⸨X⸩ p)
-    (z : CurveField f) :
-    0 ≤ toLex (φ (Algebra.trace (RatFunc ℝ) (CurveField f) (z * z))) := by
-  have hG : (f.map (algebraMap ℝ[X] (RatFunc ℝ))).Monic := hf.map _
-  have hmap : (f.map (algebraMap ℝ[X] (RatFunc ℝ))).map φ = f.map (algebraMap ℝ[X] ℝ⸨X⸩) := by
-    rw [Polynomial.map_map]
-    exact Polynomial.ext fun n ↦ by
-      rw [Polynomial.coeff_map, Polynomial.coeff_map, RingHom.comp_apply, hφ]
-  induction z using AdjoinRoot.induction_on with
-  | ih g =>
-  rw [← map_mul, AdjoinRoot.map_trace_mk φ hG, Polynomial.map_mul, map_mul, hmap]
-  exact AdjoinRoot.nonneg_toLex_trace_mul_self hf
-    ((realRootedFamily_iff_eval_trace_nonneg hf).1 hr) _
-
 /-- The scaled trace form `(a, b) ↦ Tr(abc)` is positive semidefinite over `ℝ⸨x⸩` when `c` is a
 sum of squares, because `Tr(c y y) = ∑ Tr((cᵢ y) (cᵢ y))` and `ℝ⸨x⸩` is an ordered field. -/
 theorem nonneg_toLex_trace_mul_mul_self (hf : f.Monic) (hr : RealRootedFamily f)
@@ -124,14 +103,6 @@ theorem nonneg_eval_scaledTraceForm (hf : f.Monic) (hr : RealRootedFamily f)
 end Positivity
 
 section Matrix
-
-/-- The root of `f` in `L` is integral over `ℝ[x]`, because `f` is monic in `t`: it is an
-element `t̄` of the normalization `B`. -/
-theorem isIntegral_root (hf : f.Monic) :
-    IsIntegral ℝ[X] (AdjoinRoot.root (f.map (algebraMap ℝ[X] (RatFunc ℝ)))) :=
-  ⟨f, hf, by
-    rw [IsScalarTower.algebraMap_eq ℝ[X] (RatFunc ℝ) (CurveField f), ← Polynomial.eval₂_map]
-    exact AdjoinRoot.eval₂_root _⟩
 
 /-- Multiplication by `t̄` has characteristic polynomial `f` in every `ℝ(x)`-basis of `L`,
 because `L = ℝ(x)[t]/(f)` and the characteristic polynomial does not depend on the basis. -/

@@ -9,6 +9,10 @@ representation, and the splitting criterion.
 /-- Paper eq. (9): a symmetric pencil representing `h_w` exists. -/
 theorem exists_symm_pencil (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B (curvePoly α β u v)
+/-- The same with a *Hermitian* pencil over `ℂ`, which is unconditional. -/
+theorem exists_herm_pencil (α β u v : Fin n → ℝ) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧
+      RepresentsOver ℂ A B (curvePoly α β u v)
 /-- Paper eq. (9), second half: `spec(A_w) = {γ₁, …, γₙ}`. -/
 theorem Represents.charpoly_curvePoly (hrep : Represents A B (curvePoly α β u v)) :
     A.charpoly = rootPoly α ⊞[n] rootPoly β
@@ -41,17 +45,27 @@ theorem defect_eq_offDiagEnergy (hout : SimpleRooted (rootPoly α ⊞[n] rootPol
     (hB : B.IsSymm) (hrep : Represents A B (curvePoly α β u v)) (hU : Uᵀ * U = 1)
     (hdiag : Uᵀ * A * U = diagonal (rootMap α β)) :
     defect α β u v = offDiagEnergy U B
+/-- Its Hermitian form, over `ℝ` or `ℂ`; the three steps above have the same
+shape, and the real symmetric statements are its case `𝕜 = ℝ`. -/
+theorem defect_eq_offDiagEnergy_of_representsOver
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (hB : B.IsHermitian)
+    (hrep : RepresentsOver 𝕜 A B (curvePoly α β u v)) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ ((rootMap α β i : ℝ) : 𝕜)) :
+    defect α β u v = offDiagEnergy U B
 
 theorem defect_nonneg (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     0 ≤ defect α β u v
 \end{lstlisting}
 \deps{Milestones~\ms{ms:conv-additivity}, \ms{ms:roots-smooth}, \ms{ms:curvepoly},
 \ms{ms:hyperbolic}, \ms{ms:eigvelocity}, \ms{ms:trace}; \cref{thm:hv} through
-\lean{heltonVinnikov}.}\\
+\lean{heltonVinnikov}, and its Hermitian variant through \lean{heltonVinnikovHermitian}.}\\
 \statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
-Milestone~\ms{ms:hv-hanselka} --- which only \lean{exists_symm_pencil}, its packaging
-\lean{exists_represents_and_eigenbasis} and \lean{defect_nonneg}
-use; the identity itself and its two ingredients are unconditional. All of it in
+Milestone~\ms{ms:hv-hanselka} --- which since \file{records/20260921_131407} (H6) only
+\lean{exists_symm_pencil} and its packaging \lean{exists_represents_and_eigenbasis} use: they
+are the paper's own eq.~(9), and they are the only declarations of the whole library that reach
+\lean{sorryAx}. Everything else here, \lean{defect_nonneg} included, is unconditional, because
+the identity needs only a \emph{Hermitian} pencil and the Hermitian Helton--Vinnikov theorem is
+proved (\lean{heltonVinnikovHermitian}, \cref{ch:hv}). All of it in
 \file{FiniteFreeCurves/Curve/Defect.lean}, together with the two auxiliary steps
 \lean{sortedRoots_curvePoly_one} (the ordered roots of the fiber $h_w(\cdot,1,t)$ are
 $\Omega(\alpha+tu,\beta+tv)$) and
@@ -73,18 +87,22 @@ theorem defect_eq_zero_iff (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)
 
 /-- Paper eq. (34) forwards, with no convolution in it
 (`FiniteFreeCurves/Curve/Pencil.lean`). -/
-theorem splitsIntoLines_of_offDiagEnergy_eq_zero (hrep : Represents A B h) (hU : Uᵀ * U = 1)
-    (hdiag : Uᵀ * A * U = diagonal γ) (h0 : offDiagEnergy U B = 0) : SplitsIntoLines n h
+theorem splitsIntoLines_of_offDiagEnergy_eq_zero (hB : B.IsHermitian)
+    (hrep : RepresentsOver 𝕜 A B h) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) (h0 : offDiagEnergy U B = 0) :
+    SplitsIntoLines n h
 /-- A split family is represented by a pair of diagonal matrices, with the first diagonal
 increasing (`FiniteFreeCurves/Curve/TernaryForm.lean`). -/
 theorem represents_diagonal_of_splitsIntoLines (hh : SplitsIntoLines n h) :
     ∃ γ z : Fin n → ℝ, Monotone γ ∧ Represents (diagonal γ) (diagonal z) h
 \end{lstlisting}
 \deps{Milestones~\ms{ms:ternary}, \ms{ms:defect}.}\\
-\statusreduced{\cref{thm:hv}, which only \lean{defect_eq_zero_iff} uses; the other four are
-unconditional. The first three are in \file{FiniteFreeCurves/Curve/Defect.lean}, the fourth in
-\file{FiniteFreeCurves/Curve/Pencil.lean} and the fifth in
-\file{FiniteFreeCurves/Curve/TernaryForm.lean}}{records/20260919_091713}
+\statusdone{all five, and all of them unconditional since \file{records/20260921_131407} (H6),
+which routed \lean{defect_eq_zero_iff} through the Hermitian pencil. The first three are in
+\file{FiniteFreeCurves/Curve/Defect.lean}, the fourth in
+\file{FiniteFreeCurves/Curve/Pencil.lean} --- where it now asks that `B` be Hermitian, which
+over $\mathbb R$ is a consequence of the vanishing energy and not a hypothesis --- and the
+fifth in \file{FiniteFreeCurves/Curve/TernaryForm.lean}}{records/20260919_091713}
 \end{milestone}
 
 \begin{leannote}

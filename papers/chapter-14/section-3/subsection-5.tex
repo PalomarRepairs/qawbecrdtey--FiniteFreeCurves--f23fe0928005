@@ -1,0 +1,264 @@
+\subsection{The Hermitian chain}\label{ssec:hv-herm-chain}
+
+The chain above proves \cref{thm:hanselka} and rests on one classical theorem nobody can
+formalize today. There is a second chain, five milestones long, which proves the weaker
+\emph{Hermitian} statement of \cref{ssec:hv-hermitian} and rests on nothing. It is not an
+alternative route to \cref{thm:hv} --- a real symmetric pencil is Hermitian and not conversely,
+so the weaker theorem cannot give the stronger one --- but it is what makes \cref{ch:defect} and
+everything below it unconditional, and it costs five milestones rather than a second
+development, because it shares all but one step with the chain above.
+
+What is shared is everything up to and including the codifferent. Milestones
+\ms{ms:hv-irreducible} (reduction to an irreducible factor), \ms{ms:hv-sylvester} (Sylvester's
+theorem), \ms{ms:hv-laurent} to \ms{ms:hv-laurentsplit} (Newton--Puiseux and splitting over
+$\R((x))$), \ms{ms:hv-unramified} (no real ramification) and \ms{ms:hv-codifferent} (Bender's
+lemma) are used verbatim; so are \ms{ms:hv-degree} and \ms{ms:hv-reduction}, through the shared
+\lean{RepresentsOver} of \cref{ssec:hv-hermitian}. What is replaced is exactly one step,
+Milestone~\ms{ms:hv-classgroup}: where the real chain must write the codifferent as $cI^2$ with
+$c$ a sum of squares, and pays Theorem 4.1 for it, the Hermitian chain writes it as
+$\sigma(I)\cdot I$, and pays nothing.
+
+The reason is in Hanselka's thesis \cite[Theorem~2.4]{Han15}, which is $*$-graded throughout and
+treats $k=\R$ and $k=\C$ at once. A divisor class lies in the image of $h=1+{*}$ when the divisor
+is $*$-invariant and even at the $*$-fixed primes. For $k=\R$ the involution is trivial, $h$ is
+multiplication by $2$, and one needs the class group to be $2$-divisible. For $k=\C$ the
+involution is \emph{nontrivial}: it pairs a prime $P$ with $P^*$, and an invariant divisor that
+is even at the fixed primes is $h(E)$ on the nose, as a divisor, with no class group anywhere.
+Hanselka says so in one line --- ``also obvious is the case $k=\C$'' --- and the five milestones
+below are what that line costs in Lean. The fixed primes here are the primes over the real
+points of the curve, where Milestone~\ms{ms:hv-unramified} already says the codifferent is
+unramified, so the evenness hypothesis is not merely satisfied but satisfied with order $0$.
+
+\begin{milestone}[label=ms:hv-herm-ideal]{Hermitian squares of fractional ideals}{ToMathlib/RingTheory/DedekindDomain/HermitianSquare.lean}
+The ideal-theoretic content of the thesis' Theorem 2.4, with no curve and no class group in it.
+Let $A$ be a Dedekind domain with fraction field $F$ and let $\sigma$ be a ring involution of
+$A$. Call a nonzero fractional ideal $\Delta$ a \emph{Hermitian square} if
+$\Delta=\sigma(I)\cdot I$ for some fractional ideal $I$. Two conditions are plainly necessary:
+$\Delta$ is $\sigma$-invariant, and its order at a prime fixed by $\sigma$ is even, since there
+$\sigma(I)\cdot I$ contributes the prime twice. They are also sufficient.
+\begin{lstlisting}
+theorem FractionalIdeal.exists_ringEquivOfRingEquiv_mul_eq (hσ : Function.Involutive σ)
+    (hΔ : Δ ≠ 0) (hinv : ringEquivOfRingEquiv F F σ Δ = Δ)
+    (heven : ∀ v : HeightOneSpectrum A, v.map σ = v → Even (count F v Δ)) :
+    ∃ I : FractionalIdeal A⁰ F, I ≠ 0 ∧ ringEquivOfRingEquiv F F σ I * I = Δ
+\end{lstlisting}
+The proof is unique factorization and nothing else. Here $\sigma$ acts on the height-one
+spectrum with orbits of size one or two; invariance makes the order constant on an orbit; so on
+a two-element orbit $\{v,\sigma v\}$ the whole order can be put on one of the two and none on
+the other, and at a fixed prime it is halved. Stated arithmetically, that is: a $\sigma$-invariant
+function $\operatorname{Spec}^1A\to\Z$ that is even at the fixed points is $g\circ\sigma+g$ for
+some $g$. Choosing the distinguished element of each two-element orbit is the only
+non-constructive step, and it is done once for all through the quotient by the orbit relation.
+The converse direction is \lean{exists_ringEquivOfRingEquiv_mul_eq_iff}, so neither hypothesis
+is stronger than the truth.
+
+Note what the statement says when $\sigma$ is the identity: every prime is fixed, and the
+hypothesis becomes ``$\Delta$ is a square in the group of fractional ideals'', which is far more
+than the real chain gets. That is the whole asymmetry between the two chains, in one line.
+
+Transport along a ring isomorphism was the missing Mathlib API: a height-one prime
+(\file{RingTheory/DedekindDomain/Ideal/Lemmas.lean}), a fractional ideal
+(\file{RingTheory/FractionalIdeal/Operations.lean}, where Mathlib's
+\lean{FractionalIdeal.ringEquivOfRingEquiv} had no lemmas at all) and its order at a prime
+(\file{RingTheory/DedekindDomain/Factorization.lean}, with the rigidity statement
+\lean{eq_of_forall_count_eq} that two nonzero fractional ideals with the same orders everywhere
+are equal).
+\deps{---}\\
+\statusdone{\lean{FractionalIdeal.exists_ringEquivOfRingEquiv_mul_eq} and its \lean{_iff},
+with the three transport modules under it; all four in \file{ToMathlib/}, and all
+unconditional}{records/20260921_131407}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-herm-square]{The codifferent of the complexified curve}{HeltonVinnikov/HermitianSquare.lean}
+The previous milestone applied to $\tilde B=B[i]$, the integral closure of $B$ in $L(i)$, with
+$\sigma$ the conjugation $i\mapsto-i$. The conclusion is the Hermitian counterpart of
+Milestone~\ms{ms:hv-classgroup}, and it carries no hypothesis that anything has to discharge:
+\begin{lstlisting}
+theorem exists_conj_mul_eq_complexCodifferent (hf : f.Monic) (hr : RealRootedFamily f) :
+    ∃ I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f), I ≠ 0 ∧
+      conjIdeal f I * I = complexCodifferent f
+\end{lstlisting}
+Here \lean{complexCodifferent f} is $\Delta\cdot B[i]$, the extension of the codifferent of
+$B\mid\R[x]$ along $B\subseteq B[i]$, and \lean{conjIdeal} is the conjugation acting on
+fractional ideals. The conjugation is kept as a plain \lean{RingEquiv} and \emph{not} installed
+as a \lean{Star} instance: putting \lean{Star} on a ring that already carries an $\R$-algebra
+structure risks the instance displacement that \lean{Algebra.complexToReal} causes --- the
+trap of the Lean note in \cref{ssec:hv-chain}.
+
+Two of the three hypotheses are immediate --- the conjugation is an involution, and $\Delta$
+comes from $B$, which the conjugation fixes pointwise, so the extension is invariant. The third
+is the mathematical content:
+\begin{lstlisting}
+theorem not_isSquare_neg_one_of_map_conj_eq
+    {V : HeightOneSpectrum (ComplexNormalization f)} (hV : V.map (conj f) = V) :
+    ¬ IsSquare (-1 : HasQuotient.Quotient (Normalization f)
+      (V.under (Normalization f)).asIdeal)
+\end{lstlisting}
+(the residue field is written with the quotient sign in the source; that sign has no glyph in
+the listing font, so it is spelled out here). \textbf{The $*$-fixed primes are the primes over
+real points.} Suppose $-1\equiv c^2$ modulo the prime $v$ of $B$ below a fixed prime $V$. Then
+$(i-c)(i+c)=-1-c^2$ lies in $V$, so one of the two factors does, say $x$; but then
+$x-\sigma(x)=\pm2i$ lies in $V$ too, and $2i$ is a unit. So $-1$ is not a square in the residue
+field of $v$, and the dichotomy already proved for Milestone~\ms{ms:hv-classgroup}
+(\lean{exists_algebraMap_X_sub_C_mem}, which is where $\R$ being relatively algebraically closed
+in a field without $\sqrt{-1}$ is used) puts $v$ over a real point $x-a$ of the line. There
+Milestone~\ms{ms:hv-unramified} gives the codifferent order $0$, which is even.
+
+That is the whole milestone: the chain reuses the two unconditional halves of
+\file{HeltonVinnikov/ClassGroup.lean} --- the complexification $L(i)$, $B[i]$ and the dichotomy
+--- and never reaches the half that consumes Theorem 4.1.
+\deps{Milestones~\ms{ms:hv-herm-ideal}, \ms{ms:hv-unramified}.}\\
+\statusdone{\lean{conj}, \lean{sqrtNegOne}, \lean{complexCodifferent},
+\lean{not_isSquare_neg_one_of_map_conj_eq}, \lean{exists_conj_mul_eq_complexCodifferent};
+unconditional}{records/20260921_131407}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-herm-bender]{Bender's lemma for the Hermitian trace form}{HeltonVinnikov/HermitianCodifferent.lean}
+The Hermitian counterpart of Milestone~\ms{ms:hv-codifferent}: for $I$ as above, the form
+$h(a,b)=\operatorname{Tr}_{L(i)\mid\C(x)}(\sigma(a)b)$ takes its values in $\C[x]$ on $I$ and is
+unimodular there.
+\begin{lstlisting}
+theorem bijective_hermTraceFormToDual
+    {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
+    (h : conjIdeal f I * I = complexCodifferent f) :
+    Function.Bijective (hermTraceFormToDual h)
+theorem finrank_complexLattice
+    {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)} (hI : I ≠ 0) :
+    finrank ℂ[X] (complexLattice I) = f.natDegree
+\end{lstlisting}
+It needs one thing the previous milestone deliberately left open: that $\Delta\cdot B[i]$ is the
+codifferent of $B[i]\mid\C[x]$, and not merely of $B[i]\mid\R[x]$. That is
+\lean{complexCodifferent_eq_dual}, and it is proved by transitivity of the \emph{codifferent}
+(\lean{FractionalIdeal.dual_eq_dual_mul_dual}, which avoids the separability instances that the
+corresponding statement about differents would need) along the two towers
+$\R[x]\subseteq B\subseteq B[i]$ and $\R[x]\subseteq\C[x]\subseteq B[i]$: both intermediate
+extensions are unramified, $B[i]\mid B$ and $\C[x]\mid\R[x]$ alike, because the derivative of
+$X^2+1$ at $i$ is the unit $2i$.
+
+Putting $\C[x]$ and $\C(x)$ into the picture at all is a milestone's worth of work in itself and
+is the reason a \file{ToMathlib/} module was written for the complex line over the real one
+(\file{FieldTheory/RatFunc/Complex.lean}): Mathlib has neither $\R[x]\subseteq\C[x]$ nor
+$\R(x)\subseteq\C(x)$ as algebra instances, and no generic $R[X]\to S[X]$ one either, since for
+$S=R$ it would compete with the identity without being definitionally equal to it. Everything in
+that module follows from one decomposition, $p=a+ib$ with $a$ and $b$ real, proved by an
+induction over monomials.
+
+The form itself is then three easy facts and one that is not. Easy: $h$ is Hermitian, since the
+trace commutes with the conjugation; it is conjugate-linear in the first argument and
+$\C[x]$-linear in the second; and multiplication by a conjugation-fixed element of $B[i]$ ---
+an element of $B$, and in particular $\bar t$ --- is self-adjoint for it. Not easy, but one line
+once the codifferent is identified: $I$ is its own Hermitian dual, $\operatorname{dual}I=\sigma(I)$
+(\lean{dual_eq_conjIdeal}), because $\operatorname{dual}I=\Delta\cdot I^{-1}=\sigma(I)II^{-1}$.
+Unimodularity is that identification followed by the perfect pairing of a lattice with its dual,
+which Milestone~\ms{ms:hv-codifferent} had already put in \file{ToMathlib/}.
+\deps{Milestones~\ms{ms:hv-herm-square}, \ms{ms:hv-codifferent}.}\\
+\statusdone{\lean{complexCodifferent_eq_dual} in \file{HeltonVinnikov/ComplexCodifferent.lean};
+\lean{dual_eq_conjIdeal}, \lean{hermTraceForm}, \lean{bijective_hermTraceFormToDual},
+\lean{finrank_complexLattice} in \file{HeltonVinnikov/HermitianCodifferent.lean}; and the
+complex line in \file{ToMathlib/FieldTheory/RatFunc/Complex.lean}; all
+unconditional}{records/20260921_131407}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-herm-harder]{Hermitian Harder--Djokovi\'c}{HeltonVinnikov/HermitianHarder.lean}
+Djokovi\'c's paper \cite{Djo76} is called \emph{Hermitian matrices over polynomial rings}, and
+the Hermitian case is the one it is about; Milestone~\ms{ms:hv-harder} used its symmetric
+specialization. So this milestone needed no new theory at all --- only the observation that
+Mathlib's \lean{LinearMap.IsSymm}, stated for a \emph{sesquilinear}
+$B:M\to_{\sigma\ell}M\to_\ell R$ as $\sigma(B(x,y))=B(y,x)$, \emph{is} the Hermitian condition.
+The four \file{ToMathlib/} modules of Milestone~\ms{ms:hv-harder} were therefore moved from
+\file{LinearAlgebra/BilinearForm/} to \file{LinearAlgebra/SesquilinearForm/} and generalized in
+place, rather than copied:
+\begin{lstlisting}
+theorem LinearMap.exists_basis_isOrthoᵢ_isUnit {M : Type*} [AddCommGroup M]
+    [Module K[X] M] [Module.Free K[X] M] [Module.Finite K[X] M]
+    {B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]} (hB : B.IsSymm) (hu : Function.Bijective B)
+    (hσ : ∀ p : K[X], (σ p).degree = p.degree) :
+    ∃ b : Basis (Fin (finrank K[X] M)) K[X] M,
+      B.IsOrthoᵢ b ∧ ∀ i, IsUnit (B (b i) (b i))
+\end{lstlisting}
+The real theorem is its case in which $\sigma$ is \lean{RingHom.id}, and the Hermitian one the
+case in which $\sigma$ is coefficientwise conjugation of $\C[x]$; the one hypothesis the degree
+bookkeeping of Djokovi\'c's reduction needs is $\deg\sigma(p)=\deg p$, which every ring
+automorphism of $K[X]$ satisfies and which is therefore carried rather than proved. Generalizing
+a bilinear development to a sesquilinear one turned out to be a rename, \lean{map_smul} becoming
+\lean{map_smulₛₗ} in the first argument, because Mathlib defines
+\lean{LinearMap.BilinForm.orthogonal} as \lean{Submodule.orthogonalBilin},
+\lean{BilinForm.iIsOrtho} as \lean{LinearMap.IsOrthoᵢ} and \lean{BilinForm.restrict} as
+\lean{LinearMap.domRestrict₁₂} --- the sesquilinear notions are the originals.
+
+What \file{HeltonVinnikov/HermitianHarder.lean} adds is the instantiation, in three steps. The
+form of the previous milestone is bundled as \lean{I →ₛₗ[conj] I →ₗ[ℂ[X]] ℂ[X]}; Djokovi\'c then
+gives an orthogonal $\C[x]$-basis of $I$ of size $\deg_tf$ whose diagonal entries are nonzero
+\emph{real} constants (\lean{exists_basis_hermTraceForm_eq_ite_C}), real because a diagonal entry
+is fixed by the conjugation. Rescaling by $\lvert d\rvert^{-1/2}$ makes them $\pm1$
+(\lean{exists_basis_hermTraceForm_eq_ite_sign}), since $\sigma(u)u=\lvert u\rvert^2$ runs over
+all of $\R_{>0}$ as $u$ runs over the units of $\C[x]$; and nonnegativity of the form at one
+real point pins every sign to $+1$:
+\begin{lstlisting}
+theorem exists_basis_hermTraceForm_eq_ite_one
+    {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
+    (h : conjIdeal f I * I = complexCodifferent f) {a : ℝ}
+    (hpos : ∀ x, 0 ≤ ((hermTraceForm h x x).eval ((a : ℂ))).re) :
+    ∃ b : Basis (Fin f.natDegree) ℂ[X] (complexLattice I),
+      ∀ i j, hermTraceForm h (b i) (b j) = if i = j then 1 else 0
+\end{lstlisting}
+which is Hanselka's orthonormal basis $\mathcal B$ again, and is what the next milestone
+supplies. The middle step is \emph{not} a place where the two chains differ, although it looks
+like one: over a general base a symmetric diagonal would be pinned only up to a square class,
+but over $\R[x]$ the units are $\R^\times$ and that class is again the sign, so
+Milestone~\ms{ms:hv-harder} divides by $\sqrt d$ in exactly the same way.
+\deps{Milestones~\ms{ms:hv-herm-bender}, \ms{ms:hv-harder}.}\\
+\statusdone{\lean{LinearMap.exists_basis_isOrthoᵢ_isUnit} in
+\file{ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean}, with
+\lean{LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit} of Milestone~\ms{ms:hv-harder} now its
+special case; \lean{hermForm}, \lean{exists_basis_hermTraceForm_eq_ite_C}, \lean{_eq_ite_sign}
+and \lean{_eq_ite_one}; all unconditional}{records/20260921_131407}
+\end{milestone}
+
+\begin{milestone}[label=ms:hv-herm-main]{Assembly over $\C[x]$}{HeltonVinnikov/HermitianMain.lean}
+The end of the Hermitian chain, and the statement \cref{ssec:hv-hermitian} builds on:
+\begin{lstlisting}
+theorem hanselka_hermitian {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n)
+    (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℂ[X],
+      Mᵀ.map Polynomial.complexConjEnd = M ∧ M.charpoly = f.map (algebraMap ℝ[X] ℂ[X])
+\end{lstlisting}
+``Hermitian'' is written \lean{Mᵀ.map Polynomial.complexConjEnd = M}, which is the definition of
+\lean{Matrix.conjTranspose} with \lean{star} replaced by coefficientwise conjugation, because
+Mathlib has no \lean{Star} instance on \lean{Polynomial}. One should not be installed for this:
+the block-sum lemma of Milestone~\ms{ms:hv-irreducible} was instead generalized to
+$M^{\mathsf T}\!.\operatorname{map}\sigma=M$ for a bare ring endomorphism $\sigma$, which covers
+\lean{Matrix.IsSymm} and the Hermitian condition at once, exactly as the previous milestone's
+$\sigma$ covers both Harder theorems. The reduction to an irreducible factor is shared in the
+same way: \lean{hanselka_of_irreducible}'s induction became \lean{reduction_to_irreducible}, a
+statement about a predicate $P(n,f)$ on monic real rooted families that holds at $1$,
+multiplies, and holds for the irreducible ones, so one induction serves both chains.
+
+Three steps have content. The \emph{generation} (\lean{adjoin_complexRoot_eq_top}): $\bar t$
+generates $L(i)$ over $\C(x)$, because $L=\R(x)[\bar t]$ and $L(i)=L\oplus Li$ with
+$i\in\C(x)$; hence its minimal polynomial over $\C(x)$ is $f$ itself, and the characteristic
+polynomial of multiplication by $\bar t$ comes out right. The \emph{matrix}
+(\lean{exists_transpose_map_charpoly_eq_of_basis}) is Milestone~\ms{ms:hv-main}'s last step with
+the sesquilinear \lean{LinearMap.repr_eq_apply} --- in a basis orthonormal for the form the
+coordinates of a vector are its values against the basis --- in place of the bilinear one, which
+is now its corollary through \lean{B.flip}.
+
+The \emph{positivity} (\lean{nonneg_eval_hermTraceForm}) is the step that would have needed a
+Hermitian analogue of Sylvester's theorem, and does not: it is the real one in disguise.
+$\operatorname{Tr}(\sigma(x)x)$ is fixed by the conjugation of $\C[x]$, hence a \emph{real}
+polynomial; and writing $x=u+iv$ with $u,v\in L$ and applying $\operatorname{Tr}_{\C(x)\mid\R(x)}$
+to the defining equation of the form turns it into
+$\operatorname{Tr}_{L\mid\R(x)}(u^2)+\operatorname{Tr}_{L\mid\R(x)}(v^2)$ --- the factors $2$ that
+the two towers $\R(x)\subseteq\C(x)\subseteq L(i)$ and $\R(x)\subseteq L\subseteq L(i)$ each
+contribute cancel, which is why no base change of the trace is needed. Each summand is
+nonnegative over the ordered field $\R((x))$ by Milestone~\ms{ms:hv-laurentsplit}, so the
+polynomial is, and a polynomial nonnegative there has a nonnegative constant coefficient.
+\deps{Milestones~\ms{ms:hv-herm-harder}, \ms{ms:hv-irreducible}, \ms{ms:hv-laurentsplit}.}\\
+\statusdone{\lean{hanselka_hermitian}, \lean{nonneg_eval_hermTraceForm},
+\lean{adjoin_complexRoot_eq_top}, \lean{exists_transpose_map_charpoly_eq_of_basis},
+\lean{reduction_to_irreducible}; \lean{#print axioms hanselka_hermitian} gives \lean{[propext,
+Classical.choice, Quot.sound]}}{records/20260921_131407}
+\end{milestone}
+
+Milestone~\ms{ms:hv-hermitian} closes the chain into the main library, and
+\cref{ssec:hv-hermitian} describes what it changes there.

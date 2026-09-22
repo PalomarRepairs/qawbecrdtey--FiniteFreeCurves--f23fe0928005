@@ -16,6 +16,8 @@ The book is part of the project, and the following rules keep it truthful.
 \item New files are added to the table in \cref{sec:tables-files} and to the root module of
   their library (\file{FiniteFreeCurves.lean}, \file{Walsh.lean}, \file{Fujie.lean}, or
   \file{HeltonVinnikov.lean}). A file that is not reachable from a root module is not built.
+  The two modules of \file{comparator/} are the root modules of libraries of their own, and are
+  the exception that is outside \lean{defaultTargets} on purpose.
 \item Milestone boxes are referred to by label (\lean{\ms{ms:...}}), never by a hard-coded
   number; a new box gets a label when it is created.
 \item \Cref{fig:deps} is derived from the ``Depends on'' lines of the milestone boxes: one node

@@ -38,6 +38,12 @@ indices, so its term is divisible by `X²`; the identity term is a product of
 (`ToMathlib/Algebra/Polynomial/Coeff.lean`, which is where that purely univariate lemma
 belongs). The merge costs nothing beyond that lemma: this file already imports the determinant
 and the permutation support.
+
+## The characteristic polynomial in dimension one
+
+`Matrix.charpoly_fin_one`, next to Mathlib's own `charpoly_fin_two` and needing no
+`Nontrivial R`: the determinant of a `1 × 1` matrix is its entry, so the characteristic
+polynomial is `X - C (M 0 0)` in one rewrite. The merge costs nothing.
 -/
 
 open Polynomial Finset Equiv
@@ -67,6 +73,11 @@ theorem charpoly_smul (c : R) (M : Matrix n n R) :
     ring
   · rw [coeff_eq_zero_of_natDegree_lt (by rwa [charpoly_natDegree_eq_dim]),
       coeff_eq_zero_of_natDegree_lt (by rwa [charpoly_natDegree_eq_dim]), zero_mul]
+
+/-- The characteristic polynomial of a `1 × 1` matrix, the missing companion of
+`Matrix.charpoly_fin_two`. -/
+theorem charpoly_fin_one (M : Matrix (Fin 1) (Fin 1) R) : M.charpoly = X - C (M 0 0) := by
+  rw [charpoly, det_fin_one, charmatrix_apply_eq]
 
 /-- The linear term of `det (D + t N)` for diagonal `D = diagonal d`:
 `∑ j, N j j * ∏ k ≠ j, d k`. -/

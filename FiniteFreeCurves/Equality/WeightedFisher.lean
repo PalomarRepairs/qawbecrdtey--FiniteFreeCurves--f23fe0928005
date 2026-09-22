@@ -29,10 +29,10 @@ proportionality constraint `(a τ_α)/a = (b τ_β)/b` of Proposition 4.1 reads 
 inputs must therefore be Hermite of the *same* parameter — equivalently, by
 `IsHermiteRoots.variance_eq`, of the same variance, which is how the paper states it.
 
-The inequality rests on the Helton–Vinnikov assumption through `sum_sq_jacobian_le`
-(`Curve/Stam.lean`) and the equality case additionally through Proposition 4.1, so `#print
-axioms` reports `sorryAx` for all four of them; `sum_sq_score_sqrt_smul`, which is only the
-homogeneity of the score, is unconditional.
+The inequality goes through `sum_sq_jacobian_le` (`Curve/Stam.lean`) and the equality case
+additionally through Proposition 4.1; both rest on a determinantal pencil, and since
+`records/20260921_131407` (H6) that pencil is the **Hermitian** one, which is proved. So
+`#print axioms` reports no `sorryAx` for any of the four, nor for `sum_sq_score_sqrt_smul`.
 -/
 
 open Finset

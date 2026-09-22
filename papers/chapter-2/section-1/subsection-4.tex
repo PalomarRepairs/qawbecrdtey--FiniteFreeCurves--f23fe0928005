@@ -257,11 +257,11 @@ and rank of a fractional ideal over a principal ideal domain), and one lemma to
 \file{LinearAlgebra/FreeModule/PID.lean} and of \file{LinearAlgebra/Dimension/Localization.lean},
 and the trace module the new \lean{Nondegenerate.compLeft}. Its fourth part, the
 Harder--Djokovi\'c theorem (Milestone~\ms{ms:hv-harder}), added twenty-two lemmas and four
-definitions in eight new modules: \file{LinearAlgebra/BilinearForm/Orthogonal.lean} (splitting
+definitions in eight new modules: \file{LinearAlgebra/SesquilinearForm/Orthogonal.lean} (splitting
 off a vector of unit value over a commutative ring, where Mathlib's version needs a field),
-\file{LinearAlgebra/BilinearForm/DominantDiagonal.lean} and \file{Reduction.lean} (Djokovi\'c's
+\file{LinearAlgebra/SesquilinearForm/DominantDiagonal.lean} and \file{Reduction.lean} (Djokovi\'c's
 reduction theory for $K[X]$-valued forms, with its lexicographic descent),
-\file{LinearAlgebra/BilinearForm/Harder.lean} (the theorem), and four general facts the descent
+\file{LinearAlgebra/SesquilinearForm/Harder.lean} (the theorem), and four general facts the descent
 needs, in \file{LinearAlgebra/Basis/Defs.lean}, \file{Order/Fin/Tuple.lean},
 \file{Logic/Equiv/Fin/Basic.lean} and \file{Data/Nat/WithBot.lean}. The merges cost the reduction module the imports of
 \file{Data/DFinsupp/WellFounded.lean} (well-foundedness of the lexicographic order on tuples)
@@ -452,12 +452,41 @@ so they hold over any commutative ring; the merge would cost
 \file{Mathlib/Algebra/BigOperators/Fin.lean} the import of \file{Mathlib/Tactic/Ring.lean},
 which does not reach it. The extension is
 Cauchy--Schwarz for two families at once, that is on the disjoint union of two index sets, which
-is the shape a velocity $w=u\oplus v$ needs}{\file{records/20260917_053415}, \file{records/20260917_064020},
+is the shape a velocity $w=u\oplus v$ needs. Session \file{records/20260921_131407}, the
+Hermitian chain (\cref{ssec:hv-herm-chain}), added six modules and brought the library to
+ninety-two modules, three hundred and twenty-four lemmas and twenty-two definitions. Four of
+them are the transport of a fractional ideal and of its order along a ring isomorphism of the
+base, with the ideal-theoretic theorem they serve --- a nonzero $\sigma$-invariant fractional
+ideal of a Dedekind domain whose order is even at every $\sigma$-fixed prime is
+$\sigma(I)\cdot I$ --- in \file{RingTheory/DedekindDomain/Ideal/Lemmas.lean},
+\file{RingTheory/FractionalIdeal/Operations.lean},
+\file{RingTheory/DedekindDomain/Factorization.lean} and
+\file{RingTheory/DedekindDomain/HermitianSquare.lean}. The fifth,
+\file{FieldTheory/RatFunc/Complex.lean}, is the complex line over the real one: the two
+\lean{Algebra} instances Mathlib lacks, coefficientwise conjugation with its degree, evaluation
+and Frobenius-degree laws, the basis $1,i$ and the unramifiedness of $\C[x]\mid\R[x]$. The
+sixth, \file{Analysis/Matrix/Normed.lean}, is the squared Frobenius norm as
+$\tr(M^{\mathsf H}M)$ and its invariance under unitary conjugation. Eight older files were
+generalized rather than copied, in four ways: the four modules of Djokovi\'c's reduction moved
+from \file{LinearAlgebra/BilinearForm/} to \file{LinearAlgebra/SesquilinearForm/} and were restated
+for a semilinear form, because Mathlib's \lean{LinearMap.IsSymm} for
+\lean{B : M →ₛₗ[σ] M →ₗ[R] R} \emph{is} the Hermitian condition; the block sum of
+characteristic polynomials and ``a matrix of linear entries is a pencil'' were restated for a
+bare ring endomorphism $\sigma$; the ordered diagonalization was restated for a Hermitian matrix
+over an \lean{RCLike} field; and the trace identities gained their star forms. The follow-up of
+the same session, the book work of the Hermitian chain, added the ninety-third module,
+\file{Algebra/Star/Basic.lean}: the composition form of Mathlib's \lean{starRingEnd_self_apply},
+which is what \lean{Polynomial.map_map} leaves behind after a double conjugation of the
+coefficients, and which had been sitting in the \lean{Polynomial} namespace although nothing in
+it is about polynomials. Its code review added a lemma to an existing module,
+\lean{Matrix.charpoly_fin_one} in \file{LinearAlgebra/Matrix/Charpoly/Coeff.lean} --- Mathlib
+has \lean{charpoly_fin_two} in the file this one is destined for and not its companion ---
+bringing the library to three hundred and twenty-five lemmas}{\file{records/20260917_053415}, \file{records/20260917_064020},
 \file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012},
 \file{records/20260919_091713}, \file{records/20260919_154912},
 \file{records/20260921_003521}, \file{records/20260921_020638},
 \file{records/20260921_033602}, \file{records/20260921_043053},
-\file{records/20260921_070719}}
+\file{records/20260921_070719}, \file{records/20260921_131407}}
 \end{milestone}
 
 \begin{leannote}

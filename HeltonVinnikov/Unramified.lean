@@ -46,6 +46,13 @@ Corollary 3.5 is `Polynomial.not_dvd_differentIdeal_of_splits`
 proof. Hanselka argues that the completion `L_w` is a factor of `L ⊗_K K_v` and so has degree
 one; Mathlib has no such decomposition, and none is used: the `n` embeddings `L → ℝ⸨x⸩` that the
 splitting provides are enough.
+
+`nonneg_toLex_trace_mul_self` is the first of the two halves above in the vocabulary of `L`
+itself: the trace form of `L | ℝ(x)` is positive semidefinite over the ordered field `ℝ⸨x⸩`. It
+is stated here rather than in either assembly because both of them need it — the real one
+(`HeltonVinnikov/Main.lean`) for the scaled trace form of a fractional ideal of `B`, the
+Hermitian one (`HeltonVinnikov/HermitianMain.lean`) for the two real trace forms a Hermitian
+value splits into.
 -/
 
 open Polynomial
@@ -218,5 +225,34 @@ theorem isUnramifiedAt (hf : f.Monic) (hr : RealRootedFamily f) (a : ℝ)
 end Ramification
 
 end RealRootedFamily
+
+section TraceForm
+
+variable [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
+
+/-- The trace form of `L = ℝ(x)[t]/(f)` is positive semidefinite over the ordered field `ℝ⸨x⸩`,
+for `f` a monic real rooted family: the trace commutes with the base change `K → ℝ⸨x⸩`
+(`AdjoinRoot.map_trace_mk`), which turns the statement into `RealRootedFamily.splits_map`
+together with Milestone `ms:hv-sylvester`.
+
+The embedding `φ` of `K = ℝ(x)` into `ℝ⸨x⸩` is a hypothesis rather than
+`RatFunc.toLaurentSeries ℝ` itself because only this property of it is used. -/
+theorem nonneg_toLex_trace_mul_self (hf : f.Monic) (hr : RealRootedFamily f)
+    {φ : RatFunc ℝ →+* ℝ⸨X⸩}
+    (hφ : ∀ p : ℝ[X], φ (algebraMap ℝ[X] (RatFunc ℝ) p) = algebraMap ℝ[X] ℝ⸨X⸩ p)
+    (z : CurveField f) :
+    0 ≤ toLex (φ (Algebra.trace (RatFunc ℝ) (CurveField f) (z * z))) := by
+  have hG : (f.map (algebraMap ℝ[X] (RatFunc ℝ))).Monic := hf.map _
+  have hmap : (f.map (algebraMap ℝ[X] (RatFunc ℝ))).map φ = f.map (algebraMap ℝ[X] ℝ⸨X⸩) := by
+    rw [Polynomial.map_map]
+    exact Polynomial.ext fun n ↦ by
+      rw [Polynomial.coeff_map, Polynomial.coeff_map, RingHom.comp_apply, hφ]
+  induction z using AdjoinRoot.induction_on with
+  | ih g =>
+  rw [← map_mul, AdjoinRoot.map_trace_mk φ hG, Polynomial.map_mul, map_mul, hmap]
+  exact AdjoinRoot.nonneg_toLex_trace_mul_self hf
+    ((realRootedFamily_iff_eval_trace_nonneg hf).1 hr) _
+
+end TraceForm
 
 end HeltonVinnikov

@@ -112,10 +112,8 @@ theorem entropy_concave_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
       ∃ τ : ℝ, 0 < τ ∧ IsHermiteRoots α τ ∧ IsHermiteRoots β τ
 \end{lstlisting}
 \deps{Milestones~\ms{ms:info-scaling}, \ms{ms:heatop}, \ms{ms:roots-smooth}, \ms{ms:hermite-vector}, \ms{ms:weighted-fisher}, \ms{ms:debruijn}; \cref{cor:fujie-simple}.}\\
-\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
-Milestone~\ms{ms:hv-hanselka} --- which enters only through the sign of $G'$, that is through
-\eqref{eq:53}; \lean{heatFlow_rootMap_sqrt_smul}, \lean{entropyDefect_zero},
-\lean{hasDerivAt_entropyDefect}, \lean{continuousAt_entropyDefect},
-\lean{tendsto_entropyDefect_atTop} and the four auxiliary lemmas about the dilated flow are
-unconditional --- ten of the file's fourteen declarations}{records/20260921_003521}
+\statusdone{all fourteen declarations of the file, and unconditional since
+\file{records/20260921_131407} (H6): the assumption entered only through the sign of $G'$, that
+is through \eqref{eq:53}, and that sign now rests on the Hermitian Helton--Vinnikov theorem,
+which is proved}{records/20260921_003521}
 \end{milestone}

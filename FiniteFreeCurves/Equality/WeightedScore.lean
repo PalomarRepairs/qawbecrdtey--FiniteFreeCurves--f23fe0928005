@@ -32,12 +32,13 @@ root vector of parameter `a/(2ρ)`. Backwards, `IsHermiteRoots.score_eq_smul` pr
 radial scores and the constraint `τ_α/a = τ_β/b` says that the two constants `a/(2τ_α)` and
 `b/(2τ_β)` agree, which is what makes `w` radial.
 
-This is where the Helton–Vinnikov assumption enters the *equality* statements of chapter 8: only
-through `sum_sq_jacobian_eq_iff`, and only in its forward direction, so `#print axioms` reports
-`sorryAx` for `weighted_score_eq_iff` and for everything derived from it, but not for
-`pos_of_smul_score_eq_smul_balance`. The assumption enters the chapter's *inequalities*
-separately, through `sum_sq_jacobian_le` (`Curve/Stam.lean`, used in
-`Equality/WeightedFisher.lean`).
+The determinantal representation enters the *equality* statements of chapter 8 only here, and
+only through the forward direction of `sum_sq_jacobian_eq_iff`; it enters the chapter's
+*inequalities* separately, through `sum_sq_jacobian_le` (`Curve/Stam.lean`, used in
+`Equality/WeightedFisher.lean`). Both now go through the **Hermitian** pencil, which is proved,
+so since `records/20260921_131407` (H6) `#print axioms` reports no `sorryAx` for
+`weighted_score_eq_iff`, for anything derived from it, or for
+`pos_of_smul_score_eq_smul_balance`.
 -/
 
 open Polynomial Finset

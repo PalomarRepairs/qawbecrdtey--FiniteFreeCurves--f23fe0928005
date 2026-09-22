@@ -36,6 +36,13 @@ the curve chapters and the Helton–Vinnikov subproject share:
   repeating its definition). Only the four lemmas that unfold it are here; everything that needs
   the spectral theorem — starting with "a *symmetric* pencil is a hyperbolic family" — is in
   `Curve/Pencil.lean`.
+* `RepresentsOver R A B h`: the same with the matrices over an `ℝ`-algebra `R` and the fiber
+  complexified, `(y • A + t • B).charpoly = (h y t).map (algebraMap ℝ R)`. Its case `R = ℝ` is
+  `Represents` (`representsOver_real_iff`) and its case `R = ℂ` with `A`, `B` Hermitian is the
+  Hermitian determinantal representation, the conclusion of
+  `FiniteFree.heltonVinnikovHermitian`. Both cases feed one and the same defect identity
+  (`Curve/Defect.lean`), which is why the *proof* of Theorem 1.1's inequality does not need the
+  real symmetric representation.
 
 The Helton–Vinnikov theorem (`HeltonVinnikov/Statement.lean`) is stated with the first
 predicate as hypothesis and the last as conclusion; this module is therefore the foundational
@@ -188,6 +195,50 @@ theorem Represents.monic (hrep : Represents A B h) (y t : ℝ) : (h y t).Monic :
 /-- The fibers of a pencil have degree `n`. -/
 theorem Represents.natDegree (hrep : Represents A B h) (y t : ℝ) : (h y t).natDegree = n := by
   rw [← hrep, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+
+/-! ### Determinantal representations over an extension of the scalars -/
+
+section RepresentsOver
+
+variable {R : Type*} [CommRing R] [Algebra ℝ R]
+
+/-- `(A, B)` represents the family `h` **over the `ℝ`-algebra `R`**: `h y t = det (X I - yA - tB)`
+after extending the scalars of the fiber from `ℝ` to `R`. The parameters `(y, t)` stay real —
+the form is a family of real polynomials, and only the matrices live over `R`.
+
+For `R = ℝ` this is `Represents` (`representsOver_real_iff`). The case `R = ℂ` with `A` and `B`
+Hermitian is the *Hermitian* determinantal representation: it is what the Hermitian chain of
+`HeltonVinnikov/` produces (`FiniteFree.heltonVinnikovHermitian`), and it is enough for the
+defect identity of Theorem 1.1, which is why that identity is unconditional although the real
+symmetric representation rests on Hanselka's Theorem 4.1. -/
+def RepresentsOver (R : Type*) [CommRing R] [Algebra ℝ R] (A B : Matrix (Fin n) (Fin n) R)
+    (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∀ y t : ℝ, (y • A + t • B).charpoly = (h y t).map (algebraMap ℝ R)
+
+variable {A B : Matrix (Fin n) (Fin n) R} {h : ℝ → ℝ → ℝ[X]}
+
+/-- The fiber of a pencil over `R` at `(1, 0)` is the characteristic polynomial of `A`. -/
+theorem RepresentsOver.charpoly_left (hrep : RepresentsOver R A B h) :
+    A.charpoly = (h 1 0).map (algebraMap ℝ R) := by
+  rw [← hrep, one_smul, zero_smul, add_zero]
+
+/-- The fiber of a pencil over `R` at `(0, 1)` is the characteristic polynomial of `B`. -/
+theorem RepresentsOver.charpoly_right (hrep : RepresentsOver R A B h) :
+    B.charpoly = (h 0 1).map (algebraMap ℝ R) := by
+  rw [← hrep, zero_smul, one_smul, zero_add]
+
+end RepresentsOver
+
+/-- Over `ℝ` itself, representing over the scalars is representing: the scalar extension is the
+identity. -/
+theorem representsOver_real_iff {A B : Matrix (Fin n) (Fin n) ℝ} {h : ℝ → ℝ → ℝ[X]} :
+    RepresentsOver ℝ A B h ↔ Represents A B h := by
+  simp only [RepresentsOver, Represents, Algebra.algebraMap_self, Polynomial.map_id]
+
+/-- A real determinantal representation is one over `ℝ`. -/
+theorem Represents.representsOver {A B : Matrix (Fin n) (Fin n) ℝ} {h : ℝ → ℝ → ℝ[X]}
+    (hrep : Represents A B h) : RepresentsOver ℝ A B h :=
+  representsOver_real_iff.2 hrep
 
 /-- A family that splits into `n` real lines is represented by the pair of diagonal matrices
 built from its lines, `x - yγᵢ - tzᵢ ↦ (γᵢ, zᵢ)` (paper eq. (34), read backwards). The lines

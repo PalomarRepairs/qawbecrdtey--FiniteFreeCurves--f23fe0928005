@@ -28,6 +28,7 @@ All of these are in namespace `FiniteFree`.
 | Paper | Statement | Lean declaration | File |
 |---|---|---|---|
 | **Theorem 1.1** | matrix defect, eq. (9) — the pencil exists | `exists_symm_pencil` | [`FiniteFreeCurves/Curve/Defect.lean`](FiniteFreeCurves/Curve/Defect.lean) |
+| **Theorem 1.1** | eq. (9) with a Hermitian pencil — unconditional | `exists_herm_pencil` | [`FiniteFreeCurves/Curve/Defect.lean`](FiniteFreeCurves/Curve/Defect.lean) |
 | **Theorem 1.1** | matrix defect, eq. (10) — the identity | `defect_eq_offDiagEnergy` | [`FiniteFreeCurves/Curve/Defect.lean`](FiniteFreeCurves/Curve/Defect.lean) |
 | **Theorem 1.1** | matrix defect, eq. (34) — the splitting criterion | `defect_eq_zero_iff` | [`FiniteFreeCurves/Curve/Defect.lean`](FiniteFreeCurves/Curve/Defect.lean) |
 | **Theorem 1.2** | split classification, eq. (11) | `splitsIntoLines_curvePoly_iff` | [`FiniteFreeCurves/Curve/Split.lean`](FiniteFreeCurves/Curve/Split.lean) |
@@ -205,19 +206,71 @@ forms, Bender's lemma, Harder–Djoković, Newton–Puiseux over power and Laure
 classification of the finite extensions of `K⸨X⸩`, Dedekind's different theorem applied at real
 points, and the assembly.
 
-`#print axioms` separates the conditional results from the unconditional ones exactly:
+Everything *deduced* from a determinantal pencil is unconditional, because the deduction needs
+only a **Hermitian** pencil, and the Hermitian Helton–Vinnikov theorem
 
-| Reaches `sorryAx` | Unconditional |
+```lean
+theorem FiniteFree.heltonVinnikovHermitian {n : ℕ} {h : ℝ → ℝ → ℝ[X]}
+    (hform : IsMonicTernaryForm n h) (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧ RepresentsOver ℂ A B h
+```
+
+is **proved** ([`HeltonVinnikov/HermitianStatement.lean`](HeltonVinnikov/HermitianStatement.lean)):
+for `k = ℂ` the involution of `B[i]` over `B` is nontrivial, so the codifferent is automatically
+a Hermitian square and Theorem 4.1 is never needed. What is *not* available that way is the
+**real symmetric** pencil, which is a strictly stronger statement and is what the paper's
+eq. (9) asserts.
+
+`#print axioms` therefore separates the conditional results from the unconditional ones exactly,
+and the conditional side has shrunk to two declarations:
+
+| | |
 |---|---|
-| `exists_symm_pencil`, `defect_nonneg`, `defect_eq_zero_iff` | `defect_eq_offDiagEnergy`, and everything that takes a representation as a hypothesis |
-| `sum_sq_jacobian_le`, `weighted_score_contraction`, `invFisher_le_invFisher_rootMap`, `stam` (Corollary 3.2) | `sum_sq_jacobian_balance`, paper Example 3.1, all of `Curve/Collision.lean` and `Curve/Rigidity.lean` |
-| `sum_sq_jacobian_eq_iff` (Corollary 1.3) | **`splitsIntoLines_curvePoly_iff` (Theorem 1.2)**, `splitLocus_inf_separatelyCentered`, `finrank_splitLocus` |
-| every inequality and every equality case of chapter 8, `stam_eq_iff` and `entropyPower_eq_iff` among them (Theorem 1.5) | `Equality/Hermite.lean` and `Equality/DeBruijn.lean` entire, and ten of the fourteen declarations of `Equality/EntropyConcavity.lean` |
-| the four `optimalDirection` theorems of `Geometry/EntropyCriterion.lean` | **Theorem 1.6, both halves**, and all of `Contraction/`, `Tangent/` and `Outlook/` |
+| **Reaches `sorryAx`** | `exists_symm_pencil` and its packaging `exists_represents_and_eigenbasis` — paper eq. (9), the assertion that a *real symmetric* pencil exists. Two declarations out of the 942 in `FiniteFreeCurves/`, and nothing else; checked by running `collectAxioms` over the whole library, not on a sample |
+| **Unconditional** | `defect_eq_offDiagEnergy`, `defect_nonneg`, `defect_eq_zero_iff` (Theorem 1.1); `sum_sq_jacobian_le`, `stam` (Corollary 3.2); `sum_sq_jacobian_eq_iff` (Corollary 1.3); `splitsIntoLines_curvePoly_iff` (Theorem 1.2); every inequality and equality case of chapter 8 (Theorem 1.5); the four `optimalDirection` theorems (Theorem 1.6 and chapter 11); and all of `Contraction/`, `Tangent/` and `Outlook/` |
 
-In particular Theorem 1.2 — the split classification — and the whole real-geometry chapter are
-proved outright, and so are Walsh's theorem (`RealRooted.conv`) and Fujie's atom theorem
-(`exists_atom_of_two_le_rootMultiplicity_conv`).
+So the only thing in the package that rests on the assumption is the assertion that a *real
+symmetric* pencil exists; every consequence the paper draws from it is proved. Walsh's theorem
+(`RealRooted.conv`) and Fujie's atom theorem
+(`exists_atom_of_two_le_rootMultiplicity_conv`) are proved outright as well.
+
+Whether the last gap can be closed is an open question, and the book states it: §15.1.3 records
+what exactly is needed, the three routes through the literature that were read and found to lead
+back to the Jacobian (Frey 1979; Knebusch 1976; Gross–Harris 1981), and what is left to try.
+
+---
+
+## Checking the proofs with Comparator
+
+`#print axioms` is checked by the same elaborator that produced the proofs, so it is not much of
+an independent witness. [`comparator/`](comparator/) therefore applies
+[Comparator](https://github.com/leanprover/comparator), the Lean FRO's trustworthy judge for Lean
+proofs, to the results above:
+[`Challenge.lean`](comparator/Challenge.lean) states them and leaves every proof `sorry`,
+[`Solution.lean`](comparator/Solution.lean) states the same theorems and proves each by one
+application of the library, and Comparator then verifies that
+
+1. every statement in the solution is character-for-character the challenge's, and every constant
+   either mentions is the same declaration in both environments;
+2. the whole proof-term closure uses no axiom outside the configuration's permitted list;
+3. the Lean kernel accepts that closure, replayed from a text export by a separate process built
+   from a different Lean version, which never reads an `.olean`.
+
+```bash
+./comparator/run.sh                                     # the 15 unconditional results
+./comparator/run.sh comparator/config-assumption.json   # the one that uses the assumption
+```
+
+`comparator/config.json` permits `propext`, `Quot.sound` and `Classical.choice` only, so its
+success *is* the claim that none of Walsh, Fujie, the Hermitian Helton–Vinnikov theorem,
+Theorem 1.1's identity and splitting criterion, Theorem 1.2, Corollary 1.3, Corollary 3.2,
+Theorem 1.5 or Theorem 1.6 touches the `sorry`. `comparator/config-assumption.json` is its
+complement: it takes the real symmetric form of eq. (9) alone and permits `sorryAx` as well.
+
+What this does **not** certify is the definitions: the challenge is phrased in the project's own
+vocabulary, so `defect` and `curvePoly` are trusted input, and justifying them against the paper
+is the book's job. `comparator/README.md` says exactly what is and is not covered, and how to
+build the two helper binaries.
 
 ---
 
@@ -266,10 +319,11 @@ content that runs off the bottom of a page, and content that runs off the right 
 
 ```
 FiniteFreeCurves.lean, FiniteFreeCurves/   the paper itself (Sections 2–8), 59 modules
-ToMathlib.lean,        ToMathlib/          general lemmas destined for Mathlib, 86 modules
+ToMathlib.lean,        ToMathlib/          general lemmas destined for Mathlib, 93 modules
 Walsh.lean,            Walsh/              Walsh's theorem: ⊞ₙ preserves real-rootedness (proved)
 Fujie.lean,            Fujie/              Fujie's atom theorem (proved)
-HeltonVinnikov.lean,   HeltonVinnikov/     the Helton–Vinnikov theorem (the one `sorry`)
+HeltonVinnikov.lean,   HeltonVinnikov/     the Helton–Vinnikov theorem, 19 modules (the one `sorry`)
+comparator/                                the Comparator challenge/solution check
 papers/                                    the book
 records/                                   session records
 ```

@@ -51,6 +51,16 @@ theorem sortedRoots_charpoly_eq (hU : Uᵀ * U = 1) (hdiag : Uᵀ * A * U = diag
 theorem hasDerivAt_sortedRoots_charpoly_add_smul (hU : Uᵀ * U = 1)
     (hdiag : Uᵀ * A * U = diagonal γ) (hγ : StrictMono γ) (i : Fin n) :
     HasDerivAt (fun t : ℝ ↦ sortedRoots n (A + t • B).charpoly i) ((Uᵀ * B * U) i i) 0
+
+/-- The Hermitian form, over `ℝ` or `ℂ`. The family whose roots are ordered is a
+*real* family `P`; only its complexification is a characteristic polynomial. -/
+theorem charpoly_eq_map_rootPoly_of_conjTranspose_mul (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) :
+    A.charpoly = (rootPoly γ).map (algebraMap ℝ 𝕜)
+theorem hasDerivAt_sortedRoots_of_map_eq_charpoly {P : ℝ → ℝ[X]}
+    (hP : ∀ t : ℝ, (P t).map (algebraMap ℝ 𝕜) = (A + t • B).charpoly) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) (hγ : StrictMono γ) (i : Fin n) :
+    HasDerivAt (fun t : ℝ ↦ sortedRoots n (P t) i) (RCLike.re ((Uᴴ * B * U) i i)) 0
 \end{lstlisting}
 \deps{Milestones~\ms{ms:sortedroots}, \ms{ms:roots-smooth}, \ms{ms:tomathlib}.}\\
 \statusdone{all of the above, the first in
@@ -60,7 +70,12 @@ theorem hasDerivAt_sortedRoots_charpoly_add_smul (hU : Uᵀ * U = 1)
 \file{ToMathlib/Analysis/Matrix/Charpoly.lean}, the rest in
 \file{FiniteFreeCurves/Curve/Pencil.lean}. Neither \lean{A.IsSymm} nor \lean{B.IsSymm} of the
 planned statement is needed: \lean{A = U (diagonal γ) Uᵀ} is symmetric by itself, and \lean{B}
-enters only through the linear term of a determinant}{records/20260917_145632}
+enters only through the linear term of a determinant. The last two are
+\file{records/20260921_131407} (H6), which generalized the whole file from real symmetric to
+Hermitian over an \lean{RCLike} field and kept the two real statements as the case
+$\Bbbk=\mathbb R$; the velocity computation itself is unchanged, with the numerator's
+determinant read in $\Bbbk$ and its real part taken at the
+end}{records/20260917_145632}
 \end{milestone}
 
 \begin{leannote}

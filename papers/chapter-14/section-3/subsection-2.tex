@@ -72,6 +72,13 @@ proof; \cref{ssec:hv-chain} says what each step cost.
 
 Hanselka's \S7 notes that the Hermitian analogue needs no class group at all --- the codifferent
 of $B\otimes\C$ over $\C[x]$ is automatically a Hermitian square --- which is why the Hermitian
-form of the Lax conjecture is much older \cite{Dub85,Vin93}. It does not help here: the paper
-needs real symmetric matrices, because the off-diagonal energy of Theorem~1.1 is computed in a
-real orthonormal eigenbasis (\cref{ssec:hv-statement}).
+form of the Lax conjecture is much older \cite{Dub85,Vin93}. The first draft of this chapter
+dismissed that observation, on the ground that the paper needs real symmetric matrices because
+the off-diagonal energy of Theorem~1.1 is computed in a real orthonormal eigenbasis. That ground
+did not survive the check: the identity holds word for word for a Hermitian pencil in a
+\emph{unitary} eigenbasis, with $\sum_{i\ne j}\abs{B_{ij}}^2$ as the off-diagonal energy. So the
+Hermitian analogue was proved as well (\cref{ssec:hv-hermitian,ssec:hv-herm-chain}), and it is
+what makes \cref{ch:defect} and everything below it unconditional. It still does not give
+\cref{thm:hanselka}, whose matrices are real symmetric: a Hermitian representation of $f$ doubles
+to a real symmetric representation of $f^2$ \cite[Corollary~5.1]{PV13}, whose roots are doubled,
+and not to one of $f$.

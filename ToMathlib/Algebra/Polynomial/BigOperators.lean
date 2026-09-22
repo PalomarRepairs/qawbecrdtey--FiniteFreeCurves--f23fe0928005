@@ -26,8 +26,12 @@ which "a nonzero symmetric matrix over a formally real field is not nilpotent" i
 `HeltonVinnikov/Degree.lean`: the squared Frobenius norm of a symmetric matrix over `ℝ[X]` is a
 sum of squares, so a bound on its degree bounds the degree of every entry.
 
-The auxiliary `Polynomial.coeff_sq_two_mul` needs no order and is stated over a commutative
-semiring.
+The auxiliary `Polynomial.coeff_mul_two_mul` — the coefficient of `X ^ (2 d)` in a product of
+two polynomials of degree at most `d` — needs no order and is stated over a commutative
+semiring, with `Polynomial.coeff_sq_two_mul` its square case. It is what makes the same
+"no cancellation at the top" argument available for the Hermitian sum `∑ p p̄` over `ℂ[x]`
+(`Polynomial.natDegree_sum_mul_complexConj`, `ToMathlib/FieldTheory/RatFunc/Complex.lean`),
+where the summands are not squares.
 -/
 
 namespace Polynomial
@@ -40,17 +44,23 @@ section CommSemiring
 
 variable [CommSemiring R]
 
+/-- The top coefficient of a product: if `p` and `q` both have degree at most `d` then the
+coefficient of `X ^ (2 * d)` in `p * q` is the product of their coefficients of `X ^ d`. -/
+theorem coeff_mul_two_mul {p q : R[X]} {d : ℕ} (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d) :
+    (p * q).coeff (2 * d) = p.coeff d * q.coeff d := by
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_eq_single d (fun b _ hb ↦ ?_)
+      (fun hd ↦ absurd (Finset.mem_range.2 (by lia : d < 2 * d + 1)) hd)]
+  · rw [show 2 * d - d = d by lia]
+  · rcases lt_or_gt_of_ne hb with hbd | hbd
+    · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hq (by lia : d < 2 * d - b)), mul_zero]
+    · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp hbd), zero_mul]
+
 /-- The top coefficient of a square: if `p` has degree at most `d` then the coefficient of
 `X ^ (2 * d)` in `p ^ 2` is the square of the coefficient of `X ^ d` in `p`. -/
 theorem coeff_sq_two_mul {p : R[X]} {d : ℕ} (h : p.natDegree ≤ d) :
     (p ^ 2).coeff (2 * d) = p.coeff d ^ 2 := by
-  rw [sq, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    Finset.sum_eq_single d (fun b _ hb ↦ ?_)
-      (fun hd ↦ absurd (Finset.mem_range.2 (by lia : d < 2 * d + 1)) hd)]
-  · rw [show 2 * d - d = d by lia, sq]
-  · rcases lt_or_gt_of_ne hb with hbd | hbd
-    · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt h (by lia : d < 2 * d - b)), mul_zero]
-    · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt h hbd), zero_mul]
+  rw [sq, coeff_mul_two_mul h h, sq]
 
 end CommSemiring
 

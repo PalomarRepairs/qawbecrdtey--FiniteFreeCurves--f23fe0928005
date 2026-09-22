@@ -26,9 +26,10 @@ The two halves are proved separately, and only one of them is conditional:
   with `γ°`. Eq. (48) is variance additivity
   (`sum_sq_balance_sortedRoots_conv`, `Convolution/Moments.lean`).
 * `sum_sq_jacobian_eq_iff` is the corollary itself, in the form "the singular value `1` is
-  simple". Its forward direction goes through the matrix defect, so it rests on the
-  Helton–Vinnikov assumption: `#print axioms` reports `sorryAx` for it and for nothing else in
-  this file. The remaining assertion of the paper's statement, that `1` is the *operator* norm,
+  simple". Its forward direction goes through the matrix defect, which since
+  `records/20260921_131407` (H6) runs through the *Hermitian* pencil and is proved, so
+  `#print axioms` reports no `sorryAx` for any declaration of this file. The remaining
+  assertion of the paper's statement, that `1` is the *operator* norm,
   is `sum_sq_jacobian_le` (`Curve/Stam.lean`) together with `sum_sq_jacobian_balance`; it is not
   restated as a single declaration, because `‖J|_𝒱‖` would need the restricted operator and its
   norm, which is exactly what this file is arranged to avoid.

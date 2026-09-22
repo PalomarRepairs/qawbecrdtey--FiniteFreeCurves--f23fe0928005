@@ -21,6 +21,8 @@ the codifferent — the dual of `B` under the trace form of `L|K` — and, for a
 * `CurveField f`, `Normalization f`: `L` and `B`, with the instances that make Mathlib's
   AKLB machinery apply (`B` is a Dedekind domain, finite and free over `ℝ[x]`, `L` its fraction
   field; `[L : K] = deg_t f`, `finrank_curveField`).
+* `eval₂_algebraMap_root`, `isIntegral_root`: `f` kills the root `t̄`, which is therefore an
+  element of `B` — the element both assemblies take the characteristic polynomial of.
 * `codifferent f`: `Δ`, as Mathlib's `FractionalIdeal.dual ℝ[X] (RatFunc ℝ) 1`; it is the
   inverse of Mathlib's `differentIdeal` (`codifferent_eq_inv_differentIdeal`).
 * Every fractional ideal of `B` is a free `ℝ[x]`-module, of rank `deg_t f` when nonzero
@@ -87,11 +89,36 @@ instance : Module.Finite ℝ[X] (Normalization f) :=
 instance : IsLocalization (Algebra.algebraMapSubmonoid (Normalization f) ℝ[X]⁰) (CurveField f) :=
   IsIntegralClosure.isLocalization ℝ[X] (RatFunc ℝ) (CurveField f) (Normalization f)
 
+/-- `2` is invertible in `B`: it is the image of the unit `2` of `ℝ[x]`. -/
+theorem isUnit_two : IsUnit (2 : Normalization f) := by
+  rw [show (2 : Normalization f) = algebraMap ℝ[X] (Normalization f) 2 from (map_ofNat _ 2).symm,
+    show (2 : ℝ[X]) = C 2 from (map_ofNat C 2).symm]
+  exact (Polynomial.isUnit_C.2 (isUnit_iff_ne_zero.2 two_ne_zero)).map _
+
 /-- `[L : K] = deg_t f`. -/
 theorem finrank_curveField : finrank (RatFunc ℝ) (CurveField f) = f.natDegree := by
   rw [PowerBasis.finrank (AdjoinRoot.powerBasis (Fact.out : Irreducible _).ne_zero),
     AdjoinRoot.powerBasis_dim,
     natDegree_map_eq_of_injective (IsFractionRing.injective ℝ[X] (RatFunc ℝ))]
+
+section Root
+
+/-- `f`, read over `ℝ[x]`, kills the root `t̄` of its image in `ℝ(x)[t]`. -/
+theorem eval₂_algebraMap_root :
+    Polynomial.eval₂ (algebraMap ℝ[X] (CurveField f))
+      (AdjoinRoot.root (f.map (algebraMap ℝ[X] (RatFunc ℝ)))) f = 0 := by
+  rw [IsScalarTower.algebraMap_eq ℝ[X] (RatFunc ℝ) (CurveField f), ← Polynomial.eval₂_map]
+  exact AdjoinRoot.eval₂_root _
+
+variable {f}
+
+/-- The root of `f` in `L` is integral over `ℝ[x]`, because `f` is monic in `t`: it is an
+element `t̄` of the normalization `B`. -/
+theorem isIntegral_root (hf : f.Monic) :
+    IsIntegral ℝ[X] (AdjoinRoot.root (f.map (algebraMap ℝ[X] (RatFunc ℝ)))) :=
+  ⟨f, hf, eval₂_algebraMap_root f⟩
+
+end Root
 
 /-- Hanselka's codifferent `Δ = Δ(B|A)`: the dual of `B` under the trace form of `L|K`, a
 fractional ideal of `B`. -/

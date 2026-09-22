@@ -17,11 +17,14 @@ factor" (`ms:hv-irreducible`), Hanselka's step (a).
 Hanselka proves his Theorem 1 (`HeltonVinnikov/Hanselka.lean`) for *irreducible* `f`, where
 `L = ℝ(x)[t]/(f)` is a field and the trace form makes sense. This file removes the
 irreducibility: a monic `f ∈ ℝ[x][t]` that is neither `1` nor irreducible is a product of two
-monic polynomials of positive degree (Mathlib's `Polynomial.Monic.irreducible_iff_natDegree`);
-both are real-rooted families (`RealRootedFamily.of_mul_left/right`), and a block sum of
-symmetric spectral representations of the factors is a symmetric spectral representation of
-the product (`Matrix.exists_isSymm_charpoly_eq_mul`, in `ToMathlib`). Strong induction on the
-degree therefore reduces the theorem to its irreducible case.
+monic polynomials of positive degree (Mathlib's `Polynomial.Monic.irreducible_iff_natDegree`),
+and both are real-rooted families (`RealRootedFamily.of_mul_left/right`), so strong induction on
+the degree reduces any *multiplicative* statement about monic real rooted families to its
+irreducible case. That is `reduction_to_irreducible`, stated for a property `P n f` rather than
+for matrices, because the Hermitian chain (`HeltonVinnikov/HermitianMain.lean`) reduces the same
+way with the same proof; `hanselka_of_irreducible` is its instance for symmetric matrices over
+`ℝ[x]`, where multiplicativity is a block sum (`Matrix.exists_isSymm_charpoly_eq_mul`, in
+`ToMathlib`).
 
 The reduction is stated with the irreducible case as an explicit hypothesis,
 `hanselka_of_irreducible`, so that it carries no `sorry` of its own; the later milestone
@@ -37,24 +40,24 @@ open Polynomial
 
 namespace HeltonVinnikov
 
-/-- **Reduction of Hanselka's theorem to the irreducible case** (Hanselka's step (a)): if every
-monic irreducible real-rooted family is the characteristic polynomial of a symmetric matrix
-over `ℝ[x]`, then so is every monic real-rooted family. Strong induction on the degree: a
-reducible monic `f` is a product of two monic factors of smaller degree
-(`Polynomial.Monic.irreducible_iff_natDegree`), both real-rooted families, and the block sum
-of their representations represents `f`. -/
-theorem hanselka_of_irreducible
+/-- **Reduction to the irreducible case** (Hanselka's step (a)): a statement `P n f` about monic
+real rooted families of degree `n` that holds for `1`, multiplies, and holds for the irreducible
+families holds for all of them. Strong induction on the degree: a reducible monic `f` is a
+product of two monic factors of smaller degree (`Polynomial.Monic.irreducible_iff_natDegree`),
+both real-rooted families. -/
+theorem reduction_to_irreducible {P : ℕ → ℝ[X][X] → Prop} (hone : P 0 1)
+    (hmul : ∀ {a b : ℕ} {g h : ℝ[X][X]}, P a g → P b h → P (a + b) (g * h))
     (H : ∀ {n : ℕ} {f : ℝ[X][X]}, f.Monic → f.natDegree = n → RealRootedFamily f →
-      Irreducible f → ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f)
+      Irreducible f → P n f)
     {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
-    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f := by
+    P n f := by
   induction n using Nat.strong_induction_on generalizing f with
   | _ n ih =>
     by_cases hf1 : f = 1
     · subst hf1
       have : n = 0 := by rw [← hn, natDegree_one]
       subst this
-      exact Matrix.exists_isSymm_charpoly_eq_one
+      exact hone
     by_cases hirr : Irreducible f
     · exact H hf hn hr hirr
     -- reducible: a product of two monic factors of positive degree
@@ -64,8 +67,23 @@ theorem hanselka_of_irreducible
     obtain ⟨g, h, hg, hh, rfl, hg0, hh0⟩ := hred
     rw [hg.natDegree_mul hh] at hn
     subst hn
-    exact Matrix.exists_isSymm_charpoly_eq_mul
-      (ih _ (by lia) hg rfl (hr.of_mul_left hh)) (ih _ (by lia) hh rfl (hr.of_mul_right hg))
+    exact hmul (ih _ (by lia) hg rfl (hr.of_mul_left hh))
+      (ih _ (by lia) hh rfl (hr.of_mul_right hg))
+
+/-- **Reduction of Hanselka's theorem to the irreducible case**: if every monic irreducible
+real-rooted family is the characteristic polynomial of a symmetric matrix over `ℝ[x]`, then so
+is every monic real-rooted family. The block sum of representations of the two factors, which
+`Matrix.exists_isSymm_charpoly_eq_mul` provides, is the multiplicativity that
+`reduction_to_irreducible` asks for. -/
+theorem hanselka_of_irreducible
+    (H : ∀ {n : ℕ} {f : ℝ[X][X]}, f.Monic → f.natDegree = n → RealRootedFamily f →
+      Irreducible f → ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f)
+    {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f :=
+  reduction_to_irreducible
+    (P := fun n f ↦ ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f)
+    Matrix.exists_isSymm_charpoly_eq_one
+    (fun hg hh ↦ Matrix.exists_isSymm_charpoly_eq_mul hg hh) H hf hn hr
 
 /-- The reduction with the irreducible case stated over the fraction field `ℝ(x)`, which is
 where Hanselka's proof takes place (`L = ℝ(x)[t]/(f)` must be a field): by Gauss's lemma, a

@@ -15,12 +15,13 @@ Destined for `Mathlib/Analysis/Matrix/Spectrum.lean`, next to
   spectral theorem (`conjStarAlgAut` is an algebra automorphism);
 * `Matrix.IsHermitian.trace_mul_self_eq_sum_sq_eigenvalues`: its case `k = 2` over `ℝ`, where
   the coercion `ℝ → 𝕜` disappears and the statement becomes usable by `rw`;
-* `Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone`: a real symmetric matrix
-  indexed by `Fin n` is `U * diagonal γ * Uᵀ` with `Uᵀ * U = 1` and `γ` *monotone*. The
-  spectral theorem gives some orthogonal `U`; sorting the eigenvalues with `Tuple.sort` and
+* `Matrix.IsHermitian.exists_conjTranspose_mul_eq_one_and_diagonal_monotone`: a Hermitian
+  matrix indexed by `Fin n` is `U * diagonal γ * Uᴴ` with `Uᴴ * U = 1` and `γ` *monotone*. The
+  spectral theorem gives some unitary `U`; sorting the eigenvalues with `Tuple.sort` and
   permuting the columns of `U` accordingly gives the ordered one.
+  `Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone` is its case `𝕜 = ℝ`.
 
-The merge costs one import, `Mathlib/Data/Fin/Tuple/Sort.lean`, for the second lemma.
+The merge costs one import, `Mathlib/Data/Fin/Tuple/Sort.lean`, for the last two lemmas.
 -/
 
 open Matrix Unitary
@@ -51,29 +52,40 @@ theorem IsHermitian.trace_mul_self_eq_sum_sq_eigenvalues {n : Type*} [Fintype n]
   rw [← pow_two, hA.trace_pow_eq_sum_eigenvalues_pow 2]
   simp [RCLike.ofReal_real_eq_id]
 
+/-- A Hermitian matrix is unitarily diagonalisable with its eigenvalues in non-decreasing
+order: `Uᴴ * A * U = diagonal γ` with `Uᴴ * U = 1` and `γ` monotone. (`γ` is strictly monotone
+exactly when the eigenvalues are distinct, which is not claimed here.) -/
+theorem IsHermitian.exists_conjTranspose_mul_eq_one_and_diagonal_monotone {𝕜 : Type*} [RCLike 𝕜]
+    {n : ℕ} {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.IsHermitian) :
+    ∃ (U : Matrix (Fin n) (Fin n) 𝕜) (γ : Fin n → ℝ),
+      Uᴴ * U = 1 ∧ Uᴴ * A * U = diagonal (fun i ↦ (γ i : 𝕜)) ∧ Monotone γ := by
+  set U₀ : Matrix (Fin n) (Fin n) 𝕜 := (hA.eigenvectorUnitary : Matrix (Fin n) (Fin n) 𝕜)
+    with hU₀
+  have hstar : star U₀ = U₀ᴴ := star_eq_conjTranspose U₀
+  have hU₀U₀ : U₀ᴴ * U₀ = 1 := by rw [← hstar]; exact UnitaryGroup.star_mul_self _
+  have hdiag : U₀ᴴ * A * U₀ = diagonal (RCLike.ofReal ∘ hA.eigenvalues) := by
+    conv_lhs => rw [hA.spectral_theorem, conjStarAlgAut_apply]
+    rw [← hU₀, hstar, ← mul_assoc, ← mul_assoc, hU₀U₀, one_mul, mul_assoc, hU₀U₀, mul_one]
+  set σ := Tuple.sort hA.eigenvalues
+  refine ⟨U₀.submatrix id σ, hA.eigenvalues ∘ σ, ?_, ?_, Tuple.monotone_sort _⟩
+  · rw [conjTranspose_submatrix, ← submatrix_mul _ _ _ _ _ Function.bijective_id, hU₀U₀,
+      submatrix_one_equiv]
+  · conv_lhs => rw [conjTranspose_submatrix, ← submatrix_id_id A]
+    rw [← submatrix_mul _ _ _ _ _ Function.bijective_id,
+      ← submatrix_mul _ _ _ _ _ Function.bijective_id, hdiag, submatrix_diagonal_equiv]
+    rfl
+
 /-- A real symmetric matrix is orthogonally diagonalisable with its eigenvalues in
-non-decreasing order: `Uᵀ * A * U = diagonal γ` with `Uᵀ * U = 1` and `γ` monotone. (`γ` is
-strictly monotone exactly when the eigenvalues are distinct, which is not claimed here.) -/
+non-decreasing order. This is the case `𝕜 = ℝ` of
+`Matrix.IsHermitian.exists_conjTranspose_mul_eq_one_and_diagonal_monotone`, where the conjugate
+transpose is the transpose and the coercion of the eigenvalues is the identity. -/
 theorem IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) :
     ∃ (U : Matrix (Fin n) (Fin n) ℝ) (γ : Fin n → ℝ),
       Uᵀ * U = 1 ∧ Uᵀ * A * U = diagonal γ ∧ Monotone γ := by
-  have hH : A.IsHermitian := isHermitian_iff_isSymm.2 hA
-  set U₀ : Matrix (Fin n) (Fin n) ℝ := (hH.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ)
-    with hU₀
-  have hstar : star U₀ = U₀ᵀ := by
-    rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial]
-  have hU₀U₀ : U₀ᵀ * U₀ = 1 := by rw [← hstar]; exact UnitaryGroup.star_mul_self _
-  have hdiag : U₀ᵀ * A * U₀ = diagonal hH.eigenvalues := by
-    conv_lhs => rw [hH.spectral_theorem, conjStarAlgAut_apply]
-    rw [← hU₀, hstar, ← mul_assoc, ← mul_assoc, hU₀U₀, one_mul, mul_assoc, hU₀U₀, mul_one]
-    simp [RCLike.ofReal_real_eq_id]
-  set σ := Tuple.sort hH.eigenvalues
-  refine ⟨U₀.submatrix id σ, hH.eigenvalues ∘ σ, ?_, ?_, Tuple.monotone_sort _⟩
-  · rw [transpose_submatrix, ← submatrix_mul _ _ _ _ _ Function.bijective_id, hU₀U₀,
-      submatrix_one_equiv]
-  · conv_lhs => rw [transpose_submatrix, ← submatrix_id_id A]
-    rw [← submatrix_mul _ _ _ _ _ Function.bijective_id,
-      ← submatrix_mul _ _ _ _ _ Function.bijective_id, hdiag, submatrix_diagonal_equiv]
+  obtain ⟨U, γ, hU, hdiag, hmono⟩ :=
+    (isHermitian_iff_isSymm.2 hA).exists_conjTranspose_mul_eq_one_and_diagonal_monotone
+  rw [conjTranspose_eq_transpose_of_trivial] at hU hdiag
+  exact ⟨U, γ, hU, by rwa [RCLike.ofReal_real_eq_id, Function.id_def] at hdiag, hmono⟩
 
 end Matrix

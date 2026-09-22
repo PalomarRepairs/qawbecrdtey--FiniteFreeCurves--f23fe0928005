@@ -1,0 +1,22 @@
+{
+    "challenge_module": "Challenge",
+    "solution_module": "Solution",
+    "theorem_names": [
+        "Comparator.walsh",
+        "Comparator.fujie",
+        "Comparator.heltonVinnikovHermitian",
+        "Comparator.theorem_1_1_eq_9_hermitian",
+        "Comparator.theorem_1_1_eq_10",
+        "Comparator.theorem_1_1_eq_34",
+        "Comparator.theorem_1_2_eq_11",
+        "Comparator.theorem_1_2_eq_12",
+        "Comparator.corollary_1_3_eq_13",
+        "Comparator.corollary_3_2",
+        "Comparator.theorem_1_5_stam",
+        "Comparator.theorem_1_5_entropyPower",
+        "Comparator.theorem_1_5_agree",
+        "Comparator.theorem_1_6_one_fiber",
+        "Comparator.theorem_1_6_eq_16"
+    ],
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

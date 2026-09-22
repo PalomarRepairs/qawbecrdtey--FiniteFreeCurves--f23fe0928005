@@ -1,0 +1,63 @@
+\subsection{The Hermitian variant}\label{ssec:hv-hermitian}
+
+The subproject states a second theorem, and this one is \emph{proved}: the same ternary form is
+$\det(xI-yA-tB)$ for \emph{Hermitian} $A,B$ over $\C$. It is not the Helton--Vinnikov theorem
+--- the conclusion is weaker, since a real symmetric pencil is Hermitian and not conversely ---
+and it is older and independently known (Dubrovin 1985; Vinnikov 1993; Plaumann--Vinzant 2013;
+Grinshpan--Kaliuzhnyi-Verbovetskyi--Vinnikov--Woerdeman 2016). Hanselka sketches it in \S7 of
+\cite{Han17} and develops it in full in his thesis \cite{Han15}, which is $*$-graded throughout
+and treats the real symmetric and the Hermitian case as the two involutions of one theorem: for
+$k=\C$ the involution of $B\otimes\C$ over $B$ is nontrivial, so the codifferent is
+automatically a Hermitian square and Theorem 4.1 is never needed. \cref{ssec:hv-herm-chain}
+gives the five milestones that carry this out.
+
+\begin{milestone}[label=ms:hv-hermitian]{The Hermitian Helton--Vinnikov theorem}{HeltonVinnikov/HermitianStatement.lean}
+\begin{lstlisting}
+/-- `(A, B)` represents `h` over the `ℝ`-algebra `R`: the fiber, with its scalars extended. -/
+def RepresentsOver (R : Type*) [CommRing R] [Algebra ℝ R] (A B : Matrix (Fin n) (Fin n) R)
+    (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∀ y t : ℝ, (y • A + t • B).charpoly = (h y t).map (algebraMap ℝ R)
+
+/-- A ternary form of degree `n`, monic in `x` and hyperbolic in the `x`-direction, is
+`det (x I - y A - t B)` for Hermitian `A`, `B` over `ℂ`. Unlike `heltonVinnikov`, whose
+matrices are real symmetric, this is unconditional. -/
+theorem heltonVinnikovHermitian {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧
+      RepresentsOver ℂ A B h
+\end{lstlisting}
+\deps{Milestones~\ms{ms:ternary}, \ms{ms:hv-reduction}, \ms{ms:hv-degree},
+\ms{ms:hv-herm-main}.}\\
+\statusdone{\lean{RepresentsOver} in \file{FiniteFreeCurves/Curve/TernaryForm.lean} and
+\lean{heltonVinnikovHermitian} in \file{HeltonVinnikov/HermitianStatement.lean};
+\emph{unconditional} --- \lean{#print axioms} gives \lean{[propext, Classical.choice,
+Quot.sound]}. The chain below it is \cref{ssec:hv-herm-chain}; its assembly is
+\lean{hanselka_hermitian} in \file{HeltonVinnikov/HermitianMain.lean} and its degree argument
+\lean{natDegree_le_one_of_transpose_map} in
+\file{HeltonVinnikov/HermitianDegree.lean}}{records/20260921_131407}
+\end{milestone}
+
+Two things make this second statement cheap rather than a second development.
+
+\emph{The homogeneity bookkeeping is shared.} \lean{RepresentsOver R} has the parameters $(y,t)$
+real and only the matrices over $R$, so dehomogenising at $t=1$ and rehomogenising afterwards
+are the same two lemmas for both chains: \lean{exists_bivariate} is about the form alone, and
+\lean{representsOver_of_forall_charpoly} is stated for any $\R$-algebra that is a domain, with
+\lean{represents_of_forall_charpoly} its case $R=\R$.
+
+\emph{``Hermitian'' over $\C[x]$ is written without a \lean{Star} instance.} Mathlib has none on
+\lean{Polynomial}, so the condition is \lean{Mᵀ.map Polynomial.complexConjEnd = M}, which is the
+definition of \lean{Matrix.conjTranspose} with \lean{star} replaced by coefficientwise
+conjugation. The two \file{ToMathlib/} lemmas the chain needs about such matrices --- the block
+sum of characteristic polynomials and ``a matrix of linear entries is a pencil'' --- are stated
+for a bare ring endomorphism $\sigma$, so that the identity gives the symmetric case and
+\lean{star} the Hermitian one.
+
+What this buys is \cref{ch:defect}: the defect identity of Theorem~1.1 holds for a Hermitian
+pencil in a unitary eigenbasis word for word, so \lean{defect_nonneg} and
+\lean{defect_eq_zero_iff} --- and with them Corollary~3.2, \cref{cor:unit-direction}, all of
+\cref{ch:equality} and the four \lean{optimalDirection} theorems of \cref{ch:geometry} ---
+became unconditional in \file{records/20260921_131407}. What it does \emph{not} buy is the
+\lean{sorry}: \lean{heltonVinnikov} asserts a real symmetric pencil, which is a strictly
+stronger statement, and Hanselka needs Theorem 4.1 precisely to descend from a Hermitian square
+$\tilde\Delta=\bar JJ$ to a real one $\Delta=cI^2$ with $c$ a sum of squares.

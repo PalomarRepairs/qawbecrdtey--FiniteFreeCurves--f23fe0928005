@@ -1,10 +1,9 @@
 module
 
 public import Mathlib.Data.DFinsupp.WellFounded
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Mathlib.LinearAlgebra.FreeModule.Basic
+public import Mathlib.LinearAlgebra.Dimension.Free
 public import ToMathlib.LinearAlgebra.Basis.Defs
-public import ToMathlib.LinearAlgebra.BilinearForm.DominantDiagonal
+public import ToMathlib.LinearAlgebra.SesquilinearForm.DominantDiagonal
 public import ToMathlib.Logic.Equiv.Fin.Basic
 public import ToMathlib.Order.Fin.Tuple
 
@@ -13,37 +12,42 @@ public import ToMathlib.Order.Fin.Tuple
 /-!
 # Djoković's reduction: a basis with dominant diagonal or an isotropic basis vector
 
-Destined for `Mathlib/LinearAlgebra/BilinearForm/DominantDiagonal.lean` (see that file's
+Destined for `Mathlib/LinearAlgebra/SesquilinearForm/DominantDiagonal.lean` (see that file's
 docstring); it is kept apart here only because it is the algorithmic core. The merge costs the
-imports of `Mathlib.Data.DFinsupp.WellFounded` (for `Pi.Lex.wellFoundedLT`), of free modules,
-and of the general lemmas `Module.Basis.exists_apply_eq_sub_sum`, `Fin.monotone_snoc` and
-`Equiv.finSumInsert`.
+imports of `Mathlib.Data.DFinsupp.WellFounded` (for `Pi.Lex.wellFoundedLT`) and of
+`Mathlib.LinearAlgebra.Dimension.Free` (for `Module.finBasis`), neither of which is reachable
+from `Mathlib/LinearAlgebra/SesquilinearForm/Basic.lean`, and the imports of the general lemmas
+`Module.Basis.exists_apply_eq_sub_sum`, `Fin.monotone_snoc` and `Equiv.finSumInsert`.
 
-Knus VII (2.2.1), commutative symmetric case: for a symmetric bilinear form `B` on a free
-`K[X]`-module of finite rank, either some basis has dominant diagonal for `B`, or some basis
-contains an isotropic vector. The proof is a descent: a prefix `v₀, …, vₖ₋₁` of a basis with
-dominant diagonal and nondecreasing diagonal degrees is extended by reducing a further basis
-vector `w` modulo the prefix (`IsDominant.exists_forall_degree_apply_sub_lt`); if the reduced
-`w` is isotropic we stop, otherwise it is inserted after the `vᵢ` of degree `≤ deg B w w` and
-the vectors of larger degree are returned to the complement (the reindexing is
-`Equiv.finSumInsert`). The sequence of prefix degrees,
-padded with `⊤`, decreases lexicographically at each step.
+Knus VII (2.2.1): for a sesquilinear form `B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]` with `σ (B x y) = B y x`
+and `σ` degree-preserving, on a free `K[X]`-module of finite rank, either some basis has dominant
+diagonal for `B`, or some basis contains an isotropic vector. The proof is a descent: a prefix
+`v₀, …, vₖ₋₁` of a basis with dominant diagonal and nondecreasing diagonal degrees is extended by
+reducing a further basis vector `w` modulo the prefix
+(`LinearMap.IsDominant.exists_forall_degree_apply_sub_lt`); if the reduced `w` is isotropic we
+stop, otherwise it is inserted after the `vᵢ` of degree `≤ deg B w w` and the vectors of larger
+degree are returned to the complement (the reindexing is `Equiv.finSumInsert`). The sequence of
+prefix degrees, padded with `⊤`, decreases lexicographically at each step.
+
+`σ` is used only through `LinearMap.IsDominant.snoc`, where a row of the Gram matrix is compared
+with a column; `hσ` there is `∀ p, (σ p).degree = p.degree`, which holds for every ring
+automorphism of `K[X]` and in particular for `RingHom.id` (the symmetric bilinear case) and for
+coefficientwise conjugation of `ℂ[X]` (the Hermitian case).
 -/
 
 open Polynomial
 open Module
-open LinearMap (BilinForm)
 
-namespace LinearMap.BilinForm
+namespace LinearMap
 
 variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module K[X] M]
-
-variable {B : BilinForm K[X] M}
+  {σ : K[X] →+* K[X]} {B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]}
 
 /-- Appending to a family with dominant diagonal a non-isotropic vector `w` that is reduced modulo
 the family (`deg B (v i) w < deg B (v i) (v i)`) and whose diagonal degree is at least every
 `deg B (v i) (v i)` gives a family with dominant diagonal, when `B` is symmetric. -/
-theorem IsDominant.snoc (hB : B.IsSymm) {k : ℕ} {v : Fin k → M} (hv : B.IsDominant v) {w : M}
+theorem IsDominant.snoc (hB : B.IsSymm) (hσ : ∀ p : K[X], (σ p).degree = p.degree)
+    {k : ℕ} {v : Fin k → M} (hv : B.IsDominant v) {w : M}
     (hw : B w w ≠ 0) (hwv : ∀ i, (B (v i) w).degree < (B (v i) (v i)).degree)
     (hle : ∀ i, (B (v i) (v i)).natDegree ≤ (B w w).natDegree) :
     B.IsDominant (Fin.snoc v w : Fin (k + 1) → M) := by
@@ -57,7 +61,7 @@ theorem IsDominant.snoc (hB : B.IsSymm) {k : ℕ} {v : Fin k → M} (hv : B.IsDo
       | last => exact absurd rfl hij
       | cast j =>
         simp only [Fin.snoc_last, Fin.snoc_castSucc]
-        rw [hB.eq w (v j)]
+        rw [← hσ (B w (v j)), hB.eq]
         calc (B (v j) w).degree < (B (v j) (v j)).degree := hwv j
           _ ≤ (B w w).degree := by
             rw [degree_eq_natDegree (hv.ne_zero j), degree_eq_natDegree hw]
@@ -71,7 +75,7 @@ theorem IsDominant.snoc (hB : B.IsSymm) {k : ℕ} {v : Fin k → M} (hv : B.IsDo
 
 /-- The diagonal degrees `deg B (v i) (v i)` of a prefix `v : Fin k → M`, padded with `⊤` to a
 tuple of length `n`, in the lexicographic order: the measure of Djoković's descent. -/
-noncomputable def paddedDegrees (B : BilinForm K[X] M) {k : ℕ} (v : Fin k → M) (n : ℕ)
+noncomputable def paddedDegrees (B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]) {k : ℕ} (v : Fin k → M) (n : ℕ)
     (i : Fin n) : ℕ∞ :=
   if h : i.val < k then ((B (v ⟨i, h⟩) (v ⟨i, h⟩)).natDegree : ℕ∞) else ⊤
 
@@ -112,7 +116,8 @@ theorem paddedDegrees_lt {k k' n r : ℕ} {v : Fin k → M} {v' : Fin k' → M} 
 diagonal degrees can be turned into a basis with dominant diagonal, or into a basis with an
 isotropic vector. -/
 private theorem exists_basis_isDominant_or_apply_self_eq_zero_aux [Module.Free K[X] M]
-    [Module.Finite K[X] M] (hB : B.IsSymm) (μ : Lex (Fin (finrank K[X] M) → ℕ∞)) :
+    [Module.Finite K[X] M] (hB : B.IsSymm) (hσ : ∀ p : K[X], (σ p).degree = p.degree)
+    (μ : Lex (Fin (finrank K[X] M) → ℕ∞)) :
     ∀ (k : ℕ) (J : Type) [Finite J] (b : Basis (Fin k ⊕ J) K[X] M),
       B.IsDominant (b ∘ Sum.inl) →
       Monotone (fun i ↦ (B (b (Sum.inl i)) (b (Sum.inl i))).natDegree) →
@@ -174,7 +179,7 @@ private theorem exists_basis_isDominant_or_apply_self_eq_zero_aux [Module.Free K
       have hcast : ∀ i : Fin r, (Fin.castLE hrk i).val < r := fun i ↦ i.isLt
       have hv' : B.IsDominant (b₂ ∘ Sum.inl) := by
         rw [hsnoc]
-        refine IsDominant.snoc hB (hv.comp (Fin.castLE hrk) fun i j h ↦ ?_) hw
+        refine IsDominant.snoc hB hσ (hv.comp (Fin.castLE hrk) fun i j h ↦ ?_) hw
           (fun i ↦ hx _) fun i ↦ hrle _ (hcast i)
         exact Fin.ext (by simpa [Fin.ext_iff] using h)
       have hmono' : Monotone fun i ↦ (B (b₂ (Sum.inl i)) (b₂ (Sum.inl i))).natDegree := by
@@ -196,12 +201,13 @@ private theorem exists_basis_isDominant_or_apply_self_eq_zero_aux [Module.Free K
 
 variable [Module.Free K[X] M] [Module.Finite K[X] M]
 
-/-- Knus VII (2.2.1): a symmetric bilinear form on a free `K[X]`-module of finite rank admits a
-basis with dominant diagonal unless some basis contains an isotropic vector. -/
-theorem exists_basis_isDominant_or_apply_self_eq_zero (hB : B.IsSymm) :
+/-- Knus VII (2.2.1): a symmetric sesquilinear form on a free `K[X]`-module of finite rank admits
+a basis with dominant diagonal unless some basis contains an isotropic vector. -/
+theorem exists_basis_isDominant_or_apply_self_eq_zero (hB : B.IsSymm)
+    (hσ : ∀ p : K[X], (σ p).degree = p.degree) :
     ∃ (n : ℕ) (b : Basis (Fin n) K[X] M), B.IsDominant b ∨ ∃ i, B (b i) (b i) = 0 :=
-  exists_basis_isDominant_or_apply_self_eq_zero_aux hB _ 0 (Fin (finrank K[X] M))
+  exists_basis_isDominant_or_apply_self_eq_zero_aux hB hσ _ 0 (Fin (finrank K[X] M))
     ((Module.finBasis K[X] M).reindex (Equiv.emptySum (Fin 0) _).symm)
     ⟨fun i ↦ i.elim0, fun i ↦ i.elim0⟩ (fun i ↦ i.elim0) rfl
 
-end LinearMap.BilinForm
+end LinearMap

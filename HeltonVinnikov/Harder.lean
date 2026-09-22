@@ -2,7 +2,7 @@ module
 
 public import HeltonVinnikov.Codifferent
 public import Mathlib.Analysis.Real.Sqrt
-public import ToMathlib.LinearAlgebra.BilinearForm.Harder
+public import ToMathlib.LinearAlgebra.SesquilinearForm.Harder
 
 @[expose] public section
 
@@ -13,9 +13,11 @@ The book's Milestone `ms:hv-harder`: Hanselka's Theorem 1.2 (arXiv:1610.06634, H
 applied where his proof of Theorem 1 uses it (his §5). The theorem itself — a unimodular
 symmetric bilinear form on a free `k[x]`-module of finite rank has an orthogonal basis, and the
 diagonal entries of any such basis are nonzero constants — is a fact about Mathlib's objects and
-lives in `ToMathlib/LinearAlgebra/BilinearForm/Harder.lean`
-(`LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit`), proved along Djoković's reduction
-(`ToMathlib/LinearAlgebra/BilinearForm/{DominantDiagonal,Reduction}.lean`).
+lives in `ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean`
+(`LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit`, the `σ = RingHom.id` case of the
+sesquilinear `LinearMap.exists_basis_isOrthoᵢ_isUnit`), proved along Djoković's reduction
+(`ToMathlib/LinearAlgebra/SesquilinearForm/{DominantDiagonal,Reduction}.lean`); the Hermitian
+case of the same theorem is what `HeltonVinnikov/HermitianHarder.lean` uses.
 
 * `exists_basis_scaledTraceForm_eq_ite_C`: for `c I² = Δ`, the free `ℝ[x]`-module `I` has a
   basis of size `deg_t f` that is orthogonal for the scaled trace form `β(a, b) = Tr(abc)`, with

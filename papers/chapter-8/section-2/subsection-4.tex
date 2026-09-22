@@ -57,10 +57,9 @@ theorem invFisher_eq_iff_entropyPower_eq (hn : 2 ≤ n) (hα : Function.Injectiv
       entropyPower (rootMap α β) = entropyPower α + entropyPower β
 \end{lstlisting}
 \deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:info-scaling}, \ms{ms:hermite-vector}, \ms{ms:stam-eq}, \ms{ms:thm43}.}\\
-\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
-Milestone~\ms{ms:hv-hanselka} --- inherited from \ms{ms:thm43} and \ms{ms:stam-eq}: only the
-three statements displayed above reach \lean{sorryAx}, and the file's six preparatory lemmas
-are unconditional. The sixth, \lean{entropyPower_add_pos}, names the positivity of the scale
+\statusdone{all of it, and unconditional since \file{records/20260921_131407} (H6), which
+discharged the assumption inherited from \ms{ms:thm43} and \ms{ms:stam-eq}. The sixth of the
+file's preparatory lemmas, \lean{entropyPower_add_pos}, names the positivity of the scale
 factor $A+B$, which the four statements below eq.~(63) had each re-derived from two
 \lean{entropyPower_pos} calls. \lean{entropyPower_pos}, the companion of \lean{gapDisc_pos} and
 \lean{fisherInfo_pos}, was put in \file{Score/Information.lean} beside the definition it is

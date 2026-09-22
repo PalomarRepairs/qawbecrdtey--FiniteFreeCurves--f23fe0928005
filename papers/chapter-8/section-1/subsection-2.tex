@@ -43,10 +43,9 @@ theorem weighted_score_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
         τa / a = τb / b
 \end{lstlisting}
 \deps{Milestones~\ms{ms:hermite-vector}, \ms{ms:transport}, \ms{ms:cor13}.}\\
-\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
-Milestone~\ms{ms:hv-hanselka} --- which enters only through
-\lean{sum_sq_jacobian_eq_iff} (\ms{ms:cor13}) and only in its forward direction;
-\lean{pos_of_smul_score_eq_smul_balance} is unconditional}{records/20260921_003521}
+\statusdone{all of it, and unconditional since \file{records/20260921_131407} (H6): the
+geometric input \lean{sum_sq_jacobian_eq_iff} (\ms{ms:cor13}) now rests on the Hermitian
+Helton--Vinnikov theorem, which is proved}{records/20260921_003521}
 \end{milestone}
 
 \begin{leannote}

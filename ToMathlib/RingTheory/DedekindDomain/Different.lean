@@ -37,6 +37,14 @@ side of fractional ideals. In the AKLB setting, for `c ∈ L` the *scaled trace 
   finite over `A`, and free when `A` is a principal ideal domain.
 * `algebraMap_discr_mem_differentIdeal`: the discriminant of an `A`-integral basis of `L` lies in
   the different ideal. Mathlib proves this over `ℤ` only, through the absolute norm.
+* `differentIdeal_eq_top_of_isUnit_aeval_derivative`,
+  `FractionalIdeal.dual_one_eq_one_of_differentIdeal_eq_top`: an extension `L = K[x]` whose
+  minimal polynomial has a unit derivative at `x` is everywhere unramified, and is then its own
+  codifferent. This is how `A[i] | A` with `2` invertible is recognized.
+* `FractionalIdeal.dual_eq_iff_mul_eq_dual_one`: the trace dual of a nonzero `I` is `J` exactly
+  when `J I = Δ(B|A)`. Stated so that a user never has to unfold the `I⁻¹` of `dual_eq_mul_inv`
+  over a concrete ring, where identifying `FractionalIdeal.instInvNonZeroDivisors` with the
+  inverse of the semifield structure is expensive.
 -/
 
 open Algebra Submodule Module Pointwise
@@ -124,6 +132,15 @@ theorem FractionalIdeal.dual_eq_spanSingleton_mul_iff {I : FractionalIdeal B⁰ 
   rw [dual_eq_mul_inv, pow_two, ← mul_assoc, eq_comm, eq_mul_inv_iff_mul_eq₀ hI, eq_comm]
 
 open FractionalIdeal in
+/-- The trace dual of a nonzero fractional ideal `I` is `J` exactly when `J I = Δ(B|A)`. Stated
+here so that the `I⁻¹` of `dual_eq_mul_inv` never has to be unfolded over a concrete ring, where
+identifying `FractionalIdeal.instInvNonZeroDivisors` with the inverse of the semifield structure
+is expensive. -/
+theorem FractionalIdeal.dual_eq_iff_mul_eq_dual_one {I J : FractionalIdeal B⁰ L} (hI : I ≠ 0) :
+    dual A K I = J ↔ J * I = dual A K 1 := by
+  rw [dual_eq_mul_inv, mul_inv_eq_iff_eq_mul₀ hI, eq_comm]
+
+open FractionalIdeal in
 /-- Bender's lemma (Hanselka's Lemma 2.1): the scaled trace form `(x, y) ↦ Tr(x * y * c)` is
 unimodular on the fractional ideal `I` — `I` is its own dual — iff `c I² = Δ(B|A)`. -/
 theorem FractionalIdeal.dualSubmodule_eq_self_iff {I : FractionalIdeal B⁰ L} (hI : I ≠ 0)
@@ -159,6 +176,24 @@ theorem FractionalIdeal.dualSubmodule_eq_self_of_spanSingleton_mul_sq_eq
         ((I : Submodule B L).restrictScalars A) = (I : Submodule B L).restrictScalars A :=
   (dualSubmodule_eq_self_iff A K (ne_zero_of_spanSingleton_mul_sq_eq_dual_one A K h).1
     (ne_zero_of_spanSingleton_mul_sq_eq_dual_one A K h).2).2 h
+
+omit [IsFractionRing B L] in
+/-- **A trivial different.** If `L = K[x]` and the derivative of the minimal polynomial of `x`
+is a unit at `x`, then `B | A` is everywhere unramified: `𝔡(B|A) = ⊤`. This is how one
+recognizes an extension such as `A[i] | A` with `2` invertible, where the derivative is `2i`. -/
+theorem differentIdeal_eq_top_of_isUnit_aeval_derivative [IsTorsionFree A B] (x : B)
+    (hx : Algebra.adjoin K {algebraMap B L x} = ⊤)
+    (hu : IsUnit (Polynomial.aeval x (Polynomial.derivative (minpoly A x)))) :
+    differentIdeal A B = ⊤ :=
+  Ideal.eq_top_of_isUnit_mem _ (aeval_derivative_mem_differentIdeal A K L x hx) hu
+
+open FractionalIdeal in
+/-- An extension with trivial different is its own codifferent. -/
+theorem FractionalIdeal.dual_one_eq_one_of_differentIdeal_eq_top [IsTorsionFree A B]
+    (h : differentIdeal A B = ⊤) : dual A K (1 : FractionalIdeal B⁰ L) = 1 := by
+  have hc := coeIdeal_differentIdeal (B := B) A K L
+  rw [h, coeIdeal_top] at hc
+  rw [← inv_inv (dual A K (1 : FractionalIdeal B⁰ L)), ← hc, inv_one]
 
 /-- The discriminant of an `A`-integral `K`-basis of `L` lies in the different ideal: it makes
 every element of the codifferent integral (`isIntegral_discr_mul_of_mem_traceDual`). Mathlib has

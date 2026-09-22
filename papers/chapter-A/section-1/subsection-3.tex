@@ -92,7 +92,7 @@ File & Content \\
 \file{ToMathlib/Algebra/MvPolynomial/Eval.lean} & evaluating such a substitution (\ms{ms:hv-reduction}); its restriction to a line through the origin (\ms{ms:localeq}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Coeff.lean} & \lean{coeff_mul_eq_of_coeff_eq}, \lean{coeff_one_prod_C_add_X_mul_C} (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/BigOperators.lean} & the degree of a sum of squares over an ordered ring (\ms{ms:hv-degree}) (done)\\
-\file{ToMathlib/Algebra/Polynomial/Derivative.lean} & $\partial$ and its iterates (\ms{ms:tomathlib}) (done)\\
+\file{ToMathlib/Algebra/Polynomial/Derivative.lean} & $\partial$ and its iterates; the derivative of $X^n+C\,a$ evaluated in an algebra (\ms{ms:tomathlib}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Taylor.lean} & \lean{taylor} against $\partial$ (\ms{ms:tomathlib}); the Tschirnhaus shift of the second coefficient, and a root of a Taylor shift as a root (\ms{ms:hv-puiseux}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/Roots.lean} & pairwise distinct roots are multiplicities at most one (\ms{ms:thm71}) (done)\\
 \file{ToMathlib/Algebra/Polynomial/RingDivision.lean} & \lean{rootMultiplicity} (\ms{ms:tomathlib}); a monic polynomial with a root of multiplicity its degree is a power of a linear factor (\ms{ms:onerootpencil}) (done)\\
@@ -111,13 +111,14 @@ File & Content \\
 \file{ToMathlib/Analysis/Real/Sqrt.lean} & Minkowski's inequality for the Euclidean length of a finite family (\ms{ms:statistics}, \ms{ms:appB-contraction}) (done)\\
 \file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean} & a polynomial times a Gaussian tends to $0$ (\ms{ms:heatpoly-props}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean} & \lean{charpoly} of a pencil $A+tB$ as a polynomial in $t$ (\ms{ms:eigvelocity}) (done)\\
-\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} & linear term of $\det(D+tN)$, $D$ diagonal (\ms{ms:eigvelocity}); \lean{charpoly} of $cM$ as \lean{scaleRoots} (\ms{ms:hv-reduction}) (done)\\
+\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} & linear term of $\det(D+tN)$, $D$ diagonal (\ms{ms:eigvelocity}); \lean{charpoly} of $cM$ as \lean{scaleRoots} (\ms{ms:hv-reduction}); \lean{charpoly_fin_one}, the missing companion of Mathlib's \lean{charpoly_fin_two} (\ms{ms:hv-degree}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Polynomial.lean} & a symmetric matrix over $R[x]$ with linear entries is a pencil $A+xB$ (\ms{ms:hv-degree}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Symmetric.lean} & an orthogonal conjugation preserves and reflects symmetry (\ms{ms:defect}) (done)\\
 \file{ToMathlib/LinearAlgebra/Matrix/Trace.lean} & $\tr(M^{\mathsf T}M)=\sum M_{ij}^2$, $\tr(M^2)$ for symmetric $M$, and their invariance under orthogonal conjugation (\ms{ms:trace}) (done)\\
 \file{ToMathlib/Analysis/Matrix/Charpoly.lean} & the coefficients of \lean{charpoly} of a pencil are analytic in $t$ (\ms{ms:eigvelocity}) (done)\\
-\file{ToMathlib/Analysis/Matrix/Spectrum.lean} & $\tr(A^k)=\sum\mu_i^k$ for Hermitian $A$ and its case $\tr(A^2)=\sum\mu_i^2$ over $\R$; orthogonal diagonalization of a real symmetric matrix with monotone eigenvalues (\ms{ms:trace}, \ms{ms:eigvelocity}) (done)\\
-\file{ToMathlib/RingTheory/AdjoinRoot.lean} & Chinese remainder theorem $R[t]/(pq)\simeq R[t]/(p)\times R[t]/(q)$ (\ms{ms:hv-sylvester}) (done)\\
+\file{ToMathlib/Analysis/Matrix/Spectrum.lean} & $\tr(A^k)=\sum\mu_i^k$ for Hermitian $A$ and its case $\tr(A^2)=\sum\mu_i^2$ over $\R$; unitary diagonalization of a Hermitian matrix with monotone eigenvalues, and its real symmetric case (\ms{ms:trace}, \ms{ms:eigvelocity}) (done)\\
+\file{ToMathlib/Analysis/Matrix/Normed.lean} & the squared Frobenius norm as $\tr(M^{\mathsf H}M)$, and its invariance under unitary conjugation (\ms{ms:trace}) (done)\\
+\file{ToMathlib/RingTheory/AdjoinRoot.lean} & Chinese remainder theorem $R[t]/(pq)\simeq R[t]/(p)\times R[t]/(q)$; adjoining a root of a monic quadratic gives $R\oplus R\bar t$ (\ms{ms:hv-sylvester}) (done)\\
 \file{ToMathlib/RingTheory/Trace/Basic.lean} & the trace of $K[t]/(f)$ as a sum over the roots; base change (\ms{ms:hv-sylvester}); nondegeneracy of the scaled trace form (\ms{ms:hv-codifferent}); the trace as a sum over the embeddings into a field where the minimal polynomials split (\ms{ms:hv-unramified}) (done)\\
 \file{ToMathlib/RingTheory/Trace/Signature.lean} & Sylvester's theorem: inertia of the trace form of $\R[t]/(f)$ (\ms{ms:hv-sylvester}) (done)\\
 \file{ToMathlib/Analysis/Complex/Polynomial/Basic.lean} & conjugate roots; real Lagrange interpolation (\ms{ms:hv-sylvester}); $\R$ is relatively algebraically closed in a field without $\sqrt{-1}$ (\ms{ms:hv-classgroup}) (done)\\
@@ -127,11 +128,11 @@ File & Content \\
 \file{ToMathlib/LinearAlgebra/BilinearForm/DualLattice.lean} & the pairing of a lattice with its dual is perfect; unimodular iff self-dual (Bender's lemma, abstract form) (\ms{ms:hv-codifferent}) (done)\\
 \file{ToMathlib/LinearAlgebra/BilinearForm/Properties.lean} & nondegeneracy is kept by composition with an automorphism (\ms{ms:hv-codifferent}) (done)\\
 \file{ToMathlib/RingTheory/DedekindDomain/Different.lean} & the dual of a lattice under the scaled trace form; Bender's lemma for fractional ideals; a fractional ideal is finite, free over a PID, of rank $[L:K]$ (\ms{ms:hv-codifferent}); the discriminant of an integral basis lies in the different (\ms{ms:hv-unramified}) (done)\\
-\file{ToMathlib/LinearAlgebra/BilinearForm/Orthogonal.lean} & splitting off a vector of unit value, over a commutative ring; an isotropic basis vector of a unimodular form gives a vector of value $1$ (\ms{ms:hv-harder}) (done)\\
-\file{ToMathlib/LinearAlgebra/BilinearForm/DominantDiagonal.lean} & families with dominant diagonal for a $K[X]$-valued form: independence, reduction modulo the family, constant diagonal when unimodular (\ms{ms:hv-harder}) (done)\\
-\file{ToMathlib/LinearAlgebra/BilinearForm/Reduction.lean} & Djokovi\'c's descent: a basis with dominant diagonal or an isotropic basis vector (\ms{ms:hv-harder}) (done)\\
-\file{ToMathlib/LinearAlgebra/BilinearForm/Harder.lean} & Harder's theorem: unimodular symmetric forms over $K[X]$ have orthogonal bases with unit diagonal (\ms{ms:hv-harder}) (done)\\
-\file{ToMathlib/LinearAlgebra/Basis/Bilinear.lean} & in a basis orthonormal for a bilinear form, coordinates are values of the form (\ms{ms:hv-main}) (done)\\
+\file{ToMathlib/LinearAlgebra/SesquilinearForm/Orthogonal.lean} & splitting off a vector of unit value, over a commutative ring; an isotropic basis vector of a unimodular form gives a vector of value $1$ (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/SesquilinearForm/DominantDiagonal.lean} & families with dominant diagonal for a $K[X]$-valued form: independence, reduction modulo the family, constant diagonal when unimodular (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/SesquilinearForm/Reduction.lean} & Djokovi\'c's descent: a basis with dominant diagonal or an isotropic basis vector (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean} & Harder's theorem: unimodular sesquilinear forms over $K[X]$, symmetric for a degree-preserving $\sigma$, have orthogonal bases with unit diagonal; the bilinear case as a corollary (\ms{ms:hv-harder}) (done)\\
+\file{ToMathlib/LinearAlgebra/Basis/Bilinear.lean} & in a basis orthonormal for a bilinear or sesquilinear form, coordinates are values of the form (\ms{ms:hv-main}) (done)\\
 \file{ToMathlib/LinearAlgebra/Basis/Defs.lean} & subtracting from a basis vector a combination of the others gives a basis (\ms{ms:hv-harder}) (done)\\
 \file{ToMathlib/Order/Fin/Tuple.lean} & monotonicity of \lean{Fin.snoc} (\ms{ms:hv-harder}) (done)\\
 \file{ToMathlib/Logic/Nontrivial/Basic.lean} & the elements other than a given one form a nonempty subtype (\ms{ms:cor78}) (done)\\
@@ -169,6 +170,12 @@ File & Content \\
 \file{ToMathlib/Algebra/Ring/SumsOfSquares.lean} & sums of squares under ring maps and division (\ms{ms:hv-classgroup}) (done)\\
 \file{ToMathlib/RingTheory/Norm/Quadratic.lean} & the extension $R[i]$: the basis $1,i$, the matrix, trace and norm of $a+ci$, and the integral closure in $F(i)$ (\ms{ms:hv-classgroup}) (done)\\
 \file{ToMathlib/RingTheory/DedekindDomain/NarrowClassGroup.lean} & squares in the narrow class group: Hanselka's Corollary 4.2 from his Theorem 4.1 (\ms{ms:hv-classgroup}) (done)\\
+\file{ToMathlib/RingTheory/DedekindDomain/HermitianSquare.lean} & a nonzero $\sigma$-invariant fractional ideal whose order is even at every $\sigma$-fixed prime is $\sigma(I)\cdot I$ (\ms{ms:hv-herm-ideal}) (done)\\
+\file{ToMathlib/RingTheory/DedekindDomain/Ideal/Lemmas.lean} & transport of a height-one prime along a ring isomorphism (\ms{ms:hv-herm-ideal}) (done)\\
+\file{ToMathlib/RingTheory/DedekindDomain/Factorization.lean} & transport of the order of a fractional ideal at a prime, and the rigidity \lean{eq_of_forall_count_eq} (\ms{ms:hv-herm-ideal}) (done)\\
+\file{ToMathlib/RingTheory/FractionalIdeal/Operations.lean} & transport of a fractional ideal along a ring isomorphism of the base (\ms{ms:hv-herm-ideal}) (done)\\
+\file{ToMathlib/Algebra/Star/Basic.lean} & the composition form of \lean{starRingEnd_self_apply}, which is what \lean{Polynomial.map_map} leaves behind (\ms{ms:hv-herm-bender}) (done)\\
+\file{ToMathlib/FieldTheory/RatFunc/Complex.lean} & the complex line over the real one: \lean{Algebra ℝ[X] ℂ[X]} and \lean{Algebra (RatFunc ℝ) (RatFunc ℂ)}, coefficientwise conjugation with its degree and evaluation laws, the basis $1,i$, $[\C(x):\R(x)]=2$, and the unramifiedness of $\C[x]\mid\R[x]$ (\ms{ms:hv-herm-bender}) (done)\\
 \bottomrule
 \end{longtable}}
 
@@ -206,5 +213,37 @@ File & Content \\
 \file{HeltonVinnikov/ClassGroup.lean} & $\Delta=cI^2$ with $c$ a sum of squares, from the divisibility of the class group of the complexified curve (\ms{ms:hv-classgroup}) (done from that hypothesis)\\
 \file{HeltonVinnikov/Harder.lean} & Harder--Djokovi\'c for the scaled trace form: an orthogonal basis with real constants on the diagonal, orthonormal under positivity (\ms{ms:hv-harder}) (done)\\
 \file{HeltonVinnikov/Main.lean} & assembly of Hanselka's theorem: positivity of the scaled trace form, and the matrix of multiplication by $\bar t$ (\ms{ms:hv-main}) (done)\\
+\file{HeltonVinnikov/HermitianSquare.lean} & the conjugation of $B[i]$ over $B$, \lean{complexCodifferent}, and $\tilde\Delta=I^*I$ from the $*$-fixed primes lying over real points (\ms{ms:hv-herm-square}) (done)\\
+\file{HeltonVinnikov/ComplexCodifferent.lean} & $\C[x]$ and $\C(x)$ inside $L(i)$, the AKLB instances, and $\tilde\Delta$ as the codifferent of $B[i]\mid\C[x]$ (\ms{ms:hv-herm-bender}) (done)\\
+\file{HeltonVinnikov/HermitianCodifferent.lean} & Hermitian Bender's lemma: the Hermitian trace form on a fractional ideal is unimodular (\ms{ms:hv-herm-bender}) (done)\\
+\file{HeltonVinnikov/HermitianHarder.lean} & the Hermitian Harder--Djokovi\'c theorem instantiated at coefficientwise conjugation of $\C[x]$: an orthonormal basis under positivity at one real point (\ms{ms:hv-herm-harder}) (done)\\
+\file{HeltonVinnikov/HermitianMain.lean} & \lean{hanselka_hermitian}: a monic real rooted family is the characteristic polynomial of a Hermitian matrix over $\C[x]$ (\ms{ms:hv-herm-main}) (done)\\
+\file{HeltonVinnikov/HermitianDegree.lean} & the degree argument over $\C[x]$: $\sum_{ij}M_{ij}\bar M_{ij}=c_1^2-2c_2$ and the linearity of the entries (\ms{ms:hv-hermitian}) (done)\\
+\file{HeltonVinnikov/HermitianStatement.lean} & \lean{heltonVinnikovHermitian}, the Hermitian Helton--Vinnikov theorem, unconditional (\ms{ms:hv-hermitian}) (done)\\
+\bottomrule
+\end{longtable}}
+
+Finally, \file{comparator/} is not mathematics but a check on it. It applies Comparator, the
+Lean FRO's judge for Lean proofs, to the repository's own headline results: a \emph{challenge}
+module states them and leaves every proof \lean{sorry}, a \emph{solution} module states the same
+theorems and proves each by one application of the library, and the tool then verifies that the
+statements agree, that the whole proof-term closure uses no axiom outside a permitted list, and
+that the Lean kernel accepts that closure replayed from a text export --- trusting neither the
+elaborator that produced the library nor the \lean{olean} files it left behind
+(\cref{ssec:tables-status}). The two modules are Lake libraries of the package but deliberately
+outside \lean{defaultTargets}, since the challenge is \lean{sorry} throughout by design.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
+\toprule
+File & Content \\
+\midrule
+\endhead
+\file{comparator/Challenge.lean} & the fifteen unconditional headline results, and paper eq.~(9) in its real symmetric form, each stated and left \lean{sorry}: the trusted half\\
+\file{comparator/Solution.lean} & the same statements, character for character, each proved by one application of the library\\
+\file{comparator/config.json} & the fifteen unconditional results; permitted axioms \lean{propext}, \lean{Quot.sound}, \lean{Classical.choice}\\
+\file{comparator/config-assumption.json} & \lean{theorem_1_1_eq_9_symmetric} alone, permitting \lean{sorryAx} as well, which pins down how far the assumption reaches\\
+\file{comparator/run.sh} & locates the two helper binaries and runs one configuration\\
+\file{comparator/README.md} & what a run certifies, what it does not, and how to build \lean{comparator} and \lean{lean4export}\\
 \bottomrule
 \end{longtable}}

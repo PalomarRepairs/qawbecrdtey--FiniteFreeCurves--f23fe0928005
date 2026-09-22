@@ -1,0 +1,6 @@
+{
+    "challenge_module": "Challenge",
+    "solution_module": "Solution",
+    "theorem_names": ["Comparator.theorem_1_1_eq_9_symmetric"],
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice", "sorryAx"]
+}

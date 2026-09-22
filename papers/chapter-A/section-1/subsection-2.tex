@@ -4,28 +4,29 @@ The milestone boxes of the book, in the intended order of work. Numbers refer to
 (Milestone~$c.k$ is the $k$-th box of chapter $c$); the numbers are generated from the boxes'
 labels, so they stay correct when boxes are added.
 
-\begin{center}
-\small
+{\small
 % The third column keeps growing as milestones are discharged, so it wraps at a fixed width:
-% with a bare `l` the table overhangs the right margin (it did, by 110pt).
-\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7cm}@{}}
+% with a bare `l` the table overhangs the right margin (it did, by 110pt). And the table itself
+% keeps growing, so it is a longtable: a tabular that outgrows a page loses its remaining rows
+% silently (Appendix A.1.3 did).
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{7cm}@{}}
 \toprule
 Stage & Milestones & Needs assumption\\
 \midrule
+\endhead
 0: polynomials & \ms{ms:realrooted}--\ms{ms:deriv-roots} & none; all done\\
 1: convolution & \ms{ms:conv-def}--\ms{ms:conv-atoms} & none; all done (Walsh and Fujie (ii) are proved)\\
 2: score, Hermite, root map & \ms{ms:score}--\ms{ms:transport}, \ms{ms:hermite-quadrature} & none; all done (Fujie (ii), used by \ms{ms:roots-smooth} and \ms{ms:transport}, is proved)\\
 3a: curve and pencil & \ms{ms:curvepoly}--\ms{ms:trace} & none (Walsh is proved); all done\\
-3b: defect & \ms{ms:defect}--\ms{ms:defect-example} & Helton--Vinnikov (itself proved from Hanselka's Theorem 4.1); all done\\
-3c: split & \ms{ms:lemma33}--\ms{ms:cor13} & Fujie (ii); \ms{ms:cor13} also Helton--Vinnikov; all done\\
-4: equality & \ms{ms:hermite-vector}--\ms{ms:thm44} & Helton--Vinnikov, Fujie (ii); all done\\
+3b: defect & \ms{ms:defect}--\ms{ms:defect-example} & the \emph{Hermitian} Helton--Vinnikov theorem, which is proved; only \lean{exists_symm_pencil} in \ms{ms:defect}, paper eq.~(9), uses the real symmetric one; all done\\
+3c: split & \ms{ms:lemma33}--\ms{ms:cor13} & Fujie (ii); all done, \ms{ms:cor13} included since the Hermitian pencil suffices for it\\
+4: equality & \ms{ms:hermite-vector}--\ms{ms:thm44} & Fujie (ii) and a determinantal pencil, for which the Hermitian theorem suffices; all done, nothing assumed\\
 5: contraction & \ms{ms:onerootpencil}--\ms{ms:ex54} & Fujie (ii); all done\\
 6: collision & \ms{ms:tangent-data}--\ms{ms:ex65} & \ms{ms:tangent-data}--\ms{ms:thm61-branches} none; \ms{ms:lemma62}--\ms{ms:ex65} Fujie (ii); all done\\
-7: geometry & \ms{ms:localeq}--\ms{ms:cor78} & Fujie (ii); \ms{ms:cor78} also Helton--Vinnikov; all done\\
+7: geometry & \ms{ms:localeq}--\ms{ms:cor78} & Fujie (ii); all done, \ms{ms:cor78} included since the Hermitian pencil suffices for it\\
 W: Walsh & \ms{ms:walsh-thm}, \ms{ms:walsh-laguerre}--\ms{ms:walsh-coincidence} & done; \ms{ms:walsh-easy} postponed\\
 F: Fujie & \ms{ms:fujie-easy} and the subproject & (discharges Fujie (ii))\\
-H: Helton--Vinnikov & \ms{ms:hv-bivariate}--\ms{ms:hv-main} & all done; only Hanselka's Theorem 4.1 (in \ms{ms:hv-hanselka}) is assumed\\
+H: Helton--Vinnikov & \ms{ms:hv-hermitian}, \ms{ms:hv-bivariate}--\ms{ms:hv-herm-main} & all done; only Hanselka's Theorem 4.1 (in \ms{ms:hv-hanselka}) is assumed, and the Hermitian chain \ms{ms:hv-herm-ideal}--\ms{ms:hv-herm-main} assumes nothing\\
 8: outlook & \ms{ms:conj81}, \ms{ms:appA-spectrum} & Walsh, Fujie (ii); \emph{not} Helton--Vinnikov; done. \ms{ms:appA-spectrum} also needs \ms{ms:hermite-quadrature} (stage 2)\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}}

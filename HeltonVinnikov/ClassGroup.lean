@@ -153,6 +153,9 @@ instance : FiniteDimensional (CurveField f) (ComplexCurveField f) :=
 instance : IsDedekindDomain (ComplexNormalization f) :=
   integralClosure.isDedekindDomain (Normalization f) (CurveField f) (ComplexCurveField f)
 
+instance : IsFractionRing (ComplexNormalization f) (ComplexCurveField f) :=
+  integralClosure.isFractionRing_of_finite_extension (CurveField f) (ComplexCurveField f)
+
 set_option synthInstance.maxHeartbeats 1000000 in
 -- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 instance : Module.Finite (Normalization f) (ComplexNormalization f) :=
@@ -198,13 +201,7 @@ theorem exists_spanSingleton_mul_sq_eq_codifferent (hf : f.Monic) (hr : RealRoot
     (hdiv : ∀ C : ClassGroup (ComplexNormalization f), ∃ D, D ^ 2 = C) :
     ∃ (c : CurveField f) (I : FractionalIdeal (Normalization f)⁰ (CurveField f)),
       IsSumSq c ∧ I ≠ 0 ∧ spanSingleton _ c * I ^ 2 = codifferent f := by
-  -- `2` is invertible in `B`, and `i ∉ L`
-  have h2 : IsUnit (2 : Normalization f) :=
-    IsUnit.of_mul_eq_one (algebraMap ℝ[X] (Normalization f) (C 2⁻¹)) (by
-      rw [show (2 : Normalization f) = algebraMap ℝ[X] (Normalization f) 2 from
-        (map_ofNat _ 2).symm, ← map_mul, show (2 : ℝ[X]) * C 2⁻¹ = 1 by
-          rw [show (2 : ℝ[X]) = C 2 from (map_ofNat Polynomial.C 2).symm,
-            ← Polynomial.C_mul]; norm_num, map_one])
+  -- `i ∉ L`
   have hFi : ∀ a : CurveField f, algebraMap (CurveField f) (ComplexCurveField f) a
       ≠ AdjoinRoot.root (X ^ 2 + 1 : (CurveField f)[X]) := fun a ha ↦
     not_isSquare_neg_one hf hr ⟨a, (algebraMap (CurveField f) (ComplexCurveField f)).injective (by
@@ -218,7 +215,8 @@ theorem exists_spanSingleton_mul_sq_eq_codifferent (hf : f.Monic) (hr : RealRoot
     rw [count_codifferent_eq_zero hf hr a ha]
     exact ⟨0, by simp⟩
   obtain ⟨c, I, hc, hcI⟩ := FractionalIdeal.isNarrowSquare_of_forall_even
-    (B := ComplexNormalization f) h2 (root_mul_root f) hFi (finrank_complexCurveField f)
+    (B := ComplexNormalization f) (isUnit_two f) (root_mul_root f) hFi
+    (finrank_complexCurveField f)
     hdiv hΔ heven
   exact ⟨c, I, hc, fun h ↦ hΔ (by rw [hcI, h, zero_pow two_ne_zero, mul_zero]), hcI.symm⟩
 

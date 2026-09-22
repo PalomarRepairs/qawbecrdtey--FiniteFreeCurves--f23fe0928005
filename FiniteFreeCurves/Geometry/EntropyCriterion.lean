@@ -68,10 +68,11 @@ inputs are translated, positively scaled Hermite polynomials".
 All of (95)–(97) hold from `2 ≤ n`, not the paper's `n ≥ 3`; at `n = 2` they are degenerate
 but true, `(n-2)/n` being `0` and `Σ_{n-1} = Σ_1` everything.
 
-**Not everything here is unconditional.** Corollary 1.3 and Theorem 1.5 rest on the
-Helton–Vinnikov assumption, so the four theorems about `optimalDirection` reach `sorryAx`;
-everything about `ϑ` itself — paper eq. (93)–(97) — and the definition of `optimalDirection`
-do not.
+**Everything here is unconditional.** Corollary 1.3 and Theorem 1.5, on which the four
+theorems about `optimalDirection` rest, went through the Helton–Vinnikov assumption until
+`records/20260921_131407` (H6) routed the matrix defect through the *Hermitian* pencil, which
+is proved; everything about `ϑ` itself — paper eq. (93)–(97) — and the definition of
+`optimalDirection` never depended on a pencil at all.
 -/
 
 open Polynomial Finset

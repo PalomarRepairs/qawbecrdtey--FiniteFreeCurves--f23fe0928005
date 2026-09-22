@@ -81,7 +81,11 @@ theorem hanselka_of_irreducible
     {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
     ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f
 \end{lstlisting}
-The proof is a strong induction on the degree. A monic $f$ that is neither $1$ nor irreducible
+The proof is a strong induction on the degree, and it is stated one level up, for a property
+$P\,n\,f$ of monic real rooted families that holds for $1$, multiplies and holds for the
+irreducible ones (\lean{reduction_to_irreducible}), because the Hermitian variant of
+Hanselka's theorem reduces the same way with the same proof; the theorem above is its instance
+for symmetric matrices over $\R[x]$. A monic $f$ that is neither $1$ nor irreducible
 is $gh$ with $g$, $h$ monic of positive degree --- this is Mathlib's
 \lean{Polynomial.Monic.irreducible_iff_natDegree}, which already moves the unit leading
 coefficients of an arbitrary factorization across. Both are real-rooted families
@@ -101,7 +105,8 @@ integrally closed domain $\R[x]$ the two are equivalent
 \lean{hanselka_of_irreducible_ratFunc} restates the reduction with the hypothesis
 \lean{Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ)))} for Milestone~\ms{ms:hv-main} to use.
 \deps{Milestone~\ms{ms:hv-bivariate}.}\\
-\statusdone{\lean{hanselka_of_irreducible}, \lean{hanselka_of_irreducible_ratFunc}; in
+\statusdone{\lean{reduction_to_irreducible}, \lean{hanselka_of_irreducible},
+\lean{hanselka_of_irreducible_ratFunc}; in
 \file{ToMathlib/}, \lean{Matrix.exists_isSymm_charpoly_eq_mul} and
 \lean{Matrix.exists_isSymm_charpoly_eq_one}}{records/20260917_180012}
 \end{milestone}
@@ -796,12 +801,15 @@ theorem LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit {K : Type*} [Field K]
     [NeZero (2 : K)] {M : Type*} [AddCommGroup M] [Module K[X] M] [Module.Free K[X] M]
     [Module.Finite K[X] M] {B : BilinForm K[X] M} (hB : B.IsSymm)
     (hu : Function.Bijective B) :
-    ∃ b : Basis (Fin (finrank K[X] M)) K[X] M, B.iIsOrtho b ∧ ∀ i, IsUnit (B (b i) (b i))
+    ∃ b : Basis (Fin (finrank K[X] M)) K[X] M,
+      LinearMap.BilinForm.iIsOrtho B b ∧ ∀ i, IsUnit (B (b i) (b i))
 \end{lstlisting}
-in \file{LinearAlgebra/BilinearForm/Harder.lean}, with the reduction theory in
-\file{LinearAlgebra/BilinearForm/DominantDiagonal.lean} and \file{Reduction.lean}, the splitting
+in \file{LinearAlgebra/SesquilinearForm/Harder.lean}, where it is the case in which $\sigma$ is
+\lean{RingHom.id} of a theorem about sesquilinear forms --- the Hermitian chain uses the same
+theorem with $\sigma$ the conjugation of $\C[x]$ --- with the reduction theory in
+\file{LinearAlgebra/SesquilinearForm/DominantDiagonal.lean} and \file{Reduction.lean}, the splitting
 off of a vector of unit value, over any commutative ring, in
-\file{LinearAlgebra/BilinearForm/Orthogonal.lean}, and four general facts the descent needs in
+\file{LinearAlgebra/SesquilinearForm/Orthogonal.lean}, and four general facts the descent needs in
 \file{LinearAlgebra/Basis/Defs.lean} (an elementary change of basis), \file{Order/Fin/Tuple.lean}
 (monotonicity of \lean{Fin.snoc}), \file{Logic/Equiv/Fin/Basic.lean} (the insertion bijection)
 and \file{Data/Nat/WithBot.lean}. ``Unimodular'' is
@@ -826,7 +834,7 @@ Milestone~\ms{ms:hv-main} supplies it, from Sylvester's theorem and $c$ a sum of
 \statusdone{\lean{exists_basis_scaledTraceForm_eq_ite_C},
 \lean{exists_basis_scaledTraceForm_eq_ite_one}; in \file{ToMathlib/}, Harder's theorem
 \lean{LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit} and Djokovi\'c's reduction
-\lean{LinearMap.BilinForm.exists_basis_isDominant_or_apply_self_eq_zero}}{records/20260917_180012}
+\lean{LinearMap.exists_basis_isDominant_or_apply_self_eq_zero}}{records/20260917_180012}
 \end{milestone}
 
 \begin{milestone}[label=ms:hv-main]{Assembly of Hanselka's theorem}{HeltonVinnikov/Main.lean}
@@ -899,5 +907,33 @@ Milestone~\ms{ms:hv-main} then carries the hypothesis all the way to \cref{thm:h
 Helton--Vinnikov theorem is reduced, in Lean and with nothing else assumed, to one classical
 theorem of the theory of algebraic curves: the whole chain is checked, and the single
 \lean{sorry} of the package is \lean{classGroup_exists_pow_eq}, which names that theorem and
-nothing of this project. Whether to wait for Mathlib to grow
-Jacobians, or to look for a fourth proof, is an open question of \cref{ch:outlook}.
+nothing of this project.
+
+\emph{The literature was then searched for a way around it, and there is none.} Hanselka does
+not prove Theorem 4.1; he cites Frey \cite{Fre79}, whose Theorem 2 is exactly what is wanted ---
+``$C(F\cdot\bar K)$ is a divisible group'' --- and whose proof avoids the Picard scheme, so it
+looked like the one route that might be formalizable. It was read in full. It trades the Picard
+scheme for four other things, and Mathlib has none of them: the zeta function of a function field
+over a finite field, global class field theory (for the surjectivity of the norm on class
+groups), Lamprecht's reduction map on divisors with a filtration making a certain kernel a
+compact pro-$p$ group, and good reduction through nodal plane models. The characteristic-zero
+case needed here avoids one lemma of the four, not the other three. A second lead was the
+observation that the chain does not need all of the class group to be $2$-divisible but only
+\emph{one} class, the codifferent's, to be a square --- and that Hanselka's thesis states exactly
+that separately \cite[Theorem~2.11]{Han15}, citing Knebusch \cite[Theorem~5.2]{Kne76} and
+Gross--Harris \cite[Corollary~4.3]{GH81}. Both were read as well. Knebusch proves
+$[\Omega_X]\in2\operatorname{Pic}(X)$ by the residue theorem together with the injectivity of a map
+$\operatorname{Pic}(X)/2\operatorname{Pic}(X)\to(\Z/2\Z)^r$, and the proof of that injectivity
+reads, verbatim, ``on the other hand $J=2J$ \cite[p.~42]{Mum70}''. Gross--Harris is topological
+and likewise Jacobian-based. So every accessible route funnels back into the surjectivity of
+multiplication by $2$ on the Jacobian, which is the theorem itself.
+
+\emph{What was done instead was to prove a different theorem.} A Hermitian pencil is enough for
+everything the main library deduces from the representation, and the Hermitian theorem needs no
+class group at all: \cref{ssec:hv-herm-chain} is the five milestones that prove it, and
+\cref{ssec:hv-hermitian} is what they change. After them the reach of the \lean{sorry} inside the
+main library is two declarations out of $942$ --- \lean{exists_symm_pencil} and its packaging
+\lean{exists_represents_and_eigenbasis}, which are the paper's own eq.~(9) --- and everything
+else, \cref{ch:defect} to \cref{ch:geometry} included, is unconditional. Whether to wait for
+Mathlib to grow Jacobians, or to look for a fourth proof of the real symmetric statement,
+is the open question of \cref{ssec:outlook-hv}.

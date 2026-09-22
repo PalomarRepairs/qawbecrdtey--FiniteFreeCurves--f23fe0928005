@@ -1,49 +1,58 @@
 module
 
 public import Mathlib.Algebra.Polynomial.FieldDivision
-public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import ToMathlib.Data.Nat.WithBot
-public import Mathlib.LinearAlgebra.Basis.Defs
 
 @[expose] public section
 
 /-!
-# Families with dominant diagonal for a `K[X]`-valued bilinear form
+# Families with dominant diagonal for a `K[X]`-valued sesquilinear form
 
-Destined for a new file `Mathlib/LinearAlgebra/BilinearForm/DominantDiagonal.lean`, imported by
-`Harder.lean` (Harder's theorem on unimodular forms over `K[X]`). This is the reduction theory of
-Djoković, *Hermitian matrices over polynomial rings*, J. Algebra 43 (1976), as presented in
-Knus, *Quadratic and Hermitian Forms over Rings*, VII §2, in the commutative symmetric case.
+Destined for a new file `Mathlib/LinearAlgebra/SesquilinearForm/DominantDiagonal.lean`, imported
+by `Harder.lean` (Harder's theorem on unimodular forms over `K[X]`). It is a new file rather than
+an addition to `Mathlib/LinearAlgebra/SesquilinearForm/Basic.lean` because that file does not
+reach `Mathlib.Algebra.Polynomial.FieldDivision` (it does already reach
+`Mathlib.LinearAlgebra.Basis.Defs`, checked transitively), and polynomial degrees are the whole
+subject here.
 
-A family `v : ι → M` has a *dominant diagonal* for `B : BilinForm K[X] M` if every `B (v i) (v i)`
-is nonzero and has larger degree than every other `B (v i) (v j)`, `j ≠ i`.
+This is the reduction theory of Djoković, *Hermitian matrices over polynomial rings*, J. Algebra
+43 (1976), as presented in Knus, *Quadratic and Hermitian Forms over Rings*, VII §2. The form is
+a sesquilinear `B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]` for a ring endomorphism `σ` of `K[X]`: taking
+`σ = RingHom.id` gives the symmetric bilinear case and `σ` coefficientwise conjugation of `ℂ[X]`
+the Hermitian one. Only the *second* argument of `B` is used linearly anywhere in the reduction
+theory, so the generalization costs nothing here beyond `LinearMap.IsSymm`, which reads
+`σ (B x y) = B y x`; the further hypothesis that `σ` preserve degrees is needed only in
+`Reduction.lean`, where a row of the Gram matrix is compared with a column.
 
-* `LinearMap.BilinForm.IsDominant.exists_degree_apply_sum_eq`: for `u = ∑ x j • v j`, some
-  `B (v i) u` has degree exactly `deg B (v i) (v i) + deg x i` with `x i ≠ 0`
-  (Knus VII (2.1.3)); hence `IsDominant.linearIndependent`.
-* `LinearMap.BilinForm.IsDominant.exists_forall_degree_apply_sub_lt`: every `u` can be reduced
-  modulo `span v` so that `deg B (v i) u < deg B (v i) (v i)` for all `i` (Knus VII (2.1.4)).
-* `LinearMap.BilinForm.IsDominant.degree_eq_zero_of_bijective`, `iIsOrtho_of_bijective`: a
-  basis with dominant diagonal for a unimodular symmetric form is orthogonal with constant
-  nonzero diagonal (Knus VII (2.2.3)).
+A family `v : ι → M` has a *dominant diagonal* for `B` if every `B (v i) (v i)` is nonzero and
+has larger degree than every other `B (v i) (v j)`, `j ≠ i`.
+
+* `LinearMap.IsDominant.exists_degree_apply_sum_eq`: for `u = ∑ x j • v j`, some `B (v i) u` has
+  degree exactly `deg B (v i) (v i) + deg x i` with `x i ≠ 0` (Knus VII (2.1.3)); hence
+  `LinearMap.IsDominant.linearIndependent`.
+* `LinearMap.IsDominant.exists_forall_degree_apply_sub_lt`: every `u` can be reduced modulo
+  `span v` so that `deg B (v i) u < deg B (v i) (v i)` for all `i` (Knus VII (2.1.4)).
+* `LinearMap.IsDominant.degree_eq_zero_of_bijective`, `isOrthoᵢ_of_bijective`: a basis with
+  dominant diagonal for a unimodular form is orthogonal with constant nonzero diagonal
+  (Knus VII (2.2.3)). These two are the only statements of this file with an `IsSymm` hypothesis.
 -/
 
 open Polynomial
 open Module
-open LinearMap (BilinForm)
 
-namespace LinearMap.BilinForm
+namespace LinearMap
 
 variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module K[X] M] {ι : Type*}
+  {σ : K[X] →+* K[X]}
 
 /-- A family `v` has a *dominant diagonal* for `B` if every `B (v i) (v i)` is nonzero and
 strictly dominates the other entries of its row in degree. -/
-structure IsDominant (B : BilinForm K[X] M) (v : ι → M) : Prop where
+structure IsDominant (B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]) (v : ι → M) : Prop where
   ne_zero : ∀ i, B (v i) (v i) ≠ 0
   degree_lt : ∀ i j, i ≠ j → (B (v i) (v j)).degree < (B (v i) (v i)).degree
 
-variable {B : BilinForm K[X] M} {v : ι → M}
+variable {B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]} {v : ι → M}
 
 /-- A subfamily of a family with dominant diagonal has dominant diagonal. -/
 theorem IsDominant.comp (hv : B.IsDominant v) {ι' : Type*} (f : ι' → ι)
@@ -170,7 +179,7 @@ theorem IsDominant.exists_forall_degree_apply_sub_lt [Fintype ι] (hv : B.IsDomi
     rw [hrw]
     exact hx' i
 
-/-- For a unimodular symmetric form, the diagonal of a basis with dominant diagonal is constant. -/
+/-- For a unimodular form, the diagonal of a basis with dominant diagonal is constant. -/
 theorem IsDominant.degree_eq_zero_of_bijective [Finite ι] (hB : B.IsSymm)
     (hu : Function.Bijective B) {b : Basis ι K[X] M} (hb : B.IsDominant b) (i : ι) :
     (B (b i) (b i)).degree = 0 := by
@@ -178,7 +187,8 @@ theorem IsDominant.degree_eq_zero_of_bijective [Finite ι] (hB : B.IsSymm)
   cases nonempty_fintype ι
   obtain ⟨u, huB⟩ := hu.2 (b.coord i)
   have hBu : ∀ r, B (b r) u = if r = i then 1 else 0 := fun r ↦ by
-    rw [hB.eq, huB, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    rw [← hB.eq, huB, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    split_ifs <;> simp
   have hg0 : (fun j ↦ b.repr u j) ≠ 0 := fun h0 ↦ by
     have hu0 : u = 0 := by
       rw [← b.sum_repr u]
@@ -196,11 +206,11 @@ theorem IsDominant.degree_eq_zero_of_bijective [Finite ι] (hB : B.IsSymm)
     exact absurd hdeg.symm
       (WithBot.add_ne_bot.2 ⟨degree_eq_bot.not.2 (hb.ne_zero r), degree_eq_bot.not.2 hr⟩)
 
-/-- For a unimodular symmetric form, a basis with dominant diagonal is orthogonal. -/
-theorem IsDominant.iIsOrtho_of_bijective [Finite ι] (hB : B.IsSymm)
-    (hu : Function.Bijective B) {b : Basis ι K[X] M} (hb : B.IsDominant b) : B.iIsOrtho b := by
-  refine iIsOrtho_def.2 fun i j hij ↦ ?_
+/-- For a unimodular form, a basis with dominant diagonal is orthogonal. -/
+theorem IsDominant.isOrthoᵢ_of_bijective [Finite ι] (hB : B.IsSymm)
+    (hu : Function.Bijective B) {b : Basis ι K[X] M} (hb : B.IsDominant b) : B.IsOrthoᵢ b := by
+  refine isOrthoᵢ_def.2 fun i j hij ↦ ?_
   have := hb.degree_lt i j hij
   rwa [hb.degree_eq_zero_of_bijective hB hu i, Nat.WithBot.lt_zero_iff, degree_eq_bot] at this
 
-end LinearMap.BilinForm
+end LinearMap

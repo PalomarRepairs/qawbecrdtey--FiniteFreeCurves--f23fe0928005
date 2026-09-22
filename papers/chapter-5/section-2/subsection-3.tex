@@ -1,8 +1,9 @@
 \subsection{Trace and Frobenius identities}\label{ssec:pencil-trace}
 
-For a real symmetric matrix $M$ with eigenvalues $\mu_1,\dots,\mu_n$,
-$\tr(M^2)=\sum_i\mu_i^2=\norm M_F^2$, where $\norm M_F^2=\sum_{i,j}M_{ij}^2$ is the squared
-Frobenius norm. For a symmetric pencil this gives, as a polynomial identity in $t$,
+For a Hermitian matrix $M$ over $\mathbb R$ or $\mathbb C$ with eigenvalues
+$\mu_1,\dots,\mu_n$ --- all real ---,
+$\tr(M^2)=\sum_i\mu_i^2=\norm M_F^2$, where $\norm M_F^2=\sum_{i,j}\abs{M_{ij}}^2$ is the
+squared Frobenius norm. For a Hermitian pencil this gives, as a polynomial identity in $t$,
 \begin{equation}\label{eq:trace-pencil}
   \sum_i\gamma_i(t)^2=\tr\bigl((A+tB)^2\bigr)=\tr(A^2)+2t\tr(AB)+t^2\norm B_F^2,
 \end{equation}
@@ -11,8 +12,8 @@ paper's equation~(32) is the $t^2$-coefficient of this identity compared with th
 $t^2$-coefficient of the additivity identity~(31). The other ingredient is the orthogonal
 decomposition of a matrix into diagonal and off-diagonal parts:
 \begin{equation}\label{eq:diag-off}
-  \norm{\tilde B}_F^2=\sum_i\tilde B_{ii}^2+\sum_{i\ne j}\tilde B_{ij}^2 ,
-  \qquad \norm{\tilde B}_F=\norm{B}_F\ \text{ for }\tilde B=U^{\mathsf T}BU,\ U\text{ orthogonal}.
+  \norm{\tilde B}_F^2=\sum_i\abs{\tilde B_{ii}}^2+\sum_{i\ne j}\abs{\tilde B_{ij}}^2 ,
+  \qquad \norm{\tilde B}_F=\norm{B}_F\ \text{ for }\tilde B=U^{\mathsf H}BU,\ U\text{ unitary}.
 \end{equation}
 
 \begin{milestone}[label=ms:trace]{Trace identities}{FiniteFreeCurves/Curve/Pencil.lean}
@@ -20,19 +21,28 @@ decomposition of a matrix into diagonal and off-diagonal parts:
 /-- Sum of squared eigenvalues equals `tr (M²)` for symmetric `M`. -/
 theorem sum_sq_sortedRoots_charpoly (hM : M.IsSymm) :
     ∑ i, sortedRoots n M.charpoly i ^ 2 = (M * M).trace
-/-- `tr (M²)` is the squared Frobenius norm of a symmetric `M`, and the latter is invariant
-under orthogonal conjugation (both `ToMathlib/`). -/
+/-- The same for Hermitian `M` over `ℝ` or `ℂ`: the eigenvalues are the ordered
+roots of a real `P` whose complexification is the characteristic polynomial. -/
+theorem sum_sq_sortedRoots_eq_sum_normSq (hM : M.IsHermitian)
+    (hP : P.map (algebraMap ℝ 𝕜) = M.charpoly) :
+    ∑ i, sortedRoots n P i ^ 2 = ∑ i, ∑ j, ‖M i j‖ ^ 2
+/-- `tr (M²)` is the squared Frobenius norm of a symmetric `M`, which is invariant
+under orthogonal conjugation; the last two are the Hermitian forms. All `ToMathlib/`. -/
 theorem Matrix.IsSymm.trace_mul_self (hM : M.IsSymm) : (M * M).trace = ∑ i, ∑ j, M i j ^ 2
 theorem Matrix.sum_sq_apply_conj (hU : Uᵀ * U = 1) (B : Matrix n n R) :
     ∑ i, ∑ j, (Uᵀ * B * U) i j ^ 2 = ∑ i, ∑ j, B i j ^ 2
+theorem Matrix.IsHermitian.sum_normSq_apply_eq_trace (hM : M.IsHermitian) :
+    algebraMap ℝ 𝕜 (∑ i, ∑ j, ‖M i j‖ ^ 2) = (M * M).trace
+theorem Matrix.sum_normSq_apply_conj (hU : Uᴴ * U = 1) (B : Matrix n n 𝕜) :
+    ∑ i, ∑ j, ‖(Uᴴ * B * U) i j‖ ^ 2 = ∑ i, ∑ j, ‖B i j‖ ^ 2
 /-- The off-diagonal energy of `B` in the eigenbasis `U` of `A`. -/
-noncomputable def offDiagEnergy (U B : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
-  ∑ i, ∑ j ∈ Finset.univ.erase i, (Uᵀ * B * U) i j ^ 2
-theorem sum_sq_eq_diag_add_offDiagEnergy (U B : Matrix (Fin n) (Fin n) ℝ) :
-    ∑ i, ∑ j, (Uᵀ * B * U) i j ^ 2 = ∑ i, (Uᵀ * B * U) i i ^ 2 + offDiagEnergy U B
-theorem offDiagEnergy_nonneg (U B : Matrix (Fin n) (Fin n) ℝ) : 0 ≤ offDiagEnergy U B
-theorem offDiagEnergy_eq_zero_iff (U B : Matrix (Fin n) (Fin n) ℝ) :
-    offDiagEnergy U B = 0 ↔ ∀ i j, i ≠ j → (Uᵀ * B * U) i j = 0
+noncomputable def offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) : ℝ :=
+  ∑ i, ∑ j ∈ Finset.univ.erase i, ‖(Uᴴ * B * U) i j‖ ^ 2
+theorem sum_sq_eq_diag_add_offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) :
+    ∑ i, ∑ j, ‖(Uᴴ * B * U) i j‖ ^ 2 = ∑ i, ‖(Uᴴ * B * U) i i‖ ^ 2 + offDiagEnergy U B
+theorem offDiagEnergy_nonneg (U B : Matrix (Fin n) (Fin n) 𝕜) : 0 ≤ offDiagEnergy U B
+theorem offDiagEnergy_eq_zero_iff (U B : Matrix (Fin n) (Fin n) 𝕜) :
+    offDiagEnergy U B = 0 ↔ ∀ i j, i ≠ j → (Uᴴ * B * U) i j = 0
 \end{lstlisting}
 \deps{Milestones~\ms{ms:sortedroots}, \ms{ms:tomathlib}; Mathlib (\lean{Matrix.trace}, spectral theorem).}\\
 \statusdone{all of the above; the statements that name something of this project
@@ -43,7 +53,13 @@ $\tr(M^{\mathsf T}M)=\sum M_{ij}^2$ (\lean{Matrix.trace_transpose_mul_self}), it
 form (\lean{Matrix.IsSymm.trace_mul_self}) and its invariance under $U^{\mathsf T}(\cdot)U$ in
 both shapes (\lean{Matrix.trace_transpose_mul_self_conj}, \lean{Matrix.sum_sq_apply_conj}). The
 first draft planned all of them here; the code review of the session moved the last two out,
-where the first three had already gone}{records/20260917_145632}
+where the first three had already gone. \file{records/20260921_131407} (H6) added the
+Hermitian half --- the four statements with $\norm\cdot$ and $U^{\mathsf H}$, in
+\file{ToMathlib/LinearAlgebra/Matrix/Trace.lean} and the new
+\file{ToMathlib/Analysis/Matrix/Normed.lean} --- and generalized \lean{offDiagEnergy} and the
+three statements about it from $\mathbb R$ to an \lean{RCLike} field, which is what lets one
+defect identity serve the real symmetric and the Hermitian pencil
+alike}{records/20260917_145632}
 \end{milestone}
 
 The first lemma is where the spectral theorem is used: $M=U\diag(\mu)U^{\mathsf T}$ gives

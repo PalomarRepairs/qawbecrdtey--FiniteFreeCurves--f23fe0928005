@@ -47,11 +47,12 @@ flow at all: two Hermite root vectors of the same parameter convolve, after the 
 to a Hermite root vector of that same parameter (`isHermiteRoots_rootMap`), and all three
 entropies are then equal by `IsHermiteRoots.entropy_eq`.
 
-The Helton–Vinnikov assumption enters only through the *sign* of `G'`, that is through the
-weighted Fisher inequality: `#print axioms` reports `sorryAx` for
-`deriv_entropyDefect_nonpos`, `antitoneOn_entropyDefect`, `entropy_concave` and
-`entropy_concave_eq_iff`, and for nothing else in the file — the flow identity, the derivative,
-the continuity at `0` and the limit at infinity are all unconditional.
+The determinantal pencil enters only through the *sign* of `G'`, that is through the weighted
+Fisher inequality, and since `records/20260921_131407` (H6) that pencil is the **Hermitian**
+one, which is proved. So `#print axioms` reports no `sorryAx` for `deriv_entropyDefect_nonpos`,
+`antitoneOn_entropyDefect`, `entropy_concave` or `entropy_concave_eq_iff`, nor for anything
+else in the file — the flow identity, the derivative, the continuity at `0` and the limit at
+infinity never needed a pencil at all.
 -/
 
 open Polynomial Finset Filter Topology

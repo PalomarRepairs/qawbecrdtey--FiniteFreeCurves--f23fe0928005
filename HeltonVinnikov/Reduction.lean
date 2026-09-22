@@ -36,7 +36,10 @@ of `y`, which is the first argument of `Represents`, so `Statement.lean` returns
 
 ## Rehomogenising
 
-`represents_of_forall_charpoly` goes back. Homogeneity is available as
+`representsOver_of_forall_charpoly` goes back, over any `ℝ`-algebra `R` that is a domain: the
+real symmetric case `R = ℝ` (`represents_of_forall_charpoly`) and the Hermitian case `R = ℂ`
+(`HeltonVinnikov/HermitianStatement.lean`) are its two instances, and nothing in the proof knows
+which — the parameters `(y, t)` stay real and only the matrices move. Homogeneity is available as
 `IsMonicTernaryForm.scaleRoots`: `h (cy) (ct) = (h y t).scaleRoots c`, matched on the matrix
 side by `Matrix.charpoly_smul`: `(c • M).charpoly = M.charpoly.scaleRoots c`. Every
 `(y, t)` with `t ≠ 0` is `t · (y / t, 1)`, and every `(y, 0)` is `y · (1, 0)`, so the two
@@ -46,8 +49,10 @@ no scaling reaches from `t = 1` (scaling preserves the line `t = 0`).
 That one point is settled by a density argument in `t`: for `t ≠ 0` the first case already
 gives `h 1 t = (A + t • B).charpoly`, and both sides have coefficients that are *polynomial
 functions* of `t` — on the left by the homogeneous witness `Pₘ`, on the right by
-`Matrix.charpoly_add_smul_eq_map`. Two real polynomials agreeing off a point agree everywhere,
-so the identity extends to `t = 0`, i.e. `A.charpoly = h 1 0`.
+`Matrix.charpoly_add_smul_eq_map`. Two polynomials over the domain `R` agreeing on the infinitely
+many points `algebraMap ℝ R t`, `t ≠ 0`, agree everywhere, so the identity extends to `t = 0`,
+i.e. `A.charpoly = (h 1 0).map (algebraMap ℝ R)`. (`algebraMap ℝ R` is injective because `ℝ` is
+a field and `R` is nontrivial, so no hypothesis beyond `IsDomain R` is needed.)
 -/
 
 open Polynomial FiniteFree
@@ -103,50 +108,73 @@ theorem exists_bivariate (hform : IsMonicTernaryForm n h) :
   ext m
   rw [Polynomial.coeff_map, hfcoeff, Polynomial.coe_evalRingHom, hpeval m y]
 
-/-- Rehomogenisation: a symmetric pencil whose fiber at `t = 1` is `h y 1` for every `y`
-represents the whole form. -/
-theorem represents_of_forall_charpoly (hform : IsMonicTernaryForm n h)
-    {A B : Matrix (Fin n) (Fin n) ℝ} (hAB : ∀ y : ℝ, (y • A + B).charpoly = h y 1) :
-    Represents A B h := by
-  have key : ∀ y t : ℝ, t ≠ 0 → (y • A + t • B).charpoly = h y t := by
+/-- **Rehomogenisation**, over an `ℝ`-algebra that is a domain: a pencil over `R` whose fiber at
+`t = 1` is the image of `h y 1` for every `y` represents the whole form. The real symmetric case
+(`represents_of_forall_charpoly`) and the Hermitian case `R = ℂ` are its two instances; nothing
+in the proof knows which. -/
+theorem representsOver_of_forall_charpoly {R : Type*} [CommRing R] [IsDomain R] [Algebra ℝ R]
+    (hform : IsMonicTernaryForm n h) {A B : Matrix (Fin n) (Fin n) R}
+    (hAB : ∀ y : ℝ, (y • A + B).charpoly = (h y 1).map (algebraMap ℝ R)) :
+    RepresentsOver R A B h := by
+  have hinj : Function.Injective (algebraMap ℝ R) := (algebraMap ℝ R).injective
+  have hlc : ∀ y t : ℝ, algebraMap ℝ R (h y t).leadingCoeff ≠ 0 := fun y t ↦ by
+    rw [(hform.monic y t).leadingCoeff, map_one]
+    exact one_ne_zero
+  have key : ∀ y t : ℝ, t ≠ 0 → (y • A + t • B).charpoly = (h y t).map (algebraMap ℝ R) := by
     intro y t ht
     have hyt : t * (y / t) = y := by field_simp
     have hscale : h y t = (h (y / t) 1).scaleRoots t := by
       have hs := hform.scaleRoots t (y / t) 1
       rwa [hyt, mul_one] at hs
-    rw [hscale, ← hAB (y / t), ← Matrix.charpoly_smul, smul_add, smul_smul, hyt]
-  have hA0 : A.charpoly = h 1 0 := by
+    rw [hscale, Polynomial.map_scaleRoots _ _ _ (hlc (y / t) 1), ← hAB (y / t),
+      ← Matrix.charpoly_smul, algebraMap_smul, smul_add, smul_smul, hyt]
+  have hA0 : A.charpoly = (h 1 0).map (algebraMap ℝ R) := by
     choose P _ hPeval using hform.homogeneous
     ext m
-    set q₁ : ℝ[X] := (A.map C + (X : ℝ[X]) • B.map C).charpoly.coeff m with hq₁
-    set q₂ : ℝ[X] := MvPolynomial.aeval ![1, Polynomial.X] (P m) with hq₂
-    have he₁ : ∀ t : ℝ, q₁.eval t = ((A + t • B).charpoly).coeff m := by
+    set q₁ : R[X] := (A.map C + (X : R[X]) • B.map C).charpoly.coeff m with hq₁
+    set q₂ : R[X] := (MvPolynomial.aeval ![1, Polynomial.X] (P m) : ℝ[X]).map (algebraMap ℝ R)
+      with hq₂
+    have he₁ : ∀ t : R, q₁.eval t = ((A + t • B).charpoly).coeff m := by
       intro t
       rw [hq₁, Matrix.charpoly_add_smul_eq_map A B t, Polynomial.coeff_map,
         Polynomial.coe_evalRingHom]
-    have he₂ : ∀ t : ℝ, q₂.eval t = (h 1 t).coeff m := by
+    have he₂ : ∀ t : ℝ, q₂.eval (algebraMap ℝ R t) = algebraMap ℝ R ((h 1 t).coeff m) := by
       intro t
       have harg :
           (fun i ↦ Polynomial.eval t ((![1, Polynomial.X] : Fin 2 → ℝ[X]) i)) = ![1, t] := by
         funext i
         fin_cases i <;> simp
-      rw [hq₂, MvPolynomial.eval_aeval, harg, hPeval m 1 t]
+      rw [hq₂, Polynomial.eval_map, Polynomial.eval₂_at_apply, MvPolynomial.eval_aeval, harg,
+        hPeval m 1 t]
     have hq : q₁ = q₂ := by
-      refine Polynomial.eq_of_infinite_eval_eq _ _ ?_
-      refine Set.Infinite.mono (fun t ht ↦ ?_) ((Set.finite_singleton (0 : ℝ)).infinite_compl)
-      simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at ht
-      have hkey := key 1 t ht
+      refine Polynomial.eq_of_infinite_eval_eq _ _ (Set.Infinite.mono ?_
+        ((Set.infinite_image_iff hinj.injOn).2 ((Set.finite_singleton (0 : ℝ)).infinite_compl)))
+      rintro _ ⟨t, ht, rfl⟩
+      change Polynomial.eval _ q₁ = Polynomial.eval _ q₂
+      rw [he₁ (algebraMap ℝ R t), he₂ t, algebraMap_smul]
+      have hkey := key 1 t (by simpa using ht)
       rw [one_smul] at hkey
-      change Polynomial.eval t q₁ = Polynomial.eval t q₂
-      rw [he₁ t, he₂ t, hkey]
+      rw [hkey, Polynomial.coeff_map]
     have e₁ : A.charpoly.coeff m = q₁.eval 0 := by rw [he₁ 0]; simp
-    rw [e₁, hq, he₂ 0]
+    have e₂ : q₂.eval 0 = algebraMap ℝ R ((h 1 0).coeff m) := by
+      have h0 := he₂ 0
+      rwa [map_zero] at h0
+    rw [Polynomial.coeff_map, e₁, hq, e₂]
   intro y t
   rcases eq_or_ne t 0 with rfl | ht
   · have h1 : h y 0 = (h 1 0).scaleRoots y := by
       have hs := hform.scaleRoots y 1 0
       rwa [mul_one, mul_zero] at hs
-    rw [zero_smul, add_zero, h1, ← hA0, Matrix.charpoly_smul]
+    rw [zero_smul, add_zero, h1, Polynomial.map_scaleRoots _ _ _ (hlc 1 0), ← hA0,
+      ← Matrix.charpoly_smul, algebraMap_smul]
   · exact key y t ht
+
+/-- Rehomogenisation: a symmetric pencil whose fiber at `t = 1` is `h y 1` for every `y`
+represents the whole form. This is `representsOver_of_forall_charpoly` at `R = ℝ`. -/
+theorem represents_of_forall_charpoly (hform : IsMonicTernaryForm n h)
+    {A B : Matrix (Fin n) (Fin n) ℝ} (hAB : ∀ y : ℝ, (y • A + B).charpoly = h y 1) :
+    Represents A B h :=
+  representsOver_real_iff.1 (representsOver_of_forall_charpoly hform fun y ↦ by
+    rw [hAB y, Algebra.algebraMap_self, Polynomial.map_id])
 
 end HeltonVinnikov

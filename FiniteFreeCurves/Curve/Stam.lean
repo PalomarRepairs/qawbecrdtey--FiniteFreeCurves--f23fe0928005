@@ -27,12 +27,12 @@ simple root vectors and passing to the limit. Here no limit is needed: the one-s
 `invFisher_le_invFisher_rootMap` is the same contraction argument with the second velocity set
 to `0`.
 
-**Every mathematical statement in this file rests on the Helton–Vinnikov assumption.** The
-contraction goes through `defect_nonneg`, which needs a symmetric pencil to *exist*, so
-`#print axioms` reports `sorryAx` for `sum_sq_jacobian_le`, `weighted_score_contraction`,
-`invFisher_le_invFisher_rootMap` and `stam`. The only unconditional declarations are the two
-arithmetic lemmas `inv_add_inv_le_iff` and `inv_add_inv_eq_iff`, which say what the optimal
-weights do and mention no object of this project at all.
+**Everything in this file is unconditional.** The contraction goes through `defect_nonneg`,
+which used to need the *real symmetric* pencil of the Helton–Vinnikov assumption to exist;
+since `records/20260921_131407` (H6) it goes through the **Hermitian** pencil, which is proved
+(`FiniteFree.heltonVinnikovHermitian`), so `#print axioms` reports no `sorryAx` for
+`sum_sq_jacobian_le`, `weighted_score_contraction`, `invFisher_le_invFisher_rootMap` or `stam`,
+nor for the two arithmetic lemmas `inv_add_inv_le_iff` and `inv_add_inv_eq_iff`.
 
 Two shapes are weaker than the paper's. The contraction is stated with `∑ᵢ uᵢ = 0` rather than
 with `w = u ⊕ v ∈ 𝒱` (paper eq. (24), `separatelyCentered`): the second half `∑ᵢ vᵢ = 0` of

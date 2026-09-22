@@ -40,13 +40,12 @@ theorem sum_sq_jacobian_eq_iff (hα : Function.Injective α) (hβ : Function.Inj
 \end{lstlisting}
 \deps{Milestones~\ms{ms:defect-split}, \ms{ms:stam}, \ms{ms:split}, \ms{ms:splitlocus},
 \ms{ms:conv-additivity}.}\\
-\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
-Milestone~\ms{ms:hv-hanselka} --- which only \lean{sum_sq_jacobian_eq_iff} uses, and only in
-its forward direction, through \lean{defect_eq_zero_iff}. The two halves that say that $1$
-\emph{is} a singular value, \lean{jacobian_balance} and \lean{sum_sq_jacobian_balance}, are
-unconditional, and \lean{#print axioms} reports \lean{sorryAx} for
-\lean{sum_sq_jacobian_eq_iff} and for nothing else in
-\file{FiniteFreeCurves/Curve/SingularDirection.lean}}{records/20260919_154912}
+\statusdone{all of it, in \file{FiniteFreeCurves/Curve/SingularDirection.lean}, and
+\emph{unconditional} --- \lean{#print axioms} reports no \lean{sorryAx} for any declaration of
+the file. It did until \file{records/20260921_131407} (H6): \lean{sum_sq_jacobian_eq_iff} used
+\cref{thm:hv} in its forward direction, through \lean{defect_eq_zero_iff}, which now rests on
+the \emph{Hermitian} Helton--Vinnikov theorem instead, and that one is
+proved}{records/20260919_154912}
 \end{milestone}
 
 \begin{leannote}

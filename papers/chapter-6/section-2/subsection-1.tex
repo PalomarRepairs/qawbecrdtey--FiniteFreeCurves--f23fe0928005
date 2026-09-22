@@ -56,12 +56,13 @@ theorem inv_add_inv_eq_iff {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) 
     (A⁻¹ + B⁻¹) ^ 2 * C = (A⁻¹) ^ 2 * A + (B⁻¹) ^ 2 * B ↔ C⁻¹ = A⁻¹ + B⁻¹
 \end{lstlisting}
 \deps{Milestones~\ms{ms:info}, \ms{ms:transport}, \ms{ms:defect}; \cref{cor:fujie-simple}.}\\
-\statusreduced{\cref{thm:hv}, through Milestone~\ms{ms:defect}; the four mathematical
-declarations, in \file{FiniteFreeCurves/Curve/Stam.lean}. The two arithmetic lemmas
+\statusdone{all six, and all unconditional since \file{records/20260921_131407} (H6) made
+Milestone~\ms{ms:defect}'s inequality rest on the Hermitian pencil; the four mathematical
+declarations are in \file{FiniteFreeCurves/Curve/Stam.lean}. The two arithmetic lemmas
 \lean{inv_add_inv_le_iff} and \lean{inv_add_inv_eq_iff} --- which say what the optimal weights
-do, and mention no object of this project --- are unconditional; they were extracted from the
-proof of \lean{stam} in \file{records/20260921_003521}, when \cref{ssec:eq-stam} needed the
-\lean{=} form}{records/20260919_091713}
+do, and mention no object of this project --- were unconditional from the start; they were
+extracted from the proof of \lean{stam} in \file{records/20260921_003521}, when
+\cref{ssec:eq-stam} needed the \lean{=} form}{records/20260919_091713}
 \end{milestone}
 
 \begin{leannote}

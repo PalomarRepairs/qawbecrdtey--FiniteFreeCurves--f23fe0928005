@@ -3,8 +3,10 @@ module
 public import FiniteFreeCurves.Polynomial.RootVector
 public import ToMathlib.Algebra.Polynomial.BigOperators
 public import ToMathlib.Analysis.Matrix.Spectrum
+public import ToMathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import ToMathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+
+import Mathlib.Tactic.LinearCombination
 
 @[expose] public section
 
@@ -40,21 +42,35 @@ formally real field — this is exactly "a nonzero real symmetric matrix is not 
 coefficient-free form. A bound of `2` on the degree of the left-hand side therefore bounds every
 entry by `1`.
 
-The identity `sum_sq_apply_eq_charpoly_coeff` is false for `n ≤ 1`: for `n = 1` it reads
+The identity itself, `trace_mul_self_eq_charpoly_coeff`, is Newton's `p₂ = e₁² - 2e₂` and is
+stated for a *Hermitian* matrix over any `RCLike` field, because the Hermitian chain
+(`HeltonVinnikov/HermitianDegree.lean`) needs exactly the same identity over `ℂ` and the proof
+does not know the difference: `Matrix.IsHermitian.charpoly_eq` exhibits the characteristic
+polynomial as `P_γ` for the (real) eigenvalues in both cases.
+`sum_sq_apply_eq_charpoly_coeff` is its case `𝕜 = ℝ`, where `Matrix.IsSymm` is
+`Matrix.IsHermitian` and `trace (M²)` is the squared Frobenius norm.
+
+The identity is false for `n ≤ 1`: for `n = 1` it reads
 `s² = s² + 2s` and for `n = 0` it reads `0 = -1`, since `n - 1` and `n - 2` both truncate to `0`.
-It therefore carries the hypothesis `2 ≤ n`, and `natDegree_le_one_of_isSymm` dispatches `n ≤ 1`
-separately (through `Matrix.trace_eq_neg_charpoly_coeff` for `n = 1`, vacuously for `n = 0`).
+It therefore carries the hypothesis `2 ≤ n`, and `natDegree_le_one_of_lt_two` dispatches `n ≤ 1`
+separately (through `Matrix.charpoly_fin_one` for `n = 1`, vacuously for `n = 0`) — with no
+hypothesis on the matrix at all, over any commutative ring, so that the Hermitian form of the
+corollary shares it. Its statement mentions only Mathlib's objects, but it is not a `ToMathlib/`
+lemma: it is the degenerate case of Hanselka's Corollary 6.2 and says nothing outside it. What
+*was* general in it, `Matrix.charpoly_fin_one` — the missing companion of Mathlib's own
+`charpoly_fin_two` — has been extracted to
+`ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean`, which is where `charpoly_fin_two` itself
+is destined.
 
 ## Imports
 
 The sum of the squared eigenvalues is obtained from `Matrix.IsHermitian.eigenvalues` and
-`ToMathlib`'s `trace_mul_self_eq_sum_sq_eigenvalues`, *not* from the main library's
+`ToMathlib`'s `trace_pow_eq_sum_eigenvalues_pow`, *not* from the main library's
 `FiniteFree.sum_sq_sortedRoots_charpoly`: the latter is phrased with `sortedRoots` and lives in
 `FiniteFreeCurves/Curve/Pencil.lean`, a module of the curve chapter that this subproject must
-not depend on. (That shared step used to be spelled out at both sites; it is now the one
-`ToMathlib` lemma both of them call.) Only the foundational `Polynomial/RootVector.lean` is
+not depend on. Only the foundational `Polynomial/RootVector.lean` is
 imported from the main library, for Vieta's formulas `coeff_rootPoly_succ` and
-`two_mul_coeff_rootPoly` — which is also why the two theorems below stay here although their
+`two_mul_coeff_rootPoly` — which is also why the theorems below stay here although their
 *statements* mention only Mathlib's objects: their proofs run through `FiniteFree.rootPoly`,
 this project's vocabulary, and moving them would mean reproving them through Mathlib's
 `Multiset.prod_X_sub_C_coeff`.
@@ -64,30 +80,54 @@ open Polynomial
 
 namespace HeltonVinnikov
 
+/-- **The Frobenius identity for a Hermitian matrix**: `trace (S²)` is read off the two top
+coefficients of the characteristic polynomial, `tr (S²) = c₁² - 2c₂` for `c₁ = coeff (n-1)` and
+`c₂ = coeff (n-2)`. It is Newton's identity `p₂ = e₁² - 2e₂` for the eigenvalues, which are
+real and which `Matrix.IsHermitian.charpoly_eq` exhibits as the roots of the characteristic
+polynomial. The hypothesis `2 ≤ n` cannot be dropped — for `n = 1` the right-hand side is
+`S₀₀² + 2S₀₀`, since `n - 1` and `n - 2` both truncate to `0`. -/
+theorem trace_mul_self_eq_charpoly_coeff {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} (hn : 2 ≤ n)
+    {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian) :
+    (S * S).trace = S.charpoly.coeff (n - 1) ^ 2 - 2 * S.charpoly.coeff (n - 2) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by lia⟩
+  have hchar : S.charpoly = FiniteFree.rootPoly fun i ↦ (hS.eigenvalues i : 𝕜) := hS.charpoly_eq
+  have h1 : S.charpoly.coeff (m + 1) = -∑ i, (hS.eigenvalues i : 𝕜) := by
+    rw [hchar, FiniteFree.coeff_rootPoly_succ]
+  have h2 : 2 * S.charpoly.coeff m
+      = (∑ i, (hS.eigenvalues i : 𝕜)) ^ 2 - ∑ i, (hS.eigenvalues i : 𝕜) ^ 2 := by
+    rw [hchar, FiniteFree.two_mul_coeff_rootPoly]
+  have h3 : (S * S).trace = ∑ i, (hS.eigenvalues i : 𝕜) ^ 2 := by
+    rw [← pow_two, hS.trace_pow_eq_sum_eigenvalues_pow 2]
+  simp only [show m + 2 - 1 = m + 1 from rfl, show m + 2 - 2 = m from rfl]
+  rw [h1, h3]
+  linear_combination h2
+
 /-- The squared Frobenius norm of a real symmetric matrix, read off the two top coefficients of
-its characteristic polynomial: `∑ᵢⱼ Sᵢⱼ² = c₁² - 2c₂` for `c₁ = coeff (n-1)`, `c₂ = coeff (n-2)`.
-The hypothesis `2 ≤ n` cannot be dropped — for `n = 1` the right-hand side is `S₀₀² + 2S₀₀`. -/
+its characteristic polynomial: `∑ i j, Sᵢⱼ² = c₁² - 2c₂` for `c₁ = coeff (n-1)`, `c₂ = coeff (n-2)`.
+This is `trace_mul_self_eq_charpoly_coeff` at `𝕜 = ℝ`, where `Matrix.IsSymm` is
+`Matrix.IsHermitian` and `trace (S²)` is the sum of the squares of the entries. -/
 theorem sum_sq_apply_eq_charpoly_coeff {n : ℕ} (hn : 2 ≤ n) {S : Matrix (Fin n) (Fin n) ℝ}
     (hS : S.IsSymm) :
     ∑ i, ∑ j, S i j ^ 2 = S.charpoly.coeff (n - 1) ^ 2 - 2 * S.charpoly.coeff (n - 2) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by lia⟩
-  have hH : S.IsHermitian := Matrix.isHermitian_iff_isSymm.2 hS
-  set r := hH.eigenvalues with hr
-  have hroots : S.charpoly.roots = Multiset.map r Finset.univ.val := by
-    rw [hH.roots_charpoly_eq_eigenvalues, RCLike.ofReal_real_eq_id, Function.id_comp]
-  have hchar : FiniteFree.rootPoly r = S.charpoly := by
-    rw [FiniteFree.rootPoly_eq_multiset_prod, ← hroots]
-    conv_rhs => rw [hH.splits_charpoly.eq_prod_roots]
-    rw [(Matrix.charpoly_monic S).leadingCoeff, map_one, one_mul]
-  have h1 : S.charpoly.coeff (m + 1) = -∑ i, r i := by
-    rw [← hchar, FiniteFree.coeff_rootPoly_succ]
-  have h2 : 2 * S.charpoly.coeff m = (∑ i, r i) ^ 2 - ∑ i, r i ^ 2 := by
-    rw [← hchar, FiniteFree.two_mul_coeff_rootPoly]
-  have h3 : ∑ i, r i ^ 2 = ∑ i, ∑ j, S i j ^ 2 := by
-    rw [← Matrix.IsSymm.trace_mul_self hS, hH.trace_mul_self_eq_sum_sq_eigenvalues, hr]
-  simp only [show m + 2 - 1 = m + 1 from rfl, show m + 2 - 2 = m from rfl]
-  rw [h1]
-  linarith [h2, h3]
+  rw [← hS.trace_mul_self]
+  exact trace_mul_self_eq_charpoly_coeff hn (Matrix.isHermitian_iff_isSymm.2 hS)
+
+/-- The degree bound in dimension `n < 2`, where it needs neither symmetry nor positivity: the
+only entry of a `1 × 1` matrix is minus the constant coefficient of its characteristic
+polynomial, and a `0 × 0` matrix has no entry. Shared by the symmetric and the Hermitian form
+of Hanselka's Corollary 6.2, which differ only above it. -/
+theorem natDegree_le_one_of_lt_two {R : Type*} [CommRing R] {n : ℕ} (hn : n < 2)
+    {M : Matrix (Fin n) (Fin n) R[X]} (h₁ : (M.charpoly.coeff (n - 1)).natDegree ≤ 1)
+    (i j : Fin n) : (M i j).natDegree ≤ 1 := by
+  match n, hn, M, h₁, i, j with
+  | 0, _, _, _, i, _ => exact i.elim0
+  | 1, _, M, h₁, i, j =>
+    have h00 : M 0 0 = -M.charpoly.coeff 0 := by
+      rw [Matrix.charpoly_fin_one]; simp
+    obtain rfl : i = 0 := Subsingleton.elim _ _
+    obtain rfl : j = 0 := Subsingleton.elim _ _
+    rw [h00, natDegree_neg]
+    simpa using h₁
 
 /-- **Hanselka Corollary 6.2**: a symmetric matrix over `ℝ[x]` whose characteristic polynomial
 has total degree `n` — the coefficient of `tⁿ⁻¹` linear and that of `tⁿ⁻²` quadratic is already
@@ -97,17 +137,7 @@ theorem natDegree_le_one_of_isSymm {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ[X]}
     (h₂ : (M.charpoly.coeff (n - 2)).natDegree ≤ 2) (i j : Fin n) :
     (M i j).natDegree ≤ 1 := by
   rcases lt_or_ge n 2 with hn | hn
-  · match n, hn, M, h₁, h₂, i, j with
-    | 0, _, _, _, _, i, _ => exact i.elim0
-    | 1, _, M, h₁, _, i, j =>
-      have htr : M.trace = -M.charpoly.coeff 0 := by
-        simpa using Matrix.trace_eq_neg_charpoly_coeff M
-      have h00 : M 0 0 = -M.charpoly.coeff 0 := by
-        rw [← htr, Matrix.trace_fin_one]
-      obtain rfl : i = 0 := Subsingleton.elim _ _
-      obtain rfl : j = 0 := Subsingleton.elim _ _
-      rw [h00, natDegree_neg]
-      simpa using h₁
+  · exact natDegree_le_one_of_lt_two hn h₁ i j
   · have key : ∑ i, ∑ j, M i j ^ 2
         = M.charpoly.coeff (n - 1) ^ 2 - 2 * M.charpoly.coeff (n - 2) := by
       refine Polynomial.funext fun a ↦ ?_

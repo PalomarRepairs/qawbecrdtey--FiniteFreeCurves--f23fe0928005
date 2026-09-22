@@ -35,9 +35,10 @@ to its parameter (`IsHermiteRoots.entropyPower_eq`), so `τ_α/A = τ_β/B`.
 
 `invFisher_eq_iff_entropyPower_eq` is paper Theorem 1.5 proper: the two equality cases have the
 same answer, so equality in the Stam inequality and equality in the entropy-power inequality
-hold for the same pairs of inputs. The three main statements rest on the Helton–Vinnikov
-assumption, through entropy concavity and through Proposition 4.1, so `#print axioms` reports
-`sorryAx` for `entropyPower_add_le`, `entropyPower_eq_iff` and
+hold for the same pairs of inputs. The three main statements go through entropy concavity and
+through Proposition 4.1, hence through a determinantal pencil; since
+`records/20260921_131407` (H6) that pencil is the **Hermitian** one, which is proved, so
+`#print axioms` reports no `sorryAx` for `entropyPower_add_le`, `entropyPower_eq_iff` or
 `invFisher_eq_iff_entropyPower_eq`. The six preparatory lemmas — the normalisation
 `entropy_inv_sqrt_entropyPower_smul`, eq. (63) itself `rootMap_sqrt_smul_inv_sqrt_smul`, the
 positivity `entropyPower_add_pos` of the scale factor `A + B` and the weights
