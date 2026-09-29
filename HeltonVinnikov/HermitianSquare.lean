@@ -18,8 +18,8 @@ closure of `B` in it. The conclusion here is
 
 (`exists_conj_mul_eq_complexCodifferent`) — a *Hermitian* square, where the real route needs
 `Δ = c I²` with `c` a sum of squares (`exists_spanSingleton_mul_sq_eq_codifferent`) and pays for
-it with Hanselka's Theorem 4.1, the 2-divisibility of a class group, which is the package's only
-`sorry`. **Nothing here is conditional.**
+it with Hanselka's Theorem 4.1, the 2-divisibility of a class group, which was the package's
+only `sorry` until G6 of `records/20260922_013530` proved it. **Nothing here is conditional.**
 
 The reason for the asymmetry is Hanselka's thesis (Konstanz 2015), Theorem 2.4: a divisor class
 is in the image of `h = 1 + *` when the divisor is `*`-invariant and even at the `*`-fixed

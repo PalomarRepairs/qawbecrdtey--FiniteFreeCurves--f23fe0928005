@@ -20,9 +20,10 @@ The theorem is older and independently known (Dubrovin 1985; Vinnikov 1993; Plau
 2013; Grinshpan–Kaliuzhnyi-Verbovetskyi–Vinnikov–Woerdeman 2016); Hanselka sketches the
 Hermitian variant in §7 of his thesis. It is *not* the Helton–Vinnikov theorem
 (`FiniteFree.heltonVinnikov`, `HeltonVinnikov/Statement.lean`), whose conclusion is a real
-**symmetric** pencil and which still rests on Hanselka's Theorem 4.1, the package's single
-`sorry`. The two statements therefore coexist: the subproject rule forbids a second copy of an
-*assumption*, and this is a different theorem with its own proof, not a copy.
+**symmetric** pencil and which rests on Hanselka's Theorem 4.1 — the package's single `sorry`
+until G6 of `records/20260922_013530` proved it. The two statements therefore coexist: the
+subproject rule forbids a second copy of the interface statement, and this is a different
+theorem with its own proof, not a copy.
 
 What it buys is the defect identity of paper Theorem 1.1: every step of
 `FiniteFreeCurves/Curve/Defect.lean` below `defect_eq_offDiagEnergy` works for a Hermitian

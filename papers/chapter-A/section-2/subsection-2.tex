@@ -18,6 +18,13 @@ The book is part of the project, and the following rules keep it truthful.
   \file{HeltonVinnikov.lean}). A file that is not reachable from a root module is not built.
   The two modules of \file{comparator/} are the root modules of libraries of their own, and are
   the exception that is outside \lean{defaultTargets} on purpose.
+\item The statement map of \cref{ssec:tables-statements} is repeated, with fully qualified names,
+  in \file{formalization.yaml} at the repository root, which also names the headline results
+  and the Comparator theorems that check them (\cref{sec:tables-files}). A change to the table,
+  to a declaration the file names, or to \file{comparator/config.json} changes the file in the
+  same session. \file{tools/check-formalization-yaml.py} fails otherwise: when a name in the
+  table's Lean column is missing from the file, when a name the file gives is not declared where
+  it says, or when a theorem of the configuration has no entry.
 \item Milestone boxes are referred to by label (\lean{\ms{ms:...}}), never by a hard-coded
   number; a new box gets a label when it is created.
 \item \Cref{fig:deps} is derived from the ``Depends on'' lines of the milestone boxes: one node

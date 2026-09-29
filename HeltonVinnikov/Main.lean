@@ -38,10 +38,10 @@ Sylvester by approximation), hence so is `Tr(c y y) = ∑ Tr((cᵢ y) (cᵢ y))`
 that is nonnegative in `ℝ⸨x⸩` has a nonnegative constant coefficient.
 
 What is left over is Hanselka's Theorem 4.1, `IsClassGroupDivisible`: the `2`-divisibility of
-the class group of the complexified curve, which needs Jacobians and is the one input of the
-chain that Mathlib cannot support. `hanselka_of_isClassGroupDivisible` proves Hanselka's theorem
-from it, and `HeltonVinnikov/Hanselka.lean`, where the subproject's single `sorry` now lives,
-supplies it.
+the class group of the complexified curve, the one input of the chain that needs the geometry
+of the curve. `hanselka_of_isClassGroupDivisible` proves Hanselka's theorem from it, and
+`HeltonVinnikov/Hanselka.lean` supplies it from the divisibility of the Jacobian
+(`FunctionField.isPicZeroDivisible`, proved in `ToMathlib/NumberTheory/FunctionField/`).
 -/
 
 namespace HeltonVinnikov
@@ -57,8 +57,11 @@ set_option synthInstance.maxHeartbeats 1000000 in
 the class group of `B[i]`, the coordinate ring of the complexified normalized curve, is
 `2`-divisible — every class is a square. Hanselka deduces it from the surjectivity of
 multiplication by `2` on the Jacobian of a smooth projective curve over `ℂ`, which Mathlib has
-no vocabulary for; it is therefore the one statement of this subproject that is assumed, in
-`HeltonVinnikov/Hanselka.lean`. -/
+no vocabulary for; it is stated here as a predicate and **proved** in
+`HeltonVinnikov/Hanselka.lean` (`HeltonVinnikov.classGroupDivisible`), from the divisibility of
+the Jacobian built in `ToMathlib/NumberTheory/FunctionField/` (`FunctionField.isPicZeroDivisible`).
+It was the one statement of this subproject that was assumed until G6 of
+`records/20260922_013530`. -/
 def IsClassGroupDivisible : Prop :=
   ∀ (f : ℝ[X][X]) [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
     [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]

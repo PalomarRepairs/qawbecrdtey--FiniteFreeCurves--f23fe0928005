@@ -1,6 +1,9 @@
-\subsection{The single assumption}\label{ssec:hv-interface}
+\subsection{The single statement}\label{ssec:hv-interface}
 
-\begin{assumption}{Helton--Vinnikov theorem}
+This was the project's third and last assumption; it is now a proved milestone (the orange box
+of the first draft has become a blue one, following the rule of \cref{ssec:tables-maintenance}).
+
+\begin{milestone}[label=ms:hv-thm]{Helton--Vinnikov theorem}{HeltonVinnikov/Statement.lean}
 \begin{lstlisting}
 /-- A family `h : ℝ → ℝ → ℝ[X]` is a ternary form of degree `n` in `(x, y, t)`, monic in `x`:
 each `h y t` is monic of degree `n`, and its coefficient of `Xᵐ` is a homogeneous polynomial of
@@ -22,19 +25,30 @@ Files: \lean{IsMonicTernaryForm} and \lean{Represents} in
 \file{FiniteFreeCurves/Curve/TernaryForm.lean}
 (Milestone~\ms{ms:ternary}, the foundational layer of the main library that the subproject
 imports); \lean{heltonVinnikov} in \file{HeltonVinnikov/Statement.lean}.\\
-\statusreduced{Hanselka's theorem, Milestone~\ms{ms:hv-hanselka}}{records/20260917_160239}
-\end{assumption}
+\deps{Milestone~\ms{ms:ternary}; and, for the proof, Milestones~\ms{ms:hv-hanselka},
+\ms{ms:hv-degree} and \ms{ms:hv-reduction}.}\\
+\statusdonesessions{\lean{heltonVinnikov}, proved with no \lean{sorry}: from Hanselka's theorem
+(\file{records/20260917_160239}), which is proved from his Theorem 4.1
+(\file{records/20260917_180012}), which is proved in its turn
+(\file{records/20260922_013530}, G6)}{\file{records/20260917_160239},
+\file{records/20260917_180012}, \file{records/20260922_013530}}
+\end{milestone}
 
-The box is still orange, but it no longer holds a \lean{sorry}. Since
-\file{records/20260917_160239} the declaration \lean{heltonVinnikov} is \emph{proved}, from
-\lean{HeltonVinnikov.hanselka} (\cref{ssec:hv-plan}), and since
-\file{records/20260917_180012} that theorem is proved in its turn, so that the project's single
-remaining assumption is now \lean{HeltonVinnikov.classGroup_exists_pow_eq}, three layers
-down: Hanselka's Theorem 4.1, the divisibility of the class group of a smooth affine curve over
-an algebraically closed field. What this bought is the whole of \cref{ssec:hv-reduction}: the
-conversion between a homogeneous family and a bivariate polynomial, and the degree argument that
-turns a polynomial matrix into a linear pencil, are no longer part of what is assumed. The
-statement above, and therefore every consumer, is unchanged.
+The box lost its \lean{sorry} in three steps, each moving the assumption one layer down, and
+the last removed it. Since \file{records/20260917_160239} the declaration \lean{heltonVinnikov}
+is \emph{proved}, from \lean{HeltonVinnikov.hanselka} (\cref{ssec:hv-plan}) --- what that bought
+is the whole of \cref{ssec:hv-reduction}: the conversion between a homogeneous family and a
+bivariate polynomial, and the degree argument that turns a polynomial matrix into a linear
+pencil, stopped being part of what was assumed. Since \file{records/20260917_180012} that
+theorem is proved in its turn, from Hanselka's Theorem 4.1 --- first in its ring-theoretic form,
+\lean{classGroup_exists_pow_eq} (since the code review after G7
+\lean{ClassGroup.exists_pow_eq_of_isAlgClosed}, in \file{ToMathlib/}), and from
+\file{records/20260922_013530} in its geometric form,
+the divisibility of the Jacobian of a curve over an algebraically closed field of characteristic
+zero. And since G6 of that same record the geometric form is a theorem,
+\lean{FunctionField.isPicZeroDivisible}, proved by the dimension count of \cref{ssec:outlook-hv};
+the package has no \lean{sorry}. The statement above, and therefore every consumer, was
+unchanged throughout.
 
 \begin{leannote}
 The form is represented as a family of univariate polynomials with polynomial, homogeneous

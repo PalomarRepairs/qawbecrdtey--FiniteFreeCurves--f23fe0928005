@@ -45,30 +45,32 @@ kernel in a different process, built from a different Lean version, that never m
 |---|---|
 | `Challenge.lean` | the statements, each `:= sorry`. The trusted half: this is what the repository claims |
 | `Solution.lean` | the same statements, each proved by one application of the library |
-| `config.json` | the fifteen unconditional results; permits `propext`, `Quot.sound`, `Classical.choice` |
-| `config-assumption.json` | the one result that rests on the package's `sorry`; permits `sorryAx` as well |
+| `config.json` | the sixteen headline results; permits `propext`, `Quot.sound`, `Classical.choice` |
 | `run.sh` | locates the tools and runs one config |
 
 `Challenge.lean` and `Solution.lean` are Lake libraries of this package (`lakefile.toml`), but
 deliberately **not** in `defaultTargets`: `Challenge.lean` is `sorry` throughout by design, and a
-plain `lake build` should stay free of `sorry` warnings that are not the package's one real gap.
+plain `lake build` should stay free of `sorry` warnings, the package itself having none.
 `run.sh` builds them itself.
 
-## The two configs
+## The config
 
-`config.json` names the fifteen results the repository's `README.md` advertises as proved:
+`config.json` names the sixteen results the repository's `README.md` advertises as proved:
 Walsh's theorem, Fujie's atom theorem, the Hermitian Helton–Vinnikov theorem, paper Theorem 1.1
-(eqs. (9) Hermitian, (10), (34)), Theorem 1.2 (eqs. (11), (12)), Corollary 1.3, Corollary 3.2,
-Theorem 1.5 (both halves and their agreement) and Theorem 1.6 (one fiber, and eq. (16)). Its
-permitted axioms are Lean's three standard ones, so a run that succeeds *is* the claim that none
-of these touches the package's `sorry`.
+(eq. (9) in both its Hermitian and its real symmetric form, (10), (34)), Theorem 1.2 (eqs. (11),
+(12)), Corollary 1.3, Corollary 3.2, Theorem 1.5 (both halves and their agreement) and
+Theorem 1.6 (one fiber, and eq. (16)). Its permitted axioms are Lean's three standard ones, so a
+run that succeeds *is* the claim that none of these rests on anything else.
 
-`config-assumption.json` names the one statement that does: `theorem_1_1_eq_9_symmetric`, paper
-eq. (9) with a *real symmetric* pencil, which goes through Hanselka's Theorem 4.1
-(`HeltonVinnikov.classGroup_exists_pow_eq`). It permits `sorryAx`, and its point is the
-complement of the other config's: it pins down that the assumption reaches exactly here. Adding
-a theorem to `config.json` whose proof reaches `sorryAx` makes the run fail, which is the
-intended behaviour — that is the invariant the two configs together enforce.
+Until G7 of `records/20260922_013530` there was a second configuration,
+`config-assumption.json`, holding `theorem_1_1_eq_9_symmetric` alone — paper eq. (9) with a
+*real symmetric* pencil, which goes through Hanselka's Theorem 4.1 — and permitting `sorryAx` as
+well, because that theorem was the package's single `sorry`; its point was to pin down that the
+assumption reached exactly there. G6 of the same record proved the theorem
+(`FunctionField.isPicZeroDivisible`, its geometric form: the Jacobian is a divisible group), and
+G7 folded the statement into `config.json` and deleted the second configuration. The invariant
+the split enforced still holds in the simpler form: a theorem whose proof reaches `sorryAx`
+cannot be added to `config.json` without making the run fail, which is the intended behaviour.
 
 ## Building the two tools
 
@@ -80,13 +82,15 @@ Lean version (it has to read this project's `.olean` files). Neither belongs in 
 ```sh
 mkdir -p ../.comparator-tools && cd ../.comparator-tools
 
-# lean4export, pinned to the last revision whose source targets Lean 4.33, built against
-# 4.33.1.  Its Export/Parse.lean is byte-identical to the revision comparator itself pins,
-# so the export format matches.
+# lean4export, at the revision whose own toolchain is Lean 4.34.0, with its toolchain
+# overridden to this project's Lean 4.34.1: it has to be built with the Lean that wrote the
+# .olean files it reads, no lean4export revision targets 4.34.1, and a patch release changes
+# nothing in the export.  Its Export/Parse.lean is byte-identical to the revision comparator
+# itself pins, so the export format matches.
 git clone https://github.com/leanprover/lean4export.git
 cd lean4export
-git checkout 15f6055e299a
-echo "leanprover/lean4:v4.33.1" > lean-toolchain
+git checkout 076e8e5
+echo leanprover/lean4:v4.34.1 > lean-toolchain
 lake build
 cd ..
 
@@ -104,7 +108,6 @@ to have the solution checked by two independent kernels.
 
 ```sh
 ./comparator/run.sh                                     # config.json
-./comparator/run.sh comparator/config-assumption.json
 ```
 
 from the repository root. A run rebuilds `Challenge` and `Solution`, exports each, compares,

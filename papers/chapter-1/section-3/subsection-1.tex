@@ -7,10 +7,12 @@ dependencies of a node are all of its ancestors, not only its direct predecessor
 kept although a chain implies them, because dropping them would misdescribe where the work is;
 the paragraph after next says which and why. The external
 theorems of \cref{ssec:intro-assumptions} each have a node of their own, and a subproject and a
-chapter of their own; an orange node is one that is still taken as an assumption. Walsh's and
-Fujie's theorems are drawn blue because they have been proved (\file{records/20260914_055709}
-and \file{records/20260914_150828}, \cref{ch:walsh,ch:fujie}); each keeps its node because the
-main library still reaches it only through its interface milestone in \cref{ch:conv}. The arrow
+chapter of their own; an orange node would be one that is still taken as an assumption, and
+there is none left. Walsh's and Fujie's theorems are drawn blue because they have been proved
+(\file{records/20260914_055709} and \file{records/20260914_150828}, \cref{ch:walsh,ch:fujie}),
+and so, since \file{records/20260922_013530}, is the Helton--Vinnikov theorem (\cref{ch:hv});
+each keeps its node because the main library still reaches it only through one interface
+milestone (in \cref{ch:conv} for the first two, in \cref{ch:defect} for the third). The arrow
 from Walsh to Fujie records that the proof of Fujie's theorem uses Walsh's. The graph is the
 reason for the ordering of the chapters of this book, and of the Lean files.
 
@@ -53,7 +55,7 @@ three moments (Milestone~\ms{ms:conv-additivity}) and their differentiated forms
 \lean{splitLocus} from the split node; from \cref{ch:defect} it borrows only the
 \emph{definition} \lean{defect}, and it uses nothing of Theorem~1.1 ---
 \lean{#print axioms} reports no \lean{sorryAx} for any of its declarations. An arrow from the
-defect node would therefore read as though it rested on the Helton--Vinnikov assumption, which
+defect node would therefore read as though it rested on the Helton--Vinnikov theorem, which
 it does not, and an arrow that stopped at the split node would hide the \lean{defect} it is
 stated with; the graph says nothing rather than either.
 
@@ -90,7 +92,7 @@ theorems. Their dependencies are in the milestone boxes: \ms{ms:hermite-quadratu
 \node[box] (tangent) at (0,4) {Thm~6.1 tangent convolution (Ch.~\ref{ch:collision})};
 \node[box] (strict)  at (2,4) {Thms 5.1--5.3 strict contraction (Ch.~\ref{ch:contraction})};
 \node[box] (curve)   at (3,4) {Curves $h_w$, hyperbolicity, pencil calculus (Ch.~\ref{ch:curve})};
-\node[ext] (hv)      at (4,4) {Helton--Vinnikov (Ch.~\ref{ch:hv})};
+\node[box] (hv)      at (4,4) {Helton--Vinnikov (Ch.~\ref{ch:hv})};
 \node[box] (geom)    at (1,5) {Thms 7.1--7.2, 7.4, Cor.~7.7 (Ch.~\ref{ch:geometry})};
 \node[box] (split)   at (2,5) {Lemmas 3.3--3.4, Thm~1.2 split classification (Ch.~\ref{ch:split})};
 \node[box] (cor13)   at (3,5) {Cor.~1.3 unit singular direction (Ch.~\ref{ch:split})};
@@ -121,8 +123,8 @@ theorems. Their dependencies are in the milestone boxes: \ms{ms:hermite-quadratu
 \draw[arr] (eq) -- (crit);
 \end{tikzpicture}
 \caption{Dependencies between the milestones, transitively reduced: an arrow implied by a chain
-of arrows is omitted, with the two exceptions explained in the text. Orange nodes are external
-theorems still taken as named assumptions;
-Walsh's and Fujie's theorems are external theorems that have been proved, so they are blue.}
+of arrows is omitted, with the two exceptions explained in the text. An orange node would be an
+external theorem still taken as a named assumption; all three external theorems --- Walsh's,
+Fujie's and Helton--Vinnikov's --- have been proved, so all three are blue.}
 \label{fig:deps}
 \end{figure}

@@ -16,15 +16,17 @@ The project's policy for each of them is the same, and it is worth stating once.
 Each external theorem is a \emph{subproject} of its own: a separate Lean library in its own
 top-level directory (\file{Walsh/}, \file{Fujie/}, \file{HeltonVinnikov/}), described in its own
 chapter of this book (\cref{ch:walsh,ch:fujie,ch:hv}). Each is stated \emph{once}, in one file
-of its subproject (\file{Statement.lean}), as a named declaration with a documented \lean{sorry}.
+of its subproject (\file{Statement.lean}), as a named declaration, stubbed with a documented
+\lean{sorry} until it is proved.
 Every consumer refers to that declaration by name, through a single file of the main library.
 No ad-hoc \lean{axiom}s are introduced anywhere. When the declaration is eventually proved,
 nothing downstream changes.
 \end{assumption}
 
 The distinction between ``assumed'' and ``proved'' is visible in the book: milestone boxes for
-assumed results carry an orange status line. (Walsh's theorem is already proved, in session
-\file{records/20260914_055709}; the other two are assumptions at the time of writing.) The ordering of milestones is chosen so that as much
+assumed results carry an orange status line. (At the time of writing Walsh's theorem was already
+proved, in session \file{records/20260914_055709}, and the other two were assumptions; all
+three are proved now, the last in \file{records/20260922_013530}, and no box is orange.) The ordering of milestones is chosen so that as much
 as possible is proved \emph{before} the first assumption is needed, and so that the consequences of
 each assumption are isolated. For example, the whole of \cref{ch:conv} except the last section is
 assumption-free, and the split classification (\cref{ch:split}) needs Fujie's theorem but not

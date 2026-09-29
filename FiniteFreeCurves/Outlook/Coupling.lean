@@ -382,7 +382,7 @@ theorem sum_hermiteMode_mul_hermiteMode (hτ : 0 < τ) {l : ℕ} (hm : 1 ≤ m) 
     ring
   rw [sum_congr rfl fun i _ ↦ hprod i, ← mul_sum, hS]
   rcases eq_or_ne m l with rfl | hml
-  · rw [if_pos rfl, if_pos rfl]
+  · rw [ite_eq_left rfl, ite_eq_left rfl]
     have hfd : (((n - m).factorial : ℝ)) * (n.descFactorial m : ℝ) = (n.factorial : ℝ) := by
       exact_mod_cast Nat.factorial_mul_descFactorial hmn
     have hpow : τ ^ (m - 1) * τ ^ (n - m) = τ ^ (n - 1) := by
@@ -392,14 +392,14 @@ theorem sum_hermiteMode_mul_hermiteMode (hτ : 0 < τ) {l : ℕ} (hm : 1 ≤ m) 
     field_simp
     linear_combination ((n.descFactorial m : ℝ) * τ ^ (n - 1)) * hfd +
       ((n.descFactorial m : ℝ) * (n.descFactorial m : ℝ) * ((n - m).factorial : ℝ)) * hpow
-  · rw [if_neg hml, if_neg (by lia : ¬ n - m = n - l)]
+  · rw [ite_eq_right hml, ite_eq_right (by lia : ¬ n - m = n - l)]
     simp
 
 /-- The squared Euclidean norm of the `m`-th mode: `τᵐ⁻¹ ‖v⁽ᵐ'τ⁾‖² = (n)ₘ`. -/
 theorem sum_sq_hermiteMode (hτ : 0 < τ) (hm : 1 ≤ m) (hmn : m ≤ n) :
     τ ^ (m - 1) * ∑ i, hermiteMode n m τ i ^ 2 = (n.descFactorial m : ℝ) := by
   have h := sum_hermiteMode_mul_hermiteMode hτ hm hmn hm hmn
-  rw [if_pos rfl] at h
+  rw [ite_eq_left rfl] at h
   rw [← h]
   exact congrArg _ (sum_congr rfl fun i _ ↦ pow_two _)
 
@@ -423,7 +423,7 @@ theorem hermiteMode_ne_zero (hτ : 0 < τ) (hm : 1 ≤ m) (hmn : m ≤ n) : herm
 theorem sum_hermiteMode (hτ : 0 < τ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     ∑ i, hermiteMode n m τ i = 0 := by
   have h := sum_hermiteMode_mul_hermiteMode hτ (m := m) (l := 1) (by lia) hmn le_rfl (by lia)
-  rw [if_neg (by lia : ¬ m = 1), hermiteMode_one hτ] at h
+  rw [ite_eq_right (by lia : ¬ m = 1), hermiteMode_one hτ] at h
   simp only [mul_neg, mul_one, sum_neg_distrib] at h
   rw [neg_eq_zero] at h
   exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero _ hτ.ne')
@@ -440,7 +440,7 @@ theorem sum_hermiteMode_mul_sortedRoots_heatPoly (hτ : 0 < τ) (hm : 1 ≤ m) (
   have h0 : ∑ i, hermiteMode n m τ i * hermiteMode n 2 τ i = 0 := by
     by_cases h2n : 2 ≤ n
     · have h := sum_hermiteMode_mul_hermiteMode hτ hm hmn (by lia : 1 ≤ 2) h2n
-      rw [if_neg hm2] at h
+      rw [ite_eq_right hm2] at h
       exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero _ hτ0)
     · rw [hermiteMode_of_lt (by lia : n < 2) τ]
       simp
@@ -461,12 +461,12 @@ theorem sum_hermiteModes_mul (hτ : 0 < τ) (k l : Fin n) :
     ∑ i, hermiteModes n τ k i * hermiteModes n τ l i =
       if k = l then ∑ i, hermiteModes n τ k i ^ 2 else 0 := by
   rcases eq_or_ne k l with rfl | hkl
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
     exact sum_congr rfl fun i _ ↦ (pow_two _).symm
-  · rw [if_neg hkl]
+  · rw [ite_eq_right hkl]
     have h := sum_hermiteMode_mul_hermiteMode (n := n) (m := k.1 + 1) (l := l.1 + 1) hτ
       (by lia) k.isLt (by lia) l.isLt
-    rw [if_neg (by simpa [Fin.val_inj] using hkl : ¬ k.1 + 1 = l.1 + 1)] at h
+    rw [ite_eq_right (by simpa [Fin.val_inj] using hkl : ¬ k.1 + 1 = l.1 + 1)] at h
     have hτp : τ ^ (k.1 + 1 - 1) ≠ 0 := pow_ne_zero _ hτ.ne'
     exact (mul_eq_zero.1 h).resolve_left hτp
 
@@ -506,10 +506,10 @@ theorem linearIndependent_hermiteModes (hτ : 0 < τ) :
     ∑ i, g l * hermiteModes n τ l i * hermiteModes n τ k i =
       g l * ∑ i, hermiteModes n τ l i * hermiteModes n τ k i),
     sum_eq_single k] at hpair
-  · rw [sum_hermiteModes_mul hτ, if_pos rfl] at hpair
+  · rw [sum_hermiteModes_mul hτ, ite_eq_left rfl] at hpair
     exact (mul_eq_zero.1 hpair).resolve_right (sum_sq_hermiteModes_pos hτ k).ne'
   · intro l _ hlk
-    rw [sum_hermiteModes_mul hτ, if_neg hlk, mul_zero]
+    rw [sum_hermiteModes_mul hτ, ite_eq_right hlk, mul_zero]
   · intro h
     exact absurd (mem_univ k) h
 
@@ -546,9 +546,9 @@ theorem sum_mul_of_sum_smul_hermiteModes (hτ : 0 < τ) (c d : Fin n → ℝ) :
   rw [sum_congr rfl fun i _ ↦ step i, sum_comm]
   refine sum_congr rfl fun k _ ↦ ?_
   rw [sum_comm, sum_eq_single k]
-  · rw [← mul_sum, sum_hermiteModes_mul hτ, if_pos rfl]
+  · rw [← mul_sum, sum_hermiteModes_mul hτ, ite_eq_left rfl]
   · intro l _ hlk
-    rw [← mul_sum, sum_hermiteModes_mul hτ, if_neg (Ne.symm hlk), mul_zero]
+    rw [← mul_sum, sum_hermiteModes_mul hτ, ite_eq_right (Ne.symm hlk), mul_zero]
   · intro hk
     exact absurd (mem_univ k) hk
 
@@ -561,9 +561,9 @@ theorem sum_mul_hermiteModes_eq (hτ : 0 < τ) (c : Fin n → ℝ) (k : Fin n) :
   have hpair := sum_mul_of_sum_smul_hermiteModes hτ c fun l ↦ if l = k then (1 : ℝ) else 0
   rw [hd] at hpair
   rw [hpair, sum_eq_single k]
-  · rw [if_pos rfl, mul_one]
+  · rw [ite_eq_left rfl, mul_one]
   · intro l _ hlk
-    rw [if_neg hlk, mul_zero, zero_mul]
+    rw [ite_eq_right hlk, mul_zero, zero_mul]
   · intro hk
     exact absurd (mem_univ k) hk
 

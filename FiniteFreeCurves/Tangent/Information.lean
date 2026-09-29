@@ -120,14 +120,14 @@ theorem tendsto_mul_score (hb : IsBranchData α β u v x lam) (i : Fin n) :
     (tendsto_finsetSum _ fun j hj ↦ ?_)
   by_cases hg : γ i = γ j
   · have hne : lam i - lam j ≠ 0 := sub_ne_zero.2 (hb.slope_ne i j (ne_of_mem_erase hj).symm hg)
-    rw [if_pos hg]
+    rw [ite_eq_left hg]
     refine Tendsto.congr (fun ε ↦ ?_) ((hb.tendsto_sub_div i j hg).inv₀ hne)
     rw [inv_div, div_eq_mul_inv]
   · have hne : γ i - γ j ≠ 0 := sub_ne_zero.2 hg
     have h0 : Tendsto (fun ε : ℝ ↦ ε * (x i ε - x j ε)⁻¹) (𝓝[≠] (0 : ℝ))
         (𝓝 (0 * (γ i - γ j)⁻¹)) :=
       (tendsto_id.mono_left nhdsWithin_le_nhds).mul ((hb.tendsto_sub i j).inv₀ hne)
-    rw [if_neg hg]
+    rw [ite_eq_right hg]
     simpa using h0
 
 /-- Paper eq. (80): `ε² Φₙ(h_ε) → K`. -/
@@ -164,10 +164,10 @@ theorem sum_mul_collisionScore (hb : IsBranchData α β u v x lam) :
     by_cases hg : γ i = γ j
     · have h1 : lam i - lam j ≠ 0 := sub_ne_zero.2 (hb.slope_ne i j hij.symm hg)
       have h2 : lam j - lam i ≠ 0 := sub_ne_zero.2 (hb.slope_ne j i hij hg.symm)
-      rw [if_pos hg, if_pos hg.symm, if_pos hg]
+      rw [ite_eq_left hg, ite_eq_left hg.symm, ite_eq_left hg]
       field_simp
       ring
-    · rw [if_neg hg, if_neg fun h ↦ hg h.symm, if_neg hg, add_zero]
+    · rw [ite_eq_right hg, ite_eq_right fun h ↦ hg h.symm, ite_eq_right hg, add_zero]
   have h2 : 2 * ∑ i, lam i * collisionScore γ lam i =
       ∑ i : Fin n, ∑ j ∈ univ.erase i, if γ i = γ j then (1 : ℝ) else 0 := by
     calc 2 * ∑ i, lam i * collisionScore γ lam i

@@ -84,16 +84,16 @@ private theorem exists_add_comp_eq {α : Type*} {σ : α → α} (hσ : Function
   refine ⟨f, fun v ↦ ?_, fun v hv ↦ ?_⟩
   · by_cases hfix : σ v = v
     · obtain ⟨k, hk⟩ := heven v hfix
-      have h₂ : f v = e v / 2 := by rw [hf v, if_pos hfix]
+      have h₂ : f v = e v / 2 := by rw [hf v, ite_eq_left hfix]
       rw [congrArg f hfix, h₂, hk]
       lia
     · have hfix' : ¬ σ (σ v) = σ v := fun h ↦ hfix ((hσ v).symm.trans h).symm
-      rw [hf (σ v), hf v, if_neg hfix', if_neg hfix, hinv v]
+      rw [hf (σ v), hf v, ite_eq_right hfix', ite_eq_right hfix, hinv v]
       rcases hc₁ v with h | h
-      · rw [if_neg fun h' ↦ hfix (hc₂ v h h'), if_pos h, zero_add]
+      · rw [ite_eq_right fun h' ↦ hfix (hc₂ v h h'), ite_eq_left h, zero_add]
       · by_cases h' : c v
         · exact absurd (hc₂ v h' h) hfix
-        · rw [if_pos h, if_neg h', add_zero]
+        · rw [ite_eq_left h, ite_eq_right h', add_zero]
   · rw [hf v, hv]
     simp
 

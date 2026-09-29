@@ -1,10 +1,8 @@
 # Session records (`records/`)
 
-Every Claude Code session writes `records/YYYYMMDD_HHMMSS/` where the timestamp is the time the
-session's *first prompt* was sent, in UTC (the machine clock; confirmed by the user). At minimum the
-directory contains a `summary.md` covering: the prompt(s) given, what was attempted, what compiled,
-open `sorry`s, dead ends and why they failed, and Mathlib lemmas that were searched for and found or
-missing. Write it before ending the session, and update it if the session continues (append a
-"Follow-up prompt" section per additional prompt). The point is to make the autoformalization
-process reproducible and analysable, so record failures as carefully as successes. Existing records
-are the first place to look for Mathlib names already confirmed or found missing.
+Every session writes `records/YYYYMMDD_HHMMSS/summary.md`, timestamped with the UTC time of the
+session's *first prompt* (the machine clock). It covers the prompt(s), what was attempted, what
+compiled, open `sorry`s, dead ends and why they failed, and the Mathlib names searched for and
+found or missing; each further prompt appends a "Follow-up prompt" section. Record failures as
+carefully as successes: this is also an autoformalization experiment. Existing records are the
+first place to look for a Mathlib name already confirmed or found missing.

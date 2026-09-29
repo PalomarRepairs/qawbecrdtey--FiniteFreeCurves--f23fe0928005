@@ -81,6 +81,6 @@ theorem exists_sum_expand_mul_X_pow (hp : p ≠ 0) (φ : R⟦X⟧) :
     · exact absurd (hj ▸ Nat.mod_le m p) hle
     · rfl
   rw [map_sum, Finset.sum_congr rfl fun j _ ↦ key j, Finset.sum_ite_eq' Finset.univ _ _,
-    if_pos (Finset.mem_univ _)]
+    ite_eq_left (Finset.mem_univ _)]
 
 end PowerSeries

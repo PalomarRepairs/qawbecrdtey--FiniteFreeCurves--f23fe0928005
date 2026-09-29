@@ -53,8 +53,9 @@ theorem theorem_1_1_eq_9_hermitian {n : ℕ} (α β u v : Fin n → ℝ) :
   FiniteFree.exists_herm_pencil α β u v
 
 /-- **Paper Theorem 1.1, eq. (9)**, as the paper states it: a *real symmetric* pencil exists.
-This is the one statement of the package that rests on Hanselka's Theorem 4.1, the package's
-single `sorry`; it is checked by `config-assumption.json`, not by `config.json`. -/
+This is the one statement of the package that goes through Hanselka's Theorem 4.1 — the
+package's single `sorry` until G6 of `records/20260922_013530` proved it — and since G7 of the
+same record it is checked by `config.json` with the others. -/
 theorem theorem_1_1_eq_9_symmetric {n : ℕ} (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧
       FiniteFree.Represents A B (FiniteFree.curvePoly α β u v) :=

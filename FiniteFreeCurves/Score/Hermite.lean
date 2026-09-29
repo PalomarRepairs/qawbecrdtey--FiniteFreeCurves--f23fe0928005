@@ -365,11 +365,11 @@ theorem scaleRoots_heatPoly (n : ℕ) (τ c : K) :
     ext i
     rw [coeff_scaleRoots, natDegree_heatPoly, coeff_X_pow]
     rcases lt_trichotomy i n with hi | rfl | hi
-    · rw [if_neg hi.ne, zero_pow (by lia), mul_zero]
+    · rw [ite_eq_right hi.ne, zero_pow (by lia), mul_zero]
     · have := (heatPoly_monic (K := K) i τ).coeff_natDegree
       rw [natDegree_heatPoly] at this
       simp [this]
-    · rw [if_neg hi.ne', coeff_eq_zero_of_natDegree_lt (by rw [natDegree_heatPoly]; exact hi),
+    · rw [ite_eq_right hi.ne', coeff_eq_zero_of_natDegree_lt (by rw [natDegree_heatPoly]; exact hi),
         zero_mul]
   refine eq_heatPoly_of_ode ((monic_scaleRoots_iff c).2 (heatPoly_monic n τ))
     (by rw [natDegree_scaleRoots, natDegree_heatPoly]) ?_
@@ -407,7 +407,7 @@ omit [CharZero K] in
 theorem coeff_heatPoly_succ (n : ℕ) (τ : K) : (heatPoly (n + 1) τ).coeff n = 0 := by
   rw [heatPoly, coeff_heatOp]
   refine sum_eq_zero fun k _ ↦ ?_
-  rw [coeff_X_pow, if_neg (by lia)]
+  rw [coeff_X_pow, ite_eq_right (by lia)]
   simp
 
 /-- The coefficient of `Xⁿ` in `H_{n+2,τ}` is `-τ (n+2)(n+1)/2`, the first term of the heat
@@ -415,14 +415,14 @@ expansion. -/
 theorem coeff_heatPoly_add_two (n : ℕ) (τ : K) :
     (heatPoly (n + 2) τ).coeff n = -τ * ((n : K) + 2) * (n + 1) / 2 := by
   rw [heatPoly, coeff_heatOp, sum_eq_single 1]
-  · rw [coeff_X_pow, if_pos (by lia)]
+  · rw [coeff_X_pow, ite_eq_left (by lia)]
     simp only [pow_one, Nat.factorial_one, Nat.cast_one, div_one, mul_one]
     rw [show n + 2 * 1 = n + 2 by lia, Nat.descFactorial_succ, Nat.descFactorial_one,
       show n + 2 - 1 = n + 1 by lia]
     push_cast
     ring
   · intro k _ hk
-    rw [coeff_X_pow, if_neg (by lia)]
+    rw [coeff_X_pow, ite_eq_right (by lia)]
     simp
   · intro h
     exact absurd (mem_range.2 (by lia)) h

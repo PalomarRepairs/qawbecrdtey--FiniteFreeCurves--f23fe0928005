@@ -73,9 +73,9 @@ theorem roots_eq_replicate_add_erase {p : ℝ[X]} (hp0 : p ≠ 0) (α : ℝ)
   rw [Multiset.count_add, Multiset.count_replicate, count_roots]
   by_cases hβ : β = α
   · subst hβ
-    rw [if_pos rfl, Multiset.count_eq_zero_of_notMem
+    rw [ite_eq_left rfl, Multiset.count_eq_zero_of_notMem
       (fun h ↦ (Finset.mem_erase.1 h).1 rfl), add_zero]
-  · rw [if_neg (Ne.symm hβ), zero_add]
+  · rw [ite_eq_right (Ne.symm hβ), zero_add]
     by_cases hmem : β ∈ p.roots
     · rw [Multiset.count_eq_one_of_mem (Finset.nodup _)
         (Finset.mem_erase.2 ⟨hβ, Multiset.mem_toFinset.2 hmem⟩)]

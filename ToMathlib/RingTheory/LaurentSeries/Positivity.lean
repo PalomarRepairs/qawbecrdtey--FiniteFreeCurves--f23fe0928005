@@ -66,7 +66,7 @@ theorem nonneg_toLex_ofPowerSeries {q : ℝ⟦X⟧}
     · refine hlt n.natAbs ?_
       have : (n.natAbs : ℤ) = n := Int.natAbs_of_nonneg (not_lt.1 h0)
       exact_mod_cast this ▸ hn
-  · rw [PowerSeries.coeff_coe, if_neg (by lia : ¬ ((k : ℤ) < 0))]
+  · rw [PowerSeries.coeff_coe, ite_eq_right (by lia : ¬ ((k : ℤ) < 0))]
     simpa using hpk
 
 /-- A power series nonnegative in `R⸨X⸩` for the lexicographic order has a nonnegative constant
@@ -75,12 +75,12 @@ the order reads. -/
 theorem nonneg_coeff_zero_of_nonneg_toLex {R : Type*} [Semiring R] [PartialOrder R] {q : R⟦X⟧}
     (hq : 0 ≤ toLex (HahnSeries.ofPowerSeries ℤ R q)) : 0 ≤ PowerSeries.coeff 0 q := by
   have hcoe : (HahnSeries.ofPowerSeries ℤ R q).coeff 0 = PowerSeries.coeff 0 q := by
-    rw [PowerSeries.coeff_coe, if_neg (lt_irrefl 0)]
+    rw [PowerSeries.coeff_coe, ite_eq_right (lt_irrefl 0)]
     norm_num
   rcases hq.lt_or_eq with hlt | heq
   · obtain ⟨i, hbelow, hpos⟩ := HahnSeries.zero_lt_toLex_iff.1 hlt
     rcases lt_trichotomy i 0 with hi | rfl | hi
-    · rw [PowerSeries.coeff_coe, if_pos hi] at hpos
+    · rw [PowerSeries.coeff_coe, ite_eq_left hi] at hpos
       exact absurd hpos (lt_irrefl 0)
     · exact hcoe ▸ hpos.le
     · exact hcoe ▸ (hbelow 0 hi).ge

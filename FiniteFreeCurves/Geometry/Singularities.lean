@@ -195,8 +195,8 @@ theorem two_le_rootMultiplicity_of_homogeneousComponent {y₀ x₀ : ℝ}
   have hne : curvePoly α β u v y₀ 1 ≠ 0 := (curvePoly_monic α β u v y₀ 1).ne_zero
   have e0 := hG.coeff_taylor 0
   have e1 := hG.coeff_taylor 1
-  rw [h0, map_zero, taylor_coeff_zero] at e0
-  rw [h1, map_zero, taylor_coeff_one] at e1
+  rw [h0, taylor_coeff_zero, map_zero] at e0
+  rw [h1, taylor_coeff_one, map_zero] at e1
   have h := (one_lt_rootMultiplicity_iff_isRoot hne).2 ⟨e0, e1⟩
   lia
 

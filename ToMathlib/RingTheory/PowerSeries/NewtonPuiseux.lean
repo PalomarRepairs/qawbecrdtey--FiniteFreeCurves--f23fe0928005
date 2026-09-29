@@ -67,14 +67,15 @@ theorem coeff_newtonShift {j : ℕ} (hj : j ≤ f.natDegree) :
     (newtonShift f hq p).coeff j
       = (PowerSeries.expand q hq (f.coeff j)).divXPow ((f.natDegree - j) * p) := by
   simp only [newtonShift, finsetSum_coeff, coeff_monomial]
-  rw [Finset.sum_ite_eq' (Finset.range (f.natDegree + 1)) j, if_pos (Finset.mem_range.2 (by lia))]
+  rw [Finset.sum_ite_eq' (Finset.range (f.natDegree + 1)) j,
+    ite_eq_left (Finset.mem_range.2 (by lia))]
 
 /-- The Newton substitution has no coefficients above the degree of `f`. -/
 theorem coeff_newtonShift_of_lt {j : ℕ} (hj : f.natDegree < j) :
     (newtonShift f hq p).coeff j = 0 := by
   simp only [newtonShift, finsetSum_coeff, coeff_monomial]
   rw [Finset.sum_ite_eq' (Finset.range (f.natDegree + 1)) j,
-    if_neg (by simp only [Finset.mem_range]; lia)]
+    ite_eq_right (by simp only [Finset.mem_range]; lia)]
 
 /-- The Newton substitution does not raise the degree. -/
 theorem natDegree_newtonShift_le : (newtonShift f hq p).natDegree ≤ f.natDegree :=
@@ -247,11 +248,12 @@ private theorem exists_isRoot_map_expand_step (n : ℕ)
     have ht : taylor a G = X ^ n := by
       rw [hGeq, taylor_apply, pow_comp, sub_comp, X_comp, C_comp, add_sub_cancel_right]
     have hc1 := coeff_taylor_natDegree_sub_one a G
-    rw [hGn, hGm.leadingCoeff, mul_one, hGn1, zero_add, ht, coeff_X_pow, if_neg (by lia)] at hc1
+    rw [hGn, hGm.leadingCoeff, mul_one, hGn1, zero_add, ht, coeff_X_pow,
+      ite_eq_right (by lia)] at hc1
     have haz : a = 0 :=
       (mul_eq_zero.1 hc1.symm).resolve_left (Nat.cast_ne_zero.2 hn.ne')
     rw [haz, map_zero, sub_zero] at hGeq
-    exact hGj₀ (by rw [hGeq, coeff_X_pow, if_neg (by lia)])
+    exact hGj₀ (by rw [hGeq, coeff_X_pow, ite_eq_right (by lia)])
   -- Shift that root to the origin and split off the Hensel factor of degree `m`.
   have hF₃m : (taylor (PowerSeries.C a) F).Monic := by
     rw [taylor_apply]; exact hFm.comp_X_add_C _
@@ -271,9 +273,9 @@ private theorem exists_isRoot_map_expand_step (n : ℕ)
   obtain ⟨P, Q, hP, hPn, hQ, hPQ⟩ := Monic.exists_monic_mul_of_notMem_maximalIdeal hF₃m
     (m := m)
     (fun i hi ↦ by
-      rw [PowerSeries.mem_maximalIdeal_iff, hcoe, htg, coeff_mul_X_pow', if_neg (by lia)])
+      rw [PowerSeries.mem_maximalIdeal_iff, hcoe, htg, coeff_mul_X_pow', ite_eq_right (by lia)])
     (by
-      rw [PowerSeries.mem_maximalIdeal_iff, hcoe, htg, coeff_mul_X_pow', if_pos le_rfl,
+      rw [PowerSeries.mem_maximalIdeal_iff, hcoe, htg, coeff_mul_X_pow', ite_eq_left le_rfl,
         Nat.sub_self]
       exact hu0)
   -- Recurse on the factor and transport the root back.

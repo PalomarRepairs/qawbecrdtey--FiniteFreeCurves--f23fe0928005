@@ -165,10 +165,10 @@ theorem gaussExpect_heatPoly_mul_heatPoly (τ : K) (a b : ℕ) :
       simp
     · rw [key, derivative_heatPoly, mul_smul_comm, gaussExpect_smul, ih]
       rcases eq_or_ne a b with rfl | hab
-      · rw [if_pos rfl, if_pos rfl, Nat.factorial_succ]
+      · rw [ite_eq_left rfl, ite_eq_left rfl, Nat.factorial_succ]
         push_cast
         ring
-      · rw [if_neg hab, if_neg (by lia : a + 1 ≠ b + 1)]
+      · rw [ite_eq_right hab, ite_eq_right (by lia : a + 1 ≠ b + 1)]
         ring
 
 /-! ### The heat polynomials as a graded basis -/
@@ -205,7 +205,7 @@ theorem gaussExpect_mul_heatPoly (τ : K) {q : K[X]} (hq : ∀ m, n ≤ m → q.
   rw [sum_mul, gaussExpect_sum]
   refine sum_eq_zero fun k hk ↦ ?_
   rw [smul_mul_assoc, gaussExpect_smul, gaussExpect_heatPoly_mul_heatPoly,
-    if_neg (mem_range.1 hk).ne, mul_zero]
+    ite_eq_right (mem_range.1 hk).ne, mul_zero]
 
 /-! ### The Christoffel–Darboux kernel -/
 
@@ -258,10 +258,10 @@ survives. -/
 theorem gaussExpect_cdKernel (τ : K) (n : ℕ) (y : K) :
     gaussExpect τ (cdKernel n τ y) = (n.factorial : K) * τ ^ n := by
   rw [cdKernel, gaussExpect_sum, sum_eq_single 0]
-  · rw [gaussExpect_smul, gaussExpect_heatPoly, if_pos rfl, heatPoly_zero_left]
+  · rw [gaussExpect_smul, gaussExpect_heatPoly, ite_eq_left rfl, heatPoly_zero_left]
     simp
   · intro k _ hk
-    rw [gaussExpect_smul, gaussExpect_heatPoly, if_neg hk, mul_zero]
+    rw [gaussExpect_smul, gaussExpect_heatPoly, ite_eq_right hk, mul_zero]
   · intro h
     exact absurd (mem_range.2 n.succ_pos) h
 
@@ -308,12 +308,12 @@ theorem eval_rootPoly_succAbove (hτ : 0 ≤ τ) (i j : Fin (n + 1)) :
       if j = i then (derivative (heatPoly (n + 1) τ)).eval
         (sortedRoots (n + 1) (heatPoly (n + 1) τ) i) else 0 := by
   rcases eq_or_ne j i with rfl | hji
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
     have hd := congrArg derivative (heatPoly_eq_X_sub_C_mul (n := n) hτ j)
     rw [derivative_mul] at hd
     rw [hd]
     simp
-  · rw [if_neg hji, eval_rootPoly]
+  · rw [ite_eq_right hji, eval_rootPoly]
     obtain ⟨k, hk⟩ := Fin.exists_succAbove_eq hji
     exact prod_eq_zero (mem_univ k) (by simp [hk])
 
@@ -351,10 +351,10 @@ theorem eq_sum_smul_rootPoly_succAbove (hτ : 0 < τ) {r : ℝ[X]} (hr : r.natDe
   refine sub_eq_zero.1 (eq_zero_of_natDegree_lt_card_of_eval_eq_zero _
     (injective_sortedRoots_heatPoly hτ) (fun i ↦ ?_) hdeg)
   rw [eval_sub, eval_finsetSum, sum_eq_single i]
-  · rw [eval_smul, smul_eq_mul, eval_rootPoly_succAbove hτ.le i i, if_pos rfl,
+  · rw [eval_smul, smul_eq_mul, eval_rootPoly_succAbove hτ.le i i, ite_eq_left rfl,
       div_mul_cancel₀ _ (eval_derivative_heatPoly_ne_zero hτ i), sub_self]
   · intro j _ hji
-    rw [eval_smul, smul_eq_mul, eval_rootPoly_succAbove hτ.le j i, if_neg hji.symm, mul_zero]
+    rw [eval_smul, smul_eq_mul, eval_rootPoly_succAbove hτ.le j i, ite_eq_right hji.symm, mul_zero]
   · intro hi
     exact absurd (mem_univ i) hi
 

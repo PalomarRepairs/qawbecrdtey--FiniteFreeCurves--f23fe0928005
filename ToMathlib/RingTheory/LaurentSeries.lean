@@ -331,16 +331,16 @@ theorem expand_ofPowerSeries (φ : R⟦X⟧) :
   · obtain ⟨m, rfl⟩ := hdvd
     rw [coeff_expand_mul]
     rcases lt_or_ge m 0 with hm | hm
-    · rw [PowerSeries.coeff_coe, if_pos hm, PowerSeries.coeff_coe,
-        if_pos (mul_neg_of_pos_of_neg (Int.natCast_pos.2 (Nat.pos_of_ne_zero he)) hm)]
+    · rw [PowerSeries.coeff_coe, ite_eq_left hm, PowerSeries.coeff_coe,
+        ite_eq_left (mul_neg_of_pos_of_neg (Int.natCast_pos.2 (Nat.pos_of_ne_zero he)) hm)]
     · lift m to ℕ using hm with k
-      rw [PowerSeries.coeff_coe, if_neg (not_lt.2 (Int.natCast_nonneg k)), PowerSeries.coeff_coe,
-        if_neg (not_lt.2 (by positivity))]
+      rw [PowerSeries.coeff_coe, ite_eq_right (not_lt.2 (Int.natCast_nonneg k)),
+        PowerSeries.coeff_coe, ite_eq_right (not_lt.2 (by positivity))]
       simp [Int.natAbs_mul]
   · rw [coeff_expand_of_not_dvd _ _ _ hdvd]
     rcases lt_or_ge n 0 with hn | hn
-    · rw [PowerSeries.coeff_coe, if_pos hn]
-    · rw [PowerSeries.coeff_coe, if_neg hn.not_gt]
+    · rw [PowerSeries.coeff_coe, ite_eq_left hn]
+    · rw [PowerSeries.coeff_coe, ite_eq_right hn.not_gt]
       refine (PowerSeries.coeff_expand_of_not_dvd e he φ fun hd ↦ hdvd ?_).symm
       rw [← Int.natAbs_of_nonneg hn]
       exact Int.natCast_dvd_natCast.2 hd
@@ -362,7 +362,7 @@ theorem mem_range_expand_iff {x : R⸨X⸩} :
         have : (e : ℤ) ∣ (m : ℤ) := by simpa using hd.add (dvd_rfl.mul_right (N : ℤ))
         exact_mod_cast this
       have hco := congrArg (fun z : R⸨X⸩ ↦ z.coeff (m : ℤ)) hφ
-      simp only [PowerSeries.coeff_coe, if_neg (not_lt.2 (Int.natCast_nonneg m)),
+      simp only [PowerSeries.coeff_coe, ite_eq_right (not_lt.2 (Int.natCast_nonneg m)),
         Int.natAbs_natCast, coeff_mul_single, mul_one, Nat.cast_mul] at hco
       rw [hco, h _ hm']
     obtain ⟨ψ, hψ⟩ := (PowerSeries.mem_range_expand_iff he).2 hcoeff
@@ -412,11 +412,11 @@ theorem rescale_algebraMap (u : Rˣ) (f : R[X]) :
   ext n
   rw [coeff_rescale, coeff_algebraMap, coeff_algebraMap]
   rcases lt_or_ge n 0 with hn | hn
-  · rw [if_pos hn, if_pos hn, mul_zero]
+  · rw [ite_eq_left hn, ite_eq_left hn, mul_zero]
   · lift n to ℕ using hn with m
-    rw [if_neg (not_lt.mpr (Int.natCast_nonneg m)), if_neg (not_lt.mpr (Int.natCast_nonneg m)),
-      Int.natAbs_natCast, Polynomial.comp_C_mul_X_coeff, zpow_natCast, Units.val_pow_eq_pow_val,
-      mul_comm]
+    rw [ite_eq_right (not_lt.mpr (Int.natCast_nonneg m)),
+      ite_eq_right (not_lt.mpr (Int.natCast_nonneg m)), Int.natAbs_natCast,
+      Polynomial.comp_C_mul_X_coeff, zpow_natCast, Units.val_pow_eq_pow_val, mul_comm]
 
 /-- `LaurentSeries.expand_ofPowerSeries` as an equation of ring homomorphisms, the form
 `Polynomial.map_map` needs. -/

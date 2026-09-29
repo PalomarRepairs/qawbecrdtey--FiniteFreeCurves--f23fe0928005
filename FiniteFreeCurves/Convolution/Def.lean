@@ -102,7 +102,7 @@ theorem coeff_conv (p q : K[X]) {k : ℕ} (hk : k ≤ n) :
 theorem coeff_conv_of_lt (p q : K[X]) {m : ℕ} (hm : n < m) : (p ⊞[n] q).coeff m = 0 := by
   simp only [conv, smul_eq_C_mul, finsetSum_coeff, coeff_C_mul_X_pow]
   refine Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun ij _ ↦ ?_
-  rw [if_neg]
+  rw [ite_eq_right]
   lia
 
 /-- `p ⊞[n] q` has degree at most `n`. -/
@@ -207,7 +207,7 @@ theorem X_pow_conv [CharZero K] {q : K[X]} (hq : q.natDegree ≤ n) : (X ^ n) �
       have hi : i ≠ 0 := by
         rintro rfl
         exact hne (by rw [show j = k by lia])
-      rw [coeff_X_pow, if_neg (by lia)]
+      rw [coeff_X_pow, ite_eq_right (by lia)]
       simp
     · intro h
       exact absurd (Finset.mem_antidiagonal.2 (by simp)) h

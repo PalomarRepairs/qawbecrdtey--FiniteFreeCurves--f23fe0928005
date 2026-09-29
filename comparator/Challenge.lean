@@ -20,11 +20,13 @@ so those *definitions* are trusted input; what is certified is that the library'
 the shape claimed for them and rest on nothing but the permitted axioms. The definitions
 themselves are what the book (`papers/`) explains and justifies.
 
-`Comparator.theorem_1_1_eq_9_symmetric` is deliberately *not* in `config.json`: it is the one
-statement of the package that rests on the `sorry`, and it has its own configuration,
-`config-assumption.json`, which permits `sorryAx` and so pins down exactly how far the
-assumption reaches. Everything else is certified against `propext`, `Quot.sound` and
-`Classical.choice` alone.
+All sixteen statements are certified against `propext`, `Quot.sound` and `Classical.choice`
+alone. `Comparator.theorem_1_1_eq_9_symmetric` — paper eq. (9) with a *real symmetric* pencil —
+goes through Hanselka's Theorem 4.1, which was the package's single `sorry` until G6 of
+`records/20260922_013530` proved it; until G7 of the same record it was therefore kept out of
+`config.json` and checked by a second configuration, `config-assumption.json`, which permitted
+`sorryAx` as well and so pinned down exactly how far the assumption reached. That configuration
+is gone.
 -/
 
 -- Every hypothesis below is unused, because every proof is `sorry`: that is what makes
@@ -66,8 +68,9 @@ theorem theorem_1_1_eq_9_hermitian {n : ℕ} (α β u v : Fin n → ℝ) :
       FiniteFree.RepresentsOver ℂ A B (FiniteFree.curvePoly α β u v) := sorry
 
 /-- **Paper Theorem 1.1, eq. (9)**, as the paper states it: a *real symmetric* pencil exists.
-This is the one statement of the package that rests on Hanselka's Theorem 4.1, the package's
-single `sorry`; it is checked by `config-assumption.json`, not by `config.json`. -/
+This is the one statement of the package that goes through Hanselka's Theorem 4.1 — the
+package's single `sorry` until G6 of `records/20260922_013530` proved it — and since G7 of the
+same record it is checked by `config.json` with the others. -/
 theorem theorem_1_1_eq_9_symmetric {n : ℕ} (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧
       FiniteFree.Represents A B (FiniteFree.curvePoly α β u v) := sorry

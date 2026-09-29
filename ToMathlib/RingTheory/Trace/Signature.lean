@@ -182,7 +182,7 @@ theorem le_sigPos_traceForm :
       evalRoot ⟨w, Finset.mem_of_mem_filter _ w.2⟩ (∑ z, a z • e z) = a w := by
     intro a w
     rw [hval]
-    simp only [key, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [key, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [← Fintype.card_coe T]
   refine card_le_sigPos_of_pos _ e fun a ha ↦ ?_
   obtain ⟨w, hw⟩ := Function.ne_iff.1 ha
@@ -225,8 +225,8 @@ theorem le_sigNeg_traceForm :
     · subst hw
       simp [(hne z).symm]
     · by_cases hw' : w = conj (z : ℂ)
-      · rw [if_neg hw, if_pos hw', hw', if_neg (hne z), if_pos rfl, map_neg, Complex.conj_I,
-          neg_neg]
+      · rw [ite_eq_right hw, ite_eq_left hw', hw', ite_eq_right (hne z), ite_eq_left rfl,
+          map_neg, Complex.conj_I, neg_neg]
       · simp [hw, hw']
   choose p hp using hex
   let e : T → AdjoinRoot f := fun z ↦ mk f (p z)
@@ -257,7 +257,7 @@ theorem le_sigNeg_traceForm :
       evalRoot ⟨w, Finset.mem_of_mem_filter _ w.2⟩ (∑ z, a z • e z) = (a w : ℂ) * Complex.I := by
     intro a w
     rw [hval]
-    simp only [key, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [key, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [← sigPos_neg, ← Fintype.card_coe T]
   refine card_le_sigPos_of_pos _ e fun a ha ↦ ?_
   obtain ⟨w, hw⟩ := Function.ne_iff.1 ha

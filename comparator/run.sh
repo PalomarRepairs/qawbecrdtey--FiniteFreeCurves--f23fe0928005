@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Run Comparator (https://github.com/leanprover/comparator) over this repository.
 #
-#   comparator/run.sh                              # the unconditional results, config.json
-#   comparator/run.sh comparator/config-assumption.json
+#   comparator/run.sh                              # the sixteen headline results, config.json
+#   comparator/run.sh path/to/other.json           # any other configuration
 #
 # The two helper binaries are looked for under $COMPARATOR_TOOLS (default: a sibling
 # `.comparator-tools/` directory next to the repository), and each can be overridden:
 #
 #   COMPARATOR_BIN         the `comparator` executable        (built with its own toolchain)
-#   COMPARATOR_LEAN4EXPORT the `lean4export` executable       (must be built with Lean 4.33.1,
+#   COMPARATOR_LEAN4EXPORT the `lean4export` executable       (must be built with Lean 4.34.1,
 #                                                              this project's toolchain)
 #   COMPARATOR_LANDRUN     the `landrun` sandbox              (falls back to the development
 #                                                              shim, with a warning)
@@ -22,6 +22,9 @@ tools="${COMPARATOR_TOOLS:-$(dirname "$root")/.comparator-tools}"
 
 config="${1:-$here/config.json}"
 [[ -f "$config" ]] || { echo "run.sh: no such config: $config" >&2; exit 2; }
+# The check above resolves a relative path against the caller's directory, but the run below
+# happens after `cd "$root"`; make the path absolute so that both see the same file.
+config="$(cd "$(dirname "$config")" && pwd)/$(basename "$config")"
 
 bin="${COMPARATOR_BIN:-$tools/comparator/.lake/build/bin/comparator}"
 export COMPARATOR_LEAN4EXPORT="${COMPARATOR_LEAN4EXPORT:-$tools/lean4export/.lake/build/bin/lean4export}"

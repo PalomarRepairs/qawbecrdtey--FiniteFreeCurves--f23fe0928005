@@ -6,6 +6,7 @@
         "Comparator.fujie",
         "Comparator.heltonVinnikovHermitian",
         "Comparator.theorem_1_1_eq_9_hermitian",
+        "Comparator.theorem_1_1_eq_9_symmetric",
         "Comparator.theorem_1_1_eq_10",
         "Comparator.theorem_1_1_eq_34",
         "Comparator.theorem_1_2_eq_11",

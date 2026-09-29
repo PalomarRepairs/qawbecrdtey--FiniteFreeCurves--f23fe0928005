@@ -16,9 +16,11 @@ the conclusion is that `Δ = c I²` for a sum of squares `c ∈ L` and a fractio
 orthonormalizes the scaled trace form on `I`.
 
 Hanselka deduces this from the 2-divisibility of the class group of the complexified curve (his
-Theorem 4.1), which is the surjectivity of multiplication by `2` on a Jacobian and is the one
-statement of the chain that Mathlib cannot support. It is therefore a **hypothesis** here,
-`hdiv`, about the concrete ring `ComplexNormalization f = B[i]`; everything else is proved:
+Theorem 4.1), which is the surjectivity of multiplication by `2` on a Jacobian and which Mathlib
+cannot support. It is therefore a **hypothesis** here, `hdiv`, about the concrete ring
+`ComplexNormalization f = B[i]` — discharged higher up, in `HeltonVinnikov/Hanselka.lean`
+(`HeltonVinnikov.classGroupDivisible`), from the divisibility of the Jacobian built in
+`ToMathlib/NumberTheory/FunctionField/`; everything else is proved here:
 
 * `not_isSquare_neg_one`: `L` is formally real. It embeds into `ℝ⸨x⸩` — `f` splits there by
   Milestone `ms:hv-laurentsplit` — and `ℝ⸨x⸩` is an ordered field for the lexicographic order.
@@ -123,7 +125,7 @@ theorem exists_algebraMap_X_sub_C_mem {v : HeightOneSpectrum (Normalization f)}
   have : v.asIdeal.IsMaximal := v.isMaximal
   obtain ⟨b, hbv, hb0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot v.ne_bot
   obtain ⟨p, hpv, hp0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-    (Ideal.comap_ne_bot_of_integral_mem hb0 hbv (Algebra.IsIntegral.isIntegral (R := ℝ[X]) b))
+    (Ideal.under_ne_bot_of_integral_mem hb0 hbv (Algebra.IsIntegral.isIntegral (R := ℝ[X]) b))
   have halg : IsAlgebraic ℝ (algebraMap ℝ[X] (Normalization f ⧸ v.asIdeal) X) := by
     refine ⟨p, hp0, ?_⟩
     rw [show (algebraMap ℝ[X] (Normalization f ⧸ v.asIdeal)) X
@@ -193,8 +195,9 @@ irreducible over `ℝ(x)`, the codifferent `Δ = Δ(B|ℝ[x])` is `c I²` with `
 and `I` a nonzero fractional ideal of `B` — the hypothesis of Milestone `ms:hv-harder`.
 
 The class-group hypothesis `hdiv` is Hanselka's Theorem 4.1 for the complexified curve: the
-2-divisibility of `Cl(B[i])`, i.e. of the Jacobian, which Mathlib cannot yet supply. Everything
-else is proved: the primes of `B` at which `Δ` could have odd order are the ones whose residue
+2-divisibility of `Cl(B[i])`, i.e. of the Jacobian, which Mathlib cannot supply and which
+`HeltonVinnikov.classGroupDivisible` (`HeltonVinnikov/Hanselka.lean`) proves. Everything else is
+proved here: the primes of `B` at which `Δ` could have odd order are the ones whose residue
 field has no square root of `-1`, and those lie over real points of the line, where
 Milestone `ms:hv-unramified` says that `B | ℝ[x]` is unramified, so that `Δ` has order `0`. -/
 theorem exists_spanSingleton_mul_sq_eq_codifferent (hf : f.Monic) (hr : RealRootedFamily f)

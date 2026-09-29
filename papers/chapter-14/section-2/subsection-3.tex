@@ -1,31 +1,37 @@
 \subsection{Discharging the assumption}\label{ssec:hv-discharge}
 
-Since \file{records/20260917_160239} the assumption is no longer \lean{heltonVinnikov} but
-Hanselka's theorem (Milestone~\ms{ms:hv-hanselka}), and since \file{records/20260917_180012} it
-is no longer that either: the assumption is Hanselka's Theorem 4.1,
-\lean{classGroup_exists_pow_eq}, which the same milestone box holds, and it is the only
-\lean{sorry} in the package.
+The assumption was discharged in stages, and it is gone. Since \file{records/20260917_160239}
+it was no longer \lean{heltonVinnikov} but Hanselka's theorem (Milestone~\ms{ms:hv-hanselka});
+since \file{records/20260917_180012} no longer that either, but Hanselka's Theorem 4.1, which
+the same milestone box holds and which was then the only \lean{sorry} in the package; since
+\file{records/20260922_013530} that theorem was stated in its geometric form, the divisibility
+of the Jacobian, with the class-group form proved from it (\lean{classGroup_exists_pow_eq}
+then, \lean{ClassGroup.exists_pow_eq_of_isAlgClosed} in \file{ToMathlib/} now); and
+since G6 of the same record the geometric form is the theorem
+\lean{FunctionField.isPicZeroDivisible} (\cref{ssec:outlook-hv}). The consumers were never
+touched: the discharge replaced proofs, not statements.
 
-Since \file{records/20260921_131407} (H6) it reaches \emph{two declarations of the whole
-library},
-\lean{exists_symm_pencil} and its packaging \lean{exists_represents_and_eigenbasis}, and
-nothing else. Those two are the paper's own eq.~(9), the assertion that the real symmetric
-pencil exists; everything \emph{deduced} from a pencil is unconditional, because the deduction
-needs only a \emph{Hermitian} pencil and the Hermitian Helton--Vinnikov theorem
-(\lean{heltonVinnikovHermitian}, \cref{ssec:hv-hermitian}) is proved. In particular
-\lean{defect_nonneg} and \lean{defect_eq_zero_iff}, and with them the four declarations of
-\cref{ssec:defect-stam}, \ms{ms:cor13}, every inequality and equality case of
-\cref{ch:equality} and the four \lean{optimalDirection} theorems of \cref{ch:geometry}, rest on
-nothing. When Theorem 4.1 is replaced by a proof, the only status lines that change are those
-of Milestone~\ms{ms:defect} and of \cref{ch:hv} itself.
+While it stood, the assumption reached, since \file{records/20260921_131407} (H6), \emph{two
+declarations of the whole library}, \lean{exists_symm_pencil} and its packaging
+\lean{exists_represents_and_eigenbasis}, and nothing else. Those two are the paper's own
+eq.~(9), the assertion that the real symmetric pencil exists; everything \emph{deduced} from a
+pencil was unconditional already, because the deduction needs only a \emph{Hermitian} pencil
+and the Hermitian Helton--Vinnikov theorem (\lean{heltonVinnikovHermitian},
+\cref{ssec:hv-hermitian}) is proved. In particular \lean{defect_nonneg} and
+\lean{defect_eq_zero_iff}, and with them the four declarations of \cref{ssec:defect-stam},
+\ms{ms:cor13}, every inequality and equality case of \cref{ch:equality} and the four
+\lean{optimalDirection} theorems of \cref{ch:geometry}, rested on nothing. So when Theorem 4.1
+was replaced by a proof, the only status lines that changed were those of
+Milestone~\ms{ms:defect} and of \cref{ch:hv} itself, and \lean{#print axioms} now reports the
+same three axioms for every declaration of the library.
 
-How much of \cref{ch:defect} rests on the assumption is therefore very small, and
-\lean{#print axioms} says exactly which part. Everything that takes a determinantal
-representation as a \emph{hypothesis} is unconditional --- the defect identity
+How much of \cref{ch:defect} rested on the assumption was therefore very small, and
+\lean{#print axioms} said exactly which part. Everything that takes a determinantal
+representation as a \emph{hypothesis} was unconditional from the start --- the defect identity
 \lean{defect_eq_offDiagEnergy} itself, its two ingredients \lean{diag_eq_jacobian} and
 \lean{trace_mul_self_eq_of_represents}, both halves of the splitting criterion in the form that
 names a representation, and Example~3.1, whose pencil is written down by hand --- and so, since
-H6, is everything that only needs \emph{a} pencil.
+H6, was everything that only needs \emph{a} pencil.
 
 \paragraph{No easy-cases milestone.} The first draft of this chapter scheduled a
 \file{HeltonVinnikov/Easy.lean} with the split case and the case $n=2$, on the model of
@@ -83,9 +89,11 @@ had been called blocked on the decomposition $L\otimes_KK_v\cong\prod_wL_w$ of a
 extension over a completion, which Mathlib does not have; it is not, because the splitting
 provides the $n$ embeddings of $L$ into $\R((x-a))$ directly, and they carry the argument. The
 eleventh part is Milestone~\ms{ms:hv-classgroup}, his Corollary 4.2, \emph{from} his Theorem 4.1
-as an explicit hypothesis: the divisibility of the class group of the complexified curve is the
-one input of the chain that Mathlib cannot support, and it is now the only one. The twelfth is
-the assembly, Milestone~\ms{ms:hv-main}, which carries that hypothesis to \cref{thm:hanselka}
-and so to the theorem of this chapter. The chain is therefore complete, and
-\lean{HeltonVinnikov.classGroup_exists_pow_eq} --- Theorem 4.1, stated for an arbitrary
-smooth affine curve over an algebraically closed field --- is the package's only \lean{sorry}.
+as an explicit hypothesis: the divisibility of the class group of the complexified curve was
+the one input of the chain that Mathlib could not support, and it was then the only one. The
+twelfth is the assembly, Milestone~\ms{ms:hv-main}, which carries that hypothesis to
+\cref{thm:hanselka} and so to the theorem of this chapter. The chain was therefore complete,
+and Theorem 4.1 in its geometric form --- the divisibility of the Jacobian of a curve over an
+algebraically closed field of characteristic zero --- was the package's only \lean{sorry},
+until \file{records/20260922_013530} proved it as \lean{FunctionField.isPicZeroDivisible}
+(\cref{ssec:outlook-hv}).

@@ -57,7 +57,8 @@ What this buys is \cref{ch:defect}: the defect identity of Theorem~1.1 holds for
 pencil in a unitary eigenbasis word for word, so \lean{defect_nonneg} and
 \lean{defect_eq_zero_iff} --- and with them Corollary~3.2, \cref{cor:unit-direction}, all of
 \cref{ch:equality} and the four \lean{optimalDirection} theorems of \cref{ch:geometry} ---
-became unconditional in \file{records/20260921_131407}. What it does \emph{not} buy is the
+became unconditional in \file{records/20260921_131407}. What it did \emph{not} buy was the
 \lean{sorry}: \lean{heltonVinnikov} asserts a real symmetric pencil, which is a strictly
 stronger statement, and Hanselka needs Theorem 4.1 precisely to descend from a Hermitian square
-$\tilde\Delta=\bar JJ$ to a real one $\Delta=cI^2$ with $c$ a sum of squares.
+$\tilde\Delta=\bar JJ$ to a real one $\Delta=cI^2$ with $c$ a sum of squares. That descent had
+to be proved on its own terms, and it was (\cref{ssec:outlook-hv}).

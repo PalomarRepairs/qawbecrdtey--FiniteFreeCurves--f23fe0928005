@@ -29,10 +29,11 @@ section). Nothing is claimed about uniqueness of `(A, B)`, no smoothness of the 
 assumed (the split forms of Theorem 1.1 are singular), and the matrices are real symmetric, not
 merely Hermitian.
 
-## The proof, and what is still assumed
+## The proof
 
 The theorem is **proved here**, from Hanselka's theorem (`HeltonVinnikov/Hanselka.lean`), which
-is the subproject's remaining assumption and the only `sorry` in the package. The three steps
+is proved in its turn — its geometric input, the divisibility of the Jacobian, was the only
+`sorry` in the package until G6 of `records/20260922_013530`. The three steps
 are Hanselka's own derivation of the Helton–Vinnikov theorem from his Theorem 1 (his §6),
 with the homogeneity bookkeeping that this project's representation of forms as families adds:
 

@@ -59,17 +59,19 @@ theorem defect_nonneg (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
 \deps{Milestones~\ms{ms:conv-additivity}, \ms{ms:roots-smooth}, \ms{ms:curvepoly},
 \ms{ms:hyperbolic}, \ms{ms:eigvelocity}, \ms{ms:trace}; \cref{thm:hv} through
 \lean{heltonVinnikov}, and its Hermitian variant through \lean{heltonVinnikovHermitian}.}\\
-\statusreduced{\cref{thm:hv} --- and through it Hanselka's Theorem 4.1,
-Milestone~\ms{ms:hv-hanselka} --- which since \file{records/20260921_131407} (H6) only
-\lean{exists_symm_pencil} and its packaging \lean{exists_represents_and_eigenbasis} use: they
-are the paper's own eq.~(9), and they are the only declarations of the whole library that reach
-\lean{sorryAx}. Everything else here, \lean{defect_nonneg} included, is unconditional, because
-the identity needs only a \emph{Hermitian} pencil and the Hermitian Helton--Vinnikov theorem is
-proved (\lean{heltonVinnikovHermitian}, \cref{ch:hv}). All of it in
-\file{FiniteFreeCurves/Curve/Defect.lean}, together with the two auxiliary steps
-\lean{sortedRoots_curvePoly_one} (the ordered roots of the fiber $h_w(\cdot,1,t)$ are
-$\Omega(\alpha+tu,\beta+tv)$) and
-\lean{sum_sq_rootMap_second_difference}}{records/20260919_091713}
+\statusdonesessions{all of it, in \file{FiniteFreeCurves/Curve/Defect.lean}, together with the
+two auxiliary steps \lean{sortedRoots_curvePoly_one} (the ordered roots of the fiber
+$h_w(\cdot,1,t)$ are $\Omega(\alpha+tu,\beta+tv)$) and
+\lean{sum_sq_rootMap_second_difference}; and \emph{unconditional} --- \lean{#print axioms}
+reports no \lean{sorryAx} for any declaration of the file. It did not always:
+\lean{exists_symm_pencil} and its packaging \lean{exists_represents_and_eigenbasis}, the
+paper's own eq.~(9), use \cref{thm:hv} and through it Hanselka's Theorem 4.1
+(Milestone~\ms{ms:hv-hanselka}), and from \file{records/20260921_131407} (H6) --- after which
+the identity and the inequality went through the \emph{Hermitian} pencil, whose theorem is
+proved (\lean{heltonVinnikovHermitian}, \cref{ch:hv}) --- they were the only two declarations
+of the whole library that reached \lean{sorryAx}, until G6 of \file{records/20260922_013530}
+proved Theorem 4.1}{\file{records/20260919_091713}, \file{records/20260921_131407},
+\file{records/20260922_013530}}
 \end{milestone}
 
 \begin{milestone}[label=ms:defect-split]{Theorem 1.1, splitting criterion}{FiniteFreeCurves/Curve/Defect.lean}

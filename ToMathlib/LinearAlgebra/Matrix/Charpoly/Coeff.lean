@@ -86,7 +86,7 @@ theorem coeff_one_det_diagonal_add_X_smul (d : n → R) (N : Matrix n n R) :
       ∑ j, N j j * ∏ k ∈ univ.erase j, d k := by
   rw [det_apply', finsetSum_coeff, Finset.sum_eq_single 1]
   · simp only [Perm.sign_one, Units.val_one, Int.cast_one, one_mul, add_apply, diagonal_apply,
-      Perm.one_apply, if_true, smul_apply, map_apply, smul_eq_mul]
+      Perm.one_apply, ite_true, smul_apply, map_apply, smul_eq_mul]
     exact coeff_one_prod_C_add_X_mul_C univ d fun i ↦ N i i
   · intro σ _ hσ
     obtain ⟨i, hi, j, hj, hij⟩ := one_lt_card.1 (Perm.two_le_card_support_of_ne_one hσ)
@@ -94,8 +94,8 @@ theorem coeff_one_det_diagonal_add_X_smul (d : n → R) (N : Matrix n n R) :
     refine X_pow_dvd_iff.1 (dvd_mul_of_dvd_right ?_ _) 1 one_lt_two
     rw [sq, ← mul_prod_erase univ _ (mem_univ i),
       ← mul_prod_erase _ _ (mem_erase.2 ⟨hij.symm, mem_univ j⟩)]
-    simp only [add_apply, diagonal_apply, if_neg hi, if_neg hj, zero_add, smul_apply, map_apply,
-      smul_eq_mul]
+    simp only [add_apply, diagonal_apply, ite_eq_right hi, ite_eq_right hj, zero_add,
+      smul_apply, map_apply, smul_eq_mul]
     exact mul_dvd_mul (dvd_mul_right X _) (dvd_mul_of_dvd_left (dvd_mul_right X _) _)
   · simp
 

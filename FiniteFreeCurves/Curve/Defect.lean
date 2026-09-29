@@ -33,10 +33,11 @@ asks for (book §1.2.4). It imports **two** of them, and the difference between 
 point of the chapter's status:
 
 * `FiniteFree.heltonVinnikov` (`HeltonVinnikov/Statement.lean`) gives a *real symmetric* pencil
-  and rests on Hanselka's Theorem 4.1, the package's single `sorry`. It is used once, in
-  `exists_symm_pencil`, which with its packaging `exists_represents_and_eigenbasis` is the
-  paper's own eq. (9) — and, since `records/20260921_131407` (H6), those **two** declarations
-  are the only ones of the library that reach `sorryAx`;
+  and rests on Hanselka's Theorem 4.1, which was the package's single `sorry` until G6 of
+  `records/20260922_013530` proved it. It is used once, in `exists_symm_pencil`, which with its
+  packaging `exists_represents_and_eigenbasis` is the paper's own eq. (9) — from
+  `records/20260921_131407` (H6) to G6 those **two** declarations were the only ones of the
+  library that reached `sorryAx`; now nothing does;
 * `FiniteFree.heltonVinnikovHermitian` (`HeltonVinnikov/HermitianStatement.lean`) gives a
   *Hermitian* pencil over `ℂ` and is **unconditional**. It is used once, in
   `exists_herm_pencil`, and everything the defect identity needs of a pencil — a real ordered
@@ -122,9 +123,10 @@ theorem sum_sq_rootMap_second_difference (α β u v : Fin n → ℝ) :
 /-- Paper eq. (9), Milestone `ms:defect`: a real symmetric pencil representing `h_w` exists.
 This is the only use of the Helton–Vinnikov theorem in the whole library: `h_w` is a monic
 ternary form (`isMonicTernaryForm_curvePoly`) and is hyperbolic in the `x`-direction by Walsh's
-theorem (`realRooted_curvePoly`). It and its packaging `exists_represents_and_eigenbasis` are
-the only declarations below that reach `sorryAx`: the identity and the inequality go through
-the *Hermitian* pencil instead. -/
+theorem (`realRooted_curvePoly`). It and its packaging `exists_represents_and_eigenbasis` were
+the only declarations below that reached `sorryAx`, until G6 of `records/20260922_013530`
+proved Hanselka's Theorem 4.1; the identity and the inequality go through the *Hermitian*
+pencil instead, and rested on nothing even before that. -/
 theorem exists_symm_pencil (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B (curvePoly α β u v) :=
   heltonVinnikov (isMonicTernaryForm_curvePoly α β u v) (realRooted_curvePoly α β u v)
@@ -450,8 +452,8 @@ theorem curvePoly_quadratic (a b r s y t : ℝ) :
   have k2 : ∀ w : ℝ, ((X : ℝ[X]) ^ 2 - C w).coeff 2 = 1 := fun w ↦ by
     simp only [coeff_sub, coeff_X_pow, coeff_C]; norm_num
   have k3 : ∀ (w : ℝ) (k : ℕ), ((X : ℝ[X]) ^ 2 - C w).coeff (k + 3) = 0 := fun w k ↦ by
-    rw [coeff_sub, coeff_X_pow, coeff_C, if_neg (by lia : ¬(k + 3 = 2)),
-      if_neg (by lia : ¬(k + 3 = 0)), sub_zero]
+    rw [coeff_sub, coeff_X_pow, coeff_C, ite_eq_right (by lia : ¬(k + 3 = 2)),
+      ite_eq_right (by lia : ¬(k + 3 = 0)), sub_zero]
   have e0 : ∀ P Q : ℝ[X], (P ⊞[2] Q).coeff 0 =
       P.coeff 2 * Q.coeff 0 + 1 / 2 * (P.coeff 1 * Q.coeff 1) + P.coeff 0 * Q.coeff 2 := by
     intro P Q

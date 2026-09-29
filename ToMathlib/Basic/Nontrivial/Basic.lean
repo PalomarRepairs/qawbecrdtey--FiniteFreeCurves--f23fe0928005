@@ -1,15 +1,15 @@
 module
 
-public import Mathlib.Logic.Nontrivial.Basic
+public import Mathlib.Basic.Nontrivial.Basic
 
 @[expose] public section
 
 /-!
 # The elements other than a given one form a nonempty subtype
 
-Destined for `Mathlib/Logic/Nontrivial/Basic.lean`, the home of the other `Subtype`-and-
+Destined for `Mathlib/Basic/Nontrivial/Basic.lean`, the home of the other `Subtype`-and-
 `Nontrivial` statement, `Subtype.nontrivial_iff_exists_ne`. The whole proof is `exists_ne`,
-which lives one file lower, in `Mathlib/Logic/Nontrivial/Defs.lean`; `Basic.lean` imports it
+which lives one file lower, in `Mathlib/Basic/Nontrivial/Defs.lean`; `Basic.lean` imports it
 directly, so the merge costs no new import either way, and the `Subtype` company is what
 settles the file.
 

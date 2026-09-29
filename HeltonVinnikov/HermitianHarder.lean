@@ -180,13 +180,13 @@ theorem exists_basis_hermTraceForm_eq_ite_sign
   have hval : ∀ i, (Real.sqrt |d i|)⁻¹ ^ 2 * d i = if 0 < d i then 1 else -1 := fun i ↦ by
     rw [inv_pow, Real.sq_sqrt (abs_nonneg _)]
     rcases lt_trichotomy (d i) 0 with hlt | h0 | hgt
-    · rw [if_neg (not_lt.2 hlt.le), abs_of_neg hlt, inv_neg, neg_mul, inv_mul_cancel₀ (hd i)]
+    · rw [ite_eq_right (not_lt.2 hlt.le), abs_of_neg hlt, inv_neg, neg_mul, inv_mul_cancel₀ (hd i)]
     · exact absurd h0 (hd i)
-    · rw [if_pos hgt, abs_of_pos hgt, inv_mul_cancel₀ (hd i)]
+    · rw [ite_eq_left hgt, abs_of_pos hgt, inv_mul_cancel₀ (hd i)]
   refine ⟨b', fun i ↦ if 0 < d i then 1 else -1, fun i ↦ ?_, fun i j ↦ ?_⟩
   · by_cases hdi : 0 < d i
-    · exact Or.inl (if_pos hdi)
-    · exact Or.inr (if_neg hdi)
+    · exact Or.inl (ite_eq_left hdi)
+    · exact Or.inr (ite_eq_right hdi)
   · rw [hb' i j, hval i]
 
 set_option maxHeartbeats 2000000 in

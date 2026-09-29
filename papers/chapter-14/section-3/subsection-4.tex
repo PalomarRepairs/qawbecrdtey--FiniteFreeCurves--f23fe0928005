@@ -1,33 +1,54 @@
 \subsection{The remaining chain}\label{ssec:hv-plan}\label{ssec:hv-chain}
 
-What is left of \cref{thm:hanselka} is one classical input. The theorem itself is
-\emph{proved} in Lean, by the chain below, from the $2$-divisibility of the class group of the
-complexified curve --- Hanselka's Theorem 4.1 --- and that divisibility, in the general form
-recalled below, is the project's only \lean{sorry}.
+The theorem \cref{thm:hanselka} is \emph{proved} in Lean, by the chain below, from the
+$2$-divisibility of the class group of the complexified curve --- Hanselka's Theorem 4.1 ---
+and that divisibility, in the general form recalled below, was the project's only \lean{sorry}
+until \file{records/20260922_013530} proved it too (\cref{ssec:outlook-hv}). Nothing is
+assumed any more.
 
-\begin{milestone}[label=ms:hv-hanselka, colback=assumption, colframe=assumptionframe]{Hanselka's theorem}{HeltonVinnikov/Hanselka.lean}
+\begin{milestone}[label=ms:hv-hanselka]{Hanselka's theorem}{HeltonVinnikov/Hanselka.lean}
 \begin{lstlisting}
 /-- Hanselka's theorem (arXiv:1610.06634, Theorem 1). -/
 theorem hanselka {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n)
     (hr : RealRootedFamily f) :
     ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f
 \end{lstlisting}
-Since \file{records/20260917_180012} this declaration is proved, by the chain below. What the
-file holds instead is the one statement that chain rests on, Hanselka's Theorem 4.1 ---
-restated, in the last part of the same session, for an arbitrary smooth affine curve instead of
-for the complexification of the curve of $f$:
+Since \file{records/20260917_180012} this declaration is proved, by the chain below. The one
+statement that chain rests on is Hanselka's Theorem 4.1, restated in the last part of the same
+session for an arbitrary smooth affine curve instead of for the complexification of the curve
+of $f$. It stood in this file, as \lean{classGroup_exists_pow_eq}, until the code review after
+G7 of \file{records/20260922_013530} moved it under a Mathlib name to
+\file{ToMathlib/NumberTheory/FunctionField/Divisible.lean}, beside the theorem it is a
+corollary of:
 \begin{lstlisting}
-/-- Hanselka's Theorem 4.1: the class group of a Dedekind domain that is a finitely
-generated algebra over an algebraically closed field of characteristic zero --- the
-coordinate ring of a smooth affine curve --- is divisible. -/
-theorem classGroup_exists_pow_eq (k : Type*) {R : Type*} [Field k] [IsAlgClosed k]
-    [CharZero k] [CommRing R] [IsDedekindDomain R] [Algebra k R] [Algebra.FiniteType k R]
-    {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
+/-- Hanselka's Theorem 4.1, in its ring-theoretic form: the class group of a Dedekind
+domain that is a finitely generated algebra over an algebraically closed field of
+characteristic zero --- the coordinate ring of a smooth affine curve --- is divisible. -/
+theorem ClassGroup.exists_pow_eq_of_isAlgClosed (k : Type*) {R : Type*} [Field k]
+    [IsAlgClosed k] [CharZero k] [CommRing R] [IsDedekindDomain R] [Algebra k R]
+    [Algebra.FiniteType k R] {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
     ∃ D, D ^ n = C
 \end{lstlisting}
 No object of this package occurs in it, which is the point: a reader who wants to audit what
-the project assumes has one self-contained statement to check against the literature, rather
-than a predicate to unfold through three definitions and two \lean{Fact} instances. What the
+the project rests on has one self-contained statement to check against the literature, rather
+than a predicate to unfold through three definitions and two \lean{Fact} instances. Once the
+statement was proved, the same fact put it in \file{ToMathlib/}, which holds every result about
+Mathlib's own objects. Since
+\file{records/20260922_013530} this is a \emph{theorem}, proved from the geometric form of
+Theorem 4.1 --- the divisibility of the Jacobian --- by the divisor theory of a function field
+of one variable described in \cref{ssec:outlook-hv}; the \lean{sorry} moved one step further
+back, to the geometric form, which lives in \file{ToMathlib/}, and G6 of the same record then
+proved that too, by the dimension count of that section:
+\begin{lstlisting}
+/-- The Jacobian of a curve over an algebraically closed field of characteristic zero
+is divisible (Hanselka, Theorem 4.1, in its geometric form): for a function field `F`
+of one variable over `k` algebraically closed of characteristic zero, every divisor
+class of degree zero is `n` times a divisor class, for every `n ≠ 0`. -/
+theorem FunctionField.isPicZeroDivisible (k F : Type*) [Field k] [IsAlgClosed k]
+    [CharZero k] [Field F] [Algebra k F] [Algebra.IsFunctionField k F] :
+    FunctionField.IsPicZeroDivisible k F
+\end{lstlisting}
+What the
 chain consumes is the instance of it for the rings Hanselka's proof meets, stated in
 \file{HeltonVinnikov/Main.lean} and, since the same session, \emph{proved} from the statement
 above:
@@ -39,15 +60,22 @@ def IsClassGroupDivisible : Prop :=
 
 theorem classGroupDivisible : IsClassGroupDivisible
 \end{lstlisting}
-The bridge is two steps, both proved. A Dedekind domain finitely generated over $\R$ in which
-$-1$ is a square contains $\R[i]\cong\C$, and generators over $\R$ generate over $\C$ too, so
-the assumption applies to it (\lean{classGroup_exists_pow_eq_of_isSquare_neg_one}); and $B[i]$
+The bridge is three steps, all proved. A Dedekind domain of finite type over an algebraically
+closed field is either a field, whose class group is trivial, or an affine chart of its fraction
+field, whose class group is a quotient of $\mathrm{Pic}^0$ (\cref{ssec:outlook-hv}); a Dedekind
+domain finitely generated over $\R$ in which $-1$ is a square contains $\R[i]\cong\C$, and
+generators over $\R$ generate over $\C$ too, so the theorem applies to it
+(\lean{ClassGroup.exists_pow_eq_of_isSquare_neg_one}, in
+\file{ToMathlib/NumberTheory/FunctionField/Divisible/Real.lean}); and $B[i]$
 is such a ring, being module-finite over $B$, which is module-finite over $\R[x]$.
-\deps{Milestone~\ms{ms:hv-bivariate}; and, for the proof, Milestones~\ms{ms:hv-irreducible}--\ms{ms:hv-main}.}\\
-\statusreduced{the divisibility of the class group of a smooth affine curve over an
-algebraically closed field, Hanselka's Theorem 4.1 (\lean{classGroup_exists_pow_eq}); the
-instance of it the chain uses, \lean{classGroupDivisible}, is proved from
-it}{records/20260917_180012}
+\deps{Milestone~\ms{ms:hv-bivariate}; and, for the proof,
+Milestones~\ms{ms:hv-irreducible}--\ms{ms:hv-main} and the divisor theory of
+\cref{ssec:outlook-hv}.}\\
+\statusdonesessions{\lean{hanselka}, proved with no \lean{sorry}: the chain below proves it from
+\lean{classGroupDivisible}, which is proved from \lean{ClassGroup.exists_pow_eq_of_isSquare_neg_one}
+and \lean{ClassGroup.exists_pow_eq_of_isAlgClosed}, which is
+proved from \lean{FunctionField.isPicZeroDivisible}, which is proved by the dimension count of
+\cref{ssec:outlook-hv}}{\file{records/20260917_180012}, \file{records/20260922_013530}}
 \end{milestone}
 
 \begin{leannote}
@@ -57,7 +85,7 @@ structure when it already carries an $\R$-algebra structure sets off Mathlib's
 its priority $900$ beats the $500$ of \lean{Subalgebra.algebra'}, so the $\R$-structure $R$
 already had is silently replaced by a different one, and the scalar tower over $\R[x]$ --- true
 for the old structure by definition --- is no longer found. In
-\lean{classGroup_exists_pow_eq_of_isSquare_neg_one} the ring is a variable and its
+\lean{ClassGroup.exists_pow_eq_of_isSquare_neg_one} the ring is a variable and its
 $\R$-algebra structure is a local instance, which outranks every global one, so introducing the
 $\C$-structure inside the proof is harmless. This is the general lesson that a structure one
 adds to an abstract variable is under one's control and the same structure added to a concrete
@@ -677,12 +705,14 @@ Hanselka's Corollary 4.2: a fractional ideal of a Dedekind domain finitely gener
 is $cI^2$ with $c$ a sum of squares if every real prime occurs in it to even order. He deduces
 it from his Theorem 4.1, the \textbf{divisibility of the class group of a Dedekind domain
 finitely generated over $\C$} --- the surjectivity of multiplication by $n$ on the Jacobian of a
-curve, for which Mathlib has no foundation at all: no Jacobians, no Riemann--Roch, no
-Abel--Jacobi, and formalizing it is a project of the size of this one. That theorem is the one
-input of the chain that cannot be formalized today, and here it stays a \emph{hypothesis}.
-Everything else is proved, so this milestone is the reduction of Hanselka's Theorem~1 to a
-single classical statement about complex curves, and its status line is orange rather than
-green: the Lean code has no \lean{sorry}, but it has a hypothesis that nothing can discharge.
+curve, for which Mathlib had no foundation at all: no Jacobians, no Riemann--Roch, no
+Abel--Jacobi. That theorem was the one input of the chain that could not be formalized when
+this milestone was written, and here it is a \emph{hypothesis}: the milestone is the reduction
+of Hanselka's Theorem~1 to a single classical statement about complex curves, and its status
+line was orange rather than green for as long as nothing could discharge that hypothesis. The
+hypothesis is discharged now --- \cref{ssec:outlook-hv} proves the divisibility, with no
+Jacobian, by a dimension count on the curve $\operatorname{Proj}\bigoplus_mL(mA)$ --- and
+Milestone~\ms{ms:hv-hanselka} supplies it, so the box is blue.
 
 Call the class of $J$ a \emph{narrow square} if $J=cI^2$ with $c$ a sum of squares; this is the
 Lean definition, the narrow class group itself not being needed:
@@ -759,7 +789,10 @@ theorem. The complexification is \lean{ComplexCurveField f} $=L(i)$ and
 \lean{ComplexNormalization f} $=B[i]$, and the hypothesis \lean{hdiv} is Theorem 4.1 for that
 concrete ring.
 \deps{Milestones~\ms{ms:hv-codifferent}, \ms{ms:hv-unramified}, \ms{ms:hv-laurentsplit}.}\\
-\statusreduced{the $2$-divisibility of $\operatorname{Cl}(B[i])$, Hanselka's Theorem 4.1}{records/20260917_180012}
+\statusdonesessions{\lean{exists_spanSingleton_mul_sq_eq_codifferent}, from the
+$2$-divisibility of $\operatorname{Cl}(B[i])$ as its hypothesis \lean{hdiv}, which
+\lean{classGroupDivisible} (Milestone~\ms{ms:hv-hanselka}) now
+proves}{\file{records/20260917_180012}, \file{records/20260922_013530}}
 \end{milestone}
 
 \begin{milestone}[label=ms:hv-harder]{Harder--Djokovi\'c}{HeltonVinnikov/Harder.lean}
@@ -900,14 +933,15 @@ ideal generated by $1/f'(\bar t)$, the question is whether $f'(\bar t)$ is a sum
 a square in $L$ --- and it is not: $f'$ alternates in sign along the $n$ branches over a real
 point. So what is missing is exactly the correction by a divisor class, which is the theorem.
 
-What \emph{was} done is to make that the only gap. Corollary 4.2 is proved from Theorem 4.1 as
-an explicit hypothesis, in the form the proof of Theorem~1 consumes, and
+What \emph{was} done first is to make that the only gap. Corollary 4.2 is proved from
+Theorem 4.1 as an explicit hypothesis, in the form the proof of Theorem~1 consumes, and
 Milestone~\ms{ms:hv-main} then carries the hypothesis all the way to \cref{thm:hanselka} and
-\cref{thm:hv}. The honest statement of the project's status is therefore that the
+\cref{thm:hv}. The honest statement of the project's status was therefore, for a time, that the
 Helton--Vinnikov theorem is reduced, in Lean and with nothing else assumed, to one classical
-theorem of the theory of algebraic curves: the whole chain is checked, and the single
-\lean{sorry} of the package is \lean{classGroup_exists_pow_eq}, which names that theorem and
-nothing of this project.
+theorem of the theory of algebraic curves: the whole chain was checked, and the single
+\lean{sorry} of the package was \lean{isPicZeroDivisible}, which named that theorem --- in the
+geometric form Hanselka himself uses, the divisibility of the Jacobian --- and nothing of this
+project.
 
 \emph{The literature was then searched for a way around it, and there is none.} Hanselka does
 not prove Theorem 4.1; he cites Frey \cite{Fre79}, whose Theorem 2 is exactly what is wanted ---
@@ -928,12 +962,14 @@ reads, verbatim, ``on the other hand $J=2J$ \cite[p.~42]{Mum70}''. Gross--Harris
 and likewise Jacobian-based. So every accessible route funnels back into the surjectivity of
 multiplication by $2$ on the Jacobian, which is the theorem itself.
 
-\emph{What was done instead was to prove a different theorem.} A Hermitian pencil is enough for
+\emph{What was done next was to prove a different theorem.} A Hermitian pencil is enough for
 everything the main library deduces from the representation, and the Hermitian theorem needs no
 class group at all: \cref{ssec:hv-herm-chain} is the five milestones that prove it, and
 \cref{ssec:hv-hermitian} is what they change. After them the reach of the \lean{sorry} inside the
-main library is two declarations out of $942$ --- \lean{exists_symm_pencil} and its packaging
+main library was two declarations out of $942$ --- \lean{exists_symm_pencil} and its packaging
 \lean{exists_represents_and_eigenbasis}, which are the paper's own eq.~(9) --- and everything
-else, \cref{ch:defect} to \cref{ch:geometry} included, is unconditional. Whether to wait for
-Mathlib to grow Jacobians, or to look for a fourth proof of the real symmetric statement,
-is the open question of \cref{ssec:outlook-hv}.
+else, \cref{ch:defect} to \cref{ch:geometry} included, was unconditional. \emph{What was done
+last was to prove the theorem itself}, without waiting for Mathlib to grow Jacobians and
+without a fourth proof of the real symmetric statement: \cref{ssec:outlook-hv} tells how the
+divisibility of the Jacobian was built from Riemann--Roch and a dimension count, and after it
+those two declarations rest on the same three axioms as everything else.

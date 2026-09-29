@@ -25,7 +25,7 @@ theorem Module.Basis.exists_apply_eq_sub_sum {R : Type*} [CommRing R] {M : Type*
   have hg : ∀ i, g (b i) = if i = j₀ then z else 0 := fun i ↦ b.constr_basis R _ i
   have hgz : g z = 0 := by
     simp only [hz, map_sum, map_smul, hg, smul_ite, smul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true, hc, zero_smul]
+      Finset.mem_univ, ite_true, hc, zero_smul]
   have hgg : ∀ x, g (g x) = 0 := by
     have : g ∘ₗ g = 0 := b.ext fun i ↦ by
       simp only [LinearMap.comp_apply, hg, LinearMap.zero_apply]

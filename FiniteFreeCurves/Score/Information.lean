@@ -207,12 +207,12 @@ theorem fisherInfo_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : fisherInfo α
 /-- The reciprocal Fisher information at a simple root vector. -/
 theorem invFisher_of_injective {α : Fin n → ℝ} (hα : Function.Injective α) :
     invFisher α = (fisherInfo α)⁻¹ := by
-  rw [invFisher, if_pos hα]
+  rw [invFisher, ite_eq_left hα]
 
 /-- The reciprocal Fisher information vanishes at repeated roots. -/
 theorem invFisher_of_not_injective {α : Fin n → ℝ} (hα : ¬ Function.Injective α) :
     invFisher α = 0 := by
-  rw [invFisher, if_neg hα]
+  rw [invFisher, ite_eq_right hα]
 
 /-- In degree `n ≤ 1` the reciprocal Fisher information vanishes, by `fisherInfo_of_le_one`
 and `0⁻¹ = 0`. -/

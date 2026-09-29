@@ -149,7 +149,7 @@ theorem IsDominant.exists_forall_degree_apply_sub_lt [Fintype ι] (hv : B.IsDomi
             rw [h0, degree_zero] at hcond
             exact WithBot.add_ne_bot.2 ⟨hd, hN⟩ hcond.symm
           have hlam_i : lam i = (B (v i) u).leadingCoeff / (B (v i) (v i)).leadingCoeff := by
-            simp only [hlam, if_pos hcond]
+            simp only [hlam, ite_eq_left hcond]
           have hlam_ne : lam i ≠ 0 := by
             rw [hlam_i]
             exact div_ne_zero (leadingCoeff_ne_zero.2 hu0) hlc
@@ -158,7 +158,7 @@ theorem IsDominant.exists_forall_degree_apply_sub_lt [Fintype ι] (hv : B.IsDomi
           rw [← hcond]
           refine degree_sub_lt_left hdeg.symm hu0 ?_
           rw [leadingCoeff_mul, leadingCoeff_C_mul_X_pow, hlam_i, div_mul_cancel₀ _ hlc]
-        · have hlam_i : lam i = 0 := by simp only [hlam, if_neg hcond]
+        · have hlam_i : lam i = 0 := by simp only [hlam, ite_eq_right hcond]
           rw [hlam_i, C_0, zero_mul, zero_mul, sub_zero]
           exact Nat.WithBot.lt_add_of_lt_add_succ_of_ne hd (hu i) hcond
       · refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff ?_).2 fun j hj ↦ ?_)
@@ -194,15 +194,15 @@ theorem IsDominant.degree_eq_zero_of_bijective [Finite ι] (hB : B.IsSymm)
       rw [← b.sum_repr u]
       exact Finset.sum_eq_zero fun j _ ↦ by rw [congrFun h0 j, Pi.zero_apply, zero_smul]
     have := hBu i
-    rw [hu0, map_zero, if_pos rfl] at this
+    rw [hu0, map_zero, ite_eq_left rfl] at this
     exact one_ne_zero this.symm
   obtain ⟨r, hr, hdeg⟩ := hb.exists_degree_apply_sum_eq hg0
   rw [b.sum_repr u, hBu r] at hdeg
   by_cases hri : r = i
   · subst hri
-    rw [if_pos rfl, degree_one] at hdeg
+    rw [ite_eq_left rfl, degree_one] at hdeg
     exact (Nat.WithBot.add_eq_zero_iff.1 hdeg.symm).1
-  · rw [if_neg hri, degree_zero] at hdeg
+  · rw [ite_eq_right hri, degree_zero] at hdeg
     exact absurd hdeg.symm
       (WithBot.add_ne_bot.2 ⟨degree_eq_bot.not.2 (hb.ne_zero r), degree_eq_bot.not.2 hr⟩)
 

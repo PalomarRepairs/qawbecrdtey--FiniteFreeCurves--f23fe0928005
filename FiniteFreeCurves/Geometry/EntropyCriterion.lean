@@ -6,7 +6,7 @@ public import FiniteFreeCurves.Tangent.Information
 public import FiniteFreeCurves.Curve.SingularDirection
 public import FiniteFreeCurves.Curve.Stam
 public import FiniteFreeCurves.Equality.Stam
-public import ToMathlib.Logic.Nontrivial.Basic
+public import ToMathlib.Basic.Nontrivial.Basic
 
 @[expose] public section
 

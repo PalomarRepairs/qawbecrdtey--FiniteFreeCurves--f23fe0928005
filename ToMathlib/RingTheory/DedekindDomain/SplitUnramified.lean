@@ -129,18 +129,18 @@ theorem IsIntegralClosure.dvd_of_forall_algHom_dvd [IsIntegrallyClosed A] [Finit
     intro j
     rw [hq, finsetSum_coeff]
     simp [coeff_C_mul, coeff_X_pow]
-  have hqd : q.coeff d = 1 := by rw [hqcoeff, if_pos le_rfl, hed]
+  have hqd : q.coeff d = 1 := by rw [hqcoeff, ite_eq_left le_rfl, hed]
   have hqdeg : q.natDegree = d := by
     refine le_antisymm (natDegree_le_iff_coeff_eq_zero.2 fun n hn ↦ ?_)
       (le_natDegree_of_ne_zero (by rw [hqd]; exact one_ne_zero))
-    rw [hqcoeff, if_neg (by lia)]
+    rw [hqcoeff, ite_eq_right (by lia)]
   have hqm : q.Monic := by rw [Monic, leadingCoeff, hqdeg, hqd]
   have hscale : q.scaleRoots π = m := by
     refine Polynomial.ext fun i ↦ ?_
     rw [coeff_scaleRoots, hqdeg, hqcoeff]
     rcases le_or_gt i d with hi | hi
-    · rw [if_pos hi, mul_comm, ← he i]
-    · rw [if_neg (by lia), zero_mul, coeff_eq_zero_of_natDegree_lt hi]
+    · rw [ite_eq_left hi, mul_comm, ← he i]
+    · rw [ite_eq_right (by lia), zero_mul, coeff_eq_zero_of_natDegree_lt hi]
   -- hence `x / π` is integral over `A`, so it lies in `B`
   have hAL : Function.Injective (algebraMap A L) := by
     rw [IsScalarTower.algebraMap_eq A K L]

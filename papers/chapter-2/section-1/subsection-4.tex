@@ -481,12 +481,245 @@ coefficients, and which had been sitting in the \lean{Polynomial} namespace alth
 it is about polynomials. Its code review added a lemma to an existing module,
 \lean{Matrix.charpoly_fin_one} in \file{LinearAlgebra/Matrix/Charpoly/Coeff.lean} --- Mathlib
 has \lean{charpoly_fin_two} in the file this one is destined for and not its companion ---
-bringing the library to three hundred and twenty-five lemmas}{\file{records/20260917_053415}, \file{records/20260917_064020},
+bringing the library to three hundred and twenty-five lemmas. Session \file{records/20260922_013530}, the first step of the programme to prove
+Hanselka's Theorem 4.1 outright (\ms{ms:hv-hanselka}), added the ninety-fourth module,
+\file{RingTheory/ClassGroup/Basic.lean}: read through the monoid homomorphism
+\lean{ClassGroup.mk0}, the factorization of an ideal into primes says that the classes of the
+nonzero primes generate the class group, so a subgroup containing all of them is everything ---
+and the $n$-th powers are such a subgroup. Divisibility of the class group therefore has to be
+checked only on the primes. Its follow-up, the second step, added six modules and turned the
+places of a function field into ordinary commutative algebra. Below them all sits
+\file{RingTheory/DedekindDomain/AdicValuation.lean}: for a Dedekind domain $R$ with fraction
+field $K$, the valuation subrings of $K$ that contain $R$ and are not $K$ itself are
+\emph{exactly} the localizations of $R$ at its height-one primes, and each is a discrete
+valuation ring. \file{NumberTheory/FunctionField/Chart.lean} defines the affine chart cut out
+by an element $t$ --- the elements of $F$ integral over $k[t]$ --- and shows it is a Dedekind
+domain with fraction field $F$ when $t$ is transcendental and $F$ is finite and separable over
+$k(t)$; \file{NumberTheory/FunctionField/Place.lean} defines a place of $F$ over $k$ as a
+valuation subring containing the constants and different from $F$, identifies the places
+containing a chart with that chart's height-one primes, and covers every place by the chart of
+$t$ or that of $t^{-1}$, because a valuation subring contains one of the two and both charts are
+integrally closed. Three small modules supply what those proofs needed and nothing more:
+integrality over a larger base (\file{RingTheory/IntegralClosure/IsIntegral/Basic.lean}), the
+transcendence of an inverse (\file{RingTheory/Algebraic/Basic.lean}) and the equality
+$k(t^{-1})=k(t)$ of simple extensions (\file{FieldTheory/IntermediateField/Adjoin/Defs.lean}).
+Its second follow-up, the third step, added four more modules and the divisor group.
+\lean{Algebra.IsFunctionField} (\file{NumberTheory/FunctionField/Defs.lean}) is the property
+that $F$ is an algebraic function field of one variable over $k$ with a separating element;
+Mathlib's own \lean{FunctionField} presupposes a chosen copy of the rational function field
+inside $F$, which is data every statement would then have to carry, whereas here the
+transcendental element is quantified away. Under it every place is a discrete valuation ring
+and so has an order function --- and that order function is Mathlib's, not a new one:
+\lean{Ring.ordFrac} is the order of vanishing on the fraction field of a Noetherian local ring,
+written multiplicatively in a copy of $\mathbb{Z}$ with a zero adjoined, and
+\file{RingTheory/OrderOfVanishing/Noetherian.lean} reads it as an integer, exactly as
+Mathlib's own \lean{AlgebraicGeometry.Scheme.ord} does for the stalk of a scheme, so that the
+library has one order of vanishing and not two.
+\file{NumberTheory/FunctionField/Divisor.lean} then proves that a function has finitely many
+zeros and poles --- the two charts of a separating element cover the places, and over a chart a
+quotient $a/b$ can fail to be a unit only at the finitely many primes dividing $(a)$ or $(b)$
+--- and defines the divisor group, the divisor of a function, the principal divisors and the
+degree. The fourth module, \file{FieldTheory/SeparableDegree.lean}, is the one instance those
+proofs were missing: a field is separable over the top intermediate field.
+A fourth step, in the same session, closed the theory of divisors by proving that a
+principal divisor has degree zero. It needed one fact that Mathlib did not have and that is
+worth stating on its own: a valuation of a field with values in the integers, if it is
+surjective, is determined by its valuation subring and not merely up to equivalence
+(\file{RingTheory/Valuation/Discrete/Basic.lean}). With it, the order of vanishing measured in
+the local ring at a point of a curve is the exponent of that point in the divisor of the
+function, computed in any affine chart containing it
+(\file{RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean}) --- the statement that
+localization does not change a multiplicity, which is what lets the zeros of a function be
+counted by Mathlib's \lean{Ideal.sum_ramification_inertia_eq_finrank} on an affine chart.
+The same step generalized Mathlib's own theorem that a function field is finite over the
+rational subfield generated by a transcendental element, freeing it of the chosen copy of the
+rational function field (\file{NumberTheory/FunctionField.lean}), and opened
+\file{NumberTheory/FunctionField/RiemannRoch.lean} with the Riemann--Roch space of a divisor.
+A fifth step added no module but proved the space finite-dimensional. Two inputs were
+missing and are general: a chart is a finitely generated $k$-algebra, so \emph{Zariski's lemma}
+--- Mathlib's \lean{finite_of_finite_type_of_isJacobsonRing} --- bounds both the residue field
+of a place and the field of constants; and the order function at a place takes every integer
+value, the powers of a uniformizer. With them $L(0)$ is the field of constants and
+$\ell(D+P) \le \ell(D) + \deg P$, the second by the linear map on $L(D+P)$ that multiplies by
+a function of order $D(P)+1$ and reads the residue, whose kernel is $L(D)$; an induction on
+$\deg(D'-D)$, which drops by at least one at each step because every place has positive degree,
+gives $\ell(D') \le \ell(D) + \deg D' - \deg D$ and the finite-dimensionality of every $L(D)$.
+A sixth step proved \emph{Riemann's inequality} --- $\deg D - \ell(D)$ is bounded above, so the
+genus exists as the supremum of $\deg D + 1 - \ell(D)$ --- and Riemann's theorem, that
+$\ell(D) = \deg D + 1 - g$ once $\deg D$ is large. Its one general input is that the powers of a
+transcendental element are linearly independent, which Mathlib's \lean{linearIndependent_pow}
+does not give, being a statement about the powers below the degree of a minimal polynomial
+(\file{RingTheory/Algebraic/LinearIndependent.lean}).
+A seventh step finished the Riemann--Roch theorem itself, in three new modules. The adeles of
+the function field --- Weil's repartitions, a family of elements of $F$ itself at each place,
+almost all regular, with no completion and no topology --- are a subalgebra of a product of
+copies of $F$ (\file{NumberTheory/FunctionField/Adele.lean}); the space $A_F/(A_F(D)+F)$ is
+finite-dimensional of dimension $\ell(D) - \deg D - 1 + g$, computed one place at a time by
+comparing two maps out of $A_F(D+P)$, the residue at $P$ and the passage to the quotient. That
+comparison is a general fact Mathlib did not have: if one map is surjective and its kernel sits
+inside the kernel of the other, the second map's image is the first one's target modulo the
+image of that kernel (\file{LinearAlgebra/Isomorphisms.lean}). Dualizing gives the Weil
+differentials bounded by $D$, and multiplication by a function of $L(D-E)$ carries them to
+those bounded by $E$ (\file{NumberTheory/FunctionField/Differential.lean}), which is enough to
+force $\deg D \le 2g-2$ whenever $\ell(D)$ exceeds $\deg D + 1 - g$ --- and therefore
+$\ell(D) = \deg D + 1 - g$ for every divisor of degree at least $2g-1$.
+An eighth step opened the divisor class group itself
+(\file{NumberTheory/FunctionField/Picard.lean}): the degree descends to it because a principal
+divisor has degree zero, its kernel is $\mathrm{Pic}^0$, and over an algebraically closed field
+of constants every place has degree one, so a class may always be shifted to degree zero by a
+single place.
+A ninth step joined the two sides. The group of nonzero fractional ideals of a Dedekind domain
+is free on its height-one primes, and the exponent of a prime in the ideal $(x)$ is the order of
+vanishing of $x$ at the corresponding place
+(\file{RingTheory/DedekindDomain/Factorization.lean}), so a divisor of $F/k$ restricts to an
+ideal of a chart and a principal divisor restricts to a principal ideal. A Dedekind domain of
+finite type over $k$ and not a field \emph{is} a chart --- Noether normalization plus the
+invariance of the Krull dimension along an integral extension
+(\file{RingTheory/KrullDimension/Integral.lean}) leaves exactly one variable, and Zariski's
+lemma again supplies the finiteness of $[F:k(t)]$
+(\file{NumberTheory/FunctionField/Affine.lean}). Together these make the class group of such a
+domain a quotient of $\mathrm{Pic}^0$ (\file{NumberTheory/FunctionField/ClassGroup.lean}), so
+that Hanselka's Theorem 4.1 in its ring-theoretic form became a theorem of the package and its
+single \lean{sorry}, for the time being, the geometric statement, that the Jacobian is divisible.
+A tenth step left the function field behind. The geometry that remains needs a dimension theory
+for finitely generated algebras, and Mathlib has none: it computes the Krull dimension of a
+polynomial ring and never compares any dimension with a transcendence degree.
+\file{RingTheory/KrullDimension/Integral.lean} now proves that the Krull dimension is
+\emph{unchanged} along an injective integral extension --- going up lifts a chain of primes
+(Mathlib gained \lean{Ideal.exists_ltSeries_of_hasGoingUp} at v4.34.0) and incomparability
+pushes one back down --- which subsumes the one-dimensional case the ninth step had proved by
+hand. With Noether normalization on one side and the additivity of the transcendence degree on
+the other, that gives the dimension theorem
+(\file{RingTheory/KrullDimension/TranscendenceDegree.lean}): \emph{the Krull dimension of a
+domain of finite type over a field is its transcendence degree.} Its corollaries are the
+statements a dimension count actually uses --- a finite transcendence basis computes the
+dimension; the degree may be taken in the fraction field, so the dimension is a birational
+invariant; such a ring has finite dimension; an injective map of two of them does not lower it;
+and for $A\subseteq B$ one has $\dim B=\dim A+\operatorname{trdeg}_A B$, the dimension formula
+for a dominant morphism, whose case $B=A[X]$ recovers Mathlib's own $\dim A[X]=\dim A+1$ by a
+different route. Two small modules support it: a localization has the transcendence degree of
+the ring it localizes (\file{RingTheory/AlgebraicIndependent/TranscendenceBasis.lean}), and over
+a domain a quotient by a nonzero ideal has strictly smaller dimension
+(\file{RingTheory/KrullDimension/NonZeroDivisors.lean}).
+An eleventh step built the curve. The \emph{base-point-free pencil trick}
+(\file{NumberTheory/FunctionField/BasePointFree.lean}) says that if two functions $u_1,u_2$ of
+$L(A)$ have no common zero then the kernel of $(f,g)\mapsto u_1f+u_2g$ on $L(D)\oplus L(D)$ is
+$L(D-A)$, embedded as $h\mapsto(hu_2,-hu_1)$, so the image has dimension
+$2\ell(D)-\ell(D-A)$, which where Riemann--Roch is sharp is $\ell(A+D)$ on the nose: hence
+$L(A)\cdot L(D)=L(A+D)$ whenever $\deg D\ge\deg A+2g-1$. Such a pencil exists as soon as
+$2g\le\deg A$, because no place is then a base point --- $\ell(D-p)<\ell(D)$ --- and a vector
+space over an infinite field is not a finite union of proper subspaces. The \emph{section ring}
+$R(A)=\bigoplus_{m\ge0}L(mA)$ (\file{NumberTheory/FunctionField/SectionRing.lean}) is realised
+inside $F[X]$, as the polynomials whose $m$-th coefficient is a section of $mA$: the grading is
+by the degree of a monomial, multiplication is multiplication of polynomials, and $R(A)$ is a
+domain because $F[X]$ is one. It has $R(A)_0=k$, its $m$-th piece has dimension
+$m\deg A+1-g$, and by the multiplication theorem it is finitely generated in degrees one and
+two (degree one alone is true as well, but needs more than one pencil and is not proved). Then $X=\operatorname{Proj}R(A)$
+(\file{NumberTheory/FunctionField/Proj.lean}) is \emph{proper over $k$}, by Mathlib's own
+properness of $\operatorname{Proj}\to\operatorname{Spec}R(A)_0$, with no elimination theory
+and no embedding in a projective space; and its closed points are exactly the places. Every
+place gives a point, the homogeneous prime of the sections vanishing there, and distinct places
+give incomparable points. Conversely every point but the generic one lies below the point of a
+place, because the functions defined at it are dominated by a valuation ring of $F$, which is
+a place. Two general
+lemmas Mathlib lacked support this: an independent family of submodules decomposes the
+submodule it spans (\file{Algebra/DirectSum/Module.lean}), and the base ring, the degree-zero
+part of a graded ring and the ring itself form a tower (\file{Algebra/DirectSum/Internal.lean}).
+A twelfth step began the construction of the incidence variety, and most of it is general. The
+Nullstellensatz for any finitely generated algebra over an algebraically closed field
+(\file{RingTheory/Nullstellensatz.lean}) gives that the tensor product of two domains over such
+a field is a domain (\file{RingTheory/TensorProduct/IsDomain.lean}); Noether normalization gives
+$\dim(A\otimes B)=\dim A+\dim B$ (\file{RingTheory/KrullDimension/TensorProduct.lean}); and a
+Dedekind domain of finite type over an algebraically closed field, not a field, has projective
+K\"ahler differentials, free of rank one at every point
+(\file{RingTheory/Kaehler/DedekindDomain.lean}), and has dimension exactly one --- a domain of
+dimension at most one that is not a field has dimension one
+(\file{RingTheory/KrullDimension/Zero.lean}). Tensor powers in a monoidal category
+(\file{CategoryTheory/Monoidal/TensorPow.lean}) are the fibre powers of schemes, whose closed
+points over an algebraically closed field are tuples of closed points
+(\file{AlgebraicGeometry/FiberPower.lean}); on the affine side they are the tensor powers of an
+algebra (\file{Algebra/Category/CommAlgCat/TensorPow.lean}), and $\operatorname{Spec}$ carries
+one to the other, being a monoidal functor --- Mathlib's instance, restated for a ring given as a
+type, where instance search did not find it (\file{AlgebraicGeometry/Group/Affine.lean}). On
+the curve, the ring of functions regular off a finite set of places is a chart
+(\file{NumberTheory/FunctionField/Holomorphy.lean}); the chart $D_+(s)$ of $\operatorname{Proj}R(A)$ is that ring for the zeros of a section $s$
+(\file{NumberTheory/FunctionField/BasicOpen.lean}); and the powers of the curve have the tuples of
+places as closed points and the charts $D_+(s)^n$ as cover
+(\file{NumberTheory/FunctionField/CurvePower.lean}).
+A thirteenth step made the ideal of a moving point. A projective module over a projective
+algebra is projective over the base (\file{Algebra/Module/Projective.lean}); an invertible
+module over a finite-dimensional algebra has the algebra's dimension, and a finitely generated
+nonzero ideal of a domain whose fibre at every maximal ideal is a line is invertible
+(\file{RingTheory/PicardGroup.lean}); the tensor product of two algebras of finite type is of
+finite type (\file{RingTheory/FiniteStability.lean}); the kernel of a section of an algebra is a
+direct summand with quotient the base, its base change is the kernel of the base-changed section
+and is invertible when it is, and the quotient by a product of powers of invertible section
+kernels is finite projective of rank the total multiplicity (\file{RingTheory/Ideal/Section.lean});
+the ideal of an $R$-point of $\operatorname{Spec}O$ is the kernel of the evaluation, generated
+by the elements $1\otimes a-x(a)\otimes 1$ (\file{RingTheory/TensorProduct/PointIdeal.lean});
+and on a smooth affine curve that ideal is invertible, so that the universal divisor
+$\sum e_i[x_i]$ of a family of points is finite projective of rank $\sum e_i$ over the
+parameters (\file{RingTheory/DedekindDomain/PointIdeal.lean}).
+A fourteenth step made the incidence closed. The dimension of the fibre of a finitely generated
+module is upper semicontinuous on the spectrum, so the locus where a map of modules of constant
+fibre dimension fails to be injective on the fibres is closed
+(\file{RingTheory/Spectrum/Prime/Semicontinuity.lean}); a set of closed points described chart
+by chart by closed sets is the set of closed points of its closure
+(\file{Topology/JacobsonSpace.lean}); and the tuples of places on which some section of $A$
+vanishes with prescribed multiplicities form such a set in a power of the curve, so that the
+incidence $nB+R\sim A\sim R+D$ of the count is closed and its projection is a closed map
+(\file{NumberTheory/FunctionField/Incidence.lean}).
+A fifteenth step supplied four of the five tools of the dimension count at the good point:
+every maximal ideal of a finitely generated domain over a field has full height, whence Krull's
+bound at a point (\file{RingTheory/KrullDimension/Maximal.lean}); a map of finitely generated
+domains whose cotangent space vanishes at one prime of the source is dominant
+(\file{RingTheory/KrullDimension/Unramified.lean}); the first-order flow of a derivation is an
+automorphism of $R\otimes O$ for a square-zero element of $R$, which reads the ideal of a moving
+point off the ideal of the point (\file{RingTheory/Derivation/Flow.lean},
+\file{RingTheory/TensorProduct/DualNumber.lean}, with the scalar-tower instances of the dual
+numbers that instance search does not find in \file{Algebra/DualNumber.lean}); and off any finite
+set of places there are $g$
+distinct places whose sum has $\ell=1$ (\file{NumberTheory/FunctionField/GeneralDivisor.lean}).
+A sixteenth step made the count dominant: the local model of a universal section vanishing on
+a free universal divisor, with Krull's bound for the incidence of two such conditions
+(\file{RingTheory/TensorProduct/UniversalSection.lean}); first-order points of a ring at a
+$k$-point as derivations into its residue field, whence the vanishing of the cotangent space
+from the rigidity of first-order points (\file{RingTheory/Kaehler/DualNumber.lean}); the
+rigidity of the incidence at its good point, a derivation turning a pole order into a factor
+(\file{NumberTheory/FunctionField/Rigidity.lean},
+\file{NumberTheory/FunctionField/LocalModel.lean}); and the dominance itself, so that every
+$ng$-tuple of places is the $d$ of an incidence $nB+R\sim A\sim R+D$
+(\file{NumberTheory/FunctionField/Dominance.lean}), with the freeness of a finite projective
+module on a basic open set and the points of a localization at one element as the tools
+(\file{RingTheory/Spectrum/Prime/FreeLocus.lean}, \file{RingTheory/Localization/Away/Basic.lean}),
+together with three small general facts: a derivation maps $I^{e+1}$ into $I^e$
+(\file{RingTheory/Derivation/Basic.lean}), the span of $n$ elements needs at most $n$ generators
+(\file{Algebra/Module/SpanRank.lean}), and a base change $\kappa\otimes_B M$ to a field vanishes
+when every linear map $M\to\kappa$ does (\file{LinearAlgebra/Dual/Lemmas.lean}); a functional
+taking the value one on a nonzero vector, which the step also needs, is Mathlib's
+\lean{Module.Projective.exists_dual_eq_one}. The seventeenth
+step is the divisibility itself, \lean{FunctionField.isPicZeroDivisible}
+(\file{NumberTheory/FunctionField/Divisible.lean}): the count read off at the level of divisor
+classes, with the change of universe done along the copy of $k$ inside $F$ --- algebraically
+closed (\file{FieldTheory/IsAlgClosed/Basic.lean}, where Mathlib's transport of algebraic
+closedness along a ring isomorphism is freed of its universe restriction), with $F$ a function
+field over it, and with the same places, divisors and Picard group. Beside it sit the two
+class-group forms the Helton--Vinnikov chain applies, both moved here from
+\file{HeltonVinnikov/Hanselka.lean} after G7, once proved statements about Mathlib's own
+objects: \lean{ClassGroup.exists_pow_eq_of_isAlgClosed} in the same file, and its real form
+\lean{ClassGroup.exists_pow_eq_of_isSquare_neg_one} in
+\file{NumberTheory/FunctionField/Divisible/Real.lean}, a file of its own so that the
+function-field files do not import the fundamental theorem of algebra. A later follow-up of
+the same record then deleted the positive part, the negative part and the pointwise maximum of
+a divisor, which had duplicated Mathlib's own lattice operations on \lean{Finsupp}.
+That brings the library to one hundred and sixty-four modules, nine hundred and forty-nine
+lemmas and one hundred and forty-eight definitions}{\file{records/20260917_053415}, \file{records/20260917_064020},
 \file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012},
 \file{records/20260919_091713}, \file{records/20260919_154912},
 \file{records/20260921_003521}, \file{records/20260921_020638},
 \file{records/20260921_033602}, \file{records/20260921_043053},
-\file{records/20260921_070719}, \file{records/20260921_131407}}
+\file{records/20260921_070719}, \file{records/20260921_131407},
+\file{records/20260922_013530}}
 \end{milestone}
 
 \begin{leannote}

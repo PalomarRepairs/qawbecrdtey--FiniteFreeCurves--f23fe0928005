@@ -36,7 +36,7 @@ def finSumInsert [DecidableEq J] (r : ℕ) (hr : r ≤ k) (j₀ : J) :
   right_inv := by
     rintro (i | j)
     · by_cases h : i.val < r
-      · simp only [Sum.elim_inl, dif_pos h, Fin.lastCases_castSucc]
+      · simp only [Sum.elim_inl, dite_eq_left h, Fin.lastCases_castSucc]
         rfl
       · simp [h]
     · by_cases h : j = j₀

@@ -49,13 +49,16 @@ theorem frozen_X_pow_mul_X_sub_C (b : K) (f : K[X]) :
   have hexp : (X : K[X]) ^ n * (X - C b) = X ^ (n + 1) - C b * X ^ n := by
     rw [mul_sub, ← pow_succ, mul_comm ((X : K[X]) ^ n) (C b)]
   have hc0 : ((X : K[X]) ^ n * (X - C b)).coeff (n + 1) = 1 := by
-    rw [hexp, coeff_sub, coeff_X_pow, if_pos rfl, coeff_C_mul, coeff_X_pow, if_neg (by lia)]
+    rw [hexp, coeff_sub, coeff_X_pow, ite_eq_left rfl, coeff_C_mul, coeff_X_pow,
+      ite_eq_right (by lia)]
     ring
   have hc1 : ((X : K[X]) ^ n * (X - C b)).coeff n = -b := by
-    rw [hexp, coeff_sub, coeff_X_pow, if_neg (by lia), coeff_C_mul, coeff_X_pow, if_pos rfl]
+    rw [hexp, coeff_sub, coeff_X_pow, ite_eq_right (by lia), coeff_C_mul, coeff_X_pow,
+      ite_eq_left rfl]
     ring
   have hcz : ∀ m, m < n → ((X : K[X]) ^ n * (X - C b)).coeff m = 0 := fun m hm ↦ by
-    rw [hexp, coeff_sub, coeff_X_pow, if_neg (by lia), coeff_C_mul, coeff_X_pow, if_neg (by lia)]
+    rw [hexp, coeff_sub, coeff_X_pow, ite_eq_right (by lia), coeff_C_mul, coeff_X_pow,
+      ite_eq_right (by lia)]
     ring
   rw [frozen, LinearMap.sum_apply]
   simp only [LinearMap.smul_apply, Module.End.pow_apply]

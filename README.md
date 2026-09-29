@@ -5,11 +5,12 @@ formalization of *When Finite Free Curves Split*, by Baran Hashemi and Jihoon Hy
 ([arXiv:2609.10367](https://arxiv.org/abs/2609.10367); the PDF is included at the repository
 root).
 
-**Every numbered result of the paper's Sections 2–8 is formalized.** `lake build` succeeds, and
-the package contains exactly one `sorry`: Hanselka's Theorem 4.1, a classical result about the
-class group of a smooth affine curve that Mathlib cannot currently express. Everything else —
-including Walsh's theorem and Fujie's atom theorem, the two external inputs the paper cites —
-is proved from Mathlib. See [What rests on the one `sorry`](#what-rests-on-the-one-sorry).
+**Every numbered result of the paper's Sections 2–8 is formalized, and the package contains no
+`sorry`.** `lake build` succeeds with no warning. Everything — including Walsh's theorem and
+Fujie's atom theorem, the two external inputs the paper cites, and Hanselka's Theorem 4.1, the
+divisibility of the Jacobian of a curve, which was the package's one assumption until the
+divisor theory built for it proved it — is proved from Mathlib. See
+[The assumption that was the one `sorry`](#the-assumption-that-was-the-one-sorry).
 
 Alongside the Lean code the repository carries two deliverables that are part of the project:
 
@@ -183,28 +184,33 @@ All four are unconditional, and none of them carries the paper's `2 ≤ n`.
 
 ---
 
-## What rests on the one `sorry`
+## The assumption that was the one `sorry`
 
-The package's single `sorry` is
+From `records/20260917_180012` to G6 of `records/20260922_013530` the package's single `sorry`
+was Hanselka's Theorem 4.1 in its geometric form, and it is now the theorem
 
 ```lean
-/-- **Hanselka's Theorem 4.1** (arXiv:1610.06634): the class group of a Dedekind domain that is
-a finitely generated algebra over an algebraically closed field of characteristic zero is
-divisible. -/
-theorem HeltonVinnikov.classGroup_exists_pow_eq (k : Type*) {R : Type*} [Field k] [IsAlgClosed k]
-    [CharZero k] [CommRing R] [IsDedekindDomain R] [Algebra k R] [Algebra.FiniteType k R]
-    {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
-    ∃ D, D ^ n = C
+/-- **The Jacobian of a curve over an algebraically closed field of characteristic zero is
+divisible** (Hanselka, Theorem 4.1, in its geometric form): for a function field `F` of one
+variable over `k` algebraically closed of characteristic zero, every divisor class of degree
+zero is `n` times a divisor class, for every `n ≠ 0`. -/
+theorem FunctionField.isPicZeroDivisible (k F : Type*) [Field k] [IsAlgClosed k] [CharZero k]
+    [Field F] [Algebra k F] [Algebra.IsFunctionField k F] :
+    FunctionField.IsPicZeroDivisible k F
 ```
 
-in [`HeltonVinnikov/Hanselka.lean`](HeltonVinnikov/Hanselka.lean). Hanselka deduces it from the
-surjectivity of multiplication by `n` on the Jacobian of the projective model; Mathlib has no
-Jacobians, no Riemann–Roch and no Picard group of a scheme. Nothing from this project occurs in
-its statement, so what is assumed can be checked against the literature without unfolding
-anything. Everything else in the Helton–Vinnikov chain is proved — Sylvester's law for trace
-forms, Bender's lemma, Harder–Djoković, Newton–Puiseux over power and Laurent series, the
-classification of the finite extensions of `K⸨X⸩`, Dedekind's different theorem applied at real
-points, and the assembly.
+in [`ToMathlib/NumberTheory/FunctionField/Divisible.lean`](ToMathlib/NumberTheory/FunctionField/Divisible.lean).
+Hanselka deduces it from the surjectivity of multiplication by `n` on the Jacobian of the
+projective model; Mathlib has no Jacobians, no Picard group of a scheme and no symmetric powers,
+and the proof here uses none of them. It is a dimension count on the curve `Proj ⨁ₘ L(mA)` and
+its fibre powers, built in `ToMathlib/` from the places, divisors and Riemann–Roch theorem of a
+function field of one variable: for `n ≥ 2` the incidence `nB + R ∼ A ∼ R + D` of tuples of
+places is closed, by semicontinuity, and dominant, by a first-order rigidity at one good point,
+so it projects onto every `ng`-tuple `D`; the book's §15.1.3 tells the story. Everything else
+in the Helton–Vinnikov chain was proved before it — Sylvester's law for trace forms, Bender's
+lemma, Harder–Djoković, Newton–Puiseux over power and Laurent series, the classification of the
+finite extensions of `K⸨X⸩`, Dedekind's different theorem applied at real points, the assembly,
+and the passage from the Jacobian to the class group of an affine chart.
 
 Everything *deduced* from a determinantal pencil is unconditional, because the deduction needs
 only a **Hermitian** pencil, and the Hermitian Helton–Vinnikov theorem
@@ -221,22 +227,22 @@ a Hermitian square and Theorem 4.1 is never needed. What is *not* available that
 **real symmetric** pencil, which is a strictly stronger statement and is what the paper's
 eq. (9) asserts.
 
-`#print axioms` therefore separates the conditional results from the unconditional ones exactly,
-and the conditional side has shrunk to two declarations:
+`#print axioms` therefore separated the conditional results from the unconditional ones exactly,
+and the conditional side, which had shrunk to two declarations, is now empty:
 
 | | |
 |---|---|
-| **Reaches `sorryAx`** | `exists_symm_pencil` and its packaging `exists_represents_and_eigenbasis` — paper eq. (9), the assertion that a *real symmetric* pencil exists. Two declarations out of the 942 in `FiniteFreeCurves/`, and nothing else; checked by running `collectAxioms` over the whole library, not on a sample |
-| **Unconditional** | `defect_eq_offDiagEnergy`, `defect_nonneg`, `defect_eq_zero_iff` (Theorem 1.1); `sum_sq_jacobian_le`, `stam` (Corollary 3.2); `sum_sq_jacobian_eq_iff` (Corollary 1.3); `splitsIntoLines_curvePoly_iff` (Theorem 1.2); every inequality and equality case of chapter 8 (Theorem 1.5); the four `optimalDirection` theorems (Theorem 1.6 and chapter 11); and all of `Contraction/`, `Tangent/` and `Outlook/` |
+| **Reached `sorryAx`** | `exists_symm_pencil` and its packaging `exists_represents_and_eigenbasis` — paper eq. (9), the assertion that a *real symmetric* pencil exists — until G6; now `[propext, Classical.choice, Quot.sound]`, like everything else |
+| **Unconditional** | everything: `exists_symm_pencil` (Theorem 1.1's pencil); `defect_eq_offDiagEnergy`, `defect_nonneg`, `defect_eq_zero_iff` (Theorem 1.1); `sum_sq_jacobian_le`, `stam` (Corollary 3.2); `sum_sq_jacobian_eq_iff` (Corollary 1.3); `splitsIntoLines_curvePoly_iff` (Theorem 1.2); every inequality and equality case of chapter 8 (Theorem 1.5); the four `optimalDirection` theorems (Theorem 1.6 and chapter 11); and all of `Contraction/`, `Tangent/` and `Outlook/` |
 
-So the only thing in the package that rests on the assumption is the assertion that a *real
-symmetric* pencil exists; every consequence the paper draws from it is proved. Walsh's theorem
-(`RealRooted.conv`) and Fujie's atom theorem
+Walsh's theorem (`RealRooted.conv`) and Fujie's atom theorem
 (`exists_atom_of_two_le_rootMultiplicity_conv`) are proved outright as well.
 
-Whether the last gap can be closed is an open question, and the book states it: §15.1.3 records
-what exactly is needed, the three routes through the literature that were read and found to lead
-back to the Jacobian (Frey 1979; Knebusch 1976; Gross–Harris 1981), and what is left to try.
+How the last gap was closed is told in the book: §15.1.3 records what exactly was needed, the
+three routes through the literature that were read and found to lead back to the Jacobian
+(Frey 1979; Knebusch 1976; Gross–Harris 1981), the feasibility audit that judged the geometry a
+different project, and the chain G0–G6 that built it anyway — with no Jacobian and no symmetric
+power.
 
 ---
 
@@ -257,15 +263,16 @@ application of the library, and Comparator then verifies that
    from a different Lean version, which never reads an `.olean`.
 
 ```bash
-./comparator/run.sh                                     # the 15 unconditional results
-./comparator/run.sh comparator/config-assumption.json   # the one that uses the assumption
+./comparator/run.sh                                     # the 16 headline results
 ```
 
 `comparator/config.json` permits `propext`, `Quot.sound` and `Classical.choice` only, so its
 success *is* the claim that none of Walsh, Fujie, the Hermitian Helton–Vinnikov theorem,
-Theorem 1.1's identity and splitting criterion, Theorem 1.2, Corollary 1.3, Corollary 3.2,
-Theorem 1.5 or Theorem 1.6 touches the `sorry`. `comparator/config-assumption.json` is its
-complement: it takes the real symmetric form of eq. (9) alone and permits `sorryAx` as well.
+Theorem 1.1's pencil (real symmetric as well as Hermitian), identity and splitting criterion,
+Theorem 1.2, Corollary 1.3, Corollary 3.2, Theorem 1.5 or Theorem 1.6 rests on anything else.
+Until G7 of `records/20260922_013530` the real symmetric form of eq. (9) had a configuration of
+its own, `config-assumption.json`, permitting `sorryAx` as well, which pinned down how far the
+assumption reached; G6 of that record proved the assumption and G7 deleted the configuration.
 
 What this does **not** certify is the definitions: the challenge is phrased in the project's own
 vocabulary, so `defect` and `curvePoly` are trusted input, and justifying them against the paper
@@ -274,17 +281,36 @@ build the two helper binaries.
 
 ---
 
+## `formalization.yaml`
+
+[`formalization.yaml`](formalization.yaml) reports on the project in the
+[formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) standard (v0.4). It
+covers the sources formalized and how faithfully, the `sorry` count and axioms, the headline
+results with their Comparator theorems, how the formalization was produced and reviewed, and a
+map from every numbered statement of the paper to its Lean declarations. Everything in it that
+the repository can confirm is checked:
+
+```bash
+python3 tools/check-formalization-yaml.py          # the schema, the counts, the names
+python3 tools/check-formalization-yaml.py --lean   # also asks Lean where each declaration lives
+                                                   # and which axioms it uses (after lake build)
+```
+
+The schema is vendored in `tools/formalization-yaml/`, so the check needs no network. The
+project is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE)).
+
+---
+
 ## Building
 
-Toolchain: `leanprover/lean4:v4.33.1`, Mathlib pinned at `v4.33.1` in `lakefile.toml`.
+Toolchain: `leanprover/lean4:v4.34.1`, Mathlib pinned at `v4.34.1` in `lakefile.toml`.
 
 ```bash
 lake exe cache get      # fetch Mathlib .oleans (only needed after a fresh clone)
 lake build              # build every library
 ```
 
-`lake build` prints exactly one warning:
-`HeltonVinnikov/Hanselka.lean:95:8: declaration uses 'sorry'`.
+`lake build` prints no warning.
 
 Single modules and single files:
 
@@ -319,13 +345,15 @@ content that runs off the bottom of a page, and content that runs off the right 
 
 ```
 FiniteFreeCurves.lean, FiniteFreeCurves/   the paper itself (Sections 2–8), 59 modules
-ToMathlib.lean,        ToMathlib/          general lemmas destined for Mathlib, 93 modules
+ToMathlib.lean,        ToMathlib/          general lemmas destined for Mathlib, 164 modules
 Walsh.lean,            Walsh/              Walsh's theorem: ⊞ₙ preserves real-rootedness (proved)
 Fujie.lean,            Fujie/              Fujie's atom theorem (proved)
-HeltonVinnikov.lean,   HeltonVinnikov/     the Helton–Vinnikov theorem, 19 modules (the one `sorry`)
+HeltonVinnikov.lean,   HeltonVinnikov/     the Helton–Vinnikov theorem, 19 modules
 comparator/                                the Comparator challenge/solution check
 papers/                                    the book
 records/                                   session records
+tools/                                     the checker of formalization.yaml
+formalization.yaml                         the project's self-report
 ```
 
 The main library follows the paper's sections, one paper concept per file:

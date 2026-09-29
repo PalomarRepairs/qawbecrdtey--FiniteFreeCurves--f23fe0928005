@@ -294,9 +294,10 @@ theorem hanselka_hermitian_irreducible (hf : f.Monic) (hr : RealRootedFamily f) 
 `t` over `ℝ[x]` all of whose real specialisations are real rooted is the characteristic
 polynomial of a Hermitian matrix over `ℂ[x]`.
 
-This is the Hermitian analogue of `hanselka`, and it is **unconditional**: the class-group
-divisibility that the real symmetric statement needs — Hanselka's Theorem 4.1, the package's one
-`sorry` — is what the Hermitian route avoids. -/
+This is the Hermitian analogue of `hanselka`, and it is **unconditional** by a shorter route:
+the class-group divisibility that the real symmetric statement needs — Hanselka's Theorem 4.1,
+the package's one `sorry` until G6 of `records/20260922_013530` — is what the Hermitian route
+avoids. -/
 theorem hanselka_hermitian {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n)
     (hr : RealRootedFamily f) :
     ∃ M : Matrix (Fin n) (Fin n) ℂ[X],

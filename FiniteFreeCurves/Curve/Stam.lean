@@ -28,7 +28,8 @@ simple root vectors and passing to the limit. Here no limit is needed: the one-s
 to `0`.
 
 **Everything in this file is unconditional.** The contraction goes through `defect_nonneg`,
-which used to need the *real symmetric* pencil of the Helton–Vinnikov assumption to exist;
+which used to need the *real symmetric* pencil of the Helton–Vinnikov theorem to exist, at a
+time when that theorem was still the package's assumption;
 since `records/20260921_131407` (H6) it goes through the **Hermitian** pencil, which is proved
 (`FiniteFree.heltonVinnikovHermitian`), so `#print axioms` reports no `sorryAx` for
 `sum_sq_jacobian_le`, `weighted_score_contraction`, `invFisher_le_invFisher_rootMap` or `stam`,
@@ -83,7 +84,7 @@ contraction (38) *is* the Stam statement: `a² A = a` and `b² B = b`, so (38) r
 `(a+b)² C ≤ a + b`, and the positive factor `a + b` cancels. Stated for three abstract positive
 reals — the squared score norms of the two inputs and of the output — and used twice, here for
 the inequality and in `Equality/Stam.lean` for the equality case. Together with its `=` form it
-is all of this file that does not rest on the Helton–Vinnikov assumption.
+is all of this file that did not rest on the Helton–Vinnikov theorem while it was assumed.
 
 No vocabulary of this project occurs in the statement, but it is not a general fact about
 reciprocals either: the shape `(A⁻¹ + B⁻¹)² C ≤ (A⁻¹)² A + (B⁻¹)² B` is paper eq. (38) at the

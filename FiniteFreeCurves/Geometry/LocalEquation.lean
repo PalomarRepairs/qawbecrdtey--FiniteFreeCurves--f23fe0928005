@@ -151,7 +151,7 @@ theorem IsLocalEquation.coeff_taylor (hG : IsLocalEquation h x₀ y₀ G) (d : �
     (taylor x₀ (h y₀ 1)).coeff d
       = MvPolynomial.eval ![1, 0] (MvPolynomial.homogeneousComponent d G) := by
   rw [← MvPolynomial.coeff_aeval_C_mul_X]
-  congr 1
+  congr 2
   refine Polynomial.funext fun Y ↦ ?_
   have harg : (Y • (![1, 0] : Fin 2 → ℝ)) = ![Y, 0] := by
     funext i

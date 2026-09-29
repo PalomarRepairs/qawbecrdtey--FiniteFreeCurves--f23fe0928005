@@ -85,16 +85,16 @@ theorem coeff_aeval_C_mul_X (φ : MvPolynomial σ R) (a : σ → R) (d : ℕ) :
   · refine (Finset.sum_eq_single d ?_ ?_).trans ?_
     · intro i _ hne
       rw [(homogeneousComponent_isHomogeneous i φ).aeval_C_mul_X, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X_pow, if_neg (Ne.symm hne), mul_zero]
+        Polynomial.coeff_X_pow, ite_eq_right (Ne.symm hne), mul_zero]
     · intro hnm
       exact absurd (Finset.mem_range.2 (by lia)) hnm
     · rw [(homogeneousComponent_isHomogeneous d φ).aeval_C_mul_X, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X_pow, if_pos rfl, mul_one]
+        Polynomial.coeff_X_pow, ite_eq_left rfl, mul_one]
   · rw [homogeneousComponent_eq_zero d φ hd, map_zero]
     refine Finset.sum_eq_zero fun i hi ↦ ?_
     rw [Finset.mem_range] at hi
     rw [(homogeneousComponent_isHomogeneous i φ).aeval_C_mul_X, Polynomial.coeff_C_mul,
-      Polynomial.coeff_X_pow, if_neg (by lia), mul_zero]
+      Polynomial.coeff_X_pow, ite_eq_right (by lia), mul_zero]
 
 /-- A binary form is determined by its dehomogenisation: two forms of the same degree that take
 the same values on the line `X₁ = 1` are equal. Away from `X₁ = 0` the values are those on

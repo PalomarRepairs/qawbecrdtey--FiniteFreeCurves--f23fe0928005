@@ -82,12 +82,12 @@ noncomputable def paddedDegrees (B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]) {k : �
 /-- `paddedDegrees` below the length of the prefix. -/
 theorem paddedDegrees_of_lt {k n : ℕ} (v : Fin k → M) {i : Fin n} (h : i.val < k) :
     paddedDegrees B v n i = ((B (v ⟨i, h⟩) (v ⟨i, h⟩)).natDegree : ℕ∞) :=
-  dif_pos h
+  dite_eq_left h
 
 /-- `paddedDegrees` beyond the length of the prefix. -/
 theorem paddedDegrees_of_le {k n : ℕ} (v : Fin k → M) {i : Fin n} (h : k ≤ i.val) :
     paddedDegrees B v n i = ⊤ :=
-  dif_neg (not_lt.2 h)
+  dite_eq_right (not_lt.2 h)
 
 /-- The measure decreases when the first `r` diagonal degrees are kept and the `r`-th one drops
 (from a finite value, or from the padding `⊤`). -/

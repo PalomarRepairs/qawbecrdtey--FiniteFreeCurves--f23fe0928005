@@ -143,8 +143,8 @@ theorem tendsto_gapDisc_div (hb : IsBranchData α β u v x lam) :
     intro i j
     refine Filter.Tendsto.abs (Filter.Tendsto.congr (fun ε ↦ (hf i j ε).symm) ?_)
     by_cases hg : γ i = γ j
-    · simpa only [if_pos hg] using hb.tendsto_sub_div i j hg
-    · simpa only [if_neg hg] using hb.tendsto_sub i j
+    · simpa only [ite_eq_left hg] using hb.tendsto_sub_div i j hg
+    · simpa only [ite_eq_right hg] using hb.tendsto_sub i j
   have hprod : Tendsto (fun ε ↦ ∏ i, ∏ j ∈ univ.erase i, |f i j ε|) (𝓝[≠] (0 : ℝ))
       (𝓝 (collisionConst γ lam)) :=
     tendsto_finsetProd _ fun i _ ↦ tendsto_finsetProd _ fun j _ ↦ hlim i j

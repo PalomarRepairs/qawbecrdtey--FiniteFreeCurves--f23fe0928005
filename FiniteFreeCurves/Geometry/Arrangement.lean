@@ -163,8 +163,8 @@ theorem coordSubspace_eq_span (S : Finset (Fin n ⊕ Fin n)) :
       refine ext_of_coordFun fun k ↦ ?_
       rw [coordFun_sum_smul_coordVec]
       by_cases hk : k ∈ S
-      · rw [if_pos hk]
-      · rw [if_neg hk, hw k hk]
+      · rw [ite_eq_left hk]
+      · rw [ite_eq_right hk, hw k hk]
     rw [hrep]
     exact Submodule.sum_mem _ fun j hj ↦
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩)
@@ -172,7 +172,7 @@ theorem coordSubspace_eq_span (S : Finset (Fin n ⊕ Fin n)) :
     rintro - ⟨⟨j, hj⟩, rfl⟩
     refine mem_coordSubspace.2 fun k hk ↦ ?_
     rw [coordFun_coordVec]
-    exact if_neg fun (h : k = j) ↦ hk (by rw [h]; exact hj)
+    exact ite_eq_right fun (h : k = j) ↦ hk (by rw [h]; exact hj)
 
 /-- The standard velocities of distinct labels are independent: they are a subfamily of a
 basis. -/
@@ -291,21 +291,21 @@ theorem splitLocus_sup_coordSubspace_injOn (hn : 2 ≤ n) (hα : Function.Inject
     have hmem : coordVec j ∈ splitLocus α β ⊔ coordSubspace S' :=
       hle (Submodule.mem_sup_right (mem_coordSubspace.2 fun k hk ↦ by
         rw [coordFun_coordVec]
-        exact if_neg fun (h : k = j) ↦ hk (by rw [h]; exact hj)))
+        exact ite_eq_right fun (h : k = j) ↦ hk (by rw [h]; exact hj)))
     obtain ⟨l, hl, z, hz, hsum⟩ := Submodule.mem_sup.1 hmem
     have hlsupp : l ∈ coordSubspace (insert j S') := by
       refine mem_coordSubspace.2 fun k hk ↦ ?_
       have hkj : k ≠ j := fun h ↦ hk (mem_insert.2 (Or.inl h))
       have hkS : k ∉ S' := fun h ↦ hk (mem_insert.2 (Or.inr h))
       have h := congrArg (coordFun k) hsum
-      rw [map_add, mem_coordSubspace.1 hz k hkS, add_zero, coordFun_coordVec, if_neg hkj] at h
+      rw [map_add, mem_coordSubspace.1 hz k hkS, add_zero, coordFun_coordVec, ite_eq_right hkj] at h
       exact h
     have hcard : #(insert j S') < n := lt_of_le_of_lt (card_insert_le j S') (by lia)
     have hl0 : l = 0 := eq_zero_of_mem_splitLocus_of_card_lt hα hβ hn hl hlsupp hcard
     rw [hl0, zero_add] at hsum
     by_contra hjS
     have h := mem_coordSubspace.1 hz j hjS
-    rw [hsum, coordFun_coordVec, if_pos rfl] at h
+    rw [hsum, coordFun_coordVec, ite_eq_left rfl] at h
     exact one_ne_zero h
   intro S hS S' hS' heq
   exact Finset.Subset.antisymm (key S S' hS' heq.le) (key S' S hS heq.ge)
