@@ -1,58 +1,129 @@
-\subsection{The derivative formula and the frozen operator in lower degree}\label{ssec:conv-frozen}
+\subsection{Translation and dilation}\label{ssec:poly-affine}
 
-\Cref{ssec:conv-symbol} showed $\partial_x(p\ffc q)=T_q(\partial_xp)$. The paper's equation~(65)
-identifies what $T_q$ does to a polynomial of degree $n-1$:
-\begin{equation}\label{eq:frozen-lower}
-  T_q\,u=u\ffc[n-1]\frac{q'}{n}\qquad(\deg u\le n-1),
-\end{equation}
-because the coefficient indexed by $k$ in $q'/n$ is $b_k(n-k)/n$ and
-$\frac{(n-k-1)!}{(n-1)!}\cdot\frac{n-k}{n}=\frac{(n-k)!}{n!}$. Combining the two,
-\begin{equation}\label{eq:derivative-conv}
-  \frac{(p\ffc q)'}{n}=\frac{p'}{n}\ffc[n-1]\frac{q'}{n},
-\end{equation}
-a formula that is symmetric in $p,q$ and is used in \cref{ch:contraction} (Theorem~5.1) and, in
-the guise of ``normalized derivatives'', in \cref{ch:collision} (Theorem~6.1).
+The two simplest ways to move a configuration of points are to translate it, $\rho\mapsto\rho+a\one$,
+and to dilate it about the origin, $\rho\mapsto c\rho$. Both have polynomial counterparts, and both
+are already in Mathlib.
 
-\begin{milestone}[label=ms:conv-derivative]{Derivative formula (paper eq.~(65))}{FiniteFreeCurves/Convolution/Derivative.lean}
-\begin{lstlisting}
-/-- Paper eq. (21): `∂p ⊞[n] ∂q = (n + 1) · ∂(p ⊞[n+1] q)` for `p` of degree `≤ n + 1`. -/
-theorem derivative_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
-    derivative p ⊞[n] derivative q = ((n : K) + 1) • derivative (p ⊞[n + 1] q)
+\paragraph{Translation.}
+Translating every root by $a$ replaces $p(x)$ by $p(x-a)$. Mathlib's operation is
+\decl{Polynomial.taylor}: \lean{taylor r p} is the polynomial $p(x+r)$
+(\decl{Polynomial.taylor_apply}), bundled as a linear map $R[x]\to R[x]$. (The name comes from
+its coefficients, which are the Taylor coefficients $p^{(k)}(r)/k!$ of $p$ at $r$.) Since
+$p(x+r)$ has the roots of $p$ moved \emph{down} by $r$, the paper's translation by $a$ is
+\lean{taylor (-a)}. It preserves the degree (\decl{Polynomial.natDegree_taylor}) and the leading
+coefficient, hence monicity.
 
-/-- Differentiating in the left argument only: `∂(p ⊞[n] q) = ∂p ⊞[n] q` for `p` of degree `≤ n`. -/
-theorem derivative_conv_left {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
-    derivative (p ⊞[n] q) = derivative p ⊞[n] q
+\paragraph{Dilation.}
+The paper dilates a polynomial of degree $n$ by a factor $c>0$ through
+\[
+  (c*p)(x)=c^n\,p(x/c),
+\]
+which multiplies every root by $c$ and keeps a monic polynomial monic \paper{Section~1.3}. Mathlib's
+\decl{Polynomial.scaleRoots} is defined coefficientwise instead: if $p=\sum_ip_ix^i$ has degree
+$n$, then
+\[
+  \operatorname{scaleRoots}(p,c)=\sum_{i=0}^np_i\,c^{\,n-i}\,x^i
+\]
+(\decl{Polynomial.coeff_scaleRoots}). For $c\ne0$ this is the paper's formula, since
+$c^np(x/c)=\sum_ip_ic^{n-i}x^i$; the library records the identification over any field.
 
-/-- The normalized derivative `p ↦ p' / n`. -/
-noncomputable def normDeriv (n : ℕ) (p : K[X]) : K[X] := (n : K)⁻¹ • derivative p
+\begin{leanexcerpt}{ToMathlib/RingTheory/Polynomial/ScaleRoots.lean}
+theorem scaleRoots_eq_smul_comp (p : K[X]) {c : K} (hc : c ≠ 0) :
+    p.scaleRoots c = c ^ p.natDegree • p.comp (C c⁻¹ * X) := by
+\end{leanexcerpt}
 
-/-- Paper eq. (65): on a polynomial of degree `≤ n`, convolution of degree `n + 1` with `q`
-is convolution of degree `n` with `q' / (n + 1)`. -/
-theorem conv_succ {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
-    p ⊞[n + 1] q = p ⊞[n] normDeriv (n + 1) q
-theorem frozen_succ_apply {u : K[X]} (hu : u.natDegree ≤ n) (q : K[X]) :
-    frozen (n + 1) q u = u ⊞[n] normDeriv (n + 1) q
+The coefficientwise definition never divides by $c$, so it has a value for every $c$: at $c=0$
+only the top coefficient survives, and $\operatorname{scaleRoots}(p,0)=\operatorname{lc}(p)\,x^n$
+(\decl{Polynomial.scaleRoots_zero}). For a monic $p$ this is $x^n$, the polynomial of the
+configuration with all roots at the origin, which is what a dilation by $0$ should give. Dilation
+preserves the degree and monicity (\decl{Polynomial.natDegree_scaleRoots},
+\decl{Polynomial.monic_scaleRoots_iff}), and it composes as expected,
+$\operatorname{scaleRoots}(\operatorname{scaleRoots}(p,b),c)=\operatorname{scaleRoots}(p,bc)$
+(\decl{Polynomial.scaleRoots_mul}).
 
-/-- Moving a factor `X` across `⊞[n+1]`. -/
-theorem X_mul_conv {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
-    (X * p) ⊞[n + 1] q = X * (p ⊞[n + 1] q) + p ⊞[n] (q - X * normDeriv (n + 1) q)
+\begin{lemma}[Affine changes of $P_\alpha$]\label{lem:poly-affine}
+Let $R$ be a commutative ring, $\alpha\in R^n$ and $r,c\in R$. Then
+\[
+  \operatorname{taylor}_r(P_\alpha)=P_{\alpha-r\one},
+\]
+and, if $R$ has no zero divisors, $\operatorname{scaleRoots}(P_\alpha,c)=P_{c\alpha}$ for
+\emph{every} $c$, including $c=0$. (Library: \decl{taylor_rootPoly}, \decl{scaleRoots_rootPoly}.)
+\end{lemma}
 
-theorem normDeriv_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
-    normDeriv (n + 1) (p ⊞[n + 1] q) = normDeriv (n + 1) p ⊞[n] normDeriv (n + 1) q
-\end{lstlisting}
-\deps{The operator form of \ms{ms:conv-def}. (\lean{frozen_succ_apply} is listed here because
-it is paper eq.~(65) in operator form, but it lives in \file{Convolution/Symbol.lean}, whose
-milestone \ms{ms:conv-symbol} depends on this one.)}\\
-\statusdone{\lean{derivative_conv} and \lean{derivative_conv_left}, over any field of
-characteristic zero, in \file{Convolution/Derivative.lean}; they are what the Fujie subproject
-uses (\cref{ssec:fujie-derivative}) (\file{records/20260914_150828}). The rest in the same file:
-\lean{normDeriv}, paper eq.~(65) as \lean{conv_succ}, the Leibniz identity \lean{X_mul_conv}
-(from \lean{Polynomial.iterate_derivative_X_mul_succ},
-$\partial^{k+1}(xp)=x\,\partial^{k+1}p+(k+1)\partial^kp$, Mathlib's
-\lean{Polynomial.iterate_derivative_mul_X} with the factors commuted, in
-Milestone~\ms{ms:tomathlib} since \file{records/20260917_053415}), and
-\lean{normDeriv_conv}, which is \lean{derivative_conv} divided by $(n+1)^2$; the last needs a
-degree bound on $p$ only. The frozen-operator form \lean{frozen_succ_apply} is in
-\file{Convolution/Symbol.lean}. All are stated in degree $n+1$ rather than with $n-1$, so that no
-hypothesis $1\le n$ and no truncated subtraction appears}{records/20260915_053916}
-\end{milestone}
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/Affine.lean}
+theorem taylor_rootPoly (r : R) (α : Fin n → R) :
+    taylor r (rootPoly α) = rootPoly (α · - r) := by
+-- ⋯
+theorem scaleRoots_rootPoly (c : R) (α : Fin n → R) :
+    (rootPoly α).scaleRoots c = rootPoly (c • α) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Substitution $x\mapsto x+r$ is a ring homomorphism, so it can be applied factor by factor:
+$(x+r)-\alpha_i=x-(\alpha_i-r)$. For the dilation, a single factor gives
+$\operatorname{scaleRoots}(x-a,c)=x-ac$ directly from the coefficient formula
+(\decl{Polynomial.X_sub_C_scaleRoots}). Over a ring without zero divisors the degree of a product
+is the sum of the degrees, and $\operatorname{scaleRoots}$ is then multiplicative,
+$\operatorname{scaleRoots}(fg,c)=\operatorname{scaleRoots}(f,c)\operatorname{scaleRoots}(g,c)$
+(\decl{Polynomial.mul_scaleRoots_of_noZeroDivisors}); induction on the number of factors
+(\decl{scaleRoots_prod_X_sub_C}) finishes the proof.
+\end{proof}
+
+Note the direction in \lean{taylor_rootPoly}: \lean{(α · - r)} is the vector
+$(\alpha_i-r)_i$, so the paper's translation $\operatorname{taylor}_{-a}$ gives $P_{\alpha+a\one}$.
+The lemma is stated over any commutative ring, as $P_\alpha$ is, which is what allows the
+translation and dilation covariance of the convolution to be stated over the same field as the
+convolution itself (\cref{prop:conv-translation,prop:conv-dilation}).
+
+On sorted root vectors, dilation by $c\ge0$ commutes with sorting, $\lambda(\operatorname{scaleRoots}(p,c))=c\,\lambda(p)$
+for monic real-rooted $p$ of degree $n$, by \cref{thm:poly-dictionary}, because $c\lambda(p)$ is
+still nondecreasing. For $c<0$ the order is reversed and only the multisets of roots correspond.
+
+\begin{example}\label{ex:poly-affine}
+Let $p=x^2-1=P_{(-1,1)}$. Then $\operatorname{taylor}_1(p)=(x+1)^2-1=x^2+2x=P_{(-2,0)}$, the roots
+moved down by $1$; and $\operatorname{scaleRoots}(p,c)=x^2-c^2=P_{(-c,c)}$. At $c=0$ this is
+$x^2=P_{(0,0)}$. At $c=-1$ it is $x^2-1$ again: the vector $(-1)\cdot(-1,1)=(1,-1)$ has the same
+polynomial as $(-1,1)$, and its sorted form is $(-1,1)$, not $(1,-1)$.
+\end{example}
+
+What the two operations do to the statistics of a root vector is a statement about vectors, not
+polynomials, and it lives with the statistics.
+
+\begin{proposition}[Statistics under affine changes]\label{prop:poly-affine-stats}
+Let $\rho,u\in\R^n$ and $a,c,t\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item $\cen{(c\rho)}=c\,\cen\rho$ and $\Var(c\rho)=c^2\Var(\rho)$.
+\item $\cen{(\rho+a\one)}=\cen\rho$ and $\Var(\rho+a\one)=\Var(\rho)$.
+\item If $\sum_iu_i=0$, then the mean of $\rho+tu$ is $\mean\rho$.
+\item $\sum_i\bigl(a\one+c\,\cen\rho\bigr)_i=na$.
+\end{enumerate}
+(Library: \decl{balance_smul}, \decl{variance_smul}, \decl{balance_add_const},
+\decl{variance_add_const}, \decl{expect_add_smul}, \decl{sum_smul_one_add_smul_balance}.)
+\end{proposition}
+
+\begin{proof}
+(a) The mean of $c\rho$ is $c\mean\rho$, so $c\rho-c\mean\rho\one=c\,\cen\rho$, and squaring gives
+the factor $c^2$. (b) For $n\ge1$ the mean of $\rho+a\one$ is $\mean\rho+a$, and the $a$ cancels;
+for $n=0$ both sides are the empty vector. (c) The sum of the coordinates, hence the mean, changes by
+$t\sum_iu_i=0$. (d) $\sum_i\cen\rho_i=0$ by \cref{prop:poly-variance}(a).
+\end{proof}
+
+Vectors of the form $a\one+c\,\cen\rho$ --- a translation plus a dilation about the mean --- are the
+velocities along which a configuration moves without changing its shape:
+$\rho+t(a\one+c\,\cen\rho)=(\mean\rho+ta)\one+(1+tc)\,\cen\rho$. Pairs of such velocities
+$(a\one+c\,\cen\alpha,\ b\one+c\,\cen\beta)$ with a common dilation rate $c$ make up the split locus
+of \cref{ch:split} (\cref{def:split-locus}), and (d) says that the coordinate sum of each sees only
+its translation speed.
+
+\begin{departure}[label=dep:poly-affine]{Translation and dilation from Mathlib}
+The library does not define its own translation and dilation: translation by $a$ is Mathlib's
+\lean{taylor (-a)}, and the paper's dilation $c*p=c^np(x/c)$ is Mathlib's \lean{p.scaleRoots c}.
+The paper defines $c*p$ only for $c>0$ \paper{Section~1.3}; \decl{Polynomial.scaleRoots} is
+defined for every $c$, and the covariance $\operatorname{scaleRoots}(P_\alpha,c)=P_{c\alpha}$ holds
+for every $c$, including $c=0$ (where both sides are $x^n$) and $c<0$ (where the sorted order is
+reversed). The value at $c=0$ gives a meaning to the expression $0*p=x^n$, which appears at an
+endpoint of the interpolation in the paper's proof of entropy concavity, where the paper uses it
+without defining it (\cref{err:equality-dilation-zero}).
+Both lemmas are stated over an arbitrary commutative ring (without zero divisors, for the
+dilation), not only over $\R$.
+\end{departure}

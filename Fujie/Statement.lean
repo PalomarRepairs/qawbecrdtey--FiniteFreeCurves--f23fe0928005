@@ -10,11 +10,11 @@ public import ToMathlib.Algebra.Polynomial.RingDivision
 /-!
 # Fujie's atom theorem, part (ii)
 
-The single statement of the Fujie subproject (book, chapter on Fujie's atom theorem, §"The
-interface"): every root of `p ⊞[n] q` of multiplicity `≥ 2` is an atom `a + b`, with `a`, `b`
-roots of `p`, `q` whose multiplicities add up to `n` plus the multiplicity of `a + b`. It is
-stated once, here, in the namespace `FiniteFree` and in the main library's vocabulary; the
-consumers in `FiniteFreeCurves/` refer to this declaration and to nothing else in `Fujie/`.
+The single statement of the Fujie subproject (book, ch. 6): every root of `p ⊞[n] q` of multiplicity
+`≥ 2` is an atom `a + b`, with `a`, `b` roots of `p`, `q` whose multiplicities add up to `n` plus
+the multiplicity of `a + b`. It is stated once, here, in the namespace `FiniteFree` and in the main
+library's vocabulary; the consumers in `FiniteFreeCurves/` refer to this declaration and to nothing
+else in `Fujie/`.
 
 The proof (`Fujie.exists_atom`) is by induction on `n`: a root of multiplicity `≥ 3` is handled
 by differentiating (`Fujie/Derivative.lean`), a root of multiplicity exactly `2` by the descent
@@ -24,8 +24,7 @@ inequality in place of the continuity of roots. The lower bound "`≥ n + multip
 induction produces is turned into the equality of the statement by part (i)
 (`FiniteFree.rootMultiplicity_conv_add`, `Convolution/Multiplicity.lean`).
 
-No hypothesis `Monic` is needed (the book's planned statement carried one): only the degrees
-enter, as in Walsh's theorem.
+No hypothesis `Monic` is needed: only the degrees enter, as in Walsh's theorem.
 -/
 
 open Polynomial FiniteFree

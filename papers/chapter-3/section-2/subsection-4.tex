@@ -1,0 +1,79 @@
+\subsection{Permutations, point masses and recognizing \texorpdfstring{$P_\alpha$}{P\_alpha}}\label{ssec:poly-perm}
+
+Because root vectors need not be sorted (\cref{dep:poly-rootvectors}), the library needs a few
+statements that move between a vector and its sorted rearrangement. Mathlib provides, for every
+$\rho\in\R^n$, a permutation $\operatorname{sort}(\rho)$ of the indices such that
+$\rho\circ\operatorname{sort}(\rho)$ is nondecreasing (\decl{Tuple.sort}, \decl{Tuple.monotone_sort}).
+
+\begin{lemma}[Sorting]\label{lem:poly-sort}
+For every $\rho\in\R^n$, $\lambda(P_\rho)=\rho\circ\operatorname{sort}(\rho)$: the sorted roots of
+$P_\rho$ are the coordinates of $\rho$ in nondecreasing order.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem sortedRoots_rootPoly_comp_sort (ρ : Fin n → ℝ) :
+    sortedRoots n (rootPoly ρ) = ρ ∘ Tuple.sort ρ :=
+\end{leanexcerpt}
+
+\begin{proof}
+$P_\rho=P_{\rho\circ\operatorname{sort}(\rho)}$ by permutation invariance, and
+$\rho\circ\operatorname{sort}(\rho)$ is nondecreasing, so \cref{thm:poly-dictionary}(a) applies.
+\end{proof}
+
+Unlike \cref{thm:poly-dictionary}(a), this needs no hypothesis on $\rho$. It is the form in which
+a statistic of the output of a convolution is read off an unsorted root vector: if $f$ is a
+function on $\R^n$ invariant under permutations of the coordinates (the mean, the variance, the
+entropy of \cref{ch:score}), then $f(\lambda(P_\rho))=f(\rho)$ for every $\rho$.
+\Cref{ssec:poly-mean} gives an example in Lean.
+
+\begin{corollary}\label{cor:poly-perm}
+Let $\rho,\sigma\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+\item If $P_\rho=P_\sigma$, then $\rho=\sigma\circ\pi$ for some permutation $\pi$.
+\item $P_\rho=(x-b)^n$ if and only if $\rho=b\one$.
+\end{enumerate}
+(Library: \decl{exists_comp_perm_of_rootPoly_eq}, \decl{rootPoly_eq_pow_iff}.)
+\end{corollary}
+
+\begin{proof}
+(a) By \cref{lem:poly-sort}, $\rho\circ\operatorname{sort}(\rho)=\lambda(P_\rho)=\lambda(P_\sigma)
+=\sigma\circ\operatorname{sort}(\sigma)$, so $\rho=\sigma\circ\pi$ with
+$\pi=\operatorname{sort}(\sigma)\circ\operatorname{sort}(\rho)^{-1}$. (b) $(x-b)^n=P_{b\one}$, so by
+(a) $\rho$ is a permutation of the constant vector $b\one$, hence equal to it; the converse is
+\cref{prop:poly-rootpoly}(d).
+\end{proof}
+
+Part (a) is what carries a statement proved for a sorted root vector to every root vector with the
+same polynomial: the root vector of the Hermite polynomial in \cref{ch:equality}, for instance, is
+unique only up to a permutation. Part (b) is how the paper's hypothesis ``$q$ is not a point
+mass'' --- $q=(x-b)^n$, all roots at one point --- is read on root vectors in
+\cref{ch:contraction}.
+
+The last lemma of the section recognizes $P_\alpha$ from its roots: a monic polynomial of degree
+$n$ with $n$ distinct known roots has no room for another one.
+
+\begin{lemma}[Recognizing $P_\alpha$]\label{lem:poly-recognize}
+Let $p\in\R[x]$ be monic of degree $n$ and let $\alpha\in\R^n$ have pairwise distinct coordinates
+with $p(\alpha_i)=0$ for all $i$. Then $p=P_\alpha$; in particular $p$ is simple-rooted.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem rootPoly_eq_of_injective_isRoot {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
+    {α : Fin n → ℝ} (hα : Function.Injective α) (hr : ∀ i, p.IsRoot (α i)) : rootPoly α = p := by
+\end{leanexcerpt}
+
+\begin{proof}
+The multiset $\{\alpha_1,\dots,\alpha_n\}$ has no repetitions and all its elements are roots of
+$p$, so it is contained in $\operatorname{roots}(p)$. It has $n$ elements, and
+$\operatorname{roots}(p)$ has at most $\deg p=n$ (\cref{lem:poly-card-roots}), so the two
+multisets are equal (\lean{Multiset.eq_of_le_of_card_le}). Hence $p$ is real-rooted, and
+$p=\operatorname{lc}(p)\prod_{a\in\operatorname{roots}(p)}(x-a)=P_\alpha$ by
+\cref{prop:poly-splits-count}.
+\end{proof}
+
+The same count is the heart of the smooth-roots theorem of \cref{sec:poly-smooth}, and the lemma
+itself is how the branches of roots through a collision are identified with \emph{all} the roots
+of the polynomial they solve (\cref{def:tangent-branch}). For that application one more property
+of $\lambda$ is convenient: its $i$-th entry depends only on $i$, not on the length $n$ of the
+vector in which it is read (\decl{sortedRoots_mk_eq}; both are the $i$-th entry of the same sorted
+list), so the roots of polynomials of different degrees can be indexed uniformly.

@@ -1,9 +1,10 @@
-\section{Determinantal pencils}\label{sec:pencil}
+\section{Half-plane stability and Laguerre's theorem}\label{sec:walsh-laguerre}
 
-A \emph{symmetric pencil} is an expression $xI-yA-tB$ with $A,B$ real symmetric $n\times n$
-matrices. This section collects the linear algebra used in the proof of Theorem~1.1: the
-characteristic polynomial of $yA+tB$, the velocity of a simple eigenvalue, and two trace
-identities. None of it involves convolution.
+This section is about polynomials of one complex variable. It defines what it means for a
+polynomial to have no roots in an open half-plane, introduces the polar derivative, and proves
+Laguerre's theorem: the polar derivative, taken at a point of the half-plane, inherits the
+absence of roots. All of it is in \file{Walsh/Laguerre.lean}. Complex polynomials are written in
+the variable $z$ or $\zeta$; $g'$ is the derivative, $g_k$ the coefficient of $z^k$.
 
 \input{chapter-5/section-2/subsection-1}
 \input{chapter-5/section-2/subsection-2}

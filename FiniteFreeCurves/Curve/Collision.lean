@@ -9,7 +9,7 @@ public import ToMathlib.Data.Fintype.Card
 /-!
 # Lemma 3.3: at most one real collision parameter
 
-Book chapter 7 §1, paper Lemma 3.3. For simple inputs `α`, `β` and any velocity `w = u ⊕ v`,
+Paper Lemma 3.3 (book, ch. 12). For simple inputs `α`, `β` and any velocity `w = u ⊕ v`,
 at most one point `[y : t]` of `ℙ¹(ℝ)` carries a fiber of `h_w` with a repeated root.
 
 `ℙ¹(ℝ)` does not appear in the statement: "at most one point" is rendered as "any two
@@ -18,8 +18,7 @@ parameters with a collision are proportional", `y₁ t₂ = y₂ t₁`. This avo
 proof naturally ends (a linear form vanishing at two non-proportional points is zero), and it
 makes the degenerate parameter `(0, 0)` — whose fiber is `xⁿ`, repeated for trivial reasons —
 harmless instead of an extra hypothesis: `y₁ t₂ = y₂ t₁` holds as soon as one of the two
-parameters is `(0, 0)`, so the `(y, t) ≠ 0` hypotheses of the book's first draft are not
-needed.
+parameters is `(0, 0)`, so no hypothesis `(y, t) ≠ 0` is needed.
 
 The proof is the paper's incidence count. Fujie's theorem, in the form
 `exists_collision_blocks_of_not_nodup` (`Convolution/Atoms.lean`), turns a repeated root of the
@@ -72,9 +71,9 @@ theorem card_add_card_le_of_mul_ne_mul {ρ ω : Fin n → ℝ} (hρ : Function.I
     linear_combination t₂ * hi.1 - t₂ * hj.1 - t₁ * hi.2 + t₁ * hj.2
   exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hne)
 
-/-- Paper Lemma 3.3, Milestone `ms:lemma33`: uniqueness of the real collision parameter. Two
-parameters at which the fiber of `h_w` has a repeated root are proportional; equivalently, at
-most one point of `ℙ¹(ℝ)` carries a singular fiber. -/
+/-- Paper Lemma 3.3: uniqueness of the real collision parameter. Two parameters at which the fiber
+of `h_w` has a repeated root are proportional; equivalently, at most one point of `ℙ¹(ℝ)` carries a
+singular fiber. -/
 theorem collision_param_unique (hα : Function.Injective α) (hβ : Function.Injective β)
     {y₁ t₁ y₂ t₂ : ℝ} (hc₁ : ¬ (curvePoly α β u v y₁ t₁).roots.Nodup)
     (hc₂ : ¬ (curvePoly α β u v y₂ t₂).roots.Nodup) :

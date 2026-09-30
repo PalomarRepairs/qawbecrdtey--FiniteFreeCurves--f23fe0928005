@@ -1,5 +1,20 @@
-\section{The permutation formula}\label{sec:conv-perm}
+\section{Root vectors}\label{sec:poly-rootvectors}
+
+A \term{root vector} is a vector $\alpha=(\alpha_1,\dots,\alpha_n)\in\R^n$ read as a configuration
+of $n$ points on the line. The paper passes between root vectors and polynomials in both
+directions: from $\alpha$ to the monic polynomial $P_\alpha=\prod_i(x-\alpha_i)$, and from a
+real-rooted polynomial $p$ to its roots ``listed increasingly whenever they are used as
+coordinates'' \paper{Section~2}. This section formalizes both directions and proves that they are
+inverse to each other on the appropriate sets (\cref{thm:poly-dictionary}).
+
+Two features of the correspondence shape everything that follows. First, $P_\alpha$ forgets the
+order of the coordinates: $P_\alpha=P_{\alpha\circ\pi}$ for every permutation $\pi$. So the map
+$\alpha\mapsto P_\alpha$ is a bijection only after one chooses an ordering, and the paper's choice
+is the increasing one. Second, reading the roots off a polynomial requires the polynomial to be
+real-rooted of the right degree; the library's function $\lambda(p)$ is defined for every
+polynomial, and the theorems say where it means what one expects.
 
 \input{chapter-3/section-2/subsection-1}
 \input{chapter-3/section-2/subsection-2}
 \input{chapter-3/section-2/subsection-3}
+\input{chapter-3/section-2/subsection-4}

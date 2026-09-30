@@ -1,0 +1,86 @@
+\subsection{The single statement}\label{ssec:hv-interface}
+
+This was the project's third and last assumption; it is now a proved milestone (the orange box
+of the first draft has become a blue one, following the rule of \cref{ssec:tables-maintenance}).
+
+\begin{milestone}[label=ms:hv-thm]{Helton--Vinnikov theorem}{HeltonVinnikov/Statement.lean}
+\begin{lstlisting}
+/-- A family `h : ℝ → ℝ → ℝ[X]` is a ternary form of degree `n` in `(x, y, t)`, monic in `x`:
+each `h y t` is monic of degree `n`, and its coefficient of `Xᵐ` is a homogeneous polynomial of
+degree `n - m` in `(y, t)`. -/
+structure IsMonicTernaryForm (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop where
+  monic : ∀ y t, (h y t).Monic
+  natDegree : ∀ y t, (h y t).natDegree = n
+  homogeneous : ∀ m, ∃ P : MvPolynomial (Fin 2) ℝ, P.IsHomogeneous (n - m) ∧
+    ∀ y t, (h y t).coeff m = MvPolynomial.eval ![y, t] P
+
+/-- The Helton–Vinnikov theorem (Lax conjecture in three variables): a ternary form of degree `n`,
+monic in `x` and hyperbolic in the `x`-direction, is `det (x I - y A - t B)` for real symmetric
+`A`, `B`. Stated once, here; every consumer refers to this declaration. -/
+theorem heltonVinnikov {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h
+\end{lstlisting}
+Files: \lean{IsMonicTernaryForm} and \lean{Represents} in
+\file{FiniteFreeCurves/Curve/TernaryForm.lean}
+(Milestone~\ms{ms:ternary}, the foundational layer of the main library that the subproject
+imports); \lean{heltonVinnikov} in \file{HeltonVinnikov/Statement.lean}.\\
+\deps{Milestone~\ms{ms:ternary}; and, for the proof, Milestones~\ms{ms:hv-hanselka},
+\ms{ms:hv-degree} and \ms{ms:hv-reduction}.}\\
+\statusdonesessions{\lean{heltonVinnikov}, proved with no \lean{sorry}: from Hanselka's theorem
+(\file{records/20260917_160239}), which is proved from his Theorem 4.1
+(\file{records/20260917_180012}), which is proved in its turn
+(\file{records/20260922_013530}, G6)}{\file{records/20260917_160239},
+\file{records/20260917_180012}, \file{records/20260922_013530}}
+\end{milestone}
+
+The box lost its \lean{sorry} in three steps, each moving the assumption one layer down, and
+the last removed it. Since \file{records/20260917_160239} the declaration \lean{heltonVinnikov}
+is \emph{proved}, from \lean{HeltonVinnikov.hanselka} (\cref{ssec:hv-plan}) --- what that bought
+is the whole of \cref{ssec:hv-reduction}: the conversion between a homogeneous family and a
+bivariate polynomial, and the degree argument that turns a polynomial matrix into a linear
+pencil, stopped being part of what was assumed. Since \file{records/20260917_180012} that
+theorem is proved in its turn, from Hanselka's Theorem 4.1 --- first in its ring-theoretic form,
+\lean{classGroup_exists_pow_eq} (since the code review after G7
+\lean{ClassGroup.exists_pow_eq_of_isAlgClosed}, in \file{ToMathlib/}), and from
+\file{records/20260922_013530} in its geometric form,
+the divisibility of the Jacobian of a curve over an algebraically closed field of characteristic
+zero. And since G6 of that same record the geometric form is a theorem,
+\lean{FunctionField.isPicZeroDivisible}, proved by the dimension count of \cref{ssec:outlook-hv};
+the package has no \lean{sorry}. The statement above, and therefore every consumer, was
+unchanged throughout.
+
+\begin{leannote}
+The form is represented as a family of univariate polynomials with polynomial, homogeneous
+coefficient dependence, exactly like $h_w$ in \cref{ssec:curve-hw}, rather than as an
+\lean{MvPolynomial (Fin 3) ℝ}. The reasons are the same as there, plus one: the conclusion is
+naturally a statement about \lean{charpoly} of a matrix depending on $(y,t)$, which is a
+univariate polynomial in $x$ for each $(y,t)$. A proof of the theorem will certainly want the
+\lean{MvPolynomial} form internally; the conversion lemma between the two representations belongs
+to the subproject, not to the consumers. Whether \lean{IsMonicTernaryForm} is the final shape of
+the hypothesis is a decision for the subproject; the rule is that if it changes, the change is
+recorded here and in the session summary, and the consumers are adjusted in the same session.
+It changed once already, when it was written in Lean (\file{records/20260917_145632}): the
+first draft asked for the coefficient of $x^{n-k}$ for $k\le n$; the Lean structure asks for the
+coefficient of $x^{m}$ for \emph{every} $m$, homogeneous of degree $n-m$ (for $m>n$ the
+coefficient is $0$, which is homogeneous of degree $0$), so that the field is a total statement
+with no side condition and no truncated subtraction in the coefficient index --- a consumer
+obtains the witnesses with \lean{choose} and gets a total function. Writing the proof of
+\lean{heltonVinnikov} confirmed the choice: \lean{choose} on the homogeneity field is exactly
+what \lean{exists_bivariate} does, and the only thing the proof ever needs from homogeneity is
+the consequence
+\begin{lstlisting}
+theorem IsMonicTernaryForm.scaleRoots (hform : IsMonicTernaryForm n h) (c y t : ℝ) :
+    h (c * y) (c * t) = (h y t).scaleRoots c
+\end{lstlisting}
+which is now in \file{Curve/TernaryForm.lean} next to the structure (Milestone~\ms{ms:ternary}).
+
+The conclusion is \lean{Represents A B h}, not the unfolded \lean{∀ y t, (y • A + t • B).charpoly
+= h y t}. The two are definitionally the same, but the consumers state their side of the interface
+with \lean{Represents} (\cref{ssec:defect-lean}), so spelling out the definition here would be
+a second copy of the statement --- what the subproject rule of \cref{ssec:intro-subprojects} forbids
+--- and a later change to the shape of \lean{Represents} would stop matching this assumption
+without any error anywhere. That is why \lean{Represents} is defined in
+\file{Curve/TernaryForm.lean}, the lowest layer both sides need, and not in
+\file{Curve/Pencil.lean}, which this subproject must not import.
+\end{leannote}

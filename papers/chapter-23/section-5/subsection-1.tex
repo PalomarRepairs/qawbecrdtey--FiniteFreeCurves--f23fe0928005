@@ -1,0 +1,128 @@
+\subsection{The chart of a section}\label{ssec:ff-curve-chart}
+
+Let $s$ be a section of $A$. The places where $s$ does not vanish are those with
+$\ord_ps+A(p)=0$; they form the complement of the support of the effective divisor
+$\operatorname{div}s+A$, a finite set.
+
+\begin{definition}[The ring of a chart]\label{def:ff-curve-regular-away}
+For a section $s$ of $A$, let $O_s\subseteq F$ be the ring of the functions regular at every place
+where $s$ does not vanish:
+\[
+  O_s=\{z\in F:\ z\in p\ \text{for every place $p$ with}\ \ord_ps+A(p)=0\}.
+\]
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/BasicOpen.lean}
+def regularAway (A : Divisor k F) (s : F) : Subalgebra k F :=
+  holomorphyRing k {p | p.ord s + A p = 0}
+\end{leanexcerpt}
+
+A \emph{holomorphy ring} (\decl{FunctionField.holomorphyRing}, from \cref{sec:ff-consequences}) is
+the intersection of the valuation rings of a set of places, the functions regular at all of them
+\cite[Section~3.2]{Sti09}; it is automatically a $k$-subalgebra of $F$. For $F=k(x)$,
+$A=[\infty]$ and $s=1$, the places where $s$ does not vanish are the finite ones ($\ord_\infty1+1=1$),
+and $O_1=k[x]$; for $s=x-a$ they are all places but $a$ (at $\infty$, $\ord_\infty(x-a)+1=0$), and
+$O_{x-a}=k[1/(x-a)]$.
+
+The chart itself is Mathlib's: for $s\ne0$, the element $sT$ is homogeneous of degree one, and
+$D_+(sT)$ is $\Spec$ of the homogeneous localization $R(A)_{(sT)}=\{a/(sT)^j: a\in R(A)_j\}$
+(\cref{ssec:ff-curve-graded}). Evaluating at $T=1$ turns it into a ring of functions.
+
+\begin{theorem}[The chart is a ring of functions]\label{thm:ff-curve-chart}
+Let $s\ne0$ be a section of $A$.
+\begin{enumerate}[label=(\roman*)]
+  \item $O_s$ consists of the quotients $a/s^j$ with $j\ge0$ and $a$ a section of $jA$.
+  \item The map $R(A)_{(sT)}\to F$, $a/(sT)^j\mapsto a(1)/s^j$, is an isomorphism of rings onto
+    $O_s$, compatible with $k$. Hence $D_+(sT)\cong\Spec O_s$.
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/BasicOpen.lean}
+theorem mem_regularAway_iff_exists {A : Divisor k F} {s : F} (hs : s ∈ riemannRochSpace k A)
+    (hs0 : s ≠ 0) {z : F} :
+    z ∈ regularAway k A s ↔ ∃ j : ℕ, ∃ a ∈ riemannRochSpace k (j • A), z = a / s ^ j := by
+-- ⋯
+noncomputable def awayEquivRegularAway (hs : s ∈ riemannRochSpace k A) (hs0 : s ≠ 0) :
+    HomogeneousLocalization.Away (sectionGrading k A)
+        (sectionMonomial k A 1 ((riemannRochSpace_one_smul A).ge hs)) ≃+* regularAway k A s :=
+\end{leanexcerpt}
+
+In the second statement the degree-one element $sT$ is written
+\lean{sectionMonomial k A 1 ((riemannRochSpace_one_smul A).ge hs)}: the proof term turns
+$s\in L(A)$ into $s\in L(1\cdot A)$.
+
+\begin{proof}
+(i) If $a\in L(jA)$, then at a place with $\ord_ps=-A(p)$ one has
+$\ord_p(a/s^j)=\ord_pa+jA(p)\ge0$, so $a/s^j\in O_s$. Conversely let $z\in O_s$, $z\ne0$, and let
+$j$ be at least every pole order of $z$. Then $zs^j\in L(jA)$: at a place where $s$ does not vanish,
+$\ord_p(zs^j)+jA(p)=\ord_pz\ge0$; at a place where it does, $\ord_ps+A(p)\ge1$, so
+$\ord_p(zs^j)+jA(p)\ge\ord_pz+j\ge0$.
+
+(ii) Evaluation at $T=1$ is a ring homomorphism $R(A)\to F$ sending $sT$ to the unit $s$, so it
+extends to $R(A)[1/(sT)]$ and restricts to the degree-zero part
+(\lean{awayToField}, through Mathlib's \lean{Localization.awayLift}). Its image is $O_s$ by (i).
+It is injective: if $a(1)/s^j=0$ with $a$ homogeneous of degree $j$, then $a=cT^j$ with $c=0$.
+Compatibility with $k$ is \lean{awayEquivRegularAway_algebraMap}.
+\end{proof}
+
+The chart as a morphism of schemes, \decl{FunctionField.chartι}, is the composite
+\[
+  \Spec O_s\xrightarrow{\ \sim\ }\Spec R(A)_{(sT)}\longrightarrow X_A
+\]
+of the isomorphism of the theorem with Mathlib's open immersion \lean{Proj.awayι}. It is a
+morphism of $k$-schemes and an open immersion onto $D_+(sT)$
+(\decl{FunctionField.opensRange_chartιLeft}). In the examples: on $\PP^1$ with $A=[\infty]$ the chart
+of $s=1$ is $D_+(x_0)=\Spec k[x]$, the affine line, and the chart of $s=x-a$ is
+$\PP^1\setminus\{a\}=\Spec k[1/(x-a)]$; on the plane cubic with $A=3[\infty]$ the chart of $s=1$ is
+$D_+(x_0)=\Spec k[x,y]/(y^2-x^3-ax-b)$, the affine curve, with $O_1=k[x,y]$.
+
+\begin{proposition}[The chart is an affine curve]\label{prop:ff-curve-chart-props}
+Let $\deg A>0$ and let $s$ be any element of $F$. Then $O_s$ is a Dedekind domain, finitely
+generated as a $k$-algebra, not a field, of Krull dimension one, with fraction field $F$; and its
+nonzero primes correspond to the places $p$ with $\ord_ps+A(p)=0$
+(\decl{FunctionField.heightOneSpectrumRegularAwayEquiv}).
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/BasicOpen.lean}
+variable {A : Divisor k F} (hA : 0 < Divisor.deg A) (s : F)
+include hA
+-- ⋯
+theorem isDedekindDomain_regularAway : IsDedekindDomain (regularAway k A s) := by
+-- ⋯
+theorem ringKrullDim_regularAway : ringKrullDim (regularAway k A s) = 1 :=
+\end{leanexcerpt}
+
+\begin{proof}
+The divisor $\operatorname{div}s+A$ has degree $\deg A>0$, a principal divisor having degree zero
+(\cref{thm:ff-degree-zero}); so its support $S$ is a finite \emph{nonempty} set of places, and $O_s$
+is the holomorphy ring of the complement of $S$. By \cref{sec:ff-consequences}
+(\decl{FunctionField.exists_holomorphyRing_compl_eq_chart}), such a ring is the integral closure of
+$k[u]$ in $F$ for a function $u$ whose poles are exactly the places of $S$ --- one of the Dedekind
+charts of \cref{ch:ff-rr} --- hence a Dedekind domain of finite type with fraction field $F$, not a
+field, and its places are those outside $S$. A Dedekind domain that is not a field has dimension
+one (\decl{Ring.KrullDimLE.ringKrullDim_eq_one}).
+\end{proof}
+
+The proposition does not ask $s$ to be a section of $A$, nor to be nonzero. For $s=0$ the
+convention $\ord_p0=0$ of \cref{ch:ff-rr} makes $O_0$ the ring of functions regular off the support of
+$A$: still a smooth affine curve, but unrelated to the chart $D_+(0)=\emptyset$. The identification
+of \cref{thm:ff-curve-chart} is the only statement that needs $s$ to be a nonzero section.
+
+Finally, the chart is compatible with the identification of places and points.
+
+\begin{proposition}[Places in a chart]\label{prop:ff-curve-chart-points}
+Let $\deg A\ge2g+1$ and $s\ne0$ a section of $A$. The chart sends the prime of $O_s$ at a place
+$p$ (with $\ord_ps=-A(p)$) to the point $\mathfrak P_p$ of $X_A$
+(\decl{FunctionField.chartιLeft_apply}); and a place $p$ lies in the image of the chart if and
+only if $\ord_ps=-A(p)$, that is, if and only if $s$ does not vanish at $p$.
+\end{proposition}
+
+\begin{proof}
+Two points of $X_A$ are compared on homogeneous elements $cT^m$ of positive degree
+(\cref{ssec:ff-curve-place-under-point}). Mathlib's description of the chart
+(\lean{Proj.awayι_preimage_basicOpen}) says that $cT^m$ lies in the image point of a prime
+$\mathfrak q$ of $O_s$ exactly when $c/s^m\in\mathfrak q$. For the prime at $p$ this means
+$\ord_p(c/s^m)>0$, that is $\ord_pc+mA(p)>0$ since $\ord_ps=-A(p)$: exactly the condition
+$cT^m\in\mathfrak P_p$. The second statement is the case $m=1$, $c=s$: the image of the chart is
+$D_+(sT)$, the set of points not containing $sT$.
+\end{proof}

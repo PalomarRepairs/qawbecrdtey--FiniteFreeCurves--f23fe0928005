@@ -1,0 +1,88 @@
+\subsection{Proof of Walsh's theorem}\label{ssec:walsh-assembly}
+
+The theorem is first proved for root vectors, that is, for monic inputs written through their
+roots, and then extended to all real-rooted inputs of degree $n$.
+
+\begin{lemma}[Walsh's theorem for root vectors]\label{lem:walsh-rootvectors}
+For all $\alpha,\beta\in\R^n$, the polynomial $P_\alpha\ffc P_\beta$ is real-rooted.
+\end{lemma}
+
+\begin{leanexcerpt}{Walsh/Statement.lean}
+theorem realRooted_rootPoly_conv {n : ℕ} (α β : Fin n → ℝ) :
+    RealRooted (rootPoly α ⊞[n] rootPoly β) := by
+\end{leanexcerpt}
+
+This is \decl{Walsh.realRooted_rootPoly_conv}, in the namespace \lean{Walsh}. The main library has
+its own copy of the statement, derived from the general theorem
+(\cref{ssec:walsh-interface}).
+
+\begin{proof}
+\emph{Step 1: pass to $\C$.} Let $\alpha',\beta'\in\C^n$ be $\alpha,\beta$ regarded as complex
+vectors. The image of $P_\alpha\ffc P_\beta$ in $\C[x]$ is $P_{\alpha'}\ffc P_{\beta'}$, because the
+coefficient formula commutes with the inclusion $\R\to\C$ (\decl{map_conv}, and
+\decl{map_rootPoly} for $P_\alpha$). This polynomial is monic of degree $n$ (\decl{conv_monic}), in
+particular not zero.
+
+\emph{Step 2: roots stay near the real line.} Let $x\in\C$ be a root of $P_{\alpha'}\ffc P_{\beta'}$,
+let $u\in\{1,-1\}$ and $\varepsilon>0$. Every $\alpha_i$ is real, so
+$\operatorname{Im}(u\alpha_i)=0>-\varepsilon$: all $\alpha_i$ lie in the open half-plane
+$\mathcal H_{u,-\varepsilon}=\{\operatorname{Im}(uz)>-\varepsilon\}$. By the coincidence theorem
+(\cref{thm:walsh-coincidence}), applied to $q=P_{\beta'}$, which has degree $n$, there is $\zeta$
+with $\operatorname{Im}(u\zeta)>-\varepsilon$ and $P_{\beta'}(x-\zeta)=0$, that is,
+$x-\zeta=\beta_j$ for some $j$. Since $\beta_j$ is real,
+\[
+  \operatorname{Im}(ux)=\operatorname{Im}(u\zeta)+\operatorname{Im}(u\beta_j)=\operatorname{Im}(u\zeta)>-\varepsilon .
+\]
+As $\varepsilon>0$ is arbitrary, $\operatorname{Im}(ux)\ge0$.
+
+\emph{Step 3: roots are real.} With $u=1$, $\operatorname{Im}x\ge0$; with $u=-1$,
+$\operatorname{Im}x\le0$. So $\operatorname{Im}x=0$ and $x$ is the real number $\operatorname{Re}x$.
+
+\emph{Step 4: back to $\R$.} The image of $P_\alpha\ffc P_\beta$ in $\C[x]$ splits, as every complex
+polynomial does, and all its complex roots are real, that is, in the image of $\R$. A real
+polynomial with these two properties splits over $\R$
+(\decl{Polynomial.Splits.of_splits_map_of_injective}).
+\end{proof}
+
+\Cref{fig:walsh-strip} shows Step~2 for both values of $u$: the two families of half-planes
+squeeze every root into strips of width $2\varepsilon$ around the real axis.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0, every node/.style={font=\footnotesize}]
+  \fill[blue!10] (-4,-0.45) rectangle (4,1.6);
+  \fill[red!10, opacity=0.8] (-4,0.45) rectangle (4,-1.6);
+  \fill[violet!20] (-4,-0.45) rectangle (4,0.45);
+  \draw[blue!70!black, thick] (-4,-0.45) -- (4,-0.45) node[right]{$-\varepsilon$};
+  \draw[red!70!black, thick] (-4,0.45) -- (4,0.45) node[right]{$\varepsilon$};
+  \draw[->] (-4.2,0) -- (4.3,0) node[right]{$\operatorname{Re}$};
+  \foreach \x/\l in {-2.6/\alpha_1,-0.4/\alpha_2,1.8/\alpha_3}
+    {\fill (\x,0) circle (1.4pt); \node[below] at (\x,-0.02) {$\l$};}
+  \node[blue!70!black] at (-2.7,1.2) {$\{\operatorname{Im}z>-\varepsilon\}$};
+  \node[red!70!black] at (2.6,-1.2) {$\{\operatorname{Im}z<\varepsilon\}$};
+\end{tikzpicture}
+\caption{The real roots $\alpha_i$ lie in both open half-planes
+$\{\operatorname{Im}z>-\varepsilon\}$ and $\{\operatorname{Im}z<\varepsilon\}$. Every root of
+$P_\alpha\ffc P_\beta$ is a point of the first plus a real $\beta_j$, and also a point of the
+second plus a real $\beta_{j'}$, so it lies in the strip where they overlap, for every
+$\varepsilon>0$.}\label{fig:walsh-strip}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:walsh}]
+Let $p,q$ be real-rooted of degree $n$, with leading coefficients $a$ and $b$ and sorted root
+vectors $\alpha=\lambda(p)$, $\beta=\lambda(q)$ (\cref{def:poly-sortedroots}). Then $p=a\,P_\alpha$
+and $q=b\,P_\beta$ (\decl{leadingCoeff_smul_rootPoly_sortedRoots}), and by bilinearity
+(\decl{conv_smul_left}, \decl{conv_smul_right})
+\[
+  p\ffc q=ab\,\bigl(P_\alpha\ffc P_\beta\bigr).
+\]
+The factor $P_\alpha\ffc P_\beta$ is real-rooted by \cref{lem:walsh-rootvectors}, and a constant
+multiple of a real-rooted polynomial is real-rooted.
+\end{proof}
+
+Where did real-rootedness of the \emph{inputs} enter? Twice, and asymmetrically. The roots
+$\alpha_i$ of the first input are the points of the half-plane in the Grace--Walsh--Szeg\H o
+theorem (in its proof, the poles of the successive polar derivatives), so they had to lie in both
+families of half-planes; the roots $\beta_j$ of the second had to be real so that adding them did
+not move the imaginary part. When an input has non-real roots the conclusion can fail: by
+\eqref{eq:conv-two}, $(x^2+1)\ffc[2](x^2+1)=x^2+2$, which has no real root.

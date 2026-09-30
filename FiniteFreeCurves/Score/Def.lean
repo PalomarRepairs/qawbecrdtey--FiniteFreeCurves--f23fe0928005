@@ -18,7 +18,7 @@ For a root vector `α : Fin n → ℝ` the paper's equation (1) defines the scor
   `s(α)ᵢ = ∑_{j ≠ i} 1 / (αᵢ - αⱼ)`,
 
 the total force on the `i`-th of `n` unit charges on a line repelling each other with the
-logarithmic potential (book §4.1.1). Here it is `FiniteFree.score α`.
+logarithmic potential (book, ch. 7). Here it is `FiniteFree.score α`.
 
 The definition is total: Lean's `0⁻¹ = 0` makes `score α` a vector for every `α`, but it is the
 paper's score only when the coordinates of `α` are pairwise distinct, and every statement that
@@ -31,7 +31,7 @@ and covariant under permutations of the coordinates.
 
 The two facts about the score that the paper uses again and again are proved here:
 
-* the score can be read off the polynomial `P_α` alone (book Lemma 4.2): at a simple root,
+* the score can be read off the polynomial `P_α` alone (book, ch. 7): at a simple root,
   `s(α)ᵢ = P_α''(αᵢ) / (2 P_α'(αᵢ))` (`score_eq_derivative_ratio`). This is how the Hermite
   differential equation turns into the radial score identity (paper eq. (27)), how a radial
   score turns into a differential equation (paper eq. (52)), and how the velocity of a root
@@ -97,7 +97,7 @@ theorem eval_derivative_rootPoly_ne_zero {α : Fin n → ℝ} (hα : Function.In
   rw [eval_derivative_rootPoly]
   exact prod_ne_zero_iff.2 fun j hj ↦ sub_ne_zero.2 (hα.ne (ne_of_mem_erase hj).symm)
 
-/-- Book §4.1.2: the score is `P'' / (2 P')` at the roots. -/
+/-- The score is `P'' / (2 P')` at the roots (book, ch. 7). -/
 theorem score_eq_derivative_ratio {α : Fin n → ℝ} (hα : Function.Injective α) (i : Fin n) :
     score α i = (derivative (derivative (rootPoly α))).eval (α i) /
       (2 * (derivative (rootPoly α)).eval (α i)) := by

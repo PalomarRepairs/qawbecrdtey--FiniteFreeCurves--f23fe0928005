@@ -1,0 +1,47 @@
+\section{The Helton--Vinnikov theorem}\label{sec:curve-hv}
+
+Every symmetric pencil gives a hyperbolic form (\cref{prop:curve-pencil-hyperbolic}). In three
+variables the converse holds: this is the Helton--Vinnikov theorem, the only piece of real
+algebraic geometry the paper takes from outside. \Cref{ssec:curve-hv-thm} states it as the
+library does and outlines its proof, which occupies Part~VII; \cref{ssec:curve-hv-herm} states the
+Hermitian relative, which is weaker but much easier, and explains why the library states and
+proves both.
+
+\input{chapter-10/section-4/subsection-1}
+\input{chapter-10/section-4/subsection-2}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item A ternary form of degree $n$ with $h(1,0,0)=1$ is hyperbolic in the $x$-direction when all
+    its fibers $x\mapsto h(x,y,t)$ are real-rooted; geometrically, every line through $[1:0:0]$
+    meets the curve in $n$ real points (\cref{sec:curve-forms}). The library represents a form by
+    its family of fibers $h\colon\R\to\R\to\R[X]$, with the predicates \decl{IsMonicTernaryForm},
+    \decl{HyperbolicFamily}, \decl{SplitsIntoLines} and \decl{IsProductOfLinearForms}
+    (\file{FiniteFreeCurves/Curve/TernaryForm.lean}).
+  \item The curve polynomial $h_w(x,y,t)=(P_{y\alpha+tu}\ffc P_{y\beta+tv})(x)$ is
+    \decl{curvePoly}; in the chart $y=1$ its fibers are the output polynomials of the moving
+    inputs. It is a monic ternary form (\decl{isMonicTernaryForm_curvePoly}), homogeneous as a
+    dilation (\decl{curvePoly_smul}), and hyperbolic by Walsh's theorem
+    (\decl{hyperbolicFamily_curvePoly}); the curve $C_w\subset\PP^2$ is \decl{curve}
+    (\file{FiniteFreeCurves/Curve/Form.lean}).
+  \item A determinantal representation is \decl{Represents} (real) or \decl{RepresentsOver}
+    (over an $\R$-algebra such as $\C$). A symmetric pencil is hyperbolic
+    (\decl{hyperbolicFamily_of_represents}); a split form has a diagonal representation with
+    nondecreasing first diagonal (\decl{represents_diagonal_of_splitsIntoLines}).
+  \item The velocity at $t=0$ of the $i$-th eigenvalue of $A+tB$ is the $i$-th diagonal entry of $B$
+    in an increasingly ordered orthonormal eigenbasis of $A$, provided the eigenvalues of $A$ are
+    distinct (\decl{hasDerivAt_sortedRoots_charpoly_add_smul}, Hermitian form
+    \decl{hasDerivAt_sortedRoots_of_map_eq_charpoly}). The sum of the squared eigenvalues of a
+    Hermitian matrix is its squared Frobenius norm; the off-diagonal energy
+    \decl{offDiagEnergy} vanishes exactly when $B$ is diagonal in the eigenbasis, and then the
+    represented form splits (\decl{splitsIntoLines_of_offDiagEnergy_eq_zero})
+    (\file{FiniteFreeCurves/Curve/Pencil.lean}).
+  \item Every monic ternary form that is hyperbolic in the $x$-direction has a real symmetric
+    determinantal representation (\decl{FiniteFree.heltonVinnikov},
+    \file{HeltonVinnikov/Statement.lean}) and a Hermitian one
+    (\decl{FiniteFree.heltonVinnikovHermitian}, \file{HeltonVinnikov/HermitianStatement.lean});
+    the second has a proof that avoids the divisibility of class groups. Both are proved in
+    Part~VII.
+\end{itemize}

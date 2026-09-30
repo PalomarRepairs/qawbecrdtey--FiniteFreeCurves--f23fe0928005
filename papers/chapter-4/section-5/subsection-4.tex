@@ -1,0 +1,75 @@
+\subsection{The third central moment adds, the fourth does not}\label{ssec:conv-third}
+
+Classical cumulants of independent random variables add, and the first three cumulants are the
+mean, the variance and the third central moment. The finite free analogue holds for the first
+three moments too, and fails at the fourth.
+
+\begin{theorem}[Third central moments add]\label{thm:conv-third}
+Let $\alpha,\beta\in\R^n$ be centered, $\sum_i\alpha_i=\sum_i\beta_i=0$, and let
+$\gamma=\lambda(P_\alpha\ffc P_\beta)$. Then
+\[
+  \sum_i\gamma_i^3=\sum_i\alpha_i^3+\sum_i\beta_i^3 .
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Moments.lean}
+theorem sum_cube_sortedRoots_conv (hr : RealRooted (rootPoly α ⊞[n] rootPoly β))
+    (hα : ∑ i, α i = 0) (hβ : ∑ i, β i = 0) :
+    ∑ i, sortedRoots n (rootPoly α ⊞[n] rootPoly β) i ^ 3 = ∑ i, α i ^ 3 + ∑ i, β i ^ 3 := by
+\end{leanexcerpt}
+
+\begin{proof}
+If $n\ge3$: centering means $a_1=b_1=0$, so by \eqref{eq:conv-top} $c_1=0$ and $c_3=a_3+b_3$ (the
+cross terms of $c_3$ contain $a_1$ or $b_1$). By Newton's identity with $e_1=0$, $s_3=3e_3$ for
+each of $\alpha$, $\beta$ and $\gamma$ (the last is centered because $c_1=0$), so
+$s_3(\gamma)=3c_3=3a_3+3b_3=s_3(\alpha)+s_3(\beta)$. If $n\le2$, every centered vector $\rho$ has
+$\sum_i\rho_i^3=0$: for $n=1$, $\rho=0$; for $n=2$, $\rho=(t,-t)$. Since $\gamma$ is centered by
+\cref{thm:conv-moments}, both sides vanish.
+\end{proof}
+
+By translation covariance (\cref{prop:conv-translation}) the centering hypothesis costs nothing:
+for arbitrary $\alpha,\beta$ the output of $\cen\alpha$ and $\cen\beta$ is $\gamma$ shifted by
+$-(\mean\alpha+\mean\beta)$, which is $\cen\gamma$ because means add. So the theorem says that
+\emph{third central moments add}:
+$\sum_i(\cen\gamma_i)^3=\sum_i(\cen\alpha_i)^3+\sum_i(\cen\beta_i)^3$ for all $\alpha,\beta$. The
+library states the centered form, which is the one its application needs; stated for uncentered
+vectors, the identity for $\sum_i\gamma_i^3$ itself would carry two correction terms.
+
+\begin{example}\label{ex:conv-third}
+Take $n=3$, $\alpha=(-1,0,1)$ and $\beta=(-1,-1,2)$, both centered, with
+$\sum\alpha_i^3=0$ and $\sum\beta_i^3=6$. Then $P_\alpha=x^3-x$ and $P_\beta=(x+1)^2(x-2)=x^3-3x-2$,
+so $a_1=0$, $a_2=-1$, $a_3=0$ and $b_1=0$, $b_2=-3$, $b_3=2$. By \eqref{eq:conv-top},
+$c_1=0$, $c_2=-4$, $c_3=2$, and
+\[
+  P_\alpha\ffc[3]P_\beta=x^3-4x-2 .
+\]
+Its discriminant $-4(-4)^3-27\cdot(-2)^2=148$ is positive, so it has three real roots $\gamma$, as
+Walsh's theorem predicts. Newton's identities give $\sum\gamma_i^2=-2c_2=8=2+6$ and
+$\sum\gamma_i^3=3c_3=6=0+6$, as the two theorems say.
+\end{example}
+
+\paragraph{The fourth central moment does not add.} For a centered vector with at most three
+entries, $e_1=0$ and $e_4=0$, and Newton's identity $s_4=e_1s_3-e_2s_2+e_3s_1-4e_4$ reduces to
+$s_4=-e_2s_2=\tfrac12s_2^2$. So for centered inputs with $n\le3$,
+\[
+  \sum_i\gamma_i^4-\sum_i\alpha_i^4-\sum_i\beta_i^4
+  =\tfrac12\bigl(s_2(\alpha)+s_2(\beta)\bigr)^2-\tfrac12s_2(\alpha)^2-\tfrac12s_2(\beta)^2
+  =s_2(\alpha)\,s_2(\beta),
+\]
+using that second moments add. This is positive as soon as neither input is the zero vector.
+Concretely:
+\begin{itemize}[leftmargin=1.5em]
+\item $n=2$, $\alpha=\beta=(-1,1)$: $P_\alpha\ffc[2]P_\beta=x^2-2$ (\cref{ex:conv-two}), so
+  $\gamma=(-\sqrt2,\sqrt2)$ and $\sum\gamma_i^4=8$, while $\sum\alpha_i^4+\sum\beta_i^4=4$.
+\item $n=3$, in \cref{ex:conv-third}: $\sum\gamma_i^4=\tfrac12\cdot8^2=32$, while
+  $\sum\alpha_i^4+\sum\beta_i^4=2+18=20$; the difference is $12=s_2(\alpha)s_2(\beta)=2\cdot6$.
+\end{itemize}
+The reason is structural: the fourth moment contains the square of the second, and a square of an
+additive quantity is not additive. What does add is a corrected combination, the fourth finite
+free cumulant (\cref{rem:conv-cumulants}), which the library does not need.
+
+\paragraph{Where it is used.} The paper uses the additivity of the third central moment only in
+degree three, in its proof of the stability conjecture in that degree \cite[eq.~(102)]{HH26}
+(\cref{thm:outlook-three}), where it is differentiated along the inputs. The same argument uses
+the identity $\sum\rho_i^4=\frac12(\sum\rho_i^2)^2$ for centered root vectors with three entries,
+derived above.

@@ -10,7 +10,7 @@ public import ToMathlib.Algebra.Polynomial.RingDivision
 /-!
 # Lemma 6.2: simplicity of the tangent configuration
 
-Paper Lemma 6.2, book chapter 10 §1.4: if the output has simple roots at even one parameter
+Paper Lemma 6.2 (book, ch. 15): if the output has simple roots at even one parameter
 value, then every tangent polynomial is simple-rooted.
 
 The proof here is the paper's, with its analytic last step removed. Suppose `Q` has a root `c`

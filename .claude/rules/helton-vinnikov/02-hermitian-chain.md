@@ -2,8 +2,10 @@
 paths:
   - "HeltonVinnikov/**"
   - "HeltonVinnikov.lean"
-  - "papers/chapter-14/**"
-  - "papers/chapter-15/section-1/subsection-3.tex"
+  - "papers/chapter-18/**"
+  - "papers/chapter-19/**"
+  - "papers/chapter-20/**"
+  - "papers/chapter-21/**"
   - "ToMathlib/LinearAlgebra/SesquilinearForm/**"
   - "ToMathlib/LinearAlgebra/BilinearForm/**"
   - "ToMathlib/RingTheory/LaurentSeries.lean"
@@ -56,6 +58,5 @@ chapters' identity; `heltonVinnikov` stays the single real interface.
   theorem takes a real family `P` with `(P t).map (algebraMap ℝ 𝕜) = (A + t • B).charpoly`).
   **The doubling trick `[[A,-B],[B,A]]` is not a route**: it represents `f²`, whose doubled roots
   break `StrictMono γ`.
-- **H7** the book: `papers/chapter-14/section-3/subsection-5.tex` (`ssec:hv-herm-chain`), boxes
-  `ms:hv-herm-ideal`, `-square`, `-bender`, `-harder`, `-main`; `ms:hv-hermitian` depends on the
-  last.
+- **H7** the book: in the previous edition (`papers/old/`) `chapter-14/section-3/subsection-5.tex`
+  with milestone boxes `ms:hv-herm-*`; in the current book, chapter 21 (`thm:hv-hermitian`).

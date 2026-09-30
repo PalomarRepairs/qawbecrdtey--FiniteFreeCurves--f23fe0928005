@@ -1,60 +1,112 @@
-\subsection{Example 5.4: a repeated-root factor that mixes}\label{ssec:contr-example}
+\subsection{Moment identities}\label{ssec:rootmap-moments}
 
-Take $q=x^{n-1}(x-b)$ with $b\ne0$; for $n\ge3$ it has repeated roots but is not a point mass.
-Its frozen operator is $T_q=I-(b/n)\partial_x$ (only $b_0=1$ and $b_1=b$ are nonzero). If
-$f=P_{\alpha}$ is simple, no output root $\gamma_i$ equals an $\alpha_j$ since
-$T_qf(\alpha_j)=-(b/n)f'(\alpha_j)\ne0$, and $T_qf(\gamma_i)=0$ reads
-$\sum_j(\gamma_i-\alpha_j)^{-1}=n/b$. Implicit differentiation gives the explicit weights
+An identity that holds for $\Omega$ at \emph{every} pair of inputs can be differentiated along a
+line, and yields a linear identity for $J$. \Cref{prop:rootmap-sums} did this for the
+additivity of the mean. The additivity of the second and third central moments
+(\cref{prop:rootmap-covariance}(g)) gives two more identities, but only for velocities that
+leave both input means fixed, that is, with $\sum_iu_i=0$ and $\sum_iv_i=0$. (Such velocities
+form the separately centered space $\Vsp$ of the next section.) Along such a line the centering
+constants do not move, and the derivative of a central moment is the pairing of the velocity
+with a power of the centered vector.
+
+\begin{lemma}[Power sums along a line]\label{lem:rootmap-powersum}
+For $\rho,u\in\R^n$, $m\in\R$ and $k\in\N$,
 \[
-  E_{ij}=\frac{(\gamma_i-\alpha_j)^{-2}}{\sum_k(\gamma_i-\alpha_k)^{-2}},
+  \frac{d}{dt}\Big|_{t=0}\sum_i\bigl(\rho_i+tu_i-m\bigr)^{k+1}=(k+1)\sum_i(\rho_i-m)^ku_i .
 \]
-visibly positive. The concrete cubic $f=x^3-9x$, $q=x^2(x-4)$ has
-$T_qf=x^3-4x^2-9x+12=(x-1)(x^2-3x-12)$, middle output root $\gamma_2=1$, second row of $E$
-equal to $(1,16,4)/21$, and the average of the input score $(-\tfrac12,0,\tfrac12)$ with these
-weights is $\tfrac1{14}$, the score of the middle output root.
+If $P_\alpha\ffc P_\beta$ is simple-rooted, then likewise, for $u,v\in\R^n$,
+\[
+  \frac{d}{dt}\Big|_{t=0}\sum_i\bigl(\Omega(\alpha+tu,\beta+tv)_i-m\bigr)^{k+1}=
+  (k+1)\sum_i(\gamma_i-m)^k\,J(u\oplus v)_i .
+\]
+\end{lemma}
 
-\begin{milestone}[label=ms:ex54]{Example 5.4 as a test}{FiniteFreeCurves/Contraction/Mixing.lean}
-\begin{lstlisting}
-/-- Only two coefficients of `q` are nonzero, so `T_q = I - (b/(n+1)) ∂`. -/
-theorem frozen_X_pow_mul_X_sub_C (b : K) (f : K[X]) :
-    frozen (n + 1) (X ^ n * (X - C b)) f = f - (b / (n + 1)) • derivative f
+\begin{proof}
+The first formula is the power rule applied to each summand. The second is the same computation
+with the velocity of $\Omega(\alpha+tu,\beta+tv)_i$ at $t=0$, which is $J(u\oplus v)_i$ by
+\cref{lem:rootmap-line}. In Lean these are \decl{hasDerivAt_sum_pow_line} and
+\decl{hasDerivAt_sum_pow_rootMap_line}.
+\end{proof}
 
-/-- No output root meets an input root. -/
-theorem rootMap_ne_of_eq_X_pow_mul (hα : Function.Injective α) {b : ℝ} (hb : b ≠ 0)
-    (hq : rootPoly β = X ^ n * (X - C b)) (i j : Fin (n + 1)) : rootMap α β i ≠ α j
+\begin{theorem}[Differentiated moment identities]\label{thm:rootmap-moments}
+Let $k\in\N$ and suppose that the $(k+1)$-st central moment adds under $\Omega$ for all inputs:
+\[
+  \sum_i\bigl(\cen{\Omega(\rho,\sigma)}_i\bigr)^{k+1}=\sum_i(\cen\rho_i)^{k+1}+
+  \sum_i(\cen\sigma_i)^{k+1}\qquad\text{for all }\rho,\sigma\in\R^n .
+\]
+If $P_\alpha\ffc P_\beta$ is simple-rooted and $\sum_iu_i=\sum_iv_i=0$, then, with
+$\gamma=\Omega(\alpha,\beta)$ and $w=u\oplus v$,
+\[
+  \sum_i(\cen\gamma_i)^k\,(Jw)_i=\sum_i(\cen\alpha_i)^k\,u_i+\sum_i(\cen\beta_i)^k\,v_i .
+\]
+\end{theorem}
 
-/-- Paper eq. (69). -/
-theorem jacobianLeft_eq_inv_sq_div (hα : Function.Injective α) {b : ℝ} (hb : b ≠ 0)
-    (hq : rootPoly β = X ^ n * (X - C b)) (i j : Fin (n + 1)) :
-    jacobianLeft α β i j =
-      (rootMap α β i - α j)⁻¹ ^ 2 / ∑ k, (rootMap α β i - α k)⁻¹ ^ 2
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem sum_pow_mul_balance_jacobian {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) {u v : Fin n → ℝ}
+    (hu : ∑ i, u i = 0) (hv : ∑ i, v i = 0) {k : ℕ}
+    (hmom : ∀ ρ σ : Fin n → ℝ, ∑ i, Fintype.balance (rootMap ρ σ) i ^ (k + 1) =
+      ∑ i, Fintype.balance ρ i ^ (k + 1) + ∑ i, Fintype.balance σ i ^ (k + 1)) :
+    ∑ i, Fintype.balance (rootMap α β) i ^ k * jacobian α β (u, v) i =
+      ∑ i, Fintype.balance α i ^ k * u i + ∑ i, Fintype.balance β i ^ k * v i := by
+\end{leanexcerpt}
 
-/-- The concrete cubic. -/
-theorem conv_example :
-    rootPoly ![(-3 : ℝ), 0, 3] ⊞[3] rootPoly ![(0 : ℝ), 0, 4]
-      = (X - C 1) * (X ^ 2 - C 3 * X - C 12)
-theorem rootMap_example :
-    rootMap ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4]
-      = ![(3 - Real.sqrt 57) / 2, 1, (3 + Real.sqrt 57) / 2]
-theorem jacobianLeft_example (j : Fin 3) :
-    jacobianLeft ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4] 1 j = ![1 / 21, 16 / 21, 4 / 21] j
-theorem score_example :
-    ∑ j, (![1 / 21, 16 / 21, 4 / 21] : Fin 3 → ℝ) j * score ![(-3 : ℝ), 0, 3] j = 1 / 14
-theorem score_rootMap_example :
-    score (rootMap ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4]) 1 = 1 / 14
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-symbol}, \ms{ms:thm51}.}\\
-\statusdone{the eight theorems above in \file{FiniteFreeCurves/Contraction/Mixing.lean},
-unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_020638}
-\end{milestone}
+The additivity is a hypothesis \lean{hmom} of the theorem, quantified over all pairs
+\lean{ρ σ}, because the proof applies it at every point of the line through $(\alpha,\beta)$.
 
-Two departures from the plan. The example gets its own module rather than sitting at the end of
-\file{Contraction/Jacobian.lean}, because eq.~(69) is a paper statement in its own right and the
-file rule of \cref{sec:tables-files} is one paper concept per file. And it is named theorems
-rather than anonymous \lean{example} blocks, as in \cref{ssec:defect-example}: the general
-formula (69) is what makes the concrete numbers worth checking, and the derivation of (69) is
-short once the row sum $\sum_jE_{ij}=1$ of \cref{ssec:contr-thm51} is available --- it is what
-identifies the common factor $(b/(n+1))P_{\alpha}(\gamma_i)$ of the $n+1$ values
-$T_qp_j(\gamma_i)$. The last theorem closes the loop the paper's numbers are meant to check: the
-weighted average of the input score really is the score of the output root, which is the
-one-sided transport $Es(\alpha)=s(\gamma)$ read off a single row.
+\begin{proof}
+Put $a=\mean\alpha$ and $b=\mean\beta$, and consider the line $\alpha(t)=\alpha+tu$,
+$\beta(t)=\beta+tv$. Because $\sum u_i=0$, the mean of $\alpha(t)$ is $a$ for every $t$
+(\decl{expect_add_smul}), so $\cen{\alpha(t)}_i=\alpha_i+tu_i-a$; likewise
+$\cen{\beta(t)}_i=\beta_i+tv_i-b$. The mean of the output $\Omega(\alpha(t),\beta(t))$ is
+$a+b$ for every $t$, by the additivity of the mean. The hypothesis at the pair
+$(\alpha(t),\beta(t))$ therefore reads
+\[
+  \sum_i\bigl(\Omega(\alpha(t),\beta(t))_i-(a+b)\bigr)^{k+1}=\sum_i(\alpha_i+tu_i-a)^{k+1}+
+  \sum_i(\beta_i+tv_i-b)^{k+1}\qquad\text{for all }t .
+\]
+Differentiate at $t=0$ with \cref{lem:rootmap-powersum}: the left side gives
+$(k+1)\sum_i(\gamma_i-a-b)^k(Jw)_i$ and the right side
+$(k+1)\bigl(\sum_i(\alpha_i-a)^ku_i+\sum_i(\beta_i-b)^kv_i\bigr)$. Since
+$\gamma_i-a-b=\cen\gamma_i$, $\alpha_i-a=\cen\alpha_i$ and $\beta_i-b=\cen\beta_i$, dividing by
+$k+1$ gives the claim.
+\end{proof}
+
+The additivity hypothesis holds for $k=0$ (trivially: every centered vector has coordinate sum
+$0$), for $k=1$ and for $k=2$ (\cref{prop:rootmap-covariance}(g)), and fails for $k=3$
+(\cref{rem:rootmap-fourth}). The case $k=0$ says that $J$ maps velocities with
+$\sum u_i=\sum v_i=0$ to vectors with coordinate sum $0$, which \cref{prop:rootmap-sums} already
+gives. The other two cases are named theorems.
+
+\begin{corollary}[Radial and cubic pairings]\label{cor:rootmap-moments}
+If $P_\alpha\ffc P_\beta$ is simple-rooted and $\sum_iu_i=\sum_iv_i=0$, then with
+$w=u\oplus v$
+\[
+  \ip{\cen\gamma}{Jw}=\ip{\cen\alpha}{u}+\ip{\cen\beta}{v},\qquad
+  \ip{(\cen\gamma)^2}{Jw}=\ip{(\cen\alpha)^2}{u}+\ip{(\cen\beta)^2}{v},
+\]
+where $(\cen\alpha)^2$ is the vector of squares $\bigl((\cen\alpha_i)^2\bigr)_i$. These are
+\decl{sum_mul_balance_jacobian} ($k=1$, the derivative of variance additivity,
+\paper{eq.~(48)}) and \decl{sum_sq_mul_balance_jacobian} ($k=2$).
+\end{corollary}
+
+The first identity says that the \emph{radial} component of the output velocity, its pairing with
+the centered output $\cen\gamma$, is the sum of the radial components of the input velocities.
+In degree two it determines $J$ on centered velocities completely: the centered vectors of
+$\R^2$ form the line spanned by $(-1,1)$, so for $u=x(-1,1)$ and $v=y(-1,1)$ we have
+$Jw=z(-1,1)$ for some $z$, and with $\cen\gamma=\frac D2(-1,1)$, $\cen\alpha=\frac{\delta_\alpha}2
+(-1,1)$, $\cen\beta=\frac{\delta_\beta}2(-1,1)$ the identity reads $Dz=\delta_\alpha x+
+\delta_\beta y$. Hence
+\begin{equation}\label{eq:rootmap-two-centered}
+  J\bigl(x(-1,1)\oplus y(-1,1)\bigr)=(\kappa_\alpha x+\kappa_\beta y)\,(-1,1),
+\end{equation}
+in agreement with \eqref{eq:rootmap-jacobian-two}.
+
+In degree three the centered vectors form a plane, and when the output is simple the two
+functionals $\ip{\cen\gamma}{\cdot}$ and $\ip{(\cen\gamma)^2}{\cdot}$ are linearly independent on
+it: a linear relation between them on the plane would force either $\cen\gamma=0$ or
+$(\cen\gamma_i)^2=p\,\cen\gamma_i+q$ for all $i$ and some constants $p,q$, and both are
+impossible for three distinct numbers $\cen\gamma_i$. So in degree three the two identities of
+\cref{cor:rootmap-moments} determine $Jw$ for every separately centered $w$. This is how the
+degree-three case of the stability conjecture (\cref{thm:outlook-three}) obtains
+$\norm{Jw}^2$ in closed form (\decl{sum_sq_jacobian_three}).

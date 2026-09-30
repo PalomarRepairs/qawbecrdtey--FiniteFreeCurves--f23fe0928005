@@ -1,0 +1,22 @@
+\section{Formalization notes}\label{sec:notes-departures}
+
+The formalization notes fall into four groups.
+\begin{description}
+\item[Conventions.] Lean's functions are total, so the library encodes the paper's conventions
+  at degenerate points through its own ($x/0=0$, $0^{-1}=0$, $\log 0=0$; \cref{sec:lean-junk}),
+  and a few normalizations differ from the paper's: heat time instead of the paper's time in de
+  Bruijn's identity, weights $a,b$ with $a+b=1$ instead of $\lambda,1-\lambda$, statements in
+  degree $n+1$ instead of $n-1$, the gap product instead of the discriminant polynomial, the
+  Euclidean norm written out because Mathlib's norm on $\R^n$ is the sup norm.
+\item[Generality.] Definitions are made in the generality Mathlib supports (the convolution over
+  any field, dilation by every real number, root vectors in any order) and hypotheses that no
+  proof uses are dropped (monicity in Walsh's and Fujie's theorems, many assumptions $n\ge2$ or
+  $n\ge3$, nonvanishing parameters).
+\item[Routes.] Many proofs take another route than the paper's or the literature's, because the
+  published route needs a tool Mathlib lacks or because a shorter argument exists; each such
+  note says which route and why.
+\item[Scope.] A few statements, or parts of statements, are not formalized; each note says
+  exactly what is missing (\cref{sec:intro-scope} lists them all).
+\end{description}
+
+\tcblistof[\subsection]{departures}{List of formalization notes}

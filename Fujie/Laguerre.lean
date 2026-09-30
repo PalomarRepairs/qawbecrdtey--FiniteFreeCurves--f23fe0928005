@@ -10,8 +10,7 @@ public import FiniteFreeCurves.Polynomial.RealRooted
 The proof of Fujie's atom theorem in `Fuj26` (arXiv 2505.15575, Appendix A) perturbs one root
 of `p` and uses the *continuity of roots* to see that a double root of `p ⊞[n] q` cannot survive
 a perturbation of the output by a nonzero constant. This file replaces that continuity
-argument by an algebraic inequality (book, chapter on Fujie's theorem, §"Laguerre's
-inequality"):
+argument by an algebraic inequality (book, ch. 6):
 
 * `Fujie.laguerre`: for a real-rooted `F` and every real `x`, `F(x) F''(x) ≤ F'(x)²`.
   Writing `F = c ∏ (X - ρᵢ)`, the difference `F'² - F F''` is `F² ∑ᵢ 1/(x - ρᵢ)²`; the proof

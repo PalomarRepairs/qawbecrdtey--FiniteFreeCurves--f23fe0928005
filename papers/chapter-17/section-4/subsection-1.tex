@@ -1,0 +1,96 @@
+\subsection{The normalized root manifold and self-convolution}\label{ssec:outlook-manifold}
+
+Let $h=h^{(1)}$ be the increasing root vector of $\He_n=H_{n,1}$. It is centered, and
+$\norm h^2=n(n-1)$ (\cref{sec:hermite-roots}; \decl{sum_sq_sortedRoots_heatPoly} at $\tau=1$), so
+its variance is $n-1$. The configurations with the same normalization form the set
+(\paper{eq.~(116)})
+\[
+  \mathcal M_n=\bigl\{r\in\R^n:\ r_1<\dots<r_n,\ \textstyle\sum_ir_i=0,\ \sum_ir_i^2=n(n-1)\bigr\}.
+\]
+It is a manifold of dimension $n-2$, a piece of a sphere inside a hyperplane, but nothing below
+needs that structure: only membership, which the library states as a predicate, and the two linear
+conditions that describe the tangent directions at $h$.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Convergence.lean}
+structure IsNormalizedRoots {n : ℕ} (r : Fin n → ℝ) : Prop where
+  /-- The coordinates increase. -/
+  strictMono : StrictMono r
+  /-- The mean vanishes. -/
+  sum_eq_zero : ∑ i, r i = 0
+  /-- The squared Euclidean length is `n(n-1)`, that of the Hermite vector `h⁽¹⁾`. -/
+  sum_sq_eq : ∑ i, r i ^ 2 = n * ((n : ℝ) - 1)
+\end{leanexcerpt}
+
+A \lean{structure} with values in \lean{Prop} is a conjunction with named components: a proof
+\lean{hr : IsNormalizedRoots r} provides \lean{hr.strictMono}, \lean{hr.sum_eq_zero} and
+\lean{hr.sum_sq_eq}.
+
+The paper's map is $T_n(r)=\lambda\bigl(2^{-1/2}*(P_r\ffc P_r)\bigr)$, where $c*p$ is the dilation of
+$p$ by $c$ (its roots multiplied by $c$; Mathlib's \lean{Polynomial.scaleRoots}, \cref{sec:poly-statistics}).
+A dilation by a nonnegative factor dilates the \emph{increasing} root vector, so
+$T_n(r)=2^{-1/2}\,\Omega(r,r)$, and this is the library's definition.
+
+\begin{definition}[Normalized self-convolution; \paper{eq.~(117)}]\label{def:outlook-selfconv}
+$T_n(r)=2^{-1/2}\,\Omega(r,r)$ for $r\in\R^n$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Convergence.lean}
+noncomputable def selfConvMap (r : Fin n → ℝ) : Fin n → ℝ := (Real.sqrt 2)⁻¹ • rootMap r r
+-- ⋯
+theorem selfConvMap_eq_sortedRoots (r : Fin n → ℝ) :
+    selfConvMap r = sortedRoots n ((rootPoly r ⊞[n] rootPoly r).scaleRoots (Real.sqrt 2)⁻¹) :=
+\end{leanexcerpt}
+
+The second statement is the paper's form of the definition. The map is defined for every $r$,
+since $\Omega$ is; it is smooth wherever $P_r\ffc P_r$ has simple roots
+(\decl{contDiffAt_selfConvMap}), in particular near every simple $r$.
+
+\begin{proposition}[Invariance and the fixed point]\label{prop:outlook-invariance}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item If $r\in\mathcal M_n$, then $T_n(r)\in\mathcal M_n$.
+  \item $h\in\mathcal M_n$ and $T_n(h)=h$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The output of a simple $r$ is simple (Fujie's theorem), so $\Omega(r,r)$ and $T_n(r)$ are
+strictly increasing (\decl{strictMono_selfConvMap}). Means add under $\ffc$, so
+$\sum_iT_n(r)_i=2^{-1/2}\cdot2\sum_ir_i=0$ (\decl{sum_selfConvMap}). Variances add, so for centered
+$r$ the output has $\sum_i\Omega(r,r)_i^2=2\sum_ir_i^2$, and the factor $(2^{-1/2})^2=\frac12$
+restores $\sum_ir_i^2$ (\decl{sum_sq_selfConvMap}). This is \decl{IsNormalizedRoots.selfConvMap}.
+
+(ii) $h$ is strictly increasing because $\He_n$ has simple real roots (\cref{thm:hermite-roots}),
+and the moment identities were recalled above (\decl{isNormalizedRoots_sortedRoots_heatPoly}). By
+the semigroup law $H_{n,1}\ffc H_{n,1}=H_{n,2}$, and the roots of $H_{n,2}$ are $\sqrt2\,h$ by the
+dilation formula, so $\Omega(h,h)=\sqrt2\,h$ and $T_n(h)=h$
+(\decl{selfConvMap_sortedRoots_heatPoly}).
+\end{proof}
+
+\begin{example}[Degree three]\label{ex:outlook-cubic}
+In degree three everything is explicit. A centered vector with $\sum_ir_i^2=6$ has elementary
+symmetric functions $e_1=0$ and $e_2=-\frac12\sum_ir_i^2=-3$, so $P_r=x^3-3x+c$ with $c=-r_1r_2r_3$.
+Write $f_c=x^3-3x+c$. Its discriminant is $108-27c^2$, so
+\[
+  \mathcal M_3=\bigl\{\lambda(f_c):-2<c<2\bigr\},
+\]
+an open arc through $h=\lambda(f_0)=(-\sqrt3,0,\sqrt3)$. For centered cubics the coefficient
+formula adds the two lower coefficients, so $f_c\ffc[3]f_c=x^3-6x+2c$; dilating by $2^{-1/2}$
+multiplies the coefficient of $x$ by $\frac12$ and the constant term by $2^{-3/2}$, giving
+$x^3-3x+c/\sqrt2$. Thus
+\[
+  T_3\bigl(\lambda(f_c)\bigr)=\lambda(f_{c/\sqrt2}),\qquad T_3^k\bigl(\lambda(f_c)\bigr)=\lambda(f_{2^{-k/2}c}).
+\]
+In the coordinate $c$ the map is the linear contraction $c\mapsto c/\sqrt2$ with fixed point $c=0$.
+The arc leaves $h$ in the direction $\frac{d}{dc}\lambda(f_c)|_{c=0}=-\bigl(1/f_0'(h_i)\bigr)_i=
+\frac16(-1,2,-1)$, a multiple of the third Hermite mode (\cref{ex:outlook-modes3}).
+\end{example}
+
+\begin{departure}[label=dep:outlook-manifold]{The configuration space and the map}
+The paper's $\mathcal M_n$ is a manifold; the library's \decl{IsNormalizedRoots} is a predicate on
+vectors, and tangent directions at $h$ enter only through the two orthogonality conditions of
+eq.~(120). The library defines \decl{selfConvMap} as $2^{-1/2}\,\Omega(r,r)$ and proves the paper's
+form (\decl{selfConvMap_eq_sortedRoots}). Since the map is defined on all of $\R^n$, the paper's
+``analytic extension of $T_n$ to a neighborhood of $h$'' is not needed (\decl{contDiffAt_selfConvMap}).
+All lengths are Euclidean, through \decl{euclidNorm}.
+\end{departure}

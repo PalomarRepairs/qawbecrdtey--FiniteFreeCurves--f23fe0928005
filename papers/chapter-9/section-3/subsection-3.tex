@@ -1,0 +1,91 @@
+\subsection{From sorted to arbitrary inputs}\label{ssec:rootmap-unsorted}
+
+\Cref{prop:rootmap-transport-sorted} assumes $\alpha$ strictly increasing, and the assumption is
+used: the heat flow only sees the polynomial $P_\alpha$, so it starts at the \emph{sorted} vector
+$L_0\alpha=\lambda(P_\alpha)$, and for an unsorted $\alpha$ the curve
+$\sigma\mapsto(L_\sigma\alpha,\beta)$ does not pass through $(\alpha,\beta)$; its velocity is the
+score of the sorted vector, not $s(\alpha)$ (see the discussion after
+\cref{thm:hermite-flow-velocity}). The remedy, announced there, is to sort $\alpha$ first and to
+carry the result back with the relabeling identities of $\Omega$, of $J$ and of the score.
+
+\begin{proof}[Proof of \cref{thm:rootmap-transport}]
+(i) Let $\alpha$ be simple and let $\pi$ be a permutation that sorts it, so that $\alpha\circ\pi$
+is increasing; Mathlib provides one, \decl{Tuple.sort}, with \decl{Tuple.monotone_sort}. Since
+$\alpha\circ\pi$ is increasing with distinct coordinates, it is strictly increasing. The output
+at $(\alpha\circ\pi,\beta)$ is the same polynomial $P_{\alpha\circ\pi}\ffc P_\beta=P_\alpha\ffc
+P_\beta$, simple-rooted by \cref{prop:rootmap-simple}. \Cref{prop:rootmap-transport-sorted} at
+$(\alpha\circ\pi,\beta)$ gives
+\[
+  J_{\alpha\circ\pi,\beta}\bigl(s(\alpha\circ\pi)\oplus0\bigr)=s\bigl(\Omega(\alpha\circ\pi,\beta)
+  \bigr).
+\]
+Now rewrite each piece. The score is covariant under relabeling,
+$s(\alpha\circ\pi)=s(\alpha)\circ\pi$ (\cref{prop:score-invariance}; \decl{score_comp_perm}); the
+root map is invariant, $\Omega(\alpha\circ\pi,\beta)=\gamma$
+(\cref{prop:rootmap-covariance}(b)); and the Jacobian is covariant,
+$J_{\alpha\circ\pi,\beta}(s(\alpha)\circ\pi\oplus0)=J_{\alpha,\beta}(s(\alpha)\oplus0)$
+(\cref{prop:rootmap-jacobian-symmetries}(c)). Hence $J_{\alpha,\beta}(s(\alpha)\oplus0)=s(\gamma)$.
+For a simple $\beta$, the swap (\cref{prop:rootmap-jacobian-symmetries}(a)) and the symmetry of
+$\Omega$ give $J_{\alpha,\beta}(0\oplus s(\beta))=J_{\beta,\alpha}(s(\beta)\oplus0)=
+s(\Omega(\beta,\alpha))=s(\gamma)$ (\decl{jacobian_score_right}).
+
+(ii) If both inputs are simple, the output is simple-rooted and $J$ is linear, so
+$J(a\,s(\alpha)\oplus b\,s(\beta))=a\,J(s(\alpha)\oplus0)+b\,J(0\oplus s(\beta))=(a+b)\,s(\gamma)$
+by (i).
+\end{proof}
+
+The library's proof of \decl{jacobian_score_left} is this argument line by line: it applies
+\decl{jacobian_score_left_of_strictMono} to \lean{α ∘ Tuple.sort α} and rewrites with
+\decl{rootMap_comp_perm_left}, \decl{score_comp_perm} and \decl{jacobian_comp_perm_left}. Here is
+the one-sided theorem at work against a constant second input, where $\beta=b\one$ is as far from
+simple as possible:
+
+\begin{leanexample}
+example {n : ℕ} (α : Fin n → ℝ) (hα : Function.Injective α) (b : ℝ) :
+    jacobian α (fun _ ↦ b) (score α, 0) = score (rootMap α (fun _ ↦ b)) :=
+  jacobian_score_left hα (simpleRooted_conv_of_injective_left hα _)
+\end{leanexample}
+
+\begin{departure}[label=dep:rootmap-transport]{Score transport is proved, one-sidedly}
+The paper imports \paper{eq.~(25)} from \cite[Lemma~3.2]{GVSS26}, for two simple inputs. Where
+it needs the one-sided form with a second input $\beta$ that has repeated coordinates (in the
+matrix proof of the Stam inequality, \paper{Corollary~3.2}, and in \paper{Theorem~5.2}), it
+approximates $\beta$ by simple vectors, uses Fujie's theorem to keep the output simple, and
+passes to the limit in (25); this argument is valid, since $J$ is analytic near a simple output.
+The library proves (25) itself, along the heat flow, using the paper's own remark that roots
+move with their scores \paper{\S1 and Appendix~A} and the associativity of $\ffc$. The one-sided form
+(\decl{jacobian_score_left}) then holds for every simple $\alpha$ and \emph{every} $\beta$
+directly, with no approximation and no limit, and the later chapters use it in this form:
+\decl{invFisher_le_invFisher_rootMap} in the Stam inequality (\cref{thm:stam}) and
+\decl{jacobianLeft_mulVec_score} for strict contraction (\cref{thm:contraction-score}). Because
+the heat flow sorts its initial vector, the proof goes through increasingly ordered inputs first
+and reaches arbitrary simple inputs through the relabeling covariance of $\Omega$ and $J$.
+\end{departure}
+
+\paragraph{What score transport is for.}
+Score transport turns an estimate on $J$ into an information inequality. If $\alpha,\beta$ are
+simple, then $w=a\,s(\alpha)\oplus b\,s(\beta)$ lies in $\Vsp$ (\cref{lem:rootmap-V}) and
+$Jw=(a+b)\,s(\gamma)$. Suppose we knew that $J$ does not increase Euclidean length on $\Vsp$,
+$\norm{Jw}\le\norm w$. Then
+\[
+  (a+b)^2\norm{s(\gamma)}^2\le a^2\norm{s(\alpha)}^2+b^2\norm{s(\beta)}^2\qquad
+  \text{for all }a,b,
+\]
+and the choice $a=\norm{s(\alpha)}^{-2}$, $b=\norm{s(\beta)}^{-2}$ turns this into
+\[
+  \frac1{\norm{s(\gamma)}^2}\ge\frac1{\norm{s(\alpha)}^2}+\frac1{\norm{s(\beta)}^2},
+\]
+which, since the Fisher information is a fixed multiple of $\norm{s(\cdot)}^2$ (\cref{def:score-fisher}), is the
+finite free Stam inequality $\Fisher(\gamma)^{-1}\ge\Fisher(\alpha)^{-1}+\Fisher(\beta)^{-1}$
+(\cref{thm:stam}). The contraction $\norm{Jw}\le\norm w$ on $\Vsp$ is proved in
+\cref{ch:defect} as a consequence of the matrix defect identity (\cref{cor:defect-stam}), and
+its equality cases are the subject of \cref{ch:split}. In degree two everything can be seen directly. By
+\eqref{eq:rootmap-two-centered}, a centered velocity $w=x(-1,1)\oplus y(-1,1)$ has
+$\norm{Jw}^2=2(\kappa_\alpha x+\kappa_\beta y)^2\le2(x^2+y^2)=\norm w^2$ by the Cauchy--Schwarz inequality, since
+$\kappa_\alpha^2+\kappa_\beta^2=1$, with equality exactly when $(x,y)$ is proportional to
+$(\kappa_\alpha,\kappa_\beta)$, that is, when $w$ is a
+multiple of $\cen\alpha\oplus\cen\beta$. And Stam's inequality holds with equality:
+$1/\norm{s(\gamma)}^2=D^2/2=\delta_\alpha^2/2+\delta_\beta^2/2$. This is no accident: every
+simple vector in $\R^2$ is a translated and dilated Hermite root vector (the roots of
+$H_{2,\tau}=x^2-\tau$ are $\pm\sqrt\tau$), and Hermite inputs are exactly the equality case of
+Stam's inequality (\cref{thm:equality-stam}).

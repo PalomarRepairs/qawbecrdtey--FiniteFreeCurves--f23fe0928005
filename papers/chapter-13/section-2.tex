@@ -1,4 +1,28 @@
-\section{The interface}\label{sec:fujie-interface}
+\section{Weighted scores and the Stam equality}\label{sec:equality-stam}
+
+This section settles the Fisher-information half of the paper's equality problem. Its starting
+point is the \term{weighted score contraction}, the paper's eq.~(38), proved in
+\cref{cor:defect-stam}: for $\alpha,\beta\in\R^n$ with pairwise distinct coordinates, output
+$\gamma=\Omega(\alpha,\beta)$, and all real $a,b$,
+\begin{equation}\label{eq:equality-38}
+  (a+b)^2\norm{s(\gamma)}^2\ \le\ a^2\norm{s(\alpha)}^2+b^2\norm{s(\beta)}^2 .
+\end{equation}
+Recall where it comes from. The vector $w=a\,s(\alpha)\oplus b\,s(\beta)\in\R^{2n}$ lies in the
+separately centered space $\Vsp$ (\cref{def:rootmap-V}), because each score sums to zero. Score
+transport (\cref{thm:rootmap-transport}) says that the Jacobian $J=D\Omega(\alpha,\beta)$ maps
+it to $Jw=(a+b)\,s(\gamma)$, and the matrix defect identity (\cref{thm:defect}) says that $J$
+does not increase the Euclidean norm of vectors of $\Vsp$. So \eqref{eq:equality-38} is
+$\norm{Jw}^2\le\norm w^2$, and \emph{equality in \eqref{eq:equality-38} is norm preservation by
+$J$ in the direction $w$.} The unit singular direction (\paper{Corollary~1.3},
+\cref{cor:split-singular}) describes exactly when that happens: for simple $\alpha,\beta$ and
+$w\in\Vsp$,
+\begin{equation}\label{eq:equality-cor13}
+  \norm{Jw}^2=\norm w^2\iff w\in\R\,(\cen\alpha\oplus\cen\beta).
+\end{equation}
+In the library these are \decl{weighted_score_contraction} and
+\decl{sum_sq_jacobian_eq_iff}. Score vectors are one particular family of directions, and for
+them no further geometry is needed: the rest of the section translates the geometric answer
+\eqref{eq:equality-cor13} into the analytic one of \cref{sec:equality-hermite}.
 
 \input{chapter-13/section-2/subsection-1}
 \input{chapter-13/section-2/subsection-2}

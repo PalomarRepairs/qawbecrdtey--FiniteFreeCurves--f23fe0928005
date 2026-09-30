@@ -1,0 +1,115 @@
+\subsection{Sections vanishing on a moving divisor}\label{ssec:ff-divisible-vanishing}
+
+\paragraph{The evaluation on the universal divisor.}
+Keep the setting of \cref{thm:ff-divisible-invertible} and let $\varphi\colon V\to O$ be a linear
+map from a finite-dimensional $k$-vector space, a space of ``sections'' read as functions on
+$\Spec O$. For $R$-points $x_i$ with multiplicities $e_i$ and universal divisor $Q$, the
+\term{evaluation on the universal divisor} is the $R$-linear map
+\[
+  \mathrm{ev}\colon R\otimes_kV\longrightarrow Q,\qquad r\otimes v\longmapsto r\cdot\bigl(1\otimes\varphi(v)\bmod{\textstyle\prod_iI_{x_i}^{e_i}}\bigr)
+\]
+(\decl{Algebra.TensorProduct.evalDivisor}). The fibers of $R\otimes_kV$ all have dimension
+$\dim V$, and those of $Q$ all have dimension $\sum e_i$ (\cref{thm:ff-divisible-universal}), so
+\cref{cor:ff-divisible-degeneracy} applies:
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/PointIdeal.lean}
+theorem isClosed_setOf_not_injective_evalDivisor_baseChange (hO : ¬ IsField O) :
+    IsClosed {p : PrimeSpectrum R |
+      ¬ Function.Injective ((evalDivisor φ x e).baseChange p.asIdeal.ResidueField)} :=
+\end{leanexcerpt}
+At a $k$-point $z\colon R\to k$ of the parameter space the fiber of the evaluation is concrete.
+The fiber of $Q$ is the universal divisor of the $k$-points $z\circ x_i$, that is
+$O/\prod_i\mathfrak m_i^{e_i}$ with $\mathfrak m_i=\ker(z\circ x_i)$
+(\decl{Algebra.TensorProduct.quotientProdPowPointIdealBaseChangeEquiv},
+\decl{Algebra.TensorProduct.quotientProdPowPointIdealEquivQuotient}), and the fiber map is
+$v\mapsto\varphi(v)\bmod\prod\mathfrak m_i^{e_i}$. Hence the \emph{fiber criterion}:
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/PointIdeal.lean}
+theorem injective_evalDivisor_baseChange_iff (z : R →ₐ[k] k) (p : PrimeSpectrum R)
+    (hp : p.asIdeal = RingHom.ker z) :
+    Function.Injective ((evalDivisor φ x e).baseChange p.asIdeal.ResidueField) ↔
+      ∀ v : V, φ v ∈ ∏ i, RingHom.ker (z.comp (x i)) ^ e i → v = 0 := by
+\end{leanexcerpt}
+The evaluation fails to be injective at $z$ exactly when some nonzero section vanishes on the
+divisor $\sum e_i[z\circ x_i]$. (The residue field at the maximal ideal $\ker z$ is $R/\ker z$,
+which $z$ identifies with $k$; injectivity on a fiber does not depend on how the residue field is
+presented, \decl{LinearMap.injective_baseChange_residueField_iff_of_surjective}.)
+
+\paragraph{From ideals to divisors.}
+Now let $O$ be the coordinate ring of a chart $D_+(s)$ of the curve $X=\Proj R(A)$, for a nonzero
+section $s\in L(A)$: the ring of functions regular at every place $p$ where $s$ does not vanish
+as a section of $A$, i.e.\ where $\ord_ps+A(p)=0$ (\decl{FunctionField.regularAway},
+\cref{ch:ff-curve}). It is a Dedekind domain of finite type over $k$, not a field, and its
+$k$-points are the places of the chart: a $k$-point $w$ has the place $p_w$ of the height-one prime
+$\ker w$ (\decl{FunctionField.pointPlace}), and a place of the chart has the $k$-point ``value in
+the residue field $k$'' (\decl{FunctionField.pointAt}); the two are inverse
+(\decl{FunctionField.pointPlace_pointAt}, \decl{FunctionField.pointPlace_injective}). Membership in
+products of powers of maximal ideals is read as orders of vanishing: for $b\ne0$ in $O$,
+\[
+  b\in\prod_i(\ker w_i)^{e_i}\iff \ord_p b\ge\Bigl(\sum_ie_i[p_{w_i}]\Bigr)(p)\ \text{for every
+  place $p$ of the chart}
+\]
+(\decl{FunctionField.mem_prod_pow_ker_iff_ord}). The points may repeat; the product of powers of
+height-one primes, repetitions allowed, is the intersection of the powers of the distinct primes
+with the exponents added (\decl{IsDedekindDomain.HeightOneSpectrum.mem_prod_pow_iff}), and
+$b\in\mathfrak p_v^m$ exactly when $\ord_vb\ge m$.
+
+A section $h\in L(A)$ is the function $h/s$ on the chart
+(\decl{FunctionField.sectionToRegularAway}): at a place of the chart,
+$\ord_p(h/s)=\ord_ph+A(p)\ge0$. With this dictionary, vanishing on the universal divisor at a
+$k$-point is vanishing on a divisor of places:
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+theorem sectionToRegularAway_mem_prod_pow_ker_iff (hs : s ∈ riemannRochSpace k A) (hs0 : s ≠ 0)
+    {N : ℕ} (w : Fin N → (regularAway k A s →ₐ[k] k)) (e : Fin N → ℕ)
+    {h : riemannRochSpace k A} (hh0 : (h : F) ≠ 0) :
+    (sectionToRegularAway s hs hs0 h : regularAway k A s) ∈ ∏ i, RingHom.ker (w i) ^ e i ↔
+      (h : F) ∈ riemannRochSpace k (A - ∑ i, Finsupp.single (pointPlace hA s (w i)) (e i : ℤ)) := by
+\end{leanexcerpt}
+Here $A$, $s$ and \lean{hA : 0 < deg A} are section variables. At a place of the chart the order
+condition for $h/s$ is $\ord_ph\ge-A(p)+E(p)$ with $E=\sum e_i[p_{w_i}]$; at a place off the
+chart $E(p)=0$ and the condition is $h\in L(A)$, which holds.
+
+\paragraph{The vanishing locus.}
+For multiplicities $e\in\N^N$ let the \term{vanishing locus} be the set of $N$-tuples of places on
+which some nonzero section of $A$ vanishes with multiplicities $e$:
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+def vanishingLocus {N : ℕ} (e : Fin N → ℕ) : Set (Fin N → Place k F) :=
+  {z | riemannRochSpace k (A - ∑ i, Finsupp.single (z i) (e i : ℤ)) ≠ ⊥}
+\end{leanexcerpt}
+The chart $D_+(s)^N$ of $X^N$ is $\Spec O^{\otimes N}$ (\cref{def:ff-curve-power}), and its
+$k$-points are the $N$-tuples of places of the chart (\decl{FunctionField.pointPlaces}). A set of
+tuples is \term{chart-wise closed} when on every chart it is the set of $k$-points of a closed
+subset:
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+def IsChartwiseClosed (hA : 0 < Divisor.deg A) {N : ℕ} (P : Set (Fin N → Place k F)) : Prop :=
+  ∀ (s : F) (_ : s ∈ riemannRochSpace k A) (_ : s ≠ 0),
+    ∃ Z : Set (PrimeSpectrum (chartPowRing (A := A) s N)), IsClosed Z ∧
+      ∀ z : chartPowRing (A := A) s N →ₐ[k] k,
+        (⟨RingHom.ker z, RingHom.ker_isPrime z⟩ : PrimeSpectrum _) ∈ Z ↔ pointPlaces A s hA z ∈ P
+\end{leanexcerpt}
+Intersections of chart-wise closed sets are chart-wise closed; in Lean this is
+\decl{FunctionField.IsChartwiseClosed.inter}.
+
+\begin{proposition}\label{prop:ff-divisible-vanishing-closed}
+  Every vanishing locus is chart-wise closed.
+\end{proposition}
+In Lean this is \decl{FunctionField.isChartwiseClosed_vanishingLocus}.
+\begin{proof}
+  On the chart of $s$, take $R=O^{\otimes N}$, the $R$-points $x_i\colon O\to O^{\otimes N}$ the
+  coordinate inclusions, $V=L(A)$ and $\varphi(h)=h/s$, and let $Z$ be the non-injectivity locus of
+  the evaluation on the universal divisor, closed by the first excerpt above. At the $k$-point
+  $z$, the fiber criterion and \decl{FunctionField.sectionToRegularAway_mem_prod_pow_ker_iff}
+  say that $z\in Z$ exactly when some nonzero $h\in L(A)$ lies in
+  $L\bigl(A-\sum e_i[p_{z\circ x_i}]\bigr)$, i.e.\ when the tuple of places of $z$ is in the
+  vanishing locus.
+\end{proof}
+
+\begin{example}[Collinearity is a closed condition]\label{ex:ff-divisible-collinear}
+  On the plane cubic of \cref{ex:ff-divisible-cubic}, with $e=(1,1,1)$, the vanishing locus is the
+  set of triples $(z_1,z_2,z_3)$ with $[z_1]+[z_2]+[z_3]\sim A$: the collinear triples. For three
+  distinct points in a chart the evaluation of $L(A)=\langle s_0,s_1,s_2\rangle$ on the divisor is
+  the $3\times3$ matrix $\bigl(s_j(z_i)/s(z_i)\bigr)$, and the condition is the vanishing of its
+  determinant. When $z_1=z_2$ the matrix has two equal rows and says nothing, but the universal
+  divisor still has rank $3$: its fiber at $z_1=z_2$ is $O/\mathfrak m_{z_1}^2\times O/\mathfrak
+  m_{z_3}$, which records the value \emph{and the derivative} at $z_1$, and the condition becomes
+  ``the tangent at $z_1$ passes through $z_3$''. This is why the library works with ideals and
+  not with evaluation matrices: the ideals see the collisions.
+\end{example}

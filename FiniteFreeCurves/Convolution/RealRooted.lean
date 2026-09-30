@@ -10,7 +10,7 @@ public import Walsh.Statement
 
 Walsh's theorem, `FiniteFree.RealRooted.conv` in `Walsh/Statement.lean`, says that the
 convolution of two real-rooted polynomials of degree `n` is real-rooted. This is the only
-file of the main library that imports the subproject's statement (book §3.4.1); it restates
+file of the main library that imports the subproject's statement (book, ch. 5); it restates
 the theorem in the forms the rest of the library uses, for root vectors: `P_α ⊞[n] P_β`
 is real-rooted (`realRooted_rootPoly_conv`), so it is `P_γ` for its sorted root vector `γ`
 (`rootPoly_sortedRoots_conv`, `exists_rootPoly_conv`). Every consumer of Walsh's theorem

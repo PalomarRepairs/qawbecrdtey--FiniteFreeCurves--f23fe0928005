@@ -12,7 +12,7 @@ Hanselka's proof (arXiv:1610.06634) sees real-rootedness through the trace form 
 his Lemma 1.1 is Sylvester's theorem — over an ordered field the signature of the trace form of
 `K[t]/(f)` counts the distinct roots of `f` in the real closure — and his Corollary 3.1 is its
 consequence that `f` is real rooted at a point of the real spectrum of `A` iff the trace form is
-positive semidefinite there. This is the book's Milestone `ms:hv-sylvester`.
+positive semidefinite there (book, ch. 19).
 
 Sylvester's theorem itself is a fact about Mathlib's objects and lives in
 `ToMathlib/RingTheory/Trace/Signature.lean` (`AdjoinRoot.sigPos_traceForm_eq_sigNeg_add_card`
@@ -28,11 +28,11 @@ states Corollary 3.1 for the two rings the subproject works with, in its own voc
   fiber `ℝ[t]/(f(a, t))`.
 
 The second statement is the form in which the proof of Hanselka's theorem uses Sylvester
-(`HeltonVinnikov/Main.lean`, Milestone `ms:hv-main`, his §5): the scaled trace form `Tr(abc)`
-with `c` a sum of squares is positive semidefinite at the real points, so the constant diagonal
-entries that Harder–Djoković produce (Milestone `ms:hv-harder`) are positive. It reaches the
-scaled trace form through `ℝ⸨x⸩` (`AdjoinRoot.nonneg_toLex_trace_mul_self`), which is how the
-denominators of an element of a fractional ideal are cleared.
+(`HeltonVinnikov/Main.lean`, his §5): the scaled trace form `Tr(abc)` with `c` a sum of squares
+is positive semidefinite at the real points, so the constant diagonal entries that
+Harder–Djoković produce (`HeltonVinnikov/Harder.lean`) are positive. It reaches the scaled trace
+form, whose arguments lie in a fractional ideal rather than in `ℝ[x][t]/(f)`, through `ℝ⸨x⸩`
+(`AdjoinRoot.nonneg_toLex_trace_mul_self`).
 -/
 
 open Polynomial

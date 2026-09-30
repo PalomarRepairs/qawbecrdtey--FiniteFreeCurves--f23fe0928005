@@ -1,0 +1,15 @@
+This appendix is the dictionary between three texts: the paper~\cite{HH26}, this book, and the
+Lean library. For every numbered statement and every numbered equation of the paper that
+carries a result or a definition, it gives the place where the book treats it and the Lean
+declarations that formalize it; a second table does the same for the theorems of the
+literature that the library proves. The status column says whether the statement is
+\emph{proved}, \emph{defined} (a definition, justified against the paper in the text),
+\emph{stated} (a conjecture, stated but not proved), a \emph{remark}, formalized \emph{in part},
+or \emph{not formalized}; for the last two, the section of the book cited in the second column
+says exactly what is missing.
+
+The same map, with fully qualified Lean names and the files that contain them, is part of the
+repository's machine-readable self-report, \file{formalization.yaml} (\cref{sec:lean-trust}),
+from which these tables are generated. A checker, \file{tools/check-formalization-yaml.py},
+verifies that every declaration named in the tables is listed there and, when run with
+\lean{--lean}, that every listed declaration exists in the stated file.

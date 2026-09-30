@@ -1,75 +1,85 @@
-\subsection{Lemma 3.4: rigidity of an affine trajectory}\label{ssec:split-lemma34}
+\subsection{Sum rules}\label{ssec:score-def-sums}
 
-\begin{lemma}[Paper Lemma 3.4]\label{lem:rigidity}
-Let $\alpha,\beta,\gamma$ be simple root vectors and $u,v,z\in\R^n$. Suppose that, as unordered
-multisets,
-\begin{equation}\label{eq:affine-traj}
-  \Omega(\alpha+tu,\beta+tv)=\gamma+tz\qquad\text{for all }t\in\R .
-\end{equation}
-If the coordinates of $z$ are not all equal, there is $t_0\ne0$ at which each of the three
-affine root families $\alpha+tu$, $\beta+tv$, $\gamma+tz$ collapses to a single point.
-\end{lemma}
+Two identities hold for every configuration of charges, whatever the positions: the forces add
+up to zero, and their moment about the origin is the number of pairs. Both are sums over pairs
+$(i,j)$ in which the pair is matched with its reverse $(j,i)$.
+
+\begin{proposition}[Sum rules; \paper{eq.~(51)}]\label{prop:score-sum-rules}
+Let $\alpha\in\R^n$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\sum_{i=1}^ns(\alpha)_i=0$ (for every $\alpha$, with the convention of
+    \cref{dep:score-total}).
+  \item If $\alpha$ is simple, then $\ip{\alpha}{s(\alpha)}=\sum_i\alpha_is(\alpha)_i=\binom n2$.
+  \item If $\alpha$ is simple, then $\ip{\cen\alpha}{s(\alpha)}=\binom n2$, where
+    $\cen\alpha=\alpha-\mean\alpha\one$ is the centered vector.
+  \item If $\alpha$ is simple and $n\ge2$, then $s(\alpha)\ne0$, that is,
+    $\norm{s(\alpha)}^2=\sum_is(\alpha)_i^2>0$.
+\end{enumerate}
+\end{proposition}
 
 \begin{proof}
-Since $z$ is not constant there are $i,j$ with $z_i\ne z_j$, and the output lines
-$t\mapsto\gamma_i+tz_i$ and $t\mapsto\gamma_j+tz_j$ meet at some time; at that time the fiber has
-a repeated root. By \cref{lem:collision-unique} all such meetings happen at one time $t_0$, and
-$t_0\ne0$ because $\gamma$ is simple.
+(a) Write the sum as a sum over ordered pairs and exchange the names of the two indices:
+\[
+  \sum_i\sum_{j\ne i}\frac1{\alpha_i-\alpha_j}
+  =\sum_j\sum_{i\ne j}\frac1{\alpha_i-\alpha_j}
+  =-\sum_j\sum_{i\ne j}\frac1{\alpha_j-\alpha_i}.
+\]
+The last expression is minus the first, so the sum is zero. The summand is antisymmetric in
+$(i,j)$ also when $\alpha_i=\alpha_j$, since $0^{-1}=0=-0^{-1}$, which is why no hypothesis is
+needed.
 
-All output lines take the same value at $t_0$. Otherwise there is a value taken by at least two
-lines $i,j$ (a meeting) and a third line $k$ with a different value at $t_0$. Line $k$ cannot meet
-line $i$ at any time (a meeting would have to be at $t_0$, where their values differ), so
-$z_k=z_i$; likewise $z_k=z_j$; so $z_i=z_j$. But lines $i,j$ are distinct (they are distinct at
-$t=0$) and meet at $t_0$, so $z_i\ne z_j$. Contradiction.
+(b) Split $2\ip{\alpha}{s(\alpha)}$ into two copies of the double sum and exchange the indices in
+the second copy:
+\[
+  2\sum_i\alpha_is(\alpha)_i
+  =\sum_i\sum_{j\ne i}\frac{\alpha_i}{\alpha_i-\alpha_j}
+   +\sum_i\sum_{j\ne i}\frac{\alpha_j}{\alpha_j-\alpha_i}
+  =\sum_i\sum_{j\ne i}\frac{\alpha_i-\alpha_j}{\alpha_i-\alpha_j}=n(n-1).
+\]
+Here simplicity is used: each quotient is $1$ because its denominator is not $0$. Divide by $2$.
 
-So at $t_0$ the output is $(x-c)^n$ for some $c$, whose root variance is $0$. Variance additivity
-(\cref{prop:additivity}) gives $0=\Var(\alpha+t_0u)+\Var(\beta+t_0v)$, a sum of two nonnegative
-terms; both vanish, and a real root vector has zero variance only if all its coordinates agree
-(Milestone~\ms{ms:statistics}).
+(c) $\ip{\cen\alpha}{s(\alpha)}=\ip{\alpha}{s(\alpha)}-\mean\alpha\sum_is(\alpha)_i$, and the
+last sum is $0$ by (a).
+
+(d) If $s(\alpha)=0$, then $\ip{\alpha}{s(\alpha)}=0$, while (b) gives $\binom n2>0$ for $n\ge2$.
 \end{proof}
 
-\begin{milestone}[label=ms:lemma34]{Lemma 3.4}{FiniteFreeCurves/Curve/Rigidity.lean}
-\begin{lstlisting}
-/-- Paper Lemma 3.4: rigidity of an affine convolution trajectory. -/
-theorem exists_common_collapse (hα : Function.Injective α) (hβ : Function.Injective β)
-    (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z))
-    (hz : ∃ i j, z i ≠ z j) :
-    ∃ t₀ : ℝ, t₀ ≠ 0 ∧ (∀ i j, α i + t₀ * u i = α j + t₀ * u j) ∧
-      (∀ i j, β i + t₀ * v i = β j + t₀ * v j) ∧
-      (∀ i j, γ i + t₀ * z i = γ j + t₀ * z j)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:statistics}, \ms{ms:conv-additivity}, \ms{ms:lemma33}.}\\
-\statusdone{in \file{FiniteFreeCurves/Curve/Rigidity.lean}, together with the variance
-identity of Milestone~\ms{ms:constant-output}, which shares its hypothesis; unconditional}{records/20260919_154912}
-\end{milestone}
+In Lean the swap of the indices in (a) and (b) is Mathlib's \decl{Finset.sum_comm'}, applied to
+the off-diagonal double sum; no splitting into the pairs $i<j$ and $i>j$ is needed, and no order
+on the index set is used. The statements read
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Def.lean}
+theorem sum_score (α : Fin n → ℝ) : ∑ i, score α i = 0 := by
+-- ⋯
+theorem inner_score_self {α : Fin n → ℝ} (hα : Function.Injective α) :
+    ∑ i, α i * score α i = (n.choose 2 : ℝ) := by
+-- ⋯
+theorem inner_balance_score {α : Fin n → ℝ} (hα : Function.Injective α) :
+    ∑ i, Fintype.balance α i * score α i = (n.choose 2 : ℝ) := by
+-- ⋯
+theorem score_ne_zero {α : Fin n → ℝ} (hα : Function.Injective α) (hn : 2 ≤ n) :
+    score α ≠ 0 := by
+-- ⋯
+theorem sum_sq_score_pos {α : Fin n → ℝ} (hα : Function.Injective α) (hn : 2 ≤ n) :
+    0 < ∑ i, score α i ^ 2 :=
+\end{leanexcerpt}
+Two features of these excerpts recur throughout the book. Inner products and squared norms are
+written as explicit sums, \lean{∑ i, α i * score α i} for $\ip\alpha{s(\alpha)}$, because the norm
+that Mathlib puts on \lean{Fin n → ℝ} is the sup norm, not the Euclidean one
+(\cref{sec:lean-objects}). And the centered vector $\cen\alpha$ is Mathlib's
+\decl{Fintype.balance}, the vector minus its mean (\cref{sec:poly-statistics}). The binomial
+coefficient \lean{n.choose 2} is a natural number, cast to $\R$; the lemma
+\decl{Nat.cast_choose_two} turns it into $n(n-1)/2$.
 
-\begin{leannote}
-Hypothesis~\eqref{eq:affine-traj} is stated as the equality of \emph{polynomials}
-$P_{\alpha+tu}\ffc P_{\beta+tv}=P_{\gamma+tz}$ rather than of root multisets. The two say the
-same thing here --- both sides are monic real-rooted of degree $n$, and such polynomials are
-equal exactly when their root multisets are --- and the polynomial form is what both the
-producer of the hypothesis (a splitting of $h_w$, \cref{ssec:split-proof}) and the two consumers
-work with, so no conversion is ever performed. Nothing in the file mentions \lean{curvePoly}:
-Lemma~3.4 is a statement about the convolution, and the fiber of $h_w$ over the line $y=1$ is
-that convolution (\lean{curvePoly_one}, Milestone~\ms{ms:curvepoly}).
+The sum rules have a transparent physical meaning. Rule (a) is Newton's third law: the internal
+forces of an isolated system cancel. Rule (b) is a \emph{virial identity}. Dilating a
+configuration by $c>0$ changes every distance by the factor $c$, so
+$E(c\alpha)=E(\alpha)-\binom n2\log c$; differentiating at $c=1$ gives
+$\ip{\nabla E(\alpha)}{\alpha}=-\binom n2$, which is (b) because $s=-\nabla E$. This is a second
+proof, by Euler's identity for the logarithmically homogeneous function $\log V$.
 
-Two hypotheses of the planned statement are not needed. It carried $n\ge2$: \lean{hz} already
-forces two distinct indices, hence $n\ge2$, so the hypothesis was dropped with the rest of the
-degree hypotheses of \cref{ch:defect,ch:split}. And it carried ``$\gamma$ simple'', which the
-statement already implies: \lean{hΩ} at $t=0$ says $P_\alpha\ffc P_\beta=P_\gamma$, and
-$\alpha$ is simple, so the output is simple by Fujie's theorem (\cref{cor:fujie-simple}) and
-$\gamma$ is injective. The lemma derives it rather than asking for it, which spares every call
-site the four-line derivation.
-
-Two steps of the informal proof are one line each in Lean and are worth naming. ``At time $t_0$
-the output is $(x-c)^n$, whose variance is $0$'' is \lean{sortedRoots_rootPoly_comp_sort}
-(Milestone~\ms{ms:sortedroots}: sorting the roots of $P_\rho$ sorts the coordinates of $\rho$)
-followed by \lean{variance_comp_perm}, which together say that the variance of the sorted output
-is the variance of $\gamma+t_0z$ --- no ordering of the collapsed roots has to be exhibited. And
-``two output lines with distinct slopes meet'' produces the meeting time
-$(\gamma_j-\gamma_i)/(z_i-z_j)$ opaquely, through an \lean{∃}, so that the divisions never
-appear in a later goal.
-\end{leannote}
-
-The hypothesis is purely about lines in the plane plus one use of variance additivity; the formal
-proof is mostly case analysis on indices.
+Both rules are used repeatedly. By (a), every score vector lies in the hyperplane of centered
+vectors, which is why pairs of scores are the natural inputs of the Jacobian of the root map on
+the ``separately centered'' space of \cref{def:rootmap-V}. By (c) and (d), the score of a simple
+configuration is never zero and always has a positive component along the centered vector: this
+makes the Fisher information of the next section positive, and in \cref{ch:equality} it forces
+the sign of the proportionality constant when a score is radial.

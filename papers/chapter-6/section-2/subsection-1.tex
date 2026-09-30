@@ -1,82 +1,39 @@
-\subsection{Corollary 3.2: a matrix proof of Stam}\label{ssec:defect-stam}
+\subsection{Laguerre's inequality}\label{ssec:fujie-laguerre-ineq}
 
-\begin{corollary}[Paper Corollary 3.2]\label{cor:stam}
-Let $\alpha,\beta\in\R^n$ and $\gamma=\Omega(\alpha,\beta)$.
-\begin{enumerate}[leftmargin=2em]
-\item If $P_{\alpha}\ffc P_{\beta}$ is simple, then $\norm{Jw}\le\norm w$ for every $w\in\Vsp$.
-\item If both inputs are simple, then for all $a,b\in\R$,
-  \begin{equation}\label{eq:38}
-    (a+b)^2\norm{\score(\gamma)}^2\le a^2\norm{\score(\alpha)}^2+b^2\norm{\score(\beta)}^2 .
-  \end{equation}
-\item The finite free Stam inequality holds for all monic real-rooted inputs of degree $n$, with
-  reciprocal Fisher information defined to be $0$ at repeated-root polynomials.
-\end{enumerate}
-\end{corollary}
+\begin{theorem}[Laguerre's inequality]\label{thm:fujie-laguerre}
+If $F\in\R[x]$ is real-rooted, then $F(x)\,F''(x)\le F'(x)^2$ for every $x\in\R$.
+\end{theorem}
 
-\begin{proof}
-(1) is \eqref{eq:defect} with $\mean u=\mean v=0$ and a nonnegative right side. (2): apply (1) to
-$w=a\score(\alpha)\oplus b\score(\beta)\in\Vsp$ and use score transport
-(\cref{prop:transport}). (3): if both inputs are simple, take $a=\norm{\score(\alpha)}^{-2}$,
-$b=\norm{\score(\beta)}^{-2}$ in \eqref{eq:38}: with $I_{\rho}=\norm{\score(\rho)}^2$ this reads
-$(I_{\alpha}^{-1}+I_{\beta}^{-1})^2I_{\gamma}\le I_{\alpha}^{-1}+I_{\beta}^{-1}$, i.e.\
-$I_{\gamma}^{-1}\ge I_{\alpha}^{-1}+I_{\beta}^{-1}$, and $\Fisher$ is the same positive multiple of $I$
-for all three. If $\alpha$ is simple and $\beta$ is not, the output is simple by
-\cref{cor:fujie-simple}, one-sided score transport gives $J(\score(\alpha)\oplus0)=\score(\gamma)$,
-and (1) gives $\Fisher(P_{\gamma})\le\Fisher(P_{\alpha})$, which is Stam because $1/\Fisher(P_{\beta})=0$.
-The symmetric case follows by commutativity. If neither input is simple the right side is $0$ and
-the left side is nonnegative.
-\end{proof}
+\begin{leanexcerpt}{Fujie/Laguerre.lean}
+theorem laguerre {F : ℝ[X]} (hF : RealRooted F) (x : ℝ) :
+    F.eval x * F.derivative.derivative.eval x ≤ F.derivative.eval x ^ 2 := by
+\end{leanexcerpt}
 
-The paper obtains one-sided transport for a non-simple $\beta$ by approximating $\beta$ with simple
-vectors and passing to the limit. In the present plan it is direct (Milestone~\ms{ms:transport}), because the
-heat-flow proof of transport never needed $\beta$ to be simple. This removes a limiting argument
-from the formalization.
+(Like the theorem on polar derivatives of \cref{ch:walsh}, the inequality is named after Edmond
+Laguerre.) The quickest proof uses the logarithmic derivative. Write
+$F=a\prod_{i=1}^m(x-\rho_i)$ with real $\rho_i$. At a point $x$ that is not a root,
+$F'/F=\sum_i1/(x-\rho_i)$, and differentiating once more,
+\[
+  \frac{F''F-F'^2}{F^2}=\Bigl(\frac{F'}F\Bigr)'=-\sum_{i=1}^m\frac1{(x-\rho_i)^2}\le0,
+\]
+so $F'^2-FF''=F^2\sum_i(x-\rho_i)^{-2}\ge0$. At a root, $F(x)=0$ and the inequality reads
+$0\le F'(x)^2$. Every step uses that the $\rho_i$ are real: for a non-real $\rho_i$ the term
+$(x-\rho_i)^{-2}$ is not a positive real number.
 
-\begin{milestone}[label=ms:stam]{Corollary 3.2}{FiniteFreeCurves/Curve/Stam.lean}
-\begin{lstlisting}
-/-- Paper Corollary 3.2 (1): `J` is a contraction on `𝒱`, and in fact as soon as `ū = 0`. -/
-theorem sum_sq_jacobian_le (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
-    (hu : ∑ i, u i = 0) :
-    ∑ i, jacobian α β (u, v) i ^ 2 ≤ ∑ i, u i ^ 2 + ∑ i, v i ^ 2
-/-- Paper eq. (38). -/
-theorem weighted_score_contraction (hα : Function.Injective α)
-    (hβ : Function.Injective β) (a b : ℝ) :
-    (a + b) ^ 2 * ∑ i, score (rootMap α β) i ^ 2 ≤
-      a ^ 2 * ∑ i, score α i ^ 2 + b ^ 2 * ∑ i, score β i ^ 2
-/-- Paper Corollary 3.2, the mixed boundary case, with no limiting argument. -/
-theorem invFisher_le_invFisher_rootMap (hα : Function.Injective α) (β : Fin n → ℝ) :
-    invFisher α ≤ invFisher (rootMap α β)
-/-- Paper eq. (3): the finite free Stam inequality, for all real-rooted inputs. -/
-theorem stam (α β : Fin n → ℝ) :
-    invFisher α + invFisher β ≤ invFisher (rootMap α β)
-/-- The optimal weights `a = A⁻¹`, `b = B⁻¹`: at them, (38) *is* the Stam statement. -/
-theorem inv_add_inv_le_iff {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
-    (A⁻¹ + B⁻¹) ^ 2 * C ≤ (A⁻¹) ^ 2 * A + (B⁻¹) ^ 2 * B ↔ A⁻¹ + B⁻¹ ≤ C⁻¹
-theorem inv_add_inv_eq_iff {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
-    (A⁻¹ + B⁻¹) ^ 2 * C = (A⁻¹) ^ 2 * A + (B⁻¹) ^ 2 * B ↔ C⁻¹ = A⁻¹ + B⁻¹
-\end{lstlisting}
-\deps{Milestones~\ms{ms:info}, \ms{ms:transport}, \ms{ms:defect}; \cref{cor:fujie-simple}.}\\
-\statusdone{all six, and all unconditional since \file{records/20260921_131407} (H6) made
-Milestone~\ms{ms:defect}'s inequality rest on the Hermitian pencil; the four mathematical
-declarations are in \file{FiniteFreeCurves/Curve/Stam.lean}. The two arithmetic lemmas
-\lean{inv_add_inv_le_iff} and \lean{inv_add_inv_eq_iff} --- which say what the optimal weights
-do, and mention no object of this project --- were unconditional from the start; they were
-extracted from the proof of \lean{stam} in \file{records/20260921_003521}, when
-\cref{ssec:eq-stam} needed the \lean{=} form}{records/20260919_091713}
-\end{milestone}
+The library's proof avoids division and the case split, by an induction on the multiset of roots.
+The key is an identity: if $F=(x-\rho)G$, then $F'=G+(x-\rho)G'$ and $F''=2G'+(x-\rho)G''$, and
+expanding,
+\begin{equation}\label{eq:fujie-laguerre-step}
+  F'^2-FF''=G^2+(x-\rho)^2\bigl(G'^2-GG''\bigr).
+\end{equation}
+If $G'^2-GG''\ge0$ everywhere, then so is $F'^2-FF''$. Starting from a constant, for which both
+sides of the inequality vanish, and multiplying in one real linear factor at a time gives the
+inequality for $a\prod_i(x-\rho_i)$ (\decl{Fujie.laguerre_smul_prod}); every real-rooted
+polynomial has this form (\decl{Polynomial.C_leadingCoeff_mul_prod_multiset_X_sub_C}).
 
-\begin{leannote}
-Four remarks on the shapes. The first declaration was planned as \lean{norm_jacobian_le}; it is
-renamed, because root vectors are plain functions and the statement contains no norm, only the
-two sums of squares (\cref{ssec:poly-rootpoly}). The hypothesis $n\ge2$ is dropped throughout, as
-in \cref{ssec:defect-lean}: in degree $n\le1$ there is no pair of roots, the score vanishes and
-all three terms of Stam are $0$ (\lean{invFisher_of_le_one}, added to
-\file{Score/Information.lean} for this), so $n\ge2$ is an artifact of the normalisation
-$\Fisher(P_{\alpha})=4\norm{\score(\alpha)}^2/(n(n-1)^2)$ and not part of the statement. Finally, the mixed boundary
-case is separated out as \lean{invFisher_le_invFisher_rootMap} and proved for an arbitrary
-second input, which is what makes the four cases of \lean{stam} --- both inputs simple, one
-simple, neither --- come out without any approximation. And the hypothesis of the contraction
-is $\sum_iu_i=0$, not $w\in\Vsp$: the second half $\sum_iv_i=0$ of the paper's membership is
-never used, because one vanishing mean already kills $2n\mean u\mean v$. A consumer that does
-have $w\in\Vsp$, as \cref{ch:split} will, passes \lean{(mem_separatelyCentered.1 hw).1}.
-\end{leannote}
+\begin{example}\label{ex:fujie-laguerre}
+For $F=x^2-1$: $FF''=2x^2-2\le4x^2=F'^2$, with room to spare. For a point mass $F=(x-a)^n$ one
+finds $F'^2-FF''=n\,(x-a)^{2n-2}\ge0$. For $F=x^2+1$, which is not real-rooted, the inequality
+fails at $x=0$: $F(0)F''(0)=2>0=F'(0)^2$. In \eqref{eq:fujie-laguerre-step} a non-real $\rho$ would
+contribute the non-real factor $(x-\rho)^2$, and the induction breaks down.
+\end{example}

@@ -1,19 +1,12 @@
-\section{The tangent convolution}\label{sec:tangent}
+\section{Ternary forms and hyperbolic curves}\label{sec:curve-forms}
 
-When several output roots meet, Fujie's theorem says how many; Theorem~6.1 says in which
-directions they separate. The answer is a finite free convolution of lower degree. This chapter
-is where the paper's Section~6 is formalized. (The first draft placed its first subsection early
-in the order of work because it also proves half of Fujie's theorem; that half, part~(i), has
-since been proved directly from the coefficient formula, \cref{ssec:fujie-part-i}, so the reason
-is gone.)
-
-The paper proves Theorem~6.1 by a refinement of the counting in the permutation formula. The
-formalization does not, and the difference runs through the whole chapter: the degree-lowering
-identity \eqref{eq:conv-reduce} and the covariance of $\ffc$ under substituting $\varepsilon x$
-give the theorem in two steps, with no permutation anywhere, and the same shift removes the
-discriminant from Lemma~6.2 and the enumeration of the clusters from Proposition~6.3. Where a
-statement of the paper came out with fewer hypotheses, or in a different but equivalent shape, the
-subsection says so.
+A plane curve is the zero set of a single polynomial equation. The curves of this book are
+defined by \emph{homogeneous} polynomials in three variables $x,y,t$, and they live in the real
+projective plane rather than in $\R^2$. This section recalls these notions from scratch
+(\cref{ssec:curve-projective}), singles out the property that all curves of the paper share,
+hyperbolicity in the direction $(1,0,0)$ (\cref{ssec:curve-hyperbolicity}), explains how the
+library represents a ternary form (\cref{ssec:curve-families}), and treats the simplest
+hyperbolic forms, the products of linear forms (\cref{ssec:curve-lines}).
 
 \input{chapter-10/section-1/subsection-1}
 \input{chapter-10/section-1/subsection-2}

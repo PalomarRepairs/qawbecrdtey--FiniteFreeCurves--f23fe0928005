@@ -1,0 +1,76 @@
+\subsection{Affine changes of the roots}\label{ssec:poly-affine-ops}
+
+Two operations on polynomials correspond to the two operations on root vectors that the split
+locus is made of. \emph{Translation} by $a\in\R$ sends $P_{\alpha}$ to $P_{\alpha+a\one}$, that is
+$p(x)\mapsto p(x-a)$. \emph{Dilation} by $c>0$ is the paper's $c*f$,
+\[
+  (c*f)(x)=c^n f(x/c),\qquad\text{so that } c*P_{\alpha}=P_{c\alpha}.
+\]
+The normalizing factor $c^n$ keeps the polynomial monic. The paper uses both for the Hermite
+polynomials, $H_{n,\tau}=\sqrt\tau*\He_n$, and for the entropy-power normalization
+$A^{-1/2}*p$ in Theorem~4.4.
+
+Both operations are already in Mathlib, so the project uses them rather than defining its own.
+Translation is \lean{Polynomial.taylor r}, the map $p\mapsto p(X+r)$, which is bundled as a linear
+map \lean{ℝ[X] →ₗ[ℝ] ℝ[X]}; the paper's translation by $a$ is \lean{taylor (-a)}. Dilation is
+\lean{Polynomial.scaleRoots p c}, defined by its coefficients,
+\begin{lstlisting}
+theorem Polynomial.coeff_scaleRoots (p : R[X]) (s : R) (i : ℕ) :
+    (scaleRoots p s).coeff i = p.coeff i * s ^ (p.natDegree - i)
+\end{lstlisting}
+which is $c^n p(x/c)$ written so that it does not divide by $c$. What this project has to add is
+only the interaction of the two with $P_{\alpha}$; what they do to the mean and the variance of a
+root vector is a statement about vectors and not about polynomials, and is in
+Milestone~\ms{ms:statistics}.
+
+\begin{milestone}[label=ms:affine]{Translation and dilation}{FiniteFreeCurves/Polynomial/Affine.lean}
+\begin{lstlisting}
+variable {R : Type*} [CommRing R]
+
+theorem taylor_rootPoly (r : R) (α : Fin n → R) :
+    taylor r (rootPoly α) = rootPoly (fun i => α i - r)
+
+variable [NoZeroDivisors R]
+
+theorem scaleRoots_prod_X_sub_C {ι : Type*} (s : Finset ι) (f : ι → R) (c : R) :
+    (∏ i ∈ s, (X - C (f i))).scaleRoots c = ∏ i ∈ s, (X - C (f i * c))
+theorem scaleRoots_rootPoly (c : R) (α : Fin n → R) :
+    (rootPoly α).scaleRoots c = rootPoly (c • α)
+\end{lstlisting}
+\deps{Milestone~\ms{ms:rootpoly}.}\\
+\statusdone{The three lemmas listed. The operations themselves are Mathlib's
+\lean{Polynomial.taylor} and \lean{Polynomial.scaleRoots}; the earlier \lean{translate} and
+\lean{dilate} and their four purely algebraic lemmas were removed in favour of
+\lean{taylor_zero}, \lean{taylor_taylor}, \lean{scaleRoots_one} and \lean{scaleRoots_mul}, and
+\lean{mean_smul} and \lean{mean_add_const} in favour of \lean{Finset.smul_expect} and
+\lean{Finset.expect_add_distrib} (\file{records/20260914_030224}). The four lemmas about the
+centering and the variance of a scaled or translated vector were part of this box until
+\file{records/20260917_053415}; they are in Milestone~\ms{ms:statistics}, with the rest of the
+statistics. All three lemmas that are left were generalized from $\R$ to a commutative ring, as
+\lean{rootPoly} itself already was: \lean{taylor_rootPoly} needs nothing beyond \lean{CommRing R}, and the two
+\lean{scaleRoots} lemmas only \lean{NoZeroDivisors R}, which is the hypothesis of Mathlib's
+\lean{mul_scaleRoots_of_noZeroDivisors}. This is what lets \lean{rootPoly_smul_conv}
+(Milestone~\ms{ms:conv-covariance}) be stated over the same field $K$ as $\ffc$ itself, and it is
+why the file does not mention $\R$ at all}{records/20260915_145524}
+\end{milestone}
+
+\begin{leannote}
+The earlier \lean{dilate n c p = C (c ^ n) * p.comp (C c⁻¹ * X)} took the degree $n$ as an explicit
+argument, so as not to read it off \lean{p.natDegree} and need a degree side condition on every
+lemma, and it carried \lean{c ≠ 0} wherever roots were read off a dilation, because of the $c^{-1}$.
+Mathlib's \lean{scaleRoots} needs neither. It reads the degree off \lean{p.natDegree} but never
+divides, so it behaves correctly at $c=0$, where it returns \lean{p.leadingCoeff • X ^ p.natDegree};
+since $P_{0\cdot\alpha}=X^n$, the identity \lean{scaleRoots_rootPoly} then holds for
+\emph{every} $c$, with no hypothesis at all. It is also better supplied: \lean{natDegree_scaleRoots},
+\lean{monic_scaleRoots_iff}, \lean{roots_scaleRoots}, \lean{rootMultiplicity_scaleRoots} and
+\lean{Polynomial.Splits.scaleRoots} all come for free, and \lean{scaleRoots_mul} is the composition
+law $b*(c*p)=(bc)*p$.
+
+Likewise \lean{taylor} is already the linear map on \lean{ℝ[X]} that the bilinearity arguments in
+\cref{ch:conv,ch:collision} need, and it brings \lean{natDegree_taylor}, \lean{leadingCoeff_taylor},
+\lean{taylor_mul} and \lean{taylor_taylor}. Only the direction has to be watched: \lean{taylor r}
+is $p\mapsto p(X+r)$, which moves each root \emph{down} by $r$, hence the \lean{α i - r} in
+\lean{taylor_rootPoly} where the old \lean{translate_rootPoly} had \lean{α i + a}.
+
+No lemma in this file needs \lean{[NeZero n]}.
+\end{leannote}

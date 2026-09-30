@@ -1,0 +1,55 @@
+\subsection{The model case: constant coefficients}\label{ssec:hv-reduction-model}
+
+\begin{background}{Trace of a finite-dimensional algebra}
+Let $E$ be a commutative algebra over a field $K$ of finite dimension $n$. Every $a\in E$ acts on
+$E$ by multiplication, a $K$-linear map $m_a\colon E\to E$, and the \term{trace} of $a$ is
+$\Tr_{E/K}(a)=\tr(m_a)$, computed in any $K$-basis of $E$. The \term{trace form} of $E$ is the
+symmetric bilinear form $(a,b)\mapsto\Tr_{E/K}(ab)$. Multiplication by any $c\in E$ is
+self-adjoint for it, because $\Tr((ca)b)=\Tr(a(cb))$. The same definitions make sense for an
+algebra $E$ over a commutative ring $R$ that is free of finite rank as an $R$-module, with values
+in $R$. In Mathlib the trace is \decl{Algebra.trace} and the trace form is
+\decl{Algebra.traceForm}.
+\end{background}
+
+Let $f\in\R[t]$ be monic of degree $n$ with $n$ distinct real roots $\tau_1<\dots<\tau_n$, and let
+$E=\R[t]/(f)$, an $\R$-algebra of dimension $n$ with basis $1,\bar t,\dots,\bar t^{\,n-1}$, where
+$\bar t$ is the class of $t$. We want a real symmetric matrix with characteristic polynomial $f$.
+Of course $\diag(\tau)$ is one; the point of the following argument is that it never uses the
+roots except through a positivity statement, and that is what will survive over $\R[x]$.
+
+\emph{The trace form is positive definite.} Evaluation at the roots, $g\mapsto(g(\tau_1),\dots,
+g(\tau_n))$, is an isomorphism of $\R$-algebras $E\to\R^n$ (the Chinese remainder theorem, since
+the $t-\tau_i$ are pairwise coprime). In $\R^n$ multiplication is coordinatewise, so the trace of
+an element is the sum of its coordinates, and
+\[
+  \Tr_{E/\R}(g^2)=\sum_{i=1}^ng(\tau_i)^2>0\qquad\text{for }g\ne0\text{ in }E .
+\]
+
+\emph{An orthonormal basis gives the matrix.} By Gram--Schmidt, $E$ has a basis $e_1,\dots,e_n$
+orthonormal for the trace form. Let $M$ be the matrix of multiplication by $\bar t$ in this basis.
+Its entries are $M_{ij}=\Tr(e_i\cdot\bar te_j)$, the coordinates of $\bar te_j$ against the
+orthonormal basis, and self-adjointness gives $M_{ij}=\Tr(\bar te_i\cdot e_j)=M_{ji}$. So $M$ is
+symmetric. Its characteristic polynomial is that of the linear map $m_{\bar t}$, which does not
+depend on the basis; in the basis $1,\bar t,\dots,\bar t^{\,n-1}$ the matrix of $m_{\bar t}$ is
+the companion matrix of $f$, whose characteristic polynomial is $f$. Hence $\det(tI-M)=f$.
+
+\begin{example}\label{ex:hv-reduction-model}
+Take $f=t^2-2$, the specialization at $x=1$ of the running example $t^2-x^2-1$. In the basis
+$1,\bar t$ we have $\Tr(1)=2$, $\Tr(\bar t)=0$, $\Tr(\bar t^2)=\Tr(2)=4$, so the Gram matrix of the
+trace form is $\diag(2,4)$ and $e_1=1/\sqrt2$, $e_2=\bar t/2$ is orthonormal. Then
+$\bar te_1=\sqrt2\,e_2$ and $\bar te_2=\bar t^2/2=1=\sqrt2\,e_1$, so
+\[
+  M=\begin{pmatrix}0&\sqrt2\\\sqrt2&0\end{pmatrix},\qquad \det(tI-M)=t^2-2 .
+\]
+The matrix $M(1)=\bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr)$ of
+\cref{ex:hv-reduction-lorentz-matrix} is another symmetric matrix with the same characteristic
+polynomial; it comes from another orthonormal basis.
+\end{example}
+
+The converse also holds, and it is what will make the argument work over $\R[x]$: \emph{the trace
+form of $\R[t]/(f)$ is positive definite if and only if $f$ has $n$ distinct real roots}, and
+positive semidefinite if and only if $f$ has only real roots. For $f=t^2$ the Gram matrix in the
+basis $1,\bar t$ is $\diag(2,0)$ (semidefinite, one double root), for $f=t^2+1$ it is $\diag(2,-2)$
+(indefinite, non-real roots). This is Sylvester's theorem on the signature of the trace form,
+which \cref{sec:hv-trace-sylvester} proves: the positivity of a trace form detects real roots
+without computing them.

@@ -1,0 +1,60 @@
+\subsection{Sylvester's theorem over \texorpdfstring{$\R[x]$}{R[x]}}\label{ssec:hv-trace-cor31}
+
+Hanselka's Corollary~3.1 is Sylvester's theorem read at the points of $\R[x]$. The library states
+it in two forms, for $\R[t]/(f)$ and for $\R[x][t]/(f)$.
+
+\begin{corollary}[Hanselka {\cite[Corollary~3.1]{Han17}}, at the real points]\label{cor:hv-trace-cor31}
+\begin{enumerate}
+  \item A monic $f\in\R[t]$ is real-rooted if and only if the trace form of $\R[t]/(f)$ is
+    positive semidefinite.
+  \item A monic $f\in\R[x][t]$ is a real-rooted family if and only if, for every $a\in\R$ and
+    every $g\in\R[x][t]$, the polynomial $\Tr(\bar g^{\,2})\in\R[x]$ is nonnegative at $x=a$, the
+    trace being that of $\R[x][t]/(f)$ over $\R[x]$.
+\end{enumerate}
+\end{corollary}
+
+\begin{leanexcerpt}{HeltonVinnikov/Sylvester.lean}
+theorem realRootedFamily_iff_eval_trace_nonneg {f : ℝ[X][X]} (hf : f.Monic) :
+    RealRootedFamily f ↔ ∀ (a : ℝ) (g : ℝ[X][X]),
+      0 ≤ (Algebra.trace ℝ[X] (AdjoinRoot f) (AdjoinRoot.mk f g * AdjoinRoot.mk f g)).eval a := by
+\end{leanexcerpt}
+
+The first statement is \decl{realRooted_iff_traceForm_nonneg}, a restatement of
+\decl{AdjoinRoot.traceForm_nonneg_iff_splits} in the library's vocabulary.
+
+\begin{proof}
+(2) By base change along the specialization $x\mapsto a$ (\cref{lem:hv-trace-basechange}), the
+value at $a$ of $\Tr(\bar g^{\,2})$ is the trace of $\bar g_a^{\,2}$ in $\R[t]/(f(a,t))$, where
+$g_a$ is $g$ specialized. Every element of $\R[t]/(f(a,t))$ is of the form $\bar g_a$ (take $g$
+with constant coefficients). So the condition says that the trace form of every fiber
+$\R[t]/(f(a,t))$ is positive semidefinite, which by (1) is real-rootedness of every $f(a,t)$.
+\end{proof}
+
+\begin{example}\label{ex:hv-trace-sylvester-family}
+For the running example $f=t^2-x^2-1$ and $g=p+q\bar t$ with $p,q\in\R[x]$,
+$\bar g^{\,2}=p^2+q^2(x^2+1)+2pq\,\bar t$, so by \cref{ex:hv-trace-complex}
+\[
+  \Tr(\bar g^{\,2})=2\bigl(p^2+(x^2+1)q^2\bigr),
+\]
+which is nonnegative at every real point --- and even a sum of squares in $\R[x]$. For
+$f=t^2-x$ one gets $\Tr(\bar g^{\,2})=2(p^2+xq^2)$, negative at $x=-1$ for $p=0$, $q=1$: not a
+real-rooted family.
+\end{example}
+
+The corollary is used in two ways later. In \cref{ch:hv-laurent} the nonnegativity at all real
+points is transported to the field of Laurent series $\R((x))$, where it shows that a real-rooted
+family splits. In \cref{ch:hv-assembly} it is the source of the positivity of the scaled trace
+form $\Tr(abc)$ with $c$ a sum of squares --- although not directly, because the elements $a,b$ of
+a fractional ideal are not in $\R[x][t]/(f)$; the passage goes through $\R((x))$ as well.
+
+\begin{departure}[label=dep:hv-trace-sylvester]{Sylvester's theorem over the reals}
+Hanselka states Lemma~1.1 over an arbitrary ordered field, counting roots in its real closure,
+and calls it well known without proof; his Corollary~3.1 holds at every point of the real
+spectrum of $\R[x]$, generic points included. The library proves Sylvester's theorem over $\R$
+only and applies it at the real points $x=a$; Mathlib has neither real closures nor the real
+spectrum. The proof bounds the indices by subspaces (\cref{lem:hv-trace-bounds}) and never
+constructs an orthogonal basis; the trace formula behind it is proved by the Chinese remainder
+theorem and nilpotency (\cref{thm:hv-trace-formula}), generalizing Mathlib's formula for the
+generator of a field extension. Where Hanselka uses the corollary at a generic point, the library
+argues in the ordered field $\R((x))$ instead (\cref{ch:hv-laurent,ch:hv-assembly}).
+\end{departure}

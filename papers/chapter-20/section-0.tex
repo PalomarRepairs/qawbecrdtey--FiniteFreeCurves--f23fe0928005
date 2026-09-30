@@ -1,0 +1,74 @@
+% Chapter 20 overview: real-rooted families over Laurent series.
+
+\Cref{ch:hv-trace} reduced Hanselka's theorem (\cref{thm:hv-hanselka}) for an irreducible
+family $f$ to a statement about one fractional ideal: the codifferent $\Delta$ of the normalized
+curve $B$ over $A=\R[x]$ (\cref{def:hv-codifferent}). If $\Delta=cI^2$ with $c$ a sum of squares,
+and if the scaled trace form on $I$ is nonnegative at one real point, then the symmetric matrix
+is produced by the conditional theorem, \cref{thm:hv-conditional}. Whether $\Delta$ can be written
+this way depends on the orders of $\Delta$ at the primes of $B$, and the primes split into two
+kinds: the \emph{real} ones, which lie over a real point $x=a$ of the line, and the others. The
+next chapter treats the nonreal primes, with a class group. This chapter treats the real ones,
+and its conclusion is that there is nothing to treat: \emph{at a prime over a real point the
+codifferent has order zero}, because the curve $f=0$ is unramified over every real point of the
+$x$-line (\cref{cor:hv-unramified}, which is Hanselka's Corollary~3.5).
+
+The reason is analytic in spirit. If $f(x,t)=\det(tI-M(x))$ for a symmetric matrix $M$ with
+polynomial entries, then by Rellich's theorem the eigenvalues of $M(x)$ can be chosen to be
+analytic functions of the real variable $x$ \cite[Chapter~II, \S6]{Kat}: near every real point
+$a$ the $n$ roots of $f(x,\cdot)$ are power series in $x-a$, with no branching of the kind
+$t=\pm\sqrt{x-a}$. Hanselka's theorem says that every real-rooted family is of this form, so this
+behavior must be visible directly from the real-rootedness of the fibers, and that is what the
+chapter proves, in the language of formal power series: \emph{a monic real-rooted family splits
+into linear factors over the field $\R((x-a))$ of Laurent series}. Unramifiedness then follows
+by a short argument with discriminants.
+
+The splitting is proved in three steps, each a section.
+\begin{itemize}
+  \item Over an algebraically closed field of characteristic zero, every monic polynomial with
+    power series coefficients splits after a substitution $x\mapsto x^e$: the Newton--Puiseux
+    theorem (\cref{thm:hv-puiseux}). Its engine is a factorization lemma of Hensel type
+    (\cref{thm:hv-hensel}), which comes from Mathlib's Weierstrass preparation theorem.
+  \item Over $\R$, a polynomial that splits after $x\mapsto x^e$ for \emph{both} orderings of
+    $\R((x))$ already splits over $\R((x))$ (\cref{lem:hv-realsplit}, Hanselka's Lemma~3.4).
+  \item A real-rooted family splits after $x\mapsto x^e$ over $\R((x))$, for either ordering
+    (\cref{lem:hv-laurentsplit}, Hanselka's Lemma~3.3). Here the real-rootedness of the fibers is
+    used, through Sylvester's theorem on trace forms (\cref{thm:hv-sylvester}).
+\end{itemize}
+The formalization proves all of this without building the field of Puiseux series, without the
+real closure of $\R((x))$, without preorderings, without the classification of the finite
+extensions of $\R((x))$ and without the decomposition of $L\otimes_KK_v$ into completions; each of
+these is a departure from Hanselka's text and is described where it occurs. The classification
+of the finite extensions of $K((x))$ over an algebraically closed field is nevertheless proved in
+the library, and \cref{sec:hv-laurent-extensions} presents it briefly; nothing else depends on
+that section.
+
+\paragraph{Plan and prerequisites.} \Cref{sec:hv-laurent-series} introduces power series, Laurent
+series, the lexicographic order and the two substitutions $x\mapsto x^e$ and $x\mapsto ux$ that
+replace Puiseux series throughout. \Cref{sec:hv-laurent-hensel,sec:hv-laurent-puiseux} prove
+Hensel's lemma and the Newton--Puiseux theorem; \cref{sec:hv-laurent-extensions} is the optional
+classification; \cref{sec:hv-laurent-realsplit,sec:hv-laurent-transfer} prove Hanselka's
+Lemmas~3.4 and~3.3; \cref{sec:hv-laurent-unramified} proves Corollary~3.5. From
+\cref{ch:hv-reduction} we use the notion of a real-rooted family (\cref{def:hv-family}); from
+\cref{ch:hv-trace}, Sylvester's theorem for trace forms (\cref{thm:hv-sylvester}), the normalized
+curve $B$, its function field $L$ and the codifferent (\cref{def:hv-codifferent}). We keep the
+notation of those chapters: $A=\R[x]$, $K=\R(x)$, $f\in A[t]$ monic of degree $n$ in $t$,
+$L=K[t]/(f)$ when $f$ is irreducible over $K$, $\bar t$ the class of $t$ in $L$, and $B$ the
+integral closure of $A$ in $L$. The outer variable of \lean{ℝ[X][X]} is $t$ and the inner one is
+$x$. \Cref{sec:hv-laurent-series,sec:hv-laurent-hensel,sec:hv-laurent-puiseux,sec:hv-laurent-extensions}
+are general and follow the library's letters instead: there $K$ is an arbitrary field
+(algebraically closed from \cref{sec:hv-laurent-puiseux} on), $A$ in \cref{sec:hv-laurent-hensel}
+a complete local ring, and $L$ in \cref{sec:hv-laurent-extensions} a finite extension of
+$K((x))$; the meanings $A=\R[x]$, $K=\R(x)$, $L=K[t]/(f)$ return in
+\cref{sec:hv-laurent-transfer,sec:hv-laurent-unramified}.
+
+\paragraph{The running example.} As in the two previous chapters we follow the family
+\[
+  f=t^2-x^2-1,\qquad f(a,t)=\bigl(t-\sqrt{a^2+1}\bigr)\bigl(t+\sqrt{a^2+1}\bigr),
+\]
+which comes from the Lorentz cone $x^2-y^2-t^2$ and is represented by the symmetric matrix
+$\bigl(\begin{smallmatrix}x&1\\1&-x\end{smallmatrix}\bigr)$. Its roots $\pm\sqrt{1+x^2}$ are
+power series in $x$, so it splits over $\R((x))$; its discriminant $4(x^2+1)$ vanishes only at
+$x=\pm i$, so the curve is unramified over the whole real line. The family $t^2-x$, which is
+\emph{not} real-rooted (its fiber at $a<0$ has the roots $\pm i\sqrt{-a}$), shows what goes wrong
+otherwise: its roots $\pm\sqrt x$ are not Laurent series, and the curve $t^2=x$ is ramified over
+the real point $0$.

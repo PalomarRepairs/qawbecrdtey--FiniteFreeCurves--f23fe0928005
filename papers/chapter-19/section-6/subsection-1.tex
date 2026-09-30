@@ -1,0 +1,88 @@
+\subsection{The matrix of multiplication by \texorpdfstring{$\bar t$}{t}}\label{ssec:hv-trace-matrix}
+
+\begin{lemma}[Coordinates in an orthonormal basis]\label{lem:hv-trace-repr}
+Let $\beta$ be a bilinear form on a module $N$ over a commutative ring, and $b_1,\dots,b_n$ a basis
+of $N$ with $\beta(b_i,b_j)=\delta_{ij}$. Then the $i$-th coordinate of every $v\in N$ is
+$\beta(v,b_i)$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/Basis/Bilinear.lean}
+theorem LinearMap.BilinForm.repr_eq_apply {ι R M : Type*} [DecidableEq ι] [CommSemiring R]
+    [AddCommMonoid M] [Module R M] {B : LinearMap.BilinForm R M} (b : Basis ι R M)
+    (hb : ∀ i j, B (b i) (b j) = if i = j then 1 else 0) (x : M) (i : ι) :
+    b.repr x i = B x (b i) :=
+\end{leanexcerpt}
+
+\begin{proof}
+If $v=\sum_jv_jb_j$ then $\beta(v,b_i)=\sum_jv_j\beta(b_j,b_i)=v_i$.
+\end{proof}
+
+The sesquilinear version \decl{LinearMap.repr_eq_apply}, with the vector in the linear slot, serves
+the Hermitian chain.
+
+\begin{lemma}\label{lem:hv-trace-charpoly-root}
+In every $\R(x)$-basis of $L=\R(x)[t]/(f)$, the matrix of multiplication by $\bar t$ has
+characteristic polynomial $f$.
+\end{lemma}
+
+\begin{proof}
+The characteristic polynomial of a linear map does not depend on the basis in which it is
+computed (\decl{LinearMap.charpoly_toMatrix}). In the power basis $1,\bar t,\dots,\bar t^{\,n-1}$
+the characteristic polynomial of multiplication by $\bar t$ is the minimal polynomial of $\bar t$
+(Mathlib's \decl{charpoly_leftMulMatrix}), which is $f$, since $f$ is monic, irreducible over
+$\R(x)$ and vanishes at $\bar t$ (\decl{AdjoinRoot.minpoly_root}). The library states this as
+\decl{charpoly_leftMulMatrix_root}.
+\end{proof}
+
+\begin{theorem}[Orthonormal basis gives the matrix]\label{thm:hv-trace-onb-matrix}
+Let $c\in L$ and $I$ a nonzero fractional ideal of $B$ with $cI^2=\Delta$, and let $b_1,\dots,b_n$
+be an $\R[x]$-basis of $I$ orthonormal for $\beta_c$. The matrix $M$ of multiplication by $\bar t$
+in this basis has entries in $\R[x]$, is symmetric, and has characteristic polynomial $f$.
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/Main.lean}
+theorem exists_isSymm_charpoly_eq_of_basis (hf : f.Monic) {c : CurveField f}
+    {I : FractionalIdeal (Normalization f)⁰ (CurveField f)} (hI : I ≠ 0)
+    (h : spanSingleton _ c * I ^ 2 = codifferent f)
+    (b : Basis (Fin f.natDegree) ℝ[X]
+      ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]))
+    (hb : ∀ i j, scaledTraceForm h (b i) (b j) = if i = j then 1 else 0) :
+    ∃ M : Matrix (Fin f.natDegree) (Fin f.natDegree) ℝ[X], M.IsSymm ∧ M.charpoly = f := by
+\end{leanexcerpt}
+
+\begin{proof}
+\emph{The matrix is over $\R[x]$.} Since $f$ is monic, $\bar t$ lies in $B$
+(\decl{isIntegral_root}), and $I$ is a $B$-module, so multiplication by $\bar t$ maps $I$ to itself.
+It is $\R[x]$-linear, and its matrix $M$ in the basis $b$ has entries in $\R[x]$.
+
+\emph{Symmetric.} By \cref{lem:hv-trace-repr}, the $(i,j)$ entry, the $i$-th coordinate of $\bar
+tb_j$, is $\beta_c(\bar tb_j,b_i)$. Multiplication by an element of $B$ is self-adjoint for $\beta_c$
+(\decl{scaledTraceForm_smul_left}) and $\beta_c$ is symmetric (\decl{scaledTraceForm_comm}), so
+$\beta_c(\bar tb_j,b_i)=\beta_c(b_j,\bar tb_i)=\beta_c(\bar tb_i,b_j)$, the $(j,i)$ entry.
+
+\emph{Characteristic polynomial.} $I$ is a lattice in $L$ (\cref{prop:hv-trace-lattice}), so its
+$\R[x]$-basis $b$ is also an $\R(x)$-basis of $L$, and the coordinates of $v\in I$ in the two bases
+agree (Mathlib's \decl{Module.Basis.ofIsLocalizedModule}, applicable because $L$ is the
+localization of $I$). Hence $M$, read over $\R(x)$, is the matrix of multiplication by $\bar t$ in an
+$\R(x)$-basis of $L$, whose characteristic polynomial is $f$ by \cref{lem:hv-trace-charpoly-root}.
+Since the characteristic polynomial commutes with the injective map $\R[x]\to\R(x)$ applied
+entrywise, the characteristic polynomial of $M$ is $f$ already over $\R[x]$.
+\end{proof}
+
+\begin{example}\label{ex:hv-trace-lorentz-matrix}
+In the running example the orthonormal basis is $1,u$ with $u=\bar t-x$
+(\cref{ex:hv-trace-lorentz-descent}). Multiplication by $\bar t$ gives
+\[
+  \bar t\cdot1=x\cdot1+1\cdot u,\qquad
+  \bar t\cdot u=\bar t^{\,2}-x\bar t=(x^2+1)-x(u+x)=1\cdot1-x\cdot u ,
+\]
+so the matrix of multiplication by $\bar t$, whose columns are these coordinate vectors, is
+\[
+  M=\begin{pmatrix}x&1\\1&-x\end{pmatrix},\qquad \det(tI-M)=t^2-x^2-1 ,
+\]
+the matrix of \cref{ex:hv-reduction-lorentz-matrix}. The symmetry can be checked through
+\cref{lem:hv-trace-repr} as well: the off-diagonal entries are $\beta_c(\bar tu,1)=\beta_c(1-xu,1)=1$
+and $\beta_c(\bar t,u)=\beta_c(x+u,u)=1$. The Helton--Vinnikov theorem then returns the Lorentz pencil
+of \cref{ex:hv-reduction-lorentz}, through $M=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}
+\bigr)+x\,\diag(1,-1)$.
+\end{example}

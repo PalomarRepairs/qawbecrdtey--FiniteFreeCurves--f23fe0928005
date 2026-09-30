@@ -1,0 +1,150 @@
+\subsection{Example 6.5: a double collision beside a surviving root}\label{ssec:tangent-example}
+
+The paper's example exhibits both halves of the contrast just described: a surviving root that
+shifts the entropy constant but contributes nothing to the Fisher coefficient.
+
+\begin{example}[\paper{Example 6.5}]\label{ex:tangent-double}
+Let $n=3$ and
+\[
+  p_\varepsilon=(x^2-\varepsilon^2)(x-2),\qquad q_\varepsilon=x^3-4\varepsilon^2x,
+\]
+that is, $\alpha=(0,0,2)$, $u=(-1,1,0)$ and $\beta=(0,0,0)$, $v=(-2,0,2)$.
+
+\emph{Blocks and tangent data.} At $a=b=0$ the block of $\alpha$ is $I=\{1,2\}$ and that of $\beta$
+is $J=\{1,2,3\}$, so $m=2$, $k=3$ and $r=2+3-3=2$. The velocity polynomials are $U=(z+1)(z-1)=z^2-1$
+and $V=(z+2)z(z-2)=z^3-4z$, with normalized derivatives $N_{2,2}(U)=z^2-1$ and
+$N_{3,2}(V)=\frac{2!}{3!}V'=\frac13(3z^2-4)=z^2-\frac43$. Degree-two convolution adds variances, so
+\[
+  Q=(z^2-1)\ffc[2](z^2-\tfrac43)=z^2-\tfrac73 .
+\]
+The only input root outside the blocks is $\alpha_3=2$, and
+$c_{\mathrm{tan}}=\frac{2!\,3!}{3!\,2!}\,(0-2)=-2$.
+
+\emph{The output.} In the library's normalization, $p_\varepsilon$ has coefficients
+$(p_3,p_2,p_1,p_0)=(1,-2,-\varepsilon^2,2\varepsilon^2)$ and $q_\varepsilon$ has $(1,0,-4\varepsilon^2,0)$.
+The coefficient formula (\cref{def:conv}) with the weights $\frac{(3-i)!(3-j)!}{3!\,(3-i-j)!}$ gives
+\[
+  h_\varepsilon=x^3-2x^2-5\varepsilon^2x+\tfrac{14}3\varepsilon^2 ;
+\]
+for instance the constant term is $p_0q_3+p_3q_0+\frac13p_2q_1+\frac13p_1q_2
+=2\varepsilon^2+0+\frac13(-2)(-4\varepsilon^2)+0=\frac{14}3\varepsilon^2$. Rescaling around $a+b=0$,
+\[
+  \varepsilon^{-2}h_\varepsilon(\varepsilon z)=-2\bigl(z^2-\tfrac73\bigr)+\varepsilon\,(z^3-5z),
+\]
+whose value at $\varepsilon=0$ is $c_{\mathrm{tan}}Q$, as \cref{thm:tangent-conv} says.
+
+\emph{Branches.} $h_0=x^2(x-2)$, so $\gamma=(0,0,2)$: a cluster of size two at $0$ and a singleton
+at $2$. The fiber $h_1=x^3-2x^2-5x+\frac{14}3$ changes sign on $(-2,0)$, $(0,1)$ and $(3,4)$, so it
+has three distinct real roots, and by \cref{thm:tangent-branches} branch data exist. Solving
+$-2(z^2-\frac73)+\varepsilon(z^3-5z)=0$ to first order, $z=z_0+\varepsilon z_1$ with
+$z_0=\pm\sqrt{7/3}$ and $z_1=(z_0^2-5)/4=-\frac23$, the two colliding branches are
+\[
+  x_\pm(\varepsilon)=\pm\sqrt{7/3}\;\varepsilon-\tfrac23\varepsilon^2+O(\varepsilon^3),
+\]
+with velocities $\pm\sqrt{7/3}$, the roots of $Q$. The third root is
+$2-x_+-x_-=2+\frac43\varepsilon^2+O(\varepsilon^3)$ (the roots add up to $2$), with velocity $0$.
+So $\eta=(-\sqrt{7/3},\sqrt{7/3},0)$; see \cref{fig:tangent-branches}.
+
+\emph{Constants.} One pair collides: $M=2$ (the ordered pairs $(1,2)$ and $(2,1)$) and
+$\theta=\frac2{3\cdot2}=\frac13$. The tangent discriminant is
+$\Disc(Q)=(2\sqrt{7/3})^2=\frac{28}3$, and the four ordered pairs between the cluster and the
+singleton contribute $\abs{0-2}^4=16$, so
+\[
+  D_*=\tfrac{28}3\cdot16=\tfrac{448}3 .
+\]
+The local scores are $\mp(2\sqrt{7/3})^{-1}$ on the cluster and $0$ on the singleton, so
+$\sum_is_{\mathrm{loc},i}^2=2\cdot\frac3{28}=\frac3{14}$ and $K=\frac4{3\cdot4}\cdot\frac3{14}=\frac1{14}$.
+\Cref{prop:tangent-disc,cor:tangent-info} therefore give, as $\varepsilon\to0$,
+\begin{gather*}
+  \frac{D(h_\varepsilon)}{\varepsilon^2}\to\frac{448}3,\qquad
+  \Ent[3](h_\varepsilon)-\tfrac13\log\abs\varepsilon\to\tfrac16\log\tfrac{448}3,\\
+  \abs\varepsilon^{-2/3}\Npow[3](h_\varepsilon)\to\bigl(\tfrac{448}3\bigr)^{1/3},\qquad
+  \varepsilon^2\Fisher[3](h_\varepsilon)\to\tfrac1{14}.
+\end{gather*}
+The singleton at $2$ enters $D_*$ through the factor $16$, but not $K$: it shifts the entropy
+constant and leaves the Fisher coefficient alone. The exponent $\frac23=2\theta$ of the entropy power
+records that one of the three pairs of output roots collides.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \draw[->] (-3.3,0) -- (3.5,0) node[right] {$\varepsilon$};
+  \draw[->] (0,-1.8) -- (0,4.0) node[above] {$x$};
+  \foreach \epsval in {-0.5,0.5} \draw (\epsval*5,0.08) -- (\epsval*5,-0.08) node[below] {\small $\epsval$};
+  \foreach \yval in {1,2} \draw (0.08,\yval*1.5) -- (-0.08,\yval*1.5) node[left] {\small $\yval$};
+  \draw[gray,dashed] (-3,-1.375) -- (3,1.375);
+  \draw[gray,dashed] (-3,1.375) -- (3,-1.375);
+  \draw[leanblue,thick] plot[smooth] coordinates {(-3.000,-1.628) (-2.875,-1.553) (-2.750,-1.479) (-2.625,-1.405) (-2.500,-1.332) (-2.375,-1.259) (-2.250,-1.186) (-2.125,-1.114) (-2.000,-1.043) (-1.875,-0.972) (-1.750,-0.902) (-1.625,-0.832) (-1.500,-0.763) (-1.375,-0.694) (-1.250,-0.627) (-1.125,-0.560) (-1.000,-0.494) (-0.875,-0.429) (-0.750,-0.364) (-0.625,-0.301) (-0.500,-0.239) (-0.375,-0.177) (-0.250,-0.117) (-0.125,-0.058) (0.000,0.000) (0.125,0.057) (0.250,0.112) (0.375,0.166) (0.500,0.219) (0.625,0.270) (0.750,0.319) (0.875,0.368) (1.000,0.414) (1.125,0.459) (1.250,0.503) (1.375,0.544) (1.500,0.585) (1.625,0.623) (1.750,0.660) (1.875,0.695) (2.000,0.729) (2.125,0.761) (2.250,0.792) (2.375,0.821) (2.500,0.849) (2.625,0.875) (2.750,0.900) (2.875,0.924) (3.000,0.946)};
+  \draw[leanblue,thick] plot[smooth] coordinates {(-3.000,0.946) (-2.875,0.924) (-2.750,0.900) (-2.625,0.875) (-2.500,0.849) (-2.375,0.821) (-2.250,0.792) (-2.125,0.761) (-2.000,0.729) (-1.875,0.695) (-1.750,0.660) (-1.625,0.623) (-1.500,0.585) (-1.375,0.544) (-1.250,0.503) (-1.125,0.459) (-1.000,0.414) (-0.875,0.368) (-0.750,0.319) (-0.625,0.270) (-0.500,0.219) (-0.375,0.166) (-0.250,0.112) (-0.125,0.057) (0.000,0.000) (0.125,-0.058) (0.250,-0.117) (0.375,-0.177) (0.500,-0.239) (0.625,-0.301) (0.750,-0.364) (0.875,-0.429) (1.000,-0.494) (1.125,-0.560) (1.250,-0.627) (1.375,-0.694) (1.500,-0.763) (1.625,-0.832) (1.750,-0.902) (1.875,-0.972) (2.000,-1.043) (2.125,-1.114) (2.250,-1.186) (2.375,-1.259) (2.500,-1.332) (2.625,-1.405) (2.750,-1.479) (2.875,-1.553) (3.000,-1.628)};
+  \draw[leanblue,thick] plot[smooth] coordinates {(-3.000,3.682) (-2.875,3.630) (-2.750,3.579) (-2.625,3.530) (-2.500,3.483) (-2.375,3.438) (-2.250,3.394) (-2.125,3.353) (-2.000,3.314) (-1.875,3.277) (-1.750,3.242) (-1.625,3.209) (-1.500,3.178) (-1.375,3.150) (-1.250,3.124) (-1.125,3.101) (-1.000,3.080) (-0.875,3.061) (-0.750,3.045) (-0.625,3.031) (-0.500,3.020) (-0.375,3.011) (-0.250,3.005) (-0.125,3.001) (0.000,3.000) (0.125,3.001) (0.250,3.005) (0.375,3.011) (0.500,3.020) (0.625,3.031) (0.750,3.045) (0.875,3.061) (1.000,3.080) (1.125,3.101) (1.250,3.124) (1.375,3.150) (1.500,3.178) (1.625,3.209) (1.750,3.242) (1.875,3.277) (2.000,3.314) (2.125,3.353) (2.250,3.394) (2.375,3.438) (2.500,3.483) (2.625,3.530) (2.750,3.579) (2.875,3.630) (3.000,3.682)};
+  \fill (0,0) circle (1.6pt);
+  \fill (0,3) circle (1.6pt);
+  \node[right] at (3,0.95) {\small $x_+(\varepsilon)$};
+  \node[right] at (3,-1.63) {\small $x_-(\varepsilon)$};
+  \node[right] at (3,3.68) {\small $x_3(\varepsilon)$};
+\end{tikzpicture}
+\caption{The three branches of $h_\varepsilon=x^3-2x^2-5\varepsilon^2x+\frac{14}3\varepsilon^2$
+(\cref{ex:tangent-double}). The double root of $h_0$ at $0$ splits into the branches $x_\pm$,
+which leave it with the velocities $\pm\sqrt{7/3}$, the roots of the tangent polynomial
+$Q=z^2-\frac73$ (dashed: the tangent lines $x=\pm\sqrt{7/3}\,\varepsilon$); the simple root at $2$
+continues as $x_3(\varepsilon)=2+\frac43\varepsilon^2+O(\varepsilon^3)$. Branches are followed
+through $\varepsilon=0$, so $x_+$ lies below $x_-$ for $\varepsilon<0$.}
+\label{fig:tangent-branches}
+\end{figure}
+
+\paragraph{A direct check.} For a cubic the limits can be compared with exact formulas. The
+discriminant of $x^3+bx^2+cx+d$ is $b^2c^2-4c^3-4b^3d-27d^2+18bcd$; with $b=-2$, $c=-5\varepsilon^2$,
+$d=\frac{14}3\varepsilon^2$ this gives
+\[
+  D(h_\varepsilon)=\tfrac43\varepsilon^2\bigl(375\varepsilon^4+264\varepsilon^2+112\bigr)
+  =\tfrac{448}3\varepsilon^2+352\varepsilon^4+500\varepsilon^6
+\]
+(\paper{eq.~(82)}), so the limit $\frac{448}3$ is visible. For a simple centered cubic
+$x^3+Ax+B$ with gap discriminant $D$, the computation in \cref{sec:equality-stam} gives
+$\Fisher[3]=6A^2/D$. Translating $h_\varepsilon$ to its mean $\frac23$ gives
+$A=-\frac43-5\varepsilon^2$, and
+\[
+  \Fisher[3](h_\varepsilon)=\frac{(15\varepsilon^2+4)^2}{2\varepsilon^2\,(375\varepsilon^4+264\varepsilon^2+112)}
+\]
+(\paper{eq.~(83)}), so that $\varepsilon^2\Fisher[3](h_\varepsilon)\to\frac{16}{224}=\frac1{14}$. These
+exact expressions also give the paper's error terms $O(\varepsilon^2)$ for this example.
+
+\paragraph{In Lean.} The library checks the algebraic half of the example: the tangent data, the
+two moving inputs, the output and its rescaling.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Example.lean}
+theorem tangentPoly_doubleCollision :
+    tangentPoly (![0, 0, 2] : Fin 3 → ℝ) ![0, 0, 0] ![-1, 1, 0] ![-2, 0, 2] 0 0 =
+      X ^ 2 - C (7 / 3 : ℝ) := by
+-- ⋯
+theorem tangentConst_doubleCollision :
+    tangentConst (![0, 0, 2] : Fin 3 → ℝ) ![0, 0, 0] 0 0 = -2 := by
+-- ⋯
+theorem rootPoly_doubleCollision_left (ε : ℝ) :
+    rootPoly ((![0, 0, 2] : Fin 3 → ℝ) + ε • ![-1, 1, 0]) = (X ^ 2 - C (ε ^ 2)) * (X - C 2) := by
+-- ⋯
+theorem conv_doubleCollision (ε : ℝ) :
+    ((X ^ 2 - C (ε ^ 2)) * (X - C 2)) ⊞[3] (X ^ 3 - C (4 * ε ^ 2) * X) =
+      X ^ 3 - C 2 * X ^ 2 - C (5 * ε ^ 2) * X + C (14 / 3 * ε ^ 2) := by
+-- ⋯
+theorem eval_conv_doubleCollision (ε z : ℝ) :
+    (rootPoly ((![0, 0, 2] : Fin 3 → ℝ) + ε • ![-1, 1, 0]) ⊞[3]
+        rootPoly ((![0, 0, 0] : Fin 3 → ℝ) + ε • ![-2, 0, 2])).eval (ε * z) =
+      ε ^ 2 * (-2 * (z ^ 2 - 7 / 3) + ε * (z ^ 3 - 5 * z)) := by
+\end{leanexcerpt}
+
+The identification of the moving inputs with the root vectors (\decl{rootPoly_doubleCollision_left}
+and \decl{rootPoly_doubleCollision_right}) is what ties the convolution \decl{conv_doubleCollision}
+to the family $\alpha+\varepsilon u$, $\beta+\varepsilon v$ whose tangent data are computed. The
+rescaling is stated for evaluations, since $\varepsilon^{-2}h_\varepsilon(\varepsilon z)$ is not a
+polynomial identity at $\varepsilon=0$.
+
+\begin{departure}[label=dep:tangent-example]{Example 6.5 in part}
+The library formalizes the blocks, $r=2$, $U$, $V$, $Q=z^2-\frac73$ and $c_{\mathrm{tan}}=-2$
+(\decl{tangentPoly_doubleCollision}, \decl{tangentConst_doubleCollision}), the two inputs, the
+output \paper{eq.~(81)} and its rescaling. The branch expansion $x_\pm$, the values $M=2$,
+$D_*=\frac{448}3$ and $K=\frac1{14}$, the exact formulas \paper{eqs.~(82)--(83)} and the three
+asymptotics are computed by hand above; they are instances of \cref{prop:tangent-disc,cor:tangent-info}, but the
+instances are not stated in Lean.
+\end{departure}

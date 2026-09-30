@@ -1,0 +1,84 @@
+\subsection{Fujie's atom theorem}\label{ssec:conv-fujie}
+
+\begin{theorem}[Fujie \cite{Fuj26}, Propositions 3.6 and 3.8, in the paper's form]\label{thm:fujie}
+Let $p,q$ be monic real-rooted of degree $n$.
+\begin{enumerate}[leftmargin=2em]
+\item[(i)] If $a$ is a root of $p$ of multiplicity $m$ and $b$ a root of $q$ of multiplicity $k$
+  with $m+k\ge n$, then $a+b$ is a root of $p\ffc q$ of multiplicity exactly $m+k-n$ (multiplicity
+  zero meaning that $a+b$ is not a root).
+\item[(ii)] Every root of $p\ffc q$ that is not of the form in (i) with $m+k-n\ge1$ is simple.
+\end{enumerate}
+\end{theorem}
+
+Roots of the form (i) are the \emph{atoms} of the output. The paper draws two consequences
+immediately after Lemma~2.1, and both are used constantly.
+
+\begin{corollary}\label{cor:fujie-simple}
+If $p$ is simple-rooted and $q$ is real-rooted, then $p\ffc q$ is simple-rooted. If $p\ffc q$ has
+a root of multiplicity $r\ge2$, then it equals $a+b$ for roots $a,b$ of $p,q$ whose multiplicities
+satisfy $m+k=n+r\ge n+2$.
+\end{corollary}
+
+\begin{proof}
+A repeated output root must be an atom by (ii), with multiplicity $m+k-n\ge2$. If $p$ is simple,
+$m\le1$, so $k\ge n+1>\deg q$, impossible. The second sentence is (i) read backwards.
+\end{proof}
+
+\paragraph{Both halves are proved.} Part (i) is a statement about the lowest nonvanishing
+coefficient of $p\ffc q$ and is proved in the main library directly from the coefficient formula,
+as \lean{rootMultiplicity_conv_add} in \file{FiniteFreeCurves/Convolution/Multiplicity.lean}
+(Milestone~\ms{ms:conv-multiplicity}, \cref{ssec:fujie-part-i}); the first draft planned to
+derive it from Theorem~6.1 with zero velocities (\cref{ssec:tangent-identity}), which remains a
+consistency check for Milestone~\ms{ms:thm61-identity}. Part~(ii), which is where
+real-rootedness enters, is the whole of the subproject's interface (\cref{ssec:fujie-interface}):
+the declaration \lean{exists_atom_of_two_le_rootMultiplicity_conv} in \file{Fujie/Statement.lean},
+an assumption in the first draft and proved in session \file{records/20260914_150828}. The
+theorem, its proof as formalized, and the files are in \cref{ch:fujie}.
+
+All uses of Fujie's theorem in the paper (Lemma~3.3, Theorem~5.1, Lemma~6.2, Proposition~6.3,
+Theorems~7.1 and~7.2) are through \cref{cor:fujie-simple}, and the corollary follows from
+part~(ii) alone. Its first sentence is derived in one file, which is the only file of the main
+library that imports the subproject's statement. Its second sentence is part~(ii) read backwards
+and is already in the main library's vocabulary, so it is not restated: the modules downstream of
+that file apply \lean{exists_atom_of_two_le_rootMultiplicity_conv} as it stands, seeing it through
+the import (\cref{ssec:fujie-consumers}).
+
+\begin{milestone}[label=ms:conv-atoms]{Atoms and simplicity of the output}{FiniteFreeCurves/Convolution/Atoms.lean}
+\begin{lstlisting}
+/-- A simple-rooted factor makes the output simple-rooted. -/
+theorem SimpleRooted.conv_of_left {p q : ℝ[X]} (hp : SimpleRooted p) (hq : RealRooted q)
+    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q)
+theorem SimpleRooted.conv_of_right {p q : ℝ[X]} (hp : RealRooted p) (hq : SimpleRooted q)
+    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q)
+
+/-- The second sentence of the corollary, in root-vector form: a repeated root of
+`P_ρ ⊞[n] P_σ` comes from two blocks with at least `n + 2` elements together. -/
+theorem exists_collision_blocks_of_not_nodup {ρ σ : Fin n → ℝ}
+    (h : ¬ (rootPoly ρ ⊞[n] rootPoly σ).roots.Nodup) :
+    ∃ a b : ℝ, n + 2 ≤ #{i | ρ i = a} + #{i | σ i = b}
+\end{lstlisting}
+\deps{Milestones~\ms{ms:realrooted}, \ms{ms:conv-def}, \ms{ms:conv-algebra} (commutativity),
+\ms{ms:fujie-thm} (\cref{thm:fujie}(ii), through
+\lean{exists_atom_of_two_le_rootMultiplicity_conv}, now proved; the \lean{Monic} hypotheses
+were dropped with it).}\\
+\statusdone{both declarations, in \file{Convolution/Atoms.lean}, which imports
+\file{Fujie/Statement.lean} and \file{Convolution/RealRooted.lean}. The proof of
+\lean{SimpleRooted.conv_of_left} is the one in the text: \lean{Multiset.nodup_iff_count_le_one}
+and \lean{Polynomial.count_roots} turn ``nodup'' into ``every multiplicity $\le1$'', a collision
+$m+k=n+r\ge n+2$ contradicts $m\le1$, $k\le n$
+(\lean{Polynomial.rootMultiplicity_le_natDegree}). The second sentence of
+\cref{cor:fujie-simple} was at first recorded here as a third declaration,
+\lean{exists_collision_of_two_le_rootMultiplicity_conv}, weakened to the bound $m+k\ge n+2$;
+that made the exact multiplicity of a collision, which \cref{ch:contraction} and
+\cref{ch:collision} need, unreachable downstream. Strengthening it to $m+k=n+r$ turned it into a
+word-for-word copy of the atom theorem, so it was dropped instead
+(\file{records/20260915_145524}); see \cref{ssec:fujie-consumers}.
+\lean{exists_collision_blocks_of_not_nodup}, added in \file{records/20260919_154912} for the
+incidence count of \cref{ssec:split-lemma33}, is \emph{not} that dropped declaration
+returning: it is the passage to root vectors, where a multiplicity becomes the cardinality
+$\#\{i:\rho_i=a\}$ of a block (\lean{rootMultiplicity_rootPoly},
+Milestone~\ms{ms:rootpoly}), which is real work and is what an incidence argument counts; and
+it hides nothing, since the exact multiplicity is still reachable through
+\lean{exists_atom_of_two_le_rootMultiplicity_conv}, which every consumer sees through the same
+import}{records/20260915_053916}
+\end{milestone}

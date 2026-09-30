@@ -11,7 +11,7 @@ import Mathlib.RingTheory.Polynomial.Vieta
 /-!
 # The curve polynomial `h_w` and the finite free curve `C_w`
 
-The central geometric object of the paper (book §5.1): for root vectors `α β : Fin n → ℝ` and a
+The central geometric object of the paper (book, ch. 10): for root vectors `α β : Fin n → ℝ` and a
 direction `w = u ⊕ v`, the ternary form `h_w(x, y, t) = 𝓕ₙ(x, yα + tu, yβ + tv)` (paper
 eq. (7), (28)), and the finite free curve `C_w = V(h_w) ⊆ ℙ²(ℝ)`. In the chart `y = 1` the
 fiber `h_w(·, 1, t)` is `P_{α + tu} ⊞[n] P_{β + tv}`: the curve records the output roots when
@@ -25,22 +25,20 @@ form are theorems about the family:
   fibers `Xⁿ` at `(0, 0)`, `P_α ⊞[n] P_β` at `(1, 0)` and `P_u ⊞[n] P_v` at `(0, 1)`;
 * homogeneity of degree `n` in `(x, y, t)` is dilation covariance, `curvePoly_smul`: scaling
   `(y, t)` by `c` scales the roots by `c` (`scaleRoots`), for every `c`, `c = 0` included;
-* its coefficients are homogeneous polynomials in `(y, t)` (`isMonicTernaryForm_curvePoly`,
-  milestone `ms:curvepoly`), through the coefficient formula of `⊞[n]` and the elementary
-  symmetric functions of the linear forms `yγᵢ + tzᵢ`
-  (`isMonicTernaryForm_rootPoly_smul_add_smul`, which is also the statement that a split family
-  is a monic ternary form);
-* it is hyperbolic in the `x`-direction (`hyperbolicFamily_curvePoly`, milestone
-  `ms:hyperbolic`, book Proposition `prop:hw-hyperbolic`): each fiber is the convolution of
-  two real-rooted polynomials, so it is real-rooted by Walsh's theorem, through
+* its coefficients are homogeneous polynomials in `(y, t)` (`isMonicTernaryForm_curvePoly`),
+  through the coefficient formula of `⊞[n]` and the elementary symmetric functions of the linear
+  forms `yγᵢ + tzᵢ` (`isMonicTernaryForm_rootPoly_smul_add_smul`, which is also the statement
+  that a split family is a monic ternary form);
+* it is hyperbolic in the `x`-direction (`hyperbolicFamily_curvePoly`): each fiber is the
+  convolution of two real-rooted polynomials, so it is real-rooted by Walsh's theorem, through
   `Convolution/RealRooted.lean`.
 
 The curve `C_w` itself is the set `curve α β u v` of points of Mathlib's projective plane
 `ℙ ℝ (Fin 3 → ℝ)` whose representative `(x, y, t)` satisfies `h_w(x, y, t) = 0`; homogeneity
 makes the condition independent of the representative (`mem_curve_mk`), and `[1 : 0 : 0]` is
-not on the curve because `h_w(1, 0, 0) = 1` (`mk_pi_single_zero_notMem_curve`). The set is only
-used in the geometry chapter; everything in the defect, split and equality chapters is a
-statement about the family `curvePoly`.
+not on the curve because `h_w(1, 0, 0) = 1` (`mk_pi_single_zero_notMem_curve`). No other module
+uses the set: every theorem downstream, the real geometry of `Geometry/` included, is a statement
+about the family `curvePoly` at real parameters `(y, t)`.
 -/
 
 open Polynomial Finset
@@ -138,8 +136,7 @@ theorem curvePoly_smul (c : ℝ) :
   rw [curvePoly, curvePoly, ← rootPoly_smul_conv]
   congr 2 <;> ext i <;> simp <;> ring
 
-/-- Walsh's theorem for the fibers of `h_w`: each is real-rooted
-(book Proposition `prop:hw-hyperbolic`). -/
+/-- Walsh's theorem for the fibers of `h_w`: each is real-rooted. -/
 theorem realRooted_curvePoly : RealRooted (curvePoly α β u v y t) :=
   realRooted_rootPoly_conv _ _
 
@@ -159,7 +156,7 @@ theorem rootMultiplicity_curvePoly (x : ℝ) :
   conv_lhs => rw [← rootPoly_sortedRoots_curvePoly α β u v y t]
   exact rootMultiplicity_rootPoly _ x
 
-/-- Milestone `ms:curvepoly`: `h_w` is a monic ternary form of degree `n`, i.e. its
+/-- `h_w` is a monic ternary form of degree `n` (book, ch. 10), i.e. its
 coefficient of `Xᵐ` is a homogeneous polynomial of degree `n - m` in `(y, t)`. -/
 theorem isMonicTernaryForm_curvePoly : IsMonicTernaryForm n (curvePoly α β u v) where
   monic := curvePoly_monic α β u v
@@ -183,8 +180,7 @@ theorem isMonicTernaryForm_curvePoly : IsMonicTernaryForm n (curvePoly α β u v
     · exact ⟨0, MvPolynomial.isHomogeneous_zero _ _ _, fun y t ↦ by
         simp [curvePoly, coeff_conv_of_lt _ _ hm]⟩
 
-/-- Milestone `ms:hyperbolic`, book Proposition `prop:hw-hyperbolic`: `h_w` is hyperbolic in
-the direction `(1, 0, 0)`, by Walsh's theorem. -/
+/-- `h_w` is hyperbolic in the direction `(1, 0, 0)`, by Walsh's theorem (book, ch. 10). -/
 theorem hyperbolicFamily_curvePoly : HyperbolicFamily (curvePoly α β u v) :=
   ⟨curvePoly_monic α β u v, realRooted_curvePoly α β u v⟩
 

@@ -1,0 +1,78 @@
+\subsection{Translation and dilation covariance}\label{ssec:conv-covariance}
+
+The paper uses without comment that $\ffc$ ``commutes with translations'' and is covariant under
+dilation (in the proofs of Theorem~1.2 and Theorem~4.4). Both are immediate from the permutation
+formula, because each summand $\prod_r(x-\alpha_r-\beta_{\pi(r)})$ is.
+
+\begin{proposition}\label{prop:covariance}
+For $\alpha,\beta\in\R^n$, $a,b\in\R$, and $c\ne0$,
+\[
+  P_{\alpha+a\one}\ffc P_{\beta+b\one}=\bigl(P_{\alpha}\ffc P_{\beta}\bigr)(x-a-b),\qquad
+  P_{c\alpha}\ffc P_{c\beta}=c*(P_{\alpha}\ffc P_{\beta}).
+\]
+Equivalently, in terms of the ordered root map $\Omega$ of \cref{ssec:rootmap-def}:
+$\Omega(\alpha+a\one,\beta+b\one)=\Omega(\alpha,\beta)+(a+b)\one$ and, for $c>0$,
+$\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$.
+\end{proposition}
+
+\begin{proof}
+$\prod_r(x-(\alpha_r+a)-(\beta_{\pi(r)}+b))=\prod_r((x-a-b)-\alpha_r-\beta_{\pi(r)})$ for each
+$\pi$; average. For dilation, $\prod_r(x-c\alpha_r-c\beta_{\pi(r)})=c^n\prod_r(x/c-\alpha_r-
+\beta_{\pi(r)})$. The root-map form follows because $c>0$ preserves the increasing order.
+\end{proof}
+
+\begin{milestone}[label=ms:conv-covariance]{Covariance of $\ffc$}{FiniteFreeCurves/Convolution/Covariance.lean}
+\begin{lstlisting}
+/-- Convolution with the point mass `(X - a)ⁿ` is translation by `a`. -/
+theorem pow_X_sub_C_conv [CharZero K] (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
+    (X - C a) ^ n ⊞[n] q = taylor (-a) q
+theorem eval_pow_X_sub_C_conv [CharZero K] (a : K) {q : K[X]} (hq : q.natDegree ≤ n) (x : K) :
+    ((X - C a) ^ n ⊞[n] q).eval x = q.eval (x - a)
+
+/-- Paper eq. (22): translating the inputs by `a` and `b` translates `p ⊞[n] q` by `a + b`. -/
+theorem taylor_conv_taylor (a b : K) {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
+    taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q)
+theorem taylor_conv (s : K) {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    taylor s p ⊞[n] q = taylor s (p ⊞[n] q)
+
+/-- Dilation covariance, for polynomials of degree exactly `n`; no hypothesis on `c`. -/
+theorem scaleRoots_conv {p q : K[X]} (hp : p.natDegree = n) (hq : q.natDegree = n) (c : K) :
+    p.scaleRoots c ⊞[n] q.scaleRoots c = (p ⊞[n] q).scaleRoots c
+theorem rootPoly_smul_conv (c : K) (α β : Fin n → K) :
+    rootPoly (c • α) ⊞[n] rootPoly (c • β) = (rootPoly α ⊞[n] rootPoly β).scaleRoots c
+\end{lstlisting}
+\deps{Milestones~\ms{ms:affine}, \ms{ms:conv-def}.}\\
+\statusdone{all declarations listed. None of them uses the permutation formula, although the
+first draft planned them that way. The point-mass identity \lean{pow_X_sub_C_conv} and its
+evaluated form (\file{records/20260914_055709}) come from the differential-operator form of
+\cref{ssec:conv-symbol}: the coefficients $\binom nk(-a)^k$ of $(x-a)^n$ turn $T_{(x-a)^n}$ into
+$\sum_k\frac{(-a)^k}{k!}\partial^k$, the Taylor expansion, i.e.\ Mathlib's \lean{taylor (-a)}.
+Translation covariance proper, \lean{taylor_conv} and \lean{taylor_conv_taylor}
+(\file{records/20260914_150828}), again from the operator form: \lean{taylor s} is linear and
+commutes with \lean{derivative} (\lean{Polynomial.derivative_taylor}, proved here until
+\file{records/20260917_053415} and now in Milestone~\ms{ms:tomathlib}), so it
+commutes with $T_q$. Dilation covariance, \lean{scaleRoots_conv}, straight from the coefficient
+formula: \lean{Polynomial.coeff_scaleRoots} multiplies the coefficient of degree $n-i$ by $c^i$,
+and the weight of a term $(i,j)$ picks up $c^ic^j=c^k$; the root-vector form
+\lean{rootPoly_smul_conv} is then \lean{scaleRoots_rootPoly} (Milestone~\ms{ms:affine}) applied
+three times, over the same field $K$ as the rest of the file since
+\lean{scaleRoots_rootPoly} was generalized to a commutative ring in
+\file{records/20260915_145524}. The root-vector form of the translation statement follows by
+\lean{taylor_rootPoly} and is not stated separately. The file also carries
+\lean{monic_rootPoly_conv} and \lean{natDegree_rootPoly_conv}, the two facts a consumer needs
+before it can speak of the roots of $P_{\alpha}\ffc P_{\beta}$; the additivity statements that
+shared the file until \file{records/20260917_053415} are Milestone~\ms{ms:conv-additivity}, in
+\file{Convolution/Moments.lean}. \file{records/20260921_003521} added \lean{rootPoly_zero_conv},
+the root-vector form of the point mass at the origin ($P_0=X^n$ is the unit of $\ffc$), which is
+what makes $\Omega(0,\check h)=\check h$ and so lets the entropy defect of
+\cref{ssec:eq-concavity} be evaluated at infinite heat time.}{records/20260915_053916}
+\end{milestone}
+
+The dilation identity for $c<0$ is also true and also used: in the proof of Theorem~1.2 the paper
+notes that equation~(45) ``holds as an unordered root multiset when $1+ct<0$''. This is exactly
+why the polynomial form of the statement, with no ordering, is the primary one. In Lean it holds
+for every $c$ including $c=0$, where both sides are $X^n$ (times the leading coefficients, in the
+polynomial form), so neither \lean{scaleRoots_conv} nor \lean{rootPoly_smul_conv} carries a
+hypothesis on $c$ (\cref{ssec:poly-affine-ops}); the restriction $c\ne0$ in the proposition
+above is only needed to write the dilation as $c^nf(x/c)$. The polynomial form does need the
+degrees to be exactly $n$, because \lean{scaleRoots} reads the degree off the polynomial.

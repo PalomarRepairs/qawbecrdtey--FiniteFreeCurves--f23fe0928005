@@ -1,0 +1,22 @@
+\section{The proof of part (ii)}\label{sec:fujie-proof}
+
+The proof is an induction on the degree $n$, and it proves a slightly weaker statement: a root of
+$p\ffc q$ of multiplicity $r\ge2$ is $a+b$ with $\mult_a(p)+\mult_b(q)\ge n+r$. Part~(i) turns the
+inequality into the equality of \cref{thm:fujie} at the very end (\cref{ssec:fujie-assembly}).
+Within the induction there are two cases. A root of multiplicity $r\ge3$ is handled by
+differentiating: it becomes a root of multiplicity $r-1\ge2$ of a convolution in degree $n-1$, to
+which the induction hypothesis applies (\cref{ssec:fujie-induction}). A root of multiplicity
+exactly two is the heart of the matter: differentiating turns it into a simple root, about which
+the induction hypothesis says nothing. It is handled by a second induction, a descent that makes
+the roots of $p$ more and more distinct while keeping $c$ a double root, until the atom becomes
+visible or a contradiction appears (\cref{ssec:fujie-descent}). The descent uses a lemma on
+Lagrange interpolation (\cref{ssec:fujie-span}).
+
+The proof follows Fujie's \cite{Fuj26} in its structure, including the case distinction of the
+double-root case; it differs in two places, marked by boxes: the continuity of roots is replaced
+by the pencil lemma (\cref{sec:fujie-laguerre}), and one of the perturbations is made linear.
+
+\input{chapter-6/section-3/subsection-1}
+\input{chapter-6/section-3/subsection-2}
+\input{chapter-6/section-3/subsection-3}
+\input{chapter-6/section-3/subsection-4}

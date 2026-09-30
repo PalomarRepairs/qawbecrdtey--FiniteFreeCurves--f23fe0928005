@@ -1,0 +1,78 @@
+\subsection{The Helton--Vinnikov-free route}\label{ssec:split-hvfree}
+
+The paper's proof of Theorem~1.2 invokes Theorem~1.1 in one sentence: in the case where all
+$z_i$ are equal, hence $z=0$, ``the zero-defect identity then gives $\norm w^2=\norm{Jw}^2=0$''.
+This is the only use of the matrix defect in the proof, and it can be replaced by variance
+additivity, which makes the classification independent of the Helton--Vinnikov theorem.
+
+\begin{lemma}[velocity variances add]\label{lem:velocity-variance}
+Let $\alpha,\beta,\gamma\in\R^n$ and $u,v,z\in\R^n$ satisfy \eqref{eq:affine-traj}. Then
+\[
+  \Var(z)=\Var(u)+\Var(v) .
+\]
+In particular, if the coordinates of $z$ are all equal, then those of $u$ are all equal and so
+are those of $v$; and if moreover $w=u\oplus v\in\Vsp$, then $u=v=0$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:affine-traj} and variance additivity (\cref{prop:additivity}), for every $t$
+\[
+  \Var(\gamma+tz)=\Var(\alpha+tu)+\Var(\beta+tv).
+\]
+Each of the three terms is a quadratic polynomial in $t$, and for any $\rho,\omega$
+\[
+  \Var(\rho+\omega)+\Var(\rho-\omega)-2\Var(\rho)=2\Var(\omega),
+\]
+because centering is linear ($\cen{(\rho\pm\omega)}=\cen\rho\pm\cen\omega$) and
+$(s+r)^2+(s-r)^2=2s^2+2r^2$ coordinatewise. Evaluating the displayed identity at $t=0,1,-1$ and
+taking that combination gives $2\Var(z)=2\Var(u)+2\Var(v)$.
+
+If $z$ is constant then $\Var(z)=0$, so $\Var(u)=\Var(v)=0$ --- both are nonnegative --- and a
+real vector of zero variance is constant. A constant vector with coordinate sum $0$ is $0$.
+\end{proof}
+
+The second difference at $t=0,\pm1$ is the same device as in \cref{ssec:defect-proof}: it
+extracts the coefficient of $t^2$ from a quadratic without presenting either side as a
+\lean{Polynomial} in $t$. Here it turns \emph{one} instance of variance additivity into the
+statement about velocities, which the paper obtains instead from the zero-defect identity.
+
+With this lemma in place of the defect identity, the proof of \cref{thm:split} uses only:
+the permutation formula and its covariance consequences, variance additivity, Fujie's theorem
+(through \cref{lem:collision-unique}), and elementary geometry of lines. In the dependency
+graph of \cref{fig:deps}, Theorem~1.2 therefore hangs directly below the ``curves'' node, next
+to the ``defect'' node and not below it. This is worth doing for two reasons: the split
+classification is a statement about finite free convolution in its own right (the paper calls it
+``the geometric rigidity''), and it can be proved --- and now is, with no assumption at all ---
+well before the Helton--Vinnikov subproject is complete. \lean{#print axioms} on every
+declaration of \file{FiniteFreeCurves/Curve/Split.lean} reports no \lean{sorryAx}.
+
+\begin{milestone}[label=ms:constant-output]{Velocity variances add along an affine trajectory}{FiniteFreeCurves/Curve/Rigidity.lean}
+\begin{lstlisting}
+/-- Paper eq. (41) differentiated twice. Replaces the use of Theorem 1.1 in the proof of
+Theorem 1.2: if `z` is constant, `u` and `v` are too. -/
+theorem variance_velocity_add
+    (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z)) :
+    variance z = variance u + variance v
+\end{lstlisting}
+\deps{Milestones~\ms{ms:statistics}, \ms{ms:conv-additivity}, \ms{ms:sortedroots}.}\\
+\statusdone{in \file{FiniteFreeCurves/Curve/Rigidity.lean}, next to \cref{lem:rigidity}, whose
+hypothesis it shares, together with the step both of them start from,
+\lean{variance_add_smul_of_affine}: variance additivity read along the trajectory at one time;
+unconditional}{records/20260919_154912}
+\end{milestone}
+
+\begin{leannote}
+The planned statement was the special case, \lean{eq_zero_of_roots_curvePoly_const}: ``if the
+output root multiset is constant in $t$ and $w\in\Vsp$, then $u=v=0$''. What the proof actually
+establishes is the identity $\Var z=\Var u+\Var v$, which is shorter to state, needs no
+hypothesis at all, and is what \cref{ssec:split-proof} consumes --- there the conclusion wanted
+is not $u=v=0$ but ``$u$ and $v$ are constant'', which is exactly $\Var u=\Var v=0$ and
+supplies the two translation speeds $a$, $b$ of \eqref{eq:11} without any recentering. The
+specialisations in the second half of the lemma above are one line each and are not separate
+declarations.
+
+The box moved from \file{Curve/Split.lean} to \file{Curve/Rigidity.lean}: the statement takes
+the trajectory hypothesis \eqref{eq:affine-traj}, exactly as \cref{lem:rigidity} does, and both
+are proved from variance additivity, so they belong together and neither mentions
+\lean{curvePoly}.
+\end{leannote}

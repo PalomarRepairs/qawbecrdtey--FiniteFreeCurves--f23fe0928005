@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report characters in lstlisting blocks that listings cannot place correctly.
+"""Report characters in Lean listings that listings cannot place correctly.
 
 The listings package only processes characters up to U+00FF; preamble.tex extends that with
 \\lstuniRange over the code blocks below.  A Lean listing that uses a character outside those
@@ -20,7 +20,7 @@ from pathlib import Path
 BOOK = Path(__file__).resolve().parent.parent
 
 # Every .tex file latexmk reads, matching SOURCES in the Makefile.
-PATTERNS = ["main.tex", "preamble.tex", "chapter-*/*.tex", "chapter-*/*/*.tex"]
+PATTERNS = ["main.tex", "preamble.tex", "frontmatter/*.tex", "chapter-*/*.tex", "chapter-*/*/*.tex"]
 
 # (first, last) inclusive, matching \lstuniRanges in preamble.tex, plus listings' own 0x80-0xFF.
 RANGES = [
@@ -33,7 +33,9 @@ RANGES = [
     (0x1D400, 0x1D7FF),
 ]
 
-BLOCK = re.compile(r"\\begin\{lstlisting\}(.*?)\\end\{lstlisting\}", re.S)
+# The book's Lean listings: excerpts of the library and compiled examples (preamble.tex).
+BLOCK = re.compile(r"\\begin\{(?:leanexcerpt\}\{[^}]*|leanexample)\}(.*?)"
+                   r"\\end\{(?:leanexcerpt|leanexample)\}", re.S)
 
 
 def covered(code_point):

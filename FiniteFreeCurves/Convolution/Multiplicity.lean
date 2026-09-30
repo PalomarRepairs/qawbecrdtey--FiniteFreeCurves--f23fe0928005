@@ -8,7 +8,7 @@ public import Mathlib.Algebra.Polynomial.RingDivision
 /-!
 # Atoms of `⊞[n]`: Fujie's theorem, part (i)
 
-Paper Theorem (Fujie's atom theorem), part (i), book §13.1.3: if `a` is a root of `p` of
+Paper Theorem (Fujie's atom theorem), part (i) (book, ch. 4): if `a` is a root of `p` of
 multiplicity `m` and `b` a root of `q` of multiplicity `k` with `m + k ≥ n`, then `a + b` is a
 root of `p ⊞[n] q` of multiplicity exactly `m + k - n`. No real-rootedness is involved: it is a
 statement about the lowest nonvanishing coefficient. After translating `a` and `b` to the
@@ -19,9 +19,9 @@ which vanishes unless `n - i ≥ m` and `n - j ≥ k`, i.e. `k ≤ 2n - m - k`; 
 the single surviving term is the product of the two trailing coefficients times a nonzero
 weight (`coeff_conv_natTrailingDegree_add`).
 
-The book plans this statement in `Tangent/Convolution.lean` as a corollary of the paper's
-Theorem 6.1; the direct proof here is what the Fujie subproject needs for part (ii), and the
-book has been updated to point here.
+The proof uses nothing beyond the coefficient formula (in particular none of the analysis of
+the paper's Theorem 6.1, `Tangent/Convolution.lean`), and the Fujie subproject builds part (ii)
+on it.
 -/
 
 open Polynomial Finset

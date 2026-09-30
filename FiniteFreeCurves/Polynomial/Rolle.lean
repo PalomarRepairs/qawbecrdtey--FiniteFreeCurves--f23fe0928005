@@ -9,10 +9,10 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Polynomial
 # Rolle's theorem for real-rooted polynomials
 
 If `p` is real-rooted of degree `n` then `derivative p` is real-rooted of degree `n - 1`
-(book, §2.3.2): Mathlib's `Polynomial.card_roots_le_derivative` counts the roots, and the
+(book, ch. 3): Mathlib's `Polynomial.card_roots_le_derivative` counts the roots, and the
 degree formula does the rest.
 
-The refined statement behind Rolle (book, §2.3.3, used in the paper's Lemma 6.2) is that a
+The refined statement behind Rolle (used in the paper's Lemma 6.2) is that a
 multiple root of a derivative of a real-rooted polynomial must be inherited from a root of the
 original polynomial: each differentiation lowers an inherited multiplicity by one
 (Mathlib's `Polynomial.derivative_rootMultiplicity_of_root`), and all roots newly occurring

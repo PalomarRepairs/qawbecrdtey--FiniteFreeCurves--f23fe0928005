@@ -1,0 +1,55 @@
+\section{The separately centered space and score transport}\label{sec:rootmap-transport}
+
+The score $s(\alpha)$ of a simple root vector is the electrostatic force on each root
+(\cref{def:score}), and the Fisher information is a fixed multiple of its squared length.
+Score transport says that the Jacobian of the root map carries scores to scores: a weighted pair
+of input scores is sent to the corresponding multiple of the output score. Since scores have coordinate sum zero, the
+natural domain for this statement is the space of velocities that do not move the input means,
+which we introduce first (\cref{ssec:rootmap-V}). The proof of score transport runs along the heat
+flow and is given first for increasingly ordered inputs (\cref{ssec:rootmap-heat}), then for
+arbitrary ones (\cref{ssec:rootmap-unsorted}).
+
+\input{chapter-9/section-3/subsection-1}
+\input{chapter-9/section-3/subsection-2}
+\input{chapter-9/section-3/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item The root map $\Omega(\alpha,\beta)=\lambda(P_\alpha\ffc P_\beta)$ (\cref{def:rootmap},
+    \decl{rootMap}) is defined for all pairs of vectors; by Walsh's theorem its output satisfies
+    $P_{\Omega(\alpha,\beta)}=P_\alpha\ffc P_\beta$ (\decl{rootPoly_rootMap}). Identities between
+    root maps follow from identities of polynomials and the sorting principle
+    (\cref{lem:rootmap-sorting}).
+  \item $\Omega$ is symmetric, invariant under relabeling of either input, adds means and the
+    second and third central moments, and is covariant under translations and nonnegative
+    dilations (\cref{prop:rootmap-covariance}; \decl{rootMap_comm}, \decl{rootMap_comp_perm_left},
+    \decl{sum_rootMap}, \decl{rootMap_add_const}, \decl{rootMap_balance}, \decl{rootMap_smul},
+    \decl{sum_cube_balance_rootMap}). Its output is increasing, and strictly increasing when
+    one input is simple, by Fujie's theorem (\cref{prop:rootmap-simple};
+    \decl{strictMono_rootMap}, \decl{injective_rootMap_of_injective_left}).
+  \item Near a pair with simple output, $\Omega$ is analytic and its derivative is the Jacobian
+    $J$, defined in Lean as a Fréchet derivative (\cref{thm:rootmap-smooth},
+    \cref{def:rootmap-jacobian}; \decl{jacobian}, \decl{contDiffAt_rootMap},
+    \decl{hasFDerivAt_rootMap}, \decl{hasDerivAt_rootMap_line}).
+  \item $J$ inherits the symmetries of $\Omega$ through one substitution lemma
+    (\cref{lem:rootmap-substitution,prop:rootmap-jacobian-symmetries};
+    \decl{jacobian_comp_of_rootMap_comp}, \decl{jacobian_swap}, \decl{jacobian_diag},
+    \decl{jacobian_comp_perm_left}); its columns sum to $1$ and the rows of each block sum to
+    $1$ (\cref{prop:rootmap-sums}; \decl{sum_jacobian}, \decl{jacobian_one_zero}).
+  \item Differentiating the additivity of central moments along separately centered lines gives
+    the moment identities $\ip{(\cen\gamma)^k}{Jw}=\ip{(\cen\alpha)^k}{u}+\ip{(\cen\beta)^k}{v}$ for
+    $k=1,2$ (\cref{thm:rootmap-moments,cor:rootmap-moments};
+    \decl{sum_pow_mul_balance_jacobian}, \decl{sum_mul_balance_jacobian},
+    \decl{sum_sq_mul_balance_jacobian}).
+  \item The separately centered space $\Vsp$ (\cref{def:rootmap-V}; \decl{separatelyCentered})
+    contains all weighted pairs of scores, and $J$ maps it to centered vectors.
+  \item Score transport $J(a\,s(\alpha)\oplus b\,s(\beta))=(a+b)\,s(\gamma)$, and its one-sided
+    form $J(s(\alpha)\oplus0)=s(\gamma)$ for simple $\alpha$ and arbitrary $\beta$
+    (\cref{thm:rootmap-transport}; \decl{jacobian_score}, \decl{jacobian_score_left},
+    \decl{jacobian_score_right}), are proved along the heat flow
+    (\cref{lem:rootmap-intertwine,prop:rootmap-transport-sorted};
+    \decl{rootMap_heatFlow_left}, \decl{jacobian_score_left_of_strictMono}) and transferred from
+    sorted to arbitrary inputs by relabeling.
+\end{itemize}

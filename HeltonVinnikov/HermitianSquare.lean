@@ -18,8 +18,8 @@ closure of `B` in it. The conclusion here is
 
 (`exists_conj_mul_eq_complexCodifferent`) — a *Hermitian* square, where the real route needs
 `Δ = c I²` with `c` a sum of squares (`exists_spanSingleton_mul_sq_eq_codifferent`) and pays for
-it with Hanselka's Theorem 4.1, the 2-divisibility of a class group, which was the package's
-only `sorry` until G6 of `records/20260922_013530` proved it. **Nothing here is conditional.**
+it with Hanselka's Theorem 4.1, the 2-divisibility of a class group. **The Hermitian square needs
+no such input.**
 
 The reason for the asymmetry is Hanselka's thesis (Konstanz 2015), Theorem 2.4: a divisor class
 is in the image of `h = 1 + *` when the divisor is `*`-invariant and even at the `*`-fixed
@@ -41,17 +41,17 @@ three hypotheses for the concrete ring.
   `(i - c)(i + c) ∈ V`, and whichever factor `x` lies in `V` has `x - conj x = 2i ∈ V`, a unit.
   So `-1` is not a square in the residue field of `v`, and `exists_algebraMap_X_sub_C_mem` puts
   `v` over a real point `x - a`.
-* `count_complexCodifferent_eq_zero`: there the order of the codifferent is `0`, because
-  `B | ℝ[x]` is unramified over the real points (Milestone `ms:hv-unramified`) — so `V` does not
+* `count_complexCodifferent_eq_zero`: there the order of the codifferent is `0`, because `B | ℝ[x]`
+  is unramified over the real points (`RealRootedFamily.not_dvd_differentIdeal`) — so `V` does not
   divide the extended different, `V` lying over `v`.
 
-`complexCodifferent` is defined as `Δ · B[i]`, the extension of the codifferent of `B | ℝ[x]`
-along `B ⊆ B[i]`. It is also the codifferent of `B[i] | ℂ[x]`, which is what the Hermitian trace
-form of the next milestone is dual for: the two intermediate differents `𝔡(B[i]|B)` and
-`𝔡(ℂ[x]|ℝ[x])` are trivial, both extensions being étale, so
-`𝔡(B[i]|ℂ[x]) = 𝔡(B[i]|ℝ[x]) = 𝔡(B|ℝ[x])·B[i]` by transitivity of the different. That
-identification needs `ℂ[x]` in the picture and is left to the milestone that uses it; nothing in
-this module depends on it.
+`complexCodifferent` is defined as `Δ · B[i]`, the extension of the codifferent of `B | ℝ[x]` along
+`B ⊆ B[i]`. It is also the codifferent of `B[i] | ℂ[x]`, which is what the Hermitian trace form of
+`HeltonVinnikov/HermitianCodifferent.lean` is dual for: the two intermediate differents `𝔡(B[i]|B)`
+and `𝔡(ℂ[x]|ℝ[x])` are trivial, both extensions being étale, so
+`𝔡(B[i]|ℂ[x]) = 𝔡(B[i]|ℝ[x]) = 𝔡(B|ℝ[x])·B[i]` by transitivity of the different. That identification
+needs `ℂ[x]` in the picture and is made in `HeltonVinnikov/ComplexCodifferent.lean`; nothing in this
+module depends on it.
 -/
 
 namespace HeltonVinnikov
@@ -271,8 +271,8 @@ theorem not_isSquare_neg_one_of_map_conj_eq
   exact V.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h2j (isUnit_two_mul_sqrtNegOne f))
 
 /-- The extended codifferent has order `0` at every `*`-fixed prime of `B[i]`: such a prime lies
-over a real point of the line, where `B | ℝ[x]` is unramified (Milestone `ms:hv-unramified`), so
-it does not divide the extended different. -/
+over a real point of the line, where `B | ℝ[x]` is unramified
+(`RealRootedFamily.not_dvd_differentIdeal`), so it does not divide the extended different. -/
 theorem count_complexCodifferent_eq_zero (hf : f.Monic) (hr : RealRootedFamily f)
     {V : HeightOneSpectrum (ComplexNormalization f)} (hV : V.map (conj f) = V) :
     count (ComplexCurveField f) V (complexCodifferent f) = 0 := by
@@ -297,7 +297,7 @@ theorem count_complexCodifferent_eq_zero (hf : f.Monic) (hr : RealRootedFamily f
 /-- **The codifferent of the complexified curve is a Hermitian square.** For `f` monic,
 irreducible over `ℝ(x)` and real rooted, the codifferent `Δ = Δ(B|ℝ[x])`, extended to `B[i]`, is
 `I* I` for a nonzero fractional ideal `I` of `B[i]` — the Hermitian counterpart of Hanselka's
-Corollary 4.2, and, unlike it, unconditional.
+Corollary 4.2, which, unlike it, needs no class-group divisibility.
 
 It is `FractionalIdeal.exists_ringEquivOfRingEquiv_mul_eq` applied to the conjugation of `B[i]`:
 the extended codifferent is `*`-invariant, and its order at a `*`-fixed prime is not merely even

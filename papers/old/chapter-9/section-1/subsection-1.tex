@@ -1,0 +1,82 @@
+\subsection{Moving one root}\label{ssec:contr-oneroot}
+
+Fix $q$ monic real-rooted of degree $n$ and a simple $\alpha$. For an index $j$ put
+$p_j(x)=\prod_{k\ne j}(x-\alpha_k)$, and let the $j$-th root sit at position $t$:
+$f_t(x)=(x-t)p_j(x)$, with $f_{\alpha_j}=P_{\alpha}$. Since $T_q$ is linear (paper eq.~(66)),
+\[
+  r_t:=T_qf_t=a_j-t\,b_j,\qquad a_j=T_q(xp_j),\quad b_j=T_qp_j .
+\]
+So the output polynomial is an \emph{affine} function of the position of the moving root. By
+\eqref{eq:frozen-lower}, $b_j=p_j\ffc[n-1]q'/n$, a convolution in degree $n-1$ of the simple
+$p_j$ with the real-rooted $q'/n$ (Rolle, \cref{ssec:poly-rolle}), hence simple-rooted of degree
+$n-1$ by \cref{cor:fujie-simple}.
+
+Two facts about the pencil $r_t$ are used.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Every $r_t$ is simple-rooted.} $f_t$ has multiplicities at most $2$ (the roots of $p_j$
+  are distinct), and $q$ has multiplicities at most $n-1$ (it is not a point mass), so a repeated
+  output root would need input multiplicities summing to at least $n+2$ by
+  \cref{cor:fujie-simple}, whereas they sum to at most $n+1$.
+\item \emph{Implicit differentiation.} At $t=\alpha_j$, differentiating $r_t(\gamma_i(t))=0$ gives
+  the one-sided Jacobian entry
+  \[
+    E_{ij}=\partial_{\alpha_j}\Omega(\alpha,\beta)_i=\frac{b_j(\gamma_i)}{r'_{\alpha_j}(\gamma_i)} .
+  \]
+\end{itemize}
+
+\begin{milestone}[label=ms:onerootpencil]{One-root pencil}{FiniteFreeCurves/Contraction/Frozen.lean}
+Everything is stated in degree $n+1$ rather than with an $n-1$, so that the cofactor $p_j$ is an
+honest root vector on \lean{Fin n}; the moving root is \lean{Function.update} and the others are
+indexed by \lean{Fin.succAbove}. ``$q$ is not a point mass'' is carried as
+\lean{∀ b, q ≠ (X - C b) ^ (n + 1)}.
+\begin{lstlisting}
+/-- `P_α` with the `j`-th root moved to `t`: the paper's `f_t` of eq. (66). -/
+theorem rootPoly_update (α : Fin (n + 1) → R) (j : Fin (n + 1)) (t : R) :
+    rootPoly (Function.update α j t) = (X - C t) * rootPoly (α ∘ j.succAbove)
+
+/-- The two polynomials of the pencil: `a_j = T_q (x p_j)` and `b_j = T_q p_j`. -/
+noncomputable def pencilConst (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) : K[X] :=
+  (X * rootPoly (α ∘ j.succAbove)) ⊞[n + 1] q
+noncomputable def pencilSlope (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) : K[X] :=
+  rootPoly (α ∘ j.succAbove) ⊞[n + 1] q
+
+/-- Paper eq. (66): the output is affine in the position of the moving root. -/
+theorem conv_rootPoly_update (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) (t : K) :
+    rootPoly (Function.update α j t) ⊞[n + 1] q
+      = pencilConst q α j - t • pencilSlope q α j
+
+/-- Paper eq. (65): `b_j = p_j ⊞[n] (q'/(n+1))`, hence simple-rooted of degree `n`. -/
+theorem simpleRooted_pencilSlope (hα : Function.Injective α) (hq : RealRooted q)
+    (hqm : q.Monic) (hqn : q.natDegree = n + 1) : SimpleRooted (pencilSlope q α j)
+
+/-- All members of the one-root pencil are simple-rooted when `q` is not a point mass. -/
+theorem simpleRooted_conv_rootPoly_update (hα : Function.Injective α) (hq : RealRooted q)
+    (hqm : q.Monic) (hqn : q.natDegree = n + 1)
+    (hpm : ∀ b : ℝ, q ≠ (X - C b) ^ (n + 1)) (t : ℝ) :
+    SimpleRooted (rootPoly (Function.update α j t) ⊞[n + 1] q)
+
+/-- Hence the Wronskian `b_j a_j' - b_j' a_j` is strictly positive on the line. -/
+theorem eval_wronskian_pencil_pos (hα : Function.Injective α) (hq : RealRooted q)
+    (hqm : q.Monic) (hqn : q.natDegree = n + 1)
+    (hpm : ∀ b : ℝ, q ≠ (X - C b) ^ (n + 1)) (x : ℝ) :
+    0 < (Polynomial.wronskian (pencilSlope q α j) (pencilConst q α j)).eval x
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rolle}, \ms{ms:conv-symbol}, \ms{ms:conv-derivative}; \cref{cor:fujie-simple}.}\\
+\statusdone{\lean{pencilConst}, \lean{pencilSlope} and the last four theorems above in
+\file{FiniteFreeCurves/Contraction/Frozen.lean}; \lean{rootPoly_update}, which is about
+\lean{rootPoly} alone and is stated over any commutative ring, in
+\file{FiniteFreeCurves/Polynomial/RootVector.lean} beside \lean{rootPoly_eq_X_sub_C_mul}. Both
+unconditional (\lean{#print axioms} reports no
+\lean{sorryAx})}{records/20260921_020638}
+\end{milestone}
+
+\begin{leannote}
+The last theorem is the one \cref{ssec:contr-thm51} needs, and it is what replaces the book's
+first plan for that subsection. It is Mathlib's \lean{Polynomial.wronskian b a = b * a' - b' * a} ---
+note the order of the arguments --- and it comes from two new \file{ToMathlib/} lemmas: that
+$W(b,a)$ is monic of degree $2n$ when $a$ is monic of degree $n+1$ and $b$ monic of degree $n$,
+and that it has no root at all in the base field when the roots of $b$ and of every $a-tb$ are
+pairwise distinct. Over $\R$ a monic polynomial with no real root is positive everywhere, which
+is Mathlib's \lean{zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg} with a vacuous root
+hypothesis.
+\end{leannote}

@@ -1,23 +1,209 @@
-\subsection{Questions 8.2--8.5}\label{ssec:outlook-questions}
+\subsection{The tangent convolution theorem}\label{ssec:tangent-thm}
 
-The paper closes with four open questions; none is a formalization target, but each is a place
-where the Lean development could be used for experiments, and they are listed so that the reader
-knows where the frontier is.
+We look at $h_\varepsilon$ near $a+b$ in the rescaled coordinate $z=(x-a-b)/\varepsilon$. Two
+identities about the convolution, both from \cref{ch:conv}, do all the work.
 
-\begin{itemize}[leftmargin=2em]
-\item \textbf{Question 8.2 (successive collision scales).} For real-analytic input families that
-  are simple for $\varepsilon\ne0$, can \cref{thm:tangent-identity} be iterated to identify the
-  leading convolution at each separation scale, and can this prove the stability conjecture along
-  degenerations? The recursive structure of the tangent convolution (both factors of $Q$ are again
-  real-rooted of the same degree) makes the first part a natural extension of \cref{ch:collision}.
-\item \textbf{Question 8.3 (complex factors and singularities).} Characterize the complex
-  irreducible factors and the non-real singular points of $C_w$ in terms of $w$. Example~7.3
-  shows the real arrangement does not see them.
-\item \textbf{Question 8.4 (other separating morphisms).} Which covering-degree vectors occur for
-  separating morphisms from components of the normalization? This is a question in the theory of
-  real-fibered morphisms \cite{KS20a}.
-\item \textbf{Question 8.5 (Hermite neighbourhood).} Sharp bounds on the number of normalized
-  self-convolutions needed to bring a mean-zero, variance-$(n-1)$ simple configuration within
-  $\delta$ of the Hermite roots; this connects Appendix~B with the finite free central limit
-  theorem of \cite{AP18}.
-\end{itemize}
+\paragraph{Degree reduction.} The first says that the convolution of two polynomials whose
+degrees add up to $n+r$ is determined by a convolution in degree $r$.
+
+\begin{proposition}[Degree reduction; \paper{eq.~(65)}, iterated]\label{prop:tangent-reduce}
+Let $K$ be a field of characteristic zero, and let $p$, $q$ have degrees at most $m$ and $k$,
+where $m,k\le n\le m+k$. With $r=m+k-n$,
+\[
+  p\ffc[n]q=\frac{m!\,k!}{n!\,r!}\;N_{m,r}(p)\ffc[r]N_{k,r}(q).
+\]
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Derivative.lean}
+theorem conv_eq_smul_normIterDeriv_conv {p q : K[X]} {m k : ℕ} (hp : p.natDegree ≤ m)
+    (hq : q.natDegree ≤ k) (hmn : m ≤ n) (hkn : k ≤ n) (hn : n ≤ m + k) :
+    p ⊞[n] q = ((m.factorial * k.factorial : K) / (n.factorial * (m + k - n).factorial)) •
+      (normIterDeriv m (m + k - n) p ⊞[m + k - n] normIterDeriv k (m + k - n) q) := by
+\end{leanexcerpt}
+
+\begin{proof}
+The building block is \paper{eq.~(65)}, proved in \cref{sec:conv-derivative}: for $\deg p\le d$,
+$p\ffc[d+1]q=p\ffc[d]\,q'/(d+1)$. Applying it $n-m$ times lowers the degree from $n$ to $m$ and
+differentiates $q$ each time:
+\[
+  p\ffc[n]q=\frac{m!}{n!}\;p\ffc[m]q^{(n-m)}
+\]
+(\decl{conv_eq_smul_conv_iterate_derivative}; the factor collects
+$\frac1n\cdot\frac1{n-1}\cdots\frac1{m+1}$). Now $q^{(n-m)}$ has degree at most $k-(n-m)=r$.
+Commuting the two arguments (\decl{conv_comm}) and applying the same step $m-r$ times, now
+differentiating $p$,
+\[
+  p\ffc[m]q^{(n-m)}=\frac{r!}{m!}\;q^{(n-m)}\ffc[r]p^{(m-r)} .
+\]
+Since $n-m=k-r$, the two derivatives are $p^{(m-r)}=\frac{m!}{r!}N_{m,r}(p)$ and
+$q^{(k-r)}=\frac{k!}{r!}N_{k,r}(q)$, and bilinearity collects the constants:
+$\frac{m!}{n!}\cdot\frac{r!}{m!}\cdot\frac{m!}{r!}\cdot\frac{k!}{r!}=\frac{m!\,k!}{n!\,r!}$.
+\end{proof}
+
+\paragraph{Dilation of the variable.} The second identity says what the substitution
+$x\mapsto cx$ does to a convolution. It differs from the dilation of \cref{prop:conv-dilation},
+$p\mapsto c^{\deg p}p(x/c)$, which keeps monic polynomials monic and moves the roots by the factor
+$c$: here the roots are divided by $c$, so that as $c\to0$ the roots of the inputs run off to
+infinity except those at $0$, which is exactly the regime of a rescaled collision. It holds for
+every $c$, including $c=0$.
+
+\begin{proposition}[Substituting $cx$]\label{prop:tangent-comp}
+For every $c\in K$ and all polynomials $p$, $q$,
+\[
+  p(cx)\ffc[n]q(cx)=c^n\,(p\ffc[n]q)(cx).
+\]
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Covariance.lean}
+theorem comp_C_mul_X_conv (c : K) (p q : K[X]) :
+    p.comp (C c * X) ⊞[n] q.comp (C c * X) = c ^ n • (p ⊞[n] q).comp (C c * X) := by
+\end{leanexcerpt}
+
+\begin{proof}
+The coefficient of $x^{d}$ in $p(cx)$ is $c^{d}p_{d}$. In the coefficient formula
+(\cref{def:conv}) for the coefficient of $x^{n-\ell}$ of the left side, the term indexed by
+$(i,j)$ with $i+j=\ell$ is the weight times $c^{n-i}p_{n-i}\cdot c^{n-j}q_{n-j}$, and
+$(n-i)+(n-j)=n+(n-\ell)$. So every term carries exactly the factor $c^n\cdot c^{n-\ell}$, and
+$c^{n-\ell}$ times the coefficient of $x^{n-\ell}$ in $p\ffc q$ is the coefficient of
+$x^{n-\ell}$ in $(p\ffc q)(cx)$.
+\end{proof}
+
+\paragraph{The input side.} Translate the moving first input by $a$ and substitute $\varepsilon z$:
+\[
+  p_\varepsilon(a+\varepsilon z)=\prod_i\bigl(a+\varepsilon z-\alpha_i-\varepsilon u_i\bigr).
+\]
+For $i\in I$ the factor is $\varepsilon(z-u_i)$; for $i\notin I$ it is
+$(a-\alpha_i)+\varepsilon(z-u_i)$. Hence
+\begin{equation}\label{eq:tangent-input}
+  p_\varepsilon(a+\varepsilon z)=\varepsilon^m\,U(z)\,\check A_\varepsilon(z),\qquad
+  \check A_\varepsilon(z)=\prod_{i\notin I}\bigl((a-\alpha_i)+\varepsilon(z-u_i)\bigr),
+\end{equation}
+and likewise $q_\varepsilon(b+\varepsilon z)=\varepsilon^k\,V(z)\,\check B_\varepsilon(z)$. Each of
+the $m$ roots of the block contributes exactly one factor $\varepsilon$. The polynomial
+$\check A_\varepsilon$ is the \emph{outer factor}: at $\varepsilon=0$ it is the nonzero constant
+$\prod_{i\notin I}(a-\alpha_i)$ (\decl{outerPoly_zero}), and this is the only way the roots outside
+the block enter at leading order.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Convolution.lean}
+noncomputable def outerPoly (α u : Fin n → ℝ) (a ε : ℝ) : ℝ[X] :=
+  ∏ i ∈ (block α a)ᶜ, (C (a - α i) + C ε * (X - C (u i)))
+-- ⋯
+noncomputable def rescaledPoly (α β u v : Fin n → ℝ) (a b ε : ℝ) : ℝ[X] :=
+  (blockPoly u (block α a) * outerPoly α u a ε) ⊞[n] (blockPoly v (block β b) * outerPoly β v b ε)
+-- ⋯
+theorem comp_C_mul_X_taylor_rootPoly (ε : ℝ) :
+    (taylor a (rootPoly (α + ε • u))).comp (C ε * X) =
+      ε ^ #(block α a) • (blockPoly u (block α a) * outerPoly α u a ε) := by
+\end{leanexcerpt}
+
+In Lean, $x\mapsto f(a+x)$ is Mathlib's \decl{Polynomial.taylor} \lean{a f}, and $f(\varepsilon z)$ is
+\lean{f.comp (C ε * X)}. The \term{rescaled polynomial} is
+\[
+  F_\varepsilon=(U\check A_\varepsilon)\ffc[n](V\check B_\varepsilon),
+\]
+a polynomial in $z$ of degree at most $n$ whose coefficients are polynomials in $\varepsilon$
+(\decl{natDegree_rescaledPoly_le}, \decl{contDiff_coeff_rescaledPoly}). It is defined for every
+$\varepsilon$, including $\varepsilon=0$.
+
+\begin{theorem}[Tangent convolution; \paper{Theorem 6.1}, eqs.~(70)--(72)]\label{thm:tangent-conv}
+Let $\alpha,\beta,u,v\in\R^n$ and $a,b\in\R$ with blocks of sizes $m$, $k$ satisfying
+$n\le m+k$, and let $r=m+k-n$. Then:
+\begin{enumerate}[label=(\roman*)]
+  \item for every $\varepsilon\ne0$ and $z\in\R$,
+    $h_\varepsilon(a+b+\varepsilon z)=\varepsilon^r\,F_\varepsilon(z)$; consequently $a+b+\varepsilon z$ is
+    a root of $h_\varepsilon$ if and only if $z$ is a root of $F_\varepsilon$;
+  \item $F_0=c_{\mathrm{tan}}\,Q$;
+  \item $F_\varepsilon(z)\to c_{\mathrm{tan}}\,Q(z)$ as $\varepsilon\to0$, for every $z$.
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Convolution.lean}
+theorem eval_conv_eq (hn : n ≤ #(block α a) + #(block β b)) {ε : ℝ} (hε : ε ≠ 0) (z : ℝ) :
+    (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)).eval (a + b + ε * z) =
+      ε ^ tangentDegree α β a b * (rescaledPoly α β u v a b ε).eval z := by
+-- ⋯
+theorem isRoot_conv_iff (hn : n ≤ #(block α a) + #(block β b)) {ε : ℝ} (hε : ε ≠ 0) (z : ℝ) :
+    (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)).IsRoot (a + b + ε * z) ↔
+      (rescaledPoly α β u v a b ε).IsRoot z := by
+-- ⋯
+theorem rescaledPoly_zero (hn : n ≤ #(block α a) + #(block β b)) :
+    rescaledPoly α β u v a b 0 = tangentConst α β a b • tangentPoly α β u v a b := by
+-- ⋯
+theorem tendsto_eval_rescaledPoly (hn : n ≤ #(block α a) + #(block β b)) (z : ℝ) :
+    Filter.Tendsto (fun ε ↦ (rescaledPoly α β u v a b ε).eval z) (𝓝 (0 : ℝ))
+      (𝓝 (tangentConst α β a b * (tangentPoly α β u v a b).eval z)) := by
+\end{leanexcerpt}
+
+The vectors $\alpha,\beta,u,v$ and the numbers $a,b$ are section variables of the file.
+\lean{Filter.Tendsto f (nhds 0) (nhds L)} is the statement $f(\varepsilon)\to L$ as
+$\varepsilon\to0$; the excerpts write the neighborhood filter \decl{nhds} with a script
+$\mathcal N$ (\cref{sec:lean-objects}).
+
+\begin{proof}
+(i) Translation covariance (\cref{prop:conv-translation}, \decl{taylor_conv_taylor}) says that
+$h_\varepsilon(a+b+x)=\bigl(p_\varepsilon(a+\cdot)\ffc q_\varepsilon(b+\cdot)\bigr)(x)$. Substituting
+$x=\varepsilon z$ and using \cref{prop:tangent-comp} with $c=\varepsilon$ and then
+\eqref{eq:tangent-input},
+\[
+  \varepsilon^n\,h_\varepsilon(a+b+\varepsilon z)
+  =\bigl(p_\varepsilon(a+\varepsilon\,\cdot)\ffc q_\varepsilon(b+\varepsilon\,\cdot)\bigr)(z)
+  =\varepsilon^{m+k}\,\bigl((U\check A_\varepsilon)\ffc(V\check B_\varepsilon)\bigr)(z)
+  =\varepsilon^{n+r}F_\varepsilon(z),
+\]
+an identity of polynomials in $z$ valid for every $\varepsilon$
+(\decl{smul_comp_C_mul_X_taylor_conv}). For $\varepsilon\ne0$ divide by $\varepsilon^n$. The
+statement about roots follows since $\varepsilon^r\ne0$.
+
+(ii) At $\varepsilon=0$ the outer factors are the constants $A=\prod_{i\notin I}(a-\alpha_i)$ and
+$B=\prod_{j\notin J}(b-\beta_j)$, so by bilinearity $F_0=AB\,(U\ffc[n]V)$. The polynomials $U$ and
+$V$ have degrees $m$ and $k$ with $m,k\le n\le m+k$, and \cref{prop:tangent-reduce} gives
+$U\ffc[n]V=\frac{m!\,k!}{n!\,r!}\,Q$. Hence $F_0=c_{\mathrm{tan}}Q$.
+
+(iii) Each coefficient of $F_\varepsilon$ is a polynomial, hence continuous, function of
+$\varepsilon$: the coefficients of $\check A_\varepsilon$ and $\check B_\varepsilon$ are, and the
+coefficient formula is a finite sum of products (\decl{contDiff_coeff_conv}). With the degree
+bounded by $n$, $F_\varepsilon(z)$ is a finite sum of continuous functions of $\varepsilon$, and
+its value at $\varepsilon=0$ is $c_{\mathrm{tan}}Q(z)$ by (ii).
+\end{proof}
+
+Neither step of the proof involves a permutation, an averaging over subsets, or an asymptotic
+expansion. The theorem also covers $r=0$ (then $a+b$ is not a root of $h_0$, $Q=1$, and (i) says
+$h_\varepsilon(a+b+\varepsilon z)=F_\varepsilon(z)$), and needs no hypothesis on $n$.
+
+\begin{remark}[The degree drops at $\varepsilon=0$]\label{rem:tangent-degree-drop}
+For $\varepsilon\ne0$, $F_\varepsilon(z)=\varepsilon^{-r}h_\varepsilon(a+b+\varepsilon z)$ has
+degree $n$, with leading coefficient $\varepsilon^{n-r}$: all $n$ roots of $h_\varepsilon$ appear
+in the rescaled coordinate, the ones far from $a+b$ at distance of order $1/\varepsilon$. At
+$\varepsilon=0$ only the $r$ roots of $Q$ remain; the other $n-r$ have escaped to infinity. This
+drop of degree will matter in \cref{sec:tangent-branches}.
+\end{remark}
+
+\begin{example}\label{ex:tangent-two-double-F}
+In \cref{ex:tangent-two-double}, $I=J=\{1,2\}$, the outer factors are empty products, and
+$F_\varepsilon=U\ffc[2]V=z^2-2$ for every $\varepsilon$: the rescaled polynomial does not depend on
+$\varepsilon$ at all, because both inputs are dilations of fixed polynomials. In
+\cref{ex:tangent-simple-root}, with $a=0$, $b=1$, the outer factor of the first input is empty and
+that of the second is $\check B_\varepsilon=(1-(-1))+\varepsilon(z-0)=2+\varepsilon z$, so
+$F_\varepsilon=\bigl(z(z-2)\bigr)\ffc[2]\bigl((z-0)(2+\varepsilon z)\bigr)$. At $\varepsilon=0$ this is
+$2\,(z^2-2z)\ffc[2]z$, and indeed $c_{\mathrm{tan}}Q=\frac{2!\,1!}{2!\,1!}\cdot1\cdot2\cdot(z-1)=2(z-1)$
+(convolving with $z$ in degree two is $f\mapsto f'/2$ by \cref{prop:tangent-reduce}).
+\end{example}
+
+\begin{departure}[label=dep:tangent-route]{Theorem 6.1 without the permutation formula}
+The paper proves \paper{Theorem 6.1} from the permutation formula (\cref{thm:conv-perm}): it
+counts the permutations with exactly $r$ matches between the two blocks, evaluates their
+contribution at $\varepsilon=0$ (\paper{eq.~(74)}), and averages over the $r$-element subsets of
+the blocks with the identity $\frac{r!}{m!}U^{(m-r)}=\binom mr^{-1}\sum_{\abs S=r}\prod_{i\in S}(z-u_i)$.
+The library proves it from degree reduction and the substitution $x\mapsto\varepsilon x$
+(\cref{prop:tangent-reduce,prop:tangent-comp}), with no permutation, subset or averaging formula;
+\paper{eq.~(74)} and the averaging identity are not formalized, as nothing needs them. The
+tangent constant \decl{tangentConst} is exactly the paper's $c_{\mathrm{tan}}$ of \paper{eq.~(71)}.
+There is no remainder $R(z,\varepsilon)$ in the Lean statement: the paper's
+$c_{\mathrm{tan}}Q+\varepsilon R$ is the polynomial family $F_\varepsilon$ itself
+(\decl{rescaledPoly}), and every use of $R$ is a statement about $F_\varepsilon$ for small
+$\varepsilon$. The hypotheses are weaker than the paper's $n\ge2$ and $r>0$: only $n\le m+k$ is
+assumed, and \cref{prop:tangent-reduce} holds over any field of characteristic zero. The
+convergence in (iii) is stated pointwise for real $z$; the paper's coefficientwise convergence is
+the continuity of the coefficients used in the proof, and its locally uniform convergence on
+$\C$ is not stated.
+\end{departure}

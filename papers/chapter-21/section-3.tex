@@ -1,0 +1,91 @@
+\section{Theorem 4.1 as the chain uses it}\label{sec:hv-assembly-divisible}
+
+Hanselka's Theorem~4.1 reads: \emph{if $A$ is a Dedekind domain that is a finitely generated
+$\C$-algebra, then its class group is divisible} \cite[Theorem~4.1]{Han17} --- for every $n\ge1$,
+every class is an $n$-th power. Such an $A$ is the coordinate ring of a smooth affine curve over
+$\C$, and the theorem is a statement about the Jacobian of the complete curve. The library proves
+it for a Dedekind domain $R$ of finite type over any algebraically closed field $k$ of
+characteristic zero, as \decl{ClassGroup.exists_pow_eq_of_isAlgClosed}
+(\cref{cor:ff-divisible-classgroup}), and the proof is the subject of the last three chapters of
+the book. If $R$ is a field its class group is trivial. Otherwise $R$ is an affine chart of its fraction field $F$, a function field of one
+variable over $k$, and $\Cl(R)$ is divisible as soon as the group $\Pic^0(F)$ of divisor classes
+of degree zero is (\cref{thm:ff-classgroup}); and $\Pic^0(F)$ is divisible (\cref{thm:ff-divisible}),
+which is proved by a dimension count on the powers of the curve, without constructing its
+Jacobian. In this chapter we take the theorem as given and show how it reaches the ring $B[i]$.
+
+\subsection*{The form over \texorpdfstring{$\R$}{R}}
+
+The ring $B[i]$ is a finitely generated $\R$-algebra containing a square root of $-1$. The form
+of Theorem~4.1 that applies to it directly is the following.
+
+\begin{theorem}[Theorem~4.1 as used]\label{thm:hv-divisible-used}
+Let $R$ be a Dedekind domain that is a finitely generated $\R$-algebra and in which $-1$ is a
+square. Then the class group of $R$ is divisible: for every $n\ge1$ and every class $C$ there is
+a class $D$ with $D^n=C$.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisible/Real.lean}
+theorem ClassGroup.exists_pow_eq_of_isSquare_neg_one {R : Type*} [CommRing R]
+    [IsDedekindDomain R] [Algebra ℝ R] [Algebra.FiniteType ℝ R] (hi : IsSquare (-1 : R))
+    {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
+    ∃ D, D ^ n = C := by
+\end{leanexcerpt}
+\begin{proof}
+Let $i\in R$ with $i^2=-1$. The $\R$-algebra homomorphism $\C\to R$ sending $\mathrm i$ to $i$
+(Mathlib's \decl{Complex.liftAux}) makes $R$ a $\C$-algebra compatible with its $\R$-algebra
+structure, and $R$ is finitely generated over $\C$ because generators over $\R$ generate over $\C$
+as well. So \decl{ClassGroup.exists_pow_eq_of_isAlgClosed} applies with $k=\C$.
+\end{proof}
+
+\begin{departure}[label=dep:hv-assembly-41-form]{Theorem 4.1: three statements}
+Hanselka states Theorem~4.1 for finitely generated $\C$-algebras, where $\C=R(i)$ for his real
+closed field $R$ --- equivalently, for any algebraically closed field of characteristic zero. The
+library has three forms. The geometric one, the divisibility of $\Pic^0$ of a function field of one
+variable over an algebraically closed field of characteristic zero, is
+\decl{FunctionField.isPicZeroDivisible} (\cref{thm:ff-divisible}). The ring form over such a field
+is \decl{ClassGroup.exists_pow_eq_of_isAlgClosed} (\cref{cor:ff-divisible-classgroup}). The form
+the chain uses,
+\cref{thm:hv-divisible-used}, is over $\R$ with $-1$ a square rather than over $\C$, for a technical
+reason: Mathlib makes every $\C$-algebra an $\R$-algebra by an instance
+(\lean{Algebra.complexToReal}), and declaring a $\C$-algebra structure on a concrete ring that is
+already an $\R$-algebra, such as $B[i]$, lets that instance replace the given $\R$-structure, after
+which the scalar tower $\R\subseteq\R[x]\subseteq B[i]$ is no longer recognized. Inside the proof of
+\cref{thm:hv-divisible-used} the ring is a variable, its $\R$-structure is a local hypothesis
+that takes precedence, and the $\C$-structure can be introduced safely. All forms are proved for
+every $n\ge1$, and the chain uses $n=2$. The divisibility of $\Pic^0$ holds over algebraically
+closed fields of any characteristic \cite[Theorem~2]{Fre79}; the library assumes characteristic
+zero, which covers Hanselka's $\C$ (\cref{dep:ff-divisible-charzero} says where it is used).
+\end{departure}
+
+\subsection*{The class group of \texorpdfstring{$B[i]$}{B[i]}}
+
+The chain packages what it needs as a predicate, quantified over all the curves it meets:
+\begin{leanexcerpt}{HeltonVinnikov/Main.lean}
+def IsClassGroupDivisible : Prop :=
+  ∀ (f : ℝ[X][X]) [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
+    [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]
+    (C : ClassGroup (ComplexNormalization f)), ∃ D, D ^ 2 = C
+\end{leanexcerpt}
+and proves it from \cref{thm:hv-divisible-used}:
+\begin{leanexcerpt}{HeltonVinnikov/Hanselka.lean}
+theorem classGroupDivisible : IsClassGroupDivisible := fun f _ _ C ↦
+\end{leanexcerpt}
+\begin{proof}
+The ring $B[i]$ is a Dedekind domain (\cref{sec:hv-assembly-primes}). It contains the square root
+$i$ of $-1$, which is integral over $B$ as a root of $X^2+1$
+(\decl{complexI}, \decl{isSquare_neg_one_complexNormalization}). It is finitely generated over
+$\R$: it is a finite $B$-module, $B$ is a finite $\R[x]$-module, and $\R[x]$ is finitely generated
+over $\R$ (\decl{finiteType_complexNormalization}). So \cref{thm:hv-divisible-used} applies with
+$n=2$.
+\end{proof}
+
+\begin{example}\label{ex:hv-assembly-genus}
+For the running example $B[i]=\C[u,u^{-1}]$ is a principal ideal domain, the coordinate ring of
+the projective line with the two points $u=0$ and $u=\infty$ removed; its class group is trivial,
+and Theorem~4.1 says nothing about it. The theorem has content when the curve has positive
+genus. For the affine plane cubic $y^2=x^3-x$ over $\C$, whose projective closure is an elliptic
+curve $E$ with one point $O$ at infinity, the class group of the coordinate ring is isomorphic to
+the group $E(\C)$ of points of $E$ \cite[Chapter~II, \S6]{Har77}, a complex torus $\C/\Lambda$:
+divisible, but far from trivial. For the curves of real-rooted families of positive genus, the
+classes of the nonreal primes in \cref{prop:hv-assembly-nonreal} are elements of such a group, and
+their square roots exist because the group is divisible.
+\end{example}

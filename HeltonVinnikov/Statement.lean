@@ -10,13 +10,13 @@ public import ToMathlib.LinearAlgebra.Matrix.Polynomial
 /-!
 # The Helton–Vinnikov theorem (Lax conjecture in three variables)
 
-The single interface statement of the Helton–Vinnikov subproject (book, chapter on the
-Helton–Vinnikov theorem, §"The interface"): a ternary form of degree `n`, monic in `x` and
-hyperbolic in the `x`-direction, is `det (xI - yA - tB)` for real symmetric matrices `A`, `B`.
-It is stated once, here, in the namespace `FiniteFree` and in the main library's vocabulary
-(`IsMonicTernaryForm`, `RealRooted`, `Represents`); the consumer in `FiniteFreeCurves/`
-(`Curve/Defect.lean`, Theorem 1.1) refers to this declaration and to nothing else in
-`HeltonVinnikov/`.
+The single interface statement of the Helton–Vinnikov subproject (book, ch. 10; its proof, ch. 18 to
+ch. 24): a ternary form of degree `n`, monic in `x` and hyperbolic in the `x`-direction, is
+`det (xI - yA - tB)` for real symmetric matrices `A`, `B`. It is stated once, here, in the namespace
+`FiniteFree` and in the main library's vocabulary (`IsMonicTernaryForm`, `RealRooted`,
+`Represents`); the consumer in `FiniteFreeCurves/` (`Curve/Defect.lean`, Theorem 1.1) refers to this
+declaration and to the Hermitian variant `FiniteFree.heltonVinnikovHermitian`
+(`HermitianStatement.lean`), and to nothing else in `HeltonVinnikov/`.
 
 The conclusion is spelled with `Represents A B h`, not with its definition `∀ y t,
 (y • A + t • B).charpoly = h y t`: that predicate is what the curve chapters state their side of
@@ -24,17 +24,15 @@ the interface in, so writing it out here would be the second copy of the stateme
 project's subproject rule forbids, and a later change to its shape would silently stop matching.
 `Represents` therefore lives in `Curve/TernaryForm.lean`, the lowest layer both sides need.
 
-The form is a family `h : ℝ → ℝ → ℝ[X]` (book §5.1.1 and the leannote of the interface
-section). Nothing is claimed about uniqueness of `(A, B)`, no smoothness of the curve `V(h)` is
-assumed (the split forms of Theorem 1.1 are singular), and the matrices are real symmetric, not
-merely Hermitian.
+The form is a family `h : ℝ → ℝ → ℝ[X]` (book, ch. 10). Nothing is claimed about uniqueness of
+`(A, B)`, no smoothness of the curve `V(h)` is assumed (the split forms of Theorem 1.1 are
+singular), and the matrices are real symmetric, not merely Hermitian.
 
 ## The proof
 
 The theorem is **proved here**, from Hanselka's theorem (`HeltonVinnikov/Hanselka.lean`), which
-is proved in its turn — its geometric input, the divisibility of the Jacobian, was the only
-`sorry` in the package until G6 of `records/20260922_013530`. The three steps
-are Hanselka's own derivation of the Helton–Vinnikov theorem from his Theorem 1 (his §6),
+is proved in its turn, its geometric input (the divisibility of the Jacobian) included. The three
+steps are Hanselka's own derivation of the Helton–Vinnikov theorem from his Theorem 1 (his §6),
 with the homogeneity bookkeeping that this project's representation of forms as families adds:
 
 1. `exists_bivariate` (`Reduction.lean`) dehomogenises at `t = 1`: the form becomes a monic
@@ -48,9 +46,6 @@ with the homogeneity bookkeeping that this project's representation of forms as 
    linear polynomials over any commutative ring, not about this theorem).
 3. `represents_of_forall_charpoly` (`Reduction.lean`) rehomogenises: a pencil representing the
    fiber `t = 1` represents the whole form.
-
-Discharging Hanselka's theorem will change nothing outside this directory, and nothing in this
-file.
 -/
 
 open Polynomial

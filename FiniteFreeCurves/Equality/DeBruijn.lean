@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The finite free de Bruijn identity
 
-Book §8.2.2, paper eq. (55). Along the heat flow the entropy grows at half the Fisher
+Paper eq. (55) (book, ch. 13). Along the heat flow the entropy grows at half the Fisher
 information. The paper writes the flow as `p ⊞ √t ∗ Ȟₙ` with `Ȟₙ = H_{n,1/(n-1)}` the
 unit-variance Hermite polynomial, so that `d/dt χ = ½ Φ`; here the flow is parametrised by the
 *heat time* `σ`, with `p ⊞ H_{n,σ} = exp(-(σ/2)∂²) p` (`heatFlow`, `Score/Transport.lean`). The
@@ -33,8 +33,7 @@ second half turns both halves into `‖s‖²`, because `∑_{j ≠ i} (rᵢ - r
 The hypothesis is that the flowed polynomial is simple, which holds at *every* positive time and
 for every initial vector (`simpleRooted_heatOp_rootPoly`, the smoothing property of the heat
 flow), and at `σ = 0` when the initial vector is simple. The flow itself uses Walsh and its
-smoothing property uses Fujie, both proved, and nothing here uses Helton–Vinnikov: `#print
-axioms` reports no `sorryAx` for any of the three declarations.
+smoothing property uses Fujie; nothing here uses Helton–Vinnikov.
 -/
 
 open Polynomial Finset

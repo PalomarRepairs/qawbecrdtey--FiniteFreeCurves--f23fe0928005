@@ -21,12 +21,8 @@ the shape claimed for them and rest on nothing but the permitted axioms. The def
 themselves are what the book (`papers/`) explains and justifies.
 
 All sixteen statements are certified against `propext`, `Quot.sound` and `Classical.choice`
-alone. `Comparator.theorem_1_1_eq_9_symmetric` — paper eq. (9) with a *real symmetric* pencil —
-goes through Hanselka's Theorem 4.1, which was the package's single `sorry` until G6 of
-`records/20260922_013530` proved it; until G7 of the same record it was therefore kept out of
-`config.json` and checked by a second configuration, `config-assumption.json`, which permitted
-`sorryAx` as well and so pinned down exactly how far the assumption reached. That configuration
-is gone.
+alone, `Comparator.theorem_1_1_eq_9_symmetric` included — paper eq. (9) with a *real symmetric*
+pencil, the one statement here that goes through Hanselka's Theorem 4.1.
 -/
 
 -- Every hypothesis below is unused, because every proof is `sorry`: that is what makes
@@ -35,13 +31,13 @@ set_option linter.unusedVariables false
 
 namespace Comparator
 
-/-- **Walsh's theorem** (book chapter 12): the finite free additive convolution of two
+/-- **Walsh's theorem** (book, ch. 5): the finite free additive convolution of two
 real-rooted polynomials of degree `n` is real-rooted. Proved in `Walsh/`, not assumed. -/
 theorem walsh {n : ℕ} {p q : Polynomial ℝ} (hp : FiniteFree.RealRooted p)
     (hq : FiniteFree.RealRooted q) (hpn : p.natDegree = n) (hqn : q.natDegree = n) :
     FiniteFree.RealRooted (FiniteFree.conv n p q) := sorry
 
-/-- **Fujie's atom theorem**, part (ii) (book chapter 13): a repeated root of `p ⊞[n] q` comes
+/-- **Fujie's atom theorem**, part (ii) (book, ch. 6): a repeated root of `p ⊞[n] q` comes
 from a colliding pair of input roots, whose multiplicities add up as stated. Proved in
 `Fujie/`, not assumed. -/
 theorem fujie {n : ℕ} {p q : Polynomial ℝ} (hp : FiniteFree.RealRooted p)
@@ -51,9 +47,10 @@ theorem fujie {n : ℕ} {p q : Polynomial ℝ} (hp : FiniteFree.RealRooted p)
       Polynomial.rootMultiplicity a p + Polynomial.rootMultiplicity b q =
         n + Polynomial.rootMultiplicity c (FiniteFree.conv n p q) := sorry
 
-/-- **The Hermitian Helton–Vinnikov theorem** (book chapter 14, §14.3.5): a monic hyperbolic
-ternary form of degree `n` is the characteristic polynomial of a Hermitian complex pencil.
-Proved in `HeltonVinnikov/`; unlike the real symmetric statement it needs no assumption. -/
+/-- **The Hermitian Helton–Vinnikov theorem** (book, ch. 10; its proof, ch. 18 and ch. 21): a
+monic hyperbolic ternary form of degree `n` is the characteristic polynomial of a Hermitian
+complex pencil. Proved in `HeltonVinnikov/`; unlike the real symmetric statement it needs no
+class-group divisibility (Hanselka's Theorem 4.1). -/
 theorem heltonVinnikovHermitian {n : ℕ} {h : ℝ → ℝ → Polynomial ℝ}
     (hform : FiniteFree.IsMonicTernaryForm n h)
     (hhyp : ∀ y t, FiniteFree.RealRooted (h y t)) :
@@ -62,15 +59,14 @@ theorem heltonVinnikovHermitian {n : ℕ} {h : ℝ → ℝ → Polynomial ℝ}
 
 /-- **Paper Theorem 1.1, eq. (9)**, Hermitian form: the finite free curve `h_w` is the
 characteristic polynomial of a Hermitian pencil. This is the form every consequence of the
-determinantal representation actually uses, and it is unconditional. -/
+determinantal representation actually uses. -/
 theorem theorem_1_1_eq_9_hermitian {n : ℕ} (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧
       FiniteFree.RepresentsOver ℂ A B (FiniteFree.curvePoly α β u v) := sorry
 
 /-- **Paper Theorem 1.1, eq. (9)**, as the paper states it: a *real symmetric* pencil exists.
-This is the one statement of the package that goes through Hanselka's Theorem 4.1 — the
-package's single `sorry` until G6 of `records/20260922_013530` proved it — and since G7 of the
-same record it is checked by `config.json` with the others. -/
+This is the one statement of this file that goes through Hanselka's Theorem 4.1, the
+divisibility of the class group of a curve. -/
 theorem theorem_1_1_eq_9_symmetric {n : ℕ} (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧
       FiniteFree.Represents A B (FiniteFree.curvePoly α β u v) := sorry

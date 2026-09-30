@@ -1,0 +1,81 @@
+% Chapter 22 (ch:ff-rr): overview.
+
+The real chain of the previous chapters needs one fact that has nothing to do with real roots or
+matrices: the class group of a smooth affine curve over $\C$ is a divisible group
+(\cref{thm:hv-divisible-used}). Its natural home is the theory of algebraic curves, and the
+standard proofs go through the Jacobian of the curve. The library proves it without a Jacobian,
+from the theory of divisors on a function field of one variable. This chapter and the next two
+tell that story. Here we build the theory of divisors and prove its main counting theorem; in
+\cref{ch:ff-curve} the curve and its powers are constructed as schemes; in
+\cref{ch:ff-divisible} a dimension count on those powers proves that the group of divisor classes
+of degree zero is divisible (\cref{thm:ff-divisible}).
+
+\paragraph{What the chapter does.} Let $k$ be a field and $F$ a field containing it. We shall
+\begin{itemize}
+  \item define when $F$ is a \emph{function field of one variable} over $k$, cover it by
+    \emph{affine charts} --- Dedekind domains finite over a polynomial ring $k[t]$ --- and read
+    the \emph{places} of $F$, the points of the smooth projective curve with function field $F$,
+    off two such charts (\cref{sec:ff-rr-places});
+  \item attach to every function its \emph{order} at each place and its \emph{divisor}, and
+    prove that a principal divisor has degree zero (\cref{sec:ff-rr-divisors,sec:ff-rr-degree});
+  \item define the \emph{Riemann--Roch spaces} $L(D)$, prove that they are finite-dimensional,
+    prove Riemann's inequality $\ell(D)\ge\deg D+1-g$ and so define the \emph{genus}
+    (\cref{sec:ff-rr-riemann});
+  \item introduce \emph{adeles} and \emph{Weil differentials} and prove the Riemann--Roch
+    theorem in the form $\ell(D)=\deg D+1-g$ for $\deg D\ge 2g-1$
+    (\cref{sec:ff-rr-adeles});
+  \item define the \emph{Picard group} $\Pic(F/k)$ and its degree-zero part $\Pic^0(F/k)$, and
+    show that the class group of every Dedekind domain of finite type over an algebraically
+    closed $k$ is a quotient of it, so that divisibility passes from $\Pic^0$ to the class group
+    (\cref{sec:ff-rr-picard});
+  \item draw the consequences of Riemann--Roch that the next two chapters use: base-point-free
+    pencils, products of Riemann--Roch spaces, functions with prescribed poles, holomorphy rings,
+    and divisors in general position (\cref{sec:ff-consequences}).
+\end{itemize}
+
+\paragraph{The route.} Textbooks \cite{Sti09,Ros02} start from general valuation theory and
+work with all valuation rings of $F$ at once. The library starts from the other end, from
+commutative algebra that Mathlib already has: the integral closure of $k[t]$ in $F$ is a Dedekind
+domain, every valuation ring of $F$ containing a Dedekind domain is one of its localizations,
+Zariski's lemma bounds residue fields, and the fundamental identity $\sum e_if_i=n$ of Dedekind
+extensions counts zeros. Each of these is recalled when it is first needed. After that, the
+Riemann--Roch theory follows Stichtenoth's adelic approach \cite[Chapter~1]{Sti09} closely, but
+stops as soon as the sharp dimension formula is reached: there is no canonical divisor in the
+library. Where the formalization differs from Stichtenoth --- in the definition of a function
+field, in the normalization of degrees, in the proofs of a few theorems, and in what is left out
+--- a formalization note says so.
+
+\paragraph{Where it lives.} Everything in this chapter is in thirteen files of
+\file{ToMathlib/NumberTheory/FunctionField/} (\lean{Defs}, \lean{Chart}, \lean{Place},
+\lean{Divisor}, \lean{RiemannRoch}, \lean{Adele}, \lean{Differential}, \lean{Picard},
+\lean{Affine}, \lean{ClassGroup}, \lean{BasePointFree}, \lean{Holomorphy},
+\lean{GeneralDivisor}), in \file{ToMathlib/NumberTheory/FunctionField.lean}, and in a few general
+lemmas elsewhere in \file{ToMathlib/}. The declarations are in the namespace
+\lean{FunctionField}, which the book writes out in full.
+
+\paragraph{Standing conventions.} Throughout, $k$ is a field, $F$ a field and $k\to F$ an
+algebra map (in Lean \lean{[Field k] [Field F] [Algebra k F]}). From \cref{sec:ff-rr-degree} on
+most theorems assume that $k$ has characteristic zero, and from \cref{sec:ff-rr-picard} on many
+assume that $k$ is algebraically closed; the Lean statements carry these hypotheses as
+\lean{[CharZero k]} and \lean{[IsAlgClosed k]}, and we say each time which are needed. The case
+that matters for the Helton--Vinnikov theorem is $k=\C$. As in the library, $B$ denotes a Dedekind
+subalgebra of $F$ (typically a chart) and $D$, $E$ divisors; from \cref{sec:ff-consequences} on,
+$A$ is the divisor that will define the curve in \cref{ch:ff-curve}, and $B_0$, $R_0$ are sums of
+places. The rings $A=\R[x]$ and $B$ of the previous chapters play no role in this chapter and the
+next two, and $n$ is now the order of divisibility ($n$-th roots of divisor classes), no longer
+the degree of a polynomial.
+
+\paragraph{Running examples.} Two function fields accompany the whole chapter, both over an
+algebraically closed field $k$ of characteristic zero:
+\begin{itemize}
+  \item the \emph{rational function field} $k(x)$, the function field of the projective line,
+    of genus $0$;
+  \item the \emph{elliptic function field} $E=k(x)[y]/(y^2-x^3+x)$ of the plane cubic
+    $y^2=x^3-x$, of genus $1$.
+\end{itemize}
+Every definition is computed on them, and every theorem is checked against them.
+
+\paragraph{Prerequisites.} Rings, fields, ideals and polynomial rings; finite field extensions
+and their degrees. Dedekind domains, fractional ideals and the class group appeared in
+\cref{ch:hv-trace,ch:hv-assembly}; they are recalled in background boxes, so this chapter can
+be read on its own. It uses nothing from the rest of the book.

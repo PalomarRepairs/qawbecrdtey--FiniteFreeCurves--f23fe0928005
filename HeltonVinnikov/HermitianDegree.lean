@@ -19,7 +19,7 @@ and `B` Hermitian over `ℂ`.
 
 "Hermitian" is `Mᵀ.map Polynomial.complexConjEnd = M`, `Matrix.conjTranspose`'s own definition
 with `star` replaced by coefficientwise conjugation, because Mathlib has no `Star` instance on
-`Polynomial`; this is the convention of the whole Hermitian chain (H5), and the reason
+`Polynomial`; this is the convention of the whole Hermitian chain, and the reason
 `Matrix.exists_transpose_map_charpoly_eq_mul` and
 `Matrix.exists_transpose_map_map_C_add_X_smul` are stated for a bare ring endomorphism.
 

@@ -1,25 +1,190 @@
-\subsection{Statement}\label{ssec:hv-statement}
+\subsection{Every member of the pencil is simple, and the Wronskian}\label{ssec:contraction-wronskian}
 
-\begin{theorem}[Helton--Vinnikov \cite{HV07}; Lax conjecture in three variables]\label{thm:hv}
-Let $h\in\R[x,y,t]$ be homogeneous of degree $n$, hyperbolic with respect to $e=(1,0,0)$, with
-$h(e)=1$. Then there exist real symmetric $n\times n$ matrices $A,B$ with
+From now on $K=\R$, the input $\alpha\in\R^{n+1}$ is \emph{simple} (its coordinates are pairwise
+distinct: \lean{Function.Injective α}), and $q$ is monic and real-rooted of degree $n+1$. The
+central observation of this subsection is that, as soon as $q$ is not a point mass, moving one root
+of $\alpha$ can never make two output roots collide, wherever the moving root goes.
+
+\paragraph{The slope is simple-rooted.} This needs no hypothesis on $q$ beyond real-rootedness.
+
+\begin{lemma}\label{lem:contraction-slope-simple}
+If $\alpha$ is simple and $q$ is monic real-rooted of degree $n+1$, then $b_j$ is simple-rooted
+of degree $n$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:contraction-pencil}, $b_j=p_j\ffc[n]\,q'/(n+1)$. The cofactor $p_j$ has the $n$
+distinct roots $\alpha_k$, $k\ne j$; the normalized derivative $q'/(n+1)$ is monic of degree $n$
+and real-rooted by Rolle's theorem (\cref{thm:poly-rolle}). The convolution of a simple-rooted
+polynomial with a real-rooted one of the same degree is simple-rooted (\cref{cor:fujie-simple}).
+In Lean this is \decl{simpleRooted_pencilSlope}, with \decl{realRooted_normDeriv} for the Rolle
+step and \decl{SimpleRooted.conv_of_left} for Fujie's.
+\end{proof}
+
+\paragraph{Every member is simple-rooted.} Here the hypothesis on $q$ enters. We say that $q$ is
+\emph{not a point mass} if $q\ne(x-b)^{n+1}$ for every $b\in\R$. A monic polynomial of degree
+$n+1$ with a root of multiplicity $n+1$ is a point mass, so if $q$ is not one, every root of $q$
+has multiplicity at most $n$ (\decl{rootMultiplicity_le_of_ne_pow}).
+
+\begin{lemma}\label{lem:contraction-members-simple}
+If $\alpha$ is simple and $q$ is monic real-rooted of degree $n+1$ and not a point mass, then
+$P_{\alpha[j\mapsto t]}\ffc[n+1]q=a_j-t\,b_j$ is simple-rooted for every $t\in\R$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Frozen.lean}
+theorem simpleRooted_conv_rootPoly_update (hα : Function.Injective α) (hq : RealRooted q)
+    (hqm : q.Monic) (hqn : q.natDegree = n + 1) (hpm : ∀ b : ℝ, q ≠ (X - C b) ^ (n + 1))
+    (t : ℝ) : SimpleRooted (rootPoly (Function.update α j t) ⊞[n + 1] q) := by
+\end{leanexcerpt}
+
+\begin{proof}
+The output is real-rooted by Walsh's theorem (\cref{thm:walsh}). Suppose it had a root $c$ of
+multiplicity $\rho\ge2$. Fujie's atom theorem (\cref{thm:fujie}) produces roots $a$ of
+$f_t=P_{\alpha[j\mapsto t]}$ and $b$ of $q$ with $a+b=c$ and
 \[
-  h(x,y,t)=\det(xI-yA-tB).
+  \mult_a(f_t)+\mult_b(q)=(n+1)+\rho\ge n+3 .
+\]
+But $f_t=(x-t)\,p_j$ and the roots of $p_j$ are distinct, so every root of $f_t$ has
+multiplicity at most $2$; and every root of $q$ has multiplicity at most $n$. The left side is
+at most $n+2$, a contradiction.
+\end{proof}
+
+Both hypotheses are used at full strength. If $q=(x-b)^{n+1}$ were a point mass, convolution
+with $q$ would be the translation by $b$, and the member with $t=\alpha_k$, $k\ne j$, would have
+a double root at $\alpha_k+b$. If two coordinates of $\alpha$ were equal, $f_t$ could have a
+triple root, and the count would no longer exclude a collision.
+
+\paragraph{The Wronskian of a pencil.} For polynomials $b$ and $a$, Mathlib's
+\decl{Polynomial.wronskian} is
+\[
+  W(b,a)=b\,a'-b'\,a
+\]
+(note the order of the arguments). Its relevance to the pencil $a-t\,b$ is the identity
+\begin{equation}\label{eq:contraction-wronskian-member}
+  W(b,a)=b\,(a-t\,b)'-b'\,(a-t\,b)\qquad\text{for every }t,
+\end{equation}
+because the terms $-t\,bb'$ and $+t\,b'b$ cancel. At a point $x$ where the member $a-t\,b$
+vanishes, \eqref{eq:contraction-wronskian-member} reduces to $W(b,a)(x)=b(x)\,(a-tb)'(x)$: the
+Wronskian compares the slope of $b$ with the slope of the member passing through $x$. Two general
+facts about it are in \file{ToMathlib/}.
+
+\begin{lemma}[Degree of the Wronskian]\label{lem:contraction-wronskian-degree}
+Over a commutative ring without additive torsion, if $a$ is monic of degree $m+1$ and $b$ is
+monic of degree $m$, then $W(b,a)$ is monic of degree $2m$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Polynomial/Wronskian.lean}
+theorem IsMonicOfDegree.wronskian {R : Type*} [CommRing R] [Nontrivial R] [IsAddTorsionFree R]
+    {m : ℕ} {a b : R[X]} (ha : IsMonicOfDegree a (m + 1)) (hb : IsMonicOfDegree b m) :
+    IsMonicOfDegree (Polynomial.wronskian b a) (2 * m) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Both $b\,a'$ and $b'a$ have degree at most $2m$. The coefficient of $x^{2m}$ in $b\,a'$ is
+$1\cdot(m+1)$, and in $b'a$ it is $m\cdot1$; the difference is $1$. (For $m=0$, $b=1$ and
+$W=a'=1$.)
+\end{proof}
+
+\begin{lemma}[A rootless Wronskian]\label{lem:contraction-wronskian-rootless}
+Let $K$ be a field, $a$ monic, $b\ne0$ with $\deg b<\deg a$. Suppose that the roots of $b$ in $K$
+are pairwise distinct and that, for every $t\in K$, so are the roots of $a-t\,b$. Then $W(b,a)$
+has no root in $K$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Polynomial/Wronskian.lean}
+theorem eval_wronskian_ne_zero {K : Type*} [Field K] {a b : K[X]} (ha : a.Monic)
+    (hb : b ≠ 0) (hlt : b.natDegree < a.natDegree) (hbnd : b.roots.Nodup)
+    (hpencil : ∀ t : K, (a - C t * b).roots.Nodup) (x : K) :
+    (Polynomial.wronskian b a).eval x ≠ 0 := by
+\end{leanexcerpt}
+
+\begin{proof}
+Each member $a-t\,b$ is monic of the degree of $a$, in particular nonzero; and a nonzero
+polynomial whose roots are pairwise distinct has a nonzero derivative at each of its roots
+(a root where the derivative vanishes has multiplicity at least two). Fix $x\in K$.
+
+\emph{Case $b(x)\ne0$.} Put $t=a(x)/b(x)$. Then $x$ is a root of $a-t\,b$, hence a simple one,
+so $(a-tb)'(x)\ne0$, and by \eqref{eq:contraction-wronskian-member}
+$W(b,a)(x)=b(x)\,(a-tb)'(x)\ne0$.
+
+\emph{Case $b(x)=0$.} Then $W(b,a)(x)=-b'(x)\,a(x)$. Here $b'(x)\ne0$, since $x$ is a root of $b$
+and the roots of $b$ are distinct. Suppose $a(x)=0$. Then $x$ is a root of every member of the
+pencil; choosing $t=a'(x)/b'(x)$ makes $(a-tb)'(x)=0$ as well, so $x$ is a multiple root of
+$a-t\,b$, which is excluded. Hence $a(x)\ne0$ and $W(b,a)(x)\ne0$.
+\end{proof}
+
+Over $\R$ the two lemmas combine: a real polynomial with no real root does not change sign (by
+the intermediate value theorem), and a polynomial with positive leading coefficient is positive
+for large $x$. Mathlib's \decl{Polynomial.zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg} says
+that a real polynomial with nonnegative leading coefficient is positive to the right of all its
+roots; with no real roots at all, that is everywhere.
+
+\begin{corollary}\label{cor:contraction-wronskian-pos}
+Over $\R$, if $a$ is monic of degree $m+1$, $b$ monic of degree $m$, the real roots of $b$ are
+distinct and so are those of every $a-t\,b$, then $W(b,a)(x)>0$ for all $x\in\R$.
+\end{corollary}
+
+\begin{leanexcerpt}{ToMathlib/Analysis/Polynomial/Wronskian.lean}
+theorem eval_wronskian_pos {m : ℕ} {a b : ℝ[X]} (ha : IsMonicOfDegree a (m + 1))
+    (hb : IsMonicOfDegree b m) (hbnd : b.roots.Nodup)
+    (hpencil : ∀ t : ℝ, (a - C t * b).roots.Nodup) (x : ℝ) :
+    0 < (Polynomial.wronskian b a).eval x := by
+\end{leanexcerpt}
+
+Applied to the one-root pencil, with \cref{lem:contraction-slope-simple} for the roots of $b_j$
+and \cref{lem:contraction-members-simple} for the members, this gives the sign that the whole
+chapter rests on.
+
+\begin{theorem}[The Wronskian of the one-root pencil]\label{thm:contraction-wronskian}
+Let $\alpha\in\R^{n+1}$ be simple and $q$ monic real-rooted of degree $n+1$, not a point mass.
+Then for every index $j$ and every $x\in\R$,
+\[
+  W(b_j,a_j)(x)=b_j(x)\,a_j'(x)-b_j'(x)\,a_j(x)>0 .
 \]
 \end{theorem}
 
-Some remarks that matter for the formalization.
-\begin{itemize}[leftmargin=2em]
-\item Hyperbolicity with respect to $e=(1,0,0)$ for a form with $h(e)=1$ means exactly: $h$ is
-  monic of degree $n$ in $x$, and $x\mapsto h(x,y,t)$ is real-rooted for all real $(y,t)$. This is
-  the form in which the hypothesis is verified for $h_w$ (\cref{prop:hw-hyperbolic}).
-\item No smoothness of the curve $V(h)$ is assumed. This is essential: the curves $C_w$ on the
-  split locus are unions of lines, hence singular, and the theorem is applied to them in the
-  equality direction of Theorem~1.1. Any proof that assumes a smooth curve does not suffice.
-\item Nothing is claimed about uniqueness of $(A,B)$, and the paper is careful to state
-  Theorem~1.1 for \emph{every} representation.
-\item The matrices are real symmetric, not merely Hermitian. Over $\C$ the statement with
-  Hermitian matrices is easier; the real symmetric version is the one needed, because the
-  off-diagonal energy in Theorem~1.1 is computed in an orthonormal eigenbasis of the real symmetric
-  $A$ and the Frobenius norm of the real symmetric $B$.
-\end{itemize}
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Frozen.lean}
+theorem eval_wronskian_pencil_pos (hα : Function.Injective α) (hq : RealRooted q)
+    (hqm : q.Monic) (hqn : q.natDegree = n + 1) (hpm : ∀ b : ℝ, q ≠ (X - C b) ^ (n + 1))
+    (x : ℝ) : 0 < (Polynomial.wronskian (pencilSlope q α j) (pencilConst q α j)).eval x := by
+\end{leanexcerpt}
+
+Here \lean{α}, \lean{q} and the index \lean{j} are section variables of the file
+(\lean{α : Fin (n + 1) → ℝ}, \lean{q : ℝ[X]}, \lean{j : Fin (n + 1)}). The degree of
+$W(b_j,a_j)$ is $2n$, which is even, as it must be for a real polynomial without real roots; the
+argument does not need to know this.
+
+\begin{example}[The Wronskians of the two running examples]\label{ex:contraction-wronskians}
+In degree two (\cref{ex:contraction-deg2}) put $s=\alpha_2+\mean\beta$, so $b_1=x-s$ and
+$a_1=x^2-(s+\mean\beta)x+\mean\beta s-c^2$. A two-line computation gives
+\[
+  W(b_1,a_1)=(x-s)(2x-s-\mean\beta)-\bigl(x^2-(s+\mean\beta)x+\mean\beta s-c^2\bigr)=(x-s)^2+c^2 .
+\]
+It is monic of degree $2$, and it is positive on $\R$ \emph{exactly} when $c\ne0$, that is, when
+$q$ is not a point mass: the hypothesis of \cref{thm:contraction-wronskian} cannot be weakened.
+For the cubic of \cref{ex:contraction-cubic}, with $a_2=x^3-4x^2-9x+12$ and
+$b_2=x^2-\frac83x-9$,
+\[
+  W(b_2,a_2)=x^4-\tfrac{16}3x^3-\tfrac{22}3x^2+48x+113,
+\]
+monic of degree $4$; its minimum on $\R$ is about $44.4$, attained near $x\approx-1.79$.
+\end{example}
+
+\begin{example}[The slope must be simple]\label{ex:contraction-slope-needed}
+The hypothesis on the roots of $b$ in \cref{lem:contraction-wronskian-rootless} is needed even
+when every member of the pencil is simple. Take $a=x^3-x$ and $b=x^2$. Every member
+$a-t\,b=x\,(x^2-tx-1)$ has three distinct real roots, since $x^2-tx-1$ has discriminant
+$t^2+4>0$ and does not vanish at $0$. Yet
+$W(b,a)=x^2(3x^2-1)-2x(x^3-x)=x^4+x^2$ vanishes at $x=0$, the double root of $b$. In the one-root
+pencil this situation cannot occur, by \cref{lem:contraction-slope-simple}.
+\end{example}
+
+\begin{remark}[Interlacing]\label{rem:contraction-hko}
+A reader who knows the theory of real-rooted polynomials will recognize the statement ``every
+real combination of $a$ and $b$ is real-rooted'' as the hypothesis of the
+Hermite--Kakeya--Obreschkoff theorem, which characterizes it by the interlacing of the roots of
+$a$ and $b$ \cite{RS02}; the constant sign of the Wronskian is another classical expression of
+interlacing. What the proof above needs is only one consequence --- the sign of $W$ --- and
+\cref{lem:contraction-wronskian-rootless} obtains it directly from the simplicity of the members,
+without ever locating the roots of $a$ and $b$ relative to each other.
+\end{remark}

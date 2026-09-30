@@ -1,77 +1,177 @@
-\subsection{Trace and Frobenius identities}\label{ssec:pencil-trace}
+\subsection{Laguerre's theorem}\label{ssec:walsh-laguerre-thm}
 
-For a Hermitian matrix $M$ over $\mathbb R$ or $\mathbb C$ with eigenvalues
-$\mu_1,\dots,\mu_n$ --- all real ---,
-$\tr(M^2)=\sum_i\mu_i^2=\norm M_F^2$, where $\norm M_F^2=\sum_{i,j}\abs{M_{ij}}^2$ is the
-squared Frobenius norm. For a Hermitian pencil this gives, as a polynomial identity in $t$,
-\begin{equation}\label{eq:trace-pencil}
-  \sum_i\gamma_i(t)^2=\tr\bigl((A+tB)^2\bigr)=\tr(A^2)+2t\tr(AB)+t^2\norm B_F^2,
-\end{equation}
-where $\gamma_i(t)$ are the eigenvalues of $A+tB$, i.e.\ the roots of the fiber at $(1,t)$. The
-paper's equation~(32) is the $t^2$-coefficient of this identity compared with the
-$t^2$-coefficient of the additivity identity~(31). The other ingredient is the orthogonal
-decomposition of a matrix into diagonal and off-diagonal parts:
-\begin{equation}\label{eq:diag-off}
-  \norm{\tilde B}_F^2=\sum_i\abs{\tilde B_{ii}}^2+\sum_{i\ne j}\abs{\tilde B_{ij}}^2 ,
-  \qquad \norm{\tilde B}_F=\norm{B}_F\ \text{ for }\tilde B=U^{\mathsf H}BU,\ U\text{ unitary}.
-\end{equation}
+\begin{theorem}[Laguerre's theorem for half-planes]\label{thm:walsh-laguerre}
+Let $\mathcal H=\mathcal H_{u,c}$ be an open half-plane, $n\ge1$, and $g\in\C[z]$ an
+$\mathcal H$-stable polynomial of degree at most $n$. For every $w\in\mathcal H$, the polar
+derivative $D^n_wg$ is $\mathcal H$-stable.
+\end{theorem}
 
-\begin{milestone}[label=ms:trace]{Trace identities}{FiniteFreeCurves/Curve/Pencil.lean}
-\begin{lstlisting}
-/-- Sum of squared eigenvalues equals `tr (M²)` for symmetric `M`. -/
-theorem sum_sq_sortedRoots_charpoly (hM : M.IsSymm) :
-    ∑ i, sortedRoots n M.charpoly i ^ 2 = (M * M).trace
-/-- The same for Hermitian `M` over `ℝ` or `ℂ`: the eigenvalues are the ordered
-roots of a real `P` whose complexification is the characteristic polynomial. -/
-theorem sum_sq_sortedRoots_eq_sum_normSq (hM : M.IsHermitian)
-    (hP : P.map (algebraMap ℝ 𝕜) = M.charpoly) :
-    ∑ i, sortedRoots n P i ^ 2 = ∑ i, ∑ j, ‖M i j‖ ^ 2
-/-- `tr (M²)` is the squared Frobenius norm of a symmetric `M`, which is invariant
-under orthogonal conjugation; the last two are the Hermitian forms. All `ToMathlib/`. -/
-theorem Matrix.IsSymm.trace_mul_self (hM : M.IsSymm) : (M * M).trace = ∑ i, ∑ j, M i j ^ 2
-theorem Matrix.sum_sq_apply_conj (hU : Uᵀ * U = 1) (B : Matrix n n R) :
-    ∑ i, ∑ j, (Uᵀ * B * U) i j ^ 2 = ∑ i, ∑ j, B i j ^ 2
-theorem Matrix.IsHermitian.sum_normSq_apply_eq_trace (hM : M.IsHermitian) :
-    algebraMap ℝ 𝕜 (∑ i, ∑ j, ‖M i j‖ ^ 2) = (M * M).trace
-theorem Matrix.sum_normSq_apply_conj (hU : Uᴴ * U = 1) (B : Matrix n n 𝕜) :
-    ∑ i, ∑ j, ‖(Uᴴ * B * U) i j‖ ^ 2 = ∑ i, ∑ j, ‖B i j‖ ^ 2
-/-- The off-diagonal energy of `B` in the eigenbasis `U` of `A`. -/
-noncomputable def offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) : ℝ :=
-  ∑ i, ∑ j ∈ Finset.univ.erase i, ‖(Uᴴ * B * U) i j‖ ^ 2
-theorem sum_sq_eq_diag_add_offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) :
-    ∑ i, ∑ j, ‖(Uᴴ * B * U) i j‖ ^ 2 = ∑ i, ‖(Uᴴ * B * U) i i‖ ^ 2 + offDiagEnergy U B
-theorem offDiagEnergy_nonneg (U B : Matrix (Fin n) (Fin n) 𝕜) : 0 ≤ offDiagEnergy U B
-theorem offDiagEnergy_eq_zero_iff (U B : Matrix (Fin n) (Fin n) 𝕜) :
-    offDiagEnergy U B = 0 ↔ ∀ i j, i ≠ j → (Uᴴ * B * U) i j = 0
-\end{lstlisting}
-\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:tomathlib}; Mathlib (\lean{Matrix.trace}, spectral theorem).}\\
-\statusdone{all of the above; the statements that name something of this project
-(\lean{sortedRoots}, \lean{offDiagEnergy}) in \file{FiniteFreeCurves/Curve/Pencil.lean}, and
-the ones that name only Mathlib's matrices in \file{ToMathlib/}: $\tr(A^k)=\sum\mu_i^k$ for
-Hermitian $A$ (\lean{Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow}),
-$\tr(M^{\mathsf T}M)=\sum M_{ij}^2$ (\lean{Matrix.trace_transpose_mul_self}), its symmetric
-form (\lean{Matrix.IsSymm.trace_mul_self}) and its invariance under $U^{\mathsf T}(\cdot)U$ in
-both shapes (\lean{Matrix.trace_transpose_mul_self_conj}, \lean{Matrix.sum_sq_apply_conj}). The
-first draft planned all of them here; the code review of the session moved the last two out,
-where the first three had already gone. \file{records/20260921_131407} (H6) added the
-Hermitian half --- the four statements with $\norm\cdot$ and $U^{\mathsf H}$, in
-\file{ToMathlib/LinearAlgebra/Matrix/Trace.lean} and the new
-\file{ToMathlib/Analysis/Matrix/Normed.lean} --- and generalized \lean{offDiagEnergy} and the
-three statements about it from $\mathbb R$ to an \lean{RCLike} field, which is what lets one
-defect identity serve the real symmetric and the Hermitian pencil
-alike}{records/20260917_145632}
-\end{milestone}
+\begin{leanexcerpt}{Walsh/Laguerre.lean}
+theorem HalfPlaneStable.polar {u : ℂ} {c : ℝ} {g : ℂ[X]} (hg : HalfPlaneStable u c g) {n : ℕ}
+    (hn : 1 ≤ n) (hdeg : g.natDegree ≤ n) {w : ℂ} (hw : c < (u * w).im) :
+    HalfPlaneStable u c (Walsh.polar n w g) := by
+\end{leanexcerpt}
 
-The first lemma is where the spectral theorem is used: $M=U\diag(\mu)U^{\mathsf T}$ gives
-$\tr(M^k)=\sum\mu_i^k$ for every $k$ (Mathlib has the case $k=1$,
-\lean{Matrix.IsHermitian.trace_eq_sum_eigenvalues}; the general case is the same proof, since
-\lean{conjStarAlgAut} is an algebra automorphism, and is the \file{ToMathlib/} lemma), and the
-roots of the characteristic polynomial are the $\mu_i$
-(\lean{Matrix.IsHermitian.roots_charpoly_eq_eigenvalues}), so the sorted root vector lists them
-(\lean{univ_val_map_sortedRoots}).
+In words: if all roots of $g$ lie in the closed half-plane $\C\setminus\mathcal H$ and the pole $w$
+lies in the open half-plane $\mathcal H$, then all roots of $D^n_wg$ lie in $\C\setminus\mathcal H$
+too. This is the half-plane case of Laguerre's classical theorem on polar derivatives, which is
+usually stated for arbitrary circular regions \cite{Mar66,RS02}. The proof reduces it to a
+statement about a sum of reciprocals, which in turn is a statement about a disk.
 
-One more declaration was added to \file{Curve/Pencil.lean} later, in
-\file{records/20260919_091713}: \lean{splitsIntoLines_of_offDiagEnergy_eq_zero}, the forward half
-of the splitting criterion of Theorem~1.1. It belongs to Milestone~\ms{ms:defect-split} and is
-listed there (\cref{ssec:defect-lean}); it is in this file because it says only that a pencil
-with vanishing off-diagonal energy is simultaneously diagonalized, with no convolution in it.
+\paragraph{The disk.} For $d>0$ let
+\[
+  \mathcal D_d=\{s\in\C:\ d\,\abs s^2+\operatorname{Im}s\le0\}.
+\]
+Writing $s=x+iy$, the condition is $x^2+\bigl(y+\tfrac1{2d}\bigr)^2\le\tfrac1{4d^2}$: $\mathcal D_d$
+is the closed disk of radius $\frac1{2d}$ centered at $-\frac i{2d}$. It touches the real axis at
+$0$, which belongs to it.
+
+\begin{lemma}[Inversion]\label{lem:walsh-inversion}
+Let $d>0$ and $v\in\C$, $v\ne0$. Then $1/v\in\mathcal D_d$ if and only if
+$\operatorname{Im}v\ge d$.
+\end{lemma}
+
+\begin{proof}
+For $s=1/v=\bar v/\abs v^2$ we have $\abs s^2=1/\abs v^2$ and
+$\operatorname{Im}s=-\operatorname{Im}v/\abs v^2$, so
+$d\abs s^2+\operatorname{Im}s=(d-\operatorname{Im}v)/\abs v^2$.
+\end{proof}
+
+So the inversion $v\mapsto1/v$ maps the closed half-plane $\{\operatorname{Im}v\ge d\}$ into the
+disk $\mathcal D_d$, and every point $t\ne0$ with $\operatorname{Im}t<d$ outside it
+(\cref{fig:walsh-disk}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05, every node/.style={font=\footnotesize}]
+  % left panel: the half-plane Im v >= d, d = 1/2
+  \fill[blue!8] (-1.5,0.5) rectangle (2.1,2.3);
+  \draw[->] (-1.6,0) -- (2.2,0) node[right]{$\operatorname{Re}$};
+  \draw[->] (0,-0.4) -- (0,2.4) node[above]{$\operatorname{Im}$};
+  \draw[blue!70!black, thick] (-1.5,0.5) -- (2.1,0.5) node[right]{$d$};
+  \foreach \p/\l in {(-0.8,1.2)/v_1,(0.5,0.9)/v_2,(1.5,2.0)/v_3}
+    {\fill \p circle (1.3pt); \node[above right] at \p {$\l$};}
+  \fill[red!70!black] (0.3,0.25) circle (1.3pt) node[below right]{$t$};
+  \node at (0.3,-0.75) {$\{\operatorname{Im}v\ge d\}$};
+  % right panel: the disk D_d, centre -i, radius 1
+  \begin{scope}[xshift=5.3cm, yshift=1.6cm]
+    \draw[->] (-1.4,0) -- (2.5,0) node[right]{$\operatorname{Re}$};
+    \draw[->] (0,-2.2) -- (0,0.6) node[above]{$\operatorname{Im}$};
+    \fill[blue!8] (0,-1) circle (1);
+    \draw[blue!70!black, thick] (0,-1) circle (1);
+    \foreach \p/\l in {(-0.385,-0.577)/s_1,(0.472,-0.849)/s_2,(0.24,-0.32)/s_3}
+      {\fill \p circle (1.3pt); \node[left] at \p {$\l$};}
+    \fill (0.109,-0.582) circle (1.3pt);
+    \node[right] at (0.12,-0.6) {$\sigma/3$};
+    \fill[red!70!black] (1.967,-1.639) circle (1.3pt) node[right]{$1/t$};
+    \node at (0.2,-2.35) {$\mathcal D_d$};
+  \end{scope}
+  \draw[->, gray] (2.4,1.2) to[bend left=15] node[above]{$v\mapsto1/v$} (3.7,1.2);
+\end{tikzpicture}
+\caption{The inversion $v\mapsto1/v$ for $d=\tfrac12$. The points $v_i$ of the closed half-plane
+$\{\operatorname{Im}v\ge d\}$ go to points $s_i=1/v_i$ of the disk $\mathcal D_d$; their average
+$\sigma/3$ stays in the disk, since the disk is convex. A point $t$ below the line goes to a point
+$1/t$ outside the disk.}\label{fig:walsh-disk}
+\end{figure}
+
+The only property of $\mathcal D_d$ that the proof uses is its convexity: an average of points of
+the disk lies in the disk. The library states this as an inequality about sums.
+
+\begin{lemma}[The mean of points of the disk]\label{lem:walsh-disk-sum}
+Let $d>0$ and let $s_1,\dots,s_m\in\mathcal D_d$, with sum $\sigma$. Then
+$d\,\abs\sigma^2+m\operatorname{Im}\sigma\le0$.
+\end{lemma}
+
+\begin{leanexcerpt}{Walsh/Laguerre.lean}
+theorem normSq_sum_add_card_mul_im_sum_le {d : ℝ} (hd : 0 < d) (T : Multiset ℂ)
+    (hT : ∀ s ∈ T, d * Complex.normSq s + s.im ≤ 0) :
+    d * Complex.normSq T.sum + T.card * T.sum.im ≤ 0 := by
+\end{leanexcerpt}
+
+Here \decl{Complex.normSq} is $\abs s^2$, and the points form a multiset \lean{T} (a point may
+occur several times, as a repeated root will). For $m\ge1$, dividing by $m^2$ turns the
+inequality into $d\abs{\sigma/m}^2+\operatorname{Im}(\sigma/m)\le0$, that is, $\sigma/m\in\mathcal
+D_d$: the mean of the points is in the disk, which is convexity.
+
+\begin{proof}
+Induction on $m$. For $m=0$, $\sigma=0$, and for $m=1$ the claim is the hypothesis
+$s_1\in\mathcal D_d$. For the step, let $\sigma$ be the sum of $m\ge1$ points
+with $A=d\abs\sigma^2+m\operatorname{Im}\sigma\le0$, and add a point $s$ with
+$B=d\abs s^2+\operatorname{Im}s\le0$. Expanding $\abs{\sigma+s}^2$ gives the identity
+\[
+  m\bigl(d\,\abs{\sigma+s}^2+(m+1)\operatorname{Im}(\sigma+s)\bigr)
+  =(m+1)A+m(m+1)B-d\,\abs{\sigma-ms}^2,
+\]
+whose right-hand side is $\le0$. (The library's proof hands exactly the squares
+$(m\operatorname{Re}s-\operatorname{Re}\sigma)^2$ and $(m\operatorname{Im}s-\operatorname{Im}\sigma)^2$
+to the tactic \lean{nlinarith}.)
+\end{proof}
+
+\begin{proposition}[The core inequality]\label{prop:walsh-core}
+Let $u\in\C$, $d>0$, $1\le n$, and let $v_1,\dots,v_m$ ($m\le n$) and $t$ be complex numbers with
+$\operatorname{Im}(uv_i)\ge d$ for all $i$ and $\operatorname{Im}(ut)<d$. Then
+\[
+  t\sum_{i=1}^m\frac1{v_i}\ne n .
+\]
+\end{proposition}
+
+\begin{leanexcerpt}{Walsh/Laguerre.lean}
+theorem natCast_ne_mul_sum_inv {u : ℂ} {d : ℝ} (hd : 0 < d) {S : Multiset ℂ}
+    (hS : ∀ v ∈ S, d ≤ (u * v).im) {t : ℂ} (ht : (u * t).im < d) {n : ℕ} (hn : 1 ≤ n)
+    (hcard : S.card ≤ n) : (n : ℂ) ≠ t * (S.map (·⁻¹)).sum := by
+\end{leanexcerpt}
+
+The points $v_i$ form the multiset \lean{S}, the bound $m\le n$ is \lean{hcard}, and
+\lean{(S.map (·⁻¹)).sum} is $\sum_i1/v_i$.
+
+\begin{proof}
+Suppose $n=t\sum_i1/v_i$. If $u=0$, no $v_i$ can satisfy $\operatorname{Im}(0)\ge d>0$, so $m=0$,
+the sum is empty, and $n=0$, a contradiction. Let $u\ne0$. Multiplying and dividing by $u$,
+\[
+  n=\tau\sigma,\qquad \tau=ut,\quad \sigma=\sum_{i=1}^ms_i,\quad s_i=\frac1{uv_i}.
+\]
+By \cref{lem:walsh-inversion}, each $s_i$ lies in $\mathcal D_d$, because
+$\operatorname{Im}(uv_i)\ge d$. By \cref{lem:walsh-disk-sum},
+$d\abs\sigma^2+m\operatorname{Im}\sigma\le0$; in particular $\operatorname{Im}\sigma\le0$, so the
+inequality survives when $m$ is replaced by the larger number $n$:
+$d\abs\sigma^2+n\operatorname{Im}\sigma\le0$, that is, $\sigma/n\in\mathcal D_d$. (Geometrically,
+$\sigma/n$ is a convex combination of the $s_i$ and of the point $0\in\mathcal D_d$.) On the other
+hand $\tau\ne0$, since $n\ne0$, and $\sigma/n=1/\tau$ with $\operatorname{Im}\tau<d$, so
+$\sigma/n\notin\mathcal D_d$ by \cref{lem:walsh-inversion}. This is a contradiction. The library
+performs the last step by computing: $n=\tau\sigma$ gives $\abs\sigma^2\abs\tau^2=n^2$ and
+$\operatorname{Im}\sigma\cdot\abs\tau^2=-n\operatorname{Im}\tau$, so
+$(d\abs\sigma^2+n\operatorname{Im}\sigma)\abs\tau^2=n^2(d-\operatorname{Im}\tau)>0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:walsh-laguerre}]
+First, $D^n_wg\ne0$: at the point $w$ itself, $D^n_wg(w)=n\,g(w)$, and $g(w)\ne0$ because
+$w\in\mathcal H$ and $g$ is stable. Next, suppose that $D^n_wg(\zeta)=0$ for some $\zeta\in\mathcal
+H$; we derive a contradiction. Factor $g$ as in \eqref{eq:walsh-factor}, with $m=\deg g\le n$
+roots $\rho_i$, all satisfying $\operatorname{Im}(u\rho_i)\le c$ because $g$ is stable. Then
+$g(\zeta)\ne0$, so $\zeta\ne\rho_i$ for all $i$, and the product rule gives the logarithmic
+derivative
+\[
+  g'(\zeta)=g(\zeta)\sum_{i=1}^m\frac1{\zeta-\rho_i}
+\]
+(\decl{Polynomial.Splits.eval_derivative}). The equation $D^n_wg(\zeta)=0$ reads
+$n\,g(\zeta)=(\zeta-w)\,g'(\zeta)$; dividing by $g(\zeta)\ne0$,
+\[
+  n=(\zeta-w)\sum_{i=1}^m\frac1{\zeta-\rho_i}.
+\]
+Apply \cref{prop:walsh-core} with $d=\operatorname{Im}(u\zeta)-c$, which is positive because
+$\zeta\in\mathcal H$, with $v_i=\zeta-\rho_i$ and $t=\zeta-w$. The hypotheses hold:
+\[
+  \operatorname{Im}(uv_i)=\operatorname{Im}(u\zeta)-\operatorname{Im}(u\rho_i)\ge
+  \operatorname{Im}(u\zeta)-c=d,\qquad
+  \operatorname{Im}(ut)=\operatorname{Im}(u\zeta)-\operatorname{Im}(uw)<\operatorname{Im}(u\zeta)-c=d,
+\]
+the first because $\rho_i\notin\mathcal H$, the second because $w\in\mathcal H$; and $m\le n$. So
+$n\ne(\zeta-w)\sum_i1/(\zeta-\rho_i)$, a contradiction.
+\end{proof}
+
+The geometry behind the proof is worth a sentence. Rotate so that $\mathcal H$ is the half-plane
+above a horizontal line. Seen from a point $\zeta$ of $\mathcal H$, every root $\rho_i$ lies at
+least $d$ below $\zeta$, while the pole $w$ lies less than $d$ below it. The equation
+$n=(\zeta-w)\sum_i1/(\zeta-\rho_i)$ would say that $1/(\zeta-w)$ is the average of the
+$1/(\zeta-\rho_i)$ (padded with zeros up to $n$ terms), and inversion turns ``at least $d$ below''
+into ``inside a disk'' and ``less than $d$ below'' into ``outside it''.

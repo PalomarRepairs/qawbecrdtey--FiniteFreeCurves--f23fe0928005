@@ -1,0 +1,110 @@
+\subsection{Trace identities and the off-diagonal energy}\label{ssec:curve-offdiag}
+
+The \term{Frobenius norm} of a matrix $M$ over $\Bbbk$ is $\norm M_F=\bigl(\sum_{i,j}\abs{M_{ij}}^2\bigr)^{1/2}$,
+the Euclidean norm of $M$ viewed as a vector of $n^2$ entries. Two facts about it are used.
+
+\emph{First}, for a Hermitian $M$ with (real) eigenvalues $\mu_1,\dots,\mu_n$,
+\begin{equation}\label{eq:curve-trace}
+  \sum_i\mu_i^2=\tr(M^2)=\tr(M^{\mathsf H}M)=\norm M_F^2 .
+\end{equation}
+The first equality is the spectral theorem ($M^2=U\diag(\mu_i^2)U^{\mathsf H}$ and the trace is
+invariant under conjugation), the second is $M^{\mathsf H}=M$, and the third is the computation
+$\tr(M^{\mathsf H}M)=\sum_{i,j}\overline{M_{ji}}M_{ji}$. In the library the eigenvalues appear as the
+ordered roots of a real polynomial whose image in $\Bbbk[x]$ is the characteristic polynomial,
+exactly as in the velocity theorem.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Pencil.lean}
+theorem sum_sq_sortedRoots_eq_sum_normSq {M : Matrix (Fin n) (Fin n) 𝕜} (hM : M.IsHermitian)
+    {P : ℝ[X]} (hP : P.map (algebraMap ℝ 𝕜) = M.charpoly) :
+    ∑ i, sortedRoots n P i ^ 2 = ∑ i, ∑ j, ‖M i j‖ ^ 2 := by
+-- ⋯
+theorem sum_sq_sortedRoots_charpoly {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm) :
+    ∑ i, sortedRoots n M.charpoly i ^ 2 = (M * M).trace := by
+\end{leanexcerpt}
+
+Applied to the pencil $A+tB$ with $A,B$ Hermitian and $t$ real, \eqref{eq:curve-trace} gives an
+identity between a sum over the moving eigenvalues and a quadratic polynomial in $t$:
+\begin{equation}\label{eq:curve-trace-pencil}
+  \sum_i\lambda_i(A+tB)^2=\norm{A+tB}_F^2=\norm A_F^2+2t\tr(AB)+t^2\norm B_F^2 .
+\end{equation}
+Its $t^2$-coefficient is the squared Frobenius norm of $B$, and this is how Theorem~1.1 computes
+$\norm B_F$ without knowing $B$ (\cref{sec:defect-thm}).
+
+\emph{Second}, the Frobenius norm is invariant under unitary conjugation:
+$\norm{U^{\mathsf H}BU}_F=\norm B_F$ if $U^{\mathsf H}U=I$, because
+$\norm M_F^2=\tr(M^{\mathsf H}M)$ and $\tr\bigl(U^{\mathsf H}B^{\mathsf H}UU^{\mathsf H}BU\bigr)
+=\tr\bigl(B^{\mathsf H}B\,UU^{\mathsf H}\bigr)=\tr(B^{\mathsf H}B)$.
+
+\begin{leanexcerpt}{ToMathlib/Analysis/Matrix/Normed.lean}
+theorem sum_normSq_apply_conj {U : Matrix n n 𝕜} (hU : Uᴴ * U = 1) (B : Matrix n n 𝕜) :
+    ∑ i, ∑ j, ‖(Uᴴ * B * U) i j‖ ^ 2 = ∑ i, ∑ j, ‖B i j‖ ^ 2 :=
+\end{leanexcerpt}
+
+In the basis $U$, the squared Frobenius norm of $\tilde B=U^{\mathsf H}BU$ splits into the
+contribution of the diagonal and that of the off-diagonal entries.
+
+\begin{definition}[Off-diagonal energy]\label{def:curve-offdiag}
+For $n\times n$ matrices $U,B$ over $\Bbbk$, the \term{off-diagonal energy} of $B$ in the basis
+$U$ is
+\[
+  \sum_{i\ne j}\bigl\lvert(U^{\mathsf H}BU)_{ij}\bigr\rvert^2 .
+\]
+When $U$ is an orthonormal eigenbasis of $A$, this is the paper's $\norm{\off_A(B)}_F^2$, the
+squared Frobenius norm of the off-diagonal part of $B$ written in an eigenbasis of $A$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Pencil.lean}
+noncomputable def offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) : ℝ :=
+  ∑ i, ∑ j ∈ univ.erase i, ‖(Uᴴ * B * U) i j‖ ^ 2
+-- ⋯
+theorem sum_sq_eq_diag_add_offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) :
+    ∑ i, ∑ j, ‖(Uᴴ * B * U) i j‖ ^ 2
+      = ∑ i, ‖(Uᴴ * B * U) i i‖ ^ 2 + offDiagEnergy U B := by
+-- ⋯
+theorem offDiagEnergy_eq_zero_iff (U B : Matrix (Fin n) (Fin n) 𝕜) :
+    offDiagEnergy U B = 0 ↔ ∀ i j, i ≠ j → (Uᴴ * B * U) i j = 0 := by
+\end{leanexcerpt}
+
+The energy is nonnegative (\decl{offDiagEnergy_nonneg}), being a sum of squares, and it vanishes
+exactly when $U^{\mathsf H}BU$ is diagonal. The definition names $U$, not $A$: the matrix $A$
+enters only through the hypotheses that $U$ diagonalizes it. When $A$ has distinct eigenvalues the
+choice of $U$ does not matter: an orthonormal eigenbasis is then unique up to the order of its
+vectors and a factor of modulus one on each, and neither changes the multiset of moduli of the
+off-diagonal entries of $U^{\mathsf H}BU$.
+
+The energy measures how far $B$ is from commuting with $A$. When it is zero, the pencil is
+diagonal in the basis $U$ and its form splits; this is the forward half of the splitting
+criterion in Theorem~1.1, eq.~(34) of the paper.
+
+\begin{proposition}[{\paper{eq.~(34)}}]\label{prop:curve-offdiag-split}
+Let $A,B$ be $n\times n$ matrices over $\Bbbk$ with $B$ Hermitian, representing a family $h$ over
+$\Bbbk$. Let $U^{\mathsf H}U=I$ and $U^{\mathsf H}AU=\diag(\gamma)$ with $\gamma$ real. If the
+off-diagonal energy of $B$ in the basis $U$ is zero, then $h$ splits into $n$ lines:
+$h(\cdot\,,y,t)=\prod_i(x-y\gamma_i-tz_i)$ with $z_i=(U^{\mathsf H}BU)_{ii}$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Pencil.lean}
+theorem splitsIntoLines_of_offDiagEnergy_eq_zero (hB : B.IsHermitian)
+    (hrep : RepresentsOver 𝕜 A B h) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) (h0 : offDiagEnergy U B = 0) :
+    SplitsIntoLines n h := by
+\end{leanexcerpt}
+
+\begin{proof}
+$U^{\mathsf H}BU$ is Hermitian, so its diagonal entries $z_i$ are real, and it has no off-diagonal
+entries, so $U^{\mathsf H}BU=\diag(z)$. Then $U^{\mathsf H}(yA+tB)U=\diag(y\gamma+tz)$ for all real
+$y,t$, and conjugation does not change the characteristic polynomial:
+$\det(xI-yA-tB)=\prod_i(x-y\gamma_i-tz_i)$, the image of $P_{y\gamma+tz}$ in $\Bbbk[x]$. Since
+$(A,B)$ represents $h$ over $\Bbbk$ and $\R[x]\to\Bbbk[x]$ is injective,
+$h(\cdot\,,y,t)=P_{y\gamma+tz}$.
+\end{proof}
+
+\begin{example}\label{ex:curve-lorentz-energy}
+For the symmetric Lorentz pencil of \cref{ex:curve-lorentz-pencil}, an increasingly ordered
+eigenbasis of $A=\diag(1,-1)$ is $U=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$,
+with $U^{\mathsf T}AU=\diag(-1,1)$ and $U^{\mathsf T}BU=B=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$.
+The velocities of the eigenvalues $\mp\sqrt{1+t^2}$ of $A+tB$ at $t=0$ are the diagonal
+entries $0,0$; the off-diagonal energy is $1^2+1^2=2$, consistent with the fact that the Lorentz
+conic does not split (\cref{ex:curve-split-conic}); and \eqref{eq:curve-trace-pencil} reads
+$2(1+t^2)=2+2t^2$.
+\end{example}

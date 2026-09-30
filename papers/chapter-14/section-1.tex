@@ -1,12 +1,14 @@
-\section{The theorem}\label{sec:hv-thm}
+\section{The one-sided Jacobian is positive and doubly stochastic}\label{sec:contraction-jacobian}
 
-Theorem~1.1 rests on one external theorem from real algebraic geometry. This chapter states it
-precisely, explains what the project needs from it, fixes the single Lean declaration through
-which it is used, and surveys the known proofs with a recommendation for the one to formalize. The
-subproject lives in the top-level directory \file{HeltonVinnikov/}, a sibling of the main library
-\file{FiniteFreeCurves/} (\cref{ssec:intro-subprojects}), and, by the user's decision, was to be
-\emph{proved eventually}, not assumed permanently; it is proved, the last of its inputs in
-\file{records/20260922_013530}.
+This section proves \paper{Theorem 5.1}. The plan has three steps. First
+(\cref{ssec:contraction-pencil}) we move a single root of the first input and observe that the
+output polynomial moves along a straight line in the space of polynomials, a \emph{pencil}
+$a_j-t\,b_j$. Second (\cref{ssec:contraction-wronskian}) we show, with Fujie's theorem, that
+every member of this pencil has simple roots, and deduce that the Wronskian $b_ja_j'-b_j'a_j$ is
+strictly positive on the whole real line. Third (\cref{ssec:contraction-thm51}) we identify the
+entries of $E$ by implicit differentiation, $E_{ij}=W(\gamma_i)/r'(\gamma_i)^2$, which is
+positive, and obtain the row and column sums from translation covariance and from the sum of
+the roots.
 
 \input{chapter-14/section-1/subsection-1}
 \input{chapter-14/section-1/subsection-2}

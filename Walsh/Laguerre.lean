@@ -14,8 +14,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Laguerre's theorem for half-planes
 
-The one-variable ingredient of the Grace–Walsh–Szegő induction (book, chapter on Walsh's
-theorem, §"The Grace–Walsh–Szegő route"). Half-planes are written as
+The one-variable ingredient of the Grace–Walsh–Szegő induction (book, ch. 5). Half-planes are
+written as
 
   `{z | c < (u * z).im}`,
 

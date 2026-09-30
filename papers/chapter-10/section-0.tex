@@ -1,0 +1,39 @@
+% Chapter 10 overview: ternary forms, hyperbolic curves and determinantal pencils.
+
+Parts~II and~III studied the root map $\Omega(\alpha,\beta)$ one configuration at a time. The idea
+of the paper is to let the inputs move: the roots of $P_\alpha$ travel along the straight lines
+$\alpha+tu$, those of $P_\beta$ along $\beta+tv$, and at each time $t$ we convolve. The output
+roots $\Omega(\alpha+tu,\beta+tv)$ then trace $n$ paths in the $(t,x)$-plane, and these paths are
+the real points of a plane algebraic curve, the \emph{finite free curve} $C_w$ of the direction
+$w=u\oplus v$. This chapter introduces that curve and the two pieces of classical mathematics the
+paper brings to bear on it: hyperbolicity, which is what Walsh's theorem says about the curve, and
+determinantal representations $\det(xI-yA-tB)$, which are what the Helton--Vinnikov theorem
+provides. The next chapter combines them into the matrix defect identity, the paper's
+Theorem~1.1 (\cref{thm:defect}).
+
+No projective geometry is assumed. \Cref{sec:curve-forms} explains homogeneous polynomials in
+three variables, the real projective plane and its lines, and hyperbolicity in the direction
+$e=(1,0,0)$; it then describes how the library encodes a ternary form, namely as a family
+$\R\to\R\to\R[X]$ of univariate polynomials with the predicates \decl{IsMonicTernaryForm} and
+\decl{HyperbolicFamily}, and what it means for such a form to split into lines.
+\Cref{sec:curve-hw} defines the curve polynomial
+$h_w(x,y,t)=(P_{y\alpha+tu}\ffc P_{y\beta+tv})(x)$ and the curve $C_w\subset\PP^2$, and proves
+that $h_w$ is a monic ternary form that is hyperbolic in the $x$-direction. \Cref{sec:curve-pencil}
+is linear algebra: determinantal representations, why a symmetric pencil is hyperbolic, the
+velocity of a simple eigenvalue of a one-parameter pencil (the Hellmann--Feynman formula), trace
+identities, and the off-diagonal energy that appears on the right-hand side of Theorem~1.1.
+\Cref{sec:curve-hv} states the Helton--Vinnikov theorem, which gives every hyperbolic ternary form
+a real symmetric determinantal representation, and its Hermitian relative, with an outline of the
+proofs that Part~VII gives in full.
+
+From earlier chapters we need: the convolution $\ffc$ and its coefficient formula
+(\cref{def:conv}), with its behavior under dilation (\cref{prop:conv-dilation}); root vectors
+$P_\alpha$ and sorted roots $\lambda(p)$ (\cref{def:poly-rootpoly,def:poly-sortedroots}); Walsh's
+theorem (\cref{thm:walsh}), which is what makes $h_w$ hyperbolic; and the theorem on the smooth
+dependence of simple roots on the coefficients (\cref{thm:poly-smooth-roots}), which is behind the
+eigenvalue velocity formula. The root map $\Omega$ (\cref{def:rootmap}) appears only to interpret
+the curve.
+
+Nothing in this chapter depends on the Helton--Vinnikov theorem except its own statement in
+\cref{sec:curve-hv}. The theorem and its Hermitian relative are used in \cref{ch:defect}, and
+through the matrix defect in \cref{ch:split,ch:equality,ch:geometry}.

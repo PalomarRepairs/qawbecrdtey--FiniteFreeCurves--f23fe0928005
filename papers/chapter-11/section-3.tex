@@ -1,4 +1,42 @@
-\section{The discriminant and the entropy criterion}\label{sec:geom-disc}
+\section{A matrix proof of the Stam inequality}\label{sec:defect-stam}
+
+The defect identity is an equality whose right-hand side is a sum of squares. On separately
+centered directions it therefore says that the Jacobian of the root map is a contraction, and score
+transport turns a contraction into an information inequality. This is the paper's Corollary~3.2,
+a matrix-analytic proof of the finite free Stam inequality of Garza-Vargas, Srivastava and Stier
+\cite{GVSS26}; as the paper notes, such a proof answers a question raised in
+\cite[Section~5, footnote~2]{GVSS26}.
+\Cref{ssec:defect-contraction} proves the contraction and the weighted inequality, and
+\cref{ssec:defect-stam-proof} derives the Stam inequality for all real-rooted inputs.
 
 \input{chapter-11/section-3/subsection-1}
 \input{chapter-11/section-3/subsection-2}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item The matrix defect $\norm w^2-\norm{Jw}^2+2n\,\mean u\,\mean v$ is \decl{defect}; it only sees
+    the separately centered part of $w$ (\cref{sec:defect-thm}).
+  \item Paper eq.~(9): $h_w$ has a real symmetric determinantal representation, whose first
+    matrix has the output roots as eigenvalues (\decl{exists_symm_pencil},
+    \decl{exists_represents_and_eigenbasis}, by the Helton--Vinnikov theorem), and a Hermitian one
+    (\decl{exists_herm_pencil}, by its Hermitian relative).
+  \item Paper eq.~(10): for every such representation and every ordered eigenbasis of the first
+    matrix, the defect is the off-diagonal energy of the second
+    (\decl{defect_eq_offDiagEnergy}; Hermitian form
+    \decl{defect_eq_offDiagEnergy_of_representsOver}). The proof compares two computations of the
+    velocity of the output (\decl{diag_eq_jacobian}) and two computations of its second moment,
+    through second differences (\decl{sum_sq_rootMap_second_difference},
+    \decl{trace_mul_self_eq_of_represents}), all in \file{FiniteFreeCurves/Curve/Defect.lean}.
+  \item The defect is nonnegative (\decl{defect_nonneg}) and vanishes exactly when $h_w$ splits
+    into lines (\decl{defect_eq_zero_iff}); both are proved from the Hermitian pencil, as are
+    all their consequences (\cref{tab:defect-dependencies}).
+  \item Paper Example~3.1 is \decl{curvePoly_quadratic} and \decl{represents_quadratic}
+    (\cref{sec:defect-example}).
+  \item Paper Corollary~3.2: the Jacobian contracts directions whose first half is centered
+    (\decl{sum_sq_jacobian_le}), the weighted score inequality (\decl{weighted_score_contraction}),
+    the mixed case (\decl{invFisher_le_invFisher_rootMap}) and the finite free Stam inequality for
+    all root vectors, with no hypothesis (\decl{stam}), in
+    \file{FiniteFreeCurves/Curve/Stam.lean} (\cref{sec:defect-stam}).
+\end{itemize}

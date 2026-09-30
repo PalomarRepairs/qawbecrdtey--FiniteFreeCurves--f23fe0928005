@@ -1,0 +1,49 @@
+\subsection{Two permutations}\label{ssec:geom-perms}
+
+If a singular real fiber exists, list its distinct output roots increasingly and let
+$(r_1,\dots,r_{\kappa})$ be their multiplicities (singletons included), an ordered composition of
+$n$. Put $N_j=r_1+\dots+r_j$, $N_0=0$, and define (paper eq.~(90))
+\[
+  \sigma_{\mathrm{rev}}(i)=n+1-i,\qquad
+  \sigma_{\mathrm{blk}}(i)=N_{j-1}+N_j+1-i\quad\text{if }N_{j-1}<i\le N_j .
+\]
+$\sigma_{\mathrm{rev}}$ reverses the whole list and $\sigma_{\mathrm{blk}}$ reverses each block;
+with no singular fiber $\sigma_{\mathrm{blk}}=\mathrm{id}$. The paper's rule: \emph{the real
+covering is computed by reversing each block, then reversing everything}; the cycle lengths of
+$\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ are the covering degrees. In degree four,
+$(2,1,1)$ gives the four-cycle $(1324)$ and $(1,2,1)$ gives $(14)$ with two fixed points.
+
+This is pure combinatorics of permutations and is formalized as such. An ordered composition of
+$n$ is Mathlib's \lean{Composition}, which carries exactly the data above: \lean{blocks},
+\lean{blocksFun}, \lean{length}, the partial sums \lean{sizeUpTo} (the $N_j$) and the block
+index \lean{index} of a label. Lean counts from zero, so the two permutations are
+$i\mapsto n-1-i$ and $i\mapsto N_{j-1}+N_j-1-i$; the second is an involution, which is how it is
+built.
+
+\begin{milestone}[label=ms:reversal]{The two reversals}{FiniteFreeCurves/Geometry/Covering.lean}
+\begin{lstlisting}
+/-- Block reversal for a composition (paper eq. (90), 0-indexed). -/
+def blockReversal (c : Composition n) : Equiv.Perm (Fin n)
+theorem blockReversal_apply (c : Composition n) (i : Fin n) :
+    (blockReversal c i : ℕ)
+      = c.sizeUpTo (c.index i) + c.sizeUpTo ((c.index i : ℕ) + 1) - 1 - (i : ℕ)
+
+/-- The real monodromy permutation `σ_rev σ_blk`; full reversal is Mathlib's `Fin.revPerm`. -/
+def monodromy (c : Composition n) : Equiv.Perm (Fin n) := Fin.revPerm * blockReversal c
+\end{lstlisting}
+\deps{Mathlib's \lean{Composition} and \lean{Equiv.Perm.cycleType}.}\\
+\statusdone{\lean{blockReversal}, \lean{monodromy} and their computation lemmas in
+\file{FiniteFreeCurves/Geometry/Covering.lean}, unconditional}{records/20260921_043053}
+\end{milestone}
+
+\begin{leannote}
+The book's first draft planned a bespoke \lean{Composition'} structure. Mathlib's
+\lean{Composition} is that structure, with the partial sums and the block index already proved,
+so it is used instead --- the project's standing rule, ``use Mathlib's definition whenever one
+exists''.
+
+The degree-four examples cannot be settled by \lean{decide}: \lean{Composition.index} is defined
+through \lean{Nat.find} and \lean{Equiv.Perm.cycleFactorsAux} through well-founded recursion, and
+the kernel reduces neither. They are proved by identifying the permutation with an explicit
+cycle, \lean{List.formPerm}, whose support and cycle type Mathlib computes.
+\end{leannote}

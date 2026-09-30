@@ -2,8 +2,10 @@
 paths:
   - "HeltonVinnikov/**"
   - "HeltonVinnikov.lean"
-  - "papers/chapter-14/**"
-  - "papers/chapter-15/section-1/subsection-3.tex"
+  - "papers/chapter-18/**"
+  - "papers/chapter-19/**"
+  - "papers/chapter-20/**"
+  - "papers/chapter-21/**"
   - "ToMathlib/LinearAlgebra/SesquilinearForm/**"
   - "ToMathlib/LinearAlgebra/BilinearForm/**"
   - "ToMathlib/RingTheory/LaurentSeries.lean"
@@ -87,7 +89,8 @@ split case is `represents_diagonal_of_splitsIntoLines`).
   corollary itself is `isNarrowSquare_of_forall_even` (`ToMathlib/…/NarrowClassGroup.lean`; "real
   prime" = `-1` not a square in the residue field; the converse is not formalized).
 - `ms:hv-main` `Main.lean`: `hanselka_of_isClassGroupDivisible`; `nonneg_eval_scaledTraceForm` —
-  **not by clearing denominators** (a sum of squares does not survive one) but in `Lex ℝ⸨x⸩` by
+  in `Lex ℝ⸨x⸩` (evaluating at the real points off the denominators and extending by continuity
+  also works — book §19.6.2, §21.4, and the `Main.lean` docstring) by
   induction over `IsSumSq` (`LaurentSeries.nonneg_coeff_zero_of_nonneg_toLex`);
   `exists_isSymm_charpoly_eq_of_basis` (`LinearMap.toMatrix b b T`, symmetric by
   `LinearMap.BilinForm.repr_eq_apply`, charpoly via `Basis.ofIsLocalizedModule` and

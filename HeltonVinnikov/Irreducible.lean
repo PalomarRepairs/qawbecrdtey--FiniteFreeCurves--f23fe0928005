@@ -11,8 +11,7 @@ public import Mathlib.RingTheory.Polynomial.GaussLemma
 /-!
 # Reduction of Hanselka's theorem to an irreducible factor
 
-Book: the chapter on the Helton–Vinnikov theorem, milestone "Reduction to an irreducible
-factor" (`ms:hv-irreducible`), Hanselka's step (a).
+Hanselka's step (a) (book, ch. 18).
 
 Hanselka proves his Theorem 1 (`HeltonVinnikov/Hanselka.lean`) for *irreducible* `f`, where
 `L = ℝ(x)[t]/(f)` is a field and the trace form makes sense. This file removes the
@@ -27,13 +26,13 @@ way with the same proof; `hanselka_of_irreducible` is its instance for symmetric
 `ToMathlib`).
 
 The reduction is stated with the irreducible case as an explicit hypothesis,
-`hanselka_of_irreducible`, so that it carries no `sorry` of its own; the later milestone
-`ms:hv-main` supplies that case (`hanselka_irreducible`) and closes `hanselka`. The hypothesis
+`hanselka_of_irreducible`, so that it does not depend on the assembly; `HeltonVinnikov/Main.lean`
+supplies that case (`hanselka_irreducible`) and closes `hanselka`. The hypothesis
 quantifies over `Irreducible f` in `ℝ[x][t]`; by Gauss's lemma (`ℝ[x]` is integrally closed)
 this is the same as irreducibility over the fraction field `ℝ(x)`
 (`Polynomial.Monic.irreducible_iff_irreducible_map_fraction_map`), which is the form the field
 `L` needs, and `hanselka_of_irreducible_ratFunc` restates the reduction with that hypothesis for
-the convenience of `ms:hv-main`.
+the convenience of `HeltonVinnikov/Main.lean`.
 -/
 
 open Polynomial

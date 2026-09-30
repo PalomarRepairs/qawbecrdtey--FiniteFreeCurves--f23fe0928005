@@ -1,26 +1,131 @@
-\subsection{Statement and the free-probability picture}\label{ssec:fujie-statement}
+\subsection{Definition and first examples}\label{ssec:equality-definition}
 
-\Cref{thm:fujie} says, for monic real-rooted $p,q$ of degree $n$: (i) if $a$ is a root of $p$ of
-multiplicity $m$ and $b$ a root of $q$ of multiplicity $k$ with $m+k\ge n$, then $a+b$ is a root
-of $p\ffc q$ of multiplicity exactly $m+k-n$; (ii) every other root of $p\ffc q$ is simple. Roots
-of the form in (i) with $m+k-n\ge1$ are the \emph{atoms} of the output.
+Recall from \cref{ch:hermite} that for every $\tau\in\R$ the Hermite polynomial
+$H_{n,\tau}=e^{-(\tau/2)\partial^2}x^n$ (\cref{def:hermite-poly}) is monic of degree $n$, that
+$H_{n,1}=\He_n$ is the probabilists' Hermite polynomial, that for $\tau>0$ it has $n$ distinct
+real roots (\cref{thm:hermite-roots}), and that dilating the roots by $c$ multiplies the
+parameter by $c^2$. In low degrees,
+\[
+  H_{2,\tau}=x^2-\tau,\qquad H_{3,\tau}=x^3-3\tau x,\qquad H_{4,\tau}=x^4-6\tau x^2+3\tau^2 .
+\]
+We write $h=h^{(1)}\in\R^n$ for the increasingly ordered root vector of $\He_n=H_{n,1}$; in
+Lean it is \lean{sortedRoots n (heatPoly n 1)}. For $\tau\ge0$ the root vector $h^{(\tau)}$ of
+$H_{n,\tau}$ (\cref{sec:hermite-roots}) is $\sqrt\tau\,h$ (\decl{sortedRoots_heatPoly_eq_smul}).
 
-The name comes from free probability. For probability measures $\mu,\nu$ on $\R$, Bercovici and
-Voiculescu showed that the free additive convolution $\mu\boxplus\nu$ has an atom at $c$ if and
-only if $c=a+b$ with $\mu(\{a\})+\nu(\{b\})>1$, and then
-$(\mu\boxplus\nu)(\{c\})=\mu(\{a\})+\nu(\{b\})-1$. Reading a monic real-rooted polynomial of
-degree $n$ as the uniform measure on its roots, a root of multiplicity $m$ is an atom of mass
-$m/n$, and the condition $m/n+k/n>1$ with mass $(m+k-n)/n$ is exactly \cref{thm:fujie}(i).
-Fujie \cite{Fuj26} proved that the finite analogue holds \emph{exactly}, for every $n$, together
-with the regularity statement (ii); the paper cites his Propositions~3.6 and~3.8. (The preprint
-is arXiv:2505.15575; part~(i) is its Proposition~3.6, part~(ii) its Proposition~3.8, whose proof
-is the paper's Appendix~A.)
+\begin{definition}[Hermite root vector]\label{def:equality-hermite}
+Let $\tau\in\R$. A vector $\alpha\in\R^n$ is a \term{Hermite root vector} of parameter $\tau$
+if there is a real number $m$ such that
+\[
+  P_\alpha(x)=H_{n,\tau}(x+m)\qquad\text{as polynomials in }x.
+\]
+\end{definition}
 
-The matrix picture of \cref{ssec:walsh-statement} makes the lower bound in (i) transparent. If
-$A$ has eigenvalue $a$ with multiplicity $m$ and $B$ has eigenvalue $b$ with multiplicity $k$,
-then for every orthogonal $Q$ the eigenspaces of $A$ for $a$ and of $QBQ^{\mathsf T}$ for $b$ are
-subspaces of $\R^n$ of dimensions $m$ and $k$, so they meet in dimension at least $m+k-n$, and
-$A+QBQ^{\mathsf T}$ acts on the intersection as $a+b$. Hence $(x-a-b)^{m+k-n}$ divides every
-$\det(xI-A-QBQ^{\mathsf T})$, and therefore their average $p\ffc q$. The content of the theorem is
-that the multiplicity is not larger, and that nothing else is repeated. Both statements are
-where real-rootedness enters: over $\C$ they are false.
+The roots of $x\mapsto H_{n,\tau}(x+m)$ are the roots of $H_{n,\tau}$ moved by $-m$, so the
+definition says that the coordinates of $\alpha$, as a multiset, are a translate of the roots
+of $H_{n,\tau}$. It depends on $\alpha$ only through $P_\alpha$, so it does not see the order of
+the coordinates. It is therefore broader than the single vector $h^{(\tau)}$ of
+\cref{ch:hermite}: the Hermite root vectors of parameter $\tau$ are the translates of
+$h^{(\tau)}$ and their rearrangements, and $h^{(\tau)}=\sqrt\tau\,h$ itself is one of them, with
+$m=0$ (\decl{isHermiteRoots_sortedRoots_heatPoly}). In the
+library:
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/Hermite.lean}
+def IsHermiteRoots (α : Fin n → ℝ) (τ : ℝ) : Prop :=
+  ∃ m : ℝ, rootPoly α = taylor m (heatPoly n τ)
+\end{leanexcerpt}
+
+\noindent Here \lean{taylor m p} is Mathlib's Taylor shift $p(X+m)$ (\decl{Polynomial.taylor}),
+and \decl{heatPoly} \lean{n τ} is $H_{n,\tau}$, defined for every real $\tau$. The parameter
+$\tau$ is part of the predicate, although for a simple $\alpha$ it is determined by $\alpha$
+(\cref{lem:equality-statistics} below): the equality statements are statements \emph{about the
+parameters} --- ``$\tau_\alpha/a=\tau_\beta/b$'', ``a common $\tau$'' --- and they need a name
+for them.
+
+\begin{example}[Degrees two, three and four]\label{ex:equality-low-degree}
+\emph{Degree two.} Let $\alpha=(\alpha_1,\alpha_2)$ with $\alpha_1\ne\alpha_2$, mean
+$\mean\alpha$ and half-gap $d=(\alpha_2-\alpha_1)/2$. Then
+$P_\alpha(x)=(x-\mean\alpha)^2-d^2=H_{2,d^2}(x-\mean\alpha)$, so \emph{every} simple
+$\alpha\in\R^2$ is a Hermite root vector, of parameter $d^2=\Var(\alpha)$ and shift
+$m=-\mean\alpha$. This is the paper's remark after Theorem~1.5 that in degree two ``the
+classification is automatic'': the Stam and entropy-power inequalities are equalities for
+every pair of simple inputs. (The
+weighted statements of \cref{ssec:equality-weighted-fisher,ssec:equality-concavity}, whose
+equality cases require a \emph{common} parameter, still need equal variances.)
+
+\emph{Degree three.} The roots $0,\pm\sqrt{3\tau}$ of $H_{3,\tau}=x^3-3\tau x$ are symmetric
+about their mean. Hence $\alpha\in\R^3$ is a Hermite root vector exactly when its coordinates
+are symmetric about their mean. In algebraic terms: write the centered polynomial as
+$P_\alpha(x+\mean\alpha)=x^3+px+q$; then $\alpha$ is Hermite if and only if $q=0$, and then
+$\tau=-p/3$. For instance $(-1,0,1)$ is Hermite of parameter $1/3$ (it is the root vector of
+$x^3-x=H_{3,1/3}$), and $(-2,0,2)$ is Hermite of parameter $4/3$, but $(0,1,3)$ is not: its
+centered coordinates are $(-\frac43,-\frac13,\frac53)$, and indeed
+$P_{(0,1,3)}(x+\frac43)=x^3-\frac73x-\frac{20}{27}$.
+
+\emph{Degree four.} The roots of $H_{4,\tau}$ are $\pm\sqrt{(3\pm\sqrt6)\,\tau}$, symmetric
+about $0$, but symmetry is no longer enough: a symmetric vector
+$(-b,-a,a,b)$ with $0<a<b$ is a Hermite root vector exactly when
+$b^2/a^2=(3+\sqrt6)/(3-\sqrt6)=5+2\sqrt6\approx9.90$ (and then $\tau=a^2/(3-\sqrt6)$).
+\end{example}
+
+The paper states its equality cases for polynomials, as ``independently translated and
+positively scaled copies of $\He_n$''; the library states them for root vectors, with this
+predicate. The two are the same, up to a change of names that the next box records.
+
+\begin{departure}[label=dep:equality-predicate]{Hermite inputs as a predicate on root vectors}
+\cite[Theorem~1.5]{HH26} speaks of monic polynomials $f$ with simple real roots that are
+``translated and positively scaled copies of $\He_n$'', that is
+$f(x)=c*\He_n(x-m)=c^n\He_n((x-m)/c)$ with $c>0$, where $c*$ is the paper's dilation
+(\paper{§1.3}). By the paper's eq.~(5) this is $f(x)=H_{n,c^2}(x-m)$. The library records the
+same data differently:
+\begin{itemize}
+  \item the polynomial $f$ is the root polynomial $P_\alpha$ of a root vector
+    $\alpha\in\R^n$ with pairwise distinct coordinates (\lean{Function.Injective α});
+  \item the scale enters through the heat parameter $\tau=c^2$, so no square root occurs in the
+    predicate, and $H_{n,\tau}$ is the heat-operator polynomial \decl{heatPoly}, of which
+    Mathlib's $\He_n$ is the case $\tau=1$ (\cref{def:hermite-poly});
+  \item the translation is the Taylor shift, $P_\alpha(x)=H_{n,\tau}(x+m)$, so the library's
+    $m$ is the paper's translation with the opposite sign;
+  \item the predicate \lean{IsHermiteRoots α τ} imposes no sign on $\tau$; the equality
+    theorems state the positivity of the parameters in their conclusions
+    (\lean{∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ …}). For a simple $\alpha$ and $n\ge2$ positivity
+    is automatic (\cref{lem:equality-statistics}).
+\end{itemize}
+\end{departure}
+
+\paragraph{The explicit form.} Unwinding the definition gives the coordinates themselves.
+
+\begin{lemma}[Explicit form]\label{lem:equality-explicit}
+Let $\tau\ge0$. A vector $\alpha\in\R^n$ is a Hermite root vector of parameter $\tau$ if and
+only if there are $m\in\R$ and a permutation $\pi$ of $\{1,\dots,n\}$ with
+\[
+  \alpha_i=\sqrt\tau\,h_{\pi(i)}+m\qquad(1\le i\le n).
+\]
+In particular, for $\tau>0$ a Hermite root vector of parameter $\tau$ has pairwise distinct
+coordinates.
+\end{lemma}
+
+\begin{proof}
+For $\tau\ge0$ the polynomial $H_{n,\tau}$ is real-rooted and its root vector is
+$\sqrt\tau\,h$, so $P_{\sqrt\tau h}=H_{n,\tau}$
+(\decl{rootPoly_sqrt_smul_sortedRoots_heatPoly}). A Taylor shift moves roots:
+$P_\rho(x+m)=P_{\rho-m\one}(x)$ (\decl{taylor_rootPoly}). So $\alpha$ is Hermite of parameter
+$\tau$ exactly when $P_\alpha=P_{\sqrt\tau h-m\one}$ for some $m$. Two root vectors with the same
+root polynomial list the same multiset of numbers, so they differ by a permutation of the
+coordinates (\decl{exists_comp_perm_of_rootPoly_eq}); renaming $-m$ as $m$ gives the formula,
+and the converse is the same computation read backwards. For $\tau>0$ the vector $\sqrt\tau\,h$
+has distinct coordinates because $\He_n$ has simple roots (\cref{thm:hermite-roots}); a
+permutation and a translation preserve this (\decl{IsHermiteRoots.injective}).
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/Hermite.lean}
+theorem isHermiteRoots_iff_exists (hτ : 0 ≤ τ) :
+    IsHermiteRoots α τ ↔ ∃ (m : ℝ) (e : Equiv.Perm (Fin n)),
+      α = (((Real.sqrt τ • sortedRoots n (heatPoly n 1)) ∘ e) · + m) := by
+\end{leanexcerpt}
+
+\noindent The right-hand side is Lean's way of writing the function
+$i\mapsto\sqrt\tau\,h_{e(i)}+m$: for a function $f$, the expression \lean{(f · + m)} is the
+anonymous function \lean{fun i ↦ f i + m}, and \lean{∘ e} precomposes with the permutation $e$.
+The permutation cannot be avoided, since the predicate fixes only the root polynomial; it
+costs nothing, because the variance, the Fisher information, the entropy and the entropy power
+are all invariant under permuting coordinates (\cref{prop:score-invariance}).

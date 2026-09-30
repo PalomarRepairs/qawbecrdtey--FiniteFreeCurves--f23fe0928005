@@ -12,7 +12,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # The weighted Fisher inequality and Corollary 4.2
 
-Book §8.2.1, paper eq. (53) and Corollary 4.2. Applying the weighted score contraction
+Paper eq. (53) and Corollary 4.2 (book, ch. 13). Applying the weighted score contraction
 (paper eq. (38)) to the *scaled* inputs `√a α` and `√b β` with the weights `a`, `b` themselves,
 and using that the score is homogeneous of degree `-1`, turns the contraction into the
 convexity of the Fisher information along a dilation,
@@ -30,9 +30,8 @@ inputs must therefore be Hermite of the *same* parameter — equivalently, by
 `IsHermiteRoots.variance_eq`, of the same variance, which is how the paper states it.
 
 The inequality goes through `sum_sq_jacobian_le` (`Curve/Stam.lean`) and the equality case
-additionally through Proposition 4.1; both rest on a determinantal pencil, and since
-`records/20260921_131407` (H6) that pencil is the **Hermitian** one, which is proved. So
-`#print axioms` reports no `sorryAx` for any of the four, nor for `sum_sq_score_sqrt_smul`.
+additionally through Proposition 4.1; both rest on a determinantal pencil, the **Hermitian**
+one (`FiniteFree.heltonVinnikovHermitian`).
 -/
 
 open Finset

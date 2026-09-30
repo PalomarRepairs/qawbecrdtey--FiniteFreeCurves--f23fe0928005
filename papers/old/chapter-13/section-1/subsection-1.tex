@@ -1,0 +1,26 @@
+\subsection{Statement and the free-probability picture}\label{ssec:fujie-statement}
+
+\Cref{thm:fujie} says, for monic real-rooted $p,q$ of degree $n$: (i) if $a$ is a root of $p$ of
+multiplicity $m$ and $b$ a root of $q$ of multiplicity $k$ with $m+k\ge n$, then $a+b$ is a root
+of $p\ffc q$ of multiplicity exactly $m+k-n$; (ii) every other root of $p\ffc q$ is simple. Roots
+of the form in (i) with $m+k-n\ge1$ are the \emph{atoms} of the output.
+
+The name comes from free probability. For probability measures $\mu,\nu$ on $\R$, Bercovici and
+Voiculescu showed that the free additive convolution $\mu\boxplus\nu$ has an atom at $c$ if and
+only if $c=a+b$ with $\mu(\{a\})+\nu(\{b\})>1$, and then
+$(\mu\boxplus\nu)(\{c\})=\mu(\{a\})+\nu(\{b\})-1$. Reading a monic real-rooted polynomial of
+degree $n$ as the uniform measure on its roots, a root of multiplicity $m$ is an atom of mass
+$m/n$, and the condition $m/n+k/n>1$ with mass $(m+k-n)/n$ is exactly \cref{thm:fujie}(i).
+Fujie \cite{Fuj26} proved that the finite analogue holds \emph{exactly}, for every $n$, together
+with the regularity statement (ii); the paper cites his Propositions~3.6 and~3.8. (The preprint
+is arXiv:2505.15575; part~(i) is its Proposition~3.6, part~(ii) its Proposition~3.8, whose proof
+is the paper's Appendix~A.)
+
+The matrix picture of \cref{ssec:walsh-statement} makes the lower bound in (i) transparent. If
+$A$ has eigenvalue $a$ with multiplicity $m$ and $B$ has eigenvalue $b$ with multiplicity $k$,
+then for every orthogonal $Q$ the eigenspaces of $A$ for $a$ and of $QBQ^{\mathsf T}$ for $b$ are
+subspaces of $\R^n$ of dimensions $m$ and $k$, so they meet in dimension at least $m+k-n$, and
+$A+QBQ^{\mathsf T}$ acts on the intersection as $a+b$. Hence $(x-a-b)^{m+k-n}$ divides every
+$\det(xI-A-QBQ^{\mathsf T})$, and therefore their average $p\ffc q$. The content of the theorem is
+that the multiplicity is not larger, and that nothing else is repeated. Both statements are
+where real-rootedness enters: over $\C$ they are false.

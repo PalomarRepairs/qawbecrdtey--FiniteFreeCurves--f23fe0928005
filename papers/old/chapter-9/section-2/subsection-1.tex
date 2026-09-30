@@ -1,0 +1,62 @@
+\subsection{Theorem 5.2: strict score monotonicity}\label{ssec:contr-thm52}
+
+\begin{theorem}[Paper Theorem 5.2]\label{thm:score-mono}
+Let $f=P_{\alpha}$ be simple-rooted of degree $n\ge2$ and $q=P_{\beta}$ monic real-rooted of the same
+degree, $\gamma=\Omega(\alpha,\beta)$. For every $p>1$, $\norm{\score(\gamma)}_p\le\norm{\score(\alpha)}_p$,
+with equality if and only if $q$ is a point mass.
+\end{theorem}
+
+\begin{proof}
+If $q$ is not a point mass, one-sided score transport (Milestone~\ms{ms:transport}) gives
+$\score(\gamma)=E\,\score(\alpha)$ with $E$ from \cref{thm:onesided-positive}. The vector
+$\score(\alpha)$ is not constant (it sums to zero and is nonzero by \cref{lem:radial}). Strict
+convexity of $x\mapsto\abs x^p$, positivity of every $E_{ij}$, and the row and column sums give
+\[
+  \sum_i\Bigl|\sum_jE_{ij}\score(\alpha)_j\Bigr|^p<\sum_{i,j}E_{ij}\abs{\score(\alpha)_j}^p
+  =\sum_j\abs{\score(\alpha)_j}^p .
+\]
+If $q=(x-b)^n$, convolution translates every root by $b$, so the score is unchanged up to the
+reordering of the output and every $\ell^p$ norm of it is preserved.
+\end{proof}
+
+\begin{milestone}[label=ms:thm52]{Theorem 5.2}{FiniteFreeCurves/Contraction/Score.lean}
+\begin{lstlisting}
+/-- Strict Jensen for a positive doubly stochastic matrix and a non-constant vector. -/
+theorem sum_lt_sum_of_mem_doublyStochastic {E : Matrix ι ι ℝ}
+    (hE : E ∈ doublyStochastic ℝ ι) (hpos : ∀ i j, 0 < E i j)
+    {s : Set ℝ} {f : ℝ → ℝ} (hf : StrictConvexOn ℝ s f)
+    {x : ι → ℝ} (hx : ∀ i, x i ∈ s) (hne : ∃ i j, x i ≠ x j) :
+    ∑ i, f ((E *ᵥ x) i) < ∑ i, f (x i)
+
+/-- Paper Theorem 5.2, as the `p`-th powers the proof produces. -/
+theorem sum_abs_score_rootMap_rpow_lt (hα : Function.Injective α)
+    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) {p : ℝ} (hp : 1 < p) :
+    ∑ i, |score (rootMap α β) i| ^ p < ∑ i, |score α i| ^ p
+theorem sum_abs_score_rootMap_rpow_const (α : Fin n → ℝ) (b p : ℝ) :
+    ∑ i, |score (rootMap α fun _ ↦ b) i| ^ p = ∑ i, |score α i| ^ p
+theorem sum_abs_score_rootMap_rpow_eq_iff (hα : Function.Injective α) {p : ℝ} (hp : 1 < p) :
+    ∑ i, |score (rootMap α β) i| ^ p = ∑ i, |score α i| ^ p ↔ ∃ b : ℝ, β = fun _ ↦ b
+
+/-- Paper Theorem 5.2 in the paper's own normalization. -/
+theorem score_rootMap_lpNorm_lt (hα : Function.Injective α)
+    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) {p : ℝ} (hp : 1 < p) :
+    (∑ i, |score (rootMap α β) i| ^ p) ^ (1 / p)
+      < (∑ i, |score α i| ^ p) ^ (1 / p)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:radial}, \ms{ms:transport}, \ms{ms:thm51}.}\\
+\statusdone{the last four theorems above in \file{FiniteFreeCurves/Contraction/Score.lean} (the
+first is \file{ToMathlib/Analysis/Convex/DoublyStochasticMatrix.lean}), unconditional
+(\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_020638}
+\end{milestone}
+
+Two changes to what this box first planned. The strict Jensen step is not a statement about
+$\abs x^p$ at all: it is stated for any strictly convex $f$ and any doubly stochastic $E$ with
+positive entries, and it lives in \file{ToMathlib/} because it mentions nothing of this project;
+what $\abs x^p$ contributes is only that it \emph{is} strictly convex on the whole line for
+$p>1$, which Mathlib has on $[0,\infty)$ only and which is the second new \file{ToMathlib/}
+lemma. And the point-mass case is not
+\lean{score (rootMap α (fun _ ↦ b)) = score α}, which is false as soon as $\alpha$ is not
+increasing: convolution with $(x-b)^n$ translates the roots by $b$, but the output of $\Omega$
+is \emph{sorted}, so the score comes back permuted
+(\lean{exists_perm_score_rootMap_const}). What is preserved --- and what the equality case needs
+--- is every $\ell^p$ norm, which is permutation-invariant.

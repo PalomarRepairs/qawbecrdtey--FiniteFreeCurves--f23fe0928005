@@ -1,0 +1,81 @@
+\subsection{Base points and base-point-free pencils}\label{ssec:ff-rr-bpf}
+
+A nonzero $v\in L(D)$ has $\ord_p(v)\ge-D(p)$ everywhere; it has the \emph{full} pole order at $p$
+if $\ord_p(v)=-D(p)$. Geometrically, $\operatorname{div}v+D$ is an effective divisor, the zero
+divisor of $v$ ``as a section of $D$'', and full pole order at $p$ means that this section does not
+vanish at $p$. A place $p$ is a \term{base point} of $L(D)$ if no element of $L(D)$ has full pole
+order there, that is, if $L(D-[p])=L(D)$: a nonzero $v\in L(D)$ lies outside $L(D-[p])$ exactly
+when $\ord_p(v)=-D(p)$ (\decl{FunctionField.notMem_riemannRochSpace_sub_single_iff}).
+
+\begin{proposition}[No base points in large degree]\label{prop:ff-rr-no-base-point}
+  In characteristic zero, if $\deg D\ge2g-1+\deg p$ then some $v\in L(D)$, $v\neq0$, has
+  $\ord_p(v)=-D(p)$. If $k$ is algebraically closed, this holds at every place as soon as
+  $\deg D\ge2g$.
+\end{proposition}
+
+\begin{proof}
+  Both $D$ and $D-[p]$ have degree at least $2g-1$, so by \cref{thm:ff-rr},
+  $\ell(D)-\ell(D-[p])=\deg p>0$ and $L(D-[p])\subsetneq L(D)$
+  (\decl{FunctionField.exists_ord_eq_neg}). Over an algebraically closed $k$, $\deg p=1$
+  (\decl{FunctionField.exists_ord_eq_neg_of_le_deg}).
+\end{proof}
+
+One function can serve finitely many places at once, because a vector space over an infinite field
+is not a finite union of proper subspaces.
+
+\begin{lemma}[Avoiding finitely many subspaces]\label{lem:ff-rr-avoid}
+  Let $V$ be a vector space over an infinite field and $P_1,\dots,P_m\subsetneq V$ proper subspaces.
+  Then some $v\in V$ lies in none of them.
+\end{lemma}
+
+\begin{proof}
+  Induction on $m$, the case $m=1$ being the hypothesis. Given $x\notin P_1\cup\dots\cup P_{m-1}$, we
+  are done if $x\notin P_m$; otherwise choose $y\notin P_m$ and consider $x+cy$ with $c\neq0$. It is
+  not in $P_m$, since $x\in P_m$ and $cy\notin P_m$. For $i<m$, at most one value of $c$ puts $x+cy$ in
+  $P_i$: two values $c\neq c'$ would give $(c-c')y\in P_i$, hence $y\in P_i$ and then $x\in P_i$.
+  Since the field is infinite, some $c\neq0$ avoids these at most $m-1$ values.
+\end{proof}
+
+This is Mathlib's \decl{Submodule.exists_forall_notMem_of_forall_ne_top}. An algebraically closed
+field is infinite, so:
+
+\begin{proposition}[Full pole order at finitely many places]\label{prop:ff-rr-full-order}
+  If $\deg D\ge2g$ and $S$ is a finite set of places, some nonzero $v\in L(D)$ has $\ord_p(v)=-D(p)$
+  for every $p\in S$.
+\end{proposition}
+
+\begin{proof}
+  Apply \cref{lem:ff-rr-avoid} in $V=L(D)$ to the proper subspaces $L(D-[p])$, $p\in S$
+  (proper by \cref{prop:ff-rr-no-base-point}), together with the zero subspace
+  (\decl{FunctionField.exists_forall_ord_eq_neg}).
+\end{proof}
+
+A \term{base-point-free pencil} of $A$ is a pair $u_1,u_2\in L(A)$ of nonzero functions with no
+common zero as sections of $A$: at every place $p$, at least one of $\ord_p(u_1)+A(p)$ and
+$\ord_p(u_2)+A(p)$ is $0$.
+
+\begin{proposition}[Base-point-free pencils]\label{prop:ff-rr-pencil}
+  If $\deg A\ge2g$, then $L(A)$ contains a base-point-free pencil.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/BasePointFree.lean}
+theorem exists_pencil {A : Divisor k F} (hA : 2 * genus k F ≤ Divisor.deg A) :
+    ∃ u₁ ∈ riemannRochSpace k A, ∃ u₂ ∈ riemannRochSpace k A, u₁ ≠ 0 ∧ u₂ ≠ 0 ∧
+      ∀ p : Place k F, p.ord u₁ + A p = 0 ∨ p.ord u₂ + A p = 0 := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Take any nonzero $u_1\in L(A)$. It vanishes, as a section of $A$, only at the finitely many places
+  in the support of $\operatorname{div}u_1+A$. By \cref{prop:ff-rr-full-order} there is a nonzero
+  $u_2\in L(A)$ with full pole order at all of them; at every other place $u_1$ itself has full pole
+  order.
+\end{proof}
+
+\begin{example}[Base points on the elliptic curve]\label{ex:ff-rr-base-points}
+  On the elliptic curve ($g=1$), $L([p_\infty])=k$ (\cref{ex:ff-rr-spaces}), and the constant $1$ has
+  order $0\neq-1$ at $p_\infty$: the place $p_\infty$ is a base point of $L([p_\infty])$. So the
+  bound $\deg D\ge2g$ cannot be lowered to $2g-1$ in \cref{prop:ff-rr-no-base-point}. For
+  $A=2[p_\infty]$, of degree $2g$, the pencil $u_1=1$, $u_2=x$ is base-point-free: as sections of
+  $A$, $1$ vanishes only at $p_\infty$ (to order $2$), and $x$ only at $P_0$ (to order $2$), since
+  $\operatorname{div}x+2[p_\infty]=2[P_0]$. Geometrically, it is the degree-$2$ map $x\colon E\to\PP^1$.
+\end{example}

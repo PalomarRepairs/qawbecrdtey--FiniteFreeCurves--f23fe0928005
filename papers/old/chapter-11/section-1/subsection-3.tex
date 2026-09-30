@@ -1,0 +1,29 @@
+\subsection{Example 7.3: reducible without real singular points}\label{ssec:geom-ex73}
+
+Take $\alpha=\beta=(-1,0,1)$, $u=\alpha$, $v=0$. Both inputs are odd cubics and
+$h_w(x,y,t)=x\bigl(x^2-(y+t)^2-y^2\bigr)$. Every real fiber with $(y,t)\ne0$ has three distinct
+roots, so $w\notin\Sigma_2$; yet the curve is reducible, its line and conic meeting at two non-real
+points. So the complement of $\Sigma_2$ contains reducible curves and curves with complex
+singularities: the arrangement of \cref{thm:arrangement} is a statement about \emph{real}
+collisions only.
+
+The identity is a two-line computation in the operator form of the convolution
+(Milestone~\ms{ms:conv-def}): both moving inputs are $P_{s\alpha}=x^3-s^2x$, and for
+$q=x^3-Bx$ only the terms $k=0$ and $k=2$ of $p\ffc q=\sum_k\frac{(n-k)!}{n!}q_{n-k}\partial^kp$
+survive, giving $p-\tfrac{B}{6}p''$. Like paper Example 3.1 and Example 5.4 it is a pair of
+named theorems, not an anonymous \lean{example}.
+
+\begin{milestone}[label=ms:ex73]{Example 7.3 as a test}{FiniteFreeCurves/Geometry/Arrangement.lean}
+\begin{lstlisting}
+/-- Paper Example 7.3: the curve of `α = β = u = (-1,0,1)`, `v = 0`. -/
+theorem curvePoly_example (y t : ℝ) :
+    curvePoly ![-1, 0, 1] ![-1, 0, 1] ![-1, 0, 1] 0 y t =
+      X * (X ^ 2 - C ((y + t) ^ 2 + y ^ 2))
+/-- It is reducible, yet has no real singular point. -/
+theorem notMem_collisionLocus_example :
+    ((![-1, 0, 1] : Fin 3 → ℝ), (0 : Fin 3 → ℝ)) ∉ collisionLocus ![-1, 0, 1] ![-1, 0, 1] 2
+\end{lstlisting}
+\deps{Milestones~\ms{ms:curvepoly}, \ms{ms:thm72}.}\\
+\statusdone{the two theorems above in \file{FiniteFreeCurves/Geometry/Arrangement.lean},
+unconditional}{records/20260921_043053}
+\end{milestone}

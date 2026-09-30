@@ -1,0 +1,171 @@
+\subsection{The Hermite modes and the coupling operator}\label{ssec:outlook-modes}
+
+Throughout, $\tau>0$ and $\sigma\ge0$, $h=h^{(\tau)}$ is the increasing root vector of $H=H_{n,\tau}$,
+and $H^{(m)}$ is its $m$-th derivative.
+
+\begin{definition}[Coupling operator and Hermite modes; \paper{eqs.~(103)--(104)}]\label{def:outlook-modes}
+The \term{Hermite coupling operator} is the linear map
+$E_{n;\tau,\sigma}\colon\R^n\to\R^n$, $u\mapsto J(h^{(\tau)},h^{(\sigma)})(u\oplus0)$. For $m\in\N$
+the $m$-th \term{Hermite mode} at parameter $\tau$ is the vector
+\[
+  v^{(m,\tau)}_i=-\frac{H_{n,\tau}^{(m)}(h_i)}{H_{n,\tau}'(h_i)},\qquad 1\le i\le n .
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Coupling.lean}
+noncomputable def hermiteMode (n m : ℕ) (τ : ℝ) : Fin n → ℝ := fun i ↦
+  -(derivative^[m] (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i) /
+    (derivative (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i)
+-- ⋯
+noncomputable def hermiteCoupling (n : ℕ) (τ σ : ℝ) : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
+  (jacobian (sortedRoots n (heatPoly n τ)) (sortedRoots n (heatPoly n σ))).comp
+    (ContinuousLinearMap.inl ℝ (Fin n → ℝ) (Fin n → ℝ))
+\end{leanexcerpt}
+
+Here \lean{derivative^[m]} is the $m$-fold iterate of \lean{derivative}, and
+\lean{ContinuousLinearMap.inl} is the inclusion $u\mapsto(u,0)$ of the first factor, so
+\decl{hermiteCoupling} is the Jacobian of \cref{def:rootmap-jacobian} restricted to velocities of
+the first input (\decl{hermiteCoupling_apply}). Both definitions make sense for all parameters; the
+theorems assume $\tau>0$ and $\sigma\ge0$.
+
+\paragraph{Modes as velocities.}
+The formula for $v^{(m,\tau)}$ is the velocity formula of the smooth-roots theorem
+(\cref{thm:poly-smooth-roots}): if a polynomial family $P_t$ has a simple root $\gamma(t)$, then
+$\gamma'=-(\partial_tP)(\gamma)/P'(\gamma)$. For $m\ge1$ consider the family
+\[
+  P_t=H_{n,\tau}+t\,H_{n,\tau}^{(m)} .
+\]
+The perturbation $H^{(m)}_{n,\tau}$ has degree $n-m<n$, so $P_t$ is monic of degree $n$ for
+\emph{every} $t$ (\decl{natDegree_heatPoly_add_smul}, \decl{monic_heatPoly_add_smul}), its
+coefficients are affine in $t$, and $P_0=H_{n,\tau}$ has simple roots. The smooth-roots theorem
+applies with no restriction on $t$, and gives:
+
+\begin{lemma}\label{lem:outlook-velocity}
+For $m\ge1$, the increasing root vector of $H_{n,\tau}+tH_{n,\tau}^{(m)}$ is simple for $t$ near $0$
+and has derivative $v^{(m,\tau)}$ at $t=0$ (\decl{eventually_simpleRooted_heatPoly_add_smul},
+\decl{hasDerivAt_sortedRoots_heatPoly_add}).
+\end{lemma}
+
+\paragraph{The geometric half: a parameter shift.}
+Convolution with $H_{n,\sigma}$ is the heat operator: $p\ffc H_{n,\sigma}=e^{-(\sigma/2)\partial^2}p$
+for $\deg p\le n$ (\decl{conv_heatPoly}, \paper{eq.~(109)}). The heat operator is linear, commutes
+with $\partial^m$ (\decl{iterate_derivative_heatOp}), and carries $H_{n,\tau}$ to $H_{n,\tau+\sigma}$.
+Hence
+\begin{equation}\label{eq:outlook-shift}
+  \bigl(H_{n,\tau}+tH_{n,\tau}^{(m)}\bigr)\ffc H_{n,\sigma}=H_{n,\tau+\sigma}+t\,H_{n,\tau+\sigma}^{(m)}
+  \qquad\text{for all }t
+\end{equation}
+(\decl{conv_heatPoly_add_smul}): the perturbed family at parameter $\tau$ convolves to the same
+family at parameter $\tau+\sigma$.
+
+\begin{proposition}[The coupling shifts the parameter; \paper{eq.~(110)}]\label{prop:outlook-shift}
+For every $m\in\N$, $E_{n;\tau,\sigma}\,v^{(m,\tau)}=v^{(m,\tau+\sigma)}$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Coupling.lean}
+theorem hermiteCoupling_hermiteMode (hτ : 0 < τ) (hσ : 0 ≤ σ) (m : ℕ) :
+    hermiteCoupling n τ σ (hermiteMode n m τ) = hermiteMode n m (τ + σ) :=
+\end{leanexcerpt}
+
+\begin{proof}
+For $m=0$ both modes vanish, since $H$ vanishes at its roots (\decl{hermiteMode_zero}). Let
+$m\ge1$ and consider the curve $t\mapsto\bigl(\lambda(P_t),h^{(\sigma)}\bigr)$ in the space of input
+pairs. By \cref{lem:outlook-velocity} its velocity at $t=0$ is $v^{(m,\tau)}\oplus0$, so by the
+chain rule the output curve $t\mapsto\Omega(\lambda(P_t),h^{(\sigma)})$ has velocity
+$E_{n;\tau,\sigma}v^{(m,\tau)}$ at $t=0$. For $t$ near $0$ the polynomial $P_t$ is simple, so
+$P_{\lambda(P_t)}=P_t$, and by \eqref{eq:outlook-shift}
+\[
+  \Omega\bigl(\lambda(P_t),h^{(\sigma)}\bigr)=\lambda\bigl(P_t\ffc H_{n,\sigma}\bigr)
+  =\lambda\bigl(H_{n,\tau+\sigma}+tH_{n,\tau+\sigma}^{(m)}\bigr).
+\]
+By \cref{lem:outlook-velocity} at parameter $\tau+\sigma>0$, the right-hand side has velocity
+$v^{(m,\tau+\sigma)}$ at $t=0$. Two functions that agree near $0$ have the same derivative there.
+\end{proof}
+
+The proposition carries no eigenvalue: it says only that the coupling transports the $m$-th mode
+at one parameter to the $m$-th mode at the shifted parameter.
+
+\paragraph{The scalar half: dilation.}
+How does $v^{(m,\tau)}$ depend on $\tau$? By the Appell property
+$H_{n,\tau}^{(m)}=(n)_m\,H_{n-m,\tau}$, with $(n)_m=n(n-1)\cdots(n-m+1)$ the falling factorial
+(\decl{iterate_derivative_heatPoly}; $(n)_m=0$ for $m>n$), the modes are ratios of Hermite
+polynomials (\paper{eq.~(111)}):
+\begin{equation}\label{eq:outlook-appell}
+  v^{(m,\tau)}_i=-\frac{(n)_m}{n}\cdot\frac{H_{n-m,\tau}(h_i)}{H_{n-1,\tau}(h_i)}
+  \qquad(1\le m\le n).
+\end{equation}
+Dilation acts on Hermite polynomials by $H_{a,c^2\tau}(cx)=c^aH_{a,\tau}(x)$ (\decl{eval_heatPoly_mul},
+the evaluation form of the dilation formula of \cref{ch:hermite}), and it scales the roots:
+$h^{(c^2\tau)}=c\,h^{(\tau)}$ for $c\ge0$ (\decl{sortedRoots_heatPoly_sq_mul}).
+
+\begin{proposition}[Dilation of the modes]\label{prop:outlook-dilation}
+For $c>0$ and $m\ge1$, $c^{m-1}\,v^{(m,c^2\tau)}=v^{(m,\tau)}$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Coupling.lean}
+theorem pow_smul_hermiteMode {c : ℝ} (hτ : 0 < τ) (hc : 0 < c) (hm : 1 ≤ m) :
+    c ^ (m - 1) • hermiteMode n m (c ^ 2 * τ) = hermiteMode n m τ :=
+\end{leanexcerpt}
+
+\begin{proof}
+For $m>n$ both sides are $0$ (\decl{hermiteMode_of_lt}). For $1\le m\le n$, by
+\eqref{eq:outlook-appell} at parameter $c^2\tau$ and the two dilation facts,
+\[
+  v^{(m,c^2\tau)}_i=-\frac{(n)_m}{n}\cdot\frac{H_{n-m,c^2\tau}(ch_i)}{H_{n-1,c^2\tau}(ch_i)}
+  =-\frac{(n)_m}{n}\cdot\frac{c^{n-m}H_{n-m,\tau}(h_i)}{c^{n-1}H_{n-1,\tau}(h_i)}
+  =c^{1-m}\,v^{(m,\tau)}_i,
+\]
+since $(n-m)-(n-1)=1-m$.
+\end{proof}
+
+\paragraph{The eigenvalue equation.}
+Put the halves together with $c=\sqrt{(\tau+\sigma)/\tau}$, so that $c^2\tau=\tau+\sigma$:
+$E_{n;\tau,\sigma}v^{(m,\tau)}=v^{(m,\tau+\sigma)}=c^{1-m}v^{(m,\tau)}$.
+
+\begin{theorem}[The eigenvalue equation; \paper{eqs.~(105), (107)}]\label{thm:outlook-eigen}
+For $m\ge1$,
+\[
+  E_{n;\tau,\sigma}\,v^{(m,\tau)}=\Bigl(\frac{\tau}{\tau+\sigma}\Bigr)^{(m-1)/2}v^{(m,\tau)},
+  \qquad\text{in particular}\qquad E_{n;\tau,\tau}\,v^{(m,\tau)}=2^{-(m-1)/2}\,v^{(m,\tau)} .
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Coupling.lean}
+theorem hermiteCoupling_hermiteMode_eq_smul (hτ : 0 < τ) (hσ : 0 ≤ σ) (hm : 1 ≤ m) :
+    hermiteCoupling n τ σ (hermiteMode n m τ) =
+      Real.sqrt (τ / (τ + σ)) ^ (m - 1) • hermiteMode n m τ :=
+-- ⋯
+theorem hermiteCoupling_self_hermiteMode (hτ : 0 < τ) (hm : 1 ≤ m) :
+    hermiteCoupling n τ τ (hermiteMode n m τ) = (Real.sqrt 2)⁻¹ ^ (m - 1) • hermiteMode n m τ :=
+\end{leanexcerpt}
+
+The eigenvalue is written as the natural-number power $\sqrt{\tau/(\tau+\sigma)}^{\,m-1}$, which
+avoids real exponents. At $\sigma=\tau$ it no longer depends on $\tau$.
+
+\paragraph{The first two modes.}
+The first two modes are the two motions that every configuration has.
+\begin{itemize}
+  \item $v^{(1,\tau)}=-\one$, since $-H'(h_i)/H'(h_i)=-1$ (\decl{hermiteMode_one}): the translation
+    direction, with eigenvalue $1$. Translating the first input translates the output.
+  \item $v^{(2,\tau)}=-h/\tau$ (\decl{hermiteMode_two}): the Hermite equation
+    $\tau H''-xH'+nH=0$ (\decl{heatPoly_ode}) reads $\tau H''(h_i)=h_iH'(h_i)$ at a root. This is the
+    dilation direction, with eigenvalue $\sqrt{\tau/(\tau+\sigma)}$:
+    $E_{n;\tau,\sigma}h=\sqrt{\tau/(\tau+\sigma)}\,h$ (\decl{hermiteCoupling_sortedRoots_heatPoly}).
+    In words: moving the first input along the Hermite family, $h^{(\tau')}=\sqrt{\tau'}\,h^{(1)}$,
+    moves the output along $h^{(\tau'+\sigma)}=\sqrt{\tau'+\sigma}\,h^{(1)}$, and the ratio of the two
+    derivatives at $\tau'=\tau$ is $\sqrt{\tau}/\sqrt{\tau+\sigma}$.
+\end{itemize}
+The remaining modes $m\ge3$ change the shape of the configuration.
+
+\begin{example}\label{ex:outlook-modes3}
+Let $n=3$. Then $H_{3,\tau}=x^3-3\tau x$, $h=(-\sqrt{3\tau},0,\sqrt{3\tau})$, $H'=3x^2-3\tau$ takes
+the values $6\tau,-3\tau,6\tau$ at the roots, $H''=6x$ and $H'''=6$. The three modes are
+\[
+  v^{(1,\tau)}=(-1,-1,-1),\qquad v^{(2,\tau)}=-\frac h\tau=\frac1{\sqrt\tau}\,(\sqrt3,0,-\sqrt3),
+  \qquad v^{(3,\tau)}=\frac1\tau\,(-1,2,-1),
+\]
+with eigenvalues $1$, $\sqrt{\tau/(\tau+\sigma)}$ and $\tau/(\tau+\sigma)$ under $E_{3;\tau,\sigma}$. They
+are pairwise orthogonal, a fact explained in the next subsection. At $\tau=1/3$, where
+$h=(-1,0,1)$, the third mode is $3(-1,2,-1)$: the extremal velocity of the stability conjecture
+(\cref{rem:outlook-mode}).
+\end{example}

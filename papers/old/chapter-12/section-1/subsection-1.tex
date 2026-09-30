@@ -1,0 +1,26 @@
+\subsection{Statement and history}\label{ssec:walsh-statement}
+
+\Cref{thm:walsh} says: if $p$ and $q$ are monic real-rooted polynomials of degree $n$, then
+$p\ffc q$ is real-rooted. Nothing in the coefficient formula of \cref{def:conv} suggests this;
+the formula makes sense over any field of characteristic zero, and over $\C$ the roots of
+$p\ffc q$ can be anywhere. The theorem is a statement about the real line, and its proofs all go
+through the complex plane.
+
+Walsh proved it in 1922 \cite{Wal22}, long before the operation had a name, as a corollary of
+his \emph{coincidence theorem} (\cref{ssec:walsh-coincidence}). Marcus, Spielman, and Srivastava
+\cite{MSS22} rediscovered the operation as the \emph{finite free additive convolution}: they showed
+that for real symmetric $n\times n$ matrices $A$ and $B$ with characteristic polynomials $p$ and
+$q$,
+\[
+  p\ffc q=\mathbb{E}_Q\,\det\bigl(xI-A-QBQ^{\mathsf T}\bigr),
+\]
+the expectation being over a random orthogonal matrix $Q$ (Haar measure), and they proved that
+$\ffc$ converges to Voiculescu's free additive convolution of measures as $n\to\infty$. The
+matrix picture explains the name and is the right way to \emph{think} about the theorem: each
+$\det(xI-A-QBQ^{\mathsf T})$ is real-rooted, being the characteristic polynomial of a symmetric
+matrix. It is not, however, a proof: an average of real-rooted polynomials need not be
+real-rooted. The content of \cref{thm:walsh} is that this particular average is.
+
+For the project, the theorem is used through one consequence, hyperbolicity of $h_w$
+(\cref{prop:hw-hyperbolic}), and one convention, that the roots of $P_{\alpha}\ffc P_{\beta}$ form a
+vector in $\R^n$ (\cref{ssec:walsh-needs}).

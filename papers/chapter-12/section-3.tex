@@ -1,12 +1,108 @@
-\section{Proof strategies}\label{sec:walsh-proofs}
+\section{The unit singular direction}\label{sec:split-singular}
 
-Two proofs of \cref{thm:walsh} are known. This section describes them at the level needed to
-choose one, records the recommendation, and, in \cref{ssec:walsh-gws,ssec:walsh-plan}, the route
-that was actually formalized. The recommendation (the Grace--Walsh--Szeg\H{o} route) was
-confirmed by the session that started the subproject, \file{records/20260914_055709}, which also completed
-it. The proofs below were reconstructed and checked by formalizing them, not by consulting the
-original papers; the classical statements are in Marden's and in Rahman--Schmeisser's books.
+We now turn from curves to the Jacobian $J=D\Omega(\alpha,\beta)$ of the root map
+(\cref{def:rootmap-jacobian}): the linear map that sends a direction $w=u\oplus v$ to the initial
+velocity of the ordered output roots when the inputs move along $\alpha+tu$ and $\beta+tv$. On the
+separately centered space $\Vsp=\{u\oplus v:\sum_iu_i=0=\sum_iv_i\}$ (\cref{def:rootmap-V}) the
+Jacobian is a contraction, $\norm{Jw}\le\norm w$, whenever the output $P_\alpha\ffc P_\beta$ is
+simple (\cref{cor:defect-stam}). The paper's
+Corollary~1.3 describes exactly where the contraction is not strict. Norms are Euclidean
+throughout, and $\norm{u\oplus v}^2=\norm u^2+\norm v^2$.
+
+\begin{background}{Singular values and the operator norm}
+Let $T\colon V\to W$ be a linear map between finite-dimensional real inner product spaces, and
+$T^*$ its adjoint. The operator $T^*T$ on $V$ is self-adjoint and positive semidefinite; its
+eigenvalues are $\sigma_1^2\ge\dots\ge\sigma_d^2\ge0$, and $\sigma_1,\dots,\sigma_d$ are the
+\term{singular values} of $T$. By the spectral theorem,
+$\norm{Tw}^2=\ip{T^*Tw}{w}\le\sigma_1^2\norm w^2$, with equality exactly on the eigenspace of
+$T^*T$ for $\sigma_1^2$; so the operator norm $\norm T=\max_{w\ne0}\norm{Tw}/\norm w$ is
+$\sigma_1$. Suppose $\norm T\le1$. Then $I-T^*T$ is positive semidefinite. Every positive
+semidefinite operator is the square $S^2$ of a positive semidefinite operator $S$, and then
+$\ip{S^2w}{w}=\norm{Sw}^2$, so $\ip{S^2w}{w}=0$ forces $Sw=0$ and $S^2w=0$. Hence
+\[
+  \norm{Tw}=\norm w\iff\ip{(I-T^*T)w}{w}=0\iff w\in\ker(I-T^*T):
+\]
+the norm-preserving vectors form the eigenspace of $T^*T$ for the eigenvalue $1$, and the
+singular value $1$ is called \emph{simple} when this space is a line. See
+\cite[Chapter~7]{HJ13}.
+\end{background}
+
+\begin{corollary}[The unit singular direction; \paper{Corollary 1.3}]\label{cor:split-singular}
+Let $\alpha,\beta\in\R^n$ be simple and $w=u\oplus v\in\Vsp$. Then
+\[
+  \norm{Jw}^2=\norm u^2+\norm v^2\iff w=c\,(\cen\alpha\oplus\cen\beta)\ \text{ for some }c\in\R .
+\]
+Together with the contraction on $\Vsp$ and \cref{prop:split-radial} below, this says, for
+$n\ge2$: the restriction $J|_{\Vsp}$ has operator norm $1$, and its singular value $1$ is
+simple,
+\begin{equation}\label{eq:split-13}
+  \ker\bigl(I_{\Vsp}-(J|_{\Vsp})^*(J|_{\Vsp})\bigr)=\operatorname{span}\{\cen\alpha\oplus\cen\beta\}
+  \qquad\text{(\paper{eq.~(13)})}.
+\end{equation}
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/SingularDirection.lean}
+theorem sum_sq_jacobian_eq_iff (hα : Function.Injective α) (hβ : Function.Injective β)
+    {u v : Fin n → ℝ} (hw : (u, v) ∈ separatelyCentered n) :
+    ∑ i, jacobian α β (u, v) i ^ 2 = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 ↔
+      ∃ c : ℝ, (u, v) = c • (Fintype.balance α, Fintype.balance β) := by
+\end{leanexcerpt}
+
+\decl{jacobian} is the Fréchet derivative of $(\alpha,\beta)\mapsto\Omega(\alpha,\beta)$, a
+continuous linear map applied here to the pair \lean{(u, v)}, and
+\decl{separatelyCentered} is the subspace $\Vsp$.
+
+\begin{departure}[label=dep:split-singular]{Corollary 1.3 in sums of squares}
+The paper states its Corollary~1.3 with the operator norm of the restriction $J|_{\Vsp}$ and the
+kernel \eqref{eq:split-13}. The library forms neither the restricted operator nor its adjoint.
+Mathlib's norm on \lean{Fin n → ℝ} is the sup norm (\cref{sec:lean-objects}), so every Euclidean
+statement of the library is written with explicit sums of squares, and the corollary is split
+into three theorems: the contraction \decl{sum_sq_jacobian_le} (\cref{cor:defect-stam}), the
+equality at the radial direction \decl{sum_sq_jacobian_balance}, and the simplicity statement
+\decl{sum_sq_jacobian_eq_iff} in the norm-equality form above. The kernel form \eqref{eq:split-13}
+is equivalent to the norm-equality form because $J$ is a contraction on $\Vsp$ (see the
+background box). The library's statements carry no hypothesis on $n$: for $n\le1$ the space
+$\Vsp$ is $\{0\}$ and all of them hold trivially. The words ``operator norm $1$'' need $n\ge2$,
+which makes $\cen\alpha\oplus\cen\beta$ nonzero; this is where the paper's standing assumption
+enters.
+\end{departure}
+
+The two halves of the corollary have different characters. That the radial direction preserves
+the norm (\cref{ssec:split-radial}) is a direct computation, valid as soon as the output is
+simple. That it is the \emph{only} such direction (\cref{ssec:split-corollary}) goes through the
+matrix defect and the split classification. \Cref{ssec:split-remark} works out the degree-two
+case and completes the paper's Remark~1.4.
 
 \input{chapter-12/section-3/subsection-1}
 \input{chapter-12/section-3/subsection-2}
 \input{chapter-12/section-3/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item \cref{lem:split-collision} (\paper{Lemma 3.3}, \decl{collision_param_unique}): for simple
+    inputs, the output roots collide at no more than one point of $\PP^1(\R)$; stated as
+    ``any two collision parameters are proportional'', with no hypothesis on the parameters.
+    The proof is an incidence count (\decl{card_add_card_le_of_mul_ne_mul}) on Fujie's blocks.
+  \item Along an affine trajectory, variances and velocity variances add
+    (\cref{lem:split-trajectory}, \decl{variance_add_smul_of_affine},
+    \decl{variance_velocity_add}).
+  \item \cref{lem:split-rigidity} (\paper{Lemma 3.4}, \decl{exists_common_collapse}): if the output
+    lines of a simple pair are not all parallel, the inputs and the output collapse at one common
+    time $t_0\ne0$. The simplicity of the output is derived, not assumed.
+  \item The split locus $\Lsplit=\operatorname{span}\{\one\oplus0,0\oplus\one,
+    \cen\alpha\oplus\cen\beta\}$ (\cref{def:split-locus}, \decl{splitLocus}); the curve of each of
+    its directions is an explicit product of $n$ concurrent lines (\cref{prop:split-explicit},
+    \decl{curvePoly_smul_one_add_smul_balance}).
+  \item \cref{thm:split} (\paper{Theorem 1.2}, \decl{splitsIntoLines_curvePoly_iff}): for simple
+    inputs, $h_w$ splits if and only if $w\in\Lsplit$. The proof uses variance additivity where the
+    paper uses the matrix defect, so it does not depend on the Helton--Vinnikov theorem.
+  \item $\dim\Lsplit=3$ for $n\ge2$ and $\alpha$ simple (\cref{prop:split-dim},
+    \decl{finrank_splitLocus}). Both inputs must be simple for the classification from degree
+    three on (\cref{ex:split-repeated}).
+  \item \cref{cor:split-singular} (\paper{Corollary 1.3}, \decl{sum_sq_jacobian_eq_iff}): on $\Vsp$,
+    the Jacobian preserves the norm exactly on the radial line; with \decl{jacobian_balance},
+    \decl{sum_sq_jacobian_balance} and \decl{sum_sq_jacobian_le}, its operator norm there is $1$
+    for $n\ge2$ and the singular value $1$ is simple.
+\end{itemize}

@@ -1,0 +1,109 @@
+\subsection{Krull dimension along an integral extension}\label{ssec:ff-curve-integral}
+
+\begin{background}{The prime spectrum}
+The \emph{prime spectrum} $\Spec R$ of a commutative ring $R$ is the set of its prime ideals. It
+carries the \emph{Zariski topology}, whose closed sets are the sets $V(I)$ of primes containing an
+ideal $I$. The closure of a single point $\mathfrak p$ is $V(\mathfrak p)$, the set of primes
+containing it; so a point is \emph{closed} exactly when it is a maximal ideal, and in a domain the
+prime $0$ is the \emph{generic point}, whose closure is everything. For
+$R=\C[x,y]/(y^2-x^3-x)$ the closed points are the maximal ideals $(x-a,y-b)$ with $b^2=a^3+a$ ---
+the points of the complex curve --- and the generic point $0$ is one more point, lying ``everywhere
+at once''. The irreducible closed subsets of $\Spec R$ are exactly the sets $V(\mathfrak p)$ with
+$\mathfrak p$ prime, so primes of $R$ correspond to irreducible closed subsets, a larger prime to a
+smaller subset. Mathlib writes the spectrum \lean{PrimeSpectrum R}, and the set of closed points of
+any topological space \decl{closedPoints}. See \cite[Chapter~1, exercises]{AM69} or
+\cite[Chapter~2]{GW20}.
+\end{background}
+
+\begin{background}{Krull dimension}
+A \emph{chain of primes} of length $\ell$ in a commutative ring $R$ is a strictly increasing
+sequence $\mathfrak p_0\subsetneq\mathfrak p_1\subsetneq\dots\subsetneq\mathfrak p_\ell$ of prime
+ideals. The \emph{Krull dimension} $\dim R$ is the supremum of the lengths of chains of primes.
+A field has dimension $0$; $\Z$ and $k[x]$ have dimension $1$ (a chain $0\subsetneq(p)$, or
+$0\subsetneq(f)$ with $f$ irreducible, cannot be lengthened); the polynomial ring
+$k[x_1,\dots,x_n]$ over a field has dimension $n$, which is harder than it looks (the chain
+$0\subsetneq(x_1)\subsetneq\dots\subsetneq(x_1,\dots,x_n)$ shows $\ge n$; the other inequality is
+a theorem). Geometrically, $\dim R$ is the length of the longest chain of irreducible closed
+subsets of $\Spec R$ --- a point in a curve in a surface, and so on. In
+Mathlib the dimension is \decl{ringKrullDim}, with values in $\{-\infty\}\cup\N\cup\{\infty\}$
+(the type \lean{WithBot ℕ∞}): the zero ring, which has no primes at all, has dimension $-\infty$,
+and a ring may have infinite dimension. Mathlib computes the dimension of polynomial rings over
+Noetherian rings (\decl{MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite}:
+$\dim R[x_1,\dots,x_n]=\dim R+n$), through Krull's height theorem.
+\end{background}
+
+\begin{background}{Integral extensions}
+Let $R\to S$ be a ring homomorphism making $S$ \emph{integral} over $R$: every element of $S$
+satisfies a monic polynomial with coefficients in (the image of) $R$. Three classical facts relate
+the primes of $S$ to those of $R$ \cite[Chapter~5]{AM69}. \emph{Lying over}: if $R\to S$ is
+injective, every prime of $R$ is the contraction $\mathfrak q\cap R$ of a prime of $S$
+(Theorem~5.10 there). \emph{Going up}: given primes $\mathfrak p\subseteq\mathfrak p'$ of $R$ and
+$\mathfrak q$ of $S$ over $\mathfrak p$, there is $\mathfrak q'\supseteq\mathfrak q$ over
+$\mathfrak p'$ (Theorem~5.11). \emph{Incomparability}: two distinct comparable primes of $S$ have
+distinct contractions (Corollary~5.9). Mathlib has all three, the first two as
+\decl{Algebra.IsIntegral.comap_surjective} and \decl{Ideal.exists_ltSeries_of_hasGoingUp} (the
+latter for any algebra with the going-up property, \decl{Algebra.HasGoingUp}), the third as
+\decl{Ideal.IsIntegral.under_lt_under}.
+\end{background}
+
+Going up lifts chains from $R$ to $S$, and incomparability pushes chains of $S$ down to $R$
+without shortening them. Together they say that the dimension does not change.
+
+\begin{theorem}[Dimension along an integral extension]\label{thm:ff-curve-integral}
+Let $R\to S$ be an injective ring homomorphism with $S$ integral over $R$. Then
+$\dim R=\dim S$. More precisely, $\dim S\le\dim R$ holds for every integral $R\to S$,
+injective or not.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/KrullDimension/Integral.lean}
+variable (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
+-- ⋯
+theorem ringKrullDim_eq_of_isIntegral [Algebra.IsIntegral R S] [FaithfulSMul R S] :
+    ringKrullDim R = ringKrullDim S :=
+\end{leanexcerpt}
+
+Here \lean{FaithfulSMul R S} is Mathlib's way of saying that $R\to S$ is injective, and
+\lean{Algebra.IsIntegral R S} that $S$ is integral over $R$. No hypothesis on zero divisors,
+Noetherianity or finiteness is needed.
+
+\begin{proof}
+For $\dim S\le\dim R$ (\decl{ringKrullDim_le_of_isIntegral}): if
+$\mathfrak q_0\subsetneq\dots\subsetneq\mathfrak q_\ell$ is a chain in $S$, the contractions
+$\mathfrak q_i\cap R$ are primes of $R$, comparable, and pairwise distinct by incomparability; so
+they form a chain of the same length in $R$. In the library this is the statement that the map
+$\Spec S\to\Spec R$ is strictly monotone for inclusion, which gives the inequality of dimensions
+at once. For $\dim R\le\dim S$ (\decl{ringKrullDim_le_of_hasGoingUp}): given a chain
+$\mathfrak p_0\subsetneq\dots\subsetneq\mathfrak p_\ell$ in $R$, lying over provides
+$\mathfrak q_0$ over $\mathfrak p_0$, and going up, applied $\ell$ times, a chain
+$\mathfrak q_0\subseteq\dots\subseteq\mathfrak q_\ell$ with $\mathfrak q_i$ over $\mathfrak p_i$;
+the inclusions are strict because the contractions are distinct.
+\end{proof}
+
+The second half is stated in the library for any algebra with the going-up property whose
+spectrum map is onto, because that is all the proof uses. The mirror image of going up, going
+\emph{down}, holds in other situations (flat extensions, and integral extensions of an integrally
+closed domain); \cref{ssec:ff-curve-height} uses it.
+
+Recall \emph{Noether normalization} (\cref{ssec:ff-rr-affine}; \cite[Theorem~13.3]{Eis95}): if
+$A$ is a finitely generated algebra over a field $k$, there is an injective $k$-algebra map
+$k[Y_1,\dots,Y_s]\to A$, for some $s\ge0$, making $A$ a finite module over the polynomial ring
+(\decl{exists_finite_inj_algHom_of_fg}). Geometrically, every affine variety maps finitely and
+surjectively onto an affine space. Such a map computes the dimension.
+
+\begin{lemma}[A normalization computes the dimension]\label{lem:ff-curve-normalization}
+Let $\varphi\colon k[Y_1,\dots,Y_s]\to A$ be an injective $k$-algebra map making $A$ finite over
+the polynomial ring. Then $\dim A=s$.
+\end{lemma}
+
+The map is called \lean{g} in the library:
+\begin{leanexcerpt}{ToMathlib/RingTheory/KrullDimension/TranscendenceDegree.lean}
+theorem ringKrullDim_eq_of_finite_of_injective {σ : Type*} [Finite σ]
+    (g : MvPolynomial σ k →ₐ[k] A) (hinj : Function.Injective g) (hfin : g.Finite) :
+    ringKrullDim A = Nat.card σ := by
+\end{leanexcerpt}
+
+\begin{proof}
+A finite algebra is integral, so \cref{thm:ff-curve-integral} gives
+$\dim A=\dim k[Y_1,\dots,Y_s]$, and Mathlib's computation of the dimension of a polynomial ring
+gives $\dim k+s=s$.
+\end{proof}

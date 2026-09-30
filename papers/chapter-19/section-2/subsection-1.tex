@@ -1,0 +1,53 @@
+\subsection{The inertia of a real quadratic form}\label{ssec:hv-trace-inertia}
+
+\begin{background}{Sylvester's law of inertia}
+Let $Q$ be a quadratic form on a finite-dimensional real vector space $V$. In a suitable basis
+$Q(v)=v_1^2+\dots+v_p^2-v_{p+1}^2-\dots-v_{p+q}^2$, and the numbers $p$ and $q$ do not depend on the
+basis \cite[Theorem~4.5.8]{HJ13}. They are the \term{positive and negative indices of inertia};
+$p-q$ is the \emph{signature} and $p+q$ the \emph{rank}. $Q$ is positive semidefinite if and only
+if $q=0$, and positive definite if and only if $p=\dim V$. Mathlib defines
+\[
+  \mathrm{sigPos}(Q)=\max\{\dim W : W\subseteq V,\ Q|_W\text{ positive definite}\},\qquad
+  \mathrm{sigNeg}(Q)=\mathrm{sigPos}(-Q),
+\]
+(\decl{sigPos}, \decl{sigNeg}) and proves that these are the $p$ and $q$ of any diagonalization
+(\decl{QuadraticForm.sigPos_of_equiv_weightedSumSquares}).
+\end{background}
+
+The definition as a maximum suggests how to compute the indices without diagonalizing: bound
+$\mathrm{sigPos}$ from below by exhibiting a subspace on which $Q$ is positive definite, and from
+above by exhibiting a subspace, of small codimension, on which $Q\le0$ (it meets every positive
+definite subspace only in $0$). The library packages the two bounds in the form in which
+Sylvester's theorem uses them.
+
+\begin{lemma}\label{lem:hv-trace-bounds}
+Let $Q$ be a quadratic form on a finite-dimensional vector space $V$ over a linearly ordered
+field $\mathbb K$ (for instance $\R$).
+\begin{enumerate}
+  \item If $\varphi\colon V\to\mathbb K^m$ is linear and $Q\le0$ on $\ker\varphi$, then
+    $\mathrm{sigPos}(Q)\le m$.
+  \item If $e_1,\dots,e_m\in V$ and $Q(\sum_ia_ie_i)>0$ for every nonzero $a\in\mathbb K^m$,
+    then $m\le\mathrm{sigPos}(Q)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/QuadraticForm/Signature.lean}
+theorem sigPos_le_card_of_ker_nonpos {ι : Type*} [Fintype ι] (φ : M →ₗ[𝕜] ι → 𝕜)
+    (h : ∀ x ∈ LinearMap.ker φ, Q x ≤ 0) : sigPos Q ≤ Fintype.card ι := by
+-- ⋯
+theorem card_le_sigPos_of_pos {ι : Type*} [Fintype ι] (e : ι → M)
+    (h : ∀ a : ι → 𝕜, a ≠ 0 → 0 < Q (∑ i, a i • e i)) : Fintype.card ι ≤ sigPos Q := by
+\end{leanexcerpt}
+
+In Lean the field $\mathbb K$ and the space $V$ (called \lean{M}) are \lean{variable}s of the file,
+and $\mathbb K^m$ is the space of functions from a finite index type \lean{ι} to $\mathbb K$.
+
+\begin{proof}
+(1) A subspace $W$ on which $Q$ is positive definite meets $\ker\varphi$ only in $0$, so
+$\dim W\le\operatorname{codim}\ker\varphi\le m$. (2) The $e_i$ are linearly independent (a
+vanishing combination would have $Q=0$), and $Q$ is positive definite on their span, which has
+dimension $m$.
+\end{proof}
+
+The library also records the two characterizations of semidefiniteness and definiteness through
+the indices (\decl{QuadraticForm.sigNeg_eq_zero_iff}, \decl{QuadraticForm.sigPos_eq_finrank_iff}).

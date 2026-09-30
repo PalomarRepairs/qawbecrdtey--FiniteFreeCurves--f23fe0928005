@@ -9,11 +9,11 @@ public import FiniteFreeCurves.Tangent.Simplicity
 /-!
 # Paper Theorem 7.1: the real singularities of a finite free curve are ordinary
 
-Book chapter 11 §1.1. For simple root vectors `α`, `β` and a velocity `w = u ⊕ v`, the real
+Book, ch. 16. For simple root vectors `α`, `β` and a velocity `w = u ⊕ v`, the real
 singular points of the curve `C_w = V(h_w)` are *ordinary* multiple points with *totally real*
 tangent cones, and they all lie in a single fiber of the projection `[x : y : t] ↦ [y : t]`.
 
-## The chart, and why chapter 10 applies verbatim
+## The chart, and why `Tangent/` applies verbatim
 
 The fiber of `h_w` at `(y, t) = (1, 0)` is `P_α ⊞[n] P_β`, which is simple-rooted because `α`
 is (Fujie), so no singular point lies over `[1 : 0]`. Every singular parameter is therefore
@@ -22,8 +22,8 @@ coordinate `Y = y + c`. There the moving inputs are
 
   `(y α + u, y β + v) = ((u - cα) + Yα, (v - cβ) + Yβ)`,
 
-which is exactly the affine family of chapter 10 — base configurations `u - cα`, `v - cβ` and
-velocities `α`, `β` — with the chart coordinate `Y` in the role of the chapter's parameter `ε`
+which is exactly the affine family of `Tangent/` — base configurations `u - cα`, `v - cβ` and
+velocities `α`, `β` — with the chart coordinate `Y` in the role of its parameter `ε`
 (`curvePoly_sub_smul`). Nothing has to be redone: the tangent convolution of
 `Tangent/Convolution.lean` computes the limit, and paper Lemma 6.2
 (`Tangent/Simplicity.lean`) supplies the simplicity of the tangent polynomial, its hypothesis
@@ -34,7 +34,7 @@ velocities `α`, `β` — with the chart coordinate `Y` in the role of the chapt
 
 `homogeneousComponent_localEq` is the theorem. At a root `x₀` of multiplicity `r ≥ 2` of the
 collision fiber, Fujie's atom theorem produces the colliding pair `(a, b)` with
-`a + b = x₀` and blocks of total size `n + r`, so the tangent degree of chapter 10 *is* `r`;
+`a + b = x₀` and blocks of total size `n + r`, so the tangent degree of `Tangent/` *is* `r`;
 paper eq. (72) then says that the rescaled fibers `Y ↦ h_w(x₀ + Yz, -c + Y, 1) / Yʳ` are the
 values of `rescaledPoly`, whose limit at `Y = 0` is `κ · Q(z)` with `κ = tangentConst ≠ 0` and
 `Q = tangentPoly` monic of degree `r`. Feeding that limit to
@@ -68,7 +68,7 @@ variable {n : ℕ} {α β u v : Fin n → ℝ}
 /-! ### The chart `t = 1` around a singular parameter -/
 
 /-- In the chart `t = 1` with the local coordinate `Y = y + c`, the fibers of `h_w` are the
-affine family of chapter 10 with base configurations `u - cα`, `v - cβ` and velocities
+affine family of `Tangent/` with base configurations `u - cα`, `v - cβ` and velocities
 `α`, `β`. This is the only computation that relates the curve to the tangent convolution. -/
 theorem curvePoly_sub_smul (α β u v : Fin n → ℝ) (c Y : ℝ) :
     curvePoly α β u v (Y - c) 1 =
@@ -100,12 +100,11 @@ theorem simpleRooted_curvePoly_of_ne (hα : Function.Injective α) (hβ : Functi
 
 /-! ### Paper Theorem 7.1 -/
 
-/-- Paper Theorem 7.1, Milestone `ms:thm71`: every real singular point of the finite free curve
-`C_w` is an ordinary multiple point with a totally real tangent cone. At a root `x₀` of
-multiplicity `r ≥ 2` of the fiber over `[-c : 1]`, the local equation of the curve has no
-homogeneous component below degree `r`, and its degree-`r` component — the tangent cone — is a
-nonzero constant `κ` times a product of `r` *pairwise distinct real* linear forms
-`X - ζ_ℓ Y`.
+/-- Paper Theorem 7.1: every real singular point of the finite free curve `C_w` is an ordinary
+multiple point with a totally real tangent cone. At a root `x₀` of multiplicity `r ≥ 2` of the fiber
+over `[-c : 1]`, the local equation of the curve has no homogeneous component below degree `r`, and
+its degree-`r` component — the tangent cone — is a nonzero constant `κ` times a product of `r`
+*pairwise distinct real* linear forms `X - ζ_ℓ Y`.
 
 The constant is the tangent constant `tangentConst` of paper eq. (71) and the slopes `ζ` are
 the (simple, real) roots of the tangent polynomial `tangentPoly` of paper eq. (70), for the
@@ -122,7 +121,7 @@ theorem homogeneousComponent_localEq (hα : Function.Injective α) (hβ : Functi
               ((curvePoly α β u v (-c) 1).rootMultiplicity x₀) G =
             MvPolynomial.C κ *
               ∏ ℓ, (MvPolynomial.X 0 - MvPolynomial.C (ζ ℓ) * MvPolynomial.X 1) := by
-  -- the chart: the fibers through the singular parameter are an affine family of chapter 10
+  -- the chart: the fibers through the singular parameter are an affine family of `Tangent/`
   obtain ⟨γ, δ, hfib⟩ : ∃ γ δ : Fin n → ℝ, ∀ Y : ℝ,
       curvePoly α β u v (-c + Y) 1 = rootPoly (γ + Y • α) ⊞[n] rootPoly (δ + Y • β) :=
     ⟨u - c • α, v - c • β, fun Y ↦ by

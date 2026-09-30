@@ -1,0 +1,53 @@
+\subsection{Products and factors}\label{ssec:poly-factors}
+
+A product of real-rooted polynomials is real-rooted, since its roots are the union of the roots
+of the factors. Conversely, a factor of a real-rooted polynomial is real-rooted, with one
+exception coming from the zero polynomial.
+
+\begin{proposition}[Products and factors]\label{prop:poly-factors}
+Let $p,q\in\R[x]$.
+\begin{enumerate}[label=(\alph*)]
+\item If $p$ and $q$ are real-rooted, so is $pq$; more generally a finite product of real-rooted
+  polynomials is real-rooted.
+\item If $pq$ is real-rooted and $q\ne0$, then $p$ is real-rooted; symmetrically, if $pq$ is
+  real-rooted and $p\ne0$, then $q$ is real-rooted.
+\item If $q$ is real-rooted and nonzero and $p$ divides $q$, then $p$ is real-rooted.
+\end{enumerate}
+In the library, (a) is Mathlib's \decl{Polynomial.Splits.mul} and \decl{Polynomial.Splits.prod},
+(b) is \decl{RealRooted.of_mul_left} and \decl{RealRooted.of_mul_right}, and (c) is Mathlib's
+\decl{Polynomial.Splits.of_dvd}.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RealRooted.lean}
+theorem RealRooted.of_mul_left {p q : ℝ[X]} (h : RealRooted (p * q)) (hq : q ≠ 0) :
+    RealRooted p :=
+\end{leanexcerpt}
+
+\begin{proof}
+(a) A product of two products of constants and monic linear factors is again one; this is
+immediate from the definition of \decl{Polynomial.Splits} as a submonoid.
+
+(b) If $p=0$ there is nothing to prove, since $0$ is real-rooted. Otherwise $pq\ne0$, and for
+nonzero polynomials over a domain both degrees and multisets of roots add:
+$\deg(pq)=\deg p+\deg q$ and $\operatorname{roots}(pq)=\operatorname{roots}(p)+\operatorname{roots}(q)$
+(the multiplicity of $a$ in $pq$ is the sum of its multiplicities in $p$ and $q$). Hence
+\[
+  \#\operatorname{roots}(p)+\#\operatorname{roots}(q)=\#\operatorname{roots}(pq)=\deg(pq)=\deg p+\deg q .
+\]
+Since $\#\operatorname{roots}(p)\le\deg p$ and $\#\operatorname{roots}(q)\le\deg q$
+(\cref{lem:poly-card-roots}), both inequalities must be equalities, and $p$ and $q$ are
+real-rooted by \cref{prop:poly-splits-count}.
+
+(c) Write $q=pr$; then $r\ne0$ because $q\ne0$, and (b) applies.
+\end{proof}
+
+The Lean proof of (b) is one line: Mathlib's \decl{Polynomial.splits_mul'} states the two-sided
+equivalence
+\[
+  \operatorname{Splits}(pq)\iff\bigl(\operatorname{Splits}(p)\text{ or }q=0\bigr)\text{ and }
+  \bigl(\operatorname{Splits}(q)\text{ or }p=0\bigr),
+\]
+and the hypothesis $q\ne0$ removes the second alternative of the first conjunct. Neither
+hypothesis can be dropped: $p\cdot0=0$ is real-rooted whatever $p$ is. Read contrapositively,
+(b) detects non-real roots through a factor: $(x^2+1)(x^2-1)$ is not real-rooted, because if it
+were, its factor $x^2+1$ would be (the other factor $x^2-1$ being nonzero).

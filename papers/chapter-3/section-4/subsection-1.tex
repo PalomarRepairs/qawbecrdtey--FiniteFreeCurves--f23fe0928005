@@ -1,45 +1,102 @@
-\subsection{Walsh's theorem}\label{ssec:conv-walsh}
+\subsection{Counting the roots of a derivative}\label{ssec:poly-rolle-count}
 
-\begin{theorem}[Walsh \cite{Wal22}; \cite{MSS22}]\label{thm:walsh}
-If $p$ and $q$ are real-rooted polynomials of degree $n$, then $p\ffc q$ is real-rooted.
+Two facts combine. At a root of $p$, differentiation lowers the multiplicity by exactly one;
+between two consecutive distinct roots, Rolle's theorem creates a new root.
+
+\begin{lemma}[Multiplicity drops by one]\label{lem:poly-deriv-mult}
+Let $K$ be a field of characteristic zero, $p\in K[x]$ and $a$ a root of $p$. Then
+$\mult_a(p')=\mult_a(p)-1$. (Mathlib: \decl{Polynomial.derivative_rootMultiplicity_of_root}.)
+\end{lemma}
+
+\begin{proof}
+For $p=0$ both sides are $0$. Otherwise write $p=(x-a)^mq$ with $m=\mult_a(p)\ge1$ and
+$q(a)\ne0$. Then
+\[
+  p'=(x-a)^{m-1}\bigl(m\,q+(x-a)\,q'\bigr),
+\]
+and the second factor takes the value $m\,q(a)\ne0$ at $a$, because $m\ne0$ in characteristic
+zero.
+\end{proof}
+
+\begin{lemma}[Rolle, counted]\label{lem:poly-rolle-count}
+Let $p\in\R[x]$, and let $k$ be the number of distinct real roots of $p$.
+\begin{enumerate}[label=(\alph*)]
+\item At least $k-1$ distinct real roots of $p'$ are not roots of $p$.
+\item $\#\operatorname{roots}(p)\le\#\operatorname{roots}(p')+1$.
+\end{enumerate}
+(Mathlib: \decl{Polynomial.card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ} and
+\decl{Polynomial.card_roots_le_derivative}.)
+\end{lemma}
+
+\begin{proof}
+If $p'=0$, then $p$ is constant, so $\operatorname{roots}(p)$ is empty (for $p=0$ by Mathlib's
+convention) and both statements hold. Otherwise let $a_1<\dots<a_k$ be the distinct real roots of $p$,
+with multiplicities $m_1,\dots,m_k$. (a) By Rolle's theorem each open interval $(a_\ell,a_{\ell+1})$
+contains a root $b_\ell$ of $p'$, and $b_\ell$ is not a root of $p$ because no root of $p$ lies
+strictly between two consecutive ones. The $k-1$ points $b_\ell$ lie in disjoint intervals, so
+they are distinct. (b) By \cref{lem:poly-deriv-mult}, each $a_\ell$ is a root of $p'$ of
+multiplicity $m_\ell-1$, and the $b_\ell$ are further roots. Hence
+\[
+  \#\operatorname{roots}(p')\ \ge\ \sum_{\ell=1}^k(m_\ell-1)+(k-1)\ =\ \#\operatorname{roots}(p)-1 .
+  \qedhere
+\]
+\end{proof}
+
+Here is the theorem of this section. Its four parts are, in order: Rolle's theorem for
+real-rootedness, the same for simplicity, and the paper's ``inheritance'' statement in its
+one-step and iterated forms.
+
+\begin{theorem}[Rolle's theorem for real-rooted polynomials]\label{thm:poly-rolle}
+Let $p\in\R[x]$ be real-rooted.
+\begin{enumerate}[label=(\alph*)]
+\item The derivative $p'$ is real-rooted, and so is every iterated derivative $p^{(k)}$.
+\item If $p$ is simple-rooted, so is $p'$.
+\item If $t\in\R$ is not a root of $p$, then $\mult_t(p')\le1$: a root of $p'$ that is not
+  inherited from $p$ is simple.
+\item If $\mult_t(p^{(k)})\ge2$ for some $k\ge0$ and $t\in\R$, then
+  $\mult_t(p)=\mult_t(p^{(k)})+k$: a multiple root of a derivative is inherited from a root of $p$
+  whose multiplicity has dropped by one at each differentiation.
+\end{enumerate}
+(Library: \decl{RealRooted.derivative}, \decl{RealRooted.iterate_derivative},
+\decl{SimpleRooted.derivative}, \decl{RealRooted.rootMultiplicity_derivative_le_one},
+\decl{RealRooted.rootMultiplicity_iterate_derivative}.)
 \end{theorem}
 
-This is the first thing said about $\ffc$ in the paper's Section~2, and it is the reason the
-finite free curves are hyperbolic (\cref{ssec:curve-hyperbolic}). Walsh proved it as a
-consequence of his \emph{coincidence theorem}: if $p$ has all roots in a closed circular region
-$A$ and $q$ has all roots in a closed circular region $B$, then $p\ffc q$ has all roots in the
-Minkowski sum $A+B$. With $A=B$ the closed upper half-plane one gets that the roots of $p\ffc q$
-lie in the closed upper half-plane; with the lower half-plane, in the closed lower one; hence on
-the real line. The theorem, its proof, and the subproject that formalizes it are the subject
-of \cref{ch:walsh}; the Lean declaration is \lean{RealRooted.conv} in \file{Walsh/Statement.lean}
-(\cref{ssec:walsh-interface}), \emph{proved}, with no \lean{sorry}, in session
-\file{records/20260914_055709}. (The paper states the theorem for monic inputs; the Lean statement needs
-only the degrees, since a nonzero constant factor changes neither the roots nor, by bilinearity,
-the convolution up to the same factor.)
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/Rolle.lean}
+theorem RealRooted.derivative {p : ℝ[X]} (hp : RealRooted p) :
+    RealRooted (Polynomial.derivative p) := by
+-- ⋯
+theorem RealRooted.rootMultiplicity_derivative_le_one {p : ℝ[X]} (hp : RealRooted p) {t : ℝ}
+    (ht : ¬ p.IsRoot t) : (Polynomial.derivative p).rootMultiplicity t ≤ 1 := by
+-- ⋯
+theorem SimpleRooted.derivative {p : ℝ[X]} (hp : SimpleRooted p) :
+    SimpleRooted (Polynomial.derivative p) := by
+-- ⋯
+theorem RealRooted.rootMultiplicity_iterate_derivative {p : ℝ[X]} (hp : RealRooted p) (k : ℕ)
+    {t : ℝ} (h : 2 ≤ (Polynomial.derivative^[k] p).rootMultiplicity t) :
+    p.rootMultiplicity t = (Polynomial.derivative^[k] p).rootMultiplicity t + k := by
+\end{leanexcerpt}
 
-The main library uses the theorem for root vectors and, later, for the family $h_w$
-(\cref{ssec:curve-hyperbolic}); the root-vector forms are derived in one file, which is the only
-file of the main library that imports the subproject's statement. Its one downstream user so far,
-\file{Convolution/Atoms.lean}, also applies \lean{RealRooted.conv} itself to general
-polynomials, since that statement is already in the main library's vocabulary and a restatement
-would be a verbatim copy.
+The notation \lean{Polynomial.derivative^[k] p} is the $k$-fold iterate of the derivative,
+$p^{(k)}$. The theorems live in the namespace \lean{RealRooted}, so they can be applied with dot
+notation: from \lean{hp : RealRooted p}, the term \lean{hp.derivative} proves that $p'$ is
+real-rooted (\cref{sec:lean-statements}). Inside that namespace the bare name \lean{derivative}
+would refer to the theorem \decl{RealRooted.derivative} itself, which is why the polynomial
+derivative is written with its full name \decl{Polynomial.derivative}.
 
-\begin{milestone}[label=ms:conv-realrooted]{Walsh for root vectors}{FiniteFreeCurves/Convolution/RealRooted.lean}
-\begin{lstlisting}
-/-- Root-vector form of Walsh's theorem: the convolution of two root polynomials is a root
-polynomial. -/
-theorem exists_rootPoly_conv (α β : Fin n → ℝ) :
-    ∃ γ : Fin n → ℝ, rootPoly α ⊞[n] rootPoly β = rootPoly γ
+\begin{proof}[Proof of (a)]
+Let $d=\deg p$; since $p$ is real-rooted, $\#\operatorname{roots}(p)=d$. The degree of $p'$ is at
+most $d-1$ (in $\N$, where $0-1=0$), and $p'$ has at most $\deg p'$ roots. Together with
+\cref{lem:poly-rolle-count}(b),
+\[
+  d-1\ \le\ \#\operatorname{roots}(p')\ \le\ \deg p'\ \le\ d-1\qquad(d\ge1),
+\]
+so $\#\operatorname{roots}(p')=\deg p'$ and $p'$ is real-rooted by \cref{prop:poly-splits-count}.
+For $d=0$, $\deg p'=0$ and the same conclusion holds trivially. (The Lean proof collects exactly
+these four inequalities and closes the goal by \lean{lia}.) The statement for $p^{(k)}$ follows by
+induction on $k$.
+\end{proof}
 
-theorem realRooted_rootPoly_conv (α β : Fin n → ℝ) : RealRooted (rootPoly α ⊞[n] rootPoly β)
-theorem rootPoly_sortedRoots_conv (α β : Fin n → ℝ) :
-    rootPoly (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = rootPoly α ⊞[n] rootPoly β
-\end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:sortedroots}, \ms{ms:conv-def}; \cref{thm:walsh}
-through \lean{RealRooted.conv} (Milestone~\ms{ms:walsh-thm}, proved).}\\
-\statusdone{all three declarations, derived from \lean{RealRooted.conv} and not from the
-subproject's internal \lean{Walsh.realRooted_rootPoly_conv}; the file imports
-\file{Walsh/Statement.lean} and \file{Convolution/Covariance.lean} (for
-\lean{monic_rootPoly_conv} and \lean{natDegree_rootPoly_conv}). The form for the family $h_w$
-belongs to Milestone~\ms{ms:hyperbolic}}{records/20260915_053916}
-\end{milestone}
+Part (a) is what the paper's ``$q'/n$ is monic and real-rooted'' needs: $q'/n$ is real-rooted
+because $q'$ is, and monic of degree $n-1$ when $q$ is monic of degree $n$. The normalized
+derivatives themselves are introduced in \cref{ch:conv}.

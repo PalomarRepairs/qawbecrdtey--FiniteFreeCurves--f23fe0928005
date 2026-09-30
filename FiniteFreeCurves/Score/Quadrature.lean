@@ -12,9 +12,10 @@ import Mathlib.Tactic.Ring
 # Gauss–Hermite quadrature
 
 The paper's Appendix A proves that the modes `v⁽ᵐ'τ⁾` of eq. (104) are mutually orthogonal by
-citing Gauss–Hermite quadrature (Szegő). Mathlib has no quadrature and no orthogonality of the
-Hermite polynomials, so this file builds both, and builds them *algebraically*: no integral, no
-measure, no Gaussian density appears.
+citing Gauss–Hermite quadrature (Szegő). Mathlib has no Gaussian quadrature (it has the
+trapezoidal rule, `trapezoidal_integral`) and no orthogonality of the Hermite
+polynomials, so this file builds both, and builds them *algebraically*: no integral, no measure,
+no Gaussian density appears.
 
 The substitute for the Gaussian integral is the **moment functional**
 

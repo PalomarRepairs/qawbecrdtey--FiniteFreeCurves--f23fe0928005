@@ -14,12 +14,12 @@ import Mathlib.Tactic.Positivity
 /-!
 # Theorem 4.3: entropy concavity and its equality case
 
-Book §8.2.3, paper eq. (56) and Theorem 4.3. The paper interpolates between a common Hermite
-polynomial at `t = 0` and the prescribed inputs at `t = 1` along
-`p_t = √t ∗ p ⊞ √(1-t) ∗ Ȟₙ`, and differentiates the entropy defect `F(t)`. Here the same
-interpolation is run in *heat time*: substituting `t = 1/(1+σ)` and factoring the dilation `√t`
-out of `p_t` — which the paper does too, in its eq. (60) — the three `log √t` terms cancel,
-because `a + b = 1`, and `F` becomes
+Paper eq. (56) and Theorem 4.3 (book, ch. 13). The paper interpolates between a common Hermite
+polynomial at `t = 0` and the prescribed inputs at `t = 1` along `p_t = √t ∗ p ⊞ √(1-t) ∗ Ȟₙ`, and
+differentiates the entropy defect `F(t)`. Here the same interpolation is run in *heat time*:
+substituting `t = 1/(1+(n-1)σ)` (the dilation `c ∗ H_{n,τ}` is `H_{n,c²τ}`, and
+`Ȟₙ = H_{n,1/(n-1)}`) and factoring the dilation `√t` out of `p_t` — which the paper does too, in
+its eq. (60) — the three `log √t` terms cancel, because `a + b = 1`, and `F` becomes
 
   `G(σ) = χ[heatFlow ρ σ] - a χ[heatFlow α σ] - b χ[heatFlow β σ]`,  `ρ = Ω(√a α, √b β)`,
 
@@ -47,12 +47,9 @@ flow at all: two Hermite root vectors of the same parameter convolve, after the 
 to a Hermite root vector of that same parameter (`isHermiteRoots_rootMap`), and all three
 entropies are then equal by `IsHermiteRoots.entropy_eq`.
 
-The determinantal pencil enters only through the *sign* of `G'`, that is through the weighted
-Fisher inequality, and since `records/20260921_131407` (H6) that pencil is the **Hermitian**
-one, which is proved. So `#print axioms` reports no `sorryAx` for `deriv_entropyDefect_nonpos`,
-`antitoneOn_entropyDefect`, `entropy_concave` or `entropy_concave_eq_iff`, nor for anything
-else in the file — the flow identity, the derivative, the continuity at `0` and the limit at
-infinity never needed a pencil at all.
+The determinantal pencil — the **Hermitian** one — enters only through the *sign* of `G'`, that
+is through the weighted Fisher inequality; the flow identity, the derivative, the continuity at
+`0` and the limit at infinity need no pencil at all.
 -/
 
 open Polynomial Finset Filter Topology

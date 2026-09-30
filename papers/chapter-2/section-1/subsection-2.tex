@@ -1,32 +1,82 @@
-\subsection{Roots as a multiset}\label{ssec:poly-roots}
+\subsection{A theorem is a function}\label{ssec:lean-theorems}
 
-For a polynomial \lean{p} over a domain, \lean{p.roots : Multiset R} is the multiset of its roots,
-each root counted with its multiplicity. A \emph{multiset} is a finite collection in which order
-is irrelevant but repetitions count: $\{1,1,2\}\ne\{1,2\}$. The key lemmas are
+A theorem has the same shape as a definition, with the keyword \lean{theorem}; the type after
+the colon is now a proposition, the statement, and the term after \lean{:=} is its proof. Here
+is the fact that a monic real-rooted polynomial of degree $n$ is recovered from its sorted roots,
+$P_{\lambda(p)}=p$:
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
+    (hr : RealRooted p) : rootPoly (sortedRoots n p) = p := by
+\end{leanexcerpt}
+The excerpt stops at \lean{:= by}; the proof that follows is a script of \term{tactics}, commands
+that build the proof term step by step, and this book does not reproduce it. Read with the
+propositions-as-types principle, the statement says: \decl{rootPoly_sortedRoots} is a function
+which, given a real polynomial \lean{p}, a proof \lean{hm} that \lean{p} is monic, a proof
+\lean{hn} that its degree is \lean{n} and a proof \lean{hr} that it is real-rooted, returns a
+proof of \lean{rootPoly (sortedRoots n p) = p}. In the language of a textbook:
+\begin{quote}
+  \emph{Let $p\in\R[x]$ be monic, real-rooted, of degree $n$. Then $P_{\lambda(p)}=p$.}
+\end{quote}
+Between the name and the statement stands a list of \term{binders}, each a name and its type
+in brackets; the colon after the last binder introduces the statement. The binders whose type
+is a proposition are the hypotheses, the others are the objects the theorem is about. (Where \lean{n} comes from is explained in \cref{ssec:lean-names}: it is
+declared once for the whole file.)
 
-\begin{lstlisting}
-theorem Polynomial.mem_roots (hp : p ≠ 0) : a ∈ p.roots ↔ p.IsRoot a
-theorem Polynomial.count_roots (p : R[X]) : p.roots.count a = p.rootMultiplicity a p
-theorem Polynomial.card_roots' (p : R[X]) : Multiset.card p.roots ≤ p.natDegree
-theorem Polynomial.roots_multiset_prod_X_sub_C (s : Multiset R) :
-    (s.map fun a => X - C a).prod.roots = s
-\end{lstlisting}
+\paragraph{Three kinds of binder.}
+The brackets around a binder say how the argument is supplied when the theorem is used.
+\begin{itemize}
+  \item \lean{(x : A)}, \term{explicit}: the argument is written out whenever the theorem is used.
+  \item \lean{{x : A}}, \term{implicit}: Lean works the argument out from the others. In
+    \decl{rootPoly_sortedRoots} the polynomial \lean{p} is implicit because it can be read off
+    the type of \lean{hm : p.Monic}; one writes \lean{rootPoly_sortedRoots hm hn hr} and never
+    mentions \lean{p}.
+  \item \lean{[C A]}, \term{instance}: an assumption of algebraic structure, such as
+    \lean{[Field K]} or \lean{[CommRing R]}, which Lean finds on its own by searching a database
+    of known instances (\cref{ssec:lean-classes}). The reader may read it as ``where $K$ is a
+    field''.
+\end{itemize}
+For reading a statement the distinction hardly matters: all three are ``for all'' quantifiers
+over the named argument. It matters for the length of the formulas in which theorems are used.
 
-The last one is the statement that the roots of $\prod_{a\in s}(x-a)$ are exactly $s$, and it is
-the bridge between root vectors and polynomials (\cref{ssec:poly-rootpoly}).
+\paragraph{Using a theorem.}
+Since a theorem is a function, it is used by applying it. The following block is a Lean
+\lean{example}, an unnamed theorem, which the book's checks compile against the library; it
+states the special case of \decl{rootPoly_sortedRoots} for a given \lean{p} and \lean{n} and
+proves it by applying the theorem to the three hypotheses:
+\begin{leanexample}
+example (p : Polynomial ℝ) (n : ℕ) (hm : p.Monic) (hn : p.natDegree = n)
+    (hr : RealRooted p) : rootPoly (sortedRoots n p) = p :=
+  rootPoly_sortedRoots hm hn hr
+\end{leanexample}
+A theorem without hypotheses is applied to its objects alone. The finite free Stam inequality
+(\paper{Corollary 3.2}, \cref{thm:stam}) is stated for all root vectors:
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Stam.lean}
+theorem stam (α β : Fin n → ℝ) : invFisher α + invFisher β ≤ invFisher (rootMap α β) := by
+\end{leanexcerpt}
+and its instance for three roots is
+\begin{leanexample}
+example (α β : Fin 3 → ℝ) : invFisher α + invFisher β ≤ invFisher (rootMap α β) :=
+  stam α β
+\end{leanexample}
+(That this inequality holds for \emph{all} $\alpha,\beta$, including root vectors with repeated
+entries, is a consequence of the conventions discussed in \cref{sec:lean-junk}.)
 
-\begin{leannote}
-Three representations of ``the roots'' are in play, and it is important to be explicit about
-which is meant where.
-\begin{enumerate}[leftmargin=2em]
-\item \lean{p.roots : Multiset ℝ} is Mathlib's canonical notion and the only one with a large
-  library. It forgets order. Every statement about polynomials that does not need an ordering is
-  phrased with it: real-rootedness, simplicity, multiplicities, Vieta's formulas.
-\item \lean{p.rootSet ℝ : Set ℝ} forgets multiplicity as well. The project does not use it.
-\item An increasing root vector \lean{Fin n → ℝ} is what the paper means by ``$\Omega(\alpha,\beta)$,
-  the increasingly ordered output roots''. It is obtained from the multiset by sorting
-  (\cref{ssec:poly-sorted}) and is used only where the paper differentiates roots.
-\end{enumerate}
-The paper itself makes the same distinction: ``When discussing affine trajectories through
-collisions, equalities of root families will instead mean equalities of unordered multisets.''
-\end{leannote}
+\paragraph{Arrows and quantifiers.}
+Inside a statement the same two constructions appear as symbols. If \lean{P} and \lean{Q} are
+propositions, \lean{P → Q} is the type of functions sending proofs of \lean{P} to proofs of
+\lean{Q}: it is the implication ``$P$ implies $Q$''. If \lean{P x} is a proposition depending on
+\lean{x : A}, then \lean{∀ x : A, P x} is the type of functions sending each \lean{x} to a proof
+of \lean{P x}: the universal statement. A binder before the colon and a \lean{∀} or an arrow after
+it mean the same thing. For instance \decl{finrank_splitLocus} (\cref{prop:split-dim}), whose
+first two arguments are declared once for its whole file, has the following statement when all
+its arguments are moved after the colon; this is essentially how Lean displays it, and the
+book's checks confirm that it is the statement of the theorem:
+\begin{leanexample}
+example : ∀ {n : ℕ} {α : Fin n → ℝ}, 2 ≤ n → Function.Injective α →
+    ∀ β : Fin n → ℝ, Module.finrank ℝ (splitLocus α β) = 3 :=
+  @finrank_splitLocus
+\end{leanexample}
+(The \lean{@} asks Lean to take the theorem with all its arguments explicit.) In words: for every
+$n\ge 2$ and every root vector $\alpha\in\R^n$ with pairwise distinct entries, and for every
+$\beta\in\R^n$, the split locus $\Lsplit$ has dimension $3$. Several hypotheses in a row,
+\lean{P → Q → R}, are read ``if $P$ and $Q$, then $R$''.

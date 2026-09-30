@@ -1,0 +1,17 @@
+\section{Determinantal pencils}\label{sec:curve-pencil}
+
+The basic example of a hyperbolic form is $\det(xI-yA-tB)$ with $A,B$ real symmetric. This
+section collects the linear algebra of such determinants that the proof of Theorem~1.1 uses:
+determinantal representations and why a symmetric pencil is hyperbolic
+(\cref{ssec:curve-represents}), the velocity of a simple eigenvalue along a one-parameter pencil
+(\cref{ssec:curve-velocity}), and the trace identities that lead to the off-diagonal energy
+(\cref{ssec:curve-offdiag}). Nothing here involves the convolution. Since everything works
+verbatim for Hermitian matrices over $\C$, and since the Hermitian case is what makes the
+consequences of Theorem~1.1 independent of the deepest part of the Helton--Vinnikov theory
+(\cref{sec:defect-thm}), most statements are made over a field $\Bbbk$ that is $\R$ or
+$\C$ --- Mathlib's class \lean{RCLike} --- with the conjugate transpose $U^{\mathsf H}$ in place
+of the transpose $U^{\mathsf T}$.
+
+\input{chapter-10/section-3/subsection-1}
+\input{chapter-10/section-3/subsection-2}
+\input{chapter-10/section-3/subsection-3}

@@ -1,0 +1,70 @@
+% Chapter 15 overview: the convolution at a collision (paper Section 6).
+
+When the inputs of a finite free convolution have repeated roots, so may the output. Part~(i)
+of Fujie's theorem says exactly how many output roots meet: if $a$ is a root of $p$ of
+multiplicity $m$ and $b$ a root of $q$ of multiplicity $k$, with $m+k>n$, then $a+b$ is a root of
+$p\ffc q$ of multiplicity $r=m+k-n$ (\cref{thm:conv-mult-add}). This chapter asks what happens
+\emph{near} such a collision. Let the input roots move affinely with a parameter $\varepsilon$,
+\[
+  p_\varepsilon=P_{\alpha+\varepsilon u},\qquad q_\varepsilon=P_{\beta+\varepsilon v},\qquad
+  h_\varepsilon=p_\varepsilon\ffc q_\varepsilon ,
+\]
+so that at $\varepsilon=0$ the output $h_0$ has an $r$-fold root at $a+b$. For small
+$\varepsilon\ne0$ the $r$ colliding roots come apart. At which speed, and in which directions?
+
+The answer of the paper's Section~6 is that they separate at speed $\varepsilon$, and that their
+directions are the roots of another finite free convolution, now of degree $r$: the
+\emph{tangent convolution}
+\[
+  Q=\Bigl(\tfrac{r!}{m!}\,U^{(m-r)}\Bigr)\ffc[r]\Bigl(\tfrac{r!}{k!}\,V^{(k-r)}\Bigr)
+\]
+of normalized derivatives of the polynomials $U$, $V$ whose roots are the velocities of the two
+colliding groups of input roots. Looked at on the scale of the separation, a collision is again a
+finite free convolution. The rest of the chapter reads off what this means for the fibers near
+$\varepsilon=0$: their roots come in analytic branches, their discriminant vanishes to an exact
+order, and their entropy and Fisher information have explicit singular terms.
+
+\begin{itemize}
+  \item \Cref{sec:tangent-conv} sets up the blocks of colliding roots, defines the tangent
+    polynomial $Q$ and the tangent constant $c_{\mathrm{tan}}$ (\cref{def:tangent-poly}), and
+    proves \paper{Theorem 6.1} in the form of an exact polynomial identity
+    (\cref{thm:tangent-conv}). The proof is not the paper's counting argument over permutations:
+    two identities of \cref{ch:conv}, degree reduction and covariance under $x\mapsto\varepsilon x$,
+    do all the work (\cref{dep:tangent-route}). The section ends with \paper{Lemma 6.2}: $Q$ has
+    simple roots as soon as one fiber $h_{\varepsilon_0}$ does (\cref{lem:tangent-simple}).
+  \item \Cref{sec:tangent-branches} follows every root of $h_\varepsilon$ through $\varepsilon=0$:
+    $n$ analytic branches, starting at the roots of $h_0$, with velocities distinct inside each
+    cluster, which for small $\varepsilon\ne0$ are all the roots of $h_\varepsilon$
+    (\cref{def:tangent-branch}). They are continued one root at a time, because the degree of the
+    rescaled family drops at $\varepsilon=0$.
+  \item \Cref{sec:tangent-info} computes, from the branches, the order of vanishing of the
+    discriminant (\paper{Proposition 6.3}, \cref{prop:tangent-disc}) and the singular behavior of
+    entropy, entropy power and Fisher information (\paper{Corollary 6.4}, \cref{cor:tangent-info}),
+    and works out the paper's example of a double collision beside a surviving root
+    (\paper{Example 6.5}, \cref{ex:tangent-double}).
+\end{itemize}
+
+\paragraph{What the chapter uses.} From \cref{ch:conv}: the coefficient formula
+(\cref{def:conv}), translation and dilation covariance (\cref{prop:conv-translation},
+\cref{prop:conv-dilation}), the normalized derivatives and the degree-lowering identities
+(\cref{sec:conv-derivative}), the additivity of multiplicities (\cref{thm:conv-mult-add}) and the
+analytic dependence of the coefficients of a convolution on the data (\cref{sec:conv-mult}). From
+\cref{ch:poly}: root vectors and sorted roots, Rolle's theorem and the inheritance of multiple
+roots by derivatives (\cref{thm:poly-rolle}), and the implicit function theorem for roots of
+polynomials (\cref{thm:poly-smooth-roots}). From \cref{ch:walsh,ch:fujie}: real-rootedness of
+convolutions (\cref{thm:walsh}) and Fujie's atom theorem (\cref{thm:fujie}). From
+\cref{ch:score}: score, Fisher information, entropy and the gap discriminant
+(\cref{def:score,def:score-fisher,def:score-entropy}). The results are used in
+\cref{ch:geometry}, where the tangent convolution describes the real singularities of finite
+free curves.
+
+\paragraph{Where it lives.} \file{FiniteFreeCurves/Tangent/Convolution.lean} (\paper{Theorem
+6.1}), \file{FiniteFreeCurves/Tangent/Simplicity.lean} (\paper{Lemma 6.2}),
+\file{FiniteFreeCurves/Tangent/Branches.lean} (branches),
+\file{FiniteFreeCurves/Tangent/Discriminant.lean} (\paper{Proposition 6.3}),
+\file{FiniteFreeCurves/Tangent/Information.lean} (\paper{Corollary 6.4}) and
+\file{FiniteFreeCurves/Tangent/Example.lean} (\paper{Example 6.5}); the algebraic identities
+behind \paper{Theorem 6.1} are in \file{FiniteFreeCurves/Convolution/Derivative.lean} and
+\file{FiniteFreeCurves/Convolution/Covariance.lean}, analytic dependence in
+\file{FiniteFreeCurves/Convolution/Smooth.lean}, and the implicit function theorem for one root of
+a polynomial family in \file{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean}.

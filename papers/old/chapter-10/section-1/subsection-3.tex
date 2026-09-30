@@ -1,0 +1,101 @@
+\subsection{Root convergence and analytic branches}\label{ssec:tangent-roots}
+
+The second half of Theorem~6.1 turns the identity into statements about roots.
+
+\begin{theorem}[Paper Theorem 6.1, eq.~(73)]\label{thm:tangent-branches}
+If the roots $\lambda_1<\dots<\lambda_r$ of $Q$ are distinct, the corresponding output roots
+admit smooth (indeed real analytic) branches $x_1(\varepsilon),\dots,x_r(\varepsilon)$ through
+$\varepsilon=0$ with
+\[
+  x_j(\varepsilon)=a+b+\varepsilon\lambda_j+O(\varepsilon^2),\qquad1\le j\le r,
+\]
+increasingly ordered for $\varepsilon>0$ and decreasingly ordered for $\varepsilon<0$.
+\end{theorem}
+
+\begin{proof}
+Apply the implicit function theorem to the rescaled family of \cref{thm:tangent-identity} at
+$(\lambda_j,0)$: its value there is $\ctan Q$, whose derivative at $\lambda_j$ is
+$\ctan Q'(\lambda_j)\ne0$, so there is a real analytic $z_j(\varepsilon)$ with
+$z_j(0)=\lambda_j$ vanishing on the family, and $x_j(\varepsilon)=a+b+\varepsilon z_j(\varepsilon)$
+is a root of $h_{\varepsilon}$. The differences
+$x_j-x_i=\varepsilon(\lambda_j-\lambda_i)+O(\varepsilon^2)$ give the ordering.
+\end{proof}
+
+The paper also proves, via Rouch\'e's theorem, that \emph{without} assuming $Q$ simple the $r$
+output roots approaching $a+b$ converge as a multiset to the roots of $Q$. This is deferred
+(\cref{ssec:intro-scope}): all applications in the paper concern curves through a simple base
+pair, where every tangent polynomial is simple by \cref{lem:tangent-simple}, and in that case the
+branches at all the clusters together give $n$ distinct roots for small $\varepsilon\ne0$, hence
+all roots of $h_{\varepsilon}$. No topology of root sets is needed.
+
+What is formalized is the whole configuration at once, for \emph{all} the clusters of $h_0$
+together, because that is what the discriminant and the information of \cref{sec:tangent-info}
+read. The Lean object is a predicate \lean{IsBranchData} on a family of $n$ functions
+$x_i:\R\to\R$ and a velocity vector $\lambda$: each $x_i$ is analytic at $0$, starts at the
+$i$-th root of $h_0$, has velocity $\lambda_i$, two branches leaving the same root have
+different velocities, and for small $\varepsilon\ne0$ the $x_i(\varepsilon)$ are exactly the
+roots of $h_{\varepsilon}$.
+
+Three points of the construction deserve mention.
+
+\emph{Two different continuations.} A root of $h_0$ of multiplicity one is a simple root of a
+family of constant degree $n$, and the implicit function theorem applies to $h_{\varepsilon}$
+itself. A root of multiplicity $\rho\ge2$ is not simple, and the $\rho$ roots leaving it move at
+speed $1/\varepsilon$; the right family is the rescaled one, whose degree at $\varepsilon\ne0$ is
+$n$ but at $\varepsilon=0$ is only $\rho$. The degree \emph{drops}, so the smooth-roots theorem
+of Milestone~\ms{ms:roots-smooth} --- which asks for a constant degree, precisely so that $n$
+continued roots can be seen to exhaust the roots --- does not apply, and the branches are
+continued one at a time. That one-root continuation is a general fact about polynomials and is
+in \file{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean}, where the smooth-roots
+theorem now also takes it from.
+
+\emph{Indexing.} The $\rho$ branches leaving a cluster must be matched injectively with the
+$\rho$ indices $i$ with $\gamma_i=c$. The matching is the rank of $i$ inside its cluster,
+$\#\{j:j<i,\ \gamma_j=\gamma_i\}$, which is $<\rho$ and injective on each cluster because
+$\gamma$ is sorted. The input atom pair producing $c$ is chosen as a function of the
+\emph{value} $c$ and not of the index $i$, so two indices of one cluster get the same tangent
+polynomial; this is why the paper's uniqueness argument for the atom pair (the first paragraph of
+its Section~6.2) is needed nowhere in the formalization.
+
+\emph{No $z_i$ in the conclusion.} The consumers never need $x_i(\varepsilon)=\gamma_i+\varepsilon
+z_i(\varepsilon)$ with $z_i$ smooth; what they need is the limit of
+$(x_i(\varepsilon)-x_j(\varepsilon))/\varepsilon$ inside a cluster, which is the difference
+quotient of $x_i-x_j$ at $0$ and is given by the derivative. Producing such a $z_i$ for a
+\emph{singleton} cluster would need Hadamard's lemma, and a singleton cluster has no pair of
+branches to compare, so the question does not arise.
+
+\begin{milestone}[label=ms:thm61-branches]{Theorem 6.1, branches}{FiniteFreeCurves/Tangent/Branches.lean}
+\begin{lstlisting}
+/-- A simple root of a polynomial family continues smoothly (in `ToMathlib/`). -/
+theorem Polynomial.exists_contDiffAt_isRoot (hk : k ≠ 0)
+    (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀) (hdeg : ∀ y, (P y).natDegree ≤ d)
+    (hroot : (P y₀).IsRoot x₀) (hderiv : ¬ (derivative (P y₀)).IsRoot x₀) :
+    ∃ ψ : E → ℝ, ψ y₀ = x₀ ∧ ContDiffAt ℝ k ψ y₀ ∧
+      HasFDerivAt ψ (-((derivative (P y₀)).eval x₀)⁻¹ •
+        fderiv ℝ (fun y ↦ (P y).eval x₀) y₀) y₀ ∧
+      ∀ᶠ y in 𝓝 y₀, (P y).IsRoot (ψ y)
+
+/-- Paper eq. (73): the branch data of a collision. -/
+structure IsBranchData (α β u v : Fin n → ℝ) (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ) : Prop where
+  contDiffAt : ∀ i, ContDiffAt ℝ ω (x i) 0
+  apply_zero : ∀ i, x i 0 = sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+  hasDerivAt : ∀ i, HasDerivAt (x i) (lam i) 0
+  slope_ne : ∀ i j, i ≠ j → sortedRoots n (rootPoly α ⊞[n] rootPoly β) i =
+    sortedRoots n (rootPoly α ⊞[n] rootPoly β) j → lam i ≠ lam j
+  eventually_rootPoly : ∀ᶠ ε in 𝓝[≠] (0 : ℝ),
+    rootPoly (fun i ↦ x i ε) = rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)
+
+theorem exists_isBranchData (hQ : ∀ a b : ℝ, SimpleRooted (tangentPoly α β u v a b)) :
+    ∃ (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ), IsBranchData α β u v x lam
+
+/-- The form every application uses: one simple fiber suffices. -/
+theorem exists_isBranchData_of_simpleRooted {ε₀ : ℝ}
+    (h : SimpleRooted (rootPoly (α + ε₀ • u) ⊞[n] rootPoly (β + ε₀ • v))) :
+    ∃ (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ), IsBranchData α β u v x lam
+\end{lstlisting}
+\deps{Milestones~\ms{ms:thm61-identity}, \ms{ms:lemma62}, \ms{ms:conv-atoms}.}\\
+\statusdone{\lean{IsBranchData}, \lean{exists_isBranchData} and
+\lean{exists_isBranchData_of_simpleRooted} in
+\file{FiniteFreeCurves/Tangent/Branches.lean}, unconditional (\lean{#print axioms} reports no
+\lean{sorryAx})}{records/20260921_033602}
+\end{milestone}

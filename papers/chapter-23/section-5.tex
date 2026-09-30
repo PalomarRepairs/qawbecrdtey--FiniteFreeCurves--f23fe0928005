@@ -1,0 +1,15 @@
+\section{Affine charts and smoothness}\label{sec:ff-curve-charts}
+
+Closedness in \cref{ch:ff-divisible} is proved chart by chart: on an affine piece of the curve (or
+of its powers) a condition on points becomes a condition on the ideals of a finitely generated
+ring, where semicontinuity and Krull's theorem apply. This section describes the affine charts of
+$X_A$: for each nonzero section $s$ of $A$, the open set $D_+(sT)$ where the homogeneous element
+$sT$ does not vanish. Its coordinate ring turns out to be a ring of functions on $F$ --- those
+regular at every place where $s$ does not vanish --- which is a Dedekind domain of dimension one
+with projective K\"ahler differentials: an affine chart of the curve is a smooth affine curve. The
+sources are \file{ToMathlib/NumberTheory/FunctionField/BasicOpen.lean},
+\file{ToMathlib/NumberTheory/FunctionField/CurvePower.lean} (the chart as a morphism) and
+\file{ToMathlib/RingTheory/Kaehler/DedekindDomain.lean}.
+
+\input{chapter-23/section-5/subsection-1}
+\input{chapter-23/section-5/subsection-2}

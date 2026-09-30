@@ -1,0 +1,67 @@
+\subsection{Two identities}\label{ssec:walsh-identities}
+
+Two properties of the pairing carry the whole argument: on the diagonal it evaluates $g$, and
+splitting off one linear factor of $P$ turns $g$ into its polar derivative.
+
+\begin{lemma}[The diagonal]\label{lem:walsh-diagonal}
+If $g$ has degree at most $n$, then $\langle g\,|\,(x-\zeta)^n\rangle_n=g(\zeta)$ for every
+$\zeta\in\C$.
+\end{lemma}
+
+\begin{leanexcerpt}{Walsh/Polarization.lean}
+theorem pair_X_sub_C_pow {n : ℕ} {g : ℂ[X]} (hg : g.natDegree ≤ n) (ζ : ℂ) :
+    pair n g ((X - C ζ) ^ n) = g.eval ζ := by
+\end{leanexcerpt}
+
+\begin{proof}
+By the binomial theorem the coefficient of $x^{n-k}$ in $(x-\zeta)^n$ is $\binom nk(-\zeta)^k$.
+The $k$-th term of the pairing is therefore
+$g_k(-1)^k\binom nk(-\zeta)^k/\binom nk=g_k\zeta^k$, and the sum over $k\le n$ is $g(\zeta)$
+because $\deg g\le n$.
+\end{proof}
+
+In the language of polarizations this is $F_g(\zeta,\dots,\zeta)=g(\zeta)$. A second, trivial
+identity handles constants: since only the term $k=0$ involves $g_0$,
+\begin{equation}\label{eq:walsh-pair-const}
+  \langle g-c\,|\,P\rangle_n=\langle g\,|\,P\rangle_n-c\,P_n\qquad(c\in\C),
+\end{equation}
+which is \decl{Walsh.pair_sub_C}. For a monic $P$ of degree $n$, $P_n=1$.
+
+\begin{lemma}[Splitting off a factor]\label{lem:walsh-split}
+If $P$ has degree at most $n$ and $w\in\C$, then
+\[
+  \langle g\,|\,(x-w)P\rangle_{n+1}=\frac1{n+1}\,\bigl\langle D^{n+1}_wg\,\big|\,P\bigr\rangle_n .
+\]
+\end{lemma}
+
+\begin{leanexcerpt}{Walsh/Polarization.lean}
+theorem pair_X_sub_C_mul {n : ℕ} (g : ℂ[X]) {P : ℂ[X]} (hP : P.natDegree ≤ n) (w : ℂ) :
+    pair (n + 1) g ((X - C w) * P) = pair n (polar (n + 1) w g) P / (n + 1) := by
+\end{leanexcerpt}
+
+In the language of polarizations: $F_g(z_1,\dots,z_n,w)=\frac1{n+1}F_{D^{n+1}_wg}(z_1,\dots,z_n)$.
+Fixing one of the $n+1$ variables of the polarization at $w$ leaves the polarization, in the
+remaining $n$ variables, of the polar derivative at $w$. This is the classical reason for the
+name.
+
+\begin{proof}
+The coefficients of $(x-w)P$ are $[(x-w)P]_j=P_{j-1}-wP_j$ (with $P_{-1}=0$), so the left side is
+\[
+  \sum_{k=0}^{n+1}\frac{g_k(-1)^k\bigl(P_{n-k}-wP_{n+1-k}\bigr)}{\binom{n+1}k}
+  =\sum_{k=0}^{n}\frac{g_k(-1)^kP_{n-k}}{\binom{n+1}k}
+  +\sum_{k=0}^{n}\frac{w\,g_{k+1}(-1)^kP_{n-k}}{\binom{n+1}{k+1}} .
+\]
+In the first sum the term $k=n+1$ vanishes because $P_{-1}=0$; the second sum comes from the
+terms with $wP_{n+1-k}$ after the shift $k\mapsto k+1$, the term $k=0$ vanishing because
+$P_{n+1}=0$. On the right side, by \eqref{eq:walsh-coeff-polar} with $n+1$ in place of $n$, the
+$k$-th coefficient of $D^{n+1}_wg$ is $(n+1-k)g_k+w(k+1)g_{k+1}$, and the two binomial identities
+\[
+  \frac{n+1-k}{(n+1)\binom nk}=\frac1{\binom{n+1}k},\qquad
+  \frac{k+1}{(n+1)\binom nk}=\frac1{\binom{n+1}{k+1}}
+\]
+turn $\frac1{n+1}\langle D^{n+1}_wg\,|\,P\rangle_n$ into the same two sums.
+\end{proof}
+
+The Lean proof is this computation, organized as three families of terms (called \lean{B},
+\lean{F}, \lean{E} in the proof) and a reindexing; the binomial identities are Mathlib's
+\decl{Nat.choose_mul_succ_eq} and \decl{Nat.choose_succ_right_eq}.

@@ -1,0 +1,86 @@
+\subsection{Ordered compositions and two reversals}\label{ssec:geometry-perms}
+
+Suppose that $C_w$ has a singular real fiber; by \cref{thm:geometry-ordinary} it is unique. List
+its distinct roots increasingly, $x_1<x_2<\dots<x_\kappa$, and let $r_j$ be the multiplicity of
+$x_j$, singletons included. Then $(r_1,\dots,r_\kappa)$ is an \term{ordered composition} of $n$: a
+finite sequence of positive integers with sum $n$. Put $N_0=0$ and $N_j=r_1+\dots+r_j$; in the
+increasingly sorted fiber $\lambda_1\le\dots\le\lambda_n$, the root $x_j$ occupies the positions
+$N_{j-1}+1,\dots,N_j$, the $j$-th \emph{block}. The order of the parts matters: $(2,1)$ and
+$(1,2)$ are different compositions of $3$, one with the double root below the simple one and one
+with it above.
+
+\begin{definition}[The two reversals; \paper{eq.~(90)}]\label{def:geometry-reversals}
+For an ordered composition $(r_1,\dots,r_\kappa)$ of $n$, the permutations
+$\sigma_{\mathrm{rev}}$ and $\sigma_{\mathrm{blk}}$ of $\{1,\dots,n\}$ are
+\[
+  \sigma_{\mathrm{rev}}(i)=n+1-i,\qquad
+  \sigma_{\mathrm{blk}}(i)=N_{j-1}+N_j+1-i\quad\text{for }N_{j-1}<i\le N_j .
+\]
+$\sigma_{\mathrm{rev}}$ reverses the whole list and $\sigma_{\mathrm{blk}}$ reverses each
+block. The \term{monodromy permutation} of the composition is
+$\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$: first reverse each block, then reverse
+everything. If there is no singular real fiber we take the composition $(1,1,\dots,1)$, for
+which $\sigma_{\mathrm{blk}}$ is the identity.
+\end{definition}
+
+\begin{background}{Compositions in Mathlib}
+Mathlib's \decl{Composition} \lean{n} is the type of ordered compositions of $n$: a structure
+whose field \lean{blocks} is a list of positive natural numbers with sum $n$. It comes with the
+number of blocks \lean{c.length} ($=\kappa$), the block sizes \lean{c.blocksFun j} ($=r_{j+1}$,
+counting from $0$), the partial sums \decl{Composition.sizeUpTo} ($=N_j$, the sum of the first
+$j$ blocks), and the block \decl{Composition.index} \lean{i} of a position \lean{i : Fin n}.
+These are exactly the data of eq.~(90). The library adds three small facts about them in
+\file{ToMathlib/Combinatorics/Enumerative/Composition.lean}: the block of a position is
+characterized by the two inequalities $N_j\le i<N_{j+1}$ (\decl{Composition.index_eq_of}), it is
+monotone in the position (\decl{Composition.monotone_index}), and the $j$-th block contains
+\lean{c.blocksFun j} positions (\decl{Composition.card_index_eq}).
+\end{background}
+
+Lean counts positions from $0$, so the formulas read $\sigma_{\mathrm{rev}}(i)=n-1-i$ and
+$\sigma_{\mathrm{blk}}(i)=N_j+N_{j+1}-1-i$ for $i$ in the block $j$. The full reversal is
+Mathlib's \decl{Fin.revPerm}. The block reversal is built as an involution, which is how one
+proves at once that it is a permutation:
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Covering.lean}
+def blockReversal (c : Composition n) : Equiv.Perm (Fin n) :=
+  Function.Involutive.toPerm _ (blockRevFun_involutive c)
+-- ⋯
+theorem blockReversal_apply (c : Composition n) (i : Fin n) :
+    (blockReversal c i : ℕ)
+      = c.sizeUpTo (c.index i) + c.sizeUpTo ((c.index i : ℕ) + 1) - 1 - (i : ℕ) := rfl
+-- ⋯
+def monodromy (c : Composition n) : Equiv.Perm (Fin n) := Fin.revPerm * blockReversal c
+\end{leanexcerpt}
+In Mathlib the product of permutations is composition, \lean{(σ * τ) i = σ (τ i)}, so
+\decl{monodromy} applies the block reversal first, as eq.~(90) prescribes.
+
+\begin{example}[Small compositions]\label{ex:geometry-compositions}
+\begin{enumerate}[label=(\alph*)]
+  \item $n=3$, $(2,1)$: $N=(0,2,3)$, $\sigma_{\mathrm{blk}}=(1\,2)$,
+    $\sigma_{\mathrm{rev}}=(1\,3)$, and $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ sends
+    $1\mapsto2\mapsto2$, $2\mapsto1\mapsto3$, $3\mapsto3\mapsto1$: the three-cycle
+    $(1\,2\,3)$. This is the composition of the cubic of \cref{ex:geometry-cubic}, whose
+    singular fiber $x^2(x-1)$ has the double root below the simple one.
+  \item $n=4$, $(2,1,1)$: $\sigma_{\mathrm{blk}}=(1\,2)$, $\sigma_{\mathrm{rev}}=(1\,4)(2\,3)$,
+    and the product is the four-cycle $(1\,3\,2\,4)$.
+  \item $n=4$, $(1,2,1)$: $\sigma_{\mathrm{blk}}=(2\,3)$, and the product is the
+    transposition $(1\,4)$, with $2$ and $3$ fixed.
+\end{enumerate}
+The compositions in (b) and (c) have the same parts in a different order, and their
+monodromies have different cycle types. The library proves (b) and (c); the \emph{cycle type}
+\decl{Equiv.Perm.cycleType} of a permutation is the multiset of the lengths of its cycles of
+length at least two.
+\end{example}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Covering.lean}
+def twoOneOne : Composition 4 := ⟨[2, 1, 1], by decide, by decide⟩
+-- ⋯
+def oneTwoOne : Composition 4 := ⟨[1, 2, 1], by decide, by decide⟩
+-- ⋯
+theorem cycleType_monodromy_twoOneOne : (monodromy twoOneOne).cycleType = {4} := by
+-- ⋯
+theorem cycleType_monodromy_oneTwoOne : (monodromy oneTwoOne).cycleType = {2} := by
+\end{leanexcerpt}
+The two proofs identify the permutation with an explicit cycle, Mathlib's
+\decl{List.formPerm} of \lean{[0, 2, 1, 3]} and of \lean{[0, 3]}, whose cycle type Mathlib
+computes; evaluation alone (\lean{decide}) does not settle them, because
+\decl{Composition.index} is defined by a search, \lean{Nat.find}, that it cannot unfold.

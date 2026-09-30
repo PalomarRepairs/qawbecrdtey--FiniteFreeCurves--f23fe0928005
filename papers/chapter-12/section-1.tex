@@ -1,15 +1,124 @@
-\section{The theorem}\label{sec:walsh-thm}
+\section{Two lemmas about colliding lines}\label{sec:split-lemmas}
 
-The first analytic fact about $\ffc$ is that it preserves real-rootedness. Everything geometric in
-the paper rests on it: it is why the curve polynomial $h_w$ is hyperbolic, why the output of the
-convolution has a root vector and a variance, and why the interpolations of \cref{ch:equality}
-stay inside the real-rooted world. This chapter states the theorem, explains what the project needs
-from it, fixes the single Lean declaration through which it is used, and describes the proof that
-was formalized. The subproject lives in the top-level directory \file{Walsh/}, a sibling
-of the main library \file{FiniteFreeCurves/} (\cref{ssec:intro-subprojects}). It is
-\emph{complete}: the declaration is proved, with no \lean{sorry}, in session
-\file{records/20260914_055709}, by Walsh's own route through the Grace--Walsh--Szeg\H{o} theorem
-restricted to half-planes (\cref{sec:walsh-proofs}).
+Throughout the chapter $\alpha,\beta,u,v\in\R^n$ and $w=u\oplus v$. Recall from
+\cref{def:curve-hw} that the fiber of the curve polynomial over a parameter $(y,t)\in\R^2$ is
+\[
+  h_w(\cdot,y,t)=P_{y\alpha+tu}\ffc P_{y\beta+tv},
+\]
+a monic real-rooted polynomial of degree $n$ in $x$ (\decl{curvePoly}). Over the line $y=1$, the
+affine chart in which the paper works, the fiber is $P_{\alpha+tu}\ffc P_{\beta+tv}$, the output
+polynomial of the moving inputs (\decl{curvePoly_one}). We call $(y,t)$ a \term{collision
+parameter} of $h_w$ if the fiber $h_w(\cdot,y,t)$ has a repeated root; in Lean, if its multiset
+of roots is not \lean{Nodup}.
+
+Suppose that $h_w$ splits into lines. By \cref{def:curve-split} this means that there are
+$\gamma,z\in\R^n$ with $h_w(\cdot,y,t)=P_{y\gamma+tz}$ for all $(y,t)$, and in the chart $y=1$
+it says
+\begin{equation}\label{eq:split-traj}
+  P_{\alpha+tu}\ffc P_{\beta+tv}=P_{\gamma+tz}\qquad\text{for all }t\in\R .
+\end{equation}
+The output roots then travel along the $n$ \term{output lines} $t\mapsto\gamma_i+tz_i$ of the
+$(t,x)$-plane: they form an \term{affine trajectory}. Since two monic real-rooted polynomials of
+degree $n$ are equal exactly when their root multisets are, \eqref{eq:split-traj} is the
+paper's eq.~(41), ``$\Omega(\alpha+tu,\beta+tv)=\gamma+tz$ as unordered multisets'', written as
+an identity of polynomials; the vector $\gamma+tz$ need not be ordered.
+
+\begin{example}[An affine trajectory]\label{ex:split-affine}
+Take $n=3$ and
+\[
+  \alpha=(-3,0,3),\quad \beta=(-4,0,4),\quad u=\bigl(\tfrac52,1,-\tfrac12\bigr),\quad v=(2,0,-2).
+\]
+First, $P_\alpha\ffc[3]P_\beta=P_\gamma$ with $\gamma=(-5,0,5)$. Indeed $P_\alpha=x^3-9x$ and
+$P_\beta=x^3-16x$, and for $n=3$ the coefficient formula (\cref{def:conv}) reads, for monic
+cubics $f=x^3+f_2x^2+f_1x+f_0$ and $g=x^3+g_2x^2+g_1x+g_0$,
+\[
+  f\ffc[3]g=x^3+(f_2+g_2)\,x^2+\bigl(f_1+g_1+\tfrac23f_2g_2\bigr)\,x
+  +f_0+g_0+\tfrac13(f_2g_1+f_1g_2).
+\]
+Here $f_2=g_2=f_0=g_0=0$, so the output is $x^3+(-9-16)\,x=x^3-25x=P_\gamma$. Next,
+$u=\one-\tfrac12\alpha$ and $v=-\tfrac12\beta$, so
+\[
+  \alpha+tu=t\one+\bigl(1-\tfrac t2\bigr)\alpha,\qquad \beta+tv=\bigl(1-\tfrac t2\bigr)\beta .
+\]
+Dilation covariance (\cref{prop:conv-dilation}) turns the common factor $1-\frac t2$ of the
+inputs into the same factor of the output, and translation covariance
+(\cref{prop:conv-translation}) turns the translation of the first input by $t$ into a
+translation of the output by $t$. Hence the output roots at time $t$ are
+$t+(1-\frac t2)\gamma_i$, which is \eqref{eq:split-traj} with
+\[
+  \gamma+tz=\bigl(-5+\tfrac72t,\ t,\ 5-\tfrac32t\bigr),\qquad z=\bigl(\tfrac72,1,-\tfrac32\bigr).
+\]
+\Cref{fig:split-collapse} draws the three families of lines. At $t_0=2$ each family passes
+through a single point: $\alpha+2u=(2,2,2)$, $\beta+2v=(0,0,0)$ and $\gamma+2z=(2,2,2)$, and
+the output value is the sum of the input values, as it must be (means add). \Cref{lem:split-rigidity} below says
+that this simultaneous collapse is no accident: it happens for every affine trajectory of a
+simple pair whose output lines are not all parallel.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.22cm,>=Stealth]
+  \begin{scope}[xshift=0*0.95cm]
+    \draw[->] (-0.6,-8) -- (3.8,-8) node[below left] {\small $t$};
+    \draw (0,-8.4) node[below] {\scriptsize $0$} -- (0,-7.6);
+    \draw (2,-8.4) node[below] {\scriptsize $2$} -- (2,-7.6);
+    \draw[gray!70] (0,-7.5) -- (0,7.8) node[above left=-1pt] {\scriptsize $x$};
+    \draw[gray!70,dashed] (2,-7.5) -- (2,7.8);
+    \draw[thick,blue!70!black] (-0.5,-4.25) -- (3.5,5.75);
+    \draw[thick,blue!70!black] (-0.5,-0.5) -- (3.5,3.5);
+    \draw[thick,blue!70!black] (-0.5,3.25) -- (3.5,1.25);
+    \fill (0,-3) circle (1.4pt);
+    \fill (0,0) circle (1.4pt);
+    \fill (0,3) circle (1.4pt);
+    \fill (2,2) circle (2.2pt);
+    \node at (1.5,9.8) {\small $\alpha+tu$};
+  \end{scope}
+  \begin{scope}[xshift=5*0.95cm]
+    \draw[->] (-0.6,-8) -- (3.8,-8) node[below left] {\small $t$};
+    \draw (0,-8.4) node[below] {\scriptsize $0$} -- (0,-7.6);
+    \draw (2,-8.4) node[below] {\scriptsize $2$} -- (2,-7.6);
+    \draw[gray!70] (0,-7.5) -- (0,7.8) node[above left=-1pt] {\scriptsize $x$};
+    \draw[gray!70,dashed] (2,-7.5) -- (2,7.8);
+    \draw[thick,red!70!black] (-0.5,-5) -- (3.5,3);
+    \draw[thick,red!70!black] (-0.5,0) -- (3.5,0);
+    \draw[thick,red!70!black] (-0.5,5) -- (3.5,-3);
+    \fill (0,-4) circle (1.4pt);
+    \fill (0,0) circle (1.4pt);
+    \fill (0,4) circle (1.4pt);
+    \fill (2,0) circle (2.2pt);
+    \node at (1.5,9.8) {\small $\beta+tv$};
+  \end{scope}
+  \begin{scope}[xshift=10*0.95cm]
+    \draw[->] (-0.6,-8) -- (3.8,-8) node[below left] {\small $t$};
+    \draw (0,-8.4) node[below] {\scriptsize $0$} -- (0,-7.6);
+    \draw (2,-8.4) node[below] {\scriptsize $2$} -- (2,-7.6);
+    \draw[gray!70] (0,-7.5) -- (0,7.8) node[above left=-1pt] {\scriptsize $x$};
+    \draw[gray!70,dashed] (2,-7.5) -- (2,7.8);
+    \draw[thick,green!40!black] (-0.5,-6.75) -- (3.5,7.25);
+    \draw[thick,green!40!black] (-0.5,-0.5) -- (3.5,3.5);
+    \draw[thick,green!40!black] (-0.5,5.75) -- (3.5,-0.25);
+    \fill (0,-5) circle (1.4pt);
+    \fill (0,0) circle (1.4pt);
+    \fill (0,5) circle (1.4pt);
+    \fill (2,2) circle (2.2pt);
+    \node at (1.5,9.8) {\small $\gamma+tz$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The three affine families of \cref{ex:split-affine} in the $(t,x)$-plane: the inputs
+$\alpha+tu$ and $\beta+tv$ and the output lines $\gamma+tz$. The dots on the line $t=0$ are
+$\alpha$, $\beta$ and $\gamma=\Omega(\alpha,\beta)$. All three families collapse at $t_0=2$
+(dashed): the inputs to the points $2$ and $0$, the output to their sum $2$. The right panel is
+the real part of a split curve $C_w$ in the chart $y=1$: three real lines through one point.
+After $t_0$ the order of the output roots is reversed.}
+\label{fig:split-collapse}
+\end{figure}
+
+The two lemmas of this section study such configurations. \Cref{lem:split-collision}, the
+paper's Lemma~3.3, holds for every curve, split or not: the output roots of a simple
+pair collide at no more than one parameter. \Cref{ssec:split-variance} turns variance additivity
+into two identities along an affine trajectory, and \cref{lem:split-rigidity}, the paper's
+Lemma~3.4, combines these identities with \cref{lem:split-collision} into the common collapse
+seen in the figure.
 
 \input{chapter-12/section-1/subsection-1}
 \input{chapter-12/section-1/subsection-2}

@@ -1,0 +1,59 @@
+\subsection{From incidences to divisor classes}\label{ssec:ff-divisible-classes}
+
+\begin{proof}[Proof of \cref{prop:ff-divisible-effective}]
+  Let $n\ge2$, $g\ge1$ and $D\ge0$ of degree $ng$. Choose an injective $g$-tuple $b_0$ with
+  $\ell(B_0)=1$, and then an injective $g$-tuple $r_0$ with $\ell(R_0)=1$ avoiding the places of $b_0$
+  (\decl{FunctionField.exists_injective_riemannRochDim_sumPlaces_eq_one}, applied twice: the second
+  time with the places of $b_0$ as the finite set to avoid). Put $A=nB_0+R_0$; then
+  $\deg A=ng+g\ge2g+1$, because $(n-1)g\ge1$. Write $D=[d_1]+\dots+[d_{ng}]$
+  (\decl{FunctionField.exists_sumPlaces_eq}). \Cref{thm:ff-incidence} gives $b$, $r$ with
+  $nB+R\sim A\sim R+D$, and cancelling $[R]$ in the Picard group gives $n[B]=[D]$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:ff-divisible}]
+  This is the reduction of \cref{ssec:ff-divisible-statement}, carried out for $k$ and $F$ in a single
+  universe: $n=1$ is trivial; in genus zero a class of degree zero contains an effective divisor of
+  degree zero (\decl{FunctionField.Pic.exists_nonneg_mk_eq}), which is $0$; otherwise, for a class
+  $c=[D]$ of degree zero and a place $p$, the class of $D+ng[p]$ contains an effective $E$ of degree
+  $ng$, \cref{prop:ff-divisible-effective} gives $n[B]=[E]$, and
+  \[
+    c\;=\;n\bigl([B]-g[p]\bigr).
+  \]
+  The statement for $k$ and $F$ in arbitrary universes follows by the transport described next.
+\end{proof}
+
+\begin{departure}[label=dep:ff-divisible-universes]{Universes}
+  Lean's types live in a hierarchy of \emph{universes}, and \lean{(k F : Type*)} allows $k$ and $F$ to
+  live in different ones. The dimension count cannot: the curve is a scheme over $\Spec k$ built from
+  the section ring $R(A)\subseteq F[X]$, and schemes, the category of $k$-algebras and its tensor powers
+  all live in one universe. So \decl{FunctionField.exists_isIncidence} and everything it rests on take
+  \lean{k F : Type u}. The theorem for arbitrary universes is obtained by replacing $k$ with its copy
+  $\bot=k\cdot1_F$ inside $F$, an intermediate field in the universe of $F$. It is algebraically closed
+  (\decl{IntermediateField.isAlgClosed_bot}, from a universe-free form of Mathlib's transport of
+  algebraic closedness along a ring isomorphism, \decl{IsAlgClosed.of_ringEquiv'}), of characteristic
+  zero, and $F$ is a function field over it (\decl{Algebra.IsFunctionField.bot}). The places, divisors
+  and Picard group of $F$ do not depend on which copy of the constants is used: a place over $k$ is a
+  valuation subring containing $k$, which is the same as containing $\bot$
+  (\decl{FunctionField.Place.equivOfSurjective}), and the degrees agree
+  (\decl{FunctionField.Place.degree_equivOfSurjective}). Hence $\Pic(F/k)\cong\Pic(F/\bot)$ with the same
+  degrees (\decl{FunctionField.Pic.congr}), and divisibility transfers
+  (\decl{FunctionField.isPicZeroDivisible_iff_of_surjective}). Mathematically this is the identity map;
+  it is recorded because it is the whole content of the last line of the proof.
+\end{departure}
+
+\begin{example}[Genus zero and genus one]\label{ex:ff-divisible-small-genus}
+  For $F=k(x)$ the genus is $0$, every divisor of degree zero is principal ---
+  $[a]-[\infty]=\operatorname{div}(x-a)$ --- and $\Pic^0=0$ is trivially divisible; the library's
+  proof takes the genus-zero branch, which uses only Riemann's inequality. For an elliptic function
+  field and $n=2$, a class of degree zero is $[d_1]-[p]$; the proof adds $2[p]$ to get the effective
+  divisor $[d_1]+[p]$ of degree $2=ng$, finds $b$ with $2[b]\sim[d_1]+[p]$ by the chord--tangent
+  construction of \cref{ex:ff-divisible-cubic}, and returns $[d_1]-[p]=2\bigl([b]-[p]\bigr)$.
+\end{example}
+
+In Mathlib's language the theorem is an instance:
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisible.lean}
+noncomputable instance Pic0.instDivisibleBy (k F : Type*) [Field k] [IsAlgClosed k] [CharZero k]
+    [Field F] [Algebra k F] [Algebra.IsFunctionField k F] : DivisibleBy ↥(Pic0 k F) ℕ :=
+\end{leanexcerpt}
+built from \decl{FunctionField.isPicZeroDivisible} and the remark that an $n$-th root of a class of
+degree zero has degree zero.

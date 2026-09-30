@@ -1,0 +1,146 @@
+\subsection{The collision proportion}\label{ssec:geometry-theta}
+
+The paper defines, for a direction $w$ with $\alpha,\beta$ simple,
+\begin{equation}\label{eq:geometry-theta-paper}
+  \vartheta(w)=\frac{1}{n(n-1)}\sum_{\xi\in\PP^1(\R)}\ord_\xi D_w ,
+\end{equation}
+the normalized total order of the real zeros of the binary discriminant. By
+\cref{sec:geometry-disc} the sum has at most one nonzero term, at the singular real parameter,
+where it equals $\sum_jr_j(r_j-1)$. So $\vartheta(w)$ is the proportion of the $n(n-1)$ ordered
+pairs of output roots that collide in the singular real fiber, and $\vartheta(w)=0$ if there is
+none. The paper then observes (its eq.~(94)) that $\vartheta(w)$ is the rate at which the
+entropy of the fibers diverges: in a local chart with coordinate $\varepsilon$ at the collision,
+$\chi_n$ of the fiber is $\vartheta(w)\log\abs\varepsilon+O(1)$.
+
+This last description is the one the library adopts, because the rate is already defined, for a
+root vector, in \cref{ch:tangent}:
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Information.lean}
+noncomputable def collisionRate (γ : Fin n → ℝ) : ℝ :=
+  (collisionPairs γ : ℝ) / ((n : ℝ) * ((n : ℝ) - 1))
+\end{leanexcerpt}
+It is the proportion $M(\gamma)/(n(n-1))$ of colliding ordered pairs, and \cref{cor:tangent-info}
+(\decl{tendsto_entropy_sub}) says that along an affine family with branch data at a collision
+fiber $\gamma$, the entropy of the fiber minus the rate of $\gamma$ times
+$\log\abs\varepsilon$ has a finite limit. What remains is to pass from a fiber to a direction.
+
+\begin{definition}[Collision proportion; \paper{eq.~(93)}]\label{def:geometry-theta}
+The \term{collision proportion} of a direction $w$ is the largest collision rate of a real
+fiber of $h_w$:
+\[
+  \vartheta(w)=\sup_{(y,t)\ne0}\ \frac{M\bigl(\lambda(h_w(\cdot,y,t))\bigr)}{n(n-1)} .
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/EntropyCriterion.lean}
+noncomputable def collisionProportion (α β u v : Fin n → ℝ) : ℝ :=
+  ⨆ p : {p : ℝ × ℝ // p ≠ 0}, collisionRate (sortedRoots n (curvePoly α β u v p.1.1 p.1.2))
+\end{leanexcerpt}
+The supremum is over the subtype of nonzero parameters. Every rate lies in $[0,1]$
+(\decl{collisionRate_le_one}), so the supremum is finite, $0\le\vartheta(w)\le1$, and every
+real parameter contributes at most $\vartheta(w)$ (\decl{collisionRate_le_collisionProportion}).
+
+\begin{departure}[label=dep:geometry-theta]{The collision proportion is a supremum}
+\emph{Definition.} The paper defines $\vartheta$ by the zero orders of the binary discriminant,
+eq.~\eqref{eq:geometry-theta-paper}, which the library does not have (\cref{dep:geometry-disc});
+it takes the supremum of the entropy divergence rate instead, which is what the paper's
+eq.~(94) says $\vartheta$ is. The two agree through the paper's eq.~(92) and
+\cref{prop:geometry-attained} below, but their agreement is not a Lean statement. The supremum
+is projective without a case split: only the degenerate parameter $(0,0)$, whose fiber $x^n$
+would report a total collision, is excluded.
+
+\emph{Hypotheses.} Eqs.~(95)--(97) are proved for $n\ge2$ instead of the paper's $n\ge3$ (at
+$n=2$ they hold degenerately: $(n-2)/n=0$ and $\Sigma_{n-1}=\Sigma_1$ is everything), and with
+only $\alpha$ simple, since they rest on \cref{thm:geometry-arrangement} at $r=n$. The same
+applies to \cref{cor:geometry-entropy}, which the paper states for $n\ge3$.
+\end{departure}
+
+\begin{proposition}[The supremum is attained]\label{prop:geometry-attained}
+Let $\alpha,\beta$ be simple. If the fiber over $(y,t)\ne0$ has a repeated root, then
+$\vartheta(w)$ is the collision rate of that fiber. If every real fiber is simple,
+$\vartheta(w)=0$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/EntropyCriterion.lean}
+theorem collisionProportion_eq_of_not_nodup (hα : Function.Injective α)
+    (hβ : Function.Injective β) {u v : Fin n → ℝ} {y t : ℝ} (hp : (y, t) ≠ 0)
+    (hcol : ¬ (curvePoly α β u v y t).roots.Nodup) :
+    collisionProportion α β u v = collisionRate (sortedRoots n (curvePoly α β u v y t)) := by
+\end{leanexcerpt}
+
+\begin{proof}
+The rate of a fiber with distinct roots is $0$, since no pair collides
+(\decl{collisionRate_eq_zero_of_nodup}); this proves the second sentence, of which the
+library states only this fiberwise fact. For the first, let
+$(y',t')\ne0$ be another parameter. If its fiber is simple, its rate is $0$. Otherwise, by
+\cref{lem:split-collision}, $y t'=y't$, so $(y',t')=s(y,t)$ for some $s\ne0$
+(\decl{exists_smul_of_mul_eq_mul}); by homogeneity its fiber is the fiber at $(y,t)$ with the
+roots multiplied by $s$, and a nonzero dilation, followed by re-sorting, changes neither which
+coordinates coincide nor their number (\decl{collisionPairs_sortedRoots_scaleRoots},
+\decl{collisionRate_curvePoly_smul}). So every rate is at most the rate at $(y,t)$, which is
+attained.
+\end{proof}
+
+That the definition is projective matters. For a pure translation $w=a\one\oplus b\one$, the
+fibers in the chart $y=1$ have the roots $\gamma_i+t(a+b)$, $\gamma=\Omega(\alpha,\beta)$, whose
+gaps never change; an affine definition in the time $t$ would see no collision. In the chart
+$t=1$ the same roots are $y\gamma_i+(a+b)$, and all of them meet at $y=0$: the fiber over
+$[0:1]$ is a single $n$-fold root, and $\vartheta(w)=1$.
+
+\begin{theorem}[The strata of $\vartheta$; \paper{eqs.~(95)--(97)}]\label{thm:geometry-strata}
+Let $n\ge2$, $\alpha$ simple, and $w=u\oplus v$. Then:
+\begin{align*}
+  &\vartheta(w)=1\iff w\in\Lsplit, &&\text{(95)}\\
+  &w\notin\Lsplit\implies 0\le\vartheta(w)\le\tfrac{n-2}{n}, &&\text{(96)}\\
+  &w\notin\Lsplit\implies\Bigl(\vartheta(w)=\tfrac{n-2}{n}\iff w\in\Sigma_{n-1}\Bigr).
+    &&\text{(97)}
+\end{align*}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/EntropyCriterion.lean}
+theorem collisionProportion_eq_one_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (u v : Fin n → ℝ) :
+    collisionProportion α β u v = 1 ↔ (u, v) ∈ splitLocus α β := by
+-- ⋯
+theorem collisionProportion_le (hn : 2 ≤ n) (hα : Function.Injective α)
+    {u v : Fin n → ℝ} (hw : (u, v) ∉ splitLocus α β) :
+    collisionProportion α β u v ≤ ((n : ℝ) - 2) / n :=
+-- ⋯
+theorem collisionProportion_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    {u v : Fin n → ℝ} (hw : (u, v) ∉ splitLocus α β) :
+    collisionProportion α β u v = ((n : ℝ) - 2) / n ↔ (u, v) ∈ collisionLocus α β (n - 1) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Everything follows from \cref{prop:geometry-core} applied fiber by fiber, and from
+$\Sigma_n=\Lsplit$. For one fiber with sorted roots $\gamma$ and $n\ge2$: its rate is $1$ exactly
+when $\gamma$ is constant (\decl{collisionRate_eq_one_iff}); if $\gamma$ is not constant its rate
+is at most $(n-1)(n-2)/(n(n-1))=(n-2)/n$ (\decl{collisionRate_le_of_not_const}), with equality
+exactly when some value has multiplicity $n-1$ (\decl{collisionRate_eq_iff_of_not_const}).
+And if $w\notin\Lsplit$, no fiber at a nonzero parameter is a single $n$-fold root, since such a
+fiber would put $w$ in $\Sigma_n=\Lsplit$ (\decl{not_const_sortedRoots_of_notMem_splitLocus}).
+
+(96) Every rate is then at most $(n-2)/n$, hence so is the supremum; $\vartheta\ge0$ as a
+supremum of nonnegative numbers.
+
+(95) If $w=(a\one+c\cen\alpha)\oplus(b\one+c\cen\beta)\in\Lsplit$, the fiber over $[-c:1]$ is a
+single $n$-fold root (\cref{rem:geometry-split-case}; in Lean
+\decl{curvePoly_smul_one_add_smul_balance}), whose rate is $1$; since $\vartheta\le1$,
+$\vartheta(w)=1$. Conversely, if $w\notin\Lsplit$, then $\vartheta(w)\le(n-2)/n<1$ by (96).
+
+(97) If $w\in\Sigma_{n-1}$, some fiber has a value of multiplicity at least $n-1$, hence exactly
+$n-1$ (not $n$, since $w\notin\Lsplit$), and its rate $(n-2)/n$ is at most $\vartheta(w)$, which
+is at most $(n-2)/n$ by (96). Conversely, suppose $\vartheta(w)=(n-2)/n$. The rates are the
+multiples $k/(n(n-1))$ of a single step, with $k\le(n-1)(n-2)$ for every fiber; if no fiber
+reached $k=(n-1)(n-2)$, all rates, and hence their supremum, would be at most
+$((n-1)(n-2)-1)/(n(n-1))<(n-2)/n$ (\decl{exists_collisionPairs_eq}; the rates form a discrete
+set, so no compactness argument is needed). So some fiber reaches it,
+and by the equality case of \cref{prop:geometry-core} it has a value of multiplicity $n-1$:
+$w\in\Sigma_{n-1}$.
+\end{proof}
+
+\begin{example}
+For the nodal cubic of \cref{ex:geometry-cubic}, the singular fiber $x^2(x-1)$ has $M=2$ colliding
+ordered pairs out of $6$, so $\vartheta(w)=\frac13=\frac{n-2}n$, in accordance with (97) and
+$w\in\Sigma_2\setminus\Lsplit$. For the curve of \cref{ex:geometry-reducible}, every real fiber is
+simple and $\vartheta(w)=0$.
+\end{example}

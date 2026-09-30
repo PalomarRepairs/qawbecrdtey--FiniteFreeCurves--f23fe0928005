@@ -1,0 +1,66 @@
+\subsection{The algebra \texorpdfstring{$R[t]/(f)$}{R[t]/(f)} and its trace}\label{ssec:hv-trace-adjoinroot}
+
+Let $R$ be a commutative ring and $f\in R[t]$ monic of degree $n$. The quotient ring $R[t]/(f)$ is
+Mathlib's \lean{AdjoinRoot f}: the ring obtained from $R$ by adjoining a root of $f$. The class
+of a polynomial $g$ is \lean{AdjoinRoot.mk f g}, written $\bar g$, and the class of $t$ is
+\lean{AdjoinRoot.root f}, written $\bar t$. Division with remainder by the monic $f$ shows that
+every class has a unique representative of degree $<n$, so $R[t]/(f)$ is a free $R$-module with
+basis
+\[
+  1,\ \bar t,\ \bar t^{\,2},\ \dots,\ \bar t^{\,n-1}
+\]
+(the \emph{power basis}, \decl{AdjoinRoot.powerBasis'}). When $R$ is a field and $f$ is
+irreducible, $R[t]/(f)$ is a field, the field obtained by adjoining a root of $f$; in general it
+is only a ring. For instance $\R[t]/(t^2+1)\cong\C$, while $\R[t]/(t^2)$ has the nilpotent element
+$\bar t$ and $\R[t]/(t^2-1)\cong\R\times\R$.
+
+The trace and the trace form of $R[t]/(f)$ are those of any finite free algebra
+(\cref{ssec:hv-reduction-model}): $\Tr(\bar g)$ is the trace of multiplication by $\bar g$, an
+$R$-linear endomorphism of a free module of rank $n$, and the trace form is
+$(\bar g,\bar h)\mapsto\Tr(\bar g\bar h)$. In the power basis the trace is a finite sum that can be
+computed by division with remainder.
+
+\begin{lemma}\label{lem:hv-trace-sumcoeff}
+For $f$ monic of degree $n$ and $g\in R[t]$,
+$\Tr(\bar g)=\sum_{j<n}\operatorname{coeff}_j\bigl((g\,t^j)\bmod f\bigr)$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Trace/Basic.lean}
+theorem trace_mk_eq_sum_coeff {f : R[X]} (hf : f.Monic) (g : R[X]) :
+    Algebra.trace R (AdjoinRoot f) (mk f g) =
+      ∑ j ∈ Finset.range f.natDegree, ((g * X ^ j) %ₘ f).coeff j := by
+\end{leanexcerpt}
+
+\begin{proof}
+The trace is the sum of the diagonal entries of the matrix of multiplication by $\bar g$ in the
+power basis. The $j$-th diagonal entry is the coefficient of $\bar t^{\,j}$ in $\bar g\,\bar t^{\,j}$,
+that is, the coefficient of $t^j$ in the remainder of $g\,t^j$ modulo $f$.
+\end{proof}
+
+The formula is written entirely in terms of ring operations and division by a monic polynomial,
+both of which commute with ring homomorphisms. Hence:
+
+\begin{lemma}[Base change]\label{lem:hv-trace-basechange}
+Let $\varphi\colon R\to S$ be a ring homomorphism. Then
+$\varphi\bigl(\Tr_{R[t]/(f)}(\bar g)\bigr)=\Tr_{S[t]/(f^\varphi)}\bigl(\overline{g^\varphi}\bigr)$,
+where $f^\varphi$, $g^\varphi$ are $f$, $g$ with $\varphi$ applied to the coefficients.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Trace/Basic.lean}
+theorem map_trace_mk (φ : R →+* S) {f : R[X]} (hf : f.Monic) (g : R[X]) :
+    φ (Algebra.trace R (AdjoinRoot f) (mk f g)) =
+      Algebra.trace S (AdjoinRoot (f.map φ)) (mk (f.map φ) (g.map φ)) := by
+\end{leanexcerpt}
+
+Two base changes will be used over and over: specialization $\R[x]\to\R$, $x\mapsto a$, which
+turns the trace of $\R[x][t]/(f)$ into the trace of the fiber $\R[t]/(f(a,t))$; and the inclusion
+$\R\to\C$, which lets us compute real traces with complex roots.
+
+\begin{example}\label{ex:hv-trace-complex}
+In $\R[t]/(t^2+1)\cong\C$, multiplication by $a+b\bar t$ has the matrix
+$\bigl(\begin{smallmatrix}a&-b\\b&a\end{smallmatrix}\bigr)$ in the basis $1,\bar t$, so
+$\Tr(a+b\bar t)=2a$: twice the real part, the familiar trace of $\C$ over $\R$. In
+$\R[x][t]/(t^2-x^2-1)$, with $\bar t^{\,2}=x^2+1$, the same computation gives
+$\Tr(p+q\bar t)=2p$ for $p,q\in\R[x]$; in particular $\Tr(1)=2$, $\Tr(\bar t)=0$,
+$\Tr(\bar t^{\,2})=2(x^2+1)$ and $\Tr(\bar t^{\,3})=\Tr((x^2+1)\bar t)=0$.
+\end{example}

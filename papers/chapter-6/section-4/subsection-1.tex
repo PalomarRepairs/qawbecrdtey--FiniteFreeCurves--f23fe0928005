@@ -1,0 +1,36 @@
+\subsection{One statement, one consumer}\label{ssec:fujie-export}
+
+The Fujie library exports exactly one statement, part~(ii) of Fujie's theorem,
+\decl{exists_atom_of_two_le_rootMultiplicity_conv} in \file{Fujie/Statement.lean}, displayed in
+\cref{ssec:fujie-atoms}. It follows the pattern of the Walsh library
+(\cref{ssec:walsh-interface}; \cref{ssec:lean-interfaces} for the general rules).
+\begin{itemize}[leftmargin=2em]
+\item The statement is phrased in the main library's vocabulary --- \decl{RealRooted}, the
+  convolution \lean{⊞[n]}, and Mathlib's \decl{Polynomial.rootMultiplicity} and
+  \decl{Polynomial.IsRoot} --- and lives in the namespace \lean{FiniteFree}. Every other
+  declaration of \file{Fujie/} is in the namespace \lean{Fujie} and is not used outside it.
+\item The Fujie library imports the foundational modules of the main library it needs: real-rooted
+  polynomials and the Rolle refinement (\file{FiniteFreeCurves/Polynomial/RealRooted.lean},
+  \file{FiniteFreeCurves/Polynomial/Rolle.lean}), the definition of the convolution, its derivative
+  formula and part~(i) (\file{FiniteFreeCurves/Convolution/Def.lean},
+  \file{FiniteFreeCurves/Convolution/Derivative.lean},
+  \file{FiniteFreeCurves/Convolution/Multiplicity.lean}). It also imports
+  \file{Walsh/Statement.lean}, for the cofactor lemma; this is the only import between two of the
+  libraries of external theorems, and it goes in one direction only.
+\item Part~(i) is not part of the interface. It is a statement about the coefficient formula,
+  true over any field of characteristic zero, and it is proved in the main library
+  (\file{FiniteFreeCurves/Convolution/Multiplicity.lean}, \cref{thm:conv-mult-add}), where both the
+  Fujie library and the later chapters of the main library use it.
+\end{itemize}
+
+\paragraph{The consumer.} Exactly one module of the main library imports
+\file{Fujie/Statement.lean}: \file{FiniteFreeCurves/Convolution/Atoms.lean}. It proves the two
+corollaries of \cref{ssec:fujie-consequences}: \decl{SimpleRooted.conv_of_left} and
+\decl{SimpleRooted.conv_of_right} (\cref{cor:fujie-simple}), and
+\decl{exists_collision_blocks_of_not_nodup} (\cref{cor:fujie-blocks}). Unlike the consumer of
+Walsh's theorem, it does not restate the exported theorem: part~(ii) is already stated in the main
+library's vocabulary, and a restatement would be a verbatim copy. Modules further up see
+\decl{exists_atom_of_two_le_rootMultiplicity_conv} through the import of
+\file{FiniteFreeCurves/Convolution/Atoms.lean} and use it directly. The rule that keeps the
+dependence under control is therefore a rule about imports: no module of the main library other
+than \file{FiniteFreeCurves/Convolution/Atoms.lean} imports the Fujie library's statement.

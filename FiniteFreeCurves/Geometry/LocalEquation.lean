@@ -11,7 +11,7 @@ public import Mathlib.Algebra.MvPolynomial.Funext
 /-!
 # The local equation of a ternary form at a point of the chart `t = 1`
 
-Book chapter 11 §1. A ternary form `h(x, y, t)` is carried in this project by the family
+Book, ch. 16. A ternary form `h(x, y, t)` is carried in this project by the family
 `h : ℝ → ℝ → ℝ[X]` of its fibers (`IsMonicTernaryForm`, `Curve/TernaryForm.lean`), which is all
 that the convolution, the pencil and the split classification ever need. Paper Theorem 7.1 is
 different: it is a statement about the *tangent cone* of the curve `h = 0` at a real point, so
@@ -32,8 +32,8 @@ homogeneous components of `G` below degree `r` vanish and the degree-`r` one is 
 plane curves, and this is their standard definition in terms that Mathlib has
 (`MvPolynomial.homogeneousComponent`).
 
-Two bridges make those components computable from the analysis of chapter 10, and they are what
-the rest of the chapter uses:
+Two bridges make those components computable from the analysis of `Tangent/`, and they are what
+the rest of `Geometry/` uses:
 
 * `IsLocalEquation.homogeneousComponent_eq_of_tendsto`, the forward one: if the rescaled fibers
   `Y ↦ h(x₀ + Yz, y₀ + Y, 1) / Yʳ` converge for every `z`, the components below `r` vanish and

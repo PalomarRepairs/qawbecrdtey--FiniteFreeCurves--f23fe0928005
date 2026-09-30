@@ -1,0 +1,102 @@
+\subsection{Real simple roots}\label{ssec:hermite-roots-real}
+
+The classical proof that $\He_n$ has $n$ distinct real roots applies Rolle's theorem to $\He_n$
+multiplied by a Gaussian. It runs for every $H_{n,\tau}$ with $\tau>0$ at once.
+
+\begin{background}{Rolle's theorem, on an interval and on a half-line}
+If $f\colon[a,b]\to\R$ is continuous, differentiable on $(a,b)$ and $f(a)=f(b)$, then
+$f'(c)=0$ for some $c\in(a,b)$ \cite[Chapter~5]{Rud76}; in Mathlib this is
+\decl{exists_hasDerivAt_eq_zero}. The same holds on a half-line: if $f$ is continuous on
+$[a,\infty)$, differentiable on $(a,\infty)$, and $f(x)\to f(a)$ as $x\to+\infty$, then
+$f'(c)=0$ for some $c>a$. Indeed, either $f$ is constant on $(a,\infty)$, or it takes a value
+$f(x_0)\ne f(a)$, say larger; then on a long enough interval $[a,b]$ the values near both ends are
+below $f(x_0)$, so the maximum of $f$ on $[a,b]$ is attained inside, where $f'$ vanishes. The
+library proves this half-line version, and its mirror image on $(-\infty,a]$, in
+\file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean}
+(\decl{exists_hasDerivAt_eq_zero_of_tendsto_atTop},
+\decl{exists_hasDerivAt_eq_zero_of_tendsto_atBot}).
+\end{background}
+
+The Gaussian enters through the recursion $H_{n+1,\tau}=xH_{n,\tau}-\tau H_{n,\tau}'$, which
+says that $x-\tau\partial$ raises the index. Conjugating by the Gaussian $e^{-x^2/2\tau}$ turns
+this operator into a derivative:
+
+\begin{lemma}\label{lem:hermite-gaussian-derivative}
+Let $\tau\ne0$ be real and $g(x)=H_{n,\tau}(x)\,e^{-x^2/2\tau}$. Then
+\[
+  g'(x)=-\frac1\tau\,H_{n+1,\tau}(x)\,e^{-x^2/2\tau}.
+\]
+\end{lemma}
+
+\begin{proof}
+By the product rule,
+$g'=\bigl(H_{n,\tau}'-\frac x\tau H_{n,\tau}\bigr)e^{-x^2/2\tau}
+=-\frac1\tau\bigl(xH_{n,\tau}-\tau H_{n,\tau}'\bigr)e^{-x^2/2\tau}$, and the bracket is
+$H_{n+1,\tau}$ by \cref{prop:hermite-identities}(b).
+\end{proof}
+
+\begin{theorem}[Real simple roots]\label{thm:hermite-roots}
+Let $\tau\in\R$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item If $\tau>0$, then $H_{n,\tau}$ has $n$ distinct real roots.
+  \item If $\tau\ge0$, then $H_{n,\tau}$ is real-rooted.
+  \item Mathlib's $\He_n$, read over $\R$, has $n$ distinct real roots.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By induction on $n$. For $n=0$ there is nothing to prove, and $H_{1,\tau}=x$ has the single
+root $0$. Suppose $n\ge1$ and $H_{n,\tau}$ has $n$ distinct real roots
+$x_1<x_2<\dots<x_n$, and let $g$ be the function of \cref{lem:hermite-gaussian-derivative}. It
+vanishes at every $x_i$, and it tends to $0$ at $\pm\infty$, because a polynomial times
+$e^{-x^2/2\tau}$ does ($\tau>0$). Rolle's theorem gives a zero of $g'$ in each interval
+$(x_i,x_{i+1})$, which makes $n-1$ zeros, and its half-line versions give a zero of $g'$ in
+$(x_n,\infty)$ and one in $(-\infty,x_1)$. These $n+1$ points are distinct, since they lie in
+disjoint intervals, and by \cref{lem:hermite-gaussian-derivative} each of them is a root of
+$H_{n+1,\tau}$ (the exponential never vanishes). A polynomial of degree $n+1$ with $n+1$
+distinct real roots has all its roots real and simple.
+
+(b) For $\tau>0$ this is (a). For $\tau=0$, $H_{n,0}=x^n$ is real-rooted.
+
+(c) $\He_n=H_{n,1}$ (\cref{cor:hermite-mathlib}); apply (a) with $\tau=1$.
+\end{proof}
+
+The proof shows a little more: the roots of $H_{n+1,\tau}$ strictly interlace those of
+$H_{n,\tau}$. The library records only what is used, simplicity:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/HermiteRoots.lean}
+theorem simpleRooted_heatPoly {τ : ℝ} (hτ : 0 < τ) : SimpleRooted (heatPoly n τ) := by
+-- ⋯
+theorem realRooted_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) : RealRooted (heatPoly n τ) := by
+-- ⋯
+theorem simpleRooted_map_hermite (n : ℕ) :
+    SimpleRooted ((hermite n).map (Int.castRingHom ℝ)) := by
+\end{leanexcerpt}
+Recall from \cref{def:poly-realrooted} that \decl{RealRooted} means that the polynomial splits
+over $\R$ and \decl{SimpleRooted} that, in addition, its multiset of roots has no repetition.
+
+The formal proof of the inductive step, \decl{simpleRooted_heatPoly_succ}, follows the argument
+above with three ingredients worth naming. The derivative of $g$ is
+\decl{hasDerivAt_eval_heatPoly_mul_exp}; the decay of a polynomial times a Gaussian is
+\decl{Polynomial.tendsto_eval_mul_exp_neg_mul_sq_cocompact}, another addition in
+\file{ToMathlib/}, stated for the filter \lean{cocompact ℝ}, which describes ``$\abs x\to\infty$''.
+The counting is done without listing the roots in order: if $s$ is the finite set of roots of
+$H_{n,\tau}$ and $t'$ the set of roots of $H_{n+1,\tau}$ with the two roots found beyond the
+extreme roots of $H_{n,\tau}$ removed, then between any two consecutive elements of $s$ there is
+an element of $t'$ (it lies strictly between two roots of $H_{n,\tau}$, so it is neither of the
+removed ones), and Mathlib's \decl{Finset.card_le_of_interleaved} concludes
+$\abs s\le\abs{t'}+1$. So $H_{n+1,\tau}$ has at least $n+1$ distinct roots, and
+\decl{simpleRooted_of_natDegree_le_card_roots_toFinset} (a polynomial with at least as many
+distinct real roots as its degree is simple-rooted) finishes.
+
+\begin{departure}[label=dep:hermite-rolle]{Real roots by the Gaussian--Rolle argument}
+The paper takes the simple real roots of $H_{n,\tau}$, $\tau>0$, as classical and does not
+argue them. The library proves them by the Gaussian--Rolle induction above, directly for every
+$\tau>0$; it does not dilate $\He_n$ and does not use Mathlib's Rodrigues-type formula
+\decl{Polynomial.hermite_eq_deriv_gaussian}. Rolle's theorem on a half-line and the decay of a
+polynomial times a Gaussian, which Mathlib lacks at the version used, are proved in
+\file{ToMathlib/}. The case $\He_n$ is the specialization $\tau=1$.
+\end{departure}
+
+For $\tau<0$ the conclusion fails as soon as $n\ge2$ (\cref{ex:hermite-negative}), and at
+$\tau=0$ all $n$ roots coincide at $0$. The parameter $\tau$ therefore measures the spread of
+the roots, as the next subsection makes precise.

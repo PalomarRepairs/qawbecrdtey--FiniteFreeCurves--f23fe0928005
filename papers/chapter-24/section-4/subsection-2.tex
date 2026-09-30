@@ -1,0 +1,101 @@
+\subsection{The first-order flow of a derivation}\label{ssec:ff-divisible-flowlemma}
+
+Two small facts about derivations are used repeatedly. First, a derivation lowers the power of an
+ideal by at most one.
+
+\begin{lemma}\label{lem:ff-divisible-derivation-pow}
+  For a derivation $D\colon B\to B$ and an ideal $I$ of $B$, $D(I^{e+1})\subseteq I^e$.
+\end{lemma}
+\begin{leanexcerpt}{ToMathlib/RingTheory/Derivation/Basic.lean}
+theorem Derivation.mem_pow_of_mem_pow_succ {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    (D : Derivation R A A) {I : Ideal A} :
+    ∀ {e : ℕ} {a : A}, a ∈ I ^ (e + 1) → D a ∈ I ^ e := by
+\end{leanexcerpt}
+\begin{proof}
+  $I^{e+1}$ is spanned by products $a_0a_1\cdots a_e$ with $a_j\in I$, and by the Leibniz rule
+  $D(a_0\cdots a_e)=\sum_ja_0\cdots D(a_j)\cdots a_e$, each term a product of $e$ elements of $I$.
+\end{proof}
+
+Second, a derivation defines an infinitesimal automorphism. Let $R$ be a $k$-algebra with an element
+$\varepsilon$ of square zero ($R=k[\varepsilon]$ in the application) and $\delta$ a derivation of
+$O$. The map
+\[
+  O\longrightarrow R\otimes_kO,\qquad a\longmapsto 1\otimes a+\varepsilon\otimes\delta a
+\]
+is a $k$-algebra map: expanding $(1\otimes a+\varepsilon\otimes\delta a)(1\otimes
+b+\varepsilon\otimes\delta b)$, the $\varepsilon^2$ term vanishes and the $\varepsilon$ term is
+$\varepsilon\otimes(a\,\delta b+b\,\delta a)=\varepsilon\otimes\delta(ab)$. It extends $R$-linearly
+to an $R$-algebra endomorphism of $R\otimes_kO$, the \term{first-order flow} of $\delta$. Two flows
+compose additively, $\mathrm{flow}_{\delta'}\circ\mathrm{flow}_\delta=\mathrm{flow}_{\delta+\delta'}$
+(the cross term carries $\varepsilon^2=0$), so the flow of $\delta$ is an automorphism with inverse
+the flow of $-\delta$:
+\begin{leanexcerpt}{ToMathlib/RingTheory/Derivation/Flow.lean}
+variable {k O R : Type*} [CommRing k] [CommRing O] [Algebra k O] [CommRing R] [Algebra k R]
+  (δ : Derivation k O O) {ε : R} (hε : ε * ε = 0)
+-- ⋯
+noncomputable def flowAlgHom : O →ₐ[k] R ⊗[k] O :=
+-- ⋯
+noncomputable def flowEquiv : R ⊗[k] O ≃ₐ[R] R ⊗[k] O :=
+\end{leanexcerpt}
+The flow is stated for an arbitrary $R$ with a square-zero element rather than for $k[\varepsilon]$
+itself for a technical reason: Mathlib's dual numbers carry two $k$-module structures that agree
+only after unfolding definitions, and some scalar-tower instances are then not found
+(\file{ToMathlib/Algebra/DualNumber.lean} supplies two of them). Specializing to $k[\varepsilon]$ at
+the last step avoids the problem.
+
+\paragraph{Moving a point along a derivation.}
+Let $x\colon O\to k$ be a $k$-point and $x_\varepsilon\colon O\to R$ the point $x$ moved to first
+order in the direction $x\circ\delta$:
+$x_\varepsilon(a)=x(a)+\varepsilon\,x(\delta a)$. Evaluation at $x_\varepsilon$ is evaluation at the
+constant point $x$ composed with the flow, since both send $1\otimes a$ to $x(a)+\varepsilon
+x(\delta a)$. The ideal of the constant point is the extended maximal ideal
+$\mathfrak m_x(R\otimes_kO)$ (\decl{Algebra.TensorProduct.pointIdeal_ofId_comp}); so the ideal of the
+moved point is its preimage under the flow:
+\[
+  I_{x_\varepsilon}=\mathrm{flow}_\delta^{-1}\bigl(\mathfrak m_x(R\otimes_kO)\bigr)
+\]
+(\decl{Algebra.TensorProduct.pointIdeal_eq_comap_flow}). Because the flow is an automorphism,
+preimages commute with products and powers, and for finitely many points all moving along the same
+$\delta$,
+$\prod_iI_{x_{i,\varepsilon}}^{e_i}=\mathrm{flow}_\delta^{-1}\bigl(\prod_i\mathfrak m_{x_i}^{e_i}\cdot(R\otimes_kO)\bigr)$
+(\decl{Algebra.TensorProduct.prod_pow_pointIdeal_eq_comap_flow}). At $R=k[\varepsilon]$ this gives a
+membership criterion that is the engine of the rigidity computation.
+
+\begin{proposition}[Vanishing on a divisor moving to first order]\label{prop:ff-divisible-sigma}
+  Let $x_i$ be $k$-points of $O$, $\delta$ a derivation of $O$, and $x_{i,\varepsilon}\colon O\to
+  k[\varepsilon]$ the first-order points $a\mapsto x_i(a)+x_i(\delta a)\varepsilon$. For $h,\eta\in O$,
+  \[
+    1\otimes h+\varepsilon\otimes\eta\in\prod_iI_{x_{i,\varepsilon}}^{e_i}
+    \iff
+    h\in\prod_i\mathfrak m_{x_i}^{e_i}\ \text{ and }\ \eta+\delta h\in\prod_i\mathfrak m_{x_i}^{e_i}.
+  \]
+\end{proposition}
+\begin{leanexcerpt}{ToMathlib/RingTheory/TensorProduct/PointIdeal.lean}
+theorem one_tmul_add_eps_tmul_mem_prod_pow_pointIdeal_iff {ι : Type*} (s : Finset ι)
+    (x : ι → (O →ₐ[k] k)) (δ : Derivation k O O) (xε : ι → (O →ₐ[k] k[ε]))
+    (hxε : ∀ i a, xε i a = TrivSqZeroExt.inl (x i a) + TrivSqZeroExt.inr (x i (δ a)))
+    (e : ι → ℕ) (h η : O) :
+    (1 : k[ε]) ⊗ₜ[k] h + ε ⊗ₜ[k] η ∈ ∏ i ∈ s, pointIdeal (xε i) ^ e i ↔
+      h ∈ ∏ i ∈ s, RingHom.ker (x i) ^ e i ∧ η + δ h ∈ ∏ i ∈ s, RingHom.ker (x i) ^ e i := by
+\end{leanexcerpt}
+\begin{proof}
+  By the preimage formula, the left side says that
+  $\mathrm{flow}_\delta(1\otimes h+\varepsilon\otimes\eta)=1\otimes h+\varepsilon\otimes(\eta+\delta h)$
+  (the flow fixes $\varepsilon\otimes\eta$, as $\varepsilon^2=0$) lies in $J\cdot(k[\varepsilon]\otimes_kO)$
+  for $J=\prod_i\mathfrak m_{x_i}^{e_i}$. Since $k[\varepsilon]\otimes_kO=O\oplus\varepsilon O$ and
+  $J\cdot(k[\varepsilon]\otimes_kO)=J\oplus\varepsilon J$, this holds exactly when both coordinates lie
+  in $J$ (\decl{DualNumber.one_tmul_add_eps_tmul_mem_map_includeRight_iff}).
+\end{proof}
+
+No smoothness is involved. The reading: a function $h+\varepsilon\eta$ vanishes on the moved divisor
+exactly when $h$ vanishes on the original divisor and the ``corrected'' variation $\eta+\delta h$ does
+too --- the correction $\delta h$ accounts for the motion of the points.
+
+\begin{example}\label{ex:ff-divisible-flow-line}
+  Let $O=k[x]$ and $\delta=v\,\frac{d}{dx}$ with $v\in k$. The flow sends $x$ to $x+v\varepsilon$, so
+  it translates the line by $v\varepsilon$. The point $x\mapsto a$ moved along $\delta$ is
+  $x\mapsto a+v\varepsilon$, and its ideal is generated by $x-a-v\varepsilon$, the preimage of $(x-a)$
+  under the flow. For $e=2$, \cref{prop:ff-divisible-sigma} says that $h+\varepsilon\eta$ is divisible
+  by $(x-a-v\varepsilon)^2$ iff $(x-a)^2$ divides both $h$ and $\eta+vh'$: the flow is the Taylor
+  expansion $h(x)\mapsto h(x+v\varepsilon)=h(x)+v\varepsilon h'(x)$.
+\end{example}

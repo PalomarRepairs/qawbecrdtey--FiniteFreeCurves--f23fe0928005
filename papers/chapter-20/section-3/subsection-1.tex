@@ -1,0 +1,80 @@
+\subsection{The Newton substitution}\label{ssec:hv-laurent-newton}
+
+Write $f=Y^n+a_{n-1}Y^{n-1}+\cdots+a_0$ with $a_j\in K[[x]]$. If $y=cx^{\lambda}+\cdots$ is a root
+with $c\neq0$ and $\lambda$ a positive rational number, then in $f(y)=0$ the lowest-order terms
+$a_jy^j$ must cancel, so the minimum of $\ord a_j+j\lambda$ over $j$ (with $\ord a_n=0$) is
+attained at least twice. Newton's polygon organizes this: the possible exponents $\lambda$ are
+the negatives of the slopes of the lower convex hull of the points $(j,\ord a_j)$. The library
+does not build the polygon. It uses only the smallest of the ratios $\ord a_j/(n-j)$, and one substitution.
+
+\begin{definition}[Newton substitution]\label{def:hv-laurent-newton}
+For $f\in K[[x]][Y]$ of degree $n$ and natural numbers $q\ge1$ and $p$, the
+\term{Newton substitution} of $f$ is the polynomial obtained by substituting $x^q$ for $x$ in the
+coefficients and $x^pY$ for $Y$, and dividing by $x^{np}$:
+\[
+  \mathrm{N}_{q,p}(f)=\sum_{j=0}^{n}x^{-(n-j)p}\,\iota_q(a_j)\,Y^j,
+\]
+where $x^{-k}\varphi$ means the power series $\sum_m\varphi_{m+k}x^m$ obtained by dropping the $k$
+lowest coefficients of $\varphi$ and shifting (\decl{PowerSeries.divXPow}). In Lean it is
+\decl{Polynomial.newtonShift} \lean{f hq p}, defined over any commutative ring.
+\end{definition}
+
+The divisions are exact --- no coefficient is dropped --- when $(n-j)p\le q\ord a_j$ for every
+$j\le n$, that is, when $p/q$ is at most every ratio $\ord a_j/(n-j)$. Then
+$f^{\iota_q}(x^pY)=x^{np}\,\mathrm N_{q,p}(f)$ (\decl{Polynomial.map_expand_comp}), so a root $w$ of
+$\mathrm N_{q,p}(f)$ after a further substitution $x\mapsto x^e$ gives the root $x^{ep}w$ of
+$f^{\iota_{eq}}$ (\decl{Polynomial.isRoot_map_expand_of_newtonShift}). The Newton substitution of
+a monic polynomial is monic of the same degree, because the leading coefficient is divided by
+$x^0$.
+
+The second tool is the \term{Tschirnhaus shift}: replacing $f(Y)$ by $f(Y+c)$ with
+$c=-a_{n-1}/n$ kills the coefficient of $Y^{n-1}$, because that coefficient of $f(Y+c)$ is
+$nc+a_{n-1}$ for monic $f$ (\decl{Polynomial.coeff_taylor_natDegree_sub_one}; the shift is
+Mathlib's \lean{Polynomial.taylor}). Dividing by $n$ is where characteristic zero is used.
+
+\begin{proof}[Proof of \cref{thm:hv-puiseux}(a)]
+By strong induction on $n=\deg f\ge1$. After a Tschirnhaus shift we may assume $a_{n-1}=0$; a root
+of the shifted polynomial gives a root of $f$ by adding $\iota_e(c)$
+(\decl{Polynomial.isRoot_map_of_taylor}). If $a_0=0$, then $0$ is a root and $e=1$. Otherwise
+choose $j_0<n$ with $a_{j_0}\neq0$ minimizing $\ord a_j/(n-j)$ among the indices $j<n$ with
+$a_j\neq0$ (the minimum is over a finite set of rational numbers), and put $q=n-j_0$ and
+$p=\ord a_{j_0}$. By minimality the Newton substitution $F=\mathrm N_{q,p}(f)$ is exact. Let
+$G\in K[Y]$ be its reduction modulo $x$, a monic polynomial of degree $n$. Two coefficients of
+$G$ are known: the coefficient of $Y^{n-1}$ is $0$, because $a_{n-1}=0$; the coefficient of
+$Y^{j_0}$ is the lowest coefficient of $a_{j_0}$, hence nonzero, because the division at $j_0$
+removes exactly the $qp$ vanishing coefficients of $\iota_q(a_{j_0})$.
+
+Since $K$ is algebraically closed, $G$ has a root $\alpha\in K$; let $m\ge1$ be its multiplicity.
+Then $m<n$: otherwise $G=(Y-\alpha)^n$, whose coefficient of $Y^{n-1}$ is $-n\alpha$, so
+$\alpha=0$ (characteristic zero again) and $G=Y^n$, contradicting $G_{j_0}\neq0$ for $j_0<n$.
+Shift the root to the origin: the reduction of $F(Y+\alpha)$ is $G(Y+\alpha)=Y^m\cdot u(Y)$
+with $u(0)\neq0$, so its coefficients below $Y^m$ vanish and the one at $Y^m$ does not. Hensel's
+lemma (\cref{thm:hv-hensel}) splits $F(Y+\alpha)=PQ$ with $P$ monic of degree $m$, and $0<m<n$.
+By induction, $P$ has a root $y$ after some substitution $x\mapsto x^e$; then $y+\alpha$ is a
+root of $F^{\iota_e}$, and $x^{ep}(y+\alpha)$ is a root of $f^{\iota_{eq}}$.
+\end{proof}
+
+Note that $p$ and $q$ are read off one minimizing index $j_0$ and are not reduced to lowest
+terms: nothing in the argument needs them coprime, and the exponent $e$ produced by the proof may be larger than
+necessary.
+
+\begin{proof}[Proof of \cref{thm:hv-puiseux}(b)]
+By induction on $n$; for $n=0$ the empty product and $e=1$ do. For $n\ge1$, part (a) gives a
+root $y_0$ of $f^{\iota_{e_1}}$, so $f^{\iota_{e_1}}=(Y-y_0)g$ with $g$ monic of degree $n-1$. By
+induction $g^{\iota_{e_2}}=\prod_{i}(Y-y_i)$, and since $\iota_{e_2}\circ\iota_{e_1}=\iota_{e_2e_1}$
+(Mathlib's \lean{PowerSeries.expand_mul_eq_comp}, in ring-homomorphism form
+\decl{PowerSeries.expand_comp_expand}), $f^{\iota_{e_2e_1}}=(Y-\iota_{e_2}(y_0))\prod_i(Y-y_i)$.
+\end{proof}
+
+\begin{example}\label{ex:hv-laurent-puiseux}
+(1) For $f=Y^2-x$ the Tschirnhaus shift is trivial, $j_0=0$, $q=2$ and $p=1$. The Newton
+substitution is $x^{-2}\bigl((xY)^2-x^2\bigr)=Y^2-1$, with the root $1$; so $x\cdot1=x$ is a
+root of $f^{\iota_2}=Y^2-x^2$, and $e=2$.
+
+(2) For $f=(Y-x)^2-x^3=Y^2-2xY+x^2-x^3$, whose roots are $x\pm x^{3/2}$, the Tschirnhaus shift is
+$c=x$ and gives $f(Y+x)=Y^2-x^3$. Now $j_0=0$, $q=2$ and $p=3$, and the Newton substitution is
+$x^{-6}\bigl(x^6Y^2-x^6\bigr)=Y^2-1$. Its reduction $Y^2-1$ has the simple root $1$, Hensel's
+lemma splits off the linear factor $Y-1$, and following the substitutions back, $x^3$ is a root of
+$Y^2-x^6$ and $x^2+x^3$ is a root of $f^{\iota_2}=(Y-x^2)^2-x^6$. The other root, $x^2-x^3$,
+comes from the root $-1$.
+\end{example}

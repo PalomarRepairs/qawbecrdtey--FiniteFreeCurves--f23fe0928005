@@ -1,0 +1,289 @@
+\subsection{Ordinary, totally real singularities}\label{ssec:geometry-ordinary}
+
+From now on $\alpha$ and $\beta$ are simple. We first locate the real singular points, then
+recall the tangent convolution, and then prove the paper's Theorem~7.1.
+
+\paragraph{Only the chart $t=1$ matters.}
+The point $[1:0:0]$ is not on $C_w$, since $h_w(x,0,0)=x^n$. A real point of $C_w$ with $t=0$ is
+therefore $[x_0:1:0]$, and $x_0$ is a root of the base fiber
+$h_w(\cdot,1,0)=P_\alpha\ffc P_\beta$ (\decl{curvePoly_one_zero}). This fiber has simple roots
+by Fujie's theorem, because $\alpha$ is simple (\cref{cor:fujie-simple},
+\decl{simpleRooted_conv_of_injective_left}); so $\partial_xh_w\ne0$ at the point, which is
+smooth. Every real singular point thus has $t\ne0$, and lies over a parameter $[-c:1]$ with
+$c\in\R$. In the chart $t=1$ we use the local coordinate $Y=y+c$.
+
+\begin{lemma}[The chart at a singular parameter]\label{lem:geometry-chart}
+For all $c,Y\in\R$,
+\[
+  h_w(\cdot,\,Y-c,\,1)=P_{(u-c\alpha)+Y\alpha}\ffc P_{(v-c\beta)+Y\beta}.
+\]
+In words: near the parameter $[-c:1]$ the fibers of $h_w$ are the affine family of
+\cref{ch:tangent} with base configurations $u-c\alpha$, $v-c\beta$ and velocities $\alpha$,
+$\beta$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Singularities.lean}
+theorem curvePoly_sub_smul (α β u v : Fin n → ℝ) (c Y : ℝ) :
+    curvePoly α β u v (Y - c) 1 =
+      rootPoly ((u - c • α) + Y • α) ⊞[n] rootPoly ((v - c • β) + Y • β) := by
+\end{leanexcerpt}
+
+\begin{proof}
+By definition $h_w(\cdot,y,1)=P_{y\alpha+u}\ffc P_{y\beta+v}$, and
+$(Y-c)\rho+\omega=(\omega-c\rho)+Y\rho$ for all vectors $\rho,\omega$.
+\end{proof}
+
+The roles are exchanged: the root vectors $\alpha,\beta$ of the curve, which are fixed, are the
+\emph{velocities} of the local family. This is why they, and not $u,v$, determine the tangent
+lines below.
+
+\paragraph{The tangent convolution, recalled.}
+We use \cref{ch:tangent} in the following form. Let $\gamma,\delta\in\R^n$ be base
+configurations and $\mu,\nu\in\R^n$ velocities, and consider the affine family
+$g_\varepsilon=P_{\gamma+\varepsilon\mu}\ffc P_{\delta+\varepsilon\nu}$. For real numbers
+$a,b$ let $I=\{i:\gamma_i=a\}$ and $J=\{j:\delta_j=b\}$ be the blocks of $\gamma$ at $a$ and of
+$\delta$ at $b$, with $m=\abs I$, $k=\abs J$, and suppose $m+k\ge n$. Put $r=m+k-n$.
+\begin{itemize}
+  \item The \emph{tangent polynomial} (\cref{def:tangent-poly}, \decl{tangentPoly})
+    \[
+      Q(z)=\Bigl(\frac{r!}{m!}\,U^{(m-r)}\Bigr)\ffc[r]\Bigl(\frac{r!}{k!}\,V^{(k-r)}\Bigr),
+      \qquad U=\prod_{i\in I}(z-\mu_i),\quad V=\prod_{j\in J}(z-\nu_j),
+    \]
+    is monic and real-rooted of degree $r$, and the \emph{tangent constant}
+    \[
+      c_{\mathrm{tan}}=\frac{m!\,k!}{n!\,r!}\prod_{i\notin I}(a-\gamma_i)\prod_{j\notin J}(b-\delta_j)
+    \]
+    (\decl{tangentConst}) is nonzero, since the blocks are maximal (\decl{tangentConst_ne_zero}).
+  \item (\Cref{thm:tangent-conv}.) The rescaled polynomials $F_\varepsilon$, whose
+    coefficients are polynomials in $\varepsilon$, satisfy $F_0=c_{\mathrm{tan}}\,Q$ and
+    $g_\varepsilon(a+b+\varepsilon z)=\varepsilon^rF_\varepsilon(z)$ for $\varepsilon\ne0$
+    (\decl{eval_conv_eq}, \decl{rescaledPoly_zero}). Consequently
+    $g_\varepsilon(a+b+\varepsilon z)/\varepsilon^r\to c_{\mathrm{tan}}\,Q(z)$ as
+    $\varepsilon\to0$ (\decl{tendsto_eval_rescaledPoly}).
+  \item (\Cref{lem:tangent-simple}.) If one fiber $g_{\varepsilon_0}$ has simple roots, then
+    every tangent polynomial has simple roots (\decl{simpleRooted_tangentPoly}).
+\end{itemize}
+
+The simple fiber required by the last item is supplied by \cref{lem:split-collision}, read in
+the chart.
+
+\begin{lemma}[Lemma 3.3 in the chart]\label{lem:geometry-simple}
+If the fiber $h_w(\cdot,y_0,1)$ has a repeated root, then $h_w(\cdot,y,1)$ has simple roots for
+every $y\ne y_0$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Singularities.lean}
+theorem simpleRooted_curvePoly_of_ne (hα : Function.Injective α) (hβ : Function.Injective β)
+    {y₀ y : ℝ} (hcol : ¬ (curvePoly α β u v y₀ 1).roots.Nodup) (hy : y ≠ y₀) :
+    SimpleRooted (curvePoly α β u v y 1) := by
+\end{leanexcerpt}
+
+\begin{proof}
+The fiber is real-rooted (\cref{def:curve-hyperbolic}). If it had a repeated root, the
+parameters $(y_0,1)$ and $(y,1)$ would both carry collisions, and by \cref{lem:split-collision}
+(\decl{collision_param_unique}) they would be proportional: $y_0\cdot1=y\cdot1$.
+\end{proof}
+
+\paragraph{The theorem.}
+In the next statement ``$G$ is the local equation at $(x_0,y_0)$'' refers to
+\cref{def:geometry-local} for the family $h=h_w$, and $G_d$ is its homogeneous component of
+degree $d$.
+
+\begin{theorem}[Ordinary real singularities; \paper{Theorem 7.1}]\label{thm:geometry-ordinary}
+Let $\alpha,\beta\in\R^n$ be simple and $u,v\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+  \item Let $c\in\R$, let $x_0$ be a root of multiplicity $r\ge2$ of the fiber
+    $h_w(\cdot,-c,1)$, and let $G$ be the local equation of $h_w$ at $(x_0,-c)$. Then $G_d=0$
+    for every $d<r$, and
+    \[
+      G_r=c_{\mathrm{tan}}\prod_{\ell=1}^{r}(X-\zeta_\ell Y)\qquad\text{with }
+      c_{\mathrm{tan}}\ne0,\ \zeta_1<\zeta_2<\dots<\zeta_r .
+    \]
+    Thus $[x_0:-c:1]$ is an ordinary, totally real $r$-fold point of $C_w$, with tangent lines
+    $x-x_0=\zeta_\ell(y+c)$. Here $x_0=a+b$ for Fujie's atom pair $(a,b)$, and $c_{\mathrm{tan}}$
+    and $\zeta_1,\dots,\zeta_r$ are the tangent constant and the roots of the tangent polynomial
+    of the family of \cref{lem:geometry-chart} at $(a,b)$.
+  \item Conversely, for any $\alpha,\beta$: if the local equation $G$ at a point $(x_0,y_0)$ has
+    $G_0=G_1=0$, then $x_0$ is a root of multiplicity at least $2$ of $h_w(\cdot,y_0,1)$.
+  \item If $x_1$ is a repeated root of $h_w(\cdot,y_1,1)$ and $x_2$ one of $h_w(\cdot,y_2,1)$,
+    then $y_1=y_2$.
+\end{enumerate}
+Consequently the real singular points of $C_w$ are exactly the repeated roots of its real
+fibers, each is an ordinary, totally real multiple point whose multiplicity is its multiplicity
+as a root, and all of them lie over one real parameter.
+\end{theorem}
+
+The library states the three parts as follows; \lean{α β u v} are implicit variables of the
+file, the multiplicity $r$ is written out as
+\lean{(curvePoly α β u v (-c) 1).rootMultiplicity x₀}, and \lean{X 0}, \lean{X 1} are $X$,
+$Y$. Part (a) asserts the existence of a nonzero constant \lean{κ} and increasing slopes
+\lean{ζ}; the proof supplies $c_{\mathrm{tan}}$ and the sorted roots of $Q$.
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Singularities.lean}
+theorem homogeneousComponent_localEq (hα : Function.Injective α) (hβ : Function.Injective β)
+    {c x₀ : ℝ} {G : MvPolynomial (Fin 2) ℝ}
+    (hG : IsLocalEquation (curvePoly α β u v) x₀ (-c) G)
+    (hr : 2 ≤ (curvePoly α β u v (-c) 1).rootMultiplicity x₀) :
+    (∀ d < (curvePoly α β u v (-c) 1).rootMultiplicity x₀,
+        MvPolynomial.homogeneousComponent d G = 0) ∧
+      ∃ κ : ℝ, κ ≠ 0 ∧ ∃ ζ : Fin ((curvePoly α β u v (-c) 1).rootMultiplicity x₀) → ℝ,
+        StrictMono ζ ∧
+          MvPolynomial.homogeneousComponent
+              ((curvePoly α β u v (-c) 1).rootMultiplicity x₀) G =
+            MvPolynomial.C κ *
+              ∏ ℓ, (MvPolynomial.X 0 - MvPolynomial.C (ζ ℓ) * MvPolynomial.X 1) := by
+-- ⋯
+theorem two_le_rootMultiplicity_of_homogeneousComponent {y₀ x₀ : ℝ}
+    {G : MvPolynomial (Fin 2) ℝ} (hG : IsLocalEquation (curvePoly α β u v) x₀ y₀ G)
+    (h0 : MvPolynomial.homogeneousComponent 0 G = 0)
+    (h1 : MvPolynomial.homogeneousComponent 1 G = 0) :
+    2 ≤ (curvePoly α β u v y₀ 1).rootMultiplicity x₀ := by
+-- ⋯
+theorem eq_of_two_le_rootMultiplicity (hα : Function.Injective α) (hβ : Function.Injective β)
+    {y₁ y₂ x₁ x₂ : ℝ} (h₁ : 2 ≤ (curvePoly α β u v y₁ 1).rootMultiplicity x₁)
+    (h₂ : 2 ≤ (curvePoly α β u v y₂ 1).rootMultiplicity x₂) : y₁ = y₂ := by
+\end{leanexcerpt}
+
+\begin{proof}
+(a) We follow \decl{homogeneousComponent_localEq}. Put $\gamma=u-c\alpha$ and
+$\delta=v-c\beta$; by \cref{lem:geometry-chart} the fibers over $-c+Y$ are
+$g_Y=P_{\gamma+Y\alpha}\ffc P_{\delta+Y\beta}$; in particular $g_0=P_\gamma\ffc P_\delta$ is
+the fiber over $[-c:1]$, and $x_0$ is a root of $g_0$ of multiplicity $r\ge2$.
+
+\emph{Step 1: a simple fiber.} Since the fiber at $y=-c$ has a repeated root,
+\cref{lem:geometry-simple} makes the fiber at $y=-c+1$, which is $g_1$, simple.
+
+\emph{Step 2: the atom pair.} By Fujie's theorem (\cref{thm:fujie},
+\decl{exists_atom_of_two_le_rootMultiplicity_conv}) there are $a,b$ with $a+b=x_0$ whose
+multiplicities in $P_\gamma$ and $P_\delta$, which are the block sizes $m=\abs{I}$ and
+$k=\abs{J}$ (\decl{card_block}), satisfy $m+k=n+r$. So the tangent degree of the family at
+$(a,b)$ is exactly $r$.
+
+\emph{Step 3: the tangent polynomial is simple.} Let $Q$ be the tangent polynomial of the family
+$g$ at $(a,b)$, with velocities $\alpha,\beta$. It is monic of degree $r$
+(\decl{natDegree_tangentPoly}), and simple by Lemma~6.2 applied with the simple fiber $g_1$ of
+Step~1. Let $\zeta_1<\dots<\zeta_r$ be its roots, so that $Q(z)=\prod_\ell(z-\zeta_\ell)$
+(\decl{rootPoly_sortedRoots}, \decl{strictMono_sortedRoots_iff}).
+
+\emph{Step 4: the rescaled limit.} By the tangent convolution, for every $z$,
+\[
+  \frac{h_w(x_0+Yz,\,-c+Y,\,1)}{Y^r}=\frac{g_Y(a+b+Yz)}{Y^r}=F_Y(z)\longrightarrow
+  c_{\mathrm{tan}}\,Q(z)\qquad(Y\to0,\ Y\ne0).
+\]
+
+\emph{Step 5: reading the components.} The binary form
+$F=c_{\mathrm{tan}}\prod_\ell(X-\zeta_\ell Y)$ is homogeneous of degree $r$ with
+$F(z,1)=c_{\mathrm{tan}}\prod_\ell(z-\zeta_\ell)=c_{\mathrm{tan}}\,Q(z)$.
+\Cref{prop:geometry-forward} therefore gives $G_d=0$ for $d<r$
+and $G_r=F$. The linear forms $X-\zeta_\ell Y$ are real and pairwise non-proportional because the
+$\zeta_\ell$ are distinct, and $c_{\mathrm{tan}}\ne0$.
+
+(b) By \cref{prop:geometry-backward} with $d=0,1$, the two lowest Taylor coefficients of the
+fiber $h_w(\cdot,y_0,1)$ at $x_0$ are $G_0(1,0)=0$ and $G_1(1,0)=0$; so $x_0$ is a root of the
+fiber and of its derivative, a root of multiplicity at least $2$ (Mathlib's
+\decl{Polynomial.one_lt_rootMultiplicity_iff_isRoot}).
+
+(c) A root of multiplicity at least $2$ makes the multiset of roots of the fiber have a
+repetition (\decl{not_nodup_roots_curvePoly}), and \cref{lem:split-collision} applied to the
+parameters $(y_1,1)$ and $(y_2,1)$ gives $y_1\cdot1=y_2\cdot1$.
+
+For the last paragraph: a real singular point lies in the chart $t=1$, as shown at the start of
+this subsection; its local equation has $G_0=G_1=0$, so by (b) it is a repeated root of its
+fiber, of some multiplicity $r\ge2$; by (a) its multiplicity as a point is $r$ and it is
+ordinary and totally real; by (c) all such points lie over one parameter.
+\end{proof}
+
+\begin{remark}\label{rem:geometry-split-case}
+At $r=n$ the theorem recovers the split curves. If the fiber over $[-c:1]$ is a single $n$-fold
+root, both blocks are everything, $m=k=r=n$, the normalized derivatives are $U=P_\alpha$ and
+$V=P_\beta$ themselves, and $Q=P_\alpha\ffc P_\beta$. So the $n$ tangent slopes are the output
+roots $\Omega(\alpha,\beta)$, which are distinct by Fujie. This is what one sees directly: for
+$w\in\Lsplit$ the curve is a product of $n$ lines $x=y\gamma_i+t(a+b+c\cen{\gamma}_i)$,
+$\gamma=\Omega(\alpha,\beta)$ (\cref{thm:split}), all passing through one point of the fiber
+over $[-c:1]$ with slopes $\gamma_i$ in the coordinate $Y$.
+\end{remark}
+
+\begin{example}[A nodal cubic]\label{ex:geometry-cubic}
+Let $n=3$, $\alpha=\beta=(-1,0,1)$, $u=\alpha$ and $v=(-1,0,2)$. For $s\in\R$,
+$P_{s\alpha}=x^3-s^2x$, and for a cubic $q$ and $A\in\R$ the coefficient formula of $\ffc[3]$
+gives
+\begin{equation}\label{eq:geometry-cubic-conv}
+  (x^3-Ax)\ffc[3]q=q-\tfrac{A}{6}\,q'' ,
+\end{equation}
+since only the coefficients of $x^3$ and of $x$ of the first factor are nonzero (the operator
+form of the convolution, \decl{conv_eq_sum_iterate_derivative}). The moving inputs are
+$y\alpha+tu=(y+t)\alpha$ and $y\beta+tv=(-y-t,\,0,\,y+2t)$, so
+$q=x(x+y+t)(x-y-2t)=x^3-tx^2-(y^2+3yt+2t^2)x$ and $q''=6x-2t$, and
+\begin{equation}\label{eq:geometry-cubic}
+  h_w(x,y,t)=x^3-tx^2-(2y^2+5yt+3t^2)\,x+\tfrac13\,t\,(y+t)^2 .
+\end{equation}
+The base fiber $h_w(\cdot,1,0)=x^3-2x$ has the simple roots $0,\pm\sqrt2$. At $(y,t)=(-1,1)$
+the constant term vanishes and $h_w(\cdot,-1,1)=x^3-x^2=x^2(x-1)$: the root $x_0=0$ is double,
+so $c=1$. The local equation at $(0,-1)$ is
+\[
+  G(X,Y)=h_w(X,\,Y-1,\,1)=\underbrace{-X^2-XY+\tfrac13Y^2}_{G_2}
+    +\underbrace{X^3-2XY^2}_{G_3},
+\]
+with $G_0=G_1=0$ and $G_2=-(X-\zeta_1Y)(X-\zeta_2Y)$, where $\zeta_{1,2}=(-1\mp\sqrt{7/3})/2$,
+approximately $-1.264$ and $0.264$, are the roots of $z^2+z-\frac13$. The point $[0:-1:1]$ is a
+node with real tangent lines $x=\zeta_\ell(y+1)$ (\cref{fig:geometry-node}).
+
+The theorem predicts all of this without expanding $h_w$. The base configurations of the
+chart are $\gamma=u-\alpha=(0,0,0)$ and $\delta=v-\beta=(0,0,1)$, and the double root $0$ is the
+atom $0+0$ with blocks $I=\{1,2,3\}$, $J=\{1,2\}$: $m=3$, $k=2$, $r=3+2-3=2$. The velocity
+polynomials are $U=\prod_{i\in I}(z-\alpha_i)=z^3-z$ and $V=\prod_{j\in J}(z-\beta_j)=z^2+z$,
+the normalized derivative of $U$ is $\frac{2!}{3!}U'=z^2-\frac13$, and in degree two
+$(z^2+a_1z+a_2)\ffc[2](z^2+b_1z+b_2)=z^2+(a_1+b_1)z+a_2+b_2+\frac12a_1b_1$, so
+\[
+  Q=\bigl(z^2-\tfrac13\bigr)\ffc[2]\bigl(z^2+z\bigr)=z^2+z-\tfrac13 .
+\]
+The tangent constant is $c_{\mathrm{tan}}=\frac{3!\,2!}{3!\,2!}\cdot(b-\delta_3)=0-1=-1$, and
+indeed $G_2=-\bigl(X^2+XY-\frac13Y^2\bigr)$ is $c_{\mathrm{tan}}$ times the homogenization of $Q$.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.6cm, y=1.9cm, every node/.style={font=\small}]
+  \draw[->, gray!60] (-0.65,0)--(0.68,0) node[below, black] {$Y$};
+  \draw[->, gray!60] (0,-0.9)--(0,1.85) node[above, black] {$X$};
+  \draw[dashed, gray] (-0.45,-0.119)--(0.6,0.158);
+  \draw[dashed, gray] (-0.36,0.455)--(0.6,-0.758);
+  \draw[thick, blue!70!black] plot[smooth] coordinates {(-0.600,-0.346) (-0.575,-0.323) (-0.550,-0.300) (-0.525,-0.279) (-0.500,-0.257) (-0.475,-0.237) (-0.450,-0.218) (-0.425,-0.199) (-0.400,-0.181) (-0.375,-0.164) (-0.350,-0.148) (-0.325,-0.133) (-0.300,-0.119) (-0.275,-0.105) (-0.250,-0.092) (-0.225,-0.080) (-0.200,-0.069) (-0.175,-0.058) (-0.150,-0.048) (-0.125,-0.039) (-0.100,-0.030) (-0.075,-0.022) (-0.050,-0.014) (-0.025,-0.007) (0.000,0.000) (0.025,0.006) (0.050,0.012) (0.075,0.018) (0.100,0.023) (0.125,0.028) (0.150,0.033) (0.175,0.037) (0.200,0.042) (0.225,0.046) (0.250,0.049) (0.275,0.053) (0.300,0.056) (0.325,0.059) (0.350,0.062) (0.375,0.065) (0.400,0.068) (0.425,0.071) (0.450,0.073) (0.475,0.076) (0.500,0.078) (0.525,0.080) (0.550,0.082) (0.575,0.084) (0.600,0.086)};
+  \draw[thick, red!70!black] plot[smooth] coordinates {(-0.600,0.346) (-0.575,0.351) (-0.550,0.355) (-0.525,0.359) (-0.500,0.361) (-0.475,0.363) (-0.450,0.363) (-0.425,0.361) (-0.400,0.357) (-0.375,0.350) (-0.350,0.341) (-0.325,0.329) (-0.300,0.314) (-0.275,0.297) (-0.250,0.277) (-0.225,0.255) (-0.200,0.231) (-0.175,0.206) (-0.150,0.179) (-0.125,0.151) (-0.100,0.122) (-0.075,0.093) (-0.050,0.062) (-0.025,0.031) (0.000,0.000) (0.025,-0.032) (0.050,-0.064) (0.075,-0.096) (0.100,-0.129) (0.125,-0.162) (0.150,-0.195) (0.175,-0.229) (0.200,-0.262) (0.225,-0.296) (0.250,-0.330) (0.275,-0.363) (0.300,-0.397) (0.325,-0.432) (0.350,-0.466) (0.375,-0.500) (0.400,-0.534) (0.425,-0.569) (0.450,-0.603) (0.475,-0.638) (0.500,-0.672) (0.525,-0.707) (0.550,-0.741) (0.575,-0.776) (0.600,-0.811)};
+  \draw[thick, green!45!black] plot[smooth] coordinates {(-0.600,1.000) (-0.575,0.972) (-0.550,0.945) (-0.525,0.920) (-0.500,0.896) (-0.475,0.874) (-0.450,0.855) (-0.425,0.838) (-0.400,0.825) (-0.375,0.814) (-0.350,0.807) (-0.325,0.804) (-0.300,0.804) (-0.275,0.808) (-0.250,0.815) (-0.225,0.825) (-0.200,0.838) (-0.175,0.853) (-0.150,0.869) (-0.125,0.888) (-0.100,0.908) (-0.075,0.929) (-0.050,0.952) (-0.025,0.975) (0.000,1.000) (0.025,1.025) (0.050,1.052) (0.075,1.078) (0.100,1.106) (0.125,1.134) (0.150,1.162) (0.175,1.191) (0.200,1.220) (0.225,1.250) (0.250,1.280) (0.275,1.311) (0.300,1.341) (0.325,1.372) (0.350,1.403) (0.375,1.435) (0.400,1.466) (0.425,1.498) (0.450,1.530) (0.475,1.562) (0.500,1.594) (0.525,1.627) (0.550,1.659) (0.575,1.692) (0.600,1.725)};
+  \fill (0,0) circle (1.3pt);
+  \fill (0,1) circle (1.3pt);
+  \node[above right] at (0.55,0.145) {$X=\zeta_2Y$};
+  \node[right] at (0.6,-0.758) {$X=\zeta_1Y$};
+\end{tikzpicture}
+\caption{The real points of the cubic of \cref{ex:geometry-cubic} near its node, in the chart
+$t=1$ with the coordinates $X=x$ and $Y=y+1$; the parameter $Y$ is horizontal, so the three
+points above each $Y$ are the three roots of the fiber, and the singular fiber is the vertical
+axis $Y=0$. The two branches through the node $(0,0)$ are drawn in different colors; the third
+(green) passes through $(0,1)$, the simple root of the singular fiber. The dashed lines are the
+tangent lines $X=\zeta_\ell Y$. The curves are computed from~\eqref{eq:geometry-cubic}.}
+\label{fig:geometry-node}
+\end{figure}
+
+\begin{departure}[label=dep:geometry-chart]{Theorem 7.1: tangent cones in the chart t = 1}
+\emph{Vocabulary.} Singular points and tangent cones of plane curves are not Mathlib notions;
+the library expresses them through \decl{IsLocalEquation} and Mathlib's homogeneous components
+(\cref{ssec:geometry-local}), in the chart $t=1$ only. The points with $t=0$, smooth by the
+argument at the start of this subsection, are not treated in Lean.
+
+\emph{Route.} The paper reads the initial form (its eq.~(86)) off its Theorem~6.1, obtains the
+branches (88) from the implicit function theorem, and proves the tangent polynomial simple by
+Rolle's theorem and Fujie's theorem: the normalized derivatives of $\prod_{i\in I}(z-\alpha_i)$
+and $\prod_{j\in J}(z-\beta_j)$ have simple roots, hence so does their convolution. The library
+reads the components off the limit of the polynomial family \lean{rescaledPoly}, whose value at
+$Y=0$ is $c_{\mathrm{tan}}Q$ (\decl{tendsto_eval_rescaledPoly}, \cref{prop:geometry-forward}),
+continuing no root, and gets the simplicity of $Q$ from Lemma~6.2 (\cref{lem:tangent-simple}),
+which needs one simple fiber of the family. The simple fiber the paper names for this at the
+end of its \S6, the base fiber over $[1:0]$, is not in the chart; the library takes $Y=1$
+instead (\cref{lem:geometry-simple}). The constant of the paper's eq.~(87) is
+\decl{tangentConst} on the nose.
+
+\emph{Hypotheses and scope.} No bound on $n$ is needed. The branches
+$X_\ell(Y)=\zeta_\ell Y+O(Y^2)$ of the paper's eq.~(88) are not restated for the curve: they are
+the branch data of \cref{def:tangent-branch} for the family of \cref{lem:geometry-chart}, and
+\cref{sec:geometry-covering} uses them in that form.
+\end{departure}

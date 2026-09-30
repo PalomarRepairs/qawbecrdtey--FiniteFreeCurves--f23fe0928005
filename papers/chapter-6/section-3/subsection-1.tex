@@ -1,0 +1,75 @@
+\subsection{Induction on the degree, and the derivative step}\label{ssec:fujie-induction}
+
+The statement proved by induction is the following.
+
+\begin{proposition}\label{prop:fujie-inductive}
+Let $p,q\in\R[x]$ be real-rooted of degree $n$, and let $c$ be a root of $p\ffc q$ of multiplicity
+$r\ge2$. There are $a,b$ with $a+b=c$ and $n+r\le\mult_a(p)+\mult_b(q)$.
+\end{proposition}
+
+\begin{leanexcerpt}{Fujie/Statement.lean}
+theorem exists_atom : ∀ (n : ℕ) (p q : ℝ[X]), RealRooted p → RealRooted q →
+    p.natDegree = n → q.natDegree = n → ∀ c : ℝ, 2 ≤ (p ⊞[n] q).rootMultiplicity c →
+    ∃ a b, a + b = c ∧
+      n + (p ⊞[n] q).rootMultiplicity c ≤ p.rootMultiplicity a + q.rootMultiplicity b := by
+\end{leanexcerpt}
+
+The statement quantifies over $n$, $p$ and $q$ after the colon, because the induction hypothesis
+is applied to other polynomials (the derivatives of $p$ and $q$). The degree $n=0$ is vacuous: then
+$p\ffc[0]q$ has degree $0$ and no root of multiplicity two. The step from $n$ to $n+1$ splits
+according to the multiplicity $r$ of $c$ in $p\ffc[n+1]q$: $r\ge3$ is the derivative step below,
+$r=2$ is the double-root case of \cref{ssec:fujie-descent}.
+
+\paragraph{The derivative step.} Two facts from earlier chapters make differentiation compatible
+with the statement. The first is the derivative formula (\cref{thm:conv-derivative}): for $p$ of
+degree at most $n+1$,
+\begin{equation}\label{eq:fujie-derivative}
+  p'\ffc q'=(n+1)\,\bigl(p\ffc[n+1]q\bigr)' ,
+\end{equation}
+the derivative of a convolution in degree $n+1$ is, up to the factor $n+1$, the convolution in
+degree $n$ of the derivatives. The second is a refinement of Rolle's theorem
+(\cref{sec:poly-rolle}; the library's \decl{RealRooted.rootMultiplicity_iterate_derivative}): if
+$p$ is real-rooted, then $p'$ is real-rooted, and a root of $p'$ of multiplicity $m'\ge2$ is a root
+of $p$ of multiplicity $m'+1$. (Repeated roots of the derivative are inherited from the
+polynomial; the new roots that Rolle's theorem places between consecutive roots are simple.)
+
+\begin{lemma}[The derivative step]\label{lem:fujie-derivative}
+Assume \cref{prop:fujie-inductive} in degree $n$. Let $p,q$ be real-rooted of degree $n+1$ and $c$
+a root of $p\ffc[n+1]q$ of multiplicity $r\ge3$. Then there are $a,b$ with $a+b=c$ and
+$(n+1)+r\le\mult_a(p)+\mult_b(q)$.
+\end{lemma}
+
+\begin{leanexcerpt}{Fujie/Derivative.lean}
+theorem exists_atom_of_three_le {n : ℕ}
+    (IH : ∀ p q : ℝ[X], RealRooted p → RealRooted q → p.natDegree = n → q.natDegree = n →
+      ∀ c : ℝ, 2 ≤ (p ⊞[n] q).rootMultiplicity c → ∃ a b, a + b = c ∧
+        n + (p ⊞[n] q).rootMultiplicity c ≤ p.rootMultiplicity a + q.rootMultiplicity b)
+    {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q) (hpn : p.natDegree = n + 1)
+    (hqn : q.natDegree = n + 1) {c : ℝ} (h3 : 3 ≤ (p ⊞[n + 1] q).rootMultiplicity c) :
+    ∃ a b, a + b = c ∧ (n + 1) + (p ⊞[n + 1] q).rootMultiplicity c ≤
+      p.rootMultiplicity a + q.rootMultiplicity b := by
+\end{leanexcerpt}
+
+The assumption ``\cref{prop:fujie-inductive} in degree $n$'' is the explicit hypothesis \lean{IH}.
+
+\begin{proof}
+Let $f=p\ffc[n+1]q$. A root of multiplicity $r\ge1$ of a polynomial is a root of multiplicity
+$r-1$ of its derivative (\decl{Polynomial.derivative_rootMultiplicity_of_root}), so by
+\eqref{eq:fujie-derivative} $c$ is a root of $p'\ffc q'$ of multiplicity $r-1\ge2$. The derivatives
+$p'$ and $q'$ are real-rooted of degree exactly $n$. By the induction hypothesis there are $a,b$
+with $a+b=c$ and
+\[
+  m'+k'\ge n+(r-1),\qquad m'=\mult_a(p'),\quad k'=\mult_b(q').
+\]
+Since $k'\le\deg q'=n$, this forces $m'\ge r-1\ge2$, and in the same way $k'\ge2$. By the Rolle
+refinement, $a$ is a root of $p$ of multiplicity $m=m'+1$ and $b$ a root of $q$ of multiplicity
+$k=k'+1$. Hence $m+k=m'+k'+2\ge(n+1)+r$.
+\end{proof}
+
+Real-rootedness entered through the Rolle refinement, which fails in general: $p=x^3+1$ has
+$p'=3x^2$, whose double root $0$ is not a root of $p$ at all.
+
+The argument breaks down for $r=2$: the double root $c$ of $p\ffc[n+1]q$ is only a \emph{simple}
+root of $p'\ffc q'$, and the induction hypothesis is about repeated roots. The double-root case
+must be treated directly, in the fixed degree $n+1$. For the rest of the section we rename $n+1$
+as $n$.

@@ -1,0 +1,123 @@
+\section{A principal divisor has degree zero}\label{sec:ff-rr-degree}
+
+On the projective line a rational function $f/g$ has as many zeros as poles, counted with
+multiplicity (\cref{ex:ff-rr-div-rational}). This section proves the same on every function
+field of one variable: $\deg\operatorname{div}x=0$. The theorem has three immediate uses. The
+degree descends to divisor classes (\cref{sec:ff-rr-picard}); a divisor of negative degree bounds
+no function (\cref{sec:ff-rr-riemann}); and a function without poles is a constant.
+
+\begin{background}{The fundamental identity}
+  Let $A\subseteq B$ be domains with $B$ finite and flat (for instance free) as an $A$-module,
+  and let $\mathfrak p$ be a maximal ideal of $A$. For a prime $\mathfrak q$ of $B$ over
+  $\mathfrak p$ let $e(\mathfrak q)$ be its \term{ramification index}, the exponent of
+  $\mathfrak q$ in $\mathfrak pB$, and $f(\mathfrak q)=[B/\mathfrak q:A/\mathfrak p]$ its
+  \term{inertia degree}. Then
+  \[
+    \sum_{\mathfrak q\mid\mathfrak p}e(\mathfrak q)\,f(\mathfrak q)=\operatorname{rank}_AB .
+  \]
+  For an extension of Dedekind domains this is the classical formula $\sum e_if_i=n$
+  \cite[Chapter~I, Proposition~8.2]{Neu99}: it compares $\dim_{A/\mathfrak p}B/\mathfrak pB$ computed
+  as $n$ with the same dimension computed through the Chinese remainder theorem. Mathlib has it for
+  finite flat extensions of domains as \decl{Ideal.sum_ramification_inertia_eq_finrank}.
+\end{background}
+
+The zeros of a non-constant function $t$ are the places where $t\in\mathfrak m_p$; in the chart
+$R_t$ they are the primes containing $t$, that is, the primes lying over the ideal $(t)$ of $k[t]$.
+The fundamental identity counts them.
+
+\begin{theorem}[Counting zeros]\label{thm:ff-rr-zero-count}
+  Let $t\in F$ be transcendental over $k$ with $F$ finite and separable over $k(t)$. Then
+  \[
+    \sum_{p\,:\,\ord_p(t)>0}\ord_p(t)\,\deg p=[F:k(t)] ,
+  \]
+  that is, $\deg(t)_0=[F:k(t)]$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisor.lean}
+variable {t : F} (ht : Transcendental k t)
+  [FiniteDimensional (↥k⟮t⟯) F] [Algebra.IsSeparable (↥k⟮t⟯) F]
+-- ⋯
+theorem sum_ord_mul_degree_eq_finrank :
+    ∑ p ∈ (divisor k t).support.filter (fun p ↦ 0 < p.ord t), p.ord t * (p.degree : ℤ)
+      = Module.finrank (↥k⟮t⟯) F := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Let $B=R_t$. By \cref{prop:ff-rr-charts}, $B$ is a Dedekind domain, free over $k[t]$ of
+  rank $[F:k(t)]$. The ideal $\mathfrak o=(t)$ of $k[t]$, the \emph{origin} of the chart
+  (\decl{FunctionField.adjoinOrigin}), is maximal, because $t$ is irreducible in $k[t]\cong k[X]$,
+  and $k[t]/\mathfrak o\cong k$. The fundamental identity, for $k[t]\subseteq B$, gives
+  $\sum_{\mathfrak q\mid\mathfrak o}e(\mathfrak q)f(\mathfrak q)=[F:k(t)]$, and it remains to
+  match the two sums term by term.
+
+  \emph{The index sets.} If $\ord_p(t)>0$ then $t\in\mathcal O_p$, so $B\subseteq\mathcal O_p$
+  (\cref{prop:ff-rr-charts}(3)) and $p$ is the place of a prime $\mathfrak q$ of $B$
+  (\cref{thm:ff-rr-valuation-dedekind}); by \cref{cor:ff-rr-ord-chart}, $t\in\mathfrak q$, so
+  $\mathfrak q\cap k[t]\supseteq\mathfrak o$, and the two are equal because $\mathfrak o$ is maximal.
+  Conversely, the place of a prime $\mathfrak q$ over $\mathfrak o$ has $t\in\mathfrak q$, hence
+  $\ord(t)>0$. Distinct primes give distinct places.
+
+  \emph{The terms.} The ramification index $e(\mathfrak q)$ is the multiplicity of $\mathfrak q$ in
+  $tB$, which is $\ord_p(t)$ by \cref{cor:ff-rr-ord-chart}. The inertia degree is
+  $f(\mathfrak q)=[B/\mathfrak q:k[t]/\mathfrak o]=[B/\mathfrak q:k]$, which is $\deg p$ by
+  \cref{prop:ff-rr-degree}.
+\end{proof}
+
+\begin{theorem}[Principal divisors have degree zero]\label{thm:ff-degree-zero}
+  Let $F$ be a function field of one variable over a field $k$ of characteristic zero. Then
+  $\deg\operatorname{div}x=0$ for every $x\in F$. If $x$ is transcendental, then
+  $\deg(x)_0=\deg(x)_\infty=[F:k(x)]$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisor.lean}
+theorem deg_divisor [CharZero k] (x : F) : Divisor.deg (divisor k x) = 0 := by
+\end{leanexcerpt}
+
+\begin{proof}
+  If $x$ is algebraic over $k$, it has order $0$ everywhere (\cref{prop:ff-rr-ord}(5)) and
+  $\operatorname{div}x=0$. Otherwise $x$ is a separating element: $F$ is finite over $k(x)$ by
+  \cref{prop:ff-rr-finite}, and separable because the characteristic is zero. By
+  \cref{thm:ff-rr-zero-count}, $\deg(x)_0=[F:k(x)]$. The poles of $x$ are the zeros of $x^{-1}$,
+  with the same multiplicities, and $k(x^{-1})=k(x)$; so the same theorem applied to $x^{-1}$
+  gives $\deg(x)_\infty=\deg(x^{-1})_0=[F:k(x^{-1})]=[F:k(x)]$. Hence
+  $\deg\operatorname{div}x=\deg(x)_0-\deg(x)_\infty=0$.
+\end{proof}
+
+The library states the transcendental case without the characteristic, for a separating element,
+as \decl{FunctionField.deg_divisor_of_transcendental}, and the pole count as
+\decl{FunctionField.deg_poleDivisor}. The characteristic enters only through the separability of
+$F$ over $k(x)$ for an \emph{arbitrary} transcendental $x$ (\cref{dep:ff-rr-function-field}).
+
+\begin{corollary}[Zeros, poles and constants]\label{cor:ff-rr-constants}
+  In characteristic zero:
+  \begin{enumerate}
+    \item a transcendental element has at least one zero and at least one pole;
+    \item a function without poles is algebraic over $k$ --- a constant;
+    \item $F$ has at least one place.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  (1) The sum in \cref{thm:ff-rr-zero-count} equals $[F:k(x)]\ge1$, so it has a term; poles are
+  zeros of $x^{-1}$ (\decl{FunctionField.exists_ord_pos_of_transcendental},
+  \decl{FunctionField.exists_ord_neg_of_transcendental}). (2) is the contrapositive of the pole
+  half of (1) (\decl{FunctionField.isAlgebraic_of_forall_ord_nonneg}), and (3) applies (1) to a
+  separating element.
+\end{proof}
+
+\begin{departure}[label=dep:ff-rr-degree-route]{How the degree of a principal divisor is proved}
+  Stichtenoth proves $\deg(x)_0=\deg(x)_\infty=[F:K(x)]$ \cite[Theorem~1.4.11]{Sti09} through two
+  inequalities: ``$\le$'' from the independence of valuations (weak approximation), ``$\ge$'' from
+  a dimension count in Riemann--Roch spaces. The library uses the fundamental identity of the
+  Dedekind extension $k[t]\subseteq R_t$ once, and obtains the pole count from the zero count of
+  $t^{-1}$ through the equality $k(t^{-1})=k(t)$; no separate treatment of poles is needed. The
+  price is the separability hypothesis of \cref{thm:ff-rr-zero-count}, which in characteristic
+  zero costs nothing.
+\end{departure}
+
+\begin{example}[Counting on the elliptic curve]\label{ex:ff-rr-degree}
+  In \cref{ex:ff-rr-div-elliptic}, $x$ has the double zero $P_0$ and $y$ the three simple zeros
+  $P_0,P_1,P_{-1}$, all of degree $1$. \Cref{thm:ff-rr-zero-count} therefore gives
+  $[F:k(x)]=2$ and $[F:k(y)]=3$, the degrees found by hand in \cref{ex:ff-rr-fields}. The poles
+  confirm them: $(x)_\infty=2[p_\infty]$ and $(y)_\infty=3[p_\infty]$.
+\end{example}

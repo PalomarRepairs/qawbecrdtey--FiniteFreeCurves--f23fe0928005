@@ -1,93 +1,80 @@
-\subsection{Corollary 6.4: localization of information}\label{ssec:tangent-info}
+\subsection{The curve polynomial is a hyperbolic form}\label{ssec:curve-hw-props}
 
-\begin{corollary}[Paper Corollary 6.4]\label{cor:info-localization}
-Under the hypotheses of \cref{prop:disc-collision}, with $\theta=M/(n(n-1))$, as
-$\varepsilon\to0$ with $\varepsilon\ne0$,
-\begin{align*}
-  \Ent[h_{\varepsilon}]-\theta\log\abs\varepsilon&\longrightarrow\frac{\log D_*}{n(n-1)},\\
-  \abs\varepsilon^{-2\theta}\Npow(h_{\varepsilon})&\longrightarrow D_*^{2/(n(n-1))},\\
-  \varepsilon^2\Fisher(h_{\varepsilon})&\longrightarrow
-  K=\frac4{n(n-1)^2}\sum_{\ell}\norm{\score(\lambda_{\ell})}^2
-   =\sum_{r_{\ell}\ge2}\frac{r_{\ell}(r_{\ell}-1)^2}{n(n-1)^2}\Fisher[r_{\ell}](Q_{\ell}).
-\end{align*}
-If some root of $h_0$ is repeated then $K>0$.
-\end{corollary}
+\begin{proposition}\label{prop:curve-hw-form}
+For all $\alpha,\beta,u,v\in\R^n$:
+\begin{enumerate}
+  \item every fiber $h_w(\cdot\,,y,t)$ is monic of degree $n$;
+  \item $h_w(\cdot\,,cy,ct)=h_w(\cdot\,,y,t).\mathrm{scaleRoots}\,c$ for all $c,y,t\in\R$;
+  \item $h_w$ is a monic ternary form of degree $n$ (\cref{def:curve-ternary}).
+\end{enumerate}
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Form.lean}
+theorem curvePoly_monic : (curvePoly α β u v y t).Monic :=
+-- ⋯
+theorem natDegree_curvePoly : (curvePoly α β u v y t).natDegree = n :=
+-- ⋯
+theorem curvePoly_smul (c : ℝ) :
+    curvePoly α β u v (c * y) (c * t) = (curvePoly α β u v y t).scaleRoots c := by
+-- ⋯
+theorem isMonicTernaryForm_curvePoly : IsMonicTernaryForm n (curvePoly α β u v) where
+\end{leanexcerpt}
 
 \begin{proof}
-The entropy and entropy-power statements are the logarithm and the exponential of
-\cref{prop:disc-collision}, using $\Ent=(n(n-1))^{-1}\log\Disc$ and
-$\Npow=\exp(2\Ent)$. For Fisher information, multiply the score of a colliding root
-$x_{\ell a}$ by $\varepsilon$: the terms from its own cluster become
-$\varepsilon/(\varepsilon(\lambda_{\ell a}-\lambda_{\ell b})+o(\varepsilon))\to
-(\lambda_{\ell a}-\lambda_{\ell b})^{-1}$, and the terms from other clusters are bounded before
-multiplication and vanish after it. So $\varepsilon\,\score(x(\varepsilon))_{\ell a}$ converges
-to the score of $\lambda_{\ell}$ inside its own cluster; square, sum, and normalize. For $K>0$,
-pairing $(i,j)$ with $(j,i)$ inside the clusters gives $\sum_i\lambda_i\,s_{\mathrm{loc}}(\lambda)_i=M/2$,
-so the local score cannot vanish identically once $M>0$.
+(1) The convolution of two monic polynomials of degree $n$ is monic of degree $n$: by the
+coefficient formula its leading coefficient is $w_n(0,0)=1$.
+
+(2) This is dilation covariance of the convolution (\cref{prop:conv-dilation}) in root-vector
+form, $P_{c\zeta}\ffc P_{c\eta}=(P_\zeta\ffc P_\eta).\mathrm{scaleRoots}\,c$
+(\decl{rootPoly_smul_conv}), applied to $\zeta=y\alpha+tu$ and $\eta=y\beta+tv$, for which
+$c\zeta=(cy)\alpha+(ct)u$ and $c\eta=(cy)\beta+(ct)v$. It holds for every $c$, including $c=0$.
+
+(3) Let $0\le k\le n$. By the coefficient formula (\decl{coeff_conv}), the coefficient of
+$x^{n-k}$ in $h_w(\cdot\,,y,t)$ is
+\[
+  \sum_{i+j=k}w_n(i,j)\;[x^{n-i}]P_{y\alpha+tu}\;[x^{n-j}]P_{y\beta+tv},
+\]
+where $[x^m]p$ denotes the coefficient of $x^m$. The split family $(y,t)\mapsto P_{y\alpha+tu}$ is a
+monic ternary form (\cref{ssec:curve-lines}), so $[x^{n-i}]P_{y\alpha+tu}$ is a homogeneous
+polynomial of degree $i$ in $(y,t)$, and likewise for $\beta,v$. Each term of the sum is therefore
+homogeneous of degree $i+j=k$, and so is the sum; this is the witness $P_{n-k}$. For $m>n$ the
+coefficient of $x^m$ is $0$.
 \end{proof}
 
-The two normalizations differ, and the paper insists on the difference. It is visible in the two
-Lean definitions: \lean{collisionConst} runs over \emph{all} pairs of roots, so a cluster that
-does not collide still shifts the entropy through its distances to the others, while
-\lean{collisionScore} keeps only the pairs inside one cluster, so such a cluster contributes
-nothing to $K$.
+Part (2) also follows from part (3) by \cref{prop:curve-scaleRoots}; the library derives it
+directly from the dilation covariance of $\ffc$, as above. The other property of $h_w$,
+hyperbolicity, is the one Walsh's theorem provides.
 
-The radial identity for the local score is the one of paper eq.~(51) with the off-cluster pairs
-discarded. It is not a corollary of \lean{inner_score_self} (\cref{ssec:score-radial}), because a
-cluster is a subset of \lean{Fin n} and not a \lean{Fin r}; the proof is the same three-line
-pairing.
+\begin{proposition}[Hyperbolicity of the finite free curve]\label{prop:curve-hw-hyperbolic}
+For all $\alpha,\beta,u,v\in\R^n$, the curve polynomial $h_w$ is hyperbolic in the $x$-direction:
+every fiber $h_w(\cdot\,,y,t)$ has only real roots.
+\end{proposition}
 
-The paper's ``extends real analytically through zero'' is stated here as the limit, which is what
-\cref{prop:disc-collision} supplies and what every consumer uses; and $\abs\varepsilon^{-2\theta}$
-is a real power, so the evenness of $M$ is not used in this subsection.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Form.lean}
+theorem realRooted_curvePoly : RealRooted (curvePoly α β u v y t) :=
+-- ⋯
+theorem hyperbolicFamily_curvePoly : HyperbolicFamily (curvePoly α β u v) :=
+\end{leanexcerpt}
 
-\begin{milestone}[label=ms:cor64]{Corollary 6.4}{FiniteFreeCurves/Tangent/Information.lean}
-\begin{lstlisting}
-/-- Paper Corollary 6.4: the divergence rate `θ = M/(n(n-1))`. -/
-noncomputable def collisionRate (γ : Fin n → ℝ) : ℝ :=
-  (collisionPairs γ : ℝ) / ((n : ℝ) * ((n : ℝ) - 1))
-/-- Paper eq. (80): the score of a branch velocity inside its own cluster. -/
-noncomputable def collisionScore (γ lam : Fin n → ℝ) (i : Fin n) : ℝ :=
-  ∑ j ∈ univ.erase i, if γ i = γ j then (lam i - lam j)⁻¹ else 0
-/-- Paper eq. (80): `K`. -/
-noncomputable def collisionFisher (γ lam : Fin n → ℝ) : ℝ :=
-  4 / ((n : ℝ) * ((n : ℝ) - 1) ^ 2) * ∑ i, collisionScore γ lam i ^ 2
+\begin{proof}
+For real $(y,t)$ the inputs $P_{y\alpha+tu}$ and $P_{y\beta+tv}$ are real-rooted of degree $n$,
+and by Walsh's theorem (\cref{thm:walsh}, in the form \cref{cor:walsh-rootpoly}) so is their
+convolution.
+\end{proof}
 
-/-- Paper eq. (77). -/
-theorem tendsto_entropy_sub (hb : IsBranchData α β u v x lam) :
-    Tendsto (fun ε ↦ entropy (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))) -
-        collisionRate (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) * Real.log |ε|)
-      (𝓝[≠] (0 : ℝ))
-      (𝓝 (Real.log (collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam) /
-        ((n : ℝ) * ((n : ℝ) - 1))))
-/-- Paper eq. (78). -/
-theorem tendsto_entropyPower_mul (hb : IsBranchData α β u v x lam) : ...
-/-- Paper eq. (80). -/
-theorem tendsto_fisherInfo_mul (hb : IsBranchData α β u v x lam) :
-    Tendsto (fun ε ↦ ε ^ 2 *
-        fisherInfo (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))))
-      (𝓝[≠] (0 : ℝ))
-      (𝓝 (collisionFisher (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam))
-/-- Paper eq. (51) inside the clusters. -/
-theorem sum_mul_collisionScore (hb : IsBranchData α β u v x lam) :
-    ∑ i, lam i * collisionScore (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam i =
-      (collisionPairs (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) : ℝ) / 2
-theorem collisionFisher_pos (hb : IsBranchData α β u v x lam)
-    (h : ¬ Function.Injective (sortedRoots n (rootPoly α ⊞[n] rootPoly β))) :
-    0 < collisionFisher (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam
-\end{lstlisting}
-\deps{Milestones~\ms{ms:radial}, \ms{ms:info}, \ms{ms:prop63}.}\\
-\statusdone{the nine declarations above, with \lean{tendsto_mul_score} and
-\lean{collisionPairs_pos_iff}, in \file{FiniteFreeCurves/Tangent/Information.lean},
-unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_033602}
-\end{milestone}
+Since every fiber is monic, of degree $n$ and real-rooted, it is the root polynomial of its own
+ordered root vector, $h_w(\cdot\,,y,t)=P_{\lambda(h_w(\cdot,y,t))}$ (\decl{rootPoly_sortedRoots_curvePoly}),
+and the multiplicity of a root $x$ is the number of coordinates of $\lambda(h_w(\cdot\,,y,t))$
+equal to $x$ (\decl{rootMultiplicity_curvePoly}). These two bridges are how the geometry chapter
+(\cref{ch:geometry}) reads multiplicities of points of $C_w$ off the root vectors.
 
-\begin{leannote}
-The second expression for $K$ in the corollary, the one weighted by
-$r_{\ell}(r_{\ell}-1)^2/(n(n-1)^2)$, is the first one rewritten cluster by cluster. It is not a
-separate Lean statement: \lean{collisionFisher} \emph{is} the first expression, and the second
-would need the clusters enumerated and each of them reindexed by a \lean{Fin r}, which is the
-bookkeeping \cref{ssec:tangent-disc} avoids. What the second expression says about the
-mathematics --- that a non-colliding cluster contributes nothing --- is visible in the definition
-of \lean{collisionScore}, whose summand vanishes off the cluster.
-\end{leannote}
+\begin{departure}[label=dep:curve-walsh]{Hyperbolicity from Walsh's theorem}
+The paper states that $\mathcal F_n$ is homogeneous and hyperbolic in the $x$-direction with
+$x$-roots $\Omega(\zeta,\eta)$, citing Leake and Ryder \cite[Proposition~1.6]{LR18}. The library
+obtains hyperbolicity of $h_w$ from Walsh's theorem, fiber by fiber
+(\cref{prop:curve-hw-hyperbolic}), and homogeneity from the coefficient formula
+(\cref{prop:curve-hw-form}); the identification of the ordered roots with the root map is the
+definition of $\Omega$ (\cref{def:rootmap}). No statement about $\mathcal F_n$ as a polynomial in
+$2n+1$ variables is needed, only its restrictions to planes, which are the families
+\decl{curvePoly}.
+\end{departure}

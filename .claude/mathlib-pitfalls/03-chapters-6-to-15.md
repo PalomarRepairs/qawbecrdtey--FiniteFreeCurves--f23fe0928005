@@ -1,4 +1,4 @@
-# Pitfalls 3: chapters 6–11, chapter 15, Appendices A and B
+# Pitfalls 3: the paper's §§3–8 and Appendices A–B (`Curve/` to `Outlook/`)
 
 Sources: records/20260919_091713–20260921_070719.
 

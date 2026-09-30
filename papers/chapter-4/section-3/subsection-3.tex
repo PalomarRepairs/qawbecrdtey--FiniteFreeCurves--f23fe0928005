@@ -1,72 +1,68 @@
-\subsection{Variance, score, and the Hermite equation for \texorpdfstring{$H_{n,\tau}$}{H\_\{n,tau\}}}\label{ssec:hermite-props}
+\subsection{Proof of the permutation formula}\label{ssec:conv-perm-proof}
 
-\begin{proposition}[paper eq.~(26)--(27)]\label{prop:hermite-props}
-Let $\tau>0$ and let $h=h^{(\tau)}$ be the root vector of $H_{n,\tau}$. Then
-\begin{enumerate}[leftmargin=2em]
-\item $\tau H_{n,\tau}''-xH_{n,\tau}'+nH_{n,\tau}=0$;
-\item $h$ is simple, $\mean h=0$, and $\Var(h)=(n-1)\tau$;
-\item $\score(h)_i=h_i/(2\tau)$ for every $i$, i.e.\ $\score(h)=\frac1{2\tau}\cen h$;
-\item $\Fisher(H_{n,\tau})=\frac{1}{(n-1)\tau}$; in particular $\Var(\Hcheck)=\Fisher(\Hcheck)=1$.
-\end{enumerate}
-\end{proposition}
+\begin{proof}[Proof of \cref{thm:conv-perm}]
+Induction on $n$. For $n=0$ both sides are the constant $1$: the empty product is $1$, $S_0$ has
+one element, and $P_{()}\ffc[0]P_{()}=1\ffc[0]1=1$.
 
-\begin{proof}
-(1) is the Hermite equation transported through the dilation $x\mapsto x/\sqrt\tau$. (2): simplicity
-is \cref{ssec:hermite-mathlib}, proved for every $\tau>0$ directly; the coefficient of $x^{n-1}$ in $H_{n,\tau}$ is $0$ and that
-of $x^{n-2}$ is $-\tau n(n-1)/2$ (first term of the heat expansion), so $\sum h_i=0$ and
-$\sum h_i^2=\tau n(n-1)$. (3): at a root $h_i$, (1) gives $\tau H''(h_i)=h_iH'(h_i)$, and
-\cref{lem:score-poly} gives $\score(h)_i=H''(h_i)/(2H'(h_i))=h_i/(2\tau)$. (4): from (3),
-$\norm{\score(h)}^2=\norm h^2/(4\tau^2)=n(n-1)/(4\tau)$; multiply by $4/(n(n-1)^2)$.
+Suppose the formula holds for root vectors of length $n$, and let $\alpha,\beta\in K^{n+1}$.
+Write $\alpha=(\alpha_1,\alpha')$ with $\alpha'\in K^n$, so that $P_\alpha=(x-\alpha_1)P_{\alpha'}$
+(\decl{rootPoly_succ}), and apply \cref{lem:conv-recursion} with $a=\alpha_1$ and $P=P_{\alpha'}$,
+of degree $n$:
+\begin{equation}\label{eq:conv-perm-right}
+  P_\alpha\ffc[n+1]P_\beta=\frac1{n+1}\sum_{j=1}^{n+1}(x-\alpha_1-\beta_j)\,\bigl(P_{\alpha'}\ffc[n]Q_j\bigr).
+\end{equation}
+On the left side of the formula, decompose each $\pi\in S_{n+1}$ as the pair $(j,e)$, where
+$j=\pi(1)$ and $e$ is the bijection from the indices $\{2,\dots,n+1\}$ of $\alpha'$ to the
+indices $\{1,\dots,n+1\}\setminus\{j\}$ of $\beta$ induced by $\pi$. This is a bijection
+$S_{n+1}\cong\{1,\dots,n+1\}\times S_n$ once the indices $\ne j$ of $\beta$ are listed in some
+order, that is, once we choose a vector $\beta^{(j)}\in K^n$ listing the entries $\beta_i$,
+$i\ne j$; then $P_{\beta^{(j)}}=Q_j$. The summand of $\pi$ factors as
+\[
+  \prod_{i=1}^{n+1}(x-\alpha_i-\beta_{\pi(i)})=(x-\alpha_1-\beta_j)\prod_{r=1}^n
+  \bigl(x-\alpha'_r-\beta^{(j)}_{e(r)}\bigr),
+\]
+and since $(n+1)!=(n+1)\cdot n!$,
+\[
+  \frac1{(n+1)!}\sum_{\pi\in S_{n+1}}\prod_i(x-\alpha_i-\beta_{\pi(i)})
+  =\frac1{n+1}\sum_{j=1}^{n+1}(x-\alpha_1-\beta_j)\cdot\frac1{n!}\sum_{e\in S_n}\prod_{r=1}^n
+  \bigl(x-\alpha'_r-\beta^{(j)}_{e(r)}\bigr).
+\]
+By the induction hypothesis for $\alpha'$ and $\beta^{(j)}$ the inner average is
+$P_{\alpha'}\ffc[n]P_{\beta^{(j)}}=P_{\alpha'}\ffc[n]Q_j$, and the right side becomes
+\eqref{eq:conv-perm-right}.
 \end{proof}
 
-Item (3) is the ``radial score'': the score of a Hermite root vector is a positive multiple of the
-centered root vector. Proposition~4.1 of the paper is the converse, and it is the single place
-where the classification of equality cases becomes an ODE argument. In the dependency graph, this
-proposition sits directly under the Hermite equality theorem.
+\paragraph{The proof in Lean.} Mathlib provides the decomposition of the symmetric group used
+above as an equivalence (\decl{Equiv.Perm.decomposeFin})
+\begin{center}
+  \lean{decomposeFin : Perm (Fin (n + 1)) ≃ Fin (n + 1) × Perm (Fin n)},
+\end{center}
+whose inverse sends $(j,e)$ to the permutation $\pi$ with
+$\pi(0)=j$ and $\pi(r+1)=\sigma_j(e(r)+1)$, where $\sigma_j$ is the transposition of $0$ and $j$
+(Lean's indices start at $0$, so its ``first index'' is $0$). The resulting listing of the
+entries $\beta_i$, $i\ne j$, is $\beta^{(j)}_r=\beta_{\sigma_j(r+1)}$, whereas the cofactor $Q_j$
+of \cref{lem:conv-recursion} is a product over the \emph{set} of indices $i\ne j$. Instead of
+reindexing that product along the listing, the library compares polynomials: $P_\beta$ does not
+depend on the order of its roots (\decl{rootPoly_comp_perm}), so
+\[
+  (x-\beta_j)\,P_{\beta^{(j)}}=P_{\beta\circ\sigma_j}=P_\beta=(x-\beta_j)\,Q_j,
+\]
+and cancelling the nonzero factor $x-\beta_j$ in the domain $K[x]$ gives
+$P_{\beta^{(j)}}=Q_j$. With this, the proof of \decl{permAvg_eq_conv} follows the induction
+above line by line: \decl{rootPoly_succ}, then \decl{X_sub_C_mul_conv_rootPoly}, then the
+reindexing along \lean{decomposeFin}, then the induction hypothesis.
 
-\begin{milestone}[label=ms:heatpoly-props]{Properties of $H_{n,\tau}$}{FiniteFreeCurves/Score/Hermite.lean, FiniteFreeCurves/Score/HermiteRoots.lean}
-\begin{lstlisting}
--- Score/Hermite.lean, over any field `K` of characteristic zero
-theorem heatPoly_ode (n : ℕ) (τ : K) :
-    τ • derivative (derivative (heatPoly n τ)) - X * derivative (heatPoly n τ) +
-      (n : K) • heatPoly n τ = 0
-
--- Score/HermiteRoots.lean
-theorem simpleRooted_heatPoly {τ : ℝ} (hτ : 0 < τ) : SimpleRooted (heatPoly n τ)
-theorem realRooted_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) : RealRooted (heatPoly n τ)
-theorem expect_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) :
-    𝔼 i, sortedRoots n (heatPoly n τ) i = 0
-theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) (hn : 1 ≤ n) :
-    variance (sortedRoots n (heatPoly n τ)) = ((n : ℝ) - 1) * τ
-/-- Paper eq. (27): the radial score of Hermite roots. -/
-theorem score_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
-    score (sortedRoots n (heatPoly n τ)) = (2 * τ)⁻¹ • sortedRoots n (heatPoly n τ)
-theorem fisherInfo_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 2 ≤ n) :
-    fisherInfo (sortedRoots n (heatPoly n τ)) = 1 / (((n : ℝ) - 1) * τ)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:info}, \ms{ms:heatop}; Mathlib's Rolle
-theorem and the two half-line versions of \file{ToMathlib/}.}\\
-\statusdone{all of the above, together with \lean{rootPoly_sortedRoots_heatPoly},
-\lean{sum_sortedRoots_heatPoly}, \lean{sum_sq_sortedRoots_heatPoly} and the two ingredients of
-the Rolle argument, \lean{hasDerivAt_eval_heatPoly_mul_exp} (the derivative of
-$H_{n,\tau}(x)e^{-x^2/2\tau}$) and \lean{simpleRooted_heatPoly_succ} (the inductive step).
-Real-rootedness is proved by the classical Gaussian--Rolle induction described in
-\cref{ssec:hermite-mathlib}, directly for every $\tau>0$: between consecutive roots of
-$H_{n,\tau}$ Mathlib's \lean{exists_hasDerivAt_eq_zero} gives a root of $H_{n+1,\tau}$, and
-beyond the two extreme roots the half-line Rolle theorems of
-\file{ToMathlib/Analysis/Calculus/LocalExtr/Rolle.lean} do, the limits at $\pm\infty$ coming
-from \file{ToMathlib/Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean}; the count is
-\lean{Finset.card_le_of_interleaved} applied to the roots with the two extreme ones removed,
-and \lean{simpleRooted_of_natDegree_le_card_roots_toFinset} closes. The statements that do not
-use distinctness hold for $\tau\ge0$ (at $\tau=0$ the polynomial is $x^n$), and are stated so;
-the variance needs $1\le n$ because for $n=0$ its left side is $0$ and its right side $-\tau$.
-The Fisher information statement is named \lean{fisherInfo_sortedRoots_heatPoly}, like its
-neighbours. \file{records/20260921_003521} added \lean{sortedRoots_heatPoly_eq_smul}: the root
-vector of $H_{n,\tau}$ is $\sqrt\tau$ times that of $H_{n,1}$, so the roots of the heat
-polynomials form one ray and every statistic of them follows from the case $\tau=1$ and the
-scaling laws (\cref{ssec:eq-hermite}). \file{records/20260921_070719} added its general form
-\lean{sortedRoots_heatPoly_sq_mul} (dilating $\tau$ by $c^2$ dilates the root vector by $c$),
-\lean{eval_heatPoly_sortedRoots} ($H_{n,\tau}$ vanishes at its own roots),
-\lean{injective_sortedRoots_heatPoly} and \lean{eval_derivative_heatPoly_ne_zero}; the last two
-had been written out inline in three files}{records/20260917_064020}
-\end{milestone}
+\begin{departure}[label=dep:conv-perm]{Another proof of the permutation formula}
+The paper proves \paper{Lemma 2.1} coefficient by coefficient: the signed coefficient of
+$x^{n-k}$ on the left is the average over $\pi$ of the elementary symmetric function
+$e_k(\alpha+\pi\beta)$, which, after expanding over subsets and counting, equals
+$\sum_{i+j=k}e_i(\alpha)\,e_j(\beta)\binom{n-i}j\big/\binom nj$, and
+$\binom{n-i}j/\binom nj$ is the weight $w_n(i,j)$. The library proves it instead by the
+induction of \cref{ssec:conv-perm-recursion,ssec:conv-perm-proof}, from the operator identities
+of \cref{sec:conv-derivative} and Mathlib's decomposition of $S_{n+1}$; no elementary symmetric
+polynomials, no counting of subsets and no transitivity of $S_n$ on subsets are needed. The
+statement is proved over any field of characteristic zero. The paper gives the formula because
+the pairing picture guides its analysis of collisions; in the library that analysis
+(\cref{ch:tangent}) is carried out with \cref{thm:conv-low-degree} and the dilation identity of
+\cref{ssec:conv-dilation} instead, so no other result depends on \decl{permAvg_eq_conv}.
+\end{departure}

@@ -1,0 +1,198 @@
+\subsection{The real collision arrangement}\label{ssec:geometry-arrangement}
+
+\Cref{thm:geometry-ordinary} says what a real singular point looks like. Which directions $w$
+produce one? More generally, which directions produce a real fiber with a root of multiplicity
+at least $r$?
+
+Fujie's theorem suggests the answer. A root of multiplicity $\rho\ge r$ of
+$P_{y\alpha+tu}\ffc P_{y\beta+tv}$ is an atom $a+b$ whose two input blocks contain $n+\rho$ of
+the $2n$ input roots. On a block, say $y\alpha_i+tu_i=a$, the velocity $u_i=a/t-(y/t)\alpha_i$ is
+an affine function of $\alpha_i$, and likewise for $v$ on the other block, with the \emph{same}
+slope $-y/t$. So up to at most $n-r$ exceptional coordinates, $w$ is a vector of the split locus:
+the condition is linear.
+
+\paragraph{Input labels.}
+A direction $w=u\oplus v$ has $2n$ coordinates, which we call \term{input labels}: the label
+$(1,i)$ reads $u_i$ and the label $(2,j)$ reads $v_j$. For a set $S$ of input labels, $\R^S$ is
+the subspace of directions supported on $S$, that is, whose coordinates outside $S$ vanish; it
+has dimension $\abs S$ (\decl{finrank_coordSubspace}). In Lean the labels are the elements of
+the disjoint union \lean{Fin n ⊕ Fin n}, with \lean{Sum.inl i} and \lean{Sum.inr j} for
+$(1,i)$ and $(2,j)$; \decl{coordFun} \lean{j} is the coordinate of label \lean{j}, and a
+direction is a pair \lean{(u, v)}.
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Arrangement.lean}
+def coordSubspace (S : Finset (Fin n ⊕ Fin n)) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) where
+  carrier := {w | ∀ j ∉ S, coordFun j w = 0}
+\end{leanexcerpt}
+
+\begin{definition}[The collision locus]\label{def:geometry-sigma}
+For $r\in\N$, $\Sigma_r\subseteq\R^{2n}$ is the set of directions $w$ for which some real fiber
+$h_w(\cdot,y,t)$, $(y,t)\ne0$, has a root of multiplicity at least $r$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Arrangement.lean}
+def collisionLocus (α β : Fin n → ℝ) (r : ℕ) : Set ((Fin n → ℝ) × (Fin n → ℝ)) :=
+  {w | ∃ y t x : ℝ, (y, t) ≠ 0 ∧ r ≤ (curvePoly α β w.1 w.2 y t).rootMultiplicity x}
+\end{leanexcerpt}
+By \cref{thm:geometry-ordinary}, $\Sigma_2$ is the set of directions whose curve has a real
+singular point. The split locus $\Lsplit$ of \cref{def:split-locus} is the subspace of directions
+$w=(a\one+c\cen\alpha)\oplus(b\one+c\cen\beta)$, of dimension $3$ when $n\ge2$
+(\cref{prop:split-dim}).
+
+\begin{theorem}[The real collision arrangement; \paper{Theorem 7.2}]\label{thm:geometry-arrangement}
+Let $\alpha\in\R^n$ be simple and $2\le r\le n$. Then
+\begin{equation}\label{eq:geometry-arrangement}
+  \Sigma_r=\bigcup_{\abs S=n-r}\bigl(\Lsplit+\R^S\bigr),
+\end{equation}
+the union over the sets $S$ of $n-r$ input labels. If $\beta$ is simple as well, the
+$\binom{2n}{n-r}$ subspaces in this union are pairwise distinct and each has dimension
+$n-r+3$. In particular $\Sigma_n=\Lsplit$.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Arrangement.lean}
+theorem finrank_splitLocus_sup_coordSubspace (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) {S : Finset (Fin n ⊕ Fin n)} (hS : #S ≤ n - 2) :
+    Module.finrank ℝ ↥(splitLocus α β ⊔ coordSubspace S) = 3 + #S := by
+-- ⋯
+theorem splitLocus_sup_coordSubspace_injOn (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    Set.InjOn (fun S : Finset (Fin n ⊕ Fin n) ↦ splitLocus α β ⊔ coordSubspace S)
+      {S | #S ≤ n - 2} := by
+-- ⋯
+theorem collisionLocus_eq (hα : Function.Injective α) {r : ℕ} (h2 : 2 ≤ r) (hrn : r ≤ n) :
+    collisionLocus α β r =
+      ⋃ S ∈ (Finset.univ : Finset (Fin n ⊕ Fin n)).powersetCard (n - r),
+        ((splitLocus α β ⊔ coordSubspace S : Submodule ℝ _) : Set _) := by
+-- ⋯
+theorem collisionLocus_self (hα : Function.Injective α) (hn : 2 ≤ n) :
+    collisionLocus α β n = (splitLocus α β : Set _) := by
+\end{leanexcerpt}
+Here $\Lsplit+\R^S$ is written as the join (supremum) of the two submodules \lean{splitLocus α β}
+and \lean{coordSubspace S}, which is their sum, and
+\lean{powersetCard (n - r)} of the set of all labels is the set of subsets with $n-r$ elements,
+of which there are $\binom{2n}{n-r}$.
+
+The two statements about dimension and distinctness rest on a bound for the support of a split
+direction.
+
+\begin{lemma}[Support bound]\label{lem:geometry-support}
+Let $\alpha,\beta$ be simple and $n\ge2$. A nonzero direction of $\Lsplit$ has at least $n$
+nonzero coordinates. Consequently $\Lsplit\cap\R^S=0$ whenever $\abs S\le n-2$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Arrangement.lean}
+theorem card_support_of_mem_splitLocus (hα : Function.Injective α) (hβ : Function.Injective β)
+    (hn : 2 ≤ n) {w : (Fin n → ℝ) × (Fin n → ℝ)} (hw : w ∈ splitLocus α β) (hw0 : w ≠ 0) :
+    n ≤ #{j : Fin n ⊕ Fin n | coordFun j w ≠ 0} := by
+\end{leanexcerpt}
+
+\begin{proof}
+Write $w=(a\one+c\cen\alpha)\oplus(b\one+c\cen\beta)$. If $c=0$, one of $a,b$ is nonzero,
+and the corresponding half of $w$ is a nonzero constant vector with $n$ nonzero coordinates.
+If $c\ne0$, the map $i\mapsto a+c\cen\alpha_i$ is injective, because $\alpha$ is, so it vanishes
+at most once, and the first half of $w$ has at least $n-1$ nonzero coordinates; likewise the
+second. Then $w$ has at least $2(n-1)\ge n$ nonzero coordinates. For the consequence, a
+direction of $\R^S$ has at most $\abs S<n$ nonzero coordinates
+(\decl{splitLocus_inf_coordSubspace}).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:geometry-arrangement}]
+\emph{The inclusion $\supseteq$.} Let $w=\ell+z$ with
+$\ell=(a\one+c\cen\alpha)\oplus(b\one+c\cen\beta)\in\Lsplit$ and $z=z_1\oplus z_2\in\R^S$,
+$\abs S=n-r$. We test the single parameter $(y,t)=(-c,1)$, where the moving inputs are
+\[
+  -c\alpha+u=(a-c\mean\alpha)\one+z_1,\qquad -c\beta+v=(b-c\mean\beta)\one+z_2,
+\]
+since $\cen\alpha=\alpha-\mean\alpha\one$. The first is equal to $d_1=a-c\mean\alpha$ at every
+index $i$ with $z_{1,i}=0$, and the second to $d_2=b-c\mean\beta$ wherever $z_{2,j}=0$. So
+$d_1$ and $d_2$ are roots of the two input polynomials of multiplicities $m$ and $k$ with
+$m+k\ge2n-\abs S=n+r$. Fujie's theorem, part~(i) (\cref{thm:conv-mult-add},
+\decl{rootMultiplicity_conv_add}), says that $d_1+d_2$ is then a root of the output of
+multiplicity exactly $m+k-n\ge r$. Hence $w\in\Sigma_r$. This direction uses only the coefficient
+formula of $\ffc$, and no hypothesis on $\alpha$ or $\beta$.
+
+\emph{The inclusion $\subseteq$.} Let $w=u\oplus v\in\Sigma_r$: some fiber at $(y,t)\ne0$ has a
+root $x$ of multiplicity $\rho\ge r\ge2$. First, $t\ne0$: at $t=0$ the fiber is
+$P_{y\alpha}\ffc P_{y\beta}$ with $y\ne0$, and $y\alpha$ is simple, so the fiber is simple by
+Fujie's theorem. Next, Fujie's theorem, part~(ii) (\cref{thm:fujie}), gives $a+b=x$ with blocks
+$I=\{i:y\alpha_i+tu_i=a\}$ and $J=\{j:y\beta_j+tv_j=b\}$ of total size $\abs I+\abs J=n+\rho$.
+Put $c=-y/t$. On $I$ we have $u_i=a/t+c\alpha_i=A+c\cen\alpha_i$ with
+$A=a/t+c\mean\alpha$, and on $J$ likewise $v_j=B+c\cen\beta_j$ with $B=b/t+c\mean\beta$. So
+$\ell=(A\one+c\cen\alpha)\oplus(B\one+c\cen\beta)$ lies in $\Lsplit$, and $z=w-\ell$ vanishes on
+all labels of $I$ and $J$; its support has at most $2n-(n+\rho)=n-\rho\le n-r$ labels. Enlarging
+the support to a set $S$ of exactly $n-r$ labels (\decl{Finset.exists_superset_card_eq}) gives
+$w=\ell+z\in\Lsplit+\R^S$.
+
+\emph{Dimension.} Let $\beta$ be simple too. Since $r\ge2$, $\abs S=n-r\le n-2$, so
+$\Lsplit\cap\R^S=0$ by \cref{lem:geometry-support}, and the dimension of the sum is
+$\dim\Lsplit+\dim\R^S=3+(n-r)$, by the split-locus dimension (\cref{prop:split-dim}) and
+$\dim\R^S=\abs S$.
+
+\emph{Distinctness.} Let $\abs S,\abs T\le n-2$ with $\Lsplit+\R^S\subseteq\Lsplit+\R^T$, and let
+$j\in S$. The unit vector $e_j$ lies in $\R^S$, so $e_j=\ell+z$ with $\ell\in\Lsplit$ and
+$z\in\R^T$. Then $\ell=e_j-z$ is supported on $T\cup\{j\}$, fewer than $n$ labels, so $\ell=0$
+by the support bound, and $e_j=z\in\R^T$ forces $j\in T$. Thus $S\subseteq T$, and equality of
+the subspaces gives $S=T$.
+
+Finally, at $r=n$ the only set of $n-r=0$ labels is $\emptyset$, and $\R^\emptyset=0$
+(\decl{coordSubspace_empty}), so $\Sigma_n=\Lsplit$.
+\end{proof}
+
+Read from the top, the arrangement has a fixed exchange rate: each step down in the required
+multiplicity allows one more input coordinate to leave the common affine motion, and the top
+stratum $\Sigma_n=\Lsplit$ is the split locus, the equality locus of the matrix defect
+(\cref{thm:split}). For $r=2$ the codimension of each piece is $2n-(n+1)=n-1$.
+
+\begin{example}\label{ex:geometry-cubic-arrangement}
+For the cubic of \cref{ex:geometry-cubic}, $\cen\alpha=\alpha$ and $\cen\beta=\beta$, and
+$w=\alpha\oplus(\beta+e_3)$, where $e_3=(0,0,1)$: it is $\ell=\cen\alpha\oplus\cen\beta$ (with
+$a=b=0$, $c=1$) plus a direction supported on the single label $(2,3)$. So
+$w\in\Lsplit+\R^{\{(2,3)\}}\subseteq\Sigma_2$, and the proof of $\supseteq$ locates the collision
+at $[-c:1]=[-1:1]$, as found by hand. In degree three, $\Sigma_2$ is the union of
+$\binom61=6$ subspaces of dimension $4$ in $\R^6$, and $\Sigma_3=\Lsplit$ has dimension $3$.
+\end{example}
+
+\begin{departure}[label=dep:geometry-arrangement]{Theorem 7.2: hypotheses and components}
+\emph{Weaker hypotheses.} \decl{collisionLocus_eq} and \decl{collisionLocus_self} assume only
+that $\alpha$ is simple, not $\beta$: the inclusion $\supseteq$ is a computation with the
+coefficient formula, and $\subseteq$ uses a simple input only to exclude $t=0$, which $y\alpha$
+does alone. Simplicity of both inputs, and $n\ge2$, are needed for the \emph{geometry} of the
+arrangement, the dimension and the distinctness of its pieces, through the support bound.
+\decl{collisionLocus_self} keeps $n\ge2$ because it is the case $r=n$ of
+\decl{collisionLocus_eq}.
+
+\emph{Not formalized.} The paper adds that the subspaces are ``precisely the irreducible
+components of $\Sigma_r$ as a reduced real algebraic set''. The mathematics is short: each
+subspace is an irreducible real algebraic set, the union is finite, and no piece contains
+another, since the pieces are distinct and of the same finite dimension; the irreducible
+components of such a union are its pieces \cite[Chapter~2]{BCR98}. The library proves the
+distinctness and the dimensions, but does not set up $\Sigma_r$ as a real algebraic set with
+its Zariski topology, so the sentence about components is not stated.
+\end{departure}
+
+The two theorems of this section together are the paper's Theorem~1.6.
+
+\begin{theorem}[Real singularities of finite free curves; \paper{Theorem 1.6}]\label{thm:geometry-main}
+Let $n\ge2$ and let $\alpha,\beta\in\R^n$ be simple. Every real singular point of $C_w$ is an
+ordinary multiple point with distinct real tangent lines, and all real singular points lie in
+one fiber of the projection $[x:y:t]\mapsto[y:t]$. Moreover, for $2\le r\le n$,
+\[
+  \Sigma_r=\bigcup_{\abs S=n-r}\bigl(\Lsplit+\R^S\bigr),
+\]
+a union of $\binom{2n}{n-r}$ distinct linear subspaces of dimension $n-r+3$. In particular
+$\Sigma_2$ is the set of directions giving a real singular point, and $\Sigma_n=\Lsplit$.
+\end{theorem}
+
+\begin{proof}
+The first sentence is \cref{thm:geometry-ordinary}, the second is
+\cref{thm:geometry-arrangement}. For ``in particular'': a real singular point is a repeated root
+of a real fiber by \cref{thm:geometry-ordinary}(b), so its direction lies in $\Sigma_2$.
+Conversely, if a fiber at $(y,t)\ne0$ has a repeated root, then $t\ne0$ (the fibers at $t=0$ are
+simple), the fiber at $(y/t,1)$ is the same fiber with its roots divided by $t$
+(\decl{curvePoly_smul}), and by \cref{thm:geometry-ordinary}(a) the corresponding point is a
+real singular point.
+\end{proof}
+
+In the library the paper's Theorem~1.6 is the collection of the declarations quoted in this
+section; two of them, \decl{eq_of_two_le_rootMultiplicity} (``at most one fiber'') and
+\decl{collisionLocus_eq} (the arrangement), are among the headline results that the Comparator
+check certifies (\cref{sec:lean-trust}).

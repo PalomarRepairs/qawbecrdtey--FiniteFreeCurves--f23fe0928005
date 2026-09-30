@@ -1,0 +1,173 @@
+\subsection{The Lean statement}\label{ssec:defect-lean}
+
+The theorem is split into three groups of Lean declarations: existence of the pencil (the only
+place where the Helton--Vinnikov interface is invoked), the identity for an arbitrary
+representation, and the splitting criterion.
+
+\begin{milestone}[label=ms:defect]{Theorem 1.1, existence and identity}{FiniteFreeCurves/Curve/Defect.lean}
+\begin{lstlisting}
+/-- Paper eq. (9): a symmetric pencil representing `h_w` exists. -/
+theorem exists_symm_pencil (α β u v : Fin n → ℝ) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B (curvePoly α β u v)
+/-- The same with a *Hermitian* pencil over `ℂ`, which is unconditional. -/
+theorem exists_herm_pencil (α β u v : Fin n → ℝ) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧
+      RepresentsOver ℂ A B (curvePoly α β u v)
+/-- Paper eq. (9), second half: `spec(A_w) = {γ₁, …, γₙ}`. -/
+theorem Represents.charpoly_curvePoly (hrep : Represents A B (curvePoly α β u v)) :
+    A.charpoly = rootPoly α ⊞[n] rootPoly β
+/-- An increasingly ordered orthonormal eigenbasis of `A`. -/
+theorem exists_transpose_mul_eq_diagonal_rootMap (hA : A.IsSymm)
+    (hrep : Represents A B (curvePoly α β u v)) :
+    ∃ U : Matrix (Fin n) (Fin n) ℝ, Uᵀ * U = 1 ∧ Uᵀ * A * U = diagonal (rootMap α β)
+/-- The two together: the only place the identity's consumers meet Helton--Vinnikov. -/
+theorem exists_represents_and_eigenbasis (α β u v : Fin n → ℝ) :
+    ∃ A B U : Matrix (Fin n) (Fin n) ℝ, B.IsSymm ∧ Represents A B (curvePoly α β u v) ∧
+      Uᵀ * U = 1 ∧ Uᵀ * A * U = diagonal (rootMap α β)
+
+/-- The Jacobian defect `‖w‖² - ‖Jw‖² + 2n ū v̄`. -/
+noncomputable def defect (α β u v : Fin n → ℝ) : ℝ :=
+  ∑ i, u i ^ 2 + ∑ i, v i ^ 2 - ∑ i, jacobian α β (u, v) i ^ 2
+    + 2 * n * (𝔼 i, u i) * (𝔼 i, v i)
+
+/-- Paper eq. (30): the diagonal of `B` in the eigenbasis of `A` is `Jw`. -/
+theorem diag_eq_jacobian (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hrep : Represents A B (curvePoly α β u v)) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal (rootMap α β)) :
+    (Uᵀ * B * U).diag = jacobian α β (u, v)
+/-- Paper eq. (32): the squared Frobenius norm of `B`. -/
+theorem trace_mul_self_eq_of_represents (hA : A.IsSymm) (hB : B.IsSymm)
+    (hrep : Represents A B (curvePoly α β u v)) :
+    (B * B).trace = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 + 2 * n * (𝔼 i, u i) * (𝔼 i, v i)
+/-- Paper eq. (10): the matrix defect identity, for every representation and every
+increasingly ordered orthonormal eigenbasis `U` of `A`. -/
+theorem defect_eq_offDiagEnergy (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hB : B.IsSymm) (hrep : Represents A B (curvePoly α β u v)) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal (rootMap α β)) :
+    defect α β u v = offDiagEnergy U B
+/-- Its Hermitian form, over `ℝ` or `ℂ`; the three steps above have the same
+shape, and the real symmetric statements are its case `𝕜 = ℝ`. -/
+theorem defect_eq_offDiagEnergy_of_representsOver
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (hB : B.IsHermitian)
+    (hrep : RepresentsOver 𝕜 A B (curvePoly α β u v)) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ ((rootMap α β i : ℝ) : 𝕜)) :
+    defect α β u v = offDiagEnergy U B
+
+theorem defect_nonneg (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    0 ≤ defect α β u v
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-additivity}, \ms{ms:roots-smooth}, \ms{ms:curvepoly},
+\ms{ms:hyperbolic}, \ms{ms:eigvelocity}, \ms{ms:trace}; \cref{thm:hv} through
+\lean{heltonVinnikov}, and its Hermitian variant through \lean{heltonVinnikovHermitian}.}\\
+\statusdonesessions{all of it, in \file{FiniteFreeCurves/Curve/Defect.lean}, together with the
+two auxiliary steps \lean{sortedRoots_curvePoly_one} (the ordered roots of the fiber
+$h_w(\cdot,1,t)$ are $\Omega(\alpha+tu,\beta+tv)$) and
+\lean{sum_sq_rootMap_second_difference}; and \emph{unconditional} --- \lean{#print axioms}
+reports no \lean{sorryAx} for any declaration of the file. It did not always:
+\lean{exists_symm_pencil} and its packaging \lean{exists_represents_and_eigenbasis}, the
+paper's own eq.~(9), use \cref{thm:hv} and through it Hanselka's Theorem 4.1
+(Milestone~\ms{ms:hv-hanselka}), and from \file{records/20260921_131407} (H6) --- after which
+the identity and the inequality went through the \emph{Hermitian} pencil, whose theorem is
+proved (\lean{heltonVinnikovHermitian}, \cref{ch:hv}) --- they were the only two declarations
+of the whole library that reached \lean{sorryAx}, until G6 of \file{records/20260922_013530}
+proved Theorem 4.1}{\file{records/20260919_091713}, \file{records/20260921_131407},
+\file{records/20260922_013530}}
+\end{milestone}
+
+\begin{milestone}[label=ms:defect-split]{Theorem 1.1, splitting criterion}{FiniteFreeCurves/Curve/Defect.lean}
+\begin{lstlisting}
+/-- Paper eq. (34) backwards; no matrix is needed in the statement. -/
+theorem defect_eq_zero_of_splitsIntoLines (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hs : SplitsIntoLines n (curvePoly α β u v)) : defect α β u v = 0
+theorem offDiagEnergy_eq_zero_iff_splitsIntoLines
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (hB : B.IsSymm)
+    (hrep : Represents A B (curvePoly α β u v)) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal (rootMap α β)) :
+    offDiagEnergy U B = 0 ↔ SplitsIntoLines n (curvePoly α β u v)
+theorem defect_eq_zero_iff (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    defect α β u v = 0 ↔ SplitsIntoLines n (curvePoly α β u v)
+
+/-- Paper eq. (34) forwards, with no convolution in it
+(`FiniteFreeCurves/Curve/Pencil.lean`). -/
+theorem splitsIntoLines_of_offDiagEnergy_eq_zero (hB : B.IsHermitian)
+    (hrep : RepresentsOver 𝕜 A B h) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) (h0 : offDiagEnergy U B = 0) :
+    SplitsIntoLines n h
+/-- A split family is represented by a pair of diagonal matrices, with the first diagonal
+increasing (`FiniteFreeCurves/Curve/TernaryForm.lean`). -/
+theorem represents_diagonal_of_splitsIntoLines (hh : SplitsIntoLines n h) :
+    ∃ γ z : Fin n → ℝ, Monotone γ ∧ Represents (diagonal γ) (diagonal z) h
+\end{lstlisting}
+\deps{Milestones~\ms{ms:ternary}, \ms{ms:defect}.}\\
+\statusdone{all five, and all of them unconditional since \file{records/20260921_131407} (H6),
+which routed \lean{defect_eq_zero_iff} through the Hermitian pencil. The first three are in
+\file{FiniteFreeCurves/Curve/Defect.lean}, the fourth in
+\file{FiniteFreeCurves/Curve/Pencil.lean} --- where it now asks that `B` be Hermitian, which
+over $\mathbb R$ is a consequence of the vanishing energy and not a hypothesis --- and the
+fifth in \file{FiniteFreeCurves/Curve/TernaryForm.lean}}{records/20260919_091713}
+\end{milestone}
+
+\begin{leannote}
+``$h_w$ is a product of $n$ real linear forms'' is stated as \lean{SplitsIntoLines}
+(Milestone~\ms{ms:ternary}: it is a predicate on families, so it lives in
+\file{Curve/TernaryForm.lean}, not here, together with
+\lean{represents_diagonal_of_splitsIntoLines}, which is Mathlib's \lean{Matrix.charpoly_diagonal}
+against that definition and was scheduled in the Helton--Vinnikov subproject until
+\file{records/20260917_160239} moved it here, \cref{ssec:hv-discharge}), with the
+factors already normalized to be monic in $x$. For a family that is monic in $x$ the two are
+equivalent (a product of real linear forms that is monic in $x$ has all $x$-coefficients nonzero,
+and their product is $1$), and the normalized form is the one every later argument uses: it is
+literally ``the output roots are $y\gamma_i+tz_i$''. That equivalence is
+\lean{splitsIntoLines_iff_isProductOfLinearForms}, proved in the same file in
+\file{records/20260919_091713}; it is what lets the docstrings here say ``Paper Theorem~1.1''
+although the paper's conclusion is the unnormalised one. The second declaration of the second
+box is named \lean{offDiagEnergy_eq_zero_iff_splitsIntoLines} and not
+\lean{offDiagEnergy_eq_zero_iff}: since session \file{records/20260917_145632} the latter is
+taken, by the elementary characterization ``$U^{\mathsf T}BU$ is diagonal'' of
+Milestone~\ms{ms:trace}. The third, \lean{defect_eq_zero_iff}, is the form consumed by
+\cref{ch:split,ch:equality}: it mentions no matrices at all.
+\end{leannote}
+
+\begin{leannote}
+Four places where the Lean proof departs from the plan of \cref{ssec:defect-proof}, all recorded
+in \file{records/20260919_091713}.
+
+\emph{No hypothesis on the degree.} The planned statements carried $n\ge2$. None of them needs
+it: for $n\le1$ both sides of \eqref{eq:defect} are $0$, and $h_w$ already splits into lines, so
+every statement of the two boxes is true as it stands. Following the project's rule of checking
+whether a hypothesis is really part of a statement before adding it (\cref{ssec:intro-rules}),
+$n\ge2$ was dropped; the same happens in \cref{ssec:defect-stam}, where it is dropped from the
+Stam inequality itself.
+
+\emph{Symmetry of $A$ is a consequence, not a hypothesis.} In \lean{defect_eq_offDiagEnergy} the
+hypotheses $hU$ and $h\mathrm{diag}$ already say that $A=U\diag(\gamma)U^{\mathsf T}$, which is
+symmetric; only \lean{B.IsSymm} is assumed, and it is used twice (for $\tr(B^2)=\norm B_F^2$ and
+for the symmetry of $A+tB$). This is the same deletion the velocity theorem underwent in
+Milestone~\ms{ms:eigvelocity}. The general fact that an orthogonal conjugation reflects symmetry
+is \lean{Matrix.IsSymm.of_transpose_mul_mul} in \file{ToMathlib/LinearAlgebra/Matrix/Symmetric.lean}.
+
+\emph{The $t^2$-coefficient is taken as a second difference.} Comparing the coefficients of $t^2$
+in \eqref{eq:31} and \eqref{eq:trace-pencil} would mean presenting both sides as polynomials in
+$t$ --- for the matrix side a \lean{Polynomial} whose coefficients are traces, for the root side
+the additivity identity read as an identity of polynomials. Neither is needed: a quadratic $f$
+satisfies $f(1)+f(-1)-2f(0)=2c_2$, so the two $t^2$-coefficients agree as soon as the two second
+differences do. On the root side that is \lean{sum_sq_rootMap_second_difference}: three
+instances of \cref{prop:additivity} and the parallelogram law
+$\sum_i(\rho_i+\omega_i)^2+\sum_i(\rho_i-\omega_i)^2=2\sum_i\rho_i^2+2\sum_i\omega_i^2$,
+which is itself the second difference of $t\mapsto\sum_i(\rho_i+t\omega_i)^2$ and is
+\lean{Finset.sum_add_sq_add_sum_sub_sq} in
+\file{ToMathlib/Algebra/BigOperators/Ring/Finset.lean}; on the matrix side it is the same
+identity for matrices, $(A+B)^2+(A-B)^2=2A^2+2B^2$, and additivity of the trace.
+
+\emph{The converse half of the splitting criterion uses no derivative.} The proof of
+\cref{ssec:defect-proof} matches the lines of a splitting against the output roots, observes that
+$\gamma+tz$ is still increasing for small $t$, and differentiates to get $Jw=z$. The middle step
+is an $\varepsilon$-argument over the finitely many pairs $i<j$. It is avoided:
+\lean{represents_diagonal_of_splitsIntoLines} turns a splitting into a \emph{diagonal}
+representation $(\diag\gamma,\diag z)$ whose $\gamma$ may be taken increasing, and then
+$\gamma=\Omega(\alpha,\beta)$ because a monotone root vector is its own sorted root vector. So
+the pair is a representation to which \lean{defect_eq_offDiagEnergy} applies with $U=I$, and the
+off-diagonal energy of a diagonal matrix is $0$. The strengthening of
+\lean{represents_diagonal_of_splitsIntoLines} by the conjunct \lean{Monotone γ} --- a reordering
+of the lines, \lean{Tuple.sort} --- is exactly what this route needs.
+\end{leannote}

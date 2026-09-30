@@ -15,7 +15,7 @@ A family `v : ι → M` indexed by a fintype with at most one element is constan
 nonempty (for an empty `ι` the constant has to come from somewhere). Contrapositively, a family
 that is *not* constant forces `2 ≤ Fintype.card ι`. In `FiniteFreeCurves/Contraction/` this is
 what makes the hypothesis "`β` is not a point mass" of paper Theorem 5.1 already imply `2 ≤ n`,
-so that no statement of that chapter needs a hypothesis on the degree.
+so that no statement there needs a hypothesis on the degree.
 -/
 
 /-- A family indexed by a fintype with at most one element is constant when the target is

@@ -13,7 +13,8 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # The heat flow and score transport
 
-Book §4.4.2–§4.4.3, paper eq. (24)–(25) and Appendix A after eq. (113).
+Paper eq. (24)–(25) and Appendix A after eq. (113) (book, ch. 8 for the heat flow and ch. 9 for
+score transport).
 
 **The heat flow.** For a root vector `r`, `heatFlow r σ` is the sorted root vector of
 `exp(-(σ/2) ∂²) P_r = P_r ⊞[n] H_{n,σ}` (`heatOp`, `conv_heatPoly`, `Score/Hermite.lean`).

@@ -1,16 +1,93 @@
-\section{Proof strategies}\label{sec:fujie-proofs}
+\section{Entropy, concavity and the entropy-power inequality}\label{sec:equality-entropy}
 
-Fujie's proof of part~(ii) (\cite{Fuj26}, Appendix~A, ``Proof of Proposition~3.8'') was read
-when the subproject started, in session \file{records/20260914_150828}, and formalized in that
-session. It is an induction: differentiation reduces a root of multiplicity $r\ge3$ to one of
-multiplicity $r-1$ in degree $n-1$ (\cref{ssec:fujie-derivative}), and a double root is handled
-by perturbing one or two roots of $p$ so as to keep the double root while increasing the number
-of distinct roots of $p$, until either the perturbation is impossible, which exhibits the atom,
-or $p$ has only simple roots, which is contradictory (\cref{ssec:fujie-doubleroot}). Fujie sees
-that a double root cannot survive a perturbation of the output by a constant through the
-continuity of roots; the formalization replaces this by an algebraic inequality, and makes his
-two-root perturbation linear in its parameter. \Cref{ssec:fujie-plan} lists the files.
+The second half of the equality problem is about entropy. Recall (\cref{def:score-entropy})
+that for $\alpha\in\R^n$
+\[
+  \Ent(\alpha)=\frac1{n(n-1)}\sum_{i\ne j}\log\abs{\alpha_i-\alpha_j}
+  =\frac2{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j},
+\]
+that $\Npow(\alpha)=e^{2\Ent(\alpha)}$ for simple $\alpha$, and that under a dilation by $c\ne0$
+(the paper's eq.~(54))
+\begin{equation}\label{eq:equality-54}
+  \Ent(c\alpha)=\Ent(\alpha)+\log\abs c,\qquad \Npow(c\alpha)=c^2\,\Npow(\alpha)
+\end{equation}
+(both for $n\ge2$, and the first only for simple $\alpha$; \decl{entropy_smul},
+\decl{entropyPower_smul}).
+Entropy and Fisher information are linked by the heat flow, and the plan of this section, which
+is the plan of the paper's §4.2, is to integrate the weighted Fisher inequality
+\eqref{eq:equality-53} along that flow. The derivative of the integrated quantity identifies
+the equality case as well as the inequality.
+
+\paragraph{The heat flow.} For $r\in\R^n$ and $\sigma\ge0$, the heat flow $L_\sigma r$ is the
+increasingly ordered root vector of
+\[
+  e^{-(\sigma/2)\partial^2}P_r=P_r\ffc H_{n,\sigma}
+\]
+(\cref{def:hermite-flow}; \decl{heatFlow}, \decl{conv_heatPoly}). Three of its properties are
+used below, all from \cref{sec:hermite-flow}. It is \emph{smoothing}: for every $\sigma>0$ and
+\emph{every} $r$, the polynomial $P_r\ffc H_{n,\sigma}$ has simple roots, because $H_{n,\sigma}$
+does and convolution with a simple-rooted polynomial has simple roots (Fujie's theorem,
+\cref{cor:fujie-simple}; \decl{simpleRooted_heatOp_rootPoly}). At $\sigma=0$ it only sorts:
+$L_0r$ is $r$ with its coordinates put in increasing order. And the roots move with the score
+as velocity: wherever $e^{-(\sigma/2)\partial^2}P_r$ is simple,
+\begin{equation}\label{eq:equality-velocity}
+  \frac{d}{d\sigma}L_\sigma r=s(L_\sigma r)
+\end{equation}
+(\cref{thm:hermite-flow-velocity}; \decl{hasDerivAt_heatFlow_of_simpleRooted}).
 
 \input{chapter-13/section-3/subsection-1}
 \input{chapter-13/section-3/subsection-2}
 \input{chapter-13/section-3/subsection-3}
+\input{chapter-13/section-3/subsection-4}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item A \emph{Hermite root vector} of parameter $\tau$ is a root vector of $H_{n,\tau}$ up to
+    translation (\cref{def:equality-hermite}; \decl{IsHermiteRoots}). For simple vectors it is
+    the same as having a radial score $s(\alpha)=\cen\alpha/(2\tau)$
+    (\cref{prop:equality-radial,thm:equality-radial-converse}; the paper's eqs.~(27), (52)),
+    and for $n\ge2$ its parameter is $\Var(\alpha)/(n-1)$. The class is stable under dilation,
+    convolution
+    and the heat flow, and a heat step can be cancelled
+    (\cref{lem:equality-stability}; \file{FiniteFreeCurves/Equality/Hermite.lean}).
+  \item Equality in the weighted score contraction holds exactly for Hermite inputs whose
+    parameters are proportional to the weights (\cref{prop:equality-weighted},
+    \paper{Proposition~4.1}; \decl{weighted_score_eq_iff}). At the optimal weights this gives
+    the Stam equality case with independent scales (\cref{thm:equality-stam};
+    \decl{stam_eq_iff}); at convex weights on dilated inputs it gives the weighted Fisher
+    inequality and its equality case with a common scale (\cref{cor:equality-fisher},
+    \paper{eq.~(53) and Corollary~4.2}).
+  \item Along the heat flow the entropy grows at the rate $\frac{n-1}2\Fisher$ in heat time
+    (\cref{prop:equality-debruijn}, the paper's eq.~(55); \decl{hasDerivAt_entropy_heatFlow}).
+  \item The entropy is concave along the dilated convolution, with equality exactly for Hermite
+    inputs of a common parameter (\cref{thm:equality-concavity}, \paper{eq.~(56) and
+    Theorem~4.3}; \decl{entropy_concave}, \decl{entropy_concave_eq_iff}), proved along the heat
+    flow in heat time, with no limit in the equality case.
+  \item The entropy-power inequality holds for simple inputs and $n\ge2$, with equality exactly
+    for Hermite inputs of independent parameters (\cref{thm:equality-epi}, \paper{Theorem~4.4};
+    \decl{entropyPower_add_le}, \decl{entropyPower_eq_iff}), and the Stam and entropy-power
+    equality cases coincide (\cref{thm:equality-main}, \paper{Theorem~1.5};
+    \decl{invFisher_eq_iff_entropyPower_eq}).
+\end{itemize}
+
+\begin{exercise}
+Show directly from the definitions that for every simple $\alpha\in\R^2$ one has
+$1/\Fisher[2](\alpha)=\Var(\alpha)$ and $\Npow[2](\alpha)=4\Var(\alpha)$, and deduce that in
+degree two both the Stam inequality and the entropy-power inequality are equalities for all
+simple inputs, in accordance with \cref{ex:equality-low-degree}.
+\end{exercise}
+
+\begin{exercise}
+Let $y\in\R^n$. Use \eqref{eq:equality-rescale} and the continuity of $c\mapsto\Omega(cy,h)$
+at $c=0$ (proof of \cref{lem:equality-limit}) to show that $\sigma^{-1/2}L_\sigma y\to h$ as
+$\sigma\to\infty$: after rescaling, the heat flow of every root vector converges to the roots
+of $\He_n$. Check this directly for $n=2$ with \cref{ex:equality-debruijn-two}.
+\end{exercise}
+
+\begin{exercise}
+Let $\alpha=(-1,0,1)$. Show that $L_\sigma\alpha=(-\sqrt{1+3\sigma},\,0,\,\sqrt{1+3\sigma})$ for
+$\sigma\ge0$, compute $\Ent[3](L_\sigma\alpha)$ and $\Fisher[3](L_\sigma\alpha)$, and verify the
+de~Bruijn identity of \cref{prop:equality-debruijn} by differentiating.
+\end{exercise}

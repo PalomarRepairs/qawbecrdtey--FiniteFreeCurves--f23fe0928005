@@ -1,0 +1,110 @@
+\section{Reduction to an irreducible factor}\label{sec:hv-reduction-irreducible}
+
+Hanselka's proof works in the field $L=\R(x)[t]/(f)$, which is a field only when $f$ is
+irreducible over $\R(x)$. This section removes that restriction: a symmetric representation of a
+product is the block sum of representations of the factors.
+
+\begin{lemma}[Block sums]\label{lem:hv-reduction-blocks}
+Let $R$ be a commutative ring. If $p$ is the characteristic polynomial of a symmetric $a\times a$
+matrix over $R$ and $q$ that of a symmetric $b\times b$ matrix, then $pq$ is the characteristic
+polynomial of a symmetric $(a+b)\times(a+b)$ matrix. The polynomial $1$ is the characteristic
+polynomial of the empty ($0\times0$) matrix.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean}
+theorem exists_isSymm_charpoly_eq_mul {a b : ℕ} {p q : R[X]}
+    (hp : ∃ M : Matrix (Fin a) (Fin a) R, M.IsSymm ∧ M.charpoly = p)
+    (hq : ∃ M : Matrix (Fin b) (Fin b) R, M.IsSymm ∧ M.charpoly = q) :
+    ∃ M : Matrix (Fin (a + b)) (Fin (a + b)) R, M.IsSymm ∧ M.charpoly = p * q :=
+\end{leanexcerpt}
+
+The ring $R$ is a \lean{variable} of the file.
+
+\begin{proof}
+If $M_1$ and $M_2$ represent $p$ and $q$, the block matrix
+$\bigl(\begin{smallmatrix}M_1&0\\0&M_2\end{smallmatrix}\bigr)$ is symmetric and
+$\det\bigl(tI-\bigl(\begin{smallmatrix}M_1&0\\0&M_2\end{smallmatrix}\bigr)\bigr)=
+\det(tI-M_1)\det(tI-M_2)$. In Lean the block matrix is indexed by the disjoint union
+$\mathrm{Fin}\,a\sqcup\mathrm{Fin}\,b$ and is reindexed along the bijection with
+$\mathrm{Fin}(a+b)$; Mathlib's \decl{Matrix.charpoly_fromBlocks_zero₁₂} and
+\decl{Matrix.charpoly_reindex} do the computation. The empty matrix has determinant $1$.
+\end{proof}
+
+As with the pencil lemma, the library states this for matrices self-adjoint with respect to an
+arbitrary ring endomorphism $\sigma$ (\decl{Matrix.exists_transpose_map_charpoly_eq_mul}), so that
+the same lemma serves the Hermitian theorem. The reduction itself is stated for an abstract
+property of polynomials, for the same reason.
+
+\begin{theorem}[Reduction to the irreducible case]\label{thm:hv-irreducible}
+Let $P(n,f)$ be a property of a natural number $n$ and a polynomial $f\in\R[x][t]$ such that $P(0,1)$
+holds, $P(a,g)$ and $P(b,h)$ imply $P(a+b,gh)$, and $P(n,f)$ holds whenever $f$ is monic of degree
+$n$, a real-rooted family, and irreducible. Then $P(n,f)$ holds for every monic real-rooted family
+$f$ of degree $n$.
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/Irreducible.lean}
+theorem reduction_to_irreducible {P : ℕ → ℝ[X][X] → Prop} (hone : P 0 1)
+    (hmul : ∀ {a b : ℕ} {g h : ℝ[X][X]}, P a g → P b h → P (a + b) (g * h))
+    (H : ∀ {n : ℕ} {f : ℝ[X][X]}, f.Monic → f.natDegree = n → RealRootedFamily f →
+      Irreducible f → P n f)
+    {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
+    P n f := by
+\end{leanexcerpt}
+
+\begin{proof}
+Strong induction on $n$. If $f=1$, then $n=0$ and $P(0,1)$ holds. If $f$ is irreducible, the third
+hypothesis applies. Otherwise $f$ is a product $f=gh$ of two monic polynomials of positive degree
+--- for a monic polynomial over a domain, a nontrivial factorization can always be normalized to
+one into monic factors, which is Mathlib's \decl{Polynomial.Monic.irreducible_iff_natDegree}. Both
+factors are real-rooted families (\decl{RealRootedFamily.of_mul_left} and
+\decl{RealRootedFamily.of_mul_right}), of smaller degree, so the induction hypothesis gives $P$
+for each and the second hypothesis gives $P(n,gh)$.
+\end{proof}
+
+With $P(n,f)$ the statement ``$f$ is the characteristic polynomial of a symmetric $n\times n$
+matrix over $\R[x]$'', the first two hypotheses are \cref{lem:hv-reduction-blocks}, and
+\cref{thm:hv-hanselka} is reduced to irreducible $f$ (\decl{hanselka_of_irreducible}).
+
+\begin{example}\label{ex:hv-reduction-reducible}
+The real-rooted family $t^2-x^2=(t-x)(t+x)$ factors into the irreducible families $t-x$ and $t+x$,
+represented by the $1\times1$ matrices $(x)$ and $(-x)$. Their block sum
+$\diag(x,-x)$ is symmetric with characteristic polynomial $t^2-x^2$. By contrast $t^2-x^2-1$ is
+irreducible: a factorization would give a root $r(x)\in\R(x)$ with $r^2=x^2+1$, impossible since
+$x^2+1$ is irreducible over $\R$ and hence not a square in $\R(x)$. For it, the irreducible case
+of Hanselka's proof has to do the work.
+\end{example}
+
+Irreducibility in $\R[x][t]$, which the induction produces, is not yet what the field $L$ needs:
+$L=\R(x)[t]/(f)$ is a field when $f$ is irreducible over the \emph{fraction field} $\R(x)$.
+
+\begin{background}{Gauss's lemma}
+Let $A$ be a unique factorization domain --- such as $\R[x]$ --- with fraction field $K$. A monic
+polynomial $f\in A[t]$ is irreducible in $A[t]$ if and only if it is irreducible in $K[t]$
+\cite[Chapter~IV, \S2]{Lan02}. More generally this holds for monic polynomials over an integrally
+closed domain; Mathlib's form is
+\decl{Polynomial.Monic.irreducible_iff_irreducible_map_fraction_map}.
+\end{background}
+
+The library applies Gauss's lemma once, to restate the reduction with the hypothesis in the form
+the rest of the proof uses:
+
+\begin{leanexcerpt}{HeltonVinnikov/Irreducible.lean}
+theorem hanselka_of_irreducible_ratFunc
+    (H : ∀ {n : ℕ} {f : ℝ[X][X]}, f.Monic → f.natDegree = n → RealRootedFamily f →
+      Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))) →
+      ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f)
+    {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f :=
+\end{leanexcerpt}
+
+Mathlib's \lean{RatFunc ℝ} is the field $\R(x)$ of rational functions (\decl{RatFunc}), and
+\lean{f.map (algebraMap ℝ[X] (RatFunc ℝ))} is $f$ read in $\R(x)[t]$. From now on we assume that
+$f$ is monic, irreducible over $\R(x)$ and a real-rooted family; the assembly of
+\cref{ch:hv-assembly} supplies the hypothesis \lean{H} of this theorem, and with it
+\cref{thm:hv-hanselka}.
+
+Hanselka's paper reduces to irreducible $f$ in two sentences (``we may assume that $f$ is
+irreducible'', the factors being assembled into a block diagonal matrix); the library's version differs only in being stated for
+an abstract multiplicative property, shared by the real symmetric and the Hermitian chain, and in
+making explicit the use of Gauss's lemma, which Hanselka's formation of the field $L$ uses
+tacitly.

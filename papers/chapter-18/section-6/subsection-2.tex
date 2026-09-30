@@ -1,0 +1,195 @@
+\subsection{Two obstructions over the polynomial ring, and the plan}\label{ssec:hv-reduction-obstructions}
+
+Now let $f\in\R[x][t]$ be monic of degree $n$, irreducible over $\R(x)$, and a real-rooted family.
+Write
+\[
+  A=\R[x],\qquad K=\R(x),\qquad L=K[t]/(f),\qquad \bar t=\text{the class of }t\text{ in }L .
+\]
+$L$ is a field of degree $n$ over $K$, and $\bar t$ is a root of $f$ in it. Imitating the model
+case, we want a free $A$-module $I\subseteq L$ of rank $n$ (a \emph{lattice}), stable under
+multiplication by $\bar t$, and a symmetric $A$-valued bilinear form $\beta$ on $I$ for which
+multiplication by $\bar t$ is self-adjoint and which has an \emph{orthonormal} $A$-basis. The
+matrix of multiplication by $\bar t$ in that basis is then symmetric with entries in $A=\R[x]$,
+and its characteristic polynomial is $f$. Two things go wrong with the obvious choice.
+
+\paragraph{First obstruction: the trace form is degenerate over $A$.} The obvious lattice is
+$A[\bar t]=A\oplus A\bar t\oplus\dots\oplus A\bar t^{\,n-1}$ with the trace form of $L/K$. In the
+running example $f=t^2-x^2-1$ we have $\Tr(1)=2$, $\Tr(\bar t)=0$ and
+$\Tr(\bar t^2)=\Tr(x^2+1)=2(x^2+1)$, so in the basis $1,\bar t$ the Gram matrix is
+$\diag\bigl(2,\,2(x^2+1)\bigr)$, of determinant $4(x^2+1)$. An orthonormal basis is impossible:
+a change of $A$-basis multiplies the Gram determinant by the square of a unit of $A$, that is, of a
+nonzero constant, while an orthonormal basis has Gram determinant $1$. The form degenerates at
+$x=\pm i$, where the two roots $\pm\sqrt{x^2+1}$ of $f$ collide; in general the Gram determinant of
+the trace form, the discriminant of $f$ with respect to $t$, vanishes where two roots of $f(x,t)$
+collide, that is, below the branch points of the projection of the curve $f=0$ to the $x$-line
+and below its singular points.
+
+The remedy is to rescale the form and change the lattice. For $c\in L^\times$ consider
+\[
+  \beta_c(a,b)=\Tr_{L/K}(abc)
+\]
+on a fractional ideal $I$ of the integral closure $B$ of $A$ in $L$. Here $B$ is the ring of
+elements of $L$ that are roots of monic polynomials over $A$ --- the coordinate ring of the
+normalized curve --- and a fractional ideal is a $B$-submodule of $L$ with a common denominator;
+both are explained in \cref{sec:hv-trace-codifferent}. Bender's lemma
+(\cref{lem:hv-bender}) says exactly when $\beta_c$ is $A$-valued and \emph{unimodular} on $I$
+(its Gram determinant a unit): when $cI^2=\Delta$, the \emph{codifferent} of $B$ over $A$
+(\cref{def:hv-codifferent}). For instance, if $B=A[\bar t]$ then $c=1/f'(\bar t)$ and $I=B$ work.
+But this choice destroys positivity. At a real point $x=a$ where $f(a,t)$ has distinct roots
+$\tau_1<\dots<\tau_n$, the form $\beta_{1/f'(\bar t)}$ becomes
+$(g,h)\mapsto\sum_ig(\tau_i)h(\tau_i)/f'(\tau_i)$, and $f'(\tau_i)$ alternates in sign (between two
+consecutive simple roots the derivative changes sign). In the running example $B=A[\bar t]$,
+$f'(\bar t)=2\bar t$, and the Gram matrix of $\beta_{1/(2\bar t)}$ in the basis $1,\bar t$ is
+\[
+  \begin{pmatrix}\Tr\frac1{2\bar t}&\Tr\frac{\bar t}{2\bar t}\\[2pt]
+  \Tr\frac{\bar t}{2\bar t}&\Tr\frac{\bar t^2}{2\bar t}\end{pmatrix}
+  =\begin{pmatrix}0&1\\1&0\end{pmatrix},
+\]
+unimodular but indefinite at every point: no orthonormal basis can exist.
+
+The right choice of $c$ keeps both properties: $cI^2=\Delta$ \emph{with $c$ a sum of squares in
+$L$}. Then $\beta_c(y,y)=\sum_k\Tr\bigl((c_ky)^2\bigr)$ if $c=\sum_kc_k^2$, and each
+$\Tr(z^2)$ is nonnegative at the real points, by the positivity of trace forms of real-rooted
+polynomials (Sylvester, \cref{thm:hv-sylvester}). In the running example $c=1/(u^2+1)$ with
+$u=\bar t-x$ is such a choice, and the Gram matrix of $\beta_c$ in the basis $1,\bar t$ of $B$ is
+$\bigl(\begin{smallmatrix}1&x\\x&x^2+1\end{smallmatrix}\bigr)$: determinant $1$, positive definite
+at every real point. We shall verify this in \cref{ch:hv-trace}.
+
+\paragraph{Second obstruction: no Gram--Schmidt over $A$.} Even a unimodular form that is positive
+at every real point need not obviously have an orthonormal $A$-basis: Gram--Schmidt divides by the
+values $\beta(v,v)$, which are polynomials. Here the special nature of $A=\R[x]$ enters, through
+a theorem of Harder, in the form of Djoković (\cref{thm:hv-harder}): \emph{a unimodular symmetric
+form on a free $\R[x]$-module of finite rank has an orthogonal basis whose diagonal entries are
+nonzero constants.} Positivity at a single real point makes those constants positive, and
+dividing by their square roots gives the orthonormal basis. Positivity is really needed: the
+unimodular form $\bigl(\begin{smallmatrix}x&1\\1&0\end{smallmatrix}\bigr)$ is equivalent to
+$\diag(1,-1)$ and has no orthonormal basis.
+
+\paragraph{The plan.} Hanselka's proof of \cref{thm:hv-hanselka}, for $f$ irreducible, is thus:
+\begin{enumerate}
+  \item Find $c\in L$, a sum of squares, and a nonzero fractional ideal $I$ of $B$ with
+    $cI^2=\Delta$.
+  \item By Bender's lemma, $\beta_c$ is a unimodular $A$-valued form on $I$; since $c$ is a sum of
+    squares, it is positive semidefinite at a real point.
+  \item By Harder--Djoković, $I$ has an $A$-basis orthonormal for $\beta_c$.
+  \item The matrix of multiplication by $\bar t$ in this basis is symmetric, with characteristic
+    polynomial $f$.
+\end{enumerate}
+Steps~2--4 are the linear algebra of \cref{ch:hv-trace}, which ends with the conditional theorem
+\cref{thm:hv-conditional}: steps~2--4 produce the matrix as soon as step~1 has been done and the
+positivity has been checked. Step~1 is the hard one. It rests on two facts about the curve:
+\begin{itemize}
+  \item \emph{No real ramification} (\cref{ch:hv-laurent}). A real-rooted family splits into
+    linear factors over the field of Laurent series in $x-a$, for every real $a$; consequently no
+    prime of $B$ lying over a real point $x=a$ occurs in the prime factorization of the
+    codifferent (\cref{cor:hv-unramified}). The same passage to Laurent series, where the
+    positivity of trace forms at the real points becomes positivity for an ordering of $\R((x))$,
+    gives the positivity in step~2.
+  \item \emph{Divisibility of a class group}
+    (\cref{ch:hv-assembly,ch:ff-rr,ch:ff-curve,ch:ff-divisible}). Hanselka's Theorem~4.1 says
+    that the class group of the coordinate ring of a smooth affine curve over $\C$ is divisible;
+    the chain applies it, in the form \cref{thm:hv-divisible-used}, to the complexified ring
+    $B[i]$. With it, a fractional
+    ideal whose real primes all have even order is $cI^2$ with $c$ a sum of squares
+    (\cref{cor:hv-narrow}). Proving Theorem~4.1 requires the theory of algebraic function fields
+    of one variable and the Riemann--Roch theorem (\cref{ch:ff-rr}), the curve as a projective
+    scheme and its powers (\cref{ch:ff-curve}), and a dimension count that shows the divisibility
+    of the degree-zero Picard group (\cref{ch:ff-divisible}).
+\end{itemize}
+\Cref{fig:hv-reduction-plan} shows how the results of the part depend on each other.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  x=3.9cm, y=1.55cm,
+  box/.style={draw, rounded corners=2pt, align=center, text width=3.1cm, inner sep=2.5pt,
+    font=\scriptsize, minimum height=0.9cm},
+  c10/.style={box, fill=gray!18},
+  c18/.style={box, fill=white},
+  c19/.style={box, fill=blue!9},
+  c20/.style={box, fill=green!11},
+  c21/.style={box, fill=orange!14},
+  cff/.style={box, fill=violet!11},
+  dep/.style={-{Stealth[length=1.6mm]}, semithick, black!70},
+  key/.style={draw, minimum width=0.4cm, minimum height=0.22cm, inner sep=0pt},
+  keytext/.style={font=\scriptsize, anchor=west}]
+\node[c10] (hv) at (1,0) {\textbf{Helton--Vinnikov}\\ real symmetric\\ \cref{thm:hv}};
+\node[c18] (dehom) at (2,0) {\textbf{Dehomogenization,}\\ \textbf{degree argument}\\
+  \cref{sec:hv-reduction-dehom,sec:hv-reduction-degree}};
+\node[c10] (hvh) at (3,0) {\textbf{Helton--Vinnikov}\\ Hermitian\\ \cref{thm:hv-herm}};
+\node[c18] (hans) at (1,-1) {\textbf{Hanselka's theorem}\\ \cref{thm:hv-hanselka}};
+\node[c18] (red) at (2,-1) {\textbf{Reduction to}\\ \textbf{irreducible $f$}\\
+  \cref{thm:hv-irreducible}};
+\node[c21] (herm) at (3,-1) {\textbf{Hermitian chain}\\ no class group\\
+  \cref{thm:hv-hermitian}};
+\node[c19] (cond) at (0,-2) {\textbf{Orthonormal basis}\\ \textbf{gives the matrix}\\
+  \cref{thm:hv-conditional}};
+\node[c21] (asm) at (1,-2) {\textbf{Assembly}\\ \cref{thm:hv-main}};
+\node[c19] (harder) at (0,-3) {\textbf{Harder--Djokovi\'c}\\ \cref{thm:hv-harder}};
+\node[c21] (narrow) at (1,-3) {\textbf{$\Delta=cI^2$, $c$ a sum}\\ \textbf{of squares}\\
+  \cref{cor:hv-narrow}};
+\node[c21] (cl) at (2,-3) {\textbf{Theorem 4.1 for $B[i]$}\\ \cref{thm:hv-divisible-used}};
+\node[c19] (bender) at (0,-4) {\textbf{Bender's lemma}\\ \cref{lem:hv-bender}};
+\node[c20] (unram) at (1,-4) {\textbf{No real ramification}\\ \cref{cor:hv-unramified}};
+\node[cff] (clpic) at (2,-4) {\textbf{$\Cl(R)$ is divisible}\\ \textbf{(ring form)}\\
+  \cref{thm:ff-classgroup,cor:ff-divisible-classgroup}};
+\node[c19] (sylv) at (0,-5) {\textbf{Sylvester's theorem}\\ \cref{thm:hv-sylvester}};
+\node[c20] (split) at (1,-5) {\textbf{Splitting over $\R((x))$}\\
+  \cref{lem:hv-laurentsplit,lem:hv-realsplit}};
+\node[cff] (div) at (2,-5) {\textbf{$\Pic^0$ is divisible}\\ \cref{thm:ff-divisible}};
+\node[c20] (puis) at (1,-6) {\textbf{Newton--Puiseux}\\ \cref{thm:hv-puiseux}};
+\node[cff] (inc) at (2,-6) {\textbf{Incidence, rigidity,}\\ \textbf{dominance}\\
+  \cref{thm:ff-incidence}};
+\node[cff] (curve) at (3,-6) {\textbf{The curve and}\\ \textbf{its powers}\\
+  \cref{thm:ff-proper}};
+\node[cff] (rr) at (3,-7) {\textbf{Riemann--Roch}\\ \cref{thm:ff-rr}};
+\draw[dep] (dehom) -- (hv);
+\draw[dep] (dehom) -- (hvh);
+\draw[dep] (hans) -- (hv);
+\draw[dep] (herm) -- (hvh);
+\draw[dep] (red) -- (hans);
+\draw[dep] (red) -- (herm);
+\draw[dep] (asm) -- (hans);
+\draw[dep] (cond) -- (asm);
+\draw[dep] (narrow) -- (asm);
+\draw[dep] (harder) -- (cond);
+\draw[dep] (bender.west) -- ++(-0.07,0) |- (cond.west);
+\draw[dep] (cl) -- (narrow);
+\draw[dep] (unram) -- (narrow);
+\draw[dep] (clpic) -- (cl);
+\draw[dep] (split) -- (unram);
+\draw[dep] (sylv) -- (split);
+\draw[dep] (puis) -- (split);
+\draw[dep] (div) -- (clpic);
+\draw[dep] (inc) -- (div);
+\draw[dep] (curve) -- (inc);
+\draw[dep] (rr) -- (curve);
+\draw[dep] (rr.east) -- ++(0.06,0) |- (clpic.east);
+\node[key, fill=gray!18] (k1) at (-0.12,-5.75) {};
+\node[keytext] at (k1.east) {Chapter~\ref{ch:curve}};
+\node[key, fill=white] (k2) at (-0.12,-5.95) {};
+\node[keytext] at (k2.east) {Chapter~\ref{ch:hv-reduction}};
+\node[key, fill=blue!9] (k3) at (-0.12,-6.15) {};
+\node[keytext] at (k3.east) {Chapter~\ref{ch:hv-trace}};
+\node[key, fill=green!11] (k4) at (-0.12,-6.35) {};
+\node[keytext] at (k4.east) {Chapter~\ref{ch:hv-laurent}};
+\node[key, fill=orange!14] (k5) at (-0.12,-6.55) {};
+\node[keytext] at (k5.east) {Chapter~\ref{ch:hv-assembly}};
+\node[key, fill=violet!11] (k6) at (-0.12,-6.75) {};
+\node[keytext] at (k6.east) {Chapters~\ref{ch:ff-rr}--\ref{ch:ff-divisible}};
+\end{tikzpicture}
+\caption{The proof of the Helton--Vinnikov theorem in the library. An arrow from one result to
+another means that the second is proved from the first. The Hermitian chain uses the reduction
+to irreducible $f$, the linear algebra of \cref{ch:hv-trace} and the absence of real
+ramification from \cref{ch:hv-laurent}, but nothing from Chapters~\ref{ch:ff-rr}--%
+\ref{ch:ff-divisible}. To keep the picture legible, those arrows are not drawn, nor is the use of
+Sylvester's theorem, carried over to $\R((x))$ in \cref{ch:hv-laurent}, for the positivity in
+the assembly.}
+\label{fig:hv-reduction-plan}
+\end{figure}
+
+In the library the chain ends in two declarations of \file{HeltonVinnikov/Hanselka.lean}.
+\decl{hanselka_of_isClassGroupDivisible} proves \cref{thm:hv-hanselka} from the divisibility of
+the class groups met in step~1, expressed by the predicate \decl{IsClassGroupDivisible}; and
+\decl{classGroupDivisible} proves that predicate from the divisibility of the Jacobian,
+\decl{FunctionField.isPicZeroDivisible}. Their composition is \decl{hanselka}.

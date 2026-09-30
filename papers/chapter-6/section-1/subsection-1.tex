@@ -1,30 +1,90 @@
-\subsection{Statement}\label{ssec:defect-statement}
+\subsection{Atoms}\label{ssec:fujie-atoms}
 
-\begin{theorem}[Paper Theorem 1.1]\label{thm:defect}
-Let $n\ge2$ and let $\alpha,\beta\in\R^n$ be root vectors such that $P_{\alpha}\ffc P_{\beta}$ has
-simple roots. Write $\gamma=\Omega(\alpha,\beta)$ and $J=D\Omega(\alpha,\beta)$. For every
-$w=u\oplus v\in\R^{2n}$ there are real symmetric $n\times n$ matrices $A_w,B_w$ with
-\begin{equation}\label{eq:defect-rep}
-  h_w(x,y,t)=\det(xI-yA_w-tB_w),\qquad\spec(A_w)=\{\gamma_1,\dots,\gamma_n\}.
-\end{equation}
-For every such representation,
-\begin{equation}\label{eq:defect}
-  \norm w_2^2-\norm{Jw}_2^2+2n\,\mean u\,\mean v=\norm{\off_{A_w}(B_w)}_F^2 ,
-\end{equation}
-where $\off_{A}(B)$ is the off-diagonal part of $B$ in an orthonormal eigenbasis of $A$. The
-right side vanishes if and only if $h_w$ is a product of $n$ real linear forms.
+\paragraph{The free probability picture.} Free probability has an operation on probability
+measures on $\R$, Voiculescu's free additive convolution $\mu\boxplus\nu$, of which $\ffc$ is the
+finite analogue \cite{MSS22}. Bercovici and Voiculescu determined its atoms, the points of
+positive mass \cite{BV98}:
+\emph{$\mu\boxplus\nu$ has an atom at $c$ if and only if $c=a+b$ with
+$\mu(\{a\})+\nu(\{b\})>1$, and then $(\mu\boxplus\nu)(\{c\})=\mu(\{a\})+\nu(\{b\})-1$.} A monic
+real-rooted polynomial of degree $n$ corresponds to the uniform probability measure on its $n$
+roots, in which a root of multiplicity $m$ is an atom of mass $m/n$. Translated into
+multiplicities, the condition $m/n+k/n>1$ becomes $m+k>n$, and the mass $(m+k-n)/n$ becomes the
+multiplicity $m+k-n$. Fujie proved that the finite analogue holds \emph{exactly}, in every degree
+$n$, and that every repeated root of $p\ffc q$ arises in this way.
+
+\paragraph{The matrix picture.} The description of $p\ffc q$ as the expected characteristic
+polynomial of $A+QBQ^{\mathsf T}$ (\cref{ssec:conv-motivation}) explains half of part~(i). If
+$a$ is an eigenvalue of $A$ of multiplicity $m$ and $b$ one of $B$ of multiplicity $k$, then for
+every orthogonal $Q$ the eigenspace of $A$ for $a$ and the eigenspace of $QBQ^{\mathsf T}$ for $b$
+are subspaces of $\R^n$ of dimensions $m$ and $k$, so they meet in a subspace of dimension at
+least $m+k-n$, on which $A+QBQ^{\mathsf T}$ acts as multiplication by $a+b$. So
+$(x-a-b)^{m+k-n}$ divides every $\det(xI-A-QBQ^{\mathsf T})$, and hence their average $p\ffc q$.
+The content of the theorem is that the multiplicity is not larger, and that no other root is
+repeated. (This heuristic is not used in the library, which does not formalize the matrix
+description.)
+
+\begin{definition}[Atom]\label{def:fujie-atom}
+Let $p,q$ have degree $n$. An \term{atom} of $p\ffc q$ is a point $c=a+b$, where $a$ is a root of
+$p$, $b$ a root of $q$, and $\mult_a(p)+\mult_b(q)>n$. The roots $a$ and $b$ \emph{produce} the
+atom.
+\end{definition}
+
+In this book the word is used for output roots only; groups of equal input roots are called
+\emph{blocks} (\cref{ssec:fujie-consequences}). The pair that produces an atom is unique
+(\cref{ex:fujie-ex-unique}).
+
+\begin{theorem}[Fujie's atom theorem; {\cite[Propositions 3.6 and 3.8]{Fuj26}}]\label{thm:fujie}
+Let $p,q\in\R[x]$ be real-rooted of degree $n$.
+\begin{enumerate}[label=(\roman*)]
+\item If $m=\mult_a(p)$ and $k=\mult_b(q)$ satisfy $m+k\ge n$, then
+  $\mult_{a+b}(p\ffc q)=m+k-n$. In particular every atom is a root of $p\ffc q$, of
+  multiplicity $m+k-n$, and $a+b$ is not a root when $m+k=n$.
+\item If $c$ is a root of $p\ffc q$ of multiplicity $r\ge2$, there are roots $a$ of $p$ and $b$ of
+  $q$ with $a+b=c$ and $\mult_a(p)+\mult_b(q)=n+r$. In particular every repeated root of
+  $p\ffc q$ is an atom.
+\end{enumerate}
 \end{theorem}
 
-Some comments before the proof.
-\begin{itemize}[leftmargin=2em]
-\item Only the \emph{output} is required to be simple. By \cref{cor:fujie-simple} this holds
-  as soon as either input is simple; but the theorem is also meaningful for two non-simple inputs
-  with a simple output.
-\item The left side depends only on the root map, so the off-diagonal energy is the same for
-  every representation; the paper stresses this because Helton--Vinnikov gives no uniqueness.
-\item On $\Vsp$ the term $2n\mean u\mean v$ vanishes and the identity reads
-  $\norm w^2-\norm{Jw}^2=\norm{\off}^2\ge0$: \emph{$J$ is a contraction on $\Vsp$}. That is the
-  Stam inequality in disguise (\cref{ssec:defect-stam}).
-\item The identity is exact, not an inequality. The paper's Section~8 conjectures a lower bound
-  for the left side in terms of the distance to the split locus (\cref{ssec:outlook-conj}).
-\end{itemize}
+The paper cites the two parts as Propositions~3.6 and~3.8 of Fujie's paper \cite{Fuj26}, whose
+preprint version is arXiv:2505.15575; Fujie proves part~(ii) in an appendix of the preprint, and
+it is that proof which the library follows. The library proves the two parts in different places, and with
+different hypotheses. Part~(i) is \cref{thm:conv-mult-add} of \cref{ch:conv}:
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Multiplicity.lean}
+theorem rootMultiplicity_conv_add [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0 : q ≠ 0)
+    (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) {a b : K}
+    (h : n ≤ p.rootMultiplicity a + q.rootMultiplicity b) :
+    (p ⊞[n] q).rootMultiplicity (a + b) = p.rootMultiplicity a + q.rootMultiplicity b - n := by
+\end{leanexcerpt}
+Here \lean{K} is any field (a section variable \lean{[Field K]}) of characteristic zero. Its
+proof translates $a$ and $b$ to the origin, where the multiplicity of the root $0$ is the trailing
+degree (the lowest degree with a nonzero coefficient), and reads
+off from the coefficient formula that the lowest nonzero coefficient of $p\ffc q$ sits in degree
+$m+k-n$ and is a single product of the two lowest coefficients with a nonzero weight. Part~(ii),
+the subject of this chapter, is the single statement exported by the Fujie library:
+\begin{leanexcerpt}{Fujie/Statement.lean}
+theorem exists_atom_of_two_le_rootMultiplicity_conv {n : ℕ} {p q : ℝ[X]} (hp : RealRooted p)
+    (hq : RealRooted q) (hpn : p.natDegree = n) (hqn : q.natDegree = n) {c : ℝ}
+    (hc : 2 ≤ (p ⊞[n] q).rootMultiplicity c) :
+    ∃ a b, a + b = c ∧ p.IsRoot a ∧ q.IsRoot b ∧
+      p.rootMultiplicity a + q.rootMultiplicity b = n + (p ⊞[n] q).rootMultiplicity c := by
+\end{leanexcerpt}
+Because \decl{Polynomial.rootMultiplicity} is $0$ at a non-root, the conclusion is an equation
+between natural numbers, and the facts that $a$ and $b$ are roots are stated separately
+(\lean{p.IsRoot a} is $p(a)=0$).
+
+The paper phrases part~(ii) differently: \emph{every output root which is not of the form in
+part~(i) is simple}. The two phrasings are equivalent in the presence of part~(i). If a root $c$
+of multiplicity $r\ge2$ is of the form $a+b$ with $m+k\ge n$, then part~(i) gives $r=m+k-n$; and
+conversely the form above exhibits $c$ as such a sum. The library's form states the count
+$m+k=n+r$ explicitly, which is what the applications use.
+
+\begin{departure}[label=dep:fujie-hypotheses]{The hypotheses of the two parts}
+The paper states the theorem for monic real-rooted polynomials of degree $n$ \cite[§2]{HH26}. The
+library proves more. Part~(ii) (\decl{exists_atom_of_two_le_rootMultiplicity_conv}) has no
+monicity hypothesis: only the degrees and real-rootedness enter, as in Walsh's theorem. Part~(i)
+(\decl{rootMultiplicity_conv_add}) holds for arbitrary nonzero polynomials of degree \emph{at
+most} $n$ over any field of characteristic zero, with no real-rootedness, and includes the
+boundary case $m+k=n$, where it says that $a+b$ is not a root. It is proved in the main library,
+by Fujie's own argument through the trailing coefficient, because the Fujie library and several
+chapters of the main library (\cref{ch:tangent,ch:geometry}) both need it.
+\end{departure}

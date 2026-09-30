@@ -1,0 +1,79 @@
+\subsection{The pencil trick and products of Riemann--Roch spaces}\label{ssec:ff-rr-pencil}
+
+Orders add, so a product of an element of $L(A)$ and an element of $L(D)$ lies in $L(A+D)$
+(\decl{FunctionField.riemannRochSpace_mul_le}). In \cref{ch:ff-curve} the curve is built as the
+$\Proj$ of the ring $\bigoplus_mL(mA)$ (\cref{def:ff-section-ring}), and to know that this ring is
+finitely generated one needs the converse: every element of $L(A+D)$ is a sum of products. A
+base-point-free pencil gives it in large degree.
+
+\begin{proposition}[The base-point-free pencil trick]\label{prop:ff-rr-pencil-trick}
+  Let $u_1,u_2\neq0$ have no common zero as sections of $A$, and let $f,g\in L(D)$ satisfy
+  $u_1f+u_2g=0$. Then there is $h\in L(D-A)$ with $f=hu_2$ and $g=-hu_1$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/BasePointFree.lean}
+theorem eq_mul_of_mul_add_mul_eq_zero {A D : Divisor k F} {u₁ u₂ : F} (hu₁ : u₁ ≠ 0)
+    (hu₂ : u₂ ≠ 0) (hcop : ∀ p : Place k F, p.ord u₁ + A p = 0 ∨ p.ord u₂ + A p = 0)
+    {f g : F} (hf : f ∈ riemannRochSpace k D) (hg : g ∈ riemannRochSpace k D)
+    (hfg : u₁ * f + u₂ * g = 0) :
+    ∃ h ∈ riemannRochSpace k (D - A), f = h * u₂ ∧ g = -(h * u₁) := by
+\end{leanexcerpt}
+
+\begin{proof}
+  If $f=0$ then $g=0$ and $h=0$ works. Otherwise $g\neq0$ too; put $h=f/u_2$, so that $f=hu_2$, and
+  $g=-u_1f/u_2=-hu_1$. From $u_1f=-u_2g$ we get $\ord_p(u_1)+\ord_p(f)=\ord_p(u_2)+\ord_p(g)$ at every
+  place. To see $h\in L(D-A)$ we need $\ord_p(f)-\ord_p(u_2)+D(p)-A(p)\ge0$. If
+  $\ord_p(u_2)=-A(p)$ this is $\ord_p(f)+D(p)\ge0$. Otherwise $\ord_p(u_1)=-A(p)$, and the left side
+  equals $\ord_p(g)-\ord_p(u_1)+D(p)-A(p)=\ord_p(g)+D(p)\ge0$.
+\end{proof}
+
+Only the ``no common zero'' condition is used, not the membership of $u_1,u_2$ in $L(A)$.
+
+\begin{theorem}[Products of Riemann--Roch spaces]\label{thm:ff-rr-mul}
+  Let $k$ be algebraically closed of characteristic zero. If $\deg A\ge2g$ and
+  $\deg D\ge\deg A+2g-1$, then $L(A)\cdot L(D)=L(A+D)$, where the left side is the $k$-span of the
+  products.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/BasePointFree.lean}
+theorem riemannRochSpace_mul_eq_of_le_deg {A D : Divisor k F}
+    (hA : 2 * genus k F ≤ Divisor.deg A)
+    (hD : Divisor.deg A + 2 * genus k F - 1 ≤ Divisor.deg D) :
+    riemannRochSpace k A * riemannRochSpace k D = riemannRochSpace k (A + D) := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Take a base-point-free pencil $u_1,u_2\in L(A)$ (\cref{prop:ff-rr-pencil}) and the linear map
+  $\Phi\colon L(D)\times L(D)\to L(A+D)$, $(f,g)\mapsto u_1f+u_2g$, whose image lies in
+  $L(A)\cdot L(D)$. By \cref{prop:ff-rr-pencil-trick} its kernel is the image of the injective map
+  $h\mapsto(hu_2,-hu_1)$ on $L(D-A)$, so
+  \[
+    \dim\operatorname{im}\Phi=2\ell(D)-\ell(D-A).
+  \]
+  All three divisors $D$, $D-A$, $A+D$ have degree at least $2g-1$, and \cref{thm:ff-rr} evaluates
+  \[
+    2(\deg D+1-g)-(\deg D-\deg A+1-g)=\deg A+\deg D+1-g=\ell(A+D).
+  \]
+  So $\operatorname{im}\Phi=L(A+D)$, which is squeezed between $L(A)\cdot L(D)$ and $L(A+D)$.
+\end{proof}
+
+\begin{departure}[label=dep:ff-rr-projective-normality]{Projective normality by one pencil}
+  That $L(A)\cdot L(D)=L(A+D)$ is a case of \emph{projective normality}, usually proved for curves
+  with vector bundles, the vanishing of $H^1$ or Castelnuovo--Mumford regularity; the stronger
+  statement that $\bigoplus_mL(mA)$ is generated in degree one for $\deg A\ge2g+1$ (Castelnuovo,
+  Mattuck, Mumford) is true, but it needs more than one pencil and is not in the library. The pencil
+  alone falls short in the smallest case $D=A$: the image of $\Phi$ has dimension
+  $2\ell(A)-\ell(0)=2\ell(A)-1=\ell(2A)-g$, a subspace of codimension $g$ in $L(2A)$. This is why
+  \cref{ch:ff-curve} shows that the section ring is generated in degrees $1$ and $2$ and uses
+  \cref{thm:ff-rr-mul} only in the range where it holds.
+\end{departure}
+
+\begin{example}[The pencil trick on the projective line]\label{ex:ff-rr-pencil}
+  In $k(x)$ ($g=0$) take $A=[p_\infty]$, so $L(A)=k\oplus kx$, with the pencil $u_1=1$, $u_2=x$: as
+  sections of $A$, $1$ vanishes only at $p_\infty$ and $x$ only at $p_0$. For $D=d[p_\infty]$, $L(D)$
+  is the space of polynomials of degree $\le d$, and $f+xg=0$ forces $f=hx$, $g=-h$ with $h$ of degree
+  $\le d-1$, an element of $L(D-A)$. \Cref{thm:ff-rr-mul} says that every polynomial of degree
+  $\le d+1$ is $f+xg$ with $\deg f,\deg g\le d$ --- which is clear. On the elliptic curve with
+  $A=2[p_\infty]$ and the pencil $1,x$ of \cref{ex:ff-rr-base-points}, the codimension-$g$ defect is
+  visible: $1\cdot L(A)+x\cdot L(A)=\langle1,x,x^2\rangle$ misses $y\in L(4[p_\infty])$.
+\end{example}

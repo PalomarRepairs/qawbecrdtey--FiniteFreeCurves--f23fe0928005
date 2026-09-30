@@ -8,7 +8,7 @@ public import FiniteFreeCurves.Score.Information
 /-!
 # Paper Proposition 6.3: the discriminant at a collision
 
-Book chapter 10 §2.1. Along the affine family `h_ε = P_{α+εu} ⊞[n] P_{β+εv}`, the product of
+Book, ch. 15. Along the affine family `h_ε = P_{α+εu} ⊞[n] P_{β+εv}`, the product of
 the squared root gaps vanishes to order exactly
 
   `M = ∑_ℓ r_ℓ (r_ℓ - 1)`
@@ -26,20 +26,21 @@ i.e. `gapDisc` of its root vector — and the `2 r_ℓ r_j` pairs across two clu
 `|c_ℓ - c_j|^{2 r_ℓ r_j}`. Writing them this way needs neither an enumeration of the clusters
 nor the uniqueness of the atom pair producing each of them.
 
-Nothing here is asymptotic in the sense of `O(·)`: the statement is a limit
-(`tendsto_gapDisc_div`), which is what "`ε^{-M} Disc(h_ε)` extends continuously to `0` with
-value `D_*`" says, and it is all that the information asymptotics of `Tangent/Information.lean`
-consume. The paper's stronger "`d_reg` is a polynomial" would need the discriminant as a
-polynomial in the coefficients, which this project does not have (book §1.4, the `discr`
-bridge).
+Nothing here is asymptotic in the sense of `O(·)`: the statement is a limit (`tendsto_gapDisc_div`),
+which is what "`ε^{-M} Disc(h_ε)` extends continuously to `0` with value `D_*`" says, and it is all
+that the information asymptotics of `Tangent/Information.lean` consume. The paper's stronger
+"`d_reg` is a polynomial" would need the discriminant as a polynomial in the coefficients, which is
+Mathlib's `Polynomial.discr`; this library's discriminant is the gap product `gapDisc`, and the
+identity between the two is not stated (book, ch. 7).
 
 The limit is stated over `|ε| ^ M` rather than the paper's `ε ^ M`; the two agree because `M`
 is even (`even_collisionPairs`), and `|ε|` is what the logarithm of Corollary 6.4 wants.
 
-`M` sees only which coordinates agree, so it is unchanged by a permutation and by a nonzero
-dilation of the configuration (`collisionPairs_comp_perm`, `collisionPairs_smul`), hence by a
-nonzero dilation of the roots of a polynomial (`collisionPairs_sortedRoots_scaleRoots`). That
-is what makes the collision proportion of chapter 11 a *projective* invariant of the velocity.
+`M` sees only which coordinates agree, so it is unchanged by a permutation and by a nonzero dilation
+of the configuration (`collisionPairs_comp_perm`, `collisionPairs_smul`), hence by a nonzero
+dilation of the roots of a polynomial (`collisionPairs_sortedRoots_scaleRoots`). That is what makes
+the collision proportion of `Geometry/EntropyCriterion.lean` a *projective* invariant of the
+velocity.
 -/
 
 open Polynomial Filter Finset Topology

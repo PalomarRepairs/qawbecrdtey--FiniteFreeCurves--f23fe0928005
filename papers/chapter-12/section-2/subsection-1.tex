@@ -1,48 +1,108 @@
-\subsection{The single statement}\label{ssec:walsh-interface}
+\subsection{The split locus and its curves}\label{ssec:split-locus}
 
-This was the project's first assumption; it is now a proved milestone (the orange box of the
-first draft has become a blue one, following the rule of \cref{ssec:tables-maintenance}).
+Two motions of the inputs move the output roots along straight lines. Translating the first input
+at speed $a$ and the second at speed $b$, that is $u=a\one$ and $v=b\one$, translates the output
+at speed $a+b$ (\cref{prop:conv-translation}). Dilating both inputs about their own means at a
+common rate $c$, that is $\alpha+tc\cen\alpha=\mean\alpha\one+(1+tc)\cen\alpha$ and likewise for
+$\beta$, dilates the output about its mean at the same rate (\cref{prop:conv-dilation}). The
+velocities of these motions and their combinations form a subspace.
 
-\begin{milestone}[label=ms:walsh-thm]{Walsh's theorem}{Walsh/Statement.lean}
-\begin{lstlisting}
-/-- Walsh's theorem: finite free convolution preserves real-rootedness.
-Stated once, here; every consumer refers to this declaration. -/
-theorem RealRooted.conv {n : ℕ} {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q)
-    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : RealRooted (p ⊞[n] q)
+\begin{definition}[The split locus; \paper{eq.~(12)}]\label{def:split-locus}
+The \term{split locus} of $\alpha,\beta\in\R^n$ is the subspace of $\R^{2n}=\R^n\oplus\R^n$
+\[
+  \Lsplit=\operatorname{span}\{\one\oplus0,\ 0\oplus\one,\ \cen\alpha\oplus\cen\beta\}.
+\]
+Equivalently, $u\oplus v\in\Lsplit$ if and only if there are $a,b,c\in\R$ with
+\begin{equation}\label{eq:split-11}
+  u=a\one+c\,\cen\alpha,\qquad v=b\one+c\,\cen\beta \qquad\text{(\paper{eq.~(11)})}.
+\end{equation}
+The direction $\cen\alpha\oplus\cen\beta$ is the \term{radial direction}.
+\end{definition}
 
-/-- Walsh's theorem for root vectors (the subproject's internal form, namespace `Walsh`). -/
-theorem Walsh.realRooted_rootPoly_conv {n : ℕ} (α β : Fin n → ℝ) :
-    RealRooted (rootPoly α ⊞[n] rootPoly β)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:realrooted}, \ms{ms:rootpoly}, \ms{ms:sortedroots}, \ms{ms:conv-def},
-\ms{ms:conv-algebra}, and the internal milestones of \cref{ssec:walsh-plan}.}\\
-\statusdone{\lean{RealRooted.conv}, proved with no \lean{sorry}; the whole subproject
-(\file{Walsh/Laguerre.lean}, \file{Walsh/Polarization.lean}, \file{Walsh/Coincidence.lean},
-\file{Walsh/Statement.lean}) was written in the same session}{records/20260914_055709}
-\end{milestone}
+In Lean a direction $u\oplus v$ is the pair \lean{(u, v)}, an element of
+\lean{(Fin n → ℝ) × (Fin n → ℝ)}; the centered vector $\cen\alpha$ is
+\lean{Fintype.balance α}, and the constant vector $\one$ is written \lean{1}.
 
-\begin{leannote}
-The statement uses the main library's vocabulary: \lean{RealRooted} is the predicate of
-Milestone~\ms{ms:realrooted} (\lean{p.Splits} over $\R$) and \lean{⊞[n]} is the convolution of
-Milestone~\ms{ms:conv-def}. So \file{Walsh/Statement.lean} imports
-\file{FiniteFreeCurves/Polynomial/RealRooted.lean} and
-\file{FiniteFreeCurves/Convolution/Def.lean}; the import direction between the main library and
-the subprojects is explained in \cref{ssec:intro-subprojects}. The declaration is placed in the
-namespace \lean{FiniteFree}, so that consumers see it under the name planned here; the internal
-lemmas of the subproject live in the namespace \lean{Walsh}.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Split.lean}
+noncomputable def splitLocus (α β : Fin n → ℝ) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) :=
+  Submodule.span ℝ {(1, 0), (0, 1), (Fintype.balance α, Fintype.balance β)}
+-- ⋯
+theorem mem_splitLocus_iff (u v : Fin n → ℝ) :
+    (u, v) ∈ splitLocus α β ↔
+      ∃ a b c : ℝ, u = a • 1 + c • Fintype.balance α ∧ v = b • 1 + c • Fintype.balance β := by
+\end{leanexcerpt}
 
-Both degrees are required to equal $n$. The convolution $\ffc$ is defined for any two polynomials
-of degree at most $n$, and the proof given here needs the degrees to be exactly $n$ so that $p$
-and $q$ are, up to constants, root polynomials $P_{\alpha}$, $P_{\beta}$ with $n$ roots each (a
-polynomial of lower degree is the convolution partner of a polynomial with roots at infinity).
-The first draft also required $p$ and $q$ to be monic, as the paper does; the hypothesis was
-dropped when the theorem was proved, following the rule that a statement keeps only the
-hypotheses it needs: a nonzero constant factor changes neither the roots nor, by bilinearity
-(Milestone~\ms{ms:conv-algebra}), the convolution up to the same factor, so the general case
-reduces to root vectors through \lean{leadingCoeff_smul_rootPoly_sortedRoots}
-(Milestone~\ms{ms:sortedroots}). The root-vector form ``$\exists\gamma$,
-$P_{\alpha}\ffc P_{\beta}=P_{\gamma}$'' is a corollary (Milestone~\ms{ms:conv-realrooted}), not the
-interface, because the polynomial form is what \cref{prop:hw-hyperbolic} consumes. The
-subproject's internal proof goes through root vectors (\lean{Walsh.realRooted_rootPoly_conv}),
-which is why the internal lemma is displayed alongside.
-\end{leannote}
+The definition makes sense for all $\alpha,\beta$; only the theorem that identifies $\Lsplit$
+with the set of splitting directions needs simplicity. The curve of a direction in $\Lsplit$
+can be computed outright.
+
+\begin{proposition}[The curve of a split direction; \paper{eq.~(46)}]\label{prop:split-explicit}
+Let $\alpha,\beta\in\R^n$, $a,b,c\in\R$, and $\gamma=\Omega(\alpha,\beta)$. For the direction
+$w=(a\one+c\cen\alpha)\oplus(b\one+c\cen\beta)$,
+\[
+  h_w(x,y,t)=\prod_{i=1}^n\bigl(x-y\gamma_i-t\,(a+b+c\,\cen\gamma_i)\bigr).
+\]
+In particular $h_w$ splits into $n$ real lines, for every $w\in\Lsplit$.
+\end{proposition}
+
+\begin{proof}
+For a root vector $\rho$ and numbers $p,y,t$ we have
+\[
+  y\rho+t\,(p\one+c\cen\rho)=(y\mean\rho+tp)\one+(y+tc)\cen\rho ,
+\]
+because $\rho=\mean\rho\one+\cen\rho$. So the moving input is the dilation of $\cen\rho$ by the
+factor $s=y+tc$, translated by $y\mean\rho+tp$. Apply this to $(\rho,p)=(\alpha,a)$ and to
+$(\beta,b)$, with the same factor $s$ for both. Translation covariance
+(\cref{prop:conv-translation}) moves the two translations out of the convolution, where they
+add up to $y(\mean\alpha+\mean\beta)+t(a+b)$. Dilation covariance (\cref{prop:conv-dilation})
+moves the common factor out: $P_{s\cen\alpha}\ffc P_{s\cen\beta}$ is
+$P_{\cen\alpha}\ffc P_{\cen\beta}$ with all roots multiplied by $s$. This holds for every $s$,
+including $s=0$, because the library's dilation is \decl{Polynomial.scaleRoots}, which is
+defined for every factor (\decl{rootPoly_smul_conv}). Next,
+$P_{\cen\alpha}\ffc P_{\cen\beta}=P_{\cen\gamma}$: centering both inputs translates the output
+by $-\mean\alpha-\mean\beta$, and $\mean\gamma=\mean\alpha+\mean\beta$ because means add
+(\decl{rootMap_balance}). Altogether the roots of $h_w(\cdot,y,t)$ are
+\[
+  y\mean\gamma+t(a+b)+(y+tc)\cen\gamma_i=y\gamma_i+t\,(a+b+c\,\cen\gamma_i),\qquad i=1,\dots,n. \qedhere
+\]
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Split.lean}
+theorem curvePoly_smul_one_add_smul_balance (α β : Fin n → ℝ) (a b c y t : ℝ) :
+    curvePoly α β (a • 1 + c • Fintype.balance α) (b • 1 + c • Fintype.balance β) y t =
+      rootPoly (y • rootMap α β + t • fun i ↦ a + b + c * Fintype.balance (rootMap α β) i) := by
+-- ⋯
+theorem splitsIntoLines_curvePoly_of_mem_splitLocus {u v : Fin n → ℝ}
+    (h : (u, v) ∈ splitLocus α β) : SplitsIntoLines n (curvePoly α β u v) := by
+\end{leanexcerpt}
+
+The right-hand side is $P_{y\gamma+tz}$ with the output slopes $z_i=a+b+c\cen\gamma_i$: this is
+literally the form required by \decl{SplitsIntoLines}. The proof in Lean is one chain of
+rewrites that follows the argument above: each moving input is written as a translate
+(\decl{taylor_rootPoly}) of a dilate (\decl{scaleRoots_rootPoly}) of its centered vector;
+\decl{taylor_conv_taylor} (translation covariance) and \decl{scaleRoots_conv} (dilation
+covariance) move the translation and the dilation out of the convolution; the identity
+$P_{\cen\alpha}\ffc P_{\cen\beta}=P_{\cen\gamma}$ comes from \decl{rootMap_balance}; and the
+result is rewritten back into a single root polynomial. The paper writes the output in the
+chart $y=1$ as a vector, $\mean\gamma\one+t(a+b)\one+(1+ct)\cen\gamma$ (its eq.~(45)), which is
+the ordered output while $1+ct\ge0$ and only a listing of the roots when $1+ct<0$. As an
+identity of polynomials, the statement needs no such distinction, and the scale factor $y+tc$
+may be positive, zero or negative.
+
+\begin{remark}[A split curve is a star of lines]\label{rem:split-star}
+The shape of the split curves can be read off \cref{prop:split-explicit}. Suppose that $\gamma$
+is simple and $n\ge2$ (this holds when $\alpha$ is simple, by \cref{cor:fujie-simple}). The lines
+$\ell_i=\{x=y\gamma_i+t(a+b+c\cen\gamma_i)\}$ of the projective plane are then pairwise distinct,
+and they all pass through the point
+\[
+  p_w=[\,a+b-c\mean\gamma:-c:1\,]\in\PP^2(\R),
+\]
+since at $y=-c$, $t=1$ the right-hand side is $-c\gamma_i+a+b+c\cen\gamma_i=a+b-c\mean\gamma$
+for every $i$. So a split curve is a configuration of $n$ distinct concurrent real lines. If
+$c\ne0$, the point $p_w$ lies in the chart $y=1$, at the time $t_0=-1/c$: this is the common
+collapse time of \cref{lem:split-rigidity}, and the right panel of \cref{fig:split-collapse} shows it for
+$a=1$, $b=0$, $c=-\frac12$. If $c=0$ the direction is a pure translation, the output lines are
+parallel with slope $a+b$, and $p_w=[a+b:0:1]$ lies on the line $y=0$ at infinity; there the
+collision parameter is $[y:t]=[0:1]$, as in \cref{ssec:split-collision}. The library does not
+state this remark separately; it is used here only to explain the pictures.
+\end{remark}

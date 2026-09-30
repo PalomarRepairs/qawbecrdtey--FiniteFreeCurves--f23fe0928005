@@ -1,0 +1,68 @@
+\subsection{Theorem 1.5: the two equality cases coincide}\label{ssec:equality-main}
+
+The Stam equality (\cref{thm:equality-stam}) and the entropy-power equality
+(\cref{thm:equality-epi}) have the same answer. That is the content of the paper's main
+equality theorem.
+
+\begin{theorem}[Hermite equality; \paper{Theorem~1.5}]\label{thm:equality-main}
+Let $n\ge2$ and let $\alpha,\beta\in\R^n$ have pairwise distinct coordinates. The following are
+equivalent:
+\begin{enumerate}
+  \item equality in the Stam inequality:
+    $1/\Fisher(\Omega(\alpha,\beta))=1/\Fisher(\alpha)+1/\Fisher(\beta)$;
+  \item equality in the entropy-power inequality:
+    $\Npow(\Omega(\alpha,\beta))=\Npow(\alpha)+\Npow(\beta)$;
+  \item $\alpha$ and $\beta$ are Hermite root vectors of positive parameters $\tau_\alpha$ and
+    $\tau_\beta$, that is, $P_\alpha$ and $P_\beta$ are independently translated and positively
+    scaled copies of $\He_n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)$\iff$(3) is \cref{thm:equality-stam} and (2)$\iff$(3) is \cref{thm:equality-epi}.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/EntropyPower.lean}
+theorem invFisher_eq_iff_entropyPower_eq (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    invFisher (rootMap α β) = invFisher α + invFisher β ↔
+      entropyPower (rootMap α β) = entropyPower α + entropyPower β :=
+\end{leanexcerpt}
+
+\noindent The library states Theorem~1.5 as three theorems: the two classifications
+\decl{stam_eq_iff} and \decl{entropyPower_eq_iff}, and the equivalence
+\decl{invFisher_eq_iff_entropyPower_eq}, which is what the theorem says beyond them and is
+proved in one line from the two. The Comparator check restates all three among its headline
+theorems and replays their proofs in an independent kernel (\cref{sec:lean-trust}).
+
+\paragraph{Remarks on the statement.}
+\begin{itemize}
+  \item \emph{Independent scales.} The two Hermite parameters are unrelated, unlike in
+    \cref{cor:equality-fisher,thm:equality-concavity}, where they must agree. In the Stam half
+    the constraint of \cref{prop:equality-weighted} is vacuous at the optimal weights; in the
+    entropy half it is absorbed by the two separate normalizations of the proof of
+    \cref{thm:equality-epi}. In both cases the common-parameter condition belongs to an
+    intermediate, weighted statement, not to the final one.
+  \item \emph{Simple inputs.} Both classifications are about simple inputs, and they have to
+    be. If $\Npow$ is extended by zero to repeated roots, then $P_0=x^n$ is the unit of
+    $\ffc$, so $\Npow(\Omega(0,\beta))=\Npow(\beta)=\Npow(0)+\Npow(\beta)$ for every $\beta$: at
+    the boundary there are equality cases that are not Hermite, as the paper notes after
+    Theorem~1.5. The same holds for the Stam inequality with $1/\Fisher=0$ at repeated roots.
+  \item \emph{Degree two.} Every simple quadratic is Hermite (\cref{ex:equality-low-degree}),
+    so in degree two the theorem says that both inequalities are always equalities for simple
+    inputs. Degree three is the first degree with content; \cref{ex:equality-stam-cubic} proves
+    the Stam half there by hand.
+  \item \emph{Gribinski's conjecture.} The paper observes that the entropy-power half settles
+    the uniqueness part of a conjecture of Gribinski \cite[Conjecture~1]{Gri19} on the locus of
+    simple roots. The library does not state Gribinski's conjecture; what it proves is the
+    classification \decl{entropyPower_eq_iff} on which the paper's observation rests.
+\end{itemize}
+
+\paragraph{Where the hypotheses are used.} Every equality statement of the chapter assumes
+$n\ge2$ and simple inputs, as the paper does. Simplicity is essential, by the boundary equality
+above. The degree hypothesis enters the proofs where the sum rule $\binom n2>0$ and
+$\norm{\cen\alpha}^2>0$ are needed (\cref{prop:equality-weighted}), where Fisher informations are
+compared through the factor $4/(n(n-1)^2)$, and in the entropy-power inequality, where it is
+genuinely needed (\cref{ssec:equality-epi}). The inequalities \eqref{eq:equality-53} and
+\eqref{eq:equality-56} carry no hypothesis on $n$, since below degree two all Fisher informations
+and entropies vanish.

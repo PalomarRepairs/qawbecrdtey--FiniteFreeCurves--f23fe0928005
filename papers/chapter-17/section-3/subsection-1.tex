@@ -1,0 +1,134 @@
+\subsection{The Gaussian moment functional}\label{ssec:outlook-gauss}
+
+\begin{background}{Gaussian quadrature}
+Let $\mu$ be a probability measure on $\R$ with all moments, and let $p_0,p_1,\dots$ be monic
+polynomials, $\deg p_k=k$, orthogonal in $L^2(\mu)$. Then $p_n$ has $n$ simple real roots
+$x_1<\dots<x_n$, and there are positive weights $\omega_1,\dots,\omega_n$ such that
+\[
+  \int p\,d\mu=\sum_{i=1}^n\omega_i\,p(x_i)\qquad\text{for every polynomial $p$ of degree $\le2n-1$.}
+\]
+The classical proof divides $p$ by $p_n$: the quotient has degree $<n$ and is orthogonal to $p_n$,
+and the remainder, of degree $<n$, is integrated exactly by the interpolatory rule at the $n$
+nodes. For the centered Gaussian of variance $\tau$ the orthogonal polynomials are the Hermite
+polynomials $H_{k,\tau}$, and the rule is \emph{Gauss--Hermite quadrature}. See
+\cite[Chapter~III]{Sze75}.
+\end{background}
+
+Mathlib has no Gaussian quadrature (its one quadrature rule is the trapezoidal rule) and does not
+state the orthogonality of its Hermite polynomials \lean{Polynomial.hermite}. The library therefore builds both, and it builds them without measure
+theory, by replacing the Gaussian integral by a linear functional on polynomials that is defined
+through the heat operator of \cref{def:hermite-heatop}. Recall that
+$e^{-(\sigma/2)\partial^2}=\sum_{k\ge0}\frac{(-\sigma/2)^k}{k!}\partial^{2k}$ is a finite sum on each
+polynomial, that the library's \decl{heatOp} truncates it after the term $k=N$, which changes
+nothing on polynomials of degree $\le2N+1$, and that $H_{n,\tau}=e^{-(\tau/2)\partial^2}x^n$.
+
+\begin{definition}[The Gaussian moment functional]\label{def:outlook-gauss}
+Let $K$ be a field of characteristic zero and $\tau\in K$. For $p\in K[x]$ put
+\[
+  \mathcal L_\tau(p)=\bigl(e^{(\tau/2)\partial^2}p\bigr)(0),
+\]
+the \emph{inverse} heat operator applied to $p$ and evaluated at the origin.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+noncomputable def gaussExpect (τ : K) (p : K[X]) : K := (heatOp p.natDegree (-τ) p).eval 0
+\end{leanexcerpt}
+
+The truncation index \lean{p.natDegree} is always large enough, and
+\decl{gaussExpect_eq_eval_heatOp} says that every index $N$ with $\deg p\le2N+1$ gives the same
+value. That is what makes $\mathcal L_\tau$ linear with no hypothesis on degrees: to add $p$ and $q$,
+evaluate all three terms with one common index (\decl{gaussExpect_add},
+\decl{gaussExpect_smul}). On constants $\mathcal L_\tau(c)=c$ (\decl{gaussExpect_C}).
+
+\paragraph{Why this is the Gaussian integral.}
+On a monomial, only the term with $2k=m$ of $e^{(\tau/2)\partial^2}x^m$ survives at $x=0$:
+\[
+  \mathcal L_\tau(x^{2k})=\frac{(\tau/2)^k}{k!}\,(2k)!=(2k-1)(2k-3)\cdots3\cdot1\cdot\tau^k,
+  \qquad\mathcal L_\tau(x^{2k+1})=0 .
+\]
+These are the moments of the centered Gaussian of variance $\tau$: $\mathcal L_\tau(x^2)=\tau$,
+$\mathcal L_\tau(x^4)=3\tau^2$, $\mathcal L_\tau(x^6)=15\tau^3$. So for real $\tau>0$,
+$\mathcal L_\tau(p)=\int p\,d\gamma_\tau$ with $\gamma_\tau$ the Gaussian measure of variance $\tau$.
+Nothing below uses this identification. The functional makes sense over any field of
+characteristic zero and for any $\tau$, including $\tau=0$ (where $\mathcal L_0(p)=p(0)$) and
+$\tau<0$.
+
+\paragraph{Integration by parts.}
+The one analytic property of the Gaussian that the argument needs is Gaussian integration by
+parts, $\int xp(x)\,d\gamma_\tau=\tau\int p'\,d\gamma_\tau$. For $\mathcal L_\tau$ it is an identity of
+differential operators.
+
+\begin{lemma}[Integration by parts]\label{lem:outlook-ibp}
+$\mathcal L_\tau(xp)=\tau\,\mathcal L_\tau(p')$ for every $p\in K[x]$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+theorem gaussExpect_X_mul (τ : K) (p : K[X]) :
+    gaussExpect τ (X * p) = τ * gaussExpect τ (derivative p) :=
+\end{leanexcerpt}
+
+\begin{proof}
+Since $[\partial^{2k},x]=2k\,\partial^{2k-1}$, the heat operator satisfies the commutation rule
+$e^{-(\sigma/2)\partial^2}(xp)=x\,e^{-(\sigma/2)\partial^2}p-\sigma\,\partial\,e^{-(\sigma/2)\partial^2}p$
+(\decl{heatOp_X_mul}). Take $\sigma=-\tau$ and evaluate at $0$: the first term dies, and $\partial$
+commutes with the heat operator, so what remains is $\tau\,(e^{(\tau/2)\partial^2}p')(0)=\tau\mathcal L_\tau(p')$.
+\end{proof}
+
+\paragraph{Orthogonality of the Hermite polynomials.}
+
+\begin{lemma}\label{lem:outlook-gauss-hermite}
+$\mathcal L_\tau(H_{k,\tau})=1$ if $k=0$ and $0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+By the exponential law of the heat operator (\decl{heatOp_heatOp}),
+$e^{(\tau/2)\partial^2}H_{k,\tau}=e^{(\tau/2)\partial^2}e^{-(\tau/2)\partial^2}x^k=x^k$, and
+$x^k$ vanishes at $0$ unless $k=0$ (\decl{gaussExpect_heatPoly}).
+\end{proof}
+
+\begin{theorem}[Hermite orthogonality]\label{thm:outlook-orth}
+For all $a,b\in\N$ and $\tau\in K$,
+\[
+  \mathcal L_\tau(H_{a,\tau}H_{b,\tau})=\begin{cases}a!\,\tau^a,&a=b,\\0,&a\ne b.\end{cases}
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+theorem gaussExpect_heatPoly_mul_heatPoly (τ : K) (a b : ℕ) :
+    gaussExpect τ (heatPoly a τ * heatPoly b τ) =
+      if a = b then (a.factorial : K) * τ ^ a else 0 :=
+\end{leanexcerpt}
+
+\begin{proof}
+Induction on $a$, for all $b$ at once. For $a=0$, $H_{0,\tau}=1$ and the claim is
+\cref{lem:outlook-gauss-hermite}. For the step we use the recursion
+$H_{a+1,\tau}=xH_{a,\tau}-\tau H_{a,\tau}'$ (\decl{heatPoly_succ}) and integration by parts:
+\[
+  \mathcal L_\tau(H_{a+1,\tau}H_{b,\tau})
+  =\tau\,\mathcal L_\tau\bigl((H_{a,\tau}H_{b,\tau})'\bigr)-\tau\,\mathcal L_\tau(H_{a,\tau}'H_{b,\tau})
+  =\tau\,\mathcal L_\tau(H_{a,\tau}H_{b,\tau}') .
+\]
+If $b=0$ then $H_{b,\tau}'=0$ and both sides of the claim vanish. If $b=b'+1$, the Appell property
+$H_{b'+1,\tau}'=(b'+1)H_{b',\tau}$ (\decl{derivative_heatPoly}) and the induction hypothesis give
+$\tau(b'+1)\,\mathcal L_\tau(H_{a,\tau}H_{b',\tau})=\tau(b'+1)\,\delta_{a,b'}\,a!\,\tau^a$, which is
+$(a+1)!\,\tau^{a+1}$ if $a+1=b$ and $0$ otherwise.
+\end{proof}
+
+The proof uses neither the three-term recurrence of the Hermite polynomials nor any positivity; it
+holds for every $\tau$ over every field of characteristic zero. For example, with
+$H_{1,\tau}=x$ and $H_{2,\tau}=x^2-\tau$,
+\[
+  \mathcal L_\tau(H_{2,\tau}^2)=\mathcal L_\tau(x^4)-2\tau\mathcal L_\tau(x^2)+\tau^2=3\tau^2-2\tau^2+\tau^2=2\tau^2,
+  \qquad \mathcal L_\tau(H_{1,\tau}H_{2,\tau})=\mathcal L_\tau(x^3-\tau x)=0 .
+\]
+
+\paragraph{Orthogonality to lower degrees.}
+Since $H_{k,\tau}$ is monic of degree $k$, the polynomials $H_{0,\tau},\dots,H_{d-1,\tau}$ are a basis
+of the polynomials of degree $<d$: subtract the right multiple of $H_{d-1,\tau}$ to kill the top
+coefficient and induct (\decl{exists_sum_heatPoly}). Expanding in this basis and applying
+\cref{thm:outlook-orth} term by term gives the form of orthogonality that the quadrature rule
+uses.
+
+\begin{corollary}\label{cor:outlook-lower}
+If $\deg q<n$, then $\mathcal L_\tau(q\,H_{n,\tau})=0$ (\decl{gaussExpect_mul_heatPoly}).
+\end{corollary}

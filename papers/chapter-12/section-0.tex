@@ -1,0 +1,66 @@
+% Chapter 12 overview: the split classification (paper Lemmas 3.3-3.4, Theorem 1.2,
+% Corollary 1.3, Remark 1.4).
+
+Fix two root vectors $\alpha,\beta\in\R^n$ and a direction $w=u\oplus v\in\R^{2n}$. Moving the
+inputs along the straight lines $\alpha+tu$ and $\beta+tv$ moves the $n$ output roots of
+$P_{\alpha+tu}\ffc P_{\beta+tv}$, and the finite free curve $h_w$ of \cref{ch:curve} records
+this motion for all times at once. In general the output roots move along curved paths. This
+chapter asks when they move along straight lines --- equivalently, when the ternary form $h_w$ is
+a product of $n$ real linear forms, when the curve $C_w$ \emph{splits} into $n$ real lines.
+
+Two kinds of motion obviously have this property. Translating one input translates the output
+by the same amount, so translating the two inputs at speeds $a$ and $b$ moves every output root
+at speed $a+b$. And dilating both inputs about their means by one common factor dilates the
+output about its mean by that factor. The main theorem of the chapter, the paper's
+Theorem~1.2, says that for simple inputs there is nothing else: $h_{u\oplus v}$ splits if and
+only if
+\[
+  u=a\one+c\,\cen\alpha,\qquad v=b\one+c\,\cen\beta\qquad\text{for some }a,b,c\in\R,
+\]
+where $\one$ is the all-ones vector and $\cen\alpha=\alpha-\mean\alpha\one$ the centered vector.
+The splitting directions therefore form a subspace $\Lsplit\subseteq\R^{2n}$, the \emph{split
+locus}, whose dimension is three in every degree $n\ge2$, however large --- although $2n$ input
+velocities offer a great many ways for $n$ output lines to meet.
+
+The proof is an incidence argument about lines in the plane of time and root position, with
+two inputs from earlier chapters. Fujie's theorem (\cref{ch:fujie}) says that a repeated output
+root needs a massive coincidence among the input roots; counting such coincidences shows that
+the output roots of a simple pair can collide at no more than one parameter
+(\cref{sec:split-lemmas}, the paper's Lemma~3.3). Output lines that are not all parallel must
+therefore all pass through one point at that one time, and variance additivity
+(\cref{thm:conv-moments}) makes both inputs collapse to a point there as well (the paper's
+Lemma~3.4); when the output lines are parallel, the same additivity forces both inputs to be
+translated rigidly. The classification follows in \cref{sec:split-thm}, together with the
+dimension count and the reason why \emph{both} inputs must be simple (the paper's Remark~1.4).
+
+In \cref{sec:split-singular} we turn to the Jacobian $J=D\Omega(\alpha,\beta)$ of the root map.
+On the separately centered space $\Vsp$ it is a contraction (\cref{cor:defect-stam}), and the
+paper's Corollary~1.3 says that it preserves the norm exactly along one line, spanned by the
+radial direction $\cen\alpha\oplus\cen\beta$. The proof combines the classification with the
+matrix defect of \cref{ch:defect}: a norm-preserving direction has zero defect, so its curve
+splits, so it lies in the split locus.
+
+A feature of the formalization deserves notice from the start. The paper proves its Theorem~1.2
+with the help of its Theorem~1.1, the matrix defect, which rests on the Helton--Vinnikov theorem.
+The library's proof uses neither: the one step for which the paper invokes the defect is
+replaced by variance additivity (\cref{ssec:split-variance}), so the classification of split
+curves rests only on Walsh's and Fujie's theorems and on elementary facts about lines. The
+defect, and with it the Helton--Vinnikov theorem, enters only in \cref{sec:split-singular}.
+
+\paragraph{What the chapter uses.} The curve polynomial $h_w$ and the predicate ``splits into
+lines'' (\cref{def:curve-hw,def:curve-split}); the variance of a root vector
+(\cref{def:poly-variance}); translation and dilation covariance of $\ffc$ and the addition of
+means and variances (\cref{prop:conv-translation,prop:conv-dilation,thm:conv-moments}); Fujie's
+theorem in the two forms of \cref{cor:fujie-simple,cor:fujie-blocks}; and, for the last section,
+the root map, its Jacobian and the space $\Vsp$ (\cref{def:rootmap,def:rootmap-jacobian,def:rootmap-V})
+and the defect (\cref{thm:defect,thm:defect-zero}). The Lean code is in four files:
+\file{FiniteFreeCurves/Curve/Collision.lean} (\paper{Lemma 3.3}),
+\file{FiniteFreeCurves/Curve/Rigidity.lean} (\paper{Lemma 3.4}),
+\file{FiniteFreeCurves/Curve/Split.lean} (\paper{Theorem 1.2}) and
+\file{FiniteFreeCurves/Curve/SingularDirection.lean} (\paper{Corollary 1.3}).
+
+\paragraph{Where it is used.} \Cref{cor:split-singular} is the engine of the Hermite equality theorem
+(\cref{ch:equality}): equality in the Stam inequality makes the weighted score direction
+norm-preserving, hence radial. \Cref{lem:split-collision} is the reason why a finite free curve has at most one
+singular real fiber (\cref{ch:geometry}), and the split locus is the set from which
+\cref{ch:outlook} measures distances.

@@ -1,0 +1,36 @@
+% Chapter 19 overview: trace forms, codifferents and orthonormal bases.
+
+This chapter proves the linear algebra of Hanselka's argument --- steps~2 to~4 of the plan in
+\cref{ssec:hv-reduction-obstructions}. Its end product is the conditional theorem
+\cref{thm:hv-conditional}: \emph{if the codifferent of the normalized curve is $cI^2$ for a
+fractional ideal $I$, and the scaled trace form $\Tr(abc)$ on $I$ is nonnegative at one real
+point, then $f$ is the characteristic polynomial of a symmetric matrix over $\R[x]$.} What remains
+after it is to produce $c$ and $I$ with the positivity, which is the business of
+\cref{ch:hv-laurent,ch:hv-assembly}.
+
+The chapter has six sections, each a classical piece of algebra.
+\begin{itemize}
+  \item \Cref{sec:hv-trace-formula}: the trace of an algebra $R[t]/(f)$, and the trace formula
+    $\Tr(g)=\sum_zg(z)$, the sum over the roots of $f$ with multiplicity.
+  \item \Cref{sec:hv-trace-sylvester}: Sylvester's theorem, which reads the signature of the
+    trace form of $\R[t]/(f)$ off the complex roots of $f$; in particular the trace form is
+    positive semidefinite exactly when $f$ is real-rooted (Hanselka's Lemma~1.1 and
+    Corollary~3.1).
+  \item \Cref{sec:hv-trace-codifferent}: the field $L$ of the curve, the ring $B$ of the
+    normalized curve, which is a Dedekind domain, its fractional ideals, and the codifferent
+    $\Delta$ and the different of $B$ over $\R[x]$.
+  \item \Cref{sec:hv-trace-bender}: dual lattices, and Bender's lemma, which says when the scaled
+    trace form $\Tr(abc)$ is unimodular on a fractional ideal (Hanselka's Lemma~2.1).
+  \item \Cref{sec:hv-trace-harder}: the theorem of Harder and Djoković, which replaces
+    Gram--Schmidt over $\R[x]$, with a complete proof (Hanselka's Theorem~1.2).
+  \item \Cref{sec:hv-trace-matrix}: the matrix of multiplication by $\bar t$ in an orthonormal
+    basis, and the conditional theorem.
+\end{itemize}
+
+We use the notation of \cref{sec:hv-plan}: $A=\R[x]$, $K=\R(x)$, $f\in A[t]$ monic of degree $n$
+and irreducible over $K$, $L=K[t]/(f)$, $\bar t$ the class of $t$ in $L$. Background from
+commutative algebra --- integral closures, Dedekind domains, the different --- is recalled in
+boxes with textbook references; the arguments specific to the proof are given in full. The
+running example $f=t^2-x^2-1$ accompanies every section, and at the end of the chapter it produces
+the matrix $\bigl(\begin{smallmatrix}x&1\\1&-x\end{smallmatrix}\bigr)$ of
+\cref{ex:hv-reduction-lorentz-matrix}.

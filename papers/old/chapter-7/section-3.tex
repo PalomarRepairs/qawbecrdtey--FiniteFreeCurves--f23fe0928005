@@ -1,0 +1,86 @@
+\section{Corollary 1.3: the unit singular direction}\label{sec:split-cor13}
+
+\begin{corollary}[Paper Corollary 1.3]\label{cor:unit-direction}
+Let $\alpha,\beta\in\R^n$ be simple and $J=D\Omega(\alpha,\beta)$. The restriction $J|_{\Vsp}$ has
+operator norm $1$, and its singular value $1$ is simple:
+\[
+  \ker\bigl(I_{\Vsp}-(J|_{\Vsp})^*(J|_{\Vsp})\bigr)=\operatorname{span}\{\cen\alpha\oplus\cen\beta\}.
+\]
+\end{corollary}
+
+\begin{proof}
+Differentiating \eqref{eq:46} at $t=0$ with $a=b=0$, $c=1$ gives
+$J(\cen\alpha\oplus\cen\beta)=\cen\gamma$, and variance additivity gives
+$\norm{\cen\gamma}^2=\norm{\cen\alpha}^2+\norm{\cen\beta}^2$; so the radial direction is
+norm-preserving and $1$ is a singular value. Contraction on $\Vsp$ is \cref{cor:stam}(1). If
+$w\in\Vsp$ satisfies $\norm{Jw}=\norm w$, then the defect vanishes, \cref{thm:defect} makes $h_w$
+split, and \cref{thm:split} puts $w\in\Lsplit\cap\Vsp=\operatorname{span}\{\cen\alpha\oplus\cen\beta\}$.
+\end{proof}
+
+The kernel formulation and the ``norm equality'' formulation are equivalent because
+$I-J^*J$ is positive semidefinite on $\Vsp$ (by contraction), and for a positive semidefinite
+operator $T$, $\ip{Tw}{w}=0$ forces $Tw=0$. The Lean statement uses the norm-equality form, which
+avoids defining the adjoint of a restricted map.
+
+\begin{milestone}[label=ms:cor13]{Corollary 1.3}{FiniteFreeCurves/Curve/SingularDirection.lean}
+\begin{lstlisting}
+/-- Paper eq. (47): the radial direction maps to the radial direction. -/
+theorem jacobian_balance (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    jacobian α β (Fintype.balance α, Fintype.balance β) = Fintype.balance (rootMap α β)
+/-- Paper Corollary 1.3, first assertion: eq. (47) followed by eq. (48). -/
+theorem sum_sq_jacobian_balance (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ∑ i, jacobian α β (Fintype.balance α, Fintype.balance β) i ^ 2 =
+      ∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2
+
+/-- Paper Corollary 1.3: on `𝒱`, norm is preserved exactly on the radial line. -/
+theorem sum_sq_jacobian_eq_iff (hα : Function.Injective α) (hβ : Function.Injective β)
+    {u v : Fin n → ℝ} (hw : (u, v) ∈ separatelyCentered n) :
+    ∑ i, jacobian α β (u, v) i ^ 2 = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 ↔
+      ∃ c : ℝ, (u, v) = c • (Fintype.balance α, Fintype.balance β)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:defect-split}, \ms{ms:stam}, \ms{ms:split}, \ms{ms:splitlocus},
+\ms{ms:conv-additivity}.}\\
+\statusdone{all of it, in \file{FiniteFreeCurves/Curve/SingularDirection.lean}, and
+\emph{unconditional} --- \lean{#print axioms} reports no \lean{sorryAx} for any declaration of
+the file. It did until \file{records/20260921_131407} (H6): \lean{sum_sq_jacobian_eq_iff} used
+\cref{thm:hv} in its forward direction, through \lean{defect_eq_zero_iff}, which now rests on
+the \emph{Hermitian} Helton--Vinnikov theorem instead, and that one is
+proved}{records/20260919_154912}
+\end{milestone}
+
+\begin{leannote}
+The two halves are proved separately because only one of them needed the assumption while it
+stood, and the split was visible in \lean{#print axioms}.
+
+Paper eq.~(47) is the derivative at $t=0$ of eq.~\eqref{eq:46} with $a=b=0$, $c=1$, where
+the output roots are $\gamma_i+t\cen\gamma_i=\mean\gamma+(1+t)\cen\gamma_i$. That expression is
+increasing in $i$ for every $t>-1$, so it \emph{is} the ordered root vector there and not merely
+a listing of the roots --- which is what makes it legitimate to differentiate
+$\Omega(\alpha+t\cen\alpha,\beta+t\cen\beta)$ coordinatewise. The formal proof therefore proves
+the identity of vectors on $t>-1$, an open neighbourhood of $0$, and finishes with
+\lean{HasDerivAt.congr_of_eventuallyEq} and \lean{HasDerivAt.unique} against the chain rule for
+$t\mapsto(\alpha+t\cen\alpha,\beta+t\cen\beta)$ --- the same shape as \lean{diag_eq_jacobian}
+in \cref{ssec:defect-lean}. Paper eq.~(48) is then
+\lean{sum_sq_balance_sortedRoots_conv} (Milestone~\ms{ms:conv-additivity}).
+
+The forward direction of the corollary needs no separate contraction argument: norm equality
+plus $\mean u=0$ makes the defect $\norm w^2-\norm{Jw}^2+2n\mean u\,\mean v$ vanish outright,
+so \lean{defect_eq_zero_iff} applies and \cref{thm:split} puts $w$ in
+$\Lsplit\cap\Vsp$, which is the radial line by \lean{splitLocus_inf_separatelyCentered}. What
+\cref{cor:stam}(1) contributes is the word ``norm'': it is the inequality that turns ``equality
+holds exactly on the radial line'' into ``the operator norm is $1$''.
+
+No hypothesis on $n$. For $n\le1$ the space $\Vsp$ is $\{0\}$ and both sides hold, with $c=0$;
+$n=0$ is the one case that needs a word in the proof, since there the argument
+``$\sum_iu_i=na=0$, so $a=0$'' is empty, and it is dispatched by the vectors being unique.
+Both simplicity hypotheses are needed, and paper Remark~1.4 says why.
+\end{leannote}
+
+\begin{remark}[Paper Remark 1.4]
+Both simplicity hypotheses are needed for the classification, though only the output's for the
+identity. If $P_{\beta}=x^n$, the output is $P_{\alpha}$ and every centered direction $u\oplus0$
+preserves norm, a space of dimension $n-1$. This example is a useful sanity test for the Lean
+development: \lean{sum_sq_jacobian_eq_iff} must fail to apply because $\beta=0$ is not injective.
+Indeed for $\beta=0$ the fiber is $h_{u\oplus0}(\cdot,y,t)=P_{y\alpha+tu}\ffc x^n=P_{y\alpha+tu}$,
+which splits for \emph{every} $u$, so \cref{thm:split} is false without $\beta$ simple.
+\end{remark}

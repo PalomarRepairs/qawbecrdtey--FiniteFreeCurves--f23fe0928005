@@ -11,10 +11,9 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Root vectors and the polynomial `P_α`
 
-For a root vector `α : Fin n → ℝ` the paper's equation (22) defines
-`P_α(x) = ∏ᵢ (x - αᵢ)`; here it is `FiniteFree.rootPoly α` (book, §2.2.1). The inverse
-operation, reading off the increasingly ordered roots of a real-rooted polynomial as a vector,
-is `FiniteFree.sortedRoots n p` (book, §2.2.2).
+For a root vector `α : Fin n → ℝ` the paper defines `P_α(x) = ∏ᵢ (x - αᵢ)`; here it is
+`FiniteFree.rootPoly α` (book, ch. 3). The inverse operation, reading off the increasingly
+ordered roots of a real-rooted polynomial as a vector, is `FiniteFree.sortedRoots n p`.
 
 `rootPoly` is defined over an arbitrary commutative ring `R`, not just `ℝ`, and its purely
 algebraic properties (monic, degree, roots, evaluation, permutation invariance, behaviour under
@@ -43,7 +42,7 @@ section CommRing
 
 variable {R : Type*} [CommRing R]
 
-/-- `P_α = ∏ᵢ (X - αᵢ)`, the monic polynomial with root vector `α` (paper eq. (22)). -/
+/-- `P_α = ∏ᵢ (X - αᵢ)`, the monic polynomial with root vector `α` (paper §2). -/
 noncomputable def rootPoly (α : Fin n → R) : R[X] := ∏ i, (X - C (α i))
 
 /-- `P_α` is monic. -/

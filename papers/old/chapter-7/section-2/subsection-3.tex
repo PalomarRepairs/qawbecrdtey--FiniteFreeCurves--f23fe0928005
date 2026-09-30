@@ -1,0 +1,68 @@
+\subsection{The split locus}\label{ssec:split-locus}
+
+\begin{definition}[paper eq.~(12), (84)]\label{def:splitlocus}
+The split locus of a simple pair $\alpha,\beta$ is
+\[
+  \Lsplit=\operatorname{span}\{\one_n\oplus0,\ 0\oplus\one_n,\ \cen\alpha\oplus\cen\beta\}\subseteq\R^{2n}.
+\]
+\end{definition}
+
+\Cref{thm:split} says $\{w:h_w\text{ splits}\}=\Lsplit$. The three generators are linearly
+independent because both input variances are positive (a simple vector with $n\ge2$ coordinates
+is not constant), so $\dim\Lsplit=3$ in every degree $n\ge2$, however large; the paper's
+discussion after Theorem~1.2
+compares this with the naive expectation $2n-\binom n2$, which is negative for $n\ge6$
+(Proposition~C.1). The intersection $\Lsplit\cap\Vsp$ is the line spanned by
+$\cen\alpha\oplus\cen\beta$, the ``radial'' direction of Corollary~1.3.
+
+\begin{milestone}[label=ms:splitlocus]{The split locus}{FiniteFreeCurves/Curve/Split.lean}
+\begin{lstlisting}
+/-- The split locus `L_{α,β}` (paper eq. (12)). -/
+noncomputable def splitLocus (α β : Fin n → ℝ) :
+    Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) :=
+  Submodule.span ℝ {(1, 0), (0, 1), (Fintype.balance α, Fintype.balance β)}
+
+theorem mem_splitLocus_iff (u v : Fin n → ℝ) :
+    (u, v) ∈ splitLocus α β ↔
+      ∃ a b c : ℝ, u = a • 1 + c • Fintype.balance α ∧ v = b • 1 + c • Fintype.balance β
+theorem splitsIntoLines_curvePoly_iff_mem_splitLocus (hα : Function.Injective α)
+    (hβ : Function.Injective β) (u v : Fin n → ℝ) :
+    SplitsIntoLines n (curvePoly α β u v) ↔ (u, v) ∈ splitLocus α β
+theorem finrank_splitLocus (hn : 2 ≤ n) (hα : Function.Injective α) (β : Fin n → ℝ) :
+    Module.finrank ℝ (splitLocus α β) = 3
+
+-- in `FiniteFreeCurves/Curve/SingularDirection.lean`, where `𝒱` is in scope
+theorem splitLocus_inf_separatelyCentered (α β : Fin n → ℝ) :
+    splitLocus α β ⊓ separatelyCentered n =
+      Submodule.span ℝ {(Fintype.balance α, Fintype.balance β)}
+\end{lstlisting}
+\deps{Milestone~\ms{ms:split}, \ms{ms:statistics} (for
+\lean{balance_ne_zero_of_injective}), \ms{ms:transport} (for \lean{separatelyCentered}).}\\
+\statusdone{all five, the first four in \file{FiniteFreeCurves/Curve/Split.lean} and the last in
+\file{FiniteFreeCurves/Curve/SingularDirection.lean}; unconditional}{records/20260919_154912}
+\end{milestone}
+
+\begin{leannote}
+Two hypotheses of the planned statements turned out not to be needed.
+
+\lean{finrank_splitLocus} does not need $\beta$ simple. The three generators are independent as
+soon as $\cen\alpha\ne0$: summing coordinates in the first component of a vanishing combination
+$a(\one\oplus0)+b(0\oplus\one)+c(\cen\alpha\oplus\cen\beta)=0$ gives $na=0$, then
+$c\,\cen\alpha=0$ gives $c=0$ because a simple vector of length $n\ge2$ is not constant
+(\lean{balance_ne_zero_of_injective}), and then $b=0$. The paper's ``both input variances are
+positive'' is what makes $\Lsplit$ the split locus, by \cref{thm:split}; one of the two is what
+makes it three-dimensional.
+
+\lean{splitLocus_inf_separatelyCentered} needs nothing, not even $n\ge1$: a velocity of the
+split locus lies in $\Vsp$ exactly when both translation speeds vanish, since
+$\sum_i(a+c\,\cen\alpha_i)=na$, and for $n=0$ both sides are the trivial submodule. It is the
+only statement about the split locus that mentions $\Vsp$, so it lives in the module where
+$\Vsp$ is in scope; keeping \file{Curve/Split.lean} free of \file{Score/Transport.lean} is what
+keeps the classification independent of the Hermite machinery, which is the point of
+\cref{ssec:split-hvfree}.
+
+\lean{splitLocus} is a \lean{Submodule} spanned by a three-element set, so membership is
+\lean{Submodule.mem_span_insert} followed by \lean{Submodule.mem_span_pair}, and the rank is
+\lean{finrank_span_eq_card} against the \lean{Fin 3}-indexed family
+\lean{![(1, 0), (0, 1), (Fintype.balance α, Fintype.balance β)]}, whose range is that set.
+\end{leannote}

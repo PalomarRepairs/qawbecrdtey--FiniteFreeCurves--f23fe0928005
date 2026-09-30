@@ -1,68 +1,126 @@
-\subsection{Proof by splitting off one root}\label{ssec:perm-proof}
+\subsection{One root at a time: cofactors, the derivative, Vieta}\label{ssec:poly-vieta}
 
-The paper's proof goes through elementary symmetric polynomials (recalled at the end of this
-section). The formalized proof is different: an induction on $n$ that removes one root of
-$\alpha$ and one root of $\beta$ at a time, and needs neither elementary symmetric polynomials
-nor any counting of permutations. It rests on one identity, which is of independent use.
+Many arguments of the book move a single root of $P_\alpha$ and keep the others fixed, or
+differentiate $P_\alpha$ at one of its roots. Both rest on splitting off one linear factor.
 
-\begin{lemma}[root-splitting recursion]\label{lem:perm-recursion}
-Let $P$ be a polynomial of degree $\le n$, $a$ a scalar, and $\beta\in\R^{n+1}$. Write
-$Q_j=\prod_{i\ne j}(x-\beta_i)$ for the cofactors of $P_{\beta}$. Then
+\begin{lemma}[Splitting off one root]\label{lem:poly-cofactor}
+Let $R$ be a commutative ring, $\alpha\in R^{n+1}$ and $j\in\{1,\dots,n+1\}$, and let
+$\alpha^{(j)}\in R^n$ be $\alpha$ with its $j$-th coordinate deleted. Then
 \[
-  \bigl((x-a)P\bigr)\ffc[n+1]P_{\beta}
-  =\frac1{n+1}\sum_{j=1}^{n+1}\bigl(x-a-\beta_j\bigr)\,\bigl(P\ffc[n]Q_j\bigr).
+  P_\alpha=(x-\alpha_j)\,P_{\alpha^{(j)}},
 \]
+and if the $j$-th coordinate of $\alpha$ is replaced by $t\in R$, the polynomial becomes
+$(x-t)\,P_{\alpha^{(j)}}$. (Library: \decl{rootPoly_eq_X_sub_C_mul}, \decl{rootPoly_update}, and
+\decl{rootPoly_succ} for $j=1$.)
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem rootPoly_eq_X_sub_C_mul (α : Fin (n + 1) → R) (j : Fin (n + 1)) :
+    rootPoly α = (X - C (α j)) * rootPoly (α ∘ j.succAbove) :=
+-- ⋯
+theorem rootPoly_update (α : Fin (n + 1) → R) (j : Fin (n + 1)) (t : R) :
+    rootPoly (Function.update α j t) = (X - C t) * rootPoly (α ∘ j.succAbove) := by
+\end{leanexcerpt}
+
+The deleted vector $\alpha^{(j)}$ is \lean{α ∘ j.succAbove}, where
+\lean{j.succAbove : Fin n → Fin (n + 1)} is the increasing map that skips the index $j$, and
+\lean{Function.update α j t} is $\alpha$ with its $j$-th coordinate replaced by $t$. The proof
+is the splitting of a product over $n+1$ indices into the factor at $j$ and the product over the
+others (\lean{Fin.prod_univ_succAbove}). We call $P_{\alpha^{(j)}}=\prod_{k\ne j}(x-\alpha_k)$ the
+\term{cofactor} of the root $\alpha_j$ in $P_\alpha$. In the paper's notation it is the
+polynomial $p_j$, and $(x-t)p_j$ is the polynomial $f_t$ in which only the $j$-th root moves;
+both are introduced with the paper's eq.~(66), and they are the starting point of the strict
+contraction argument of \cref{ch:contraction}.
+
+\begin{departure}[label=dep:poly-degree-shift]{Degree $n+1$ instead of $n-1$}
+The paper speaks of polynomials of degree $N$, of their coefficient of $x^{N-1}$, and of cofactors
+$p_j$ of degree $N-1$. The library states such facts for vectors of length $n+1$ (or $n+2$, $n+3$):
+the paper's $N$ becomes $n+1$, its $N-1$ becomes $n$, and no subtraction appears. There are two
+reasons. Subtraction on $\N$ is truncated ($0-1=0$, \cref{sec:lean-junk}), so a statement about
+``degree $N-1$'' would carry a side condition $N\ge1$ at every use and could be silently wrong at
+$N=0$. And the index set $\{1,\dots,N\}\setminus\{j\}$ of a cofactor is a subset of \lean{Fin N},
+not a type \lean{Fin m}; for $N=n+1$ the map \lean{j.succAbove : Fin n → Fin (n + 1)} enumerates
+it directly. Nothing is lost: a statement about every degree $N\ge1$ is the statement about every
+degree $n+1$. The same convention recurs throughout the book (for instance in the derivative
+formulas of \cref{ch:conv}); we translate back to the paper's indexing in the text.
+\end{departure}
+
+Differentiating a product by the product rule gives the derivative of $P_\alpha$, and at a root
+only one term survives.
+
+\begin{lemma}[The derivative of $P_\alpha$]\label{lem:poly-derivative-rootpoly}
+For $\alpha\in R^n$,
+\[
+  P_\alpha'=\sum_{j=1}^n\ \prod_{i\ne j}(x-\alpha_i),\qquad\text{hence}\qquad
+  P_\alpha'(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j)\quad(1\le i\le n).
+\]
+There is no hypothesis on $\alpha$: if $\alpha_i$ is a repeated coordinate, both sides of the second
+identity vanish. (Library: \decl{derivative_rootPoly}, \decl{eval_derivative_rootPoly}.)
 \end{lemma}
 
 \begin{proof}
-Everything follows from the differential-operator form of \cref{ssec:conv-symbol},
-$p\ffc[n+1]q=T_q\,p$ with $T_q=\sum_k c_k\partial^k$, $c_k=\frac{(n+1-k)!}{(n+1)!}\,q_{n+1-k}$,
-and two of its consequences for $P$ of degree $\le n$:
-\begin{enumerate}[leftmargin=2em]
-\item $P\ffc[n+1]q=P\ffc[n]\hat q$ with $\hat q=q'/(n+1)$ (paper eq.~(65),
-  \cref{ssec:conv-frozen}): the term $k=n+1$ of $T_qP$ vanishes, and the remaining coefficients
-  are those of $T_{\hat q}$ in degree $n$;
-\item $(xP)\ffc[n+1]q=x\,(P\ffc[n+1]q)+P\ffc[n](q-x\hat q)$: by Leibniz,
-  $\partial^k(xP)=x\,\partial^kP+k\,\partial^{k-1}P$, and the second terms reassemble into a
-  convolution of degree $n$ whose right factor has coefficients
-  $\frac{k+1}{n+1}q_{n-k}$, which are those of $q-x\hat q$.
-\end{enumerate}
-Now take $q=P_{\beta}$. Then $q'=\sum_jQ_j$ and $q=(x-\beta_j)Q_j$ for every $j$, so
-$\hat q=\frac1{n+1}\sum_jQ_j$ and
-$q-x\hat q=\frac1{n+1}\sum_j\bigl((x-\beta_j)Q_j-xQ_j\bigr)=-\frac1{n+1}\sum_j\beta_jQ_j$.
-Expanding $(x-a)P=xP-aP$ and using (i), (ii) and bilinearity,
-\[
-  \bigl((x-a)P\bigr)\ffc[n+1]q
-  =\frac{1}{n+1}\sum_j\Bigl(x\,(P\ffc[n]Q_j)-\beta_j\,(P\ffc[n]Q_j)-a\,(P\ffc[n]Q_j)\Bigr),
-\]
-which is the claim.
+The first formula is the product rule for $n$ factors, each of derivative $1$. Evaluating at
+$\alpha_i$, every term with $j\ne i$ contains the factor $x-\alpha_i$ and vanishes.
 \end{proof}
 
-\begin{proof}[Proof of \cref{lem:perm}]
-Induction on $n$. For $n=0$ both sides are $1$. For $n+1$, write $\alpha=(\alpha_0,\alpha')$
-with $\alpha'\in\R^n$, so that $P_{\alpha}=(x-\alpha_0)P_{\alpha'}$, and decompose a permutation
-$\pi$ of $\{0,\dots,n\}$ into the image $j=\pi(0)$ and a permutation $e$ of the remaining $n$
-indices. The summand of $\pi$ factors as $(x-\alpha_0-\beta_j)$ times the summand of $e$ for
-the vectors $\alpha'$ and $\beta^{(j)}$, where $\beta^{(j)}$ is $\beta$ with the entry $j$
-removed, so that $P_{\beta^{(j)}}=Q_j$. Hence
+The number $P_\alpha'(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j)$ is nonzero exactly when $\alpha_i$
+is a simple coordinate. It is the denominator of the velocity formula for moving roots in
+\cref{sec:poly-smooth}, and it is behind the score of \cref{ch:score}.
+
+\paragraph{Vieta's formulas.}
+Expanding $P_\alpha$ expresses its coefficients through the elementary symmetric polynomials
+$e_k$ of the coordinates: the coefficient of $x^{N-k}$ in $P_\alpha$, $\alpha\in R^N$, is $(-1)^ke_k(\alpha)$.
+The moment computations of \cref{ch:conv} need the three top coefficients in terms of the
+\emph{power sums} $s_k(\alpha)=\sum_i\alpha_i^k$ instead, and the library states them in that form.
+
+\begin{proposition}[Vieta's formulas in power sums]\label{prop:poly-vieta}
+Let $R$ be a commutative ring and write $s_k=\sum_i\alpha_i^k$ and $[x^m]P$ for the coefficient of
+$x^m$ in $P$. Then
 \begin{align*}
-  \frac1{(n+1)!}\sum_{\pi}\prod_i\bigl(x-\alpha_i-\beta_{\pi(i)}\bigr)
-  &=\frac1{n+1}\sum_j(x-\alpha_0-\beta_j)\cdot\frac1{n!}\sum_e\prod_r\bigl(x-\alpha'_r-\beta^{(j)}_{e(r)}\bigr)\\
-  &=\frac1{n+1}\sum_j(x-\alpha_0-\beta_j)\bigl(P_{\alpha'}\ffc[n]Q_j\bigr)
+  [x^{N-1}]\,P_\alpha&=-s_1 &&(\alpha\in R^N,\ N\ge1),\\
+  2\,[x^{N-2}]\,P_\alpha&=s_1^2-s_2 &&(\alpha\in R^N,\ N\ge2),\\
+  -6\,[x^{N-3}]\,P_\alpha&=s_1^3-3s_1s_2+2s_3 &&(\alpha\in R^N,\ N\ge3).
 \end{align*}
-by the induction hypothesis, and this is $P_{\alpha}\ffc[n+1]P_{\beta}$ by
-\cref{lem:perm-recursion}.
+(Library: \decl{coeff_rootPoly_succ}, \decl{two_mul_coeff_rootPoly}, \decl{six_mul_coeff_rootPoly},
+stated with $N=n+1$, $n+2$, $n+3$ as in \cref{dep:poly-degree-shift}.)
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem coeff_rootPoly_succ (α : Fin (n + 1) → R) :
+    (rootPoly α).coeff n = -∑ i, α i := by
+-- ⋯
+theorem two_mul_coeff_rootPoly (α : Fin (n + 2) → R) :
+    2 * (rootPoly α).coeff n = (∑ i, α i) ^ 2 - ∑ i, α i ^ 2 := by
+-- ⋯
+theorem six_mul_coeff_rootPoly (α : Fin (n + 3) → R) :
+    -6 * (rootPoly α).coeff n =
+      (∑ i, α i) ^ 3 - 3 * (∑ i, α i) * (∑ i, α i ^ 2) + 2 * ∑ i, α i ^ 3 := by
+\end{leanexcerpt}
+
+The right-hand sides are Newton's identities $e_1=s_1$, $2e_2=s_1^2-s_2$ and
+$6e_3=s_1^3-3s_1s_2+2s_3$ in disguise. The statements are over an arbitrary commutative ring, with
+the integers $2$ and $6$ on the left rather than as denominators on the right, so that nothing
+needs to be inverted.
+
+\begin{proof}
+The first formula is Mathlib's \decl{Polynomial.prod_X_sub_C_coeff_card_pred}. We prove the second
+by induction on $N\ge2$; the third is proved the same way, using the first two for the tail. For
+$N=2$, $P_\alpha=(x-\alpha_1)(x-\alpha_2)$ has constant term $\alpha_1\alpha_2$, and
+$2\alpha_1\alpha_2=(\alpha_1+\alpha_2)^2-(\alpha_1^2+\alpha_2^2)$. For the induction step let
+$\alpha\in R^{N+1}$ and $\alpha'=(\alpha_2,\dots,\alpha_{N+1})$, with power sums $s_k'$. By
+\cref{lem:poly-cofactor}, $P_\alpha=(x-\alpha_1)P_{\alpha'}$, so
+\[
+  2\,[x^{N-1}]P_\alpha=2\,[x^{N-2}]P_{\alpha'}-2\alpha_1\,[x^{N-1}]P_{\alpha'}
+  =\bigl(s_1'^2-s_2'\bigr)+2\alpha_1s_1'
+  =(s_1'+\alpha_1)^2-(s_2'+\alpha_1^2)=s_1^2-s_2,
+\]
+using the induction hypothesis and the first formula for $\alpha'$. Nothing is divided by $2$,
+so the argument works over every commutative ring; in Lean the last two equalities are the
+tactic \lean{ring}.
 \end{proof}
 
-\paragraph{The paper's proof, for comparison.} Write $e_k$ for the $k$-th elementary symmetric
-polynomial, so that $\prod_r(x-\rho_r)=\sum_k(-1)^ke_k(\rho)x^{n-k}$ (Vieta). The signed
-coefficient of $x^{n-k}$ on the left of \cref{lem:perm} is the average over $\pi$ of
-$e_k(\alpha+\pi\beta)$, where $(\alpha+\pi\beta)_r=\alpha_r+\beta_{\pi(r)}$; expanding each
-product $\prod_{r\in S}(\alpha_r+\beta_{\pi(r)})$ over subsets $T\subseteq S$ and averaging over
-$\pi$ gives, for $\abs T=i$ and $\abs{S\setminus T}=j$, the factor $e_j(\beta)/\binom nj$ times
-$\binom{n-i}j$ choices of $S\setminus T$, and $\binom{n-i}j/\binom nj$ is the weight of
-\cref{def:conv}. Formalizing this would have required the Vieta step
-(\lean{Multiset.prod_X_sub_C_coeff}), the transitivity of $S_n$ on $j$-subsets (to see that
-$\sum_\pi\prod_{r\in R}\beta_{\pi(r)}$ depends only on $\abs R$), and a reindexing of pairs
-$(S,T)$ as pairs $(T,S\setminus T)$; the recursion above replaces all three by Mathlib's
-decomposition $S_{n+1}\simeq\{0,\dots,n\}\times S_n$.
+\begin{example}\label{ex:poly-vieta}
+For $\alpha=(2,-1,2)$ of \cref{ex:poly-rootpoly}, $s_1=3$, $s_2=9$, $s_3=15$, and
+$P_\alpha=x^3-3x^2+0\cdot x+4$. Indeed $[x^2]P_\alpha=-3=-s_1$, $2\,[x^1]P_\alpha=0=9-9$, and
+$-6\,[x^0]P_\alpha=-24=27-81+30$.
+\end{example}

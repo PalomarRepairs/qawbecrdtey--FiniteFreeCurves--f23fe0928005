@@ -1,137 +1,73 @@
-\subsection{Mean, centering, and variance}\label{ssec:poly-variance}
+\subsection{Polynomials}\label{ssec:lean-polys}
 
-For a root vector $\rho\in\R^n$ the paper writes $\mean\rho=n^{-1}\sum_i\rho_i$ for the mean,
-$\cen\rho=\rho-\mean\rho\one_n$ for the centered vector, where $\one_n$ is the all-ones vector,
-and (equation~(21))
+The type of polynomials in one variable with coefficients in a commutative ring \lean{R} is
+\lean{Polynomial R}, written \lean{R[X]} once \lean{open Polynomial} is in effect. Mathlib's
+polynomials are formal: a polynomial is its sequence of coefficients, not a function, and it is
+evaluated explicitly. The variable is \lean{X} and the constant polynomial with value
+\lean{a : R} is \lean{C a}, so $x-\alpha_i$ is \lean{X - C (α i)} and $P_\alpha$ is
+\lean{∏ i, (X - C (α i))}, as in the definition of \decl{rootPoly} in \cref{ssec:lean-types}:
+\begin{leanexample}
+open Polynomial in
+example : rootPoly (![1, 2] : Fin 2 → ℝ) = (X - C 1) * (X - C 2) := by
+  simp [rootPoly, Fin.prod_univ_two]
+\end{leanexample}
+(The prefix \lean{open Polynomial in} opens the namespace for one declaration only.)
+\Cref{tab:lean-poly} lists the operations that occur in the book. Each is a Mathlib definition
+with a large body of theorems, and the library uses them rather than defining its own versions:
+translation of the roots is \decl{Polynomial.taylor}, dilation is \decl{Polynomial.scaleRoots},
+and ``real-rooted'' is \decl{Polynomial.Splits}.
+
+\begin{longtable}{@{}p{4.4cm}p{10.9cm}@{}}
+\caption{Mathlib's operations on polynomials.}\label{tab:lean-poly}\\
+\toprule
+Lean & Meaning \\
+\midrule
+\endfirsthead
+\toprule
+Lean & Meaning \\
+\midrule
+\endhead
+\lean{p.coeff k} & the coefficient of $x^k$ \\
+\lean{p.natDegree} & the degree, a natural number; the degree of the zero polynomial is $0$ \\
+\lean{p.leadingCoeff}, \lean{p.Monic} & the coefficient of $x^{\deg p}$; the proposition that it
+  is $1$ \\
+\lean{p.eval x}, \lean{p.IsRoot a} & the value $p(x)$; the proposition $p(a)=0$ \\
+\lean{p.roots} & the multiset of roots in \lean{R}, with multiplicity (\cref{ssec:lean-sums}) \\
+\lean{p.rootMultiplicity a} & the multiplicity of $a$ as a root of $p$ ($0$ if $p(a)\ne0$, and also if $p=0$) \\
+\lean{derivative p}, \lean{derivative^[k] p} & the derivative $p'$ and the $k$-th derivative
+  $p^{(k)}$ \\
+\lean{taylor r p} & the polynomial $x\mapsto p(x+r)$, whose roots are those of $p$ moved by $-r$;
+  so translating the roots by $a$ is \lean{taylor (-a) p} \\
+\lean{p.scaleRoots c} & the polynomial whose roots are $c$ times those of $p$ (for monic
+  $p$ of degree $n$: $c^n p(x/c)$ if $c\ne0$, and $x^n$ if $c=0$) \\
+\lean{p.Splits} & $p$ is a constant times a product of monic linear factors; over $\R$: all roots
+  are real (\cref{def:poly-realrooted}) \\
+\lean{p.map f}, \lean{p.comp q} & the coefficients mapped by a ring homomorphism $f$, such as
+  $\R\to\C$; the composite $p(q(x))$ \\
+\lean{A.charpoly} & the characteristic polynomial $\det(xI-A)$ of a square matrix $A$
+  (\cref{ssec:lean-matrices}) \\
+\bottomrule
+\end{longtable}
+
+As an example of a definition written with this vocabulary, here is the finite free additive
+convolution (\cref{def:conv}), defined by the coefficient formula
 \[
-  \Var(P_{\rho})=\frac1n\sum_{i=1}^n(\rho_i-\mean\rho)^2 .
+  [x^{n-k}]\,(p\ffc q)=\sum_{i+j=k}\frac{(n-i)!\,(n-j)!}{n!\,(n-k)!}\;
+  [x^{n-i}]\,p\;[x^{n-j}]\,q ,\qquad 0\le k\le n,
 \]
-Three elementary identities are used over and over: $\sum_i\cen\rho_i=0$;
-$\norm{\rho}^2=\norm{\cen\rho}^2+n\mean\rho^2$; and $\Var(P_{\rho})=0$ if and only if all
-coordinates of $\rho$ agree. The last one is the step ``a real root vector has zero variance
-precisely when all its coordinates agree'' in the proof of Lemma~3.4, and it is where the field
-being $\R$ (a sum of squares vanishes only if every term does) enters the split classification.
+for polynomials over any field $K$:
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Def.lean}
+/-- Finite free additive convolution of degree `n`, by the coefficient formula (paper eq. (20)). -/
+noncomputable def conv (n : ℕ) (p q : K[X]) : K[X] :=
+  ∑ k ∈ range (n + 1), ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal k,
+    (convWeight K n ij.1 ij.2 * p.coeff (n - ij.1) * q.coeff (n - ij.2)) • X ^ (n - k)
 
-The first two of the three are already in Mathlib, because the mean and the centered vector are.
-Mathlib's \lean{Finset.expect} is the average of a function over a finite set, and
-\lean{Fintype.balance ρ} is exactly $\cen\rho$: the function minus its own average. So the project
-does not define a mean or a centering at all; it uses those, and with them come
-\begin{lstlisting}
-theorem Fintype.expect_eq_sum_div_card (f : ι → K) : 𝔼 i, f i = (∑ i, f i) / Fintype.card ι
-theorem Fintype.card_mul_expect (f : ι → M) : Fintype.card ι * 𝔼 i, f i = ∑ i, f i
-theorem Fintype.balance_apply (f : ι → G) (x : ι) : balance f x = f x - 𝔼 y, f y
-theorem Fintype.sum_balance (f : ι → G) : ∑ x, balance f x = 0
-\end{lstlisting}
-the last of which is the identity $\sum_i\cen\rho_i=0$. What is left for this project is the
-variance, which Mathlib has only in its measure-theoretic form.
-
-Mean and variance are functions of the polynomial, not of the ordering of its roots. In Lean they
-are defined on root vectors, and a lemma says the variance is invariant under permutation;
-combined with the sorting map this gives it on polynomials.
-
-\begin{milestone}[label=ms:statistics]{Variance of a root vector}{FiniteFreeCurves/Polynomial/Statistics.lean}
-\begin{lstlisting}
-/-- The root variance, paper eq. (21). -/
-noncomputable def variance {n : ℕ} (ρ : Fin n → ℝ) : ℝ := 𝔼 i, Fintype.balance ρ i ^ 2
-
-theorem variance_eq_sum_div_card (ρ : Fin n → ℝ) :
-    variance ρ = (∑ i, (ρ i - 𝔼 j, ρ j) ^ 2) / n
-theorem sum_sq_eq_sum_sq_balance_add (ρ : Fin n → ℝ) :
-    ∑ i, ρ i ^ 2 = ∑ i, Fintype.balance ρ i ^ 2 + n * (𝔼 i, ρ i) ^ 2
-theorem variance_eq_sum_sq_div_sub_sq (ρ : Fin n → ℝ) :
-    variance ρ = (∑ i, ρ i ^ 2) / n - (𝔼 i, ρ i) ^ 2
-theorem sum_sq_balance (ρ : Fin n → ℝ) : ∑ i, Fintype.balance ρ i ^ 2 = n * variance ρ
-theorem variance_nonneg (ρ : Fin n → ℝ) : 0 ≤ variance ρ
-theorem variance_eq_zero_iff (ρ : Fin n → ℝ) : variance ρ = 0 ↔ ∀ i j, ρ i = ρ j
-theorem variance_eq_zero_iff_exists_smul_one (ρ : Fin n → ℝ) :
-    variance ρ = 0 ↔ ∃ a : ℝ, ρ = a • 1
-theorem balance_ne_zero_of_injective {ρ : Fin n → ℝ} (hρ : Function.Injective ρ) (hn : 2 ≤ n) :
-    Fintype.balance ρ ≠ 0
-theorem variance_comp_perm (ρ : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
-    variance (ρ ∘ σ) = variance ρ
-/-- The second difference of the quadratic `t ↦ Var(ρ + tω)` at `t = 0, ±1`. -/
-theorem variance_add_add_variance_sub (ρ ω : Fin n → ℝ) :
-    variance (ρ + ω) + variance (ρ - ω) = 2 * variance ρ + 2 * variance ω
-
-theorem balance_smul (c : ℝ) (ρ : Fin n → ℝ) :
-    Fintype.balance (c • ρ) = c • Fintype.balance ρ
-theorem balance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
-    Fintype.balance (fun i => ρ i + a) = Fintype.balance ρ
-theorem variance_smul (c : ℝ) (ρ : Fin n → ℝ) : variance (c • ρ) = c ^ 2 * variance ρ
-theorem variance_add_const (a : ℝ) (ρ : Fin n → ℝ) :
-    variance (fun i => ρ i + a) = variance ρ
-/-- The coordinate sum of `a 1 + c ρ°`: the centered part contributes nothing. -/
-theorem sum_smul_one_add_smul_balance (a c : ℝ) (ρ : Fin n → ℝ) :
-    ∑ i, (a • (1 : Fin n → ℝ) + c • Fintype.balance ρ) i = n * a
-/-- Moving along a vector with vanishing coordinate sum does not move the mean. -/
-theorem expect_add_smul {u : Fin n → ℝ} (hu : ∑ i, u i = 0) (ρ : Fin n → ℝ) (t : ℝ) :
-    (𝔼 i, (ρ + t • u) i) = 𝔼 i, ρ i
-
-/-- The Euclidean length, written out because `Fin n → ℝ` carries the sup norm. -/
-noncomputable def euclidNorm (ρ : Fin n → ℝ) : ℝ := Real.sqrt (∑ i, ρ i ^ 2)
-
-theorem euclidNorm_add_le (ρ ω : Fin n → ℝ) :
-    euclidNorm (ρ + ω) ≤ euclidNorm ρ + euclidNorm ω
-theorem norm_le_euclidNorm (ρ : Fin n → ℝ) : ‖ρ‖ ≤ euclidNorm ρ
-theorem euclidNorm_le_sqrt_card_mul_norm (ρ : Fin n → ℝ) :
-    euclidNorm ρ ≤ Real.sqrt n * ‖ρ‖
-\end{lstlisting}
-\deps{Milestone~\ms{ms:rootpoly}.}\\
-\statusdone{\lean{variance}, \lean{euclidNorm} and the nineteen lemmas listed. The mean and the centered vector are
-Mathlib's \lean{Finset.expect} and \lean{Fintype.balance}; the earlier
-\lean{mean}, \lean{center}, \lean{card_mul_mean}, \lean{sum_center} and \lean{mean_comp_perm} were
-removed in favour of them (\file{records/20260914_030224}); \lean{variance_eq_sum_sq_div_sub_sq},
-valid for $n=0$ too, added for the additivity of the variance under
-convolution. The last four --- what scaling and translating a root vector do to its centering and
-its variance --- were proved in \file{Polynomial/Affine.lean} until
-\file{records/20260917_053415}; they mention no polynomial, and moving them here is what lets
-\file{Polynomial/Affine.lean}, and through it every module of \cref{ch:conv} that is an identity
-of polynomials over an arbitrary field, not import the real-valued statistics at all. Four
-more were added for the split classification in \file{records/20260919_154912}:
-\lean{sum_sq_balance} (the centered squared norm is $n\Var$), the constant-vector form
-\lean{variance_eq_zero_iff_exists_smul_one} of \lean{variance_eq_zero_iff}, which is how the
-translation speeds of \eqref{eq:11} are read off, \lean{balance_ne_zero_of_injective}, which
-makes the third generator of the split locus independent of the other two, and the second
-difference \lean{variance_add_add_variance_sub}, which extracts the $t^2$-coefficient of
-$t\mapsto\Var(\rho+t\omega)$ without seeing it as a polynomial; and
-\lean{sum_smul_one_add_smul_balance}, the coordinate sum of a velocity of the split locus,
-which both halves of Milestone~\ms{ms:splitlocus} use. \file{records/20260921_003521} added
-\lean{sum_sq_balance_pos}, the positivity of $\norm{\cen\rho}^2$ for a simple $\rho$ of degree
-at least two, which \cref{ch:equality} uses twice. \file{records/20260921_070719} added
-\lean{expect_add_smul}: along a separately centered velocity the mean of each input --- and
-hence, by \lean{expect_rootMap}, the mean of the output --- does not move, which is what makes
-centering along such a line the subtraction of one fixed constant (Milestone~\ms{ms:roots-smooth}).
-The same session added the Euclidean length \lean{euclidNorm} with \lean{euclidNorm_nonneg},
-\lean{sq_euclidNorm}, \lean{euclidNorm_zero}, \lean{euclidNorm_eq_zero_iff}, \lean{euclidNorm_sub},
-\lean{euclidNorm_le_euclidNorm_of_sum_sq_le}, \lean{euclidNorm_pos}, \lean{euclidNorm_neg},
-\lean{euclidNorm_sub_comm}, \lean{euclidNorm_add_le} (Minkowski, from Cauchy--Schwarz in
-\file{ToMathlib/Analysis/Real/Sqrt.lean}), \lean{euclidNorm_smul}, \lean{abs_le_euclidNorm} and
-the two comparisons with Mathlib's supremum norm: it is the third statistic of a root vector
-after the mean and the variance --- indeed \lean{sum_sq_balance} says
-$\norm{\cen\rho}_2^2=n\Var(P_\rho)$ --- and it is what \cref{ssec:outlook-appB} measures root
-distance with. \lean{centeredDist} of Milestone~\ms{ms:thm53} is now
-\lean{euclidNorm (balance r - balance r')}}{records/20260915_053916}
-\end{milestone}
-
-\begin{leannote}
-\lean{Finset.expect} is defined as $(\#s)^{-1}\cdot\sum_{i\in s}f_i$ with the scalar an element of
-$\Q_{\ge0}$, so it makes sense for any module over $\Q_{\ge0}$ and in particular for $\R$. On an
-empty index type it is $0$, which is the same convention as Lean's $x/0=0$ and is what makes every
-statement in the box hold for $n=0$ as well. That is why \lean{variance_eq_zero_iff} carries
-\emph{no} \lean{[NeZero n]}: for $n=0$ the variance is $0$ and the condition
-\lean{∀ i j : Fin 0, ρ i = ρ j} is vacuously true, so the equivalence holds on the nose. An earlier
-version of this file assumed \lean{[NeZero n]}, which was an artifact of the proof (dividing by $n$)
-rather than of the statement, and forced every caller to supply the instance.
-
-The mean of a translated vector is $\mean\alpha+a$ only for $n\ne0$ (for $n=0$ both means are
-$0$), which is why an earlier \lean{mean_add_const} carried \lean{[NeZero n]}. Stating the same
-fact about the \emph{centered} vector removes the hypothesis: \lean{balance_add_const} holds for
-every $n$, because for $n=0$ both sides are functions out of an empty type, and
-\lean{variance_add_const} is immediate from it.
-
-Both \lean{Fintype.balance} and the $\mathbb{E}$ notation for \lean{Finset.expect} live in Mathlib
-files that this project imports for them: \file{Mathlib/Algebra/BigOperators/Balance.lean} and, for the ordered lemmas
-\lean{Finset.expect_nonneg} and \lean{Finset.expect_eq_zero_iff_of_nonneg},
-\file{Mathlib/Algebra/Order/BigOperators/Expect.lean}. The notation is scoped, so a file using it
-needs \lean{open scoped BigOperators}.
-\end{leannote}
+@[inherit_doc] scoped notation:70 p:71 " ⊞[" n "] " q:71 => conv n p q
+\end{leanexcerpt}
+Here \lean{K} is a field, declared by a \lean{variable} line of the file, \lean{range (n + 1)}
+is the finite set $\{0,1,\dots,n\}$, and \lean{Finset.HasAntidiagonal.antidiagonal k} is the set
+of pairs \lean{ij = (i, j)} of natural numbers with $i+j=k$. The summand is the monomial of degree
+$n-k$ whose coefficient is the weight \lean{convWeight K n i j}, the quotient of factorials in the
+formula (defined just above in the file, with \lean{m.factorial} for $m!$), times
+$[x^{n-i}]p\cdot[x^{n-j}]q$. The last line introduces the notation \lean{p ⊞[n] q}
+(\cref{ssec:lean-names}).

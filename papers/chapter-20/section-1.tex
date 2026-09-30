@@ -1,0 +1,167 @@
+\section{Power series, Laurent series and their orderings}\label{sec:hv-laurent-series}
+
+This section collects the objects of the chapter: formal power series and Laurent series, the
+lexicographic order that makes $\R((x))$ an ordered field, and two substitutions, $x\mapsto x^e$
+and $x\mapsto ux$, which the library uses in place of Puiseux series and of Galois theory.
+
+\begin{background}{Formal power series and Laurent series}
+Let $K$ be a field. A \term{formal power series} over $K$ is an expression
+$y=\sum_{n\ge0}a_nx^n$ with $a_n\in K$, with no condition of convergence; they form a ring
+$K[[x]]$ under the usual addition and Cauchy product. The \term{order} $\ord y$ of $y\neq0$ is
+the least $n$ with $a_n\neq0$, and $\ord(yz)=\ord y+\ord z$. A power series is a unit exactly
+when its constant term is nonzero (the inverse of $1-z$ with $\ord z\ge1$ is
+$1+z+z^2+\cdots$), so every $y\neq0$ is $x^{\ord y}u$ with $u$ a unit: $K[[x]]$ is a local ring
+with maximal ideal $(x)$, and a discrete valuation ring (a local principal ideal domain that is not
+a field; \cref{ssec:ff-rr-place-def} recalls the notion). Its field of fractions is the field
+$K((x))$ of \term{Laurent series} $\sum_{n\ge n_0}a_nx^n$, $n_0\in\Z$, which have finitely many
+terms of negative degree; the order extends to $K((x))^\times\to\Z$. A standard reference is
+\cite[Chapter~IV, \S9]{Lan02}.
+\end{background}
+
+In Mathlib, $K[[x]]$ is \lean{PowerSeries K}, written \lean{K⟦X⟧}, with coefficients
+\lean{PowerSeries.coeff n}. Laurent series are a special case of \emph{Hahn series}, formal sums
+$\sum_{g\in\Gamma}a_gx^g$ over an ordered group $\Gamma$ whose support is well ordered:
+\lean{LaurentSeries K} is an abbreviation of \lean{HahnSeries ℤ K}, its $n$-th coefficient is
+\lean{y.coeff n} for $n\in\Z$, its order is \lean{HahnSeries.order}, and power series embed into
+it by \decl{HahnSeries.ofPowerSeries}. Mathlib's notation for \lean{LaurentSeries K} is the
+letter \lean{X} between a pair of double parentheses, a bracket for which the fonts of this book
+have no glyph. The Lean displays of this chapter therefore either leave out the lines that carry
+it (marked \lean{-- ⋯}) or restate a result in a compiled example in which the type is spelled
+\lean{LaurentSeries K}.
+
+\subsection*{The lexicographic order}
+
+A Laurent series with real coefficients is compared with $0$ through its lowest term.
+
+\begin{definition}[Lexicographic order]\label{def:hv-laurent-lex}
+A nonzero $y=\sum_na_nx^n\in\R((x))$ is \term{positive} if its lowest nonzero coefficient
+$a_{\ord y}$ is positive, and $y\le z$ means that $z-y$ is positive or zero.
+\end{definition}
+
+This is a linear order compatible with addition and with multiplication by positive elements,
+because the lowest coefficient of a product is the product of the lowest coefficients; so
+$\R((x))$ is an \term{ordered field}. Mathlib provides it for every Hahn series field over an
+ordered field, on the type synonym \lean{Lex (HahnSeries Γ R)}: an element $y$ is viewed as an
+element of the ordered type by writing \lean{toLex y}, and \lean{0 ≤ toLex y} is the statement
+$y\ge0$. The criterion the library uses to prove positivity is the definition itself, read off
+the coefficients:
+\begin{leanexcerpt}{ToMathlib/RingTheory/HahnSeries/Lex.lean}
+theorem zero_lt_toLex_iff {x : HahnSeries Γ R} :
+    0 < toLex x ↔ ∃ i, (∀ j < i, x.coeff j = 0) ∧ 0 < x.coeff i := by
+\end{leanexcerpt}
+
+\begin{example}[Infinitesimals]\label{ex:hv-laurent-infinitesimal}
+In $\R((x))$ the element $x$ is positive, and so is $\varepsilon-x$ for every real
+$\varepsilon>0$, since its lowest coefficient is $\varepsilon$: the variable is a \emph{positive
+infinitesimal}, smaller than every positive real number. Likewise
+$1/(1-x)=1+x+x^2+\cdots$ is positive, $x^{-1}$ is positive and larger than every real number,
+and $1-x^{-1}$ is negative, because its lowest term is $-x^{-1}$. A polynomial $p\in\R[x]$ is
+positive in $\R((x))$ exactly when $p(a)>0$ for all small $a>0$: both conditions say that the
+lowest nonzero coefficient of $p$ is positive. This is the link between the order of $\R((x))$
+and the values of polynomials near $0$ that \cref{sec:hv-laurent-transfer} exploits.
+\end{example}
+
+In an ordered field squares are nonnegative, so a sum of squares is nonnegative and $-1$ is not
+a sum of squares. A field in which $-1$ is not a sum of squares is called \term{formally real};
+by the Artin--Schreier theorem these are exactly the fields that admit an ordering
+\cite[Chapter~XI]{Lan02}. In particular $\R((x))$ is formally real, and so is every field that
+embeds into it --- the form in which the next chapter uses the ordering.
+
+\paragraph{The two orderings of $\R((x))$.} The definition above chooses $x>0$. There is a
+second ordering, in which $x$ is a \emph{negative} infinitesimal: $y\ge_-0$ if $y(-x)\ge0$ in
+the first ordering, where $y(-x)=\sum_n(-1)^na_nx^n$. These are the only two orderings of
+$\R((x))$. Indeed, write $y\neq0$ as $x^ku$ with $u=a_k+\cdots$ a unit of $\R[[x]]$; then
+$u/a_k=1+z$ with $\ord z\ge1$ is the square of the binomial series $\sqrt{1+z}$, so in any
+ordering the sign of $y$ is the sign of $x^k a_k$; and the sign of the real number $a_k$ is
+forced, because positive reals are squares. So an ordering is determined by the sign it gives to
+$x$. The library never needs this classification: it works with the two orderings by name, the
+second one through the substitution $x\mapsto-x$ introduced next.
+
+An ordered field $k$ has a \term{real closure}: an algebraic extension $R$ of $k$ that has no
+proper formally real algebraic extension and whose (unique) ordering extends that of $k$; it is
+unique up to isomorphism over $k$ \cite[Chapter~XI]{Lan02}. For $\R$ it is $\R$ itself. A
+polynomial over $k$ is \emph{real rooted} for the ordering if all its roots lie in the real
+closure. For $\R((x))$ with the ordering $x>0$ the real closure is the field of real Puiseux series
+$\bigcup_e\R((x^{1/e}))$ introduced below. The library uses neither notion
+(\cref{dep:hv-laurent-no-puiseux}).
+
+\subsection*{Two substitutions}
+
+Puiseux series, the Laurent series in a fractional power $x^{1/e}$, are the natural home of the
+roots of a polynomial over $K((x))$. The library does not construct them. It uses instead the
+observation that $K((x))\subseteq K((x^{1/e}))$ is isomorphic to $K((x))$ mapped into itself by
+$x\mapsto x^e$: if one renames $x^{1/e}$ as $x$, the old variable becomes $x^e$.
+
+\begin{definition}[Ramified substitution and rescaling]\label{def:hv-laurent-expand}
+Let $R$ be a commutative ring and $e\ge1$. The \term{ramified substitution}
+$\iota_e\colon R((x))\to R((x))$ sends $\sum_na_nx^n$ to $\sum_na_nx^{en}$. For a unit $u$ of
+$R$, the \term{rescaling} $\rho_u\colon R((x))\to R((x))$ sends $\sum_na_nx^n$ to
+$\sum_nu^na_nx^n$, that is, it substitutes $ux$ for $x$. In Lean they are
+\decl{LaurentSeries.expand} \lean{R e he}, with \lean{he : e ≠ 0}, and
+\decl{LaurentSeries.rescale} \lean{u}.
+\end{definition}
+
+Both are ring homomorphisms: $\iota_e$ is Mathlib's \decl{HahnSeries.embDomainRingHom} along
+multiplication by $e$ on the value group $\Z$, and $\rho_u$ multiplies the $n$-th coefficient by
+$u^n$, which is compatible with the Cauchy product because $u^{i}u^{j}=u^{i+j}$; the exponents
+may be negative, which is why $u$ must be a unit and why Mathlib's \lean{PowerSeries.rescale}
+cannot be reused. Their defining formulas, with the type written out:
+\begin{leanexample}
+example (R : Type*) [CommSemiring R] (e : ℕ) (he : e ≠ 0) (u : Rˣ)
+    (x : LaurentSeries R) (n : ℤ) :
+    (LaurentSeries.expand R e he x).coeff (e * n) = x.coeff n ∧
+      (LaurentSeries.rescale u x).coeff n = ((u ^ n : Rˣ) : R) * x.coeff n :=
+  ⟨LaurentSeries.coeff_expand_mul e he x n, LaurentSeries.coeff_rescale u x n⟩
+\end{leanexample}
+The coefficients of $\iota_e(y)$ at exponents not divisible by $e$ vanish
+(\decl{LaurentSeries.coeff_expand_of_not_dvd}), and conversely a Laurent series lies in the image
+of $\iota_e$ exactly when its coefficients away from the multiples of $e$ vanish
+(\decl{LaurentSeries.mem_range_expand_iff}); $\iota_e$ is injective
+(\decl{LaurentSeries.expand_injective}), and $\iota_d\circ\iota_e=\iota_{de}$
+(\decl{LaurentSeries.expand_expand}). The rescalings form a group, $\rho_u\rho_v=\rho_{uv}$
+(\decl{LaurentSeries.rescale_rescale}), and they interact with the ramified substitution in two
+ways that carry the whole of \cref{sec:hv-laurent-realsplit}:
+\begin{equation}\label{eq:hv-laurent-rescale}
+  \rho_u\bigl(\iota_e(y)\bigr)=\iota_e(y)\quad\text{if }u^e=1,\qquad
+  \iota_e\bigl(\rho_{u^e}(y)\bigr)=\rho_u\bigl(\iota_e(y)\bigr).
+\end{equation}
+The first says that the $e$-th roots of unity act on $K((x^{1/e}))$ fixing $K((x))$ ---
+they are its Galois group when $K$ contains them --- and is
+\decl{LaurentSeries.rescale_expand}; the second is \decl{LaurentSeries.expand_rescale}. Over $\C$
+with $e=2$ and $u=i$ it reads $\iota_2\circ\rho_{-1}=\rho_i\circ\iota_2$: the substitution
+$x\mapsto-x$ becomes, on square roots of $x$, the passage from one square root to the other.
+
+Two further maps connect Laurent series to polynomials and rational functions. The inclusion
+$K[x]\subseteq K((x))$ is Mathlib's \lean{algebraMap K[X] (LaurentSeries K)}; the substitutions
+extend the ones on polynomials (\decl{LaurentSeries.expand_algebraMap},
+\decl{LaurentSeries.rescale_algebraMap}), so that for $p\in\R[x]$ the rescaling $\rho_{-1}$ of the
+image of $p$ is the image of $p(-x)$. The embedding of rational functions,
+$K(x)\to K((x))$, which expands a rational function without pole at $0$ into its Taylor series,
+is \decl{RatFunc.toLaurentSeries}; it is built from the universal property of the field of
+fractions, since Mathlib's own coercion lives in an instance that is local to one file.
+
+\begin{remark}\label{rem:hv-laurent-ringhom}
+The substitution $\iota_e$ is a ring homomorphism and not a $K$-algebra homomorphism. It does fix
+the constants (\decl{LaurentSeries.expand_C}), but $K((x))$ carries two $K$-algebra structures in
+Mathlib --- one through the constant series, one through power series --- which are equal but not
+equal by definition, so that a statement about one of them does not apply to the other without
+a proof. A ring homomorphism avoids the choice, and it is also what
+\lean{Polynomial.map} consumes: for $g\in K((x))[t]$, the polynomial
+\lean{g.map (LaurentSeries.expand K e he)} is $g$ with $\iota_e$ applied to every coefficient,
+which we write $g^{\iota_e}$.
+\end{remark}
+
+In this language, \emph{``$g$ splits over $K((x^{1/e}))$''} means that $g^{\iota_e}$ splits into
+linear factors over $K((x))$; and a statement about $g$ for the ordering $x<0$ of $\R((x))$ becomes
+the same statement about $g^{\rho_{-1}}=g(-x,t)$ for the ordering $x>0$.
+
+\begin{departure}[label=dep:hv-laurent-no-puiseux]{No Puiseux series, no real closure}
+Hanselka states his Lemma~3.3 as ``$f$ is real rooted over $\R((x))$'' \cite[Lemma~3.3]{Han17}:
+for each of the two orderings of $\R((x))$, the roots of $f$ lie in the real closure of
+$\R((x))$ for that ordering, which is the field of real Puiseux series. The library defines
+neither the field of Puiseux series nor the real closure. Every statement that would mention them
+is phrased with the substitution $\iota_e$: ``the roots are Puiseux series'' becomes ``$f^{\iota_e}$
+splits for some $e\ge1$'', and ``for the second ordering'' becomes ``for $f^{\rho_{-1}}$''. The
+identification of the real closure of $\R((x))$ with the real Puiseux series is not formalized;
+none of the statements below depends on it.
+\end{departure}

@@ -1,0 +1,10 @@
+This appendix lists every module of the five Lean libraries of the formalization, with the
+title of its documentation. \Cref{sec:lean-layout} explains how the libraries are organized:
+\file{FiniteFreeCurves/} follows the sections of the paper, the three libraries
+\file{Walsh/}, \file{Fujie/} and \file{HeltonVinnikov/} each prove one theorem from the
+literature and export it through a single interface file \lean{Statement.lean}, and
+\file{ToMathlib/} holds the general lemmas about Mathlib's own objects that the other four need,
+each in the file mirroring the Mathlib file it belongs to. Every module is documented by a
+comment at its head, which says what it proves, which statements of the paper or of the
+literature it contains, and how its proofs go; the tables below give only the first line of that
+comment.

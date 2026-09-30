@@ -1,5 +1,124 @@
-\section{Reading Lean and Mathlib in this book}\label{sec:intro-reading}
+\section{How this book is organized}\label{sec:intro-map}
 
-\input{chapter-1/section-4/subsection-1}
-\input{chapter-1/section-4/subsection-2}
-\input{chapter-1/section-4/subsection-3}
+The book has seven parts. After this introduction and a chapter on reading Lean
+(\cref{ch:lean}), the mathematics follows the paper.
+\begin{itemize}
+\item \textbf{Part II, Finite free convolution} (paper §2). Real-rooted polynomials and root
+  vectors (\cref{ch:poly}); the convolution and its algebra (\cref{ch:conv}); complete proofs of
+  Walsh's theorem (\cref{ch:walsh}) and Fujie's atom theorem (\cref{ch:fujie}).
+\item \textbf{Part III, Information and the root map} (paper §2). Score, Fisher information and
+  entropy (\cref{ch:score}); Hermite polynomials and the heat flow (\cref{ch:hermite}); the
+  root map, its Jacobian and score transport (\cref{ch:rootmap}).
+\item \textbf{Part IV, The finite free curve} (paper §3). Ternary forms, hyperbolic curves and
+  determinantal pencils (\cref{ch:curve}); the matrix defect (\cref{ch:defect}); the split
+  classification (\cref{ch:split}).
+\item \textbf{Part V, Equality and beyond} (paper §§4--7). Hermite equality (\cref{ch:equality}),
+  strict contraction (\cref{ch:contraction}), collisions (\cref{ch:tangent}) and the real
+  geometry of the curves (\cref{ch:geometry}).
+\item \textbf{Part VI, Outlook} (paper §8 and Appendices A--C; \cref{ch:outlook}).
+\item \textbf{Part VII, The Helton--Vinnikov theorem.} Hanselka's reduction to symmetric
+  matrices over $\R[x]$ (\cref{ch:hv-reduction}), trace forms and orthonormal bases
+  (\cref{ch:hv-trace}), Laurent series (\cref{ch:hv-laurent}) and the assembly of the proof
+  (\cref{ch:hv-assembly}); then the theory of algebraic function fields that proves the
+  divisibility theorem it needs: the Riemann--Roch theorem (\cref{ch:ff-rr}), the curve and its
+  powers (\cref{ch:ff-curve}), and the divisibility of the Jacobian (\cref{ch:ff-divisible}).
+\end{itemize}
+Three appendices close the book: the statement map from the paper to the book and to Lean
+(\cref{ch:map}), the lists of formalization notes and corrections (\cref{ch:notes}), and the
+table of the library's modules (\cref{ch:library}).
+
+\Cref{fig:intro-deps} shows which chapters use which. The book can be read from front to back.
+Readers interested mainly in the paper can read Parts~II--VI and take the Helton--Vinnikov
+theorem on trust: it enters the argument at a single point, the matrix defect of
+\cref{ch:defect} (and, through the defect identity, the results built on it), and only through
+its statement (\cref{thm:hv}) and that of its Hermitian relative (\cref{thm:hv-herm}).
+Everything the paper deduces from the defect identity needs only the Hermitian form, whose
+proof (\cref{ch:hv-reduction,ch:hv-trace,ch:hv-laurent,ch:hv-assembly}) does not use the
+function fields of the last three chapters. Part~VII in turn uses the rest of the book only through a few
+definitions of \cref{ch:poly,ch:curve}, and can be read on its own by a reader interested in
+real algebraic geometry; its last three chapters, on function fields, use nothing before them
+but basic algebra.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  ch/.style={draw, rounded corners=2pt, align=center, font=\small, text width=2.3cm,
+    minimum height=0.95cm, inner sep=2pt, fill=white},
+  hv/.style={ch, fill=departback},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+  lbl/.style={font=\scriptsize\itshape, text=gray!50!black}]
+  % Parts II--VI
+  \node[ch] (c3)  at (1.8,  0.0) {3\enspace Real-rooted polynomials};
+  \node[ch] (c4)  at (4.6,  0.0) {4\enspace The convolution};
+  \node[ch] (c7)  at (0.4, -1.6) {7\enspace Score and entropy};
+  \node[ch] (c5)  at (3.2, -1.6) {5\enspace Walsh's theorem};
+  \node[ch] (c6)  at (6.0, -1.6) {6\enspace Fujie's theorem};
+  \node[ch] (c8)  at (1.8, -3.2) {8\enspace Hermite and heat flow};
+  \node[ch] (c9)  at (4.6, -3.2) {9\enspace The root map};
+  \node[ch] (c10) at (2.3, -4.8) {10\enspace Curves and pencils};
+  \node[ch] (c14) at (4.9, -4.8) {14\enspace Strict contraction};
+  \node[ch] (c15) at (7.5, -4.8) {15\enspace Collisions};
+  \node[ch] (c11) at (1.0, -6.4) {11\enspace The matrix defect};
+  \node[ch] (c12) at (3.7, -6.4) {12\enspace Split classification};
+  \node[ch] (c16) at (6.5, -6.4) {16\enspace Real geometry};
+  \node[ch] (c17) at (2.4, -8.0) {17\enspace Outlook};
+  \node[ch] (c13) at (5.1, -8.0) {13\enspace Hermite equality};
+  % Part VII
+  \node[hv] (c18) at (10.4, -1.6) {18\enspace Hanselka's reduction};
+  \node[hv] (c19) at (10.4, -3.2) {19\enspace Trace forms};
+  \node[hv] (c20) at (10.4, -4.8) {20\enspace Laurent series};
+  \node[hv] (c21) at (10.4, -6.4) {21\enspace The assembly};
+  \node[hv] (c22) at (13.3, -1.6) {22\enspace Function fields, Riemann--Roch};
+  \node[hv] (c23) at (13.3, -3.2) {23\enspace The curve and its powers};
+  \node[hv] (c24) at (13.3, -4.8) {24\enspace Divisibility};
+  \node[lbl] at (11.85, -0.55) {Part VII: the Helton--Vinnikov theorem};
+  % arrows
+  \draw[arr] (c3) -- (c4);
+  \draw[arr] (c3) -- (c7);
+  \draw[arr] (c4) -- (c5);
+  \draw[arr] (c4) -- (c6);
+  \draw[arr] (c5) -- (c6);
+  \draw[arr] (c7) -- (c8);
+  \draw[arr] (c6) to[bend right=8] (c8);
+  \draw[arr] (c8) -- (c9);
+  \draw[arr] (c6) -- (c9);
+  \draw[arr] (c9) -- (c10);
+  \draw[arr] (c9) -- (c14);
+  \draw[arr] (c6) -- (c15);
+  \draw[arr] (c7.north) |- ($(c4.north east)+(0.3,0.35)$) -| ($(c15.north east)+(-0.3,0)$);
+  \draw[arr] (c10) -- (c11);
+  \draw[arr] (c10) -- (c12);
+  \draw[arr] (c11) -- (c12);
+  \draw[arr] (c15) -- (c16);
+  \draw[arr] (c12) -- (c16);
+  \draw[arr] (c12) -- (c13);
+  \draw[arr] (c13) -- (c16);
+  \draw[arr] (c12) -- (c17);
+  \draw[arr] (c18) -- (c19);
+  \draw[arr] (c19) -- (c20);
+  \draw[arr] (c20) -- (c21);
+  \draw[arr] (c22) -- (c23);
+  \draw[arr] (c23) -- (c24);
+  \draw[arr] (c24) -- (c21);
+  \draw[arr, dashed] (c21.south) -- ++(0,-2.3) -| node[lbl, pos=0.25, above]
+    {the Helton--Vinnikov theorem} ($(c11.west)+(-0.45,0)$) -- (c11.west);
+\end{tikzpicture}
+\caption{The main lines of dependence between the chapters of Parts II--VII: a chapter builds on
+the chapters from which a path of arrows leads to it, and may also use smaller results of any
+earlier chapter. The dashed arrow is the one place where the paper's
+argument uses the Helton--Vinnikov theorem, whose proof occupies Part~VII; what the paper
+deduces from it needs only the Hermitian form, which does not use
+\cref{ch:ff-rr,ch:ff-curve,ch:ff-divisible}. Part~VII itself uses only a few definitions of
+\cref{ch:poly,ch:curve}.}\label{fig:intro-deps}
+\end{figure}
+
+\subsection*{The three strands of each chapter}
+
+Each chapter interleaves three strands. The \emph{mathematics} is written as in any textbook:
+definitions, statements and proofs, with examples in small degree. The \emph{Lean statements}
+appear in grey boxes right after the results they formalize, copied verbatim from the library;
+the prose explains how to read them and why they have the shape they have (\cref{ch:lean}
+prepares the reader for this). The \emph{relation to the literature} is marked by the blue
+formalization notes and the red corrections described in \cref{ssec:intro-scope-differences,ssec:intro-scope-corrections}. A reader interested only in the mathematics can skip the grey
+boxes; a reader who wants to check the formalization against the paper will find, in the boxes
+and in \cref{ch:map}, everything needed to do so.

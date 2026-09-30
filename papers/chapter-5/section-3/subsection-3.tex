@@ -1,0 +1,106 @@
+\subsection{The coincidence theorem of Grace, Walsh and Szeg\H o}\label{ssec:walsh-gws-thm}
+
+The classical theorem reads as follows \cite{Gra02,Sze22,Wal22}; see \cite{Mar66,RS02} for
+textbook proofs.
+\begin{quote}
+\emph{Let $F(z_1,\dots,z_n)$ be symmetric and multi-affine, and let $C$ be a circular region
+containing $z_1,\dots,z_n$. If $C$ is convex, or if the coefficient of $z_1\cdots z_n$ in $F$ is
+not zero, there is a point $\zeta\in C$ with $F(z_1,\dots,z_n)=F(\zeta,\dots,\zeta)$.}
+\end{quote}
+The $n$ points $z_i$ can be replaced by a single point of $C$ repeated $n$ times --- they can be
+made to \emph{coincide} --- without changing the value of $F$. The library proves the case in which
+$C$ is an open half-plane, in the pairing form, in two steps. The first is the heart of the
+matter: the polarization of a stable polynomial does not vanish on the half-plane.
+
+\begin{proposition}\label{prop:walsh-pair-ne-zero}
+Let $\mathcal H$ be an open half-plane, $g$ an $\mathcal H$-stable polynomial of degree at most
+$n$, and $z_1,\dots,z_n\in\mathcal H$. Then $\langle g\,|\,\prod_i(x-z_i)\rangle_n\ne0$.
+\end{proposition}
+
+\begin{leanexcerpt}{Walsh/Polarization.lean}
+theorem pair_ne_zero {u : ℂ} {c : ℝ} :
+    ∀ (n : ℕ) (g : ℂ[X]), HalfPlaneStable u c g → g.natDegree ≤ n →
+      ∀ z : Fin n → ℂ, (∀ i, c < (u * z i).im) → pair n g (∏ i, (X - C (z i))) ≠ 0 := by
+\end{leanexcerpt}
+
+The statement quantifies over $n$ and $g$ after the colon, so that the induction on $n$ can
+change $g$ from one step to the next --- it is exactly what the proof does.
+
+\begin{proof}
+Induction on $n$. For $n=0$ the product is $1$ and $g$ is a constant $g_0$, which is nonzero
+because stable polynomials are nonzero; the pairing is $\langle g\,|\,1\rangle_0=g_0\ne0$.
+
+For the step from $n$ to $n+1$, let $g$ be $\mathcal H$-stable of degree at most $n+1$ and
+$z_1,\dots,z_{n+1}\in\mathcal H$. Split off the last factor: with $w=z_{n+1}$ and
+$P=\prod_{i\le n}(x-z_i)$, which has degree $n$, \cref{lem:walsh-split} gives
+\[
+  \Bigl\langle g\,\Big|\,\prod_{i=1}^{n+1}(x-z_i)\Bigr\rangle_{n+1}
+  =\frac1{n+1}\bigl\langle D^{n+1}_wg\,\big|\,P\bigr\rangle_n .
+\]
+Since $w\in\mathcal H$ and $n+1\ge1$, Laguerre's theorem (\cref{thm:walsh-laguerre}) says that
+$D^{n+1}_wg$ is $\mathcal H$-stable, and its degree is at most $n$ (\decl{Walsh.natDegree_polar_le}).
+By the induction hypothesis, applied to $D^{n+1}_wg$ and $z_1,\dots,z_n$, the right side is not
+zero.
+\end{proof}
+
+\begin{theorem}[Grace--Walsh--Szeg\H o for open half-planes]\label{thm:walsh-gws}
+Let $\mathcal H=\mathcal H_{u,c}$ with $u\ne0$, let $g$ have degree at most $n$, and let
+$z_1,\dots,z_n\in\mathcal H$. There is a point $\zeta\in\mathcal H$ with
+\[
+  \Bigl\langle g\,\Big|\,\prod_{i=1}^n(x-z_i)\Bigr\rangle_n=g(\zeta).
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{Walsh/Polarization.lean}
+theorem exists_pair_eq_eval {u : ℂ} (hu : u ≠ 0) {c : ℝ} {n : ℕ} {g : ℂ[X]}
+    (hg : g.natDegree ≤ n) {z : Fin n → ℂ} (hz : ∀ i, c < (u * z i).im) :
+    ∃ ζ : ℂ, c < (u * ζ).im ∧ pair n g (∏ i, (X - C (z i))) = g.eval ζ := by
+\end{leanexcerpt}
+
+By \cref{lem:walsh-diagonal} the right side is $\langle g\,|\,(x-\zeta)^n\rangle_n$, so the
+theorem says $F_g(z_1,\dots,z_n)=F_g(\zeta,\dots,\zeta)$: the classical statement, for the
+polarization $F_g$ of $g$ and an open half-plane. No hypothesis on $g$ is needed besides its
+degree, because half-planes are convex. The hypothesis $u\ne0$ excludes the degenerate
+``half-plane'' $\mathcal H_{0,c}$, which is empty for $c\ge0$.
+
+\begin{proof}
+Let $P=\prod_i(x-z_i)$, a monic polynomial of degree $n$, and $c_0=\langle g\,|\,P\rangle_n$. By
+\eqref{eq:walsh-pair-const}, $\langle g-c_0\,|\,P\rangle_n=c_0-c_0P_n=0$. Two cases.
+
+If $g-c_0=0$, the polynomial $g$ is the constant $c_0$, and any point $\zeta\in\mathcal H$ will
+do; one is $\zeta=(c+1)\,i/u$, for which $\operatorname{Im}(u\zeta)=c+1>c$. (This is where $u\ne0$
+is used.)
+
+If $g-c_0\ne0$, it has degree at most $n$ and its pairing with $P$ vanishes, so by
+\cref{prop:walsh-pair-ne-zero} it cannot be $\mathcal H$-stable: it has a root $\zeta\in\mathcal
+H$. Then $g(\zeta)=c_0$.
+\end{proof}
+
+\Cref{prop:walsh-pair-ne-zero} is also the half-plane case of Grace's original theorem. Two
+polynomials $g$ and $P$ of degree $n$ are classically called \term{apolar} when
+$\langle g\,|\,P\rangle_n=0$ --- the pairing of \cref{def:walsh-pair} is the classical apolarity
+form --- and Grace's theorem says that a circular region containing all roots of $P$ contains a
+root of $g$. For open half-planes this is the contrapositive of the proposition: if all roots
+$z_i$ of a monic $P$ of degree $n$ lie in $\mathcal H$, and $g\ne0$, of degree at most $n$, has no
+root in $\mathcal H$, then $\langle g\,|\,P\rangle_n\ne0$.
+
+\begin{example}\label{ex:walsh-gws}
+Let $n=2$, $g=\zeta^2$, so that $F_g(z_1,z_2)=z_1z_2$, and let $\mathcal H$ be the upper half-plane
+$\{\operatorname{Im}z>0\}$. For $z_1=i$ and $z_2=2i$ we get $F_g(i,2i)=-2$ (in the pairing form,
+$P=x^2-3ix-2$ and $\langle g\,|\,P\rangle_2=g_2P_0=-2$). The equation $\zeta^2=-2$ has the two
+solutions $\pm i\sqrt2$, and exactly one of them, $i\sqrt2$, lies in $\mathcal H$, as the theorem
+predicts. Note that $i\sqrt2$ is the geometric mean of $i$ and $2i$, between them on the
+imaginary axis.
+\end{example}
+
+\begin{departure}[label=dep:walsh-gws-scope]{Grace--Walsh--Szeg\H o only for open half-planes}
+The classical Grace--Walsh--Szeg\H o theorem and Walsh's coincidence theorem hold for all
+circular regions --- disks, exteriors of disks and half-planes, open or closed --- and for all
+symmetric multi-affine polynomials. The library formalizes them only for open half-planes
+(\decl{Walsh.exists_pair_eq_eval}, \decl{Walsh.exists_eval_sub_eq_zero}), and only for the
+polarizations of one-variable polynomials in the pairing form (which, by the background box of
+\cref{ssec:walsh-polarization}, is no loss for symmetric multi-affine functions). Disks,
+exteriors of disks (where the theorem needs the condition on the top coefficient) and closed
+regions (which need a limiting argument) are not formalized; Walsh's theorem needs none of
+them.
+\end{departure}

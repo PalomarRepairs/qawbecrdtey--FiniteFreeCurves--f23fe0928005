@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 The equality cases of Section 4 of the paper all have the same answer: the inputs are
 *translated and positively scaled Hermite polynomials*. This file is the vocabulary in which
-that answer is stated and manipulated (book §8.1.1):
+that answer is stated and manipulated (book, ch. 13):
 
   `IsHermiteRoots α τ ↔ ∃ m, P_α = taylor m H_{n,τ}`,
 
@@ -37,7 +37,7 @@ Three descriptions are proved equivalent, or nearly so, and each is used somewhe
   and the entropy power of a Hermite root vector are computed;
 * the *radial score* `s(α) = α°/(2τ)` (`IsHermiteRoots.score_eq_smul`, paper eq. (27)) and its
   converse (`isHermiteRoots_of_score_eq_smul`, paper eq. (52)) are the bridge to the geometry of
-  chapters 6 and 7: Corollary 1.3 produces a radial score, and the Hermite differential equation
+  `Curve/`: Corollary 1.3 produces a radial score, and the Hermite differential equation
   is what turns a radial score back into a heat polynomial.
 
 The converse is the one proof with content, and it is `eq_heatPoly_of_forall_eval`. With `α`
@@ -305,7 +305,7 @@ theorem IsHermiteRoots.sum_sq_score_eq (h : IsHermiteRoots α τ) (hα : Functio
     field_simp
     ring
 
-/-- Book §4.3.3 (4) for an arbitrary Hermite root vector: `Φₙ = 1/((n-1)τ)`. -/
+/-- `fisherInfo_sortedRoots_heatPoly` for an arbitrary Hermite root vector: `Φₙ = 1/((n-1)τ)`. -/
 theorem IsHermiteRoots.fisherInfo_eq (h : IsHermiteRoots α τ) (hα : Function.Injective α)
     (hτ : 0 < τ) (hn : 2 ≤ n) : fisherInfo α = 1 / (((n : ℝ) - 1) * τ) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn

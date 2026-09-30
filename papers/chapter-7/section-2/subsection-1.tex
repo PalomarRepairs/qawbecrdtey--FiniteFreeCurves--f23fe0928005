@@ -1,102 +1,101 @@
-\subsection{Statement and proof}\label{ssec:split-proof}
+\subsection{Fisher information}\label{ssec:score-info-fisher}
 
-\begin{theorem}[Paper Theorem 1.2]\label{thm:split}
-For simple $\alpha,\beta\in\R^n$, the form $h_{u\oplus v}$ splits into $n$ real linear factors if
-and only if there are $a,b,c\in\R$ with
-\begin{equation}\label{eq:11}
-  u=a\one_n+c\,\cen\alpha,\qquad v=b\one_n+c\,\cen\beta .
-\end{equation}
-\end{theorem}
-
-In words: the output roots move along straight lines exactly when each input is translated at its
-own speed and both are dilated at a common rate.
-
-\begin{proof}
-\emph{Reduction to $\Vsp$.} Write $a=\mean u$, $b=\mean v$, $\cen u=u-a\one$, $\cen v=v-b\one$.
-Translation covariance (\cref{prop:covariance}) gives
-\begin{equation}\label{eq:42}
-  h_w(x,y,t)=h_{\cen u\oplus\cen v}\bigl(x-t(a+b),\,y,\,t\bigr),
-\end{equation}
-an invertible linear change of coordinates on $\R^3$, which preserves complete splitting into real
-linear forms; and \eqref{eq:11} for $w$ is \eqref{eq:11} for $\cen u\oplus\cen v$ with $a=b=0$.
-So assume $w\in\Vsp$.
-
-\emph{Splitting implies \eqref{eq:11}.} If $h_w$ splits, then as in the proof of \cref{thm:defect}
-it has the form $\prod_i(x-y\gamma_i-tz_i)$ with $\gamma=\Omega(\alpha,\beta)$, so
-\eqref{eq:affine-traj} holds. If all $z_i$ are equal, their sum is $0$ (the sum of the roots at
-time $t$ is $\sum\alpha_i+\sum\beta_i+t(\sum u_i+\sum v_i)=\sum\gamma_i$ because $w\in\Vsp$), so
-$z=0$, and \cref{lem:velocity-variance} shows that then $w=0$, which is \eqref{eq:11} with
-$a=b=c=0$. Otherwise \cref{lem:rigidity} gives $t_0\ne0$ with $\alpha+t_0u$ and $\beta+t_0v$
-constant. Since $\mean u=0$, the constant is $\mean\alpha$, so $u=-t_0^{-1}\cen\alpha$, and
-likewise $v=-t_0^{-1}\cen\beta$: this is \eqref{eq:11} with $c=-1/t_0$.
-
-\emph{\eqref{eq:11} implies splitting.} With $u=a\one+c\cen\alpha$,
-$\alpha+tu=(\mean\alpha+ta)\one+(1+ct)\cen\alpha$, and similarly for $\beta$. Translation and
-dilation covariance give, for every $t$ with $1+ct\ne0$ (and trivially when $1+ct=0$),
+\begin{definition}[Finite free Fisher information; \paper{eq.~(1)}]\label{def:score-fisher}
+Let $n\ge2$ and let $\alpha\in\R^n$ be simple. The \term{finite free Fisher information} of
+$\alpha$ (or of $P_\alpha$) is
 \[
-  P_{\alpha+tu}\ffc P_{\beta+tv}=\prod_i\bigl(x-\mean\gamma-t(a+b)-(1+ct)\cen\gamma_i\bigr),
+  \Fisher(\alpha)=\frac4{n(n-1)^2}\,\norm{s(\alpha)}^2=\frac4{n(n-1)^2}\sum_{i=1}^ns(\alpha)_i^2 .
 \]
-where we used $P_{\cen\alpha}\ffc P_{\cen\beta}=P_{\cen\gamma}$ (translation covariance once
-more) and $\mean\gamma=\mean\alpha+\mean\beta$. Homogenizing,
-\begin{equation}\label{eq:46}
-  h_w(x,y,t)=\prod_i\bigl(x-y\gamma_i-t(a+b+c\,\cen\gamma_i)\bigr) .
-\end{equation}
-\end{proof}
+At a vector with a repeated coordinate the paper sets $\Fisher=+\infty$, so that the
+\term{reciprocal Fisher information} $1/\Fisher$ is defined for every $\alpha\in\R^n$: it is
+$1/\Fisher(\alpha)$ at simple vectors and $0$ at the others.
+\end{definition}
 
-\begin{milestone}[label=ms:split]{Theorem 1.2}{FiniteFreeCurves/Curve/Split.lean}
-\begin{lstlisting}
-/-- Paper eq. (46): the explicit factorization on the split locus. -/
-theorem curvePoly_smul_one_add_smul_balance (α β : Fin n → ℝ) (a b c y t : ℝ) :
-    curvePoly α β (a • 1 + c • Fintype.balance α) (b • 1 + c • Fintype.balance β) y t =
-      rootPoly (y • rootMap α β +
-        t • fun i ↦ a + b + c * Fintype.balance (rootMap α β) i)
+The constant is best understood by rewriting the formula as
+\[
+  \Fisher(\alpha)=\frac1n\sum_{i=1}^n\Bigl(\frac{2\,s(\alpha)_i}{n-1}\Bigr)^2 .
+\]
+Here $s(\alpha)_i/(n-1)$ is the \emph{average} force exerted on the $i$-th charge by one of the
+others, and $\Fisher$ is the mean square of twice this average force. The factor $2$ is fixed by
+the Hermite polynomials: in \cref{prop:hermite-score} we will see that the roots of the Hermite
+polynomial with root variance $v$ have $\Fisher=1/v$, exactly as a Gaussian of variance $v$ has
+classical Fisher information $1/v$. Since the forces grow like one over the gaps, $\Fisher$ is
+large when roots are close together and blows up at a collision; its reciprocal is a measure of
+spread, homogeneous of degree $2$ in the roots like the variance.
 
-theorem splitsIntoLines_curvePoly_of_mem_splitLocus {u v : Fin n → ℝ}
-    (h : (u, v) ∈ splitLocus α β) : SplitsIntoLines n (curvePoly α β u v)
+\begin{example}\label{ex:score-fisher}
+\leavevmode
+\begin{enumerate}[leftmargin=2em]
+  \item For $n=2$ and $\alpha=(a,b)$ with gap $g=\abs{a-b}>0$, $\norm{s(\alpha)}^2=2/g^2$ and
+    $\Fisher[2](\alpha)=\frac4{2\cdot1}\cdot\frac2{g^2}=\frac4{g^2}$. The variance of $\alpha$ is
+    $g^2/4$, so $1/\Fisher[2]=\Var$ for every simple pair.
+  \item For $\alpha=(-1,0,1)$, $\norm{s(\alpha)}^2=\frac94+0+\frac94=\frac92$ and
+    $\Fisher[3](\alpha)=\frac4{3\cdot4}\cdot\frac92=\frac32$, while $\Var(\alpha)=\frac23$.
+    Again $\Var\cdot\Fisher=1$.
+  \item For $\alpha=(0,1,3)$, $\norm{s(\alpha)}^2=\frac{16}9+\frac14+\frac{25}{36}=\frac{49}{18}$,
+    so $\Fisher[3](\alpha)=\frac13\cdot\frac{49}{18}=\frac{49}{54}$, while
+    $\Var(\alpha)=\frac19\bigl(16+1+25\bigr)\cdot\frac13=\frac{14}9$. Now
+    $\Var\cdot\Fisher=\frac{343}{243}>1$.
+\end{enumerate}
+\Cref{ex:score-cramer-rao} below shows that $\Var\cdot\Fisher\ge1$ always, with equality exactly
+when the score is a multiple of the centered vector, as in the first two cases.
+\end{example}
 
-/-- Paper Theorem 1.2: classification of split finite free curves. -/
-theorem splitsIntoLines_curvePoly_iff (hα : Function.Injective α)
-    (hβ : Function.Injective β) (u v : Fin n → ℝ) :
-    SplitsIntoLines n (curvePoly α β u v) ↔
-      ∃ a b c : ℝ, u = a • 1 + c • Fintype.balance α ∧ v = b • 1 + c • Fintype.balance β
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:conv-additivity}, \ms{ms:curvepoly},
-\ms{ms:roots-smooth} (for \lean{rootMap_balance}), \ms{ms:lemma34}, \ms{ms:constant-output}.}\\
-\statusdone{all three, in \file{FiniteFreeCurves/Curve/Split.lean}; \emph{unconditional} ---
-\lean{#print axioms} reports no \lean{sorryAx} for any declaration of the file, so the split
-classification rests on no assumption at all}{records/20260919_154912}
-\end{milestone}
+In Lean the two quantities are
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Information.lean}
+noncomputable def fisherInfo (α : Fin n → ℝ) : ℝ :=
+  4 / (n * ((n : ℝ) - 1) ^ 2) * ∑ i, score α i ^ 2
 
-\begin{leannote}
-Three places where the formal proof departs from the one above, all recorded in
-\file{records/20260919_154912}.
+open Classical in
+/-- Reciprocal Fisher information `1 / Φₙ`, extended by `0` to repeated roots. -/
+noncomputable def invFisher (α : Fin n → ℝ) : ℝ :=
+  if Function.Injective α then (fisherInfo α)⁻¹ else 0
+\end{leanexcerpt}
+The line \lean{open Classical in} lets the definition branch on the proposition
+\lean{Function.Injective α}, which no algorithm decides for real vectors; it has no mathematical
+content.
 
-\emph{No hypothesis on the degree.} The planned statement carried $n\ge2$, as
-\cref{lem:rigidity} did. Neither needs it. For $n\le1$ every curve splits and every velocity
-has the form \eqref{eq:11} with $c=0$, so the equivalence holds as it stands; and in
-\cref{lem:rigidity} the hypothesis ``$z$ is not constant'' already forces $n\ge2$. The
-classification is therefore stated for every $n$, as everything in \cref{ch:defect} is.
+\begin{departure}[label=dep:score-fisher-boundary]{Fisher information at repeated roots}
+The paper's $\Fisher=+\infty$ at repeated roots has no counterpart in $\R$. The library's
+\decl{fisherInfo} is the formula of \cref{def:score-fisher} for \emph{every} vector, and it is
+meaningful only at simple ones: at $\alpha=(0,0,1)$ it evaluates the junk score $(-1,-1,2)$ of
+\cref{dep:score-total} and returns $\frac4{12}\cdot6=2$. Its theorems therefore assume
+\lean{Function.Injective α}. The quantity the paper really extends to repeated roots is the
+reciprocal $1/\Fisher$, and for it the library has the separate definition \decl{invFisher}
+with a case split: $(\Fisher(\alpha))^{-1}$ at simple vectors, $0$ at the others. The case split
+cannot be avoided --- at $(0,0,1)$ the formula $(\Fisher)^{-1}$ would give $\frac12$, not $0$ ---
+and it is harmless, because every statement about \decl{invFisher} is proved by the same two
+cases (\decl{invFisher_of_injective}, \decl{invFisher_of_not_injective}).
+\end{departure}
 
-\emph{No reduction to $\Vsp$, hence no \eqref{eq:42} in the library.} The shear is there to
-make $\mean u=\mean v=0$, so that the two translation speeds can be recovered at the end as
-$a=\mean u$ and $b=\mean v$. The formal proof does not need it, because both branches of the
-case analysis produce $a$ and $b$ directly: in the parallel branch they are the two constant
-velocities that \cref{lem:velocity-variance} supplies, and in the other branch they are
-$(K-\mean\alpha)/t_0$ and $(L-\mean\beta)/t_0$, where $K$ and $L$ are the two collapse values of
-\cref{lem:rigidity}. So \eqref{eq:42} was dropped rather than formalized: a lemma that nothing
-uses is dead code, and the project's rule is to check what the chain needs before building a
-planned step (\cref{ssec:intro-rules}). Translation covariance still does the work --- inside
-eq.~\eqref{eq:46}, where \lean{taylor_conv_taylor} moves both input means out of the
-convolution.
+The basic facts are that $\Fisher$ is nonnegative and, on simple vectors of degree $n\ge2$,
+positive, because the score is then nonzero (\cref{prop:score-sum-rules}(d)); consequently
+$1/\Fisher\ge0$ everywhere. At a simple vector, $1/\Fisher$ is the fixed multiple $n(n-1)^2/4$ of
+$\norm{s(\alpha)}^{-2}$, which is how later chapters compare reciprocal Fisher informations
+without ever naming the constant:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Information.lean}
+theorem fisherInfo_pos {α : Fin n → ℝ} (hα : Function.Injective α) (hn : 2 ≤ n) :
+    0 < fisherInfo α :=
+-- ⋯
+theorem invFisher_of_injective_eq_mul_inv {α : Fin n → ℝ} (hα : Function.Injective α) :
+    invFisher α = (n : ℝ) * ((n : ℝ) - 1) ^ 2 / 4 * (∑ i, score α i ^ 2)⁻¹ := by
+-- ⋯
+theorem invFisher_nonneg (α : Fin n → ℝ) : 0 ≤ invFisher α := by
+\end{leanexcerpt}
+The companion \decl{fisherInfo_nonneg} holds for every $\alpha$. Note that
+\decl{invFisher_of_injective_eq_mul_inv} has no hypothesis $n\ge2$: what happens below degree
+two is the subject of \cref{dep:score-small-degree}.
 
-\emph{Eq.~\eqref{eq:46} needs no hypothesis and is proved at once.} The displayed computation in
-the third part of the proof splits into cases $1+ct\ne0$ and $1+ct=0$ because it thinks of
-dilation as division. In Lean dilation is \lean{Polynomial.scaleRoots}, which is correct at the
-scale factor $0$ as well (Milestone~\ms{ms:affine}), so \lean{rootPoly_smul_conv} applies for
-every $y$, $t$, $c$ and the identity is one \lean{rw} chain: translation covariance out,
-dilation covariance out, \lean{rootMap_balance} to identify
-$P_{\cen\alpha}\ffc P_{\cen\beta}$ with $P_{\cen\gamma}$, then the two covariances back in. The
-statement also needs no simplicity of $\alpha$ or $\beta$, which is why the easy half of the
-classification is available to the defect chapter and to \cref{ssec:split-locus} without
-hypotheses.
-\end{leannote}
+\begin{exercise}[A Cram\'er--Rao inequality]\label{ex:score-cramer-rao}
+Let $n\ge2$ and let $\alpha\in\R^n$ be simple. Apply the Cauchy--Schwarz inequality to
+\cref{prop:score-sum-rules}(c), $\ip{\cen\alpha}{s(\alpha)}=\binom n2$, and use
+$\norm{\cen\alpha}^2=n\Var(\alpha)$ to show
+\[
+  \Var(\alpha)\,\Fisher(\alpha)\ \ge\ 1,
+\]
+with equality if and only if $s(\alpha)=c\,\cen\alpha$ for some $c$ (necessarily $c>0$). This is
+the finite free analogue of the Cram\'er--Rao inequality $\Var(X)\,J(X)\ge1$ of statistics,
+whose equality case is the Gaussian. The paper mentions it in its Section~8; the library does
+not state it, but its equality case --- a score proportional to the centered vector --- is the
+heart of \cref{ch:equality}, where it is shown to characterize the roots of Hermite polynomials.
+\end{exercise}

@@ -11,7 +11,7 @@ public import ToMathlib.Data.Fintype.EquivFin
 /-!
 # Strict score monotonicity
 
-Paper Theorem 5.2, book §9.2.1: for `γ = Ω(α, β)` with `α` simple and every `p > 1`,
+Paper Theorem 5.2 (book, ch. 14): for `γ = Ω(α, β)` with `α` simple and every `p > 1`,
 
   `‖s(γ)‖ₚ ≤ ‖s(α)‖ₚ`,  with equality if and only if `q = P_β` is a point mass.
 

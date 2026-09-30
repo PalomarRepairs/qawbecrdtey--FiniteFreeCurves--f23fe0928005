@@ -1,39 +1,19 @@
-\chapter*{Preface}
-\addcontentsline{toc}{chapter}{Preface}
+% Chapter 1 overview.
 
-This book accompanies a Lean~4 formalization of the paper \emph{When Finite Free Curves Split}
-by Baran Hashemi and Jihoon Hyun \cite{HH26}. It has three jobs.
+This book is about one question and the machinery built to answer it. Two polynomials with
+real roots can be combined by an operation called the \emph{finite free additive convolution},
+the polynomial analogue of adding two independent random variables. The operation satisfies
+exact analogues of two classical inequalities of information theory, the Stam inequality and
+the entropy-power inequality, and the polynomial analogues of Gaussian distributions --- Hermite
+polynomials --- make both of them equalities. The question is whether they are the only
+polynomials that do. The paper of Hashemi and Hyun~\cite{HH26} proves that the answer is yes
+for polynomials with simple real roots, and the proof is geometric: it studies a family of real plane curves, the \emph{finite free
+curves}, and asks when such a curve breaks up into straight lines.
 
-\begin{enumerate}[leftmargin=2em]
-\item It lays out \emph{what} is going to be formalized and \emph{in which order}. The paper is a
-  research article and is written in the order that best explains the mathematics; a formalization
-  has to be written in the order in which the definitions and lemmas depend on each other. The two
-  orders mostly agree, but not everywhere, and the differences are recorded here.
-\item It explains each milestone. For every definition, lemma, and theorem of the paper the book
-  gives the mathematical statement, a proof sketch at the level of an advanced undergraduate,
-  the planned Lean statement, and a note on \emph{why} the Lean statement looks the way it does
-  (for instance which of the several Mathlib notions of ``the roots of a polynomial'' is used).
-\item It serves as the running documentation of the project. When a Lean statement changes, the
-  corresponding subsection here changes in the same session. The correspondence tables at the end
-  (\cref{ch:tables}) map every numbered statement of the paper to a section of this book and to a
-  Lean declaration.
-\end{enumerate}
-
-The intended reader is an undergraduate or early graduate student who knows linear algebra, a
-first course in real analysis, and what a polynomial and its roots are. No previous exposure to
-free probability, algebraic geometry, or Lean is assumed; each of those is introduced where it is
-needed. A reader who only wants the mathematics can skip every box labelled ``Why it is stated this
-way in Lean''. A reader who only wants the formalization plan can read the milestone boxes and
-the tables in \cref{ch:tables}.
-
-Throughout, ``the paper'' means \cite{HH26}, and references such as ``Theorem~1.1'' or
-``equation~(25)'' with no chapter prefix refer to the numbering of the paper. Statements of this
-book are numbered by chapter, for example \cref{thm:defect} is the book's version of the paper's
-Theorem~1.1.
-
-\medskip
-\noindent\textbf{Status of the project.} Every milestone box carries a status line, ``planned''
-until the Lean code exists and ``done'' (naming the declarations and the session record) once it
-does. As of session \file{records/20260914_013701} the whole of \cref{ch:poly} is done: the five
-modules under \file{FiniteFreeCurves/Polynomial/} compile with no \lean{sorry}. Everything from
-\cref{ch:conv} on is planned. \Cref{ssec:tables-status} keeps the summary.
+This chapter tells that story in a few pages, without proofs, so that the reader knows where
+each later chapter is going. \Cref{sec:intro-ffp} introduces the objects: polynomials viewed as
+configurations of points on the line, the convolution, Hermite polynomials, and the quantities
+of information theory. \Cref{sec:intro-results} explains the paper's idea and states its main
+results informally, each with a pointer to the chapter that proves it. \Cref{sec:intro-scope}
+says exactly what has been formalized in Lean, what has not, and what the formalization found in
+the literature. \Cref{sec:intro-map} is a map of the book.

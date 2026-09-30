@@ -1,0 +1,104 @@
+\subsection{The degree of a place}\label{ssec:ff-rr-place-degree}
+
+The residue field $\kappa(p)$ of a place contains $k$, since $k\subseteq\mathcal O_p$ and $k$ meets
+$\mathfrak m_p$ only in $0$. Its dimension over $k$ measures how far the point is from being
+defined over $k$.
+
+\begin{definition}[Degree of a place]\label{def:ff-rr-place-degree}
+  The \term{degree} of a place $p$ is $\deg p=\dim_k\kappa(p)$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Place.lean}
+noncomputable def degree (p : Place k F) : ℕ :=
+  Module.finrank k (IsLocalRing.ResidueField ↥p.asValuationSubring)
+\end{leanexcerpt}
+Lean's \decl{Module.finrank} is $0$ on an infinite-dimensional space, so the definition means what
+it says only once $\kappa(p)$ is known to be finite over $k$. That is the content of the next
+proposition, and its tool is Zariski's lemma.
+
+\begin{background}{Zariski's lemma}
+  If a field $L$ is finitely generated as an algebra over a field $k$, then $L$ is a finite
+  extension of $k$ \cite[Proposition~7.9]{AM69}. This is the algebraic core of Hilbert's
+  Nullstellensatz. Mathlib proves it in the generality of Jacobson rings
+  (\decl{finite_of_finite_type_of_isJacobsonRing}), and also in the form ``a field that maps
+  injectively into a finitely generated $k$-algebra is finite over
+  $k$'' (\decl{finite_of_algHom_finiteType_of_isJacobsonRing}).
+\end{background}
+
+\begin{proposition}[Degrees are finite and positive]\label{prop:ff-rr-degree}
+  Let $F$ be a function field of one variable over $k$. Every place $p$ has
+  $1\le\deg p<\infty$, and $\kappa(p)\cong B/\mathfrak p$ for any chart $B\subseteq\mathcal O_p$,
+  where $\mathfrak p$ is the prime of $B$ below $p$. If $k$ is algebraically closed, every place
+  has degree $1$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Place.lean}
+theorem degree_eq_one [IsAlgClosed k] (p : Place k F) : p.degree = 1 := by
+\end{leanexcerpt}
+
+\begin{proof}
+  By \cref{prop:ff-rr-two-charts}, $\mathcal O_p=B_{\mathfrak p}$ for a chart $B$ and a nonzero
+  prime $\mathfrak p$ of $B$. Localizing does not change the residue field:
+  $B_{\mathfrak p}/\mathfrak pB_{\mathfrak p}\cong B/\mathfrak p$
+  (\decl{FunctionField.Place.residueFieldAlgEquiv}). The chart is a finitely generated
+  $k$-algebra (\cref{prop:ff-rr-charts}(2)), so its quotient $B/\mathfrak p$ is one too, and it is
+  a field because $\mathfrak p$ is maximal. By Zariski's lemma it is finite over $k$. A nonzero
+  finite-dimensional space has positive dimension (\decl{FunctionField.Place.degree_pos}). If $k$
+  is algebraically closed, a finite extension of $k$ is $k$ itself
+  (\decl{FunctionField.Place.residueEquiv}). The finiteness is
+  \decl{FunctionField.Place.finiteDimensional_residueField}.
+\end{proof}
+
+\begin{example}[The places of the rational function field]\label{ex:ff-rr-places-rational}
+  Let $F=k(x)$ with $k$ algebraically closed. The chart $R_x=k[x]$ is a principal ideal domain
+  whose nonzero primes are the ideals $(x-a)$, $a\in k$; its places are
+  \[
+    \mathcal O_{p_a}=k[x]_{(x-a)}=\Bigl\{\tfrac fg : f,g\in k[x],\ g(a)\neq0\Bigr\},
+  \]
+  the functions regular at $a$. The chart $R_{x^{-1}}=k[x^{-1}]$ has the primes $(x^{-1}-b)$. For
+  $b\neq0$ its localization is again $\mathcal O_{p_{1/b}}$; for $b=0$ it is a new place,
+  \[
+    \mathcal O_{p_\infty}=k[x^{-1}]_{(x^{-1})}=\Bigl\{\tfrac fg : \deg f\le\deg g\Bigr\},
+  \]
+  the functions regular at infinity. So the places of $k(x)$ are the $p_a$, $a\in k$, and
+  $p_\infty$: the points of the projective line $\PP^1$. All have degree $1$.
+
+  Over a field that is not algebraically closed the places of $k(x)$ are $p_\infty$ and one place
+  $p_\pi$ for each monic irreducible $\pi\in k[x]$, with residue field $k[x]/(\pi)$ and degree
+  $\deg\pi$. Over $k=\R$, for instance, $p_{x^2+1}$ has residue field $\R[x]/(x^2+1)\cong\C$ and
+  degree $2$.
+\end{example}
+
+\begin{example}[The places of the elliptic function field]\label{ex:ff-rr-places-elliptic}
+  By \cref{ex:ff-rr-charts} the places containing $R_x=k[x,y]$ are its maximal ideals, which by
+  the Nullstellensatz are the ideals $(x-a,y-b)$ of the points $(a,b)\in k^2$ with $b^2=a^3-a$.
+  A place that does not contain $x$ contains $u=x^{-1}$, hence the chart $k[u,w]$, and $u$ is not
+  a unit there, so $u\in\mathfrak m_p$; then $w^2=u-u^3\in\mathfrak m_p$ gives $w\in\mathfrak m_p$,
+  and $\mathfrak m_p\cap k[u,w]=(u,w)$. So there is exactly one place outside the affine cubic,
+  the \emph{point at infinity} $p_\infty$, the origin of the chart $w^2=u-u^3$. The places are
+  the points of the projective cubic $E$, each of degree $1$. We write $P_0=(0,0)$,
+  $P_1=(1,0)$ and $P_{-1}=(-1,0)$ for the three points with $y=0$.
+\end{example}
+
+\begin{departure}[label=dep:ff-rr-degrees]{Degrees over k, not over the constants}
+  The elements of $F$ algebraic over $k$ form a subfield $\tilde k$, the \term{field of constants}
+  (\decl{algebraicClosure}, finite over $k$ by
+  \decl{FunctionField.finiteDimensional_algebraicClosure}). Every place contains $\tilde k$, so
+  $\kappa(p)$ is a $\tilde k$-vector space and every $L(D)$ of \cref{sec:ff-rr-riemann} is one too.
+  Stichtenoth assumes $\tilde k=k$ \cite[Section~1.1]{Sti09}, so his degrees and dimensions are
+  over the full constant field. The library measures them over $k$ (\decl{FunctionField.Place.degree},
+  \decl{FunctionField.riemannRochDim}). With $c=[\tilde k:k]$ the two normalizations are related by
+  \[
+    \deg_kp=c\,\deg_{\tilde k}p,\qquad \ell_k(D)=c\,\ell_{\tilde k}(D),\qquad
+    g_k=c\,(g_{\tilde k}-1)+1,
+  \]
+  where $g_k$ is the genus of \cref{def:ff-genus} computed over $k$; the last identity follows from
+  the first two and the definition of the genus. Every theorem of this chapter holds in the
+  library's normalization, but a formula quoted from the textbook for a non-closed $k$ must be
+  converted. For example, $F=\C(x)$ over $k=\R$ is a function field of one variable (separating
+  element $x$, $[F:\R(x)]=2$), with $\tilde k=\C$ and $c=2$: every place has degree $2$ over $\R$,
+  $\ell(0)=2$, and the genus of \cref{def:ff-genus} is $2(0-1)+1=-1$. This is why
+  \decl{FunctionField.genus_nonneg} assumes $k$ algebraically closed. When $k$ is algebraically
+  closed --- the case the Helton--Vinnikov chain uses --- $\tilde k=k$ and the two normalizations
+  agree.
+\end{departure}

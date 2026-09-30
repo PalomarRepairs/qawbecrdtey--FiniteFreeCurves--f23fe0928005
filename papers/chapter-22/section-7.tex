@@ -1,0 +1,41 @@
+\section{First consequences of the Riemann--Roch theorem}\label{sec:ff-consequences}
+
+The Riemann--Roch theorem computes $\ell(D)$ for every $D$ of degree at least $2g-1$. This section
+collects what the next two chapters extract from that single formula: sections with prescribed
+pole orders and pencils without base points (\cref{ssec:ff-rr-bpf}); the multiplication of
+Riemann--Roch spaces (\cref{ssec:ff-rr-pencil}); functions with prescribed poles, the rings of
+functions regular off a finite set, and the infinitude of places (\cref{ssec:ff-rr-holomorphy});
+and divisors in general position, which provide the starting point of the dimension count of
+\cref{ch:ff-divisible} (\cref{ssec:ff-rr-general}). Throughout, $k$ is algebraically closed of
+characteristic zero unless said otherwise; the files are \lean{BasePointFree}, \lean{Holomorphy}
+and \lean{GeneralDivisor} of \file{ToMathlib/NumberTheory/FunctionField/}.
+
+\input{chapter-22/section-7/subsection-1}
+\input{chapter-22/section-7/subsection-2}
+\input{chapter-22/section-7/subsection-3}
+\input{chapter-22/section-7/subsection-4}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item Function fields of one variable (\decl{Algebra.IsFunctionField}) are covered by two
+    Dedekind charts (\decl{FunctionField.chart}); their places (\decl{FunctionField.Place}) are the
+    localizations of the charts, DVRs of finite degree, of degree one over an algebraically closed $k$.
+  \item Orders agree with ideal multiplicities in any chart; divisors are finitely supported, and
+    principal divisors have degree zero (\decl{FunctionField.deg_divisor}).
+  \item Riemann--Roch spaces are finite-dimensional; $\deg D+1-\ell(D)$ is bounded above, its maximum
+    is the genus $g$ (\decl{FunctionField.genus}), and Riemann's inequality
+    $\ell(D)\ge\deg D+1-g$ holds (\decl{FunctionField.riemann}); adeles give $i(D)=\ell(D)-\deg D-1+g$
+    (\decl{FunctionField.speciality_eq}), and Weil differentials the Riemann--Roch theorem
+    $\ell(D)=\deg D+1-g$ for $\deg D\ge2g-1$ (\decl{FunctionField.riemannRochDim_eq_of_le_deg}).
+    There is no canonical divisor.
+  \item If $\Pic^0$ is divisible (\decl{FunctionField.IsPicZeroDivisible}), so is the class group of
+    every Dedekind domain of finite type over $k$ that is not a field
+    (\decl{ClassGroup.exists_pow_eq_of_isPicZeroDivisible}); Hanselka's proof of his Theorem~4.1
+    omits the field case (\cref{err:ff-rr-field-case}).
+  \item For $\deg A\ge2g$: base-point-free pencils, and $L(A)L(D)=L(A+D)$ when
+    $\deg D\ge\deg A+2g-1$ (\decl{FunctionField.riemannRochSpace_mul_eq_of_le_deg}); functions
+    with prescribed poles and holomorphy rings as charts; infinitely many places; non-special
+    sums of $g$ places and the good section (\decl{FunctionField.exists_good_section}).
+\end{itemize}

@@ -1,0 +1,60 @@
+\subsection{A polynomial that does not split has a negative trace value}\label{ssec:hv-laurent-negative}
+
+Over $\R$, Sylvester's theorem counts: the positive index of the trace form of $\R[t]/(F)$ is the
+number of distinct roots in the closed upper half plane. Over $\R((x))$ we need much less, only
+that a polynomial which does not split produces a negative value --- and we need it over a field
+that is not $\R$. The statement below holds for any field $R$ and any extension $E=R[i]$ generated
+by a square root of $-1$, and its proof counts nothing.
+
+\begin{proposition}[Negative half of Sylvester's theorem]\label{prop:hv-laurent-negative}
+Let $R$ be a field and $\psi\colon R\to E$ a field embedding such that every element of $E$ is
+$\psi(a)+\psi(b)\,i$ for some $a,b\in R$, where $i\in E$ satisfies $i^2=-1$. Let $F\in R[t]$ be
+monic, split over $E$ but not over $R$. Then there are $g\in R[t]$, an integer $m>0$ and $c\neq0$
+in $R$ with
+\[
+  \Tr_{R[t]/(F)}\bigl(\bar g^{\,2}\bigr)=-m\,c^2 .
+\]
+In particular, if $R$ is an ordered field, the trace form of $R[t]/(F)$ takes a negative value.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Trace/Splits.lean}
+theorem exists_trace_mk_mul_self_eq_neg {ψ : R →+* E} {i : E} (hi : i * i = -1)
+    (hsurj : ∀ z : E, ∃ a b : R, z = ψ a + ψ b * i) {F : R[X]} (hF : F.Monic)
+    (hsplit : (F.map ψ).Splits) (hns : ¬ F.Splits) :
+    ∃ (g : R[X]) (m : ℕ) (c : R), 0 < m ∧ c ≠ 0 ∧
+      Algebra.trace R (AdjoinRoot F) (mk F g * mk F g) = -(m * c ^ 2) := by
+\end{leanexcerpt}
+(\decl{AdjoinRoot.exists_trace_mk_mul_self_eq_neg}; $R$ and $E$ are fields given as section
+variables.)
+
+\begin{proof}
+Since $F$ does not split over $R$ but its image does over $E$, the descent principle
+(\decl{Polynomial.splits_of_splits_map}) gives a root $z$ of $F$ in $E$ that does not come from
+$R$. Write $z=\alpha+\beta i$ with $\alpha,\beta\in R$ (identified with their images); then
+$\beta\neq0$, and $z$ is a root of the quadratic $Q=(t-\alpha)^2+\beta^2$, which is irreducible
+over $R$ because its roots $\alpha\pm\beta i$ are not in $R$. So $Q$ is the minimal polynomial of
+$z$, and $Q$ divides $F$. Let $Q^k$ be the exact power of $Q$ dividing $F$, and write $F=Q^kb$
+with $Q\nmid b$. Then $Q^k$ and $b$ are coprime, and a B\'ezout identity $uQ^k+vb=1$ gives the
+polynomial
+\[
+  g=(t-\alpha)\,v\,b,
+\]
+which is $t-\alpha$ modulo $Q^k$ and $0$ modulo $b$. Now evaluate the trace through the roots of
+$F$ in $E$, counted with multiplicity (the trace formula \decl{AdjoinRoot.algebraMap_trace_mk_eq_sum_aroots}
+of \cref{ch:hv-trace}): $\Tr(\bar g^{\,2})=\sum_wg(w)^2$. At a root $w$ of $b$ the summand is $0$.
+At the two roots $w=\alpha\pm\beta i$ of $Q$, each of multiplicity $k$, we have
+$v(w)b(w)=1$ and so $g(w)^2=(w-\alpha)^2=(\pm\beta i)^2=-\beta^2$. The sum is
+$-2k\beta^2$, which is the claim with $m=2k$ and $c=\beta$.
+\end{proof}
+
+The element $g$ is a B\'ezout combination, not a Lagrange interpolation: it is defined over $R$,
+where the roots of $F$ need not live, and it makes the trace a sum of equal negative terms at the
+nonreal roots and zeros elsewhere.
+
+\begin{example}\label{ex:hv-laurent-negative}
+Over $R=\R$, $E=\C$, take $F=(t^2+1)(t-1)$, so $z=i$, $\alpha=0$, $\beta=1$, $Q=t^2+1$, $k=1$ and
+$b=t-1$. The B\'ezout identity is $\tfrac12(t^2+1)-\tfrac12(t+1)(t-1)=1$, so
+$v=-\tfrac12(t+1)$ and $g=-\tfrac12t(t+1)(t-1)$. Its values at the roots are $g(1)=0$ and
+$g(\pm i)=\pm i$, and $\Tr(\bar g^{\,2})=0+(i)^2+(-i)^2=-2$. The trace form of $\R[t]/(F)$ is
+indeed indefinite: $F$ has one real root and a pair of nonreal ones.
+\end{example}

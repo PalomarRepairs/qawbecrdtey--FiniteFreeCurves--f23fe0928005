@@ -1,0 +1,15 @@
+\section{The section ring and the curve as a Proj}\label{sec:ff-curve-proj}
+
+A function field $F$ determines a smooth projective curve, and the classical ways of building it
+--- gluing affine charts, or embedding into a projective space by a very ample linear system ---
+need machinery Mathlib does not have. There is a third way, which needs almost nothing: take
+$\Proj$ of the graded ring $\bigoplus_mL(mA)$ of Riemann--Roch spaces of the multiples of one
+divisor. Mathlib has $\Proj$ of any graded ring, and proves that it is proper over the degree-zero
+part as soon as the ring is finitely generated; so the whole task is to build the graded ring and
+to prove it finitely generated, which is Riemann--Roch. This section does that. Its source is
+\file{ToMathlib/NumberTheory/FunctionField/SectionRing.lean} and
+\file{ToMathlib/NumberTheory/FunctionField/Proj.lean}.
+
+\input{chapter-23/section-3/subsection-1}
+\input{chapter-23/section-3/subsection-2}
+\input{chapter-23/section-3/subsection-3}

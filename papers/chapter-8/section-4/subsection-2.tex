@@ -1,0 +1,95 @@
+\subsection{Roots move with the score}\label{ssec:hermite-flow-velocity}
+
+Write $P_\sigma=e^{-(\sigma/2)\partial^2}P$. Differentiating the series
+$\sum_k\frac{(-\sigma/2)^k}{k!}\partial^{2k}P$ term by term in $\sigma$ gives
+$\partial_\sigma P_\sigma=-\frac12P_\sigma''$ (on polynomials of degree at most $n$ the truncation
+plays no role). Suppose that $r_i(\sigma)$ is a simple root of $P_\sigma$ that depends
+differentiably on $\sigma$. Differentiating $P_\sigma(r_i(\sigma))=0$ gives
+\[
+  \partial_\sigma P_\sigma(r_i)+P_\sigma'(r_i)\,r_i'=0,\qquad\text{so}\qquad
+  r_i'=\frac{P_\sigma''(r_i)}{2P_\sigma'(r_i)}=s(r(\sigma))_i
+\]
+by the ratio formula of \cref{lem:score-ratio}. This is the paper's computation after its
+equation~(113). In words: the charges of the log-gas move with velocity equal to the force acting
+on them. Since
+$s=\frac{n(n-1)}2\nabla\Ent$ (\cref{sec:score-info}), the heat flow is, up to a constant
+factor, the gradient flow of the entropy: it moves the roots in the direction in which the
+entropy increases fastest.
+
+To turn this computation into a theorem one needs to know that the roots do depend
+differentiably on $\sigma$. That is the smooth-roots theorem of \cref{thm:poly-smooth-roots},
+applied to the one-parameter family $\sigma\mapsto e^{-(\sigma/2)\partial^2}P_r$, whose coefficients
+are polynomials in $\sigma$ (\decl{contDiff_coeff_heatOp}) and whose degree is $n$ for every
+$\sigma$ (\decl{natDegree_heatOp_rootPoly}). One more point needs care: the flow is defined through
+the \emph{sorted} roots, so it starts at $r$ only when $r$ is sorted.
+
+\begin{theorem}[Velocity of the heat flow]\label{thm:hermite-flow-velocity}
+Let $r\in\R^n$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item If $r$ is strictly increasing, then $\sigma\mapsto L_\sigma r$ is differentiable at
+    $\sigma=0$ with derivative $s(r)$.
+  \item If $e^{-(\sigma/2)\partial^2}P_r$ has simple real roots --- which holds for every $\sigma>0$,
+    and for $\sigma=0$ if $r$ is simple --- then $\sigma'\mapsto L_{\sigma'}r$ is differentiable
+    at $\sigma$ with derivative $s(L_\sigma r)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Since $r$ is strictly increasing, $P_r$ has simple roots and its sorted root vector is $r$.
+The family $P_\sigma=e^{-(\sigma/2)\partial^2}P_r$ satisfies the hypotheses of the smooth-roots theorem
+at $\sigma=0$, whose derivative formula (\decl{hasDerivAt_sortedRoots}) says that $L_\sigma r$ is
+differentiable at $0$ with $i$-th coordinate
+\[
+  -\frac{\partial_\sigma\bigl(P_\sigma(r_i)\bigr)\big|_{\sigma=0}}{P_r'(r_i)} .
+\]
+The numerator is $-\frac12P_r''(r_i)$ (\decl{hasDerivAt_eval_heatOp}: the heat operator is
+$1-\frac\sigma2\partial^2+O(\sigma^2)$), so the derivative is $P_r''(r_i)/2P_r'(r_i)=s(r)_i$ by
+the ratio formula.
+
+(b) Put $\rho=L_\sigma r$. By hypothesis $e^{-(\sigma/2)\partial^2}P_r$ has simple real roots, so
+$\rho$ is strictly increasing, and by the semigroup property
+(\cref{prop:hermite-flow-basic}(c)) $L_{\sigma'}r=L_{\sigma'-\sigma}\,\rho$ for every $\sigma'$.
+By (a) applied to $\rho$, the right side is differentiable at $\sigma'=\sigma$ with derivative
+$s(\rho)$. The hypothesis holds for $\sigma>0$ by \cref{prop:hermite-flow-basic}(b), and for
+$\sigma=0$ when $r$ is simple.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+theorem hasDerivAt_heatFlow {r : Fin n → ℝ} (hr : StrictMono r) :
+    HasDerivAt (heatFlow r) (score r) 0 := by
+-- ⋯
+theorem hasDerivAt_heatFlow_of_simpleRooted {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : SimpleRooted (heatOp n σ (rootPoly r))) :
+    HasDerivAt (heatFlow r) (score (heatFlow r σ)) σ := by
+\end{leanexcerpt}
+Here \lean{HasDerivAt f f' x} says that $f$ is differentiable at $x$ with derivative $f'$; for a
+vector-valued $f$ such as \lean{heatFlow r} it is coordinatewise differentiability
+(\cref{sec:lean-objects}). In the proof of (a) the empty vector, $n=0$, is treated separately;
+for $n\ge1$ the truncated operator contains the term $-\frac\sigma2\partial^2$, whose
+$\sigma$-derivative at $0$ is the one computed.
+
+\paragraph{Why (a) needs a sorted vector.}
+The hypothesis ``$r$ strictly increasing'' in (a) cannot be weakened to ``$r$ simple''. Take
+$r=(1,0)$. Then $P_r=x^2-x$ and $L_\sigma r=\bigl(\frac12-\sqrt{\frac14+\sigma},\
+\frac12+\sqrt{\frac14+\sigma}\bigr)$, which at $\sigma=0$ is $(0,1)\ne r$. Its derivative at $0$
+is $(-1,1)$, the score of $(0,1)$, whereas $s(r)=(1,-1)$. In general the derivative at $0$ of
+the flow of a simple $r$ is the score of its sorted rearrangement, $s(r\circ\pi)=s(r)\circ\pi$
+(\cref{prop:score-invariance}). Part (b) needs no ordering hypothesis, because $L_\sigma r$ is
+sorted by construction. When a statement about an arbitrary simple vector is needed, as in the
+score transport of \cref{ch:rootmap}, it is first proved for sorted vectors through (a) and then
+transferred to all simple vectors through the permutation covariance of the quantities involved.
+
+\begin{example}\label{ex:hermite-flow-velocity}
+\leavevmode
+\begin{enumerate}[leftmargin=2em]
+  \item In \cref{ex:hermite-flow-two}, $\frac{d}{d\sigma}\bigl(m\pm\sqrt{d^2+\sigma}\bigr)=
+    \pm\frac1{2\sqrt{d^2+\sigma}}$, and the score of the pair $m\pm D$ with $D=\sqrt{d^2+\sigma}$
+    is $\pm\frac1{2D}$.
+  \item For a Hermite configuration, $L_\sigma h^{(\tau)}=\sqrt{\tau+\sigma}\,h^{(1)}$ has derivative
+    $\frac{h^{(1)}}{2\sqrt{\tau+\sigma}}=\frac{h^{(\tau+\sigma)}}{2(\tau+\sigma)}$, which is
+    $s(h^{(\tau+\sigma)})$ by \cref{prop:hermite-score}. This is the dynamical meaning of the
+    radial score: the flow moves a Hermite configuration by dilation alone, and by the converse
+    discussed after \cref{prop:hermite-score}, no other simple configuration (up to translation)
+    starts out moving by a dilation about its mean.
+\end{enumerate}
+\end{example}

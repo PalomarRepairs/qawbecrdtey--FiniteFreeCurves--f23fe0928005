@@ -1,0 +1,148 @@
+\subsection{Local equations}\label{ssec:geometry-local}
+
+The library carries a ternary form $h$ not as a polynomial in three variables but as the family
+of its fibers, a function \lean{h : ℝ → ℝ → ℝ[X]} sending $(y,t)$ to the polynomial
+$h(\cdot,y,t)$ in $x$ (\cref{def:curve-ternary}). That is all the convolution, the pencils and
+the split classification ever need. The tangent cone of \cref{def:geometry-multiplicity} is
+different: it is made of the homogeneous components of the form around a point, in \emph{both}
+variables $x$ and $y$, so a polynomial in two variables has to appear. It appears through a
+predicate.
+
+\begin{definition}[Local equation]\label{def:geometry-local}
+Let $h$ be a family of real polynomials indexed by $(y,t)\in\R^2$. A polynomial
+$G\in\R[X,Y]$ is the \term{local equation} of $h$ at the point $(x_0,y_0)$ of the chart $t=1$
+if
+\[
+  G(X,Y)=h(x_0+X,\;y_0+Y,\;1)\qquad\text{for all }X,Y\in\R .
+\]
+\end{definition}
+
+In Lean, $\R[X,Y]$ is \lean{MvPolynomial (Fin 2) ℝ}, the polynomials in the variables
+\lean{X 0} and \lean{X 1}, which play the roles of $X$ and $Y$; a point of $\R^2$ is a vector
+\lean{![X, Y]}, and \lean{MvPolynomial.eval} evaluates.
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/LocalEquation.lean}
+def IsLocalEquation (h : ℝ → ℝ → ℝ[X]) (x₀ y₀ : ℝ) (G : MvPolynomial (Fin 2) ℝ) : Prop :=
+  ∀ X Y : ℝ, MvPolynomial.eval ![X, Y] G = (h (y₀ + Y) 1).eval (x₀ + X)
+\end{leanexcerpt}
+It is a predicate rather than a definition of $G$ because the natural construction of $G$
+involves choices (below), while the polynomial itself does not depend on them.
+
+\begin{proposition}\label{prop:geometry-local-exists}
+A monic ternary form of degree $n$ has a local equation at every point of the chart $t=1$, and
+only one.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/LocalEquation.lean}
+theorem IsMonicTernaryForm.exists_isLocalEquation (hform : IsMonicTernaryForm n h) (x₀ y₀ : ℝ) :
+    ∃ G, IsLocalEquation h x₀ y₀ G := by
+-- ⋯
+theorem IsLocalEquation.unique {G' : MvPolynomial (Fin 2) ℝ} (hG : IsLocalEquation h x₀ y₀ G)
+    (hG' : IsLocalEquation h x₀ y₀ G') : G = G' := by
+\end{leanexcerpt}
+In this file $n$, $h$, $G$, $x_0$ and $y_0$ are implicit variables declared once for the whole
+file, which is why they appear in the statements without binders.
+
+\begin{proof}
+A monic ternary form (\cref{def:curve-ternary}, \decl{IsMonicTernaryForm}) comes with, for each
+$m$, a homogeneous polynomial $P_m$ of degree $n-m$ in two variables such that the coefficient
+of $x^m$ in $h(\cdot,y,t)$ is $P_m(y,t)$. Choosing these $P_m$, the polynomial
+\[
+  G(X,Y)=\sum_{m=0}^{n}P_m(y_0+Y,\,1)\,(x_0+X)^m
+\]
+has the required values, because $h(x,y,1)=\sum_mP_m(y,1)\,x^m$. Uniqueness: two polynomials over
+the infinite field $\R$ with the same values everywhere are equal (Mathlib's
+\decl{MvPolynomial.funext}).
+\end{proof}
+
+For the curve polynomial the proposition reads \decl{exists_isLocalEquation_curvePoly}, since
+$h_w$ is a monic ternary form (\decl{isMonicTernaryForm_curvePoly}).
+
+\paragraph{Components in Mathlib.}
+The homogeneous components~\eqref{eq:geometry-components} of the curve at $(x_0,y_0)$ are the
+homogeneous components of $G$, which Mathlib provides as
+\decl{MvPolynomial.homogeneousComponent}: \lean{homogeneousComponent d G} is the sum of the
+terms of $G$ of total degree $d$. We write $G_d$ for it. In this language the point has
+multiplicity at least $r$ when $G_d=0$ for all $d<r$; it is singular when $G_0=G_1=0$; and it is
+an ordinary, totally real $r$-fold point when moreover $G_r$ is a nonzero multiple of a product
+of $r$ pairwise non-proportional real linear forms. These are the definitions of
+\cref{ssec:geometry-primer} verbatim, and they are what the Lean statements of
+\cref{thm:geometry-ordinary} say.
+
+\paragraph{Two bridges.}
+Nothing in the analysis of \cref{ch:tangent} is about polynomials in two variables; it is about
+fibers, their roots and their limits. Two statements connect the homogeneous components of $G$
+to such data. The first reads the components off a limit of rescaled fibers.
+
+\begin{proposition}[Components from a rescaled limit]\label{prop:geometry-forward}
+Let $G$ be the local equation of $h$ at $(x_0,y_0)$, let $r\in\N$, and suppose that for every
+$z\in\R$ the limit
+\[
+  f(z)=\lim_{Y\to0,\ Y\ne0}\frac{h(x_0+Yz,\;y_0+Y,\;1)}{Y^r}
+\]
+exists. If $F$ is a binary form of degree $r$ with $F(z,1)=f(z)$ for all $z$, then $G_d=0$ for
+every $d<r$ and $G_r=F$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/LocalEquation.lean}
+theorem IsLocalEquation.homogeneousComponent_eq_of_tendsto (hG : IsLocalEquation h x₀ y₀ G)
+    {r : ℕ} {f : ℝ → ℝ}
+    (hlim : ∀ z : ℝ, Tendsto (fun Y ↦ (h (y₀ + Y) 1).eval (x₀ + Y * z) / Y ^ r)
+      (𝓝[≠] (0 : ℝ)) (𝓝 (f z)))
+    {F : MvPolynomial (Fin 2) ℝ} (hF : F.IsHomogeneous r)
+    (hFval : ∀ z, MvPolynomial.eval ![z, 1] F = f z) :
+    (∀ d < r, MvPolynomial.homogeneousComponent d G = 0) ∧
+      MvPolynomial.homogeneousComponent r G = F := by
+\end{leanexcerpt}
+The limit in \lean{hlim} is taken along the punctured neighborhood filter of $0$
+(\cref{sec:lean-objects}), that is, over $Y\to0$ with $Y\ne0$.
+
+The proof rests on three facts, each about Mathlib's objects only and each proved in
+\file{ToMathlib/}.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Restricting to a line reads off the components.} For $a\in\R^2$, the univariate
+    polynomial $T\mapsto G(a_0T,\,a_1T)$ has $G_d(a)$ as its coefficient of $T^d$: indeed
+    $G=\sum_dG_d$ and $G_d(a_0T,a_1T)=T^dG_d(a)$ by homogeneity
+    (\decl{MvPolynomial.coeff_aeval_C_mul_X}).
+  \item \emph{A limit determines the low coefficients.} If $p\in\R[T]$ and $p(T)/T^r\to L$ as
+    $T\to0$, $T\ne0$, then the coefficients of $p$ below $T^r$ vanish and the coefficient of
+    $T^r$ is $L$ (\decl{Polynomial.coeff_eq_of_tendsto_div_pow}). By induction on $r$: for $r=0$
+    this is the continuity of $p$ at $0$. If $p(T)/T^{r+1}\to L$, then
+    $p(T)/T^r=T\cdot p(T)/T^{r+1}\to0$, so by induction the coefficients of $p$ up to $T^r$
+    vanish; hence $p(T)=T^{r+1}q(T)$ for a polynomial $q$, and $q(T)\to q(0)$ forces
+    $q(0)=L$, which is the coefficient of $T^{r+1}$ in $p$.
+  \item \emph{A binary form is determined by its dehomogenization.} If two binary forms $F,F'$ of
+    the same degree $d$ satisfy $F(z,1)=F'(z,1)$ for all $z$, then $F=F'$
+    (\decl{MvPolynomial.IsHomogeneous.funext_of_eval_cons_one}): for $w\ne0$ homogeneity gives
+    $F(z,w)=w^dF(z/w,1)=F'(z,w)$, and on the line $w=0$ the two forms agree because
+    $s\mapsto F(z,s)-F'(z,s)$ is a polynomial vanishing for all $s\ne0$.
+\end{enumerate}
+
+\begin{proof}[Proof of \cref{prop:geometry-forward}]
+Fix $z$ and apply (i) with $a=(z,1)$: the polynomial $g_z(T)=G(zT,T)$ has coefficients
+$G_d(z,1)$, and by the definition of the local equation $g_z(T)=h(x_0+Tz,\,y_0+T,\,1)$. By
+hypothesis $g_z(T)/T^r\to f(z)$, so by (ii) $G_d(z,1)=0$ for $d<r$ and $G_r(z,1)=f(z)=F(z,1)$.
+This holds for every $z$, and $G_d$, $G_r$ and $F$ are binary forms, so (iii) gives $G_d=0$ and
+$G_r=F$.
+\end{proof}
+
+The second bridge is~\eqref{eq:geometry-fiber-taylor} in Lean: the Taylor coefficients of the
+fiber through the point are the values of the components in the direction $(1,0)$. Mathlib's
+\decl{Polynomial.taylor} \lean{x₀ p} is the polynomial $p(x_0+X)$.
+
+\begin{proposition}[The fiber through the point]\label{prop:geometry-backward}
+If $G$ is the local equation of $h$ at $(x_0,y_0)$, then for every $d$ the coefficient of
+$X^d$ in $h(x_0+X,\,y_0,\,1)$ is $G_d(1,0)$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/LocalEquation.lean}
+theorem IsLocalEquation.coeff_taylor (hG : IsLocalEquation h x₀ y₀ G) (d : ℕ) :
+    (taylor x₀ (h y₀ 1)).coeff d
+      = MvPolynomial.eval ![1, 0] (MvPolynomial.homogeneousComponent d G) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Apply (i) with $a=(1,0)$: the coefficient of $T^d$ in $G(T,0)=h(x_0+T,\,y_0,\,1)$ is
+$G_d(1,0)$.
+\end{proof}
+
+Neither proposition mentions the convolution; both hold for an arbitrary family $h$.

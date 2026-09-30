@@ -1,0 +1,93 @@
+\subsection{The ideal of a moving point is invertible}\label{ssec:ff-divisible-invertible}
+
+Invertibility is checked by an elementary criterion: an ideal that is cyclic in every fiber is
+invertible.
+
+\begin{background}{Nakayama's lemma, global form}
+  \Cref{ssec:ff-curve-smooth} used Nakayama's lemma over a local ring. Its global form: let $M$ be
+  a finitely generated module over a commutative ring $S$ and $\mathfrak n$ an ideal with
+  $\mathfrak nM=M$; then some $r\equiv1\pmod{\mathfrak n}$ has $rM=0$ \cite[Corollary~2.5]{AM69}.
+  Consequently, if $\mathfrak n$ is maximal and the images of
+  $m_1,\dots,m_d$ span the vector space $M/\mathfrak nM$ over $S/\mathfrak n$, then
+  $m_1,\dots,m_d$ generate the localization $M_{\mathfrak n}$ \cite[Proposition~2.8]{AM69}, and
+  therefore already generate $M_f$ for some $f\notin\mathfrak n$: the quotient of $M$ by the
+  submodule they generate is finitely generated and vanishes at $\mathfrak n$, so it is killed by
+  one element outside $\mathfrak n$.
+\end{background}
+
+\begin{lemma}[An ideal cyclic in every fiber is invertible]\label{lem:ff-divisible-cyclic}
+  Let $S$ be a domain and $I\ne0$ a finitely generated ideal. Suppose that for every maximal ideal
+  $\mathfrak n\supseteq I$ there is $f\in I$ with $I\subseteq(f)+\mathfrak nI$. Then $I$ is an
+  invertible $S$-module.
+\end{lemma}
+\begin{leanexcerpt}{ToMathlib/RingTheory/PicardGroup.lean}
+theorem Ideal.invertible_of_forall_exists_le_span_singleton_sup_mul {S : Type*} [CommRing S]
+    [IsDomain S] {I : Ideal S} (hI : I.FG) (hI0 : I ≠ ⊥)
+    (H : ∀ 𝔫 : Ideal S, 𝔫.IsMaximal → I ≤ 𝔫 → ∃ f ∈ I, I ≤ Ideal.span {f} ⊔ 𝔫 * I) :
+    Module.Invertible S I := by
+\end{leanexcerpt}
+\begin{proof}
+  Let $K$ be the fraction field of $S$ and $I^{-1}=\{y\in K: yI\subseteq S\}$; we show
+  $I\cdot I^{-1}=S$. Since $1\in I^{-1}$, $I\subseteq I\cdot I^{-1}$, so $I\cdot I^{-1}$ is contained
+  in no maximal ideal that does not contain $I$. Let $\mathfrak n\supseteq I$ be maximal and $f$ as
+  in the hypothesis. The finitely generated module $M=I/(f)$ satisfies $\mathfrak nM=M$, so by
+  Nakayama's lemma some $r\equiv1\pmod{\mathfrak n}$ has $rI\subseteq(f)$. Then $r/f\in I^{-1}$
+  (as $f\ne0$: otherwise $rI=0$ with $r\ne0$, contradicting $I\ne0$), and
+  $r=f\cdot(r/f)\in I\cdot I^{-1}$ with $r\notin\mathfrak n$. So $I\cdot I^{-1}$ lies in no maximal
+  ideal and equals $S$; Mathlib's \decl{Submodule.tensorInvEquiv} turns this unit of the
+  monoid of submodules of $K$ into \lean{Module.Invertible}.
+\end{proof}
+
+For the ideal of a point the hypothesis is a short computation. The elements $d(a)=1\otimes
+a-x(a)\otimes1$ obey a Leibniz rule,
+\begin{equation}\label{eq:ff-divisible-leibniz}
+  d(ab)=(1\otimes a)\,d(b)+\bigl(x(b)\otimes1\bigr)\,d(a),
+\end{equation}
+which is checked by expanding both sides. This is the whole mechanism: at a point where $a$ and
+$b$ both vanish, the right-hand side lies in (maximal ideal)$\cdot I_x$, so $d$ kills squares of
+the maximal ideal to first order, and only the \emph{cotangent space} matters --- which for a
+smooth curve is a line.
+
+\begin{theorem}[The ideal of a point of a smooth affine curve is invertible]\label{thm:ff-divisible-invertible}
+  Let $k$ be algebraically closed, $O$ a Dedekind domain of finite type over $k$ that is not a
+  field, $R$ a domain of finite type over $k$, and $x\colon O\to R$ a $k$-algebra map. Then the
+  ideal $I_x\subseteq R\otimes_kO$ is invertible.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/PointIdeal.lean}
+variable [IsAlgClosed k] [IsDedekindDomain O] [Algebra.FiniteType k O] [IsDomain R]
+  [Algebra.FiniteType k R]
+-- ⋯
+theorem invertible_pointIdeal (hO : ¬ IsField O) (x : O →ₐ[k] R) :
+    Module.Invertible (R ⊗[k] O) (pointIdeal x) :=
+\end{leanexcerpt}
+\begin{proof}
+  We check the hypotheses of \cref{lem:ff-divisible-cyclic}. The ring $R\otimes_kO$ is a domain,
+  because $k$ is algebraically closed (\decl{Algebra.TensorProduct.isDomain_of_isAlgClosed},
+  \cref{ch:ff-curve}); $I_x$ is finitely generated because $O$ is; and $I_x\ne0$: a nonzero
+  element $a$ of a maximal ideal of $O$ is not a constant, so a $k$-linear functional $\ell$ on $O$
+  vanishing on $k$ with $\ell(a)\ne0$ sends $d(a)$ to $\ell(a)\ne0$ under $\mathrm{id}\otimes\ell$
+  (\decl{Algebra.TensorProduct.pointIdeal_ne_bot}).
+
+  Let $\mathfrak n\supseteq I_x$ be a maximal ideal of $R\otimes_kO$. By the Nullstellensatz
+  (\cref{thm:ff-nullstellensatz}) it is the kernel of a $k$-algebra map $w\colon R\otimes_kO\to k$,
+  and $\varphi(a)=w(1\otimes a)$ is a $k$-point of $O$ with maximal ideal $\mathfrak m=\ker\varphi$.
+  If $\varphi(a)=0$ then $1\otimes a\in\mathfrak n$, and also $x(a)\otimes1=1\otimes a-d(a)\in\mathfrak n$.
+  Since $O$ is Dedekind and $\mathfrak m\ne0$, the cotangent space $\mathfrak m/\mathfrak m^2$ is a
+  line: there is $\pi\in\mathfrak m$ with $\mathfrak m=(\pi)+\mathfrak m^2$
+  (\decl{Ideal.exists_span_singleton_sup_sq_eq}). We claim $I_x\subseteq(d(\pi))+\mathfrak nI_x$.
+  By \eqref{eq:ff-divisible-leibniz}, if $a,b\in\mathfrak m$ then $d(ab)\in\mathfrak nI_x$; so
+  $d(m)\in\mathfrak nI_x$ for every $m\in\mathfrak m^2$. For an arbitrary $a\in O$ write
+  $a-\varphi(a)=b\pi+m$ with $m\in\mathfrak m^2$; since $d$ kills constants,
+  \[
+    d(a)=d(b\pi)+d(m)=(1\otimes b)\,d(\pi)+\bigl(x(\pi)\otimes1\bigr)d(b)+d(m),
+  \]
+  and the last two terms lie in $\mathfrak nI_x$ because $x(\pi)\otimes1\in\mathfrak n$. As the
+  $d(a)$ generate $I_x$, the claim follows with $f=d(\pi)$.
+\end{proof}
+
+The hypothesis that $O$ is not a field cannot be dropped: for $O=k$ the map $R\otimes_kk\to R$ is
+an isomorphism, and the ideal of every point is zero. With $x$ the identity of $O$, the theorem
+says that the diagonal of a smooth affine curve is a Cartier divisor
+(\decl{Algebra.TensorProduct.invertible_kaehlerDifferential_ideal}). Neither Kähler differentials
+nor localization enter the proof; the smoothness of the curve is used only through the line
+$\mathfrak m=(\pi)+\mathfrak m^2$ at each closed point.

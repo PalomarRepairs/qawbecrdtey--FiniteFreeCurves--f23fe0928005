@@ -1,0 +1,70 @@
+\subsection{The Hermite root vector}\label{ssec:hermite-roots-vector}
+
+For $\tau\ge0$ let $h^{(\tau)}=\lambda(H_{n,\tau})\in\R^n$ be the sorted root vector of
+$H_{n,\tau}$ (\cref{def:poly-sortedroots}), in Lean \lean{sortedRoots n (heatPoly n τ)}. Since
+$H_{n,\tau}$ is monic of degree $n$ and real-rooted, it is the polynomial of its own roots,
+$P_{h^{(\tau)}}=H_{n,\tau}$ (\decl{rootPoly_sortedRoots_heatPoly}); for $\tau>0$ the vector
+$h^{(\tau)}$ is strictly increasing, hence simple (\decl{injective_sortedRoots_heatPoly}), and
+$H_{n,\tau}'$ does not vanish at its coordinates (\decl{eval_derivative_heatPoly_ne_zero}).
+
+\begin{example}\label{ex:hermite-roots-small}
+From the list in \cref{ssec:hermite-heat-poly}:
+$h^{(\tau)}=(-\sqrt\tau,\sqrt\tau)$ for $n=2$;
+$h^{(\tau)}=(-\sqrt{3\tau},0,\sqrt{3\tau})$ for $n=3$;
+and for $n=4$, since $x^4-6\tau x^2+3\tau^2=0$ means $x^2=(3\pm\sqrt6)\tau$,
+$h^{(\tau)}=\sqrt\tau\,\bigl(-\sqrt{3+\sqrt6},-\sqrt{3-\sqrt6},\sqrt{3-\sqrt6},\sqrt{3+\sqrt6}\bigr)$.
+In each case the roots are symmetric about $0$ and proportional to $\sqrt\tau$.
+\end{example}
+
+The proportionality to $\sqrt\tau$ is general. It is the dilation law of
+\cref{prop:hermite-dilation} read on roots: $\operatorname{scaleRoots}$ multiplies roots, and for
+$c\ge0$ it preserves their order.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/HermiteRoots.lean}
+theorem sortedRoots_heatPoly_eq_smul {τ : ℝ} (hτ : 0 ≤ τ) :
+    sortedRoots n (heatPoly n τ) = Real.sqrt τ • sortedRoots n (heatPoly n 1) := by
+\end{leanexcerpt}
+More generally $h^{(c^2\tau)}=c\,h^{(\tau)}$ for $c\ge0$ (\decl{sortedRoots_heatPoly_sq_mul}). So
+the root vectors of the Hermite polynomials all lie on one ray, $h^{(\tau)}=\sqrt\tau\,h^{(1)}$,
+and any statistic of them that transforms well under dilation is determined by its value at
+$\tau=1$ (\cref{prop:score-invariance}); for instance
+$\Ent(h^{(\tau)})=\Ent(h^{(1)})+\frac12\log\tau$ and $\Npow(h^{(\tau)})=\tau\,\Npow(h^{(1)})$
+for $\tau>0$ and $n\ge2$. The mean and the variance, on the other hand, can be computed for every
+$\tau$ at once from two coefficients.
+
+\begin{proposition}[Mean and variance of the Hermite roots; \paper{eq.~(26)}]\label{prop:hermite-moments}
+Let $\tau\ge0$ and $h=h^{(\tau)}$. Then
+\[
+  \sum_ih_i=0,\qquad \sum_ih_i^2=\tau\,n(n-1),\qquad \mean h=0,
+\]
+and, if $n\ge1$, $\Var(h)=(n-1)\tau$.
+\end{proposition}
+
+\begin{proof}
+For a root vector $\alpha$ of length $d$, Vieta's formulas give the two coefficients of $P_\alpha$
+below the leading one: the coefficient of $x^{d-1}$ is $-\sum_i\alpha_i$, and twice the
+coefficient of $x^{d-2}$ is $(\sum_i\alpha_i)^2-\sum_i\alpha_i^2$ (\decl{coeff_rootPoly_succ},
+\decl{two_mul_coeff_rootPoly}). For $\alpha=h$ we have $P_h=H_{n,\tau}$, whose coefficient of
+$x^{n-1}$ is $0$ and whose coefficient of $x^{n-2}$ is $-\tau n(n-1)/2$
+(\cref{prop:hermite-identities}(a)). Hence $\sum_ih_i=0$ and $-\tau n(n-1)=-\sum_ih_i^2$. (For
+$n\le1$ the sums are checked directly: $h$ is empty or $h=(0)$.) The mean is $\frac1n\sum_ih_i=0$,
+and the variance is $\frac1n\sum_ih_i^2-\mean h^2=(n-1)\tau$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/HermiteRoots.lean}
+theorem expect_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) :
+    𝔼 i, sortedRoots n (heatPoly n τ) i = 0 := by
+-- ⋯
+theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) (hn : 1 ≤ n) :
+    variance (sortedRoots n (heatPoly n τ)) = ((n : ℝ) - 1) * τ := by
+\end{leanexcerpt}
+The hypothesis $1\le n$ is necessary: for $n=0$ the variance of the empty vector is $0$ in Lean,
+while $(n-1)\tau=-\tau$. (The paper assumes $n\ge2$ throughout.) The two sums are
+\decl{sum_sortedRoots_heatPoly} and \decl{sum_sq_sortedRoots_heatPoly}.
+
+The variance formula explains the parametrization: $H_{n,\tau}$ is the Hermite polynomial whose
+roots have variance $(n-1)\tau$, and the semigroup law adds the parameters just as the
+convolution adds variances (\cref{thm:conv-moments}). The member of the family with unit
+variance is $\check H_n=H_{n,1/(n-1)}$, the normalization the paper uses in its de~Bruijn
+identity; for example $\check H_3=H_{3,1/2}=x^3-\frac32x$ has roots
+$(-\sqrt{3/2},0,\sqrt{3/2})$, of variance $1$.

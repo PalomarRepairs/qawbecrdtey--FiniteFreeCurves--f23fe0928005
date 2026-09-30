@@ -1,46 +1,67 @@
-\subsection{The score from the polynomial}\label{ssec:score-poly}
+\subsection{Where the formula comes from}\label{ssec:conv-motivation}
 
-The score can be read off the polynomial $P=P_{\alpha}$ without knowing the other roots:
+The coefficient formula looks arbitrary. It is not: it computes an expected characteristic
+polynomial, and this is where the words ``finite free probability'' come from. This subsection
+explains the idea. Nothing in it is used later, and none of it is formalized; the library works
+with the formula alone.
 
-\begin{lemma}\label{lem:score-poly}
-If $\alpha$ is simple and $P=P_{\alpha}$, then for every $i$,
+\paragraph{Adding matrices with random eigenvectors.} Let $A$ and $B$ be real symmetric
+$n\times n$ matrices with characteristic polynomials $p(x)=\det(xI-A)$ and $q(x)=\det(xI-B)$.
+The eigenvalues of $A+B$ are not determined by those of $A$ and $B$: they depend on how the two
+eigenbases sit relative to each other. For $A=\diag(0,2)$ and $B=\diag(1,3)$ the sum has
+eigenvalues $1,5$; for $A=\diag(0,2)$ and $B=\diag(3,1)$ (the same spectrum, the eigenvectors
+swapped) it has eigenvalues $3,3$; rotating the eigenbasis of $B$ by other angles gives other
+answers. To obtain a canonical operation one averages over all relative positions: replace $B$
+by $QBQ^{\mathsf T}$, where $Q$ is a random orthogonal matrix drawn from the uniform (Haar)
+probability measure on the orthogonal group, and take the expected characteristic polynomial.
+Marcus, Spielman and Srivastava proved \cite{MSS22} that it is exactly the convolution:
+\begin{equation}\label{eq:conv-mss}
+  \mathbb E_Q\,\det\bigl(xI-A-QBQ^{\mathsf T}\bigr)=p\ffc q .
+\end{equation}
+The right side depends only on $p$ and $q$, as it must, since conjugating $A$ or $B$ by a fixed
+orthogonal matrix does not change the distribution of $A+QBQ^{\mathsf T}$ up to conjugation.
+
+\begin{background}{Haar measure on the orthogonal group}
+The group $O(n)$ of orthogonal $n\times n$ matrices is compact, and carries a unique
+probability measure invariant under left and right multiplication, its \emph{Haar measure}.
+A random matrix with this distribution is a ``uniformly random rotation or reflection''; for
+$n=2$ it is a rotation or a reflection with probability $\tfrac12$ each, its angle drawn
+uniformly from $[0,2\pi)$. See \cite{AGZ10} for Haar measure and its role in random
+matrix theory.
+\end{background}
+
+\paragraph{Why ``free''.} In Voiculescu's free probability \cite{MS17}, when $n$ is large
+and the eigenvalue distributions of $A$ and $B$ are close to fixed distributions $\mu$ and $\nu$,
+the eigenvalue distribution of $A+QBQ^{\mathsf T}$ is, with high probability, close to a
+deterministic distribution, the \emph{free additive convolution} $\mu\boxplus\nu$.
+Finite free probability keeps $n$ fixed and replaces the random spectrum by the roots of the
+expected characteristic polynomial \eqref{eq:conv-mss}; this is the ``finite'' version of the
+free convolution, and many identities of free probability have exact finite analogues. Two of
+them are proved in this chapter: means and variances add (\cref{thm:conv-moments}), just as they
+do for free and for classical independent random variables.
+
+\paragraph{Why it is remarkable that the roots stay real.} An average of real-rooted
+polynomials is usually not real-rooted: $\tfrac12\bigl((x-1)^2+(x+1)^2\bigr)=x^2+1$. Each
+matrix $A+QBQ^{\mathsf T}$ is symmetric, so each polynomial under the expectation in
+\eqref{eq:conv-mss} has real roots; that the average \emph{also} has only real roots is a genuine
+theorem, Walsh's theorem (\cref{thm:walsh}, stated in \cref{ssec:conv-external} and proved in
+\cref{ch:walsh}). It is what makes $\ffc$ an operation on configurations of real points.
+
+\paragraph{A finite average.} If $A=\diag(\alpha)$ and $B=\diag(\beta)$ are diagonal and $Q$
+runs over the $n!$ permutation matrices instead of the whole orthogonal group, then
+$QBQ^{\mathsf T}$ is diagonal with the entries of $\beta$ permuted, and the average of
+$\det(xI-A-QBQ^{\mathsf T})$ is
 \[
-  \score(\alpha)_i=\frac{P''(\alpha_i)}{2P'(\alpha_i)} .
+  \frac1{n!}\sum_{\pi\in S_n}\prod_{i=1}^n\bigl(x-\alpha_i-\beta_{\pi(i)}\bigr).
 \]
-\end{lemma}
+The permutation formula (\cref{thm:conv-perm}) says that this finite average is again
+$P_\alpha\ffc P_\beta$. In \cref{ex:conv-two} it is the average of $(x-1)(x-5)$ and $(x-3)^2$
+--- precisely the two diagonal cases computed above.
 
-\begin{proof}
-$P'(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j)$, and differentiating once more,
-$P''(\alpha_i)=2\sum_{j\ne i}\prod_{k\ne i,j}(\alpha_i-\alpha_k)$. Divide.
-\end{proof}
-
-The paper uses this identity in three places: to derive the Hermite score identity~(27) from the
-Hermite differential equation, to turn the radial-score condition into a differential equation in
-the proof of Proposition~4.1 (equation~(52)), and to compute root velocities under the heat flow
-(Appendix~A, after equation~(113)). In Lean it is a computation with \lean{derivative} of a
-finite product, \lean{Polynomial.derivative_prod_finset}, evaluated at a root.
-
-\begin{milestone}[label=ms:score-logderiv]{Score as a logarithmic derivative}{FiniteFreeCurves/Score/Def.lean}
-\begin{lstlisting}
--- Polynomial/RootVector.lean, over any commutative ring, no hypothesis on `α`
-theorem eval_derivative_rootPoly (α : Fin n → R) (i : Fin n) :
-    (derivative (rootPoly α)).eval (α i) = ∏ j ∈ Finset.univ.erase i, (α i - α j)
-
--- Score/Def.lean
-theorem eval_derivative_rootPoly_ne_zero (hα : Function.Injective α) (i : Fin n) :
-    (derivative (rootPoly α)).eval (α i) ≠ 0
-/-- The score is `P'' / (2 P')` at the roots. -/
-theorem score_eq_derivative_ratio (hα : Function.Injective α) (i : Fin n) :
-    score α i =
-      (derivative (derivative (rootPoly α))).eval (α i) /
-        (2 * (derivative (rootPoly α)).eval (α i))
-\end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:score}.}\\
-\statusdone{all three. The evaluation of $P_\alpha'$ at a root needs no hypothesis (with a
-repeated coordinate the product is $0$) and is a statement about \lean{rootPoly} over any
-commutative ring, so it lives in \file{Polynomial/RootVector.lean}. The ratio formula is proved
-by splitting off the factor $X-\alpha_i$: with $P_\alpha=(X-\alpha_i)Q$ one has
-$P'(\alpha_i)=Q(\alpha_i)$, $P''(\alpha_i)=2Q'(\alpha_i)$, and $Q'(\alpha_i)/Q(\alpha_i)$ is the
-logarithmic derivative $\sum_{j\ne i}(\alpha_i-\alpha_j)^{-1}$ (\lean{derivative_prod_finset},
-\lean{Finset.mul_prod_erase})}{records/20260917_064020}
-\end{milestone}
+\begin{departure}[label=dep:conv-matrix]{The random-matrix model is not formalized}
+The identity \eqref{eq:conv-mss} of \cite{MSS22} is not part of the library, and nothing in the
+paper's arguments needs it: the paper uses the coefficient formula, the permutation formula and
+Walsh's theorem, and the library proves all three from the definition. In particular Walsh's
+theorem is proved by Walsh's own route (\cref{ch:walsh}), not by the real-stability arguments of
+\cite{MSS22}.
+\end{departure}

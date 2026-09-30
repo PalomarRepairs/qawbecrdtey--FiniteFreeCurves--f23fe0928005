@@ -1,58 +1,66 @@
-\subsection{The single statement}\label{ssec:fujie-interface}
+\subsection{Equality in the weighted score contraction}\label{ssec:equality-prop41}
 
-This was the project's second assumption; it is now a proved milestone (the orange box of the
-first draft has become a blue one, following the rule of \cref{ssec:tables-maintenance}).
+\begin{proposition}[Equality in the weighted score contraction; \paper{Proposition~4.1}]
+\label{prop:equality-weighted}
+Let $n\ge2$, let $\alpha,\beta\in\R^n$ have pairwise distinct coordinates, and let $a,b>0$.
+Equality holds in \eqref{eq:equality-38} if and only if there are $\tau_\alpha,\tau_\beta>0$
+such that $\alpha$ is a Hermite root vector of parameter $\tau_\alpha$, $\beta$ is a Hermite root
+vector of parameter $\tau_\beta$, and
+\[
+  \frac{\tau_\alpha}{a}=\frac{\tau_\beta}{b}.
+\]
+\end{proposition}
 
-\begin{milestone}[label=ms:fujie-thm]{Fujie's atom theorem, part (ii)}{Fujie/Statement.lean}
-\begin{lstlisting}
-/-- Fujie's atom theorem, part (ii): every repeated root of `p ⊞[n] q` is an atom `a + b`,
-where `a`, `b` are roots of `p`, `q` whose multiplicities `m`, `k` satisfy
-`m + k = n + (multiplicity of a + b)`. Stated once, here; every consumer refers to this
-declaration. -/
-theorem exists_atom_of_two_le_rootMultiplicity_conv {n : ℕ} {p q : ℝ[X]} (hp : RealRooted p)
-    (hq : RealRooted q) (hpn : p.natDegree = n) (hqn : q.natDegree = n) {c : ℝ}
-    (hc : 2 ≤ (p ⊞[n] q).rootMultiplicity c) :
-    ∃ a b, a + b = c ∧ p.IsRoot a ∧ q.IsRoot b ∧
-      p.rootMultiplicity a + q.rootMultiplicity b = n + (p ⊞[n] q).rootMultiplicity c
+In words: up to independent translations, $P_\alpha=H_{n,\tau_\alpha}$ and
+$P_\beta=H_{n,\tau_\beta}$, and the heat parameters are proportional to the weights. The weights
+must be kept in the statement, because they are what relates the two scales; the two uses of
+the proposition below choose them differently and get different relations.
 
-/-- The inductive form (namespace `Fujie`): the lower bound that the induction on `n` produces;
-part (i) turns it into the equality above. -/
-theorem Fujie.exists_atom : ∀ (n : ℕ) (p q : ℝ[X]), RealRooted p → RealRooted q →
-    p.natDegree = n → q.natDegree = n → ∀ c : ℝ, 2 ≤ (p ⊞[n] q).rootMultiplicity c →
-    ∃ a b, a + b = c ∧
-      n + (p ⊞[n] q).rootMultiplicity c ≤ p.rootMultiplicity a + q.rootMultiplicity b
-\end{lstlisting}
-\deps{Milestones~\ms{ms:realrooted}, \ms{ms:conv-def}, \ms{ms:conv-derivative},
-\ms{ms:conv-covariance}, \ms{ms:conv-multiplicity}, \ms{ms:rolle}, \ms{ms:deriv-roots},
-\ms{ms:walsh-thm}, and the internal milestones of \cref{ssec:fujie-plan}.}\\
-\statusdone{\lean{exists_atom_of_two_le_rootMultiplicity_conv}, proved with no \lean{sorry}; the
-whole subproject (\file{Fujie/Laguerre.lean}, \file{Fujie/Span.lean}, \file{Fujie/Pencil.lean},
-\file{Fujie/Descent.lean}, \file{Fujie/DoubleRoot.lean}, \file{Fujie/Derivative.lean},
-\file{Fujie/Statement.lean}) was written in the same session}{records/20260914_150828}
-\end{milestone}
+\begin{proof}
+Put $w=a\,s(\alpha)\oplus b\,s(\beta)\in\Vsp$. As explained above, equality in
+\eqref{eq:equality-38} is $\norm{Jw}^2=\norm w^2$, and by \eqref{eq:equality-cor13} this holds
+if and only if there is a real $\rho$ with
+\begin{equation}\label{eq:equality-50}
+  a\,s(\alpha)=\rho\,\cen\alpha,\qquad b\,s(\beta)=\rho\,\cen\beta
+\end{equation}
+(the paper's eq.~(50)). It remains to show that \eqref{eq:equality-50} holds for some $\rho$ if
+and only if the Hermite condition holds.
 
-\begin{leannote}
-Multiplicities are Mathlib's \lean{Polynomial.rootMultiplicity}, which is $0$ at a non-root; this
-is why the conclusion can be an equation between natural numbers with no case split, and why the
-hypotheses \lean{p.IsRoot a} and \lean{q.IsRoot b} are stated separately (they are equivalent to
-the two multiplicities being positive, which the equation alone does not force when the output
-multiplicity is large). The conclusion packages both halves of what a consumer wants: $c$ is an
-atom, and the multiplicities balance exactly.
+Suppose \eqref{eq:equality-50}. Pairing its first half with $\cen\alpha$ and using the sum rule
+$\ip{\cen\alpha}{s(\alpha)}=\binom n2$ gives
+\[
+  a\binom n2=\rho\,\norm{\cen\alpha}^2 .
+\]
+The left side is positive because $a>0$ and $n\ge2$, and $\norm{\cen\alpha}^2>0$ because a
+simple vector with at least two coordinates is not constant; hence $\rho>0$. Now
+$s(\alpha)=(\rho/a)\,\cen\alpha$ is a radial score with constant $\rho/a\ne0$, so
+\cref{thm:equality-radial-converse} makes $\alpha$ a Hermite root vector of parameter
+$\tau_\alpha=(2\rho/a)^{-1}=a/(2\rho)>0$. In the same way $\beta$ is Hermite of parameter
+$\tau_\beta=b/(2\rho)>0$, and $\tau_\alpha/a=1/(2\rho)=\tau_\beta/b$.
 
-The first draft required $p$ and $q$ to be monic, as the paper does. The hypothesis was dropped
-when the theorem was proved, as it had been for Walsh's theorem (\cref{ssec:walsh-interface})
-and for the same reason: a nonzero constant factor changes neither the roots nor the
-convolution up to the same factor, and the proof never uses it. The degrees must be exactly
-$n$ (a polynomial of lower degree has roots at infinity, and the multiplicity count would
-change).
+Conversely, suppose the Hermite condition, and put $\rho=a/(2\tau_\alpha)$, which equals
+$b/(2\tau_\beta)$ by the proportionality. By \cref{prop:equality-radial},
+$a\,s(\alpha)=\frac{a}{2\tau_\alpha}\cen\alpha=\rho\,\cen\alpha$ and
+$b\,s(\beta)=\frac{b}{2\tau_\beta}\cen\beta=\rho\,\cen\beta$, which is \eqref{eq:equality-50}.
+\end{proof}
 
-As with the other two subprojects, the statement uses the main library's vocabulary
-(\lean{RealRooted}, \lean{⊞[n]}, and Mathlib's \lean{rootMultiplicity}), so \file{Fujie/} imports
-\file{FiniteFreeCurves/Polynomial/RealRooted.lean}, \file{Polynomial/Rolle.lean}, and the
-modules of \file{FiniteFreeCurves/Convolution/} it needs (\file{Def}, \file{Derivative},
-\file{Covariance}, \file{Multiplicity}). It also imports \file{Walsh/Statement.lean}: the pencil
-argument of \cref{ssec:fujie-doubleroot} needs Walsh's theorem, so this is the one place where a
-subproject depends on another (the import graph stays acyclic; \cref{ssec:intro-subprojects}).
-The declaration is in the namespace \lean{FiniteFree}; the internal lemmas of the subproject
-live in the namespace \lean{Fujie}.
-\end{leannote}
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/WeightedScore.lean}
+theorem pos_of_smul_score_eq_smul_balance {a ρ : ℝ} (ha : 0 < a) (hn : 2 ≤ n)
+    (hα : Function.Injective α) (h : a • score α = ρ • Fintype.balance α) : 0 < ρ := by
+-- ⋯
+theorem weighted_score_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (a + b) ^ 2 * ∑ i, score (rootMap α β) i ^ 2 =
+        a ^ 2 * ∑ i, score α i ^ 2 + b ^ 2 * ∑ i, score β i ^ 2 ↔
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb ∧
+        τa / a = τb / b := by
+\end{leanexcerpt}
+
+The Lean proof does only the bookkeeping between the two halves, which are already available:
+\decl{sum_sq_jacobian_eq_iff} is the geometric input \eqref{eq:equality-cor13},
+\decl{jacobian_score} rewrites $J(a\,s(\alpha)\oplus b\,s(\beta))$ as $(a+b)\,s(\gamma)$,
+\decl{score_mem_separatelyCentered} puts the weighted score vector in $\Vsp$, and
+\decl{isHermiteRoots_of_score_eq_smul} and \decl{IsHermiteRoots.score_eq_smul} are the analytic
+input. The positivity of $\rho$ is stated separately, as
+\decl{pos_of_smul_score_eq_smul_balance}, because it is where $n\ge2$ enters: it needs
+$\binom n2>0$ and $\norm{\cen\alpha}^2>0$.

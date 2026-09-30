@@ -1,0 +1,75 @@
+\subsection{Example 6.5: a double collision with a surviving root}\label{ssec:tangent-example}
+
+Let $n=3$, $p_{\varepsilon}=(x^2-\varepsilon^2)(x-2)$, $q_{\varepsilon}=x^3-4\varepsilon^2x$. At
+$\varepsilon=0$ the first has a double root at $0$ with velocities $-1,1$ and the second a triple
+root at $0$ with velocities $-2,0,2$, so $m=2$, $k=3$, $r=2$, and
+\[
+  Q(z)=(z^2-1)\ffc[2]\tfrac13(z^3-4z)'=(z^2-1)\ffc[2](z^2-\tfrac43)=z^2-\tfrac73,\qquad\ctan=-2 .
+\]
+The coefficient formula gives $h_{\varepsilon}=x^3-2x^2-5\varepsilon^2x+\frac{14}3\varepsilon^2$ and
+$\varepsilon^{-2}h_{\varepsilon}(\varepsilon z)=-2(z^2-\tfrac73)+\varepsilon(z^3-5z)$, confirming
+\cref{thm:tangent-identity}. The branches are $x_{\pm}=\pm\sqrt{7/3}\,\varepsilon-\tfrac23\varepsilon^2+O(\varepsilon^3)$
+and the third root tends to $2$. With clusters of sizes $2$ and $1$: $M=2$, $\theta=1/3$,
+$D_*=\tfrac{28}3\cdot2^4=\tfrac{448}3$, and directly
+\[
+  \Disc(h_{\varepsilon})=\tfrac43\varepsilon^2(375\varepsilon^4+264\varepsilon^2+112),\qquad
+  \Fisher[3](h_{\varepsilon})=\frac{(15\varepsilon^2+4)^2}{2\varepsilon^2(375\varepsilon^4+264\varepsilon^2+112)},
+\]
+so $\Ent[3][h_{\varepsilon}]=\tfrac13\log\abs\varepsilon+\tfrac16\log\tfrac{448}3+O(\varepsilon^2)$ and
+$\Fisher[3](h_{\varepsilon})\sim\tfrac1{14}\varepsilon^{-2}$, matching $K=\tfrac{2\cdot1^2}{3\cdot2^2}\Fisher[2](Q)=\tfrac16\cdot\tfrac37=\tfrac1{14}$,
+where $\Fisher[2](z^2-\tfrac73)=\tfrac37$ because the score of the roots $\pm\sqrt{7/3}$ is
+$\mp(2\sqrt{7/3})^{-1}$. (The paper
+also derives, for a centered cubic $x^3+Ax+B$, the closed form $\Fisher[3]=6A^2/\Disc$.)
+
+\begin{milestone}[label=ms:ex65]{Example 6.5 as a test}{FiniteFreeCurves/Tangent/Example.lean}
+\begin{lstlisting}
+theorem block_doubleCollision_left : block (![0, 0, 2] : Fin 3 → ℝ) 0 = {0, 1}
+theorem tangentDegree_doubleCollision :
+    tangentDegree (![0, 0, 2] : Fin 3 → ℝ) ![0, 0, 0] 0 0 = 2
+theorem blockPoly_doubleCollision_left :
+    blockPoly (![-1, 1, 0] : Fin 3 → ℝ) {0, 1} = X ^ 2 - C 1
+theorem blockPoly_doubleCollision_right :
+    blockPoly (![-2, 0, 2] : Fin 3 → ℝ) univ = X ^ 3 - C 4 * X
+theorem conv_tangentPoly_doubleCollision :
+    (X ^ 2 - C 1) ⊞[2] (X ^ 2 - C (4 / 3)) = X ^ 2 - C (7 / 3 : ℝ)
+/-- Paper eq. (70) for the example. -/
+theorem tangentPoly_doubleCollision :
+    tangentPoly (![0, 0, 2] : Fin 3 → ℝ) ![0, 0, 0] ![-1, 1, 0] ![-2, 0, 2] 0 0 =
+      X ^ 2 - C (7 / 3 : ℝ)
+/-- Paper eq. (71) for the example. -/
+theorem tangentConst_doubleCollision :
+    tangentConst (![0, 0, 2] : Fin 3 → ℝ) ![0, 0, 0] 0 0 = -2
+/-- The moving inputs are the root polynomials of `α + εu` and `β + εv`. -/
+theorem rootPoly_doubleCollision_left (ε : ℝ) :
+    rootPoly ((![0, 0, 2] : Fin 3 → ℝ) + ε • ![-1, 1, 0]) = (X ^ 2 - C (ε ^ 2)) * (X - C 2)
+/-- Paper eq. (81). -/
+theorem conv_doubleCollision (ε : ℝ) :
+    ((X ^ 2 - C (ε ^ 2)) * (X - C 2)) ⊞[3] (X ^ 3 - C (4 * ε ^ 2) * X) =
+      X ^ 3 - C 2 * X ^ 2 - C (5 * ε ^ 2) * X + C (14 / 3 * ε ^ 2)
+/-- Paper eq. (72) on the example: the rescaled output is `c_tan Q` plus `O(ε)`. -/
+theorem eval_conv_doubleCollision (ε z : ℝ) :
+    (rootPoly ((![0, 0, 2] : Fin 3 → ℝ) + ε • ![-1, 1, 0]) ⊞[3]
+        rootPoly ((![0, 0, 0] : Fin 3 → ℝ) + ε • ![-2, 0, 2])).eval (ε * z) =
+      ε ^ 2 * (-2 * (z ^ 2 - 7 / 3) + ε * (z ^ 3 - 5 * z))
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-def}, \ms{ms:tangent-data}.}\\
+\statusdonesessions{the twelve theorems above in \file{FiniteFreeCurves/Tangent/Example.lean},
+named and not anonymous \lean{example}s, as for paper Examples 3.1 and 5.4. The code review of
+\file{records/20260921_070719} found that the first draft left the two halves of the example
+unconnected --- nothing said that the polynomials \lean{conv_doubleCollision} convolves are the
+root polynomials of $\alpha+\varepsilon u$ and $\beta+\varepsilon v$, so a transcription error in
+either would not have been caught --- and that the rescaling the module docstring claimed to
+exhibit was stated nowhere. The two \lean{rootPoly} identifications and
+\lean{eval_conv_doubleCollision} close both gaps; the rescaling is stated at the level of
+evaluations, since $\varepsilon^{-2}h_{\varepsilon}(\varepsilon z)$ is not a polynomial identity
+in $\varepsilon$}{\file{records/20260921_033602}, \file{records/20260921_070719}}
+\end{milestone}
+
+\begin{leannote}
+The convolutions are computed from the differential-operator form of
+Milestone~\ms{ms:conv-def} --- the derivatives first, so that \lean{C (ε^2)} is still a single
+\lean{C} when \lean{derivative_C} fires --- and the resulting polynomial identity is checked
+pointwise with \lean{Polynomial.funext}, which turns the constant \lean{C (14/3)} into a real
+number that \lean{ring} can compute with. That last step is the only way found to make
+\lean{ring} see a fraction under \lean{C}.
+\end{leannote}

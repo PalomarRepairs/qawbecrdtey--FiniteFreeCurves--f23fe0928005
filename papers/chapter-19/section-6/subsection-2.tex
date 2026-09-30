@@ -1,0 +1,68 @@
+\subsection{The conditional theorem, and what remains}\label{ssec:hv-trace-conditional}
+
+Putting \cref{cor:hv-trace-onb} and \cref{thm:hv-trace-onb-matrix} together gives the form of
+Hanselka's theorem that this chapter proves.
+
+\begin{theorem}[Hanselka's theorem, conditional form]\label{thm:hv-conditional}
+Let $f\in\R[x][t]$ be monic of degree $n$ and irreducible over $\R(x)$, with $L$, $B$, $\Delta$ as
+above. Suppose there are $c\in L$ and a nonzero fractional ideal $I$ of $B$ such that
+\begin{enumerate}
+  \item $cI^2=\Delta$, and
+  \item for some $a\in\R$, the value at $x=a$ of $\beta_c(y,y)=\Tr_{L/K}(cy^2)$ is $\ge0$ for every
+    $y\in I$.
+\end{enumerate}
+Then there is a symmetric $n\times n$ matrix $M$ over $\R[x]$ with characteristic polynomial $f$.
+\end{theorem}
+
+\begin{proof}
+By \cref{cor:hv-trace-onb}(2), $I$ has an $\R[x]$-basis orthonormal for $\beta_c$
+(\decl{exists_basis_scaledTraceForm_eq_ite_one}); by \cref{thm:hv-trace-onb-matrix} the matrix of
+multiplication by $\bar t$ in it is the required $M$ (\decl{exists_isSymm_charpoly_eq_of_basis}).
+\end{proof}
+
+In the library the two declarations are applied one after the other in the proof of
+\decl{hanselka_irreducible}, where the hypotheses are supplied; we show the whole proof, as it is
+the shortest summary of the rest of the part:
+\begin{leanexcerpt}{HeltonVinnikov/Main.lean}
+theorem hanselka_irreducible (hdiv : IsClassGroupDivisible) (hf : f.Monic)
+    (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin f.natDegree) (Fin f.natDegree) ℝ[X], M.IsSymm ∧ M.charpoly = f := by
+  have := Fact.mk (irreducible_X_sq_add_one hf hr)
+  obtain ⟨c, I, hc, hI, h⟩ := exists_spanSingleton_mul_sq_eq_codifferent hf hr (hdiv f)
+  obtain ⟨b, hb⟩ := exists_basis_scaledTraceForm_eq_ite_one h
+    (nonneg_eval_scaledTraceForm hf hr hc h)
+  exact exists_isSymm_charpoly_eq_of_basis hf hI h b hb
+\end{leanexcerpt}
+The \lean{have} records that $t^2+1$ stays irreducible over $L$, so that the complexification
+$L(i)$ is a field; the first \lean{obtain} produces $c$, a sum of squares (\lean{hc : IsSumSq c}),
+and $I\ne0$ with $cI^2=\Delta$, from the divisibility of the class group \lean{hdiv}; the second
+\lean{obtain} is \cref{cor:hv-trace-onb}(2), with the positivity at the real point $a=0$ proved
+from \lean{hc} by \decl{nonneg_eval_scaledTraceForm}; the final \lean{exact} is
+\cref{thm:hv-trace-onb-matrix}.
+
+What remains after this chapter is therefore exactly:
+\begin{itemize}
+  \item to show that the curve of a real-rooted family is unramified over every real point, so that
+    no real prime occurs in the factorization of $\Delta$ (\cref{ch:hv-laurent}, \cref{cor:hv-unramified});
+  \item to deduce $\Delta=cI^2$ with $c$ a sum of squares from that and from the divisibility of the
+    class group of $B[i]$ (\cref{ch:hv-assembly}, \cref{cor:hv-narrow}), and to prove that
+    divisibility (\cref{ch:ff-rr,ch:ff-curve,ch:ff-divisible});
+  \item to prove the positivity (2) from $c$ being a sum of squares.
+\end{itemize}
+The last point is close to Sylvester's theorem. If $c=\sum_kc_k^2$ then
+$\Tr(cy^2)=\sum_k\Tr((c_ky)^2)$, and by \cref{cor:hv-trace-cor31} a trace $\Tr(z^2)$ is
+nonnegative at every real point when $z\in\R[x][t]/(f)$ (on this subring of $L$ the trace of $L$
+over $\R(x)$ is the trace of $\R[x][t]/(f)$ over $\R[x]$, both being computed in the power basis).
+The elements $c_ky$ of $L$ need not lie in $\R[x][t]/(f)$, but their denominators can be cleared
+by hand. Every element of $L$ is an element of $\R[x][t]/(f)$ divided by a nonzero polynomial in
+$x$, so there is a nonzero $d\in\R[x]$ with $dc_ky\in\R[x][t]/(f)$ for all $k$, and then
+\[
+  d^2\,\Tr(cy^2)=\sum_k\Tr\bigl((dc_ky)^2\bigr)
+\]
+is nonnegative at every real point. Hence the polynomial $\Tr(cy^2)$ is nonnegative at every real
+point where $d$ does not vanish, that is, at all but finitely many, and so, by continuity, at every
+real point. The library takes another path, through the ordered field $\R((x))$ of Laurent
+series: there the trace form is nonnegative on all of $L$ at once (\cref{ch:hv-laurent}), the
+inequality $\Tr(cy^2)\ge0$ follows by induction on the sum of squares, and a polynomial that is
+nonnegative in $\R((x))$ has a nonnegative constant coefficient, which is its value at $a=0$
+(\cref{ch:hv-assembly}). No evaluation and no continuity argument is needed there.

@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Covariance of `⊞[n]` under translation
 
-The most basic form of translation covariance (book §3.3.1): convolution with the point mass
+The most basic form of translation covariance (book, ch. 4): convolution with the point mass
 `(X - a)ⁿ` is translation by `a`,
 
   `(X - C a) ^ n ⊞[n] q = taylor (-a) q`,
@@ -25,14 +25,14 @@ does *not* use it: the corresponding diagonal restriction there is
 `Walsh.pair_X_sub_C_pow`, proved directly from `Polynomial.coeff_X_add_C_pow`, and nothing
 under `Walsh/` imports this module.)
 
-The second half of the file is translation covariance proper (book §3.3.1, paper eq. (22)):
+The second half of the file is translation covariance proper:
 `taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q)`. It also follows from the
 differential-operator form, because `taylor s` is linear and commutes with `derivative`
 (`Polynomial.iterate_derivative_taylor`, `ToMathlib/Algebra/Polynomial/Taylor.lean`). The Fujie
 subproject uses it to move an atom `a + b` of `p ⊞[n] q` to the origin, where multiplicities are
 trailing degrees (`Convolution/Multiplicity.lean`).
 
-The third part is dilation covariance (book §3.3.1), in its two normalizations. `scaleRoots`
+The third part is dilation covariance, in its two normalizations. `scaleRoots`
 commutes with `⊞[n]` on polynomials of degree exactly `n`, with no hypothesis on the scale
 factor, straight from the coefficient formula (`scaleRoots_conv`); for root vectors,
 `P_{cα} ⊞[n] P_{cβ}` is the dilation of `P_α ⊞[n] P_β` (`rootPoly_smul_conv`). Substituting
@@ -43,8 +43,8 @@ roots run off to infinity — costs a factor `cⁿ`: `p(cX) ⊞[n] q(cX) = cⁿ 
 
 The file closes with the two facts about `P_α ⊞[n] P_β` that every consumer needs before it can
 speak of its roots: it is monic (`monic_rootPoly_conv`) and it has degree `n`
-(`natDegree_rootPoly_conv`). The additivity of mean and variance, which is the other half of
-book §3.3, is in `Convolution/Moments.lean`: it is a statement about real root vectors and needs
+(`natDegree_rootPoly_conv`). The additivity of mean and variance is in
+`Convolution/Moments.lean`: it is a statement about real root vectors and needs
 the statistics of `Polynomial/Statistics.lean`, while everything here is an identity of
 polynomials over an arbitrary field of characteristic zero.
 -/
@@ -120,7 +120,8 @@ theorem conv_taylor (s : K) (p : K[X]) {q : K[X]} (hq : q.natDegree ≤ n) :
     p ⊞[n] taylor s q = taylor s (p ⊞[n] q) := by
   rw [conv_comm, taylor_conv s hq, conv_comm]
 
-/-- Paper eq. (22): translating the inputs by `a` and `b` translates `p ⊞[n] q` by `a + b`. -/
+/-- Translation covariance: translating the inputs by `a` and `b` translates `p ⊞[n] q` by
+`a + b`. -/
 theorem taylor_conv_taylor (a b : K) {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
     taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q) := by
   rw [taylor_conv a hp, conv_taylor b _ hq, taylor_taylor]

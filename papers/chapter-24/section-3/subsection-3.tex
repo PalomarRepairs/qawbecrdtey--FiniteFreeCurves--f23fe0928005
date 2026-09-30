@@ -1,0 +1,94 @@
+\subsection{Gluing over the charts, and the projection}\label{ssec:ff-divisible-glue}
+
+A chart-wise closed set of tuples is described chart by chart; we want one closed subset of the
+scheme $X^N$. The step from one to the other is pure topology. Recall that $x$ is a
+\term{closed point} of a space if $\{x\}$ is closed.
+
+\begin{lemma}[A set of closed points cut out chart by chart]\label{lem:ff-divisible-glue}
+  Let $(U_i)$ be open subsets of a topological space $Y$ whose union contains every closed point,
+  and $W$ a set of closed points such that for every $i$ some closed $Z_i$ has
+  $Z_i\cap U_i\cap\{\text{closed points}\}=W\cap U_i$. Then the closed points of the closure
+  $\overline W$ are exactly $W$.
+\end{lemma}
+\begin{leanexcerpt}{ToMathlib/Topology/JacobsonSpace.lean}
+theorem closure_inter_closedPoints_eq_self {ι : Type*} (U : ι → Set X) (hU : ∀ i, IsOpen (U i))
+    (hcov : closedPoints X ⊆ ⋃ i, U i) {W : Set X} (hW : W ⊆ closedPoints X)
+    (hZ : ∀ i, ∃ Z : Set X, IsClosed Z ∧ Z ∩ U i ∩ closedPoints X = W ∩ U i) :
+    closure W ∩ closedPoints X = W := by
+\end{leanexcerpt}
+\begin{proof}
+  Let $y\in\overline W$ be a closed point, and pick $i$ with $y\in U_i$. Since $U_i$ is open,
+  $y\in\overline{W\cap U_i}$, and $W\cap U_i\subseteq Z_i$ with $Z_i$ closed, so $y\in Z_i$. Hence
+  $y\in Z_i\cap U_i\cap\{\text{closed points}\}=W\cap U_i$.
+\end{proof}
+
+For a set $P$ of $N$-tuples of places let $\mathrm{T}(P)$ be the set of closed points of $X^N$ whose
+tuple of places lies in $P$ (\decl{FunctionField.tuplePoints}; the identification of closed points
+with tuples is \decl{FunctionField.closedPointsCurvePowEquiv}, \cref{def:ff-curve-power}). The charts
+$D_+(s)^N$ are open in $X^N$ and reach every closed point, since finitely many places are avoided
+by the zeros of one section of $A$ (\decl{FunctionField.exists_mem_range_chartPow}); on a chart,
+the closed points are the $k$-points of $O^{\otimes N}$, by the Nullstellensatz. So
+\cref{lem:ff-divisible-glue} applies:
+
+\begin{proposition}\label{prop:ff-divisible-closure}
+  If $P$ is chart-wise closed, the closed points of $\overline{\mathrm T(P)}\subseteq X^N$ are
+  exactly the points of $\mathrm T(P)$.
+\end{proposition}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+theorem closure_tuplePoints_inter_closedPoints {P : Set (Fin N → Place k F)}
+    (hP : IsChartwiseClosed A (deg_pos_of_le_deg hA) P) :
+    closure (tuplePoints A hA P) ∩ closedPoints (tensorPow (curveOver k A) N).left =
+      tuplePoints A hA P := by
+\end{leanexcerpt}
+Here \lean{hA : 2 * genus k F + 1 ≤ Divisor.deg A} is a section variable, and
+\lean{(tensorPow (curveOver k A) N).left} is the underlying scheme of $X^N$.
+
+\paragraph{The incidence as a closed set.}
+The incidence of \cref{def:ff-incidence} is the intersection of two vanishing loci on the
+$(g+g+ng)$-tuples $(b,r,d)$, with multiplicities $(n,\dots,n,1,\dots,1,0,\dots,0)$ for the first
+condition and $(0,\dots,0,1,\dots,1,1,\dots,1)$ for the second (\decl{FunctionField.incidenceMult₁},
+\decl{FunctionField.incidenceMult₂}):
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+def incidenceLocus (n g : ℕ) : Set (Fin (g + g + n * g) → Place k F) :=
+  vanishingLocus A (incidenceMult₁ n g) ∩ vanishingLocus A (incidenceMult₂ n g)
+\end{leanexcerpt}
+It is chart-wise closed (\decl{FunctionField.isChartwiseClosed_incidenceLocus}), and when
+$\deg A=ng+g$ it is exactly the set of incidences:
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+theorem append_mem_incidenceLocus_iff {n g : ℕ} (hdeg : Divisor.deg A = n * g + g)
+    (b r : Fin g → Place k F) (d : Fin (n * g) → Place k F) :
+    Fin.append (Fin.append b r) d ∈ incidenceLocus A n g ↔ IsIncidence A n b r d := by
+\end{leanexcerpt}
+The divisors of the two conditions are $nB+R$ and $R+D$, both of degree $\deg A$, and for a
+divisor $E$ of degree $\deg A$ we saw in \cref{ssec:ff-divisible-incidence} that $L(A-E)\ne0$ if and
+only if $E\sim A$ (\decl{FunctionField.riemannRochSpace_sub_ne_bot_iff_mk_eq}).
+
+\paragraph{The projection.}
+Let $\mathrm{pr}\colon X^{g+g+ng}\to X^{ng}$ be the projection to the last $ng$ factors
+(\decl{CategoryTheory.CartesianMonoidalCategory.tensorPowProjMap} along
+\lean{Fin.natAdd (g + g)}). It sends a closed point to the closed point of the sub-tuple; in Lean
+this is \decl{FunctionField.closedPointsCurvePowEquiv_tensorPowProjMap_left}. And it is a
+\emph{closed map}: a morphism between two proper $k$-schemes is proper, hence universally closed
+(\decl{FunctionField.isClosedMap_tensorPowProjMap_left}, from \cref{thm:ff-proper}). The following
+statement is how the incidence will be read off a dominance statement in
+\cref{ssec:ff-divisible-onto}.
+
+\begin{proposition}\label{prop:ff-divisible-fiber-point}
+  Let $P$ be chart-wise closed. A closed point of $X^M$ lying in the image of
+  $\overline{\mathrm T(P)}$ under a projection $X^N\to X^M$ is the image of a point of
+  $\mathrm T(P)$.
+\end{proposition}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+theorem exists_mem_tuplePoints_of_mem_image_closure {P : Set (Fin N → Place k F)}
+    (hP : IsChartwiseClosed A (deg_pos_of_le_deg hA) P) (ι : Fin M → Fin N)
+    {d : (tensorPow (curveOver k A) M).left} (hd : d ∈ closedPoints _)
+    (h : d ∈ (tensorPowProjMap (curveOver k A) ι).left '' closure (tuplePoints A hA P)) :
+    ∃ z ∈ tuplePoints A hA P, (tensorPowProjMap (curveOver k A) ι).left z = d := by
+\end{leanexcerpt}
+\begin{proof}
+  The fiber of the projection over the closed point $d$, intersected with
+  $\overline{\mathrm T(P)}$, is a nonempty closed subset of $X^N$. The scheme $X^N$ is proper over
+  $k$, hence quasi-compact, and it is a $T_0$ space (distinct points have distinct closures), like
+  every scheme; a nonempty closed subset of a quasi-compact $T_0$ space contains a closed point. That closed point lies in $\overline{\mathrm T(P)}$, hence in $\mathrm T(P)$ by
+  \cref{prop:ff-divisible-closure}, and maps to $d$.
+\end{proof}

@@ -8,8 +8,10 @@ A Lean 4 / Mathlib formalization of the paper *When Finite Free Curves Split* (H
 arXiv:2609.10367, `When Finite Free Curves Split.pdf` at the repo root), together with two
 non-code deliverables that are part of the project, not afterthoughts:
 
-- `papers/` — a LaTeX book that lays out *what* is formalized, *in which order*, and explains each
-  milestone (definitions, lemmas, proof ideas) for undergraduates and early graduate students.
+- `papers/` — a LaTeX book that explains the formalized paper for undergraduates and early
+  graduate students: the mathematics as the library proves it, every departure of the
+  formalization from the literature, and every correction to the literature
+  (`.claude/book.md`). The previous edition, the formalization plan, is frozen in `papers/old/`.
 - `records/` — a log of the formalization process itself. This is also an experiment in
   autoformalization, so each Claude Code session gets its own summary.
 
@@ -31,8 +33,8 @@ govern it:
 
 1. **A change that renames, moves, adds or removes a declaration named in `formalization.yaml`,
    or that changes `comparator/config.json`, the `sorry` count, the axioms, the book's statement
-   map (Appendix A.1.1), the license or the tools used, updates `formalization.yaml` in the same
-   change.**
+   map (Appendix A, generated from `alignment`), the license or the tools used, updates
+   `formalization.yaml` in the same change.**
 2. **`python3 tools/check-formalization-yaml.py` must pass, and so must its `--lean` mode after
    any change to Lean code** (build first).
 3. **Every code review (`/code-review`) of this repository runs
@@ -69,10 +71,10 @@ been read. Keep the text in them: an `@` import inside a path-scoped rule loads 
 | Path-scoped rule | What is in it | Loaded by |
 |---|---|---|
 | `.claude/rules/chapter-status.md` | what is proved where, chapter by chapter; routes taken and deliberately not taken; review findings declined on the record | `FiniteFreeCurves/`, `Walsh/`, `Fujie/`, `papers/` |
-| `.claude/rules/tomathlib-census.md` | `ToMathlib/`'s counts, how to recompute them, what each directory holds | `ToMathlib/`, book chapters 2 and A |
+| `.claude/rules/tomathlib-census.md` | `ToMathlib/`'s counts, how to recompute them, what each directory holds | `ToMathlib/`, book chapters 2 and C |
 | `.claude/rules/book-guards.md` | the silent failure modes of the book build and the `make` guards | `papers/` |
-| `.claude/rules/helton-vinnikov/01`–`02` | the Helton–Vinnikov subproject: the real chain to Hanselka's Theorem 4.1, and the Hermitian chain | `HeltonVinnikov/`, book chapter 14, the chain's `ToMathlib/` modules |
-| `.claude/rules/helton-vinnikov/03`–`07` | the programme that proved Theorem 4.1 (M2–M6, G0–G7): plan and places, Riemann–Roch, dimension and the curve, the incidence, the divisibility and M6's audit — read them before discussing, reopening or upstreaming any of it | the `ToMathlib/` modules it built, `HeltonVinnikov/Hanselka.lean`, the two book sections telling the story |
+| `.claude/rules/helton-vinnikov/01`–`02` | the Helton–Vinnikov subproject: the real chain to Hanselka's Theorem 4.1, and the Hermitian chain | `HeltonVinnikov/`, book chapters 18–21, the chain's `ToMathlib/` modules |
+| `.claude/rules/helton-vinnikov/03`–`07` | the programme that proved Theorem 4.1 (M2–M6, G0–G7): plan and places, Riemann–Roch, dimension and the curve, the incidence, the divisibility and M6's audit — read them before discussing, reopening or upstreaming any of it | the `ToMathlib/` modules it built, `HeltonVinnikov/Hanselka.lean`; `03` and `07` also book chapters 22–24 |
 
 A module renamed or added in a rule's territory changes that rule's `paths:` header
 (`.claude/library-rules.md`).
@@ -81,11 +83,11 @@ A module renamed or added in a rule's territory changes that rule's `paths:` hea
 |---|---|
 | `.claude/commands.md` | building, typechecking one file, searching Mathlib, reading the paper's PDF |
 | `.claude/lean-conventions.md` | the `lakefile.toml` linter settings, and `lia` (never `omega`) |
-| `.claude/mathlib-pitfalls/` | `00` recurring Lean traps; then by area: `01` polynomials, calculus, matrices (ch. 3–5); `02` trace and bilinear forms, power and Laurent series, Dedekind domains (the real Helton–Vinnikov chain); `03` analysis, finsets, combinatorics (ch. 6–15, App. A–B); `04` the Hermitian chain; `05` function fields; `06` moving the pin; `07` dimension, graded rings, `Proj`; `08` tensor products, fibre powers, the incidence; `09` dual numbers, derivations, dominance, change of constants |
+| `.claude/mathlib-pitfalls/` | `00` recurring Lean traps; then by area: `01` polynomials, calculus, matrices; `02` trace and bilinear forms, power and Laurent series, Dedekind domains (the real Helton–Vinnikov chain); `03` analysis, finsets, combinatorics (the paper's §§3–8, App. A–B); `04` the Hermitian chain; `05` function fields; `06` moving the pin; `07` dimension, graded rings, `Proj`; `08` tensor products, fibre powers, the incidence; `09` dual numbers, derivations, dominance, change of constants |
 | `.claude/repository-layout.md` | the five libraries, and the rules for the three subprojects |
 | `.claude/library-rules.md` | structural rules for the main library and `ToMathlib/` |
 | `.claude/mathematics.md` | the paper's mathematics, the results table, the "use Mathlib's definition" rule |
-| `.claude/book.md` | the book's layout, milestone boxes, keeping it in sync with the code |
+| `.claude/book.md` | the book: its three requirements, layout, excerpt and box mechanics, generated appendices, keeping it in sync with the code |
 | `.claude/records.md` | what a session record must contain |
 | `.claude/comparator.md` | the Comparator setup in `comparator/` |
 | `.claude/formalization-yaml.md` | `formalization.yaml`: its fields, checker and rules |

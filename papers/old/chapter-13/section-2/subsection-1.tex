@@ -1,0 +1,58 @@
+\subsection{The single statement}\label{ssec:fujie-interface}
+
+This was the project's second assumption; it is now a proved milestone (the orange box of the
+first draft has become a blue one, following the rule of \cref{ssec:tables-maintenance}).
+
+\begin{milestone}[label=ms:fujie-thm]{Fujie's atom theorem, part (ii)}{Fujie/Statement.lean}
+\begin{lstlisting}
+/-- Fujie's atom theorem, part (ii): every repeated root of `p ⊞[n] q` is an atom `a + b`,
+where `a`, `b` are roots of `p`, `q` whose multiplicities `m`, `k` satisfy
+`m + k = n + (multiplicity of a + b)`. Stated once, here; every consumer refers to this
+declaration. -/
+theorem exists_atom_of_two_le_rootMultiplicity_conv {n : ℕ} {p q : ℝ[X]} (hp : RealRooted p)
+    (hq : RealRooted q) (hpn : p.natDegree = n) (hqn : q.natDegree = n) {c : ℝ}
+    (hc : 2 ≤ (p ⊞[n] q).rootMultiplicity c) :
+    ∃ a b, a + b = c ∧ p.IsRoot a ∧ q.IsRoot b ∧
+      p.rootMultiplicity a + q.rootMultiplicity b = n + (p ⊞[n] q).rootMultiplicity c
+
+/-- The inductive form (namespace `Fujie`): the lower bound that the induction on `n` produces;
+part (i) turns it into the equality above. -/
+theorem Fujie.exists_atom : ∀ (n : ℕ) (p q : ℝ[X]), RealRooted p → RealRooted q →
+    p.natDegree = n → q.natDegree = n → ∀ c : ℝ, 2 ≤ (p ⊞[n] q).rootMultiplicity c →
+    ∃ a b, a + b = c ∧
+      n + (p ⊞[n] q).rootMultiplicity c ≤ p.rootMultiplicity a + q.rootMultiplicity b
+\end{lstlisting}
+\deps{Milestones~\ms{ms:realrooted}, \ms{ms:conv-def}, \ms{ms:conv-derivative},
+\ms{ms:conv-covariance}, \ms{ms:conv-multiplicity}, \ms{ms:rolle}, \ms{ms:deriv-roots},
+\ms{ms:walsh-thm}, and the internal milestones of \cref{ssec:fujie-plan}.}\\
+\statusdone{\lean{exists_atom_of_two_le_rootMultiplicity_conv}, proved with no \lean{sorry}; the
+whole subproject (\file{Fujie/Laguerre.lean}, \file{Fujie/Span.lean}, \file{Fujie/Pencil.lean},
+\file{Fujie/Descent.lean}, \file{Fujie/DoubleRoot.lean}, \file{Fujie/Derivative.lean},
+\file{Fujie/Statement.lean}) was written in the same session}{records/20260914_150828}
+\end{milestone}
+
+\begin{leannote}
+Multiplicities are Mathlib's \lean{Polynomial.rootMultiplicity}, which is $0$ at a non-root; this
+is why the conclusion can be an equation between natural numbers with no case split, and why the
+hypotheses \lean{p.IsRoot a} and \lean{q.IsRoot b} are stated separately (they are equivalent to
+the two multiplicities being positive, which the equation alone does not force when the output
+multiplicity is large). The conclusion packages both halves of what a consumer wants: $c$ is an
+atom, and the multiplicities balance exactly.
+
+The first draft required $p$ and $q$ to be monic, as the paper does. The hypothesis was dropped
+when the theorem was proved, as it had been for Walsh's theorem (\cref{ssec:walsh-interface})
+and for the same reason: a nonzero constant factor changes neither the roots nor the
+convolution up to the same factor, and the proof never uses it. The degrees must be exactly
+$n$ (a polynomial of lower degree has roots at infinity, and the multiplicity count would
+change).
+
+As with the other two subprojects, the statement uses the main library's vocabulary
+(\lean{RealRooted}, \lean{⊞[n]}, and Mathlib's \lean{rootMultiplicity}), so \file{Fujie/} imports
+\file{FiniteFreeCurves/Polynomial/RealRooted.lean}, \file{Polynomial/Rolle.lean}, and the
+modules of \file{FiniteFreeCurves/Convolution/} it needs (\file{Def}, \file{Derivative},
+\file{Covariance}, \file{Multiplicity}). It also imports \file{Walsh/Statement.lean}: the pencil
+argument of \cref{ssec:fujie-doubleroot} needs Walsh's theorem, so this is the one place where a
+subproject depends on another (the import graph stays acyclic; \cref{ssec:intro-subprojects}).
+The declaration is in the namespace \lean{FiniteFree}; the internal lemmas of the subproject
+live in the namespace \lean{Fujie}.
+\end{leannote}

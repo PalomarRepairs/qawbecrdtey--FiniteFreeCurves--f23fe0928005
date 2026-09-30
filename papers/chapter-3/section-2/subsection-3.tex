@@ -1,47 +1,150 @@
-\subsection{The Lean statement}\label{ssec:perm-lean}
+\subsection{Sorted roots and the dictionary}\label{ssec:poly-sorted}
 
-\begin{milestone}[label=ms:perm]{Permutation formula (Paper Lemma 2.1)}{FiniteFreeCurves/Convolution/Permutation.lean}
-\begin{lstlisting}
-variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
+To use the roots of a polynomial as coordinates one needs an honest function from polynomials to
+vectors. The paper's convention is to list the roots increasingly, and the library's function
+does exactly that, with a default value where the roots do not fill a vector of the requested
+length.
 
-/-- The permutation average `𝓕ₙ(x, α, β)` of paper eq. (23), as a polynomial in `x`. -/
-noncomputable def permAvg (α β : Fin n → K) : K[X] :=
-  (n.factorial : K)⁻¹ • ∑ π : Equiv.Perm (Fin n), ∏ i, (X - C (α i + β (π i)))
+\begin{definition}[Sorted roots]\label{def:poly-sortedroots}
+Let $p\in\R[x]$ and $n\in\N$. List the multiset $\operatorname{roots}(p)$ in nondecreasing order,
+$a_1\le a_2\le\dots\le a_m$ with $m=\#\operatorname{roots}(p)$. The \term{sorted root vector} of
+$p$ of length $n$ is $\lambda(p)=(\lambda_1(p),\dots,\lambda_n(p))\in\R^n$ with
+\[
+  \lambda_i(p)=\begin{cases}a_i,&i\le m,\\ 0,&i>m.\end{cases}
+\]
+When $p$ is real-rooted of degree $n$ we have $m=n$, and $\lambda(p)$ is simply the vector of
+roots of $p$ in nondecreasing order, $\lambda_1(p)\le\dots\le\lambda_n(p)$. The length $n$ is left
+out of the notation $\lambda(p)$; it will always be clear from the context.
+\end{definition}
 
-/-- The root-splitting recursion. -/
-theorem X_sub_C_mul_conv_rootPoly (a : K) {P : K[X]} (hP : P.natDegree ≤ n)
-    (β : Fin (n + 1) → K) :
-    ((X - C a) * P) ⊞[n + 1] rootPoly β = ((n : K) + 1)⁻¹ •
-      ∑ j, (X - C (a + β j)) * (P ⊞[n] ∏ i ∈ univ.erase j, (X - C (β i)))
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+noncomputable def sortedRoots (n : ℕ) (p : ℝ[X]) : Fin n → ℝ :=
+  ((p.roots.sort (· ≤ ·)).getD · 0)
+\end{leanexcerpt}
 
-/-- Paper Lemma 2.1: the permutation formula for finite free convolution. -/
-theorem permAvg_eq_conv (α β : Fin n → K) : permAvg α β = rootPoly α ⊞[n] rootPoly β
-\end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:conv-def}, \ms{ms:conv-derivative} (paper eq.~(65)
-and \lean{X_mul_conv}).}\\
-\statusdone{\lean{permAvg}, \lean{X_sub_C_mul_conv_rootPoly} and \lean{permAvg_eq_conv}, over
-any field of characteristic zero, by the induction of \cref{ssec:perm-proof}. The auxiliary
-\lean{sum_perm_prod_eq} of the first draft (averaging a monomial over $S_n$) was not needed and
-was not written}{records/20260915_053916}
-\end{milestone}
+Read from the inside out: \lean{p.roots.sort (· ≤ ·)} is the list of the roots in nondecreasing
+order (\decl{Multiset.sort}); \lean{l.getD i 0} is the $i$-th entry of the list \lean{l}, or the
+default $0$ if the list is shorter; and the dot \lean{·} makes the whole expression a function of
+the index \lean{i : Fin n}. The length $n$ is an explicit argument because it cannot be read off
+$p$ in general: $\deg p$ and $\#\operatorname{roots}(p)$ agree only for real-rooted $p$, and the
+library often applies \decl{sortedRoots} to a polynomial whose degree is known only from a
+hypothesis.
 
-\begin{leannote}
-\lean{Equiv.Perm (Fin n)} is Mathlib's symmetric group, and it is a \lean{Fintype} of
-cardinality \lean{n.factorial} (\lean{Fintype.card_perm}), so the sum over $\pi$ is an
-ordinary finite sum. The average is written with the scalar action \lean{•} rather than
-\lean{C (n!)⁻¹ *} to keep it visibly a linear operation. The formula is stated for root vectors,
-not for arbitrary real-rooted polynomials, because the roots must be indexed to be permuted; the
-version for polynomials follows by \lean{rootPoly_sortedRoots} (Milestone~\ms{ms:sortedroots}).
+The default value is forced by Lean's requirement that functions be total
+(\cref{sec:lean-junk}); it is never meaningful, and every theorem below that says something about
+$\lambda(p)$ assumes enough to keep away from it.
 
-The decomposition of $S_{n+1}$ used in the induction is Mathlib's
-\lean{Equiv.Perm.decomposeFin : Perm (Fin (n+1)) ≃ Fin (n+1) × Perm (Fin n)}, whose inverse
-sends $(j,e)$ to the permutation $\pi$ with $\pi(0)=j$ and $\pi(r+1)=\mathrm{swap}(0,j)(e(r)+1)$
-(\lean{decomposeFin_symm_apply_zero}, \lean{decomposeFin_symm_apply_succ}). So ``$\beta$ with
-the entry $j$ removed'' arrives in Lean as $r\mapsto\beta(\mathrm{swap}(0,j)(r+1))$, an
-indexing of $\{\beta_i:i\ne j\}$ different from the cofactor's; the two are reconciled once, by
-cancelling the factor $x-\beta_j$ from
-$(x-\beta_j)P_{\beta^{(j)}}=P_{\beta\circ\mathrm{swap}(0,j)}=P_{\beta}=(x-\beta_j)Q_j$
-(\lean{rootPoly_comp_perm}, \lean{Finset.mul_prod_erase}, \lean{mul_left_cancel₀}). The
-cofactor sum $\sum_jQ_j=P_{\beta}'$ is \lean{derivative_rootPoly} (Milestone~\ms{ms:rootpoly}),
-from Mathlib's \lean{Polynomial.derivative_prod_finset}.
-\end{leannote}
+\begin{example}\label{ex:poly-sorted}
+\leavevmode
+\begin{enumerate}[label=(\arabic*)]
+\item $\lambda(x^2-1)=(-1,1)$ with $n=2$, and $\lambda(x^3-3x^2+4)=(-1,2,2)$ with $n=3$
+  (\cref{ex:poly-rootpoly}).
+\item $x^2+1$ has no real roots, so with $n=2$ its sorted root vector is the default $(0,0)$.
+\item $(x-1)(x^2+1)$ with $n=3$ gives $(1,0,0)$, which is not even nondecreasing: the padding
+  zeros come after the real root $1$.
+\item $x^3-x$ with $n=2$ gives $(-1,0)$: the list $(-1,0,1)$ is cut off after two entries.
+\end{enumerate}
+\end{example}
+
+Item (3) shows why monotonicity of $\lambda(p)$ needs a hypothesis. The basic facts are these.
+
+\begin{lemma}\label{lem:poly-sorted-basic}
+Let $p\in\R[x]$ and $n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $n\le\#\operatorname{roots}(p)$, then $\lambda(p)$ is nondecreasing.
+\item If $\#\operatorname{roots}(p)=n$, then the multiset of coordinates of $\lambda(p)$ is
+  $\operatorname{roots}(p)$.
+\item If $v\in\R^n$ is nondecreasing and its multiset of coordinates is $\operatorname{roots}(p)$,
+  then $\lambda(p)=v$.
+\end{enumerate}
+(Library: \decl{sortedRoots_monotone}, \decl{univ_val_map_sortedRoots},
+\decl{sortedRoots_eq_of_monotone}.)
+\end{lemma}
+
+\begin{proof}
+(a) Under the hypothesis all $n$ entries are read from the sorted list, never from the default,
+and the entries of a sorted list do not decrease along the list. (b) The sorted list has the same elements
+as the multiset and, under the hypothesis, exactly $n$ entries, all of which $\lambda(p)$ reads.
+(c) Two nondecreasing lists with the same multiset of entries are equal: both begin with the
+smallest element, and one concludes by induction on the length (\lean{List.Perm.eq_of_sortedLE}).
+Apply this to the list $(v_1,\dots,v_n)$ and the sorted list of roots, which has $n$ entries.
+\end{proof}
+
+We can now state the dictionary between polynomials and root vectors. Recall that a vector
+$\alpha\in\R^n$ is \emph{nondecreasing}, or \emph{increasing}, if $\alpha_1\le\dots\le\alpha_n$
+(in Lean, \lean{Monotone α}) and \emph{strictly increasing} if the inequalities are strict
+(\lean{StrictMono α}).
+
+\begin{theorem}[The dictionary]\label{thm:poly-dictionary}
+Let $n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For every nondecreasing $\alpha\in\R^n$, $\lambda(P_\alpha)=\alpha$.
+\item For every monic real-rooted $p\in\R[x]$ of degree $n$, $\lambda(p)$ is nondecreasing and
+  $P_{\lambda(p)}=p$. More generally, every real-rooted $p$ of degree $n$ satisfies
+  $p=\operatorname{lc}(p)\,P_{\lambda(p)}$.
+\end{enumerate}
+Consequently $\alpha\mapsto P_\alpha$ and $p\mapsto\lambda(p)$ are mutually inverse bijections
+\[
+  \{\alpha\in\R^n:\alpha_1\le\dots\le\alpha_n\}\ \longleftrightarrow\
+  \{p\in\R[x]:p\text{ monic, real-rooted, }\deg p=n\}.
+\]
+Under this bijection the strictly increasing vectors correspond to the simple-rooted
+polynomials: for $p$ real-rooted of degree $n$, $\lambda(p)$ is strictly increasing if and only if
+the roots of $p$ are pairwise distinct.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem leadingCoeff_smul_rootPoly_sortedRoots {p : ℝ[X]} (hn : p.natDegree = n)
+    (hr : RealRooted p) : p.leadingCoeff • rootPoly (sortedRoots n p) = p := by
+-- ⋯
+theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
+    (hr : RealRooted p) : rootPoly (sortedRoots n p) = p := by
+-- ⋯
+theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :
+    sortedRoots n (rootPoly α) = α :=
+-- ⋯
+theorem strictMono_sortedRoots_iff {p : ℝ[X]} (hn : p.natDegree = n) (hr : RealRooted p) :
+    StrictMono (sortedRoots n p) ↔ p.roots.Nodup := by
+\end{leanexcerpt}
+
+\begin{proof}
+(a) The multiset of roots of $P_\alpha$ is the multiset of coordinates of $\alpha$
+(\cref{prop:poly-rootpoly}), and $\alpha$ is nondecreasing; \cref{lem:poly-sorted-basic}(c) gives
+$\lambda(P_\alpha)=\alpha$.
+
+(b) Since $p$ is real-rooted of degree $n$, $\#\operatorname{roots}(p)=n$
+(\cref{prop:poly-splits-count}), so $\lambda(p)$ is nondecreasing and its multiset of coordinates
+is $\operatorname{roots}(p)$ (\cref{lem:poly-sorted-basic}). Hence $P_{\lambda(p)}$ is the product
+of $x-a$ over $a\in\operatorname{roots}(p)$, and \cref{prop:poly-splits-count} gives
+$p=\operatorname{lc}(p)\,P_{\lambda(p)}$; for monic $p$ the leading coefficient is $1$.
+
+The two parts say that the two maps are inverse to each other; that they map each set into the
+other is \cref{prop:poly-rootpoly}(a),(f) and part (b). Finally, for $p$ real-rooted of degree $n$
+the coordinates of $\lambda(p)$ are the roots of $p$ with multiplicity, so they are pairwise distinct
+exactly when $\operatorname{roots}(p)$ has no repetition; and a nondecreasing vector with pairwise
+distinct coordinates is strictly increasing.
+\end{proof}
+
+\begin{example}\label{ex:poly-dictionary}
+The monic real-rooted cubic $x^3-3x^2+4$ corresponds to $(-1,2,2)$, and $x^3-3x$ to
+$(-\sqrt3,0,\sqrt3)$, which is strictly increasing because $x^3-3x$ is simple-rooted. The non-monic
+$p=2x^2-2$ has $\lambda(p)=(-1,1)$ and $p=2\,P_{(-1,1)}$.
+\end{example}
+
+The non-monic form of (b) is used in \cref{ch:walsh}, where Walsh's theorem is stated for
+real-rooted polynomials with arbitrary leading coefficients and reduced to root vectors by
+factoring out $\operatorname{lc}(p)$.
+
+\begin{departure}[label=dep:poly-rootvectors]{Root vectors are not required to be sorted}
+In the paper, ``roots are listed increasingly whenever they are used as coordinates''
+\paper{Section~2}. In the library a root vector is an arbitrary \lean{Fin n → ℝ}. Theorems assume
+\lean{Monotone α}, \lean{StrictMono α} or \lean{Function.Injective α} (the paper's ``simple
+coordinates'') exactly where they need them, and many hold for unsorted vectors as well; the
+permutation lemmas of \cref{ssec:poly-perm} move between the two. The \emph{output} of an
+operation on polynomials is sorted by \decl{sortedRoots}, which is total: it pads with zeros (or
+truncates) when the number of real roots differs from the requested length, so its theorems carry
+hypotheses such as \lean{n ≤ p.roots.card} or ``real-rooted of degree $n$''. The paper's other
+convention, that in the analysis of collisions ``equalities of root families will instead mean
+equalities of unordered multisets'', corresponds to equalities $P_\rho=P_\sigma$ of polynomials, or
+of the multisets \lean{(rootPoly ρ).roots}.
+\end{departure}

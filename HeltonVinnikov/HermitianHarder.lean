@@ -15,8 +15,9 @@ on `I`; Djoković's theorem then diagonalizes it. The theorem itself — a unimo
 form on a free `k[x]`-module of finite rank, symmetric for a degree-preserving involution of
 `k[x]`, has an orthogonal basis with unit diagonal — is a fact about Mathlib's objects and lives
 in `ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean`
-(`LinearMap.exists_basis_isOrthoᵢ_isUnit`); it is the same theorem the real Milestone
-`ms:hv-harder` uses, with `σ = RingHom.id` there and coefficientwise conjugation of `ℂ[x]` here.
+(`LinearMap.exists_basis_isOrthoᵢ_isUnit`); it is the same theorem the real chain
+(`HeltonVinnikov/Harder.lean`) uses, with `σ = RingHom.id` there and coefficientwise conjugation of
+`ℂ[x]` here.
 
 * `hermForm`: the Hermitian trace form bundled as `I →ₛₗ[conj] I →ₗ[ℂ[x]] ℂ[x]`, the shape
   Mathlib's `LinearMap.IsSymm` — which reads `σ (B x y) = B y x`, i.e. *Hermitian* — asks for.

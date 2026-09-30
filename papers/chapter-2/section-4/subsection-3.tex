@@ -1,0 +1,67 @@
+\subsection{The external theorems and their interfaces}\label{ssec:lean-interfaces}
+
+The paper rests on three theorems from the literature: Walsh's theorem that $\ffc$ preserves
+real-rootedness, Fujie's theorem on the repeated roots of a convolution, and the Helton--Vinnikov
+theorem on determinantal representations. Each is proved in a library of its own ---
+\file{Walsh/}, \file{Fujie/}, \file{HeltonVinnikov/} --- with its own literature and its own
+chapter of this book (for the Helton--Vinnikov theorem, a whole part), and each is connected
+to the main library through a single declaration.
+\begin{itemize}
+  \item \textbf{One interface statement.} Each of the three libraries has a file
+    \lean{Statement.lean} containing exactly one declaration that the rest of the formalization
+    may use: the \term{interface statement}. It lives in the namespace \lean{FiniteFree} and is
+    phrased in the main library's vocabulary; the lemmas of its proof live in the namespaces
+    \lean{Walsh}, \lean{Fujie} and \lean{HeltonVinnikov}.
+  \item \textbf{One consumer.} Exactly one module of the main library imports each
+    \lean{Statement.lean}. It restates the theorem in the forms the rest of the library uses
+    and passes the interface statement itself on to the modules that import it, so every other
+    module reaches the theorem through this consumer.
+\end{itemize}
+\Cref{tab:lean-interfaces} lists the three interfaces and their consumers.
+
+\begin{longtable}{@{}p{3.9cm}p{5.4cm}p{5.6cm}@{}}
+\caption{The interface statements of the external theorems.}\label{tab:lean-interfaces}\\
+\toprule
+Interface file & Declaration & Consumer module \\
+\midrule
+\endfirsthead
+\toprule
+Interface file & Declaration & Consumer module \\
+\midrule
+\endhead
+\file{Walsh/Statement.lean} & \decl{RealRooted.conv} (\cref{thm:walsh}) &
+  \file{FiniteFreeCurves/Convolution/RealRooted.lean} \\
+\file{Fujie/Statement.lean} & \decl{exists_atom_of_two_le_rootMultiplicity_conv}
+  (\cref{thm:fujie}) & \file{FiniteFreeCurves/Convolution/Atoms.lean} \\
+\file{HeltonVinnikov/Statement.lean} & \decl{heltonVinnikov} (\cref{thm:hv}) &
+  \file{FiniteFreeCurves/Curve/Defect.lean} \\
+\bottomrule
+\end{longtable}
+
+The Helton--Vinnikov library has a second, separately proved theorem, which the same consumer
+module also imports: the Hermitian version \decl{heltonVinnikovHermitian}, stated in the file
+\file{HeltonVinnikov/HermitianStatement.lean} (\cref{thm:hv-herm}), which gives complex Hermitian matrices instead of real symmetric ones. It
+suffices for all the consequences that the paper draws from the determinantal representation;
+the real symmetric form is needed only for the paper's statement of the representation itself.
+
+The arrangement fixes the direction of the imports. The interface statements are written with
+the main library's definitions --- \decl{RealRooted}, \decl{SimpleRooted}, $\ffc$,
+\decl{IsMonicTernaryForm}, \decl{Represents} --- so each external library imports modules of the
+main library that come before the interface: modules of \file{FiniteFreeCurves/Polynomial/} and
+\file{FiniteFreeCurves/Convolution/} (the definition of $\ffc$ and, for the proof of Fujie's
+theorem, its derivative and multiplicity lemmas), and \file{FiniteFreeCurves/Curve/TernaryForm.lean}.
+The modules of the main library further down the line import the interface. Between the
+three external libraries there is one import: the proof of Fujie's theorem uses Walsh's, so
+\file{Fujie/} imports \file{Walsh/Statement.lean}. There are no cycles.
+
+The point of the arrangement is that the dependence of the paper on each external theorem is
+visible in one place. Every result of the main library that uses Walsh's theorem uses it through
+\decl{RealRooted.conv}, and a reader who wants to know what the formalization uses of Walsh's
+work needs to read one statement, not a library. Each external theorem is, moreover, fully
+proved: none of the three interface statements rests on an
+assumption (\cref{sec:lean-trust}).
+
+Besides the five libraries, the repository contains the directory \file{comparator/}, which
+holds an independent check of the sixteen headline theorems, the file \file{formalization.yaml},
+a machine-readable description of the formalization, with its checker in \file{tools/}, and the
+source of this book in \file{papers/}. They are the subject of the next section.

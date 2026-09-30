@@ -1,0 +1,241 @@
+% Preamble of the book.  Build with `make` (latexmk -pdf -lualatex main.tex).
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\directlua{luaotfload.add_fallback("bookmonofallback",
+  {"file:latinmodern-math.otf:mode=node;", "DejaVuSans:mode=node;"})}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase,RawFeature={fallback=bookmonofallback}]
+\setmathfont{Latin Modern Math}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{microtype}
+% A paragraph holding a long unbreakable \lean{}/\file{} could not always be set inside the
+% text block and ran into the margin.  \emergencystretch is TeX's third line-breaking pass and
+% runs *only* on a paragraph that would otherwise be overfull, so paragraphs that already fit
+% are untouched; see `make check-hbox'.
+\emergencystretch=2em
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{csquotes}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[backend=biber,style=alphabetic,maxbibnames=6,giveninits=true]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{url}\urlstyle{tt}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- colours
+\definecolor{leanblue}{RGB}{30,80,160}
+\definecolor{leangreen}{RGB}{40,120,60}
+\definecolor{leanpurple}{RGB}{110,40,140}
+\definecolor{boxgray}{RGB}{245,245,247}
+\definecolor{milestone}{RGB}{225,236,250}
+\definecolor{milestoneframe}{RGB}{60,100,170}
+\definecolor{assumption}{RGB}{252,238,222}
+\definecolor{assumptionframe}{RGB}{190,110,40}
+
+% ---------------------------------------------------------------- Lean listings
+% Unicode inside lstlisting.  listings only knows how to *process* characters up to U+00FF
+% (its \lst@DefEC table); anything above that is handed straight to the typesetter while the
+% characters around it are still sitting in listings' output buffer, so it comes out in the
+% wrong place: `(α : Fin n → ℝ)` printed as `α( : Fin n → ℝ)`, `t₀` as `₀t`, `hα` as `αh`.
+% The fix is to extend that table, which is what \lstuniRange does: it registers every
+% character of a code-point range the way listings registers U+0080-U+00FF, namely as an
+% extended character processed by \lst@ProcessLetter.
+%
+% The `~` and `/` below must keep the catcodes they have in this file (active and other):
+% that is how \lst@CCECUse distinguishes the character it defines from the character it
+% writes into the definition, and it is why the two \lccode assignments are needed.
+%
+% If a Lean listing ever uses a character outside the ranges selected below it will be
+% misplaced again, silently.  tools/check-listings.py, which `make` runs before LuaLaTeX,
+% reports any such character; add the missing block to \lstuniRanges when it does.
+\makeatletter
+\newcount\lstuni@c
+\def\lstuniRange#1#2{%
+  \lstuni@c=#1\relax
+  \loop\ifnum\lstuni@c<\numexpr#2+1\relax
+    \lccode`\~=\lstuni@c \lccode`\/=\lstuni@c
+    \lowercase{\lstuni@one~/}%
+    \advance\lstuni@c\@ne
+  \repeat}
+\def\lstuni@one#1#2{%
+  \ifnum\catcode`#1=\active
+    \lst@CCECUse@\lst@ProcessLetter#1#2%
+  \else
+    \lst@ifactivechars \catcode`#1=\active \fi
+    \def#1{\lst@ProcessLetter#2}%
+  \fi}
+% The code blocks Lean notation draws on.  U+0080-U+00FF listings already handles itself.
+\def\lstuniRanges{%
+  \lstuniRange{"100}{"4FF}%    Latin Extended-A/B, IPA, modifiers, combining marks, Greek, Cyrillic
+  \lstuniRange{"1D00}{"1DBF}%  phonetic extensions: superscript and subscript letters
+  \lstuniRange{"2000}{"27FF}%  punctuation, sub/superscripts, letterlike, arrows, operators, brackets
+  \lstuniRange{"2900}{"2BFF}%  supplemental arrows and operators
+  \lstuniRange{"2C60}{"2C7F}%  Latin Extended-C
+  \lstuniRange{"1D400}{"1D7FF}% mathematical alphanumeric symbols
+}
+\lst@AddToHook{SelectCharTable}{\lstuniRanges}
+\makeatother
+
+\lstdefinelanguage{Lean}{
+  keywords={theorem,lemma,def,noncomputable,structure,class,instance,where,namespace,end,open,
+    section,variable,universe,import,example,abbrev,by,fun,have,show,from,let,in,with,match,
+    if,then,else,do,return,at,deriving,notation,infixl,infixr,prefix,local,scoped,set_option,
+    attribute,private,protected,mutual,inductive,calc,intro,intros,exact,apply,refine,simp,
+    simp_all,rw,constructor,cases,rcases,obtain,induction,use,exists,sorry,decide,lia,grind,positivity,
+    linarith,nlinarith,field_simp,ring,ring_nf,norm_num,ext,funext,unfold,exact?,apply?,
+    Prop,Type,Sort,Fin,ℕ,ℝ,ℂ,ℤ,ℚ},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]",
+}
+\lstset{
+  language=Lean,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{leanblue}\bfseries,
+  commentstyle=\color{leangreen}\itshape,
+  stringstyle=\color{leanpurple},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{gray!50},
+  backgroundcolor=\color{boxgray},
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+  tabsize=2,
+}
+% inline Lean identifiers (underscores etc. need no escaping)
+\newcommand{\lean}[1]{\path{#1}}
+\newcommand{\file}[1]{\path{#1}}
+
+% ---------------------------------------------------------------- theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{convention}[theorem]{Convention}
+
+% ---------------------------------------------------------------- milestone boxes
+\newcounter{milestone}[chapter]
+\renewcommand{\themilestone}{\thechapter.\arabic{milestone}}
+% \begin{milestone}[label=ms:slug]{Title}{planned Lean file}
+% The optional argument is passed to tcolorbox; `label=ms:slug` makes the box referable with
+% \ms{ms:slug} (number only) or \cref{ms:slug} ("Milestone 3.2").
+\crefname{milestone}{Milestone}{Milestones}
+\Crefname{milestone}{Milestone}{Milestones}
+\newtcolorbox{milestone}[3][]{
+  enhanced, breakable,
+  colback=milestone, colframe=milestoneframe,
+  fonttitle=\bfseries, coltitle=white,
+  code={\refstepcounter{milestone}},
+  title={Milestone \themilestone\quad #2},
+  subtitle style={colback=milestoneframe!70, coltext=white},
+  % \path, not \texttt{\detokenize{...}}: the latter has no breakpoint, so a title plus a
+  % path too long for the bar ran past its right edge and tcolorbox *clipped* the last
+  % characters of the file name out of the PDF (Milestone 3.8 lost the `n' of `.lean').
+  % \path breaks after a `/', so the header wraps instead; short headers are unchanged.
+  % The glue is `1em plus 1fill', not \hfill: with \hfill a path whose first line happens to
+  % fill the bar exactly left no gap at all, and the title ran straight into the file name
+  % (Milestone 15.5, found in `records/20260921_070719'). The 1em is a floor on that gap.
+  after title={\hskip 1em plus 1fill\normalfont\small\path{#3}},
+  left=1mm, right=1mm, top=1mm, bottom=1mm,
+  before skip=1em, after skip=1em,
+  #1,
+}
+% \ms{ms:slug}: the number of a milestone box, for "Milestone~\ms{ms:slug}" in running text.
+\newcommand{\ms}[1]{\ref{#1}}
+% \begin{assumption}{Title}
+\newtcolorbox{assumption}[1]{
+  enhanced, breakable,
+  colback=assumption, colframe=assumptionframe,
+  fonttitle=\bfseries, coltitle=white,
+  title={Assumption\quad #1},
+  left=1mm, right=1mm, top=1mm, bottom=1mm,
+  before skip=1em, after skip=1em,
+}
+% \begin{leannote} for remarks about Lean/Mathlib representation choices
+\newtcolorbox{leannote}{
+  enhanced, breakable,
+  colback=white, colframe=gray!60, boxrule=0.4pt,
+  title={Why it is stated this way in Lean}, fonttitle=\bfseries\small, coltitle=black,
+  colbacktitle=gray!15,
+  left=1mm, right=1mm, top=1mm, bottom=1mm,
+  before skip=1em, after skip=1em,
+}
+% status tags inside milestone boxes
+\newcommand{\statusplanned}{\textcolor{milestoneframe}{\textbf{Status:} planned, no Lean code yet}}
+% \statusdone{Lean declarations}{records/YYYYMMDD_HHMMSS}: the milestone is proved in the library
+\newcommand{\statusdone}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; session \file{#2}}}
+% \statusdonesessions{Lean declarations}{\file{records/...}, \file{records/...}}: the same,
+% for a milestone that took more than one session; the records are written out by the caller,
+% since \file is \path and cannot hold a list.
+\newcommand{\statusdonesessions}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; sessions #2}}
+\newcommand{\statusassumed}{\textcolor{assumptionframe}{\textbf{Status:} to be taken as an assumption first, proved later}}
+% \statusreduced{what it now rests on}{records/YYYYMMDD_HHMMSS}: the statement is proved in Lean,
+% but from an assumption that is itself not proved yet, so the box stays orange.
+\newcommand{\statusreduced}[2]{\textcolor{assumptionframe}{\textbf{Status:} proved in Lean from #1; session \file{#2}}}
+\newcommand{\deps}[1]{\textbf{Depends on:} #1}
+\newcommand{\paperref}[1]{\textbf{Paper:} #1}
+
+% ---------------------------------------------------------------- math macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ffc}[1][n]{\mathbin{\boxplus_{#1}}}
+\newcommand{\score}{s}
+\newcommand{\Fisher}[1][n]{\Phi_{#1}}
+\newcommand{\Ent}[1][n]{\chi_{#1}}
+\newcommand{\Npow}[1][n]{\mathcal{N}_{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\off}{off}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\Disc}{Disc}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Split}{Split}
+\DeclareMathOperator{\gcdop}{gcd}
+\DeclareMathOperator{\roots}{roots}
+\DeclareMathOperator{\He}{He}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Fn}{\mathcal{F}_n}
+\newcommand{\Lsplit}{L_{\alpha,\beta}}
+\newcommand{\Vsp}{\mathcal{V}}
+\newcommand{\Hcheck}{\check{H}_n}
+\newcommand{\ctan}{c_{\mathrm{tan}}}
+\newcommand{\Sigmar}[1]{\Sigma_{#1}}
+\newcommand{\cen}[1]{#1^{\circ}}
+\newcommand{\mean}[1]{\bar{#1}}

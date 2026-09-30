@@ -1,46 +1,101 @@
-\subsection{The assumption discharged, and the easy cases}\label{ssec:fujie-discharge}
+\subsection{The weighted Fisher inequality}\label{ssec:equality-weighted-fisher}
 
-The assumption was discharged in session \file{records/20260914_150828}: the \lean{sorry} of
-\lean{exists_atom_of_two_le_rootMultiplicity_conv} was replaced by a proof, the statement lost its
-two \lean{Monic} hypotheses (recorded there and in \cref{ssec:fujie-interface}), and nothing else
-changed, because the consumer \file{FiniteFreeCurves/Convolution/Atoms.lean}
-(Milestone~\ms{ms:conv-atoms}) had not been written yet; it was written in the following session
-(\file{records/20260915_053916}). Its consumers in
-\cref{ch:split,ch:contraction,ch:collision,ch:geometry} are therefore no longer ``assumed'' but
-simply planned; in particular the split classification (\cref{ch:split}), which needs Fujie but
-not Helton--Vinnikov (\cref{ssec:split-hvfree}), could then be proved in the main library with
-no assumption at all (Walsh's theorem being proved too, \cref{ch:walsh}), and it was, in
-\file{records/20260919_154912}: \lean{#print axioms} reports no \lean{sorryAx} for
-Lemmas~3.3--3.4, Theorem~1.2 or the split locus. The Helton--Vinnikov theorem was the last
-assumption standing (\cref{ch:hv}) --- inside \cref{ch:split} it reached only the forward
-direction of Corollary~1.3 --- until \file{records/20260922_013530} proved it too.
+The entropy argument of \cref{sec:equality-entropy} needs a second specialization of the
+weighted score contraction: convex weights, applied to \emph{dilated} inputs. For
+$0<\lambda<1$ the paper applies \eqref{eq:equality-38} to $\sqrt\lambda\,\alpha$ and
+$\sqrt{1-\lambda}\,\beta$ with the weights $\lambda$ and $1-\lambda$. The library writes the
+convex weights differently.
 
-Two cases are elementary. If $q=(X-b)^n$ is a point mass, then $p\ffc q=p(X-b)$, so the
-multiplicity of $a+b$ in the output is the multiplicity $m$ of $a$ in $p$; this agrees with (i),
-since $k=n$ gives $m+k-n=m$, and with (ii), since every root of the output is of this form. In
-degree two, the discriminant identity~\eqref{eq:disc-conv-two} shows that $p\ffc[2]q$ has a
-repeated root if and only if $\Disc(p)=\Disc(q)=0$, that is, if and only if $p=(X-a)^2$ and
-$q=(X-b)^2$; and then the output is $(X-a-b)^2$, the atom with $m=k=2$ and multiplicity
-$2+2-2=2$. As for Walsh's theorem (\cref{ssec:walsh-discharge}), the easy cases were
-\emph{postponed} by decision when the subproject started (\file{records/20260914_150828}): with
-the general theorem proved they are corollaries rather than tests, and the box stays planned only
-as a record of the two examples.
+\begin{departure}[label=dep:equality-weights]{Convex weights a and b with a + b = 1}
+The paper's weights $\lambda$ and $1-\lambda$ (eqs.~(53), (56)--(58), (62)--(63),
+Corollary~4.2, Theorem~4.3) appear in the library as two reals $a,b$ with $a+b=1$, and the paper's
+$0<\lambda<1$ as $0<a$, $0<b$. The symbol \lean{λ} cannot be a variable name in Lean (it is
+a keyword, the same as \lean{fun}), and the symmetric pair is Mathlib's idiom for a convex
+combination, which also removes every $1-\lambda$ from the algebra. The same convention is used
+throughout \cref{sec:equality-entropy}; in this book $\lambda$ is reserved for sorted roots.
+\end{departure}
 
-\begin{milestone}[label=ms:fujie-easy]{Easy cases of Fujie's theorem}{Fujie/Easy.lean}
-\begin{lstlisting}
-/-- Multiplicities are preserved by convolution with a point mass. -/
-theorem rootMultiplicity_conv_pow_X_sub_C {p : ℝ[X]} (hpn : p.natDegree = n)
-    (a b : ℝ) : (p ⊞[n] (X - C b) ^ n).rootMultiplicity (a + b) = p.rootMultiplicity a
+Two facts about dilation are all that is needed. The score is homogeneous of degree $-1$,
+$s(c\alpha)=c^{-1}s(\alpha)$ (\cref{prop:score-invariance}), so for $a>0$
+\begin{equation}\label{eq:equality-score-dilation}
+  \norm{s(\sqrt a\,\alpha)}^2=\frac{\norm{s(\alpha)}^2}{a}
+\end{equation}
+(\decl{sum_sq_score_sqrt_smul}); and a dilation by $\sqrt a$ multiplies the parameter of a
+Hermite root vector by $a$ (\cref{lem:equality-stability}).
 
-/-- Part (ii) in degree two: a repeated output root forces two double roots. -/
-theorem exists_atom_of_two_le_rootMultiplicity_conv_two {p q : ℝ[X]} (hp : RealRooted p)
-    (hq : RealRooted q) (hpm : p.Monic) (hqm : q.Monic) (hpn : p.natDegree = 2)
-    (hqn : q.natDegree = 2) {c : ℝ} (hc : 2 ≤ (p ⊞[2] q).rootMultiplicity c) :
-    ∃ a b, a + b = c ∧ p = (X - C a) ^ 2 ∧ q = (X - C b) ^ 2
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:walsh-easy} (for the discriminant identity,
-which lives in the main library).}\\
-\statusplanned{} (postponed by decision, \file{records/20260914_150828}; the first statement is
-now immediate from \lean{pow_X_sub_C_conv} and \lean{rootMultiplicity_taylor}, the second from
-\ms{ms:fujie-thm})
-\end{milestone}
+\begin{corollary}[The weighted Fisher inequality and its equality case; \paper{eq.~(53) and
+Corollary~4.2}]\label{cor:equality-fisher}
+Let $\alpha,\beta\in\R^n$ have pairwise distinct coordinates, and let $a,b>0$ with $a+b=1$.
+Then
+\begin{equation}\label{eq:equality-53}
+  \Fisher\bigl(\Omega(\sqrt a\,\alpha,\sqrt b\,\beta)\bigr)\ \le\ a\,\Fisher(\alpha)+b\,\Fisher(\beta).
+\end{equation}
+If $n\ge2$, equality holds if and only if there is $\tau>0$ such that $\alpha$ and $\beta$ are
+both Hermite root vectors of parameter $\tau$ --- equivalently, independently translated
+Hermite root vectors with the same variance.
+\end{corollary}
+
+In the paper's notation \eqref{eq:equality-53} reads
+$\Fisher(\sqrt\lambda*f\ffc\sqrt{1-\lambda}*g)\le\lambda\Fisher(f)+(1-\lambda)\Fisher(g)$: the
+Fisher information is convex along the dilated convolution.
+
+\begin{proof}
+Apply \eqref{eq:equality-38} to the simple vectors $\sqrt a\,\alpha$ and $\sqrt b\,\beta$ with
+the weights $a$ and $b$. Since $a+b=1$ and by \eqref{eq:equality-score-dilation},
+\[
+  \norm{s(\Omega(\sqrt a\,\alpha,\sqrt b\,\beta))}^2
+  \le a^2\,\frac{\norm{s(\alpha)}^2}{a}+b^2\,\frac{\norm{s(\beta)}^2}{b}
+  =a\,\norm{s(\alpha)}^2+b\,\norm{s(\beta)}^2 ,
+\]
+and multiplying by $4/(n(n-1)^2)\ge0$ gives \eqref{eq:equality-53}. For $n\ge2$ that factor is
+positive, so equality in \eqref{eq:equality-53} is equality in this instance of
+\eqref{eq:equality-38}. By \cref{prop:equality-weighted} it holds if and only if $\sqrt a\,\alpha$
+and $\sqrt b\,\beta$ are Hermite of parameters $\tau_1,\tau_2>0$ with $\tau_1/a=\tau_2/b$. By
+\cref{lem:equality-stability}(1), $\sqrt a\,\alpha$ is Hermite of parameter $\tau_1$ exactly when
+$\alpha$ is Hermite of parameter $\tau_1/a$, and likewise for $\beta$; so the condition says
+precisely that $\alpha$ and $\beta$ are Hermite of the common parameter
+$\tau=\tau_1/a=\tau_2/b$. The variance of a Hermite root vector of parameter $\tau$ is
+$(n-1)\tau$ (\cref{lem:equality-statistics}), which gives the equivalent formulation.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/WeightedFisher.lean}
+theorem fisherInfo_rootMap_sqrt_smul_le (hα : Function.Injective α)
+    (hβ : Function.Injective β) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    fisherInfo (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) ≤
+      a * fisherInfo α + b * fisherInfo β := by
+-- ⋯
+theorem fisherInfo_rootMap_sqrt_smul_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    fisherInfo (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) =
+        a * fisherInfo α + b * fisherInfo β ↔
+      ∃ τ : ℝ, 0 < τ ∧ IsHermiteRoots α τ ∧ IsHermiteRoots β τ := by
+\end{leanexcerpt}
+
+\noindent Each statement also exists one level down, for squared score norms instead of
+$\Fisher$ (\decl{sum_sq_score_rootMap_sqrt_smul_le}, \decl{sum_sq_score_rootMap_sqrt_smul_eq_iff});
+the two versions differ by the factor $4/(n(n-1)^2)$, which is why the inequality carries no
+hypothesis on $n$ (for $n\le1$ both sides of \eqref{eq:equality-53} are $0$) while the equality
+case needs $n\ge2$.
+
+Compare with \cref{thm:equality-stam}. There the two Hermite scales are free; here they must
+agree. The difference is entirely in the weights fed to \cref{prop:equality-weighted}: at the
+Stam weights the proportionality constraint holds for every Hermite pair, while at the weights
+$a,b$ applied to $\sqrt a\,\alpha$, $\sqrt b\,\beta$ it becomes $a\tau_\alpha/a=b\tau_\beta/b$. A
+direct computation shows the constraint is sharp.
+
+\begin{example}[Hermite inputs of different scales]\label{ex:equality-fisher-hermite}
+Let $n\ge2$ and let $\alpha,\beta$ be Hermite of parameters $\tau_\alpha,\tau_\beta>0$. Then
+$\sqrt a\,\alpha$ and $\sqrt b\,\beta$ are Hermite of parameters $a\tau_\alpha$ and $b\tau_\beta$,
+their convolution is Hermite of parameter $a\tau_\alpha+b\tau_\beta$, and by
+\cref{lem:equality-statistics} the two sides of \eqref{eq:equality-53} are
+\[
+  \frac1{(n-1)(a\tau_\alpha+b\tau_\beta)}
+  \qquad\text{and}\qquad
+  \frac1{n-1}\Bigl(\frac a{\tau_\alpha}+\frac b{\tau_\beta}\Bigr).
+\]
+Since $t\mapsto1/t$ is strictly convex on $(0,\infty)$, the first is at most the second, with
+equality exactly when $\tau_\alpha=\tau_\beta$. For instance, in degree three with
+$\alpha=(-1,0,1)$, $\beta=(-2,0,2)$ and $a=b=\frac12$: the left side is
+$\frac12\cdot\frac1{5/6}=\frac35$ and the right side is
+$\frac12\bigl(\frac12\cdot3+\frac12\cdot\frac34\bigr)=\frac{15}{16}$.
+\end{example}

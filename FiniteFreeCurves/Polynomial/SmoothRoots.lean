@@ -9,9 +9,9 @@ public import ToMathlib.Analysis.Calculus.ImplicitFunction.Polynomial
 /-!
 # Ordered roots depend smoothly on the coefficients at a simple point
 
-The paper's justification for the Jacobian of the root map (book §4.4.1, Theorem
-`thm:roots-smooth`): "wherever the output is simple, the implicit-function theorem makes its roots
-analytic functions of the input coefficients". This file proves that sentence for an arbitrary
+The paper's justification for the Jacobian of the root map (book, ch. 3): "wherever the output
+is simple, the implicit-function theorem makes its roots analytic functions of the input
+coefficients". This file proves that sentence for an arbitrary
 family `P : E → ℝ[X]` of real polynomials parametrised by a Banach space `E`:
 
 * if every coefficient `y ↦ (P y).coeff m` is `C^k` at `y₀` (with `k ≠ 0`, so that there is a
@@ -52,9 +52,9 @@ namespace FiniteFree
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {n : ℕ} {P : E → ℝ[X]} {y₀ : E} {k : ℕ∞ω}
 
-/-- Book Theorem `thm:roots-smooth`, in its local-root form: at a simple point, there are `C^k`
-functions `ψᵢ` with derivative `-(∂P)(γᵢ)/P'(γᵢ)` which, near `y₀`, list the roots of `P y`
-in increasing order, and `P y` is simple-rooted there. -/
+/-- Smooth dependence of simple roots (book, ch. 3), in its local-root form: at a simple point,
+there are `C^k` functions `ψᵢ` with derivative `-(∂P)(γᵢ)/P'(γᵢ)` which, near `y₀`, list the roots
+of `P y` in increasing order, and `P y` is simple-rooted there. -/
 theorem exists_sortedRoots_eventually_eq (hk : k ≠ 0)
     (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀)
     (hdeg : ∀ y, (P y).natDegree = n) (h₀ : SimpleRooted (P y₀)) :
@@ -115,7 +115,8 @@ theorem eventually_simpleRooted (hk : k ≠ 0)
   obtain ⟨ψ, -, -, h⟩ := exists_sortedRoots_eventually_eq hk hcoeff hdeg h₀
   exact h.mono fun y hy ↦ hy.1
 
-/-- Book Theorem `thm:roots-smooth`: the sorted root vector is `C^k` at a simple point. -/
+/-- Smooth dependence of simple roots (book, ch. 3): the sorted root vector is `C^k` at a simple
+point. -/
 theorem contDiffAt_sortedRoots (hk : k ≠ 0)
     (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀)
     (hdeg : ∀ y, (P y).natDegree = n) (h₀ : SimpleRooted (P y₀)) :
@@ -123,7 +124,8 @@ theorem contDiffAt_sortedRoots (hk : k ≠ 0)
   obtain ⟨ψ, hψ, -, h⟩ := exists_sortedRoots_eventually_eq hk hcoeff hdeg h₀
   exact (contDiffAt_pi.2 hψ).congr_of_eventuallyEq (h.mono fun y hy ↦ hy.2)
 
-/-- Book Theorem `thm:roots-smooth`, the derivative: `∂γᵢ = -(∂P)(γᵢ) / P'(γᵢ)`. -/
+/-- Smooth dependence of simple roots (book, ch. 3), the derivative:
+`∂γᵢ = -(∂P)(γᵢ) / P'(γᵢ)`. -/
 theorem hasFDerivAt_sortedRoots (hk : k ≠ 0)
     (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀)
     (hdeg : ∀ y, (P y).natDegree = n) (h₀ : SimpleRooted (P y₀)) :

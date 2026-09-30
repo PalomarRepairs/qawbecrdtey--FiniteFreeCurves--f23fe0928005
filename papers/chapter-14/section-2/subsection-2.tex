@@ -1,10 +1,88 @@
-\subsection{Consumers}\label{ssec:hv-consumers}
+\subsection{Theorem 5.2: strict score monotonicity}\label{ssec:contraction-thm52}
 
-The only Lean declaration that calls \lean{heltonVinnikov} is \lean{exists_symm_pencil}
-(Milestone~\ms{ms:defect}), which supplies the hypotheses from \lean{isMonicTernaryForm_curvePoly}
-(Milestone~\ms{ms:curvepoly}) and \lean{hyperbolicFamily_curvePoly} (Milestone~\ms{ms:hyperbolic}). Everything else consumes
-\lean{exists_symm_pencil}. This is checked mechanically: the file
-\file{FiniteFreeCurves/Curve/Defect.lean} is the only file outside the subproject that imports
-\file{HeltonVinnikov/Statement.lean}, and a grep for \lean{heltonVinnikov} in the
-rest of the library returns nothing. The session records are expected to note any change to this
-invariant.
+Recall the score $s(\alpha)_i=\sum_{j\ne i}(\alpha_i-\alpha_j)^{-1}$ of a root vector
+(\cref{def:score}): in the electrostatic picture, the force on the $i$-th charge exerted by the
+others. For $p\ge1$ write $\norm{x}_p=\bigl(\sum_i\abs{x_i}^p\bigr)^{1/p}$. Convolving with a
+fixed factor spreads the roots out --- variances add (\cref{thm:conv-moments}) --- so one expects
+the forces to become weaker. \paper{Theorem 5.2} makes this precise in every $\ell^p$ norm, and
+identifies the only case where nothing is gained.
+
+\begin{theorem}[Strict score monotonicity; \paper{Theorem 5.2}]\label{thm:contraction-score}
+Let $\alpha,\beta\in\R^n$ with $\alpha$ simple, $\gamma=\Omega(\alpha,\beta)$, and $p>1$. Then
+\[
+  \norm{s(\gamma)}_p\le\norm{s(\alpha)}_p,
+\]
+with equality if and only if $\beta$ is constant, that is, $P_\beta$ is a point mass.
+\end{theorem}
+
+The library states the theorem for the $p$-th powers $\sum_i\abs{s_i}^p$, which is what the proof
+produces, and derives the norms from it.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Score.lean}
+theorem sum_abs_score_rootMap_rpow_lt (hα : Function.Injective α)
+    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) {p : ℝ} (hp : 1 < p) :
+    ∑ i, |score (rootMap α β) i| ^ p < ∑ i, |score α i| ^ p := by
+-- ⋯
+theorem sum_abs_score_rootMap_rpow_eq_iff (hα : Function.Injective α) {p : ℝ} (hp : 1 < p) :
+    ∑ i, |score (rootMap α β) i| ^ p = ∑ i, |score α i| ^ p ↔ ∃ b : ℝ, β = fun _ ↦ b := by
+-- ⋯
+theorem score_rootMap_lpNorm_lt (hα : Function.Injective α) (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b)
+    {p : ℝ} (hp : 1 < p) :
+    (∑ i, |score (rootMap α β) i| ^ p) ^ (1 / p) < (∑ i, |score α i| ^ p) ^ (1 / p) :=
+\end{leanexcerpt}
+
+The exponent $p$ is real and the power is Mathlib's real power \lean{Real.rpow} (the notation
+\lean{x ^ p} with \lean{p : ℝ}). The non-strict inequality for all $\beta$ is
+\decl{sum_abs_score_rootMap_rpow_le}.
+
+\begin{proof}
+\emph{$\beta$ not constant.} By one-sided score transport, $s(\gamma)=E\,s(\alpha)$ with
+$E=D_1\Omega(\alpha,\beta)$ (\decl{jacobianLeft_mulVec_score}). By \cref{thm:contraction-positive},
+$E$ is doubly stochastic with strictly positive entries. The vector $s(\alpha)$ is not constant:
+a non-constant $\beta$ forces $n\ge2$, the coordinates of $s(\alpha)$ add up to $0$, and
+$s(\alpha)\ne0$ because $\sum_i\alpha_is(\alpha)_i=\binom n2>0$ (\cref{prop:score-sum-rules});
+a nonzero vector with coordinate sum $0$ has two different coordinates
+(\decl{Fintype.exists_ne_of_sum_eq_zero}). \Cref{lem:contraction-jensen} with the strictly convex
+$\varphi(x)=\abs x^p$ (\cref{lem:contraction-abs-rpow}) gives
+\[
+  \sum_i\abs{s(\gamma)_i}^p=\sum_i\Bigl|\sum_jE_{ij}\,s(\alpha)_j\Bigr|^p
+  <\sum_{i,j}E_{ij}\abs{s(\alpha)_j}^p=\sum_j\abs{s(\alpha)_j}^p,
+\]
+which is \paper{eq.~(67)}. Taking $p$-th roots, which is strictly increasing on $[0,\infty)$,
+gives the norm form.
+
+\emph{$\beta$ constant.} If $\beta=(b,\dots,b)$, then $P_\alpha\ffc P_\beta=P_{\alpha+b\one}$
+(\decl{conv_rootPoly_const}), so the output roots are the input roots shifted by $b$, listed in
+increasing order. The score is unchanged by the shift and moved around by the sorting: there is a
+permutation $\pi$ with $s(\gamma)=s(\alpha)\circ\pi$. Every $\ell^p$ norm is invariant under
+permutations of the coordinates, so equality holds. Combining the two cases gives the ``if and
+only if''.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Score.lean}
+theorem exists_perm_score_rootMap_const (α : Fin n → ℝ) (b : ℝ) :
+    ∃ π : Equiv.Perm (Fin n), score (rootMap α fun _ ↦ b) = score α ∘ π := by
+\end{leanexcerpt}
+
+The permutation in the point-mass case is not a technicality. The root map sorts its output, and
+the library's root vectors need not be sorted, so for an unsorted $\alpha$ the vectors
+$s(\Omega(\alpha,b\one))$ and $s(\alpha)$ are in general \emph{different} vectors with the same
+coordinates: for $\alpha=(1,0)$ and $b=0$, $\gamma=(0,1)$, $s(\alpha)=(1,-1)$ and
+$s(\gamma)=(-1,1)$. What the equality case needs, and what holds, is the equality of the norms.
+The paper, which lists roots in increasing order throughout, does not meet this distinction.
+
+\begin{example}\label{ex:contraction-score}
+In degree two (\cref{ex:contraction-deg2-E}) the score of $(\mu-R,\mu+R)$ is
+$(-\frac1{2R},\frac1{2R})$, so $\sum_i\abs{s(\gamma)_i}^p=2(2R)^{-p}$, and
+$R=\sqrt{\delta^2+c^2}>\delta$ exactly when $c>0$: the theorem is the statement that convolution
+with a non-point-mass increases the root gap. For the cubic of \cref{ex:contraction-cubic},
+$s(\alpha)=(-\frac12,0,\frac12)$ and $s(\gamma)\approx(-0.4378,\,0.0714,\,0.3664)$, whose middle
+coordinate is exactly $\frac1{14}$ (\cref{ex:contraction-mixing}). The $p$-th power sums are
+\[
+  \begin{array}{c|ccc}
+    p & 3/2 & 2 & 4\\\hline
+    \sum_i\abs{s(\gamma)_i}^p & 0.5305 & 0.3310 & 0.0548\\
+    \sum_i\abs{s(\alpha)_i}^p & 0.7071 & 0.5000 & 0.1250
+  \end{array}
+\]
+\end{example}

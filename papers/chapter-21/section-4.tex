@@ -1,0 +1,161 @@
+\section{Positivity and the assembly}\label{sec:hv-assembly-main}
+
+With $\Delta=cI^2$ in hand, the scaled trace form $\beta(a,b)=\Tr_{L/K}(abc)$ is an $\R[x]$-valued
+unimodular symmetric form on the free $\R[x]$-module $I$ (\cref{lem:hv-bender}), written
+\decl{scaledTraceForm} \lean{h} for the proof \lean{h} of $(c)I^2=\Delta$. By Harder--Djokovi\'c it
+has an orthogonal basis whose diagonal entries are nonzero real constants, and these are all
+positive, so that the basis can be normalized to an orthonormal one, as soon as $\beta(y,y)$ is
+nonnegative at a single real point for every $y\in I$ (\cref{thm:hv-harder}). This section supplies
+that positivity, at the point $0$, and assembles the proof.
+
+\subsection*{Positivity at one real point}
+
+That $c$ is a sum of squares should make $\beta$ positive, because the trace form of a real-rooted
+family is. The point to watch is that neither $y\in I$ nor the elements $c_j$ in
+$c=\sum_jc_j^2$ are polynomial in $x$: each $\Tr\bigl((c_jy)^2\bigr)$ is a rational function of
+$x$, possibly with poles, although the sum $\Tr(cy^2)=\beta(y,y)$ is a polynomial. One way to
+proceed, described at the end of \cref{ch:hv-trace} (\cref{ssec:hv-trace-conditional}), is to clear
+the denominators of the $c_jy$, apply Sylvester's theorem (\cref{thm:hv-sylvester}) at the real
+points, and conclude by continuity. The library takes a shorter route, with no evaluation and no
+continuity argument: it works in the ordered field $\R((x))$, where all the terms are defined and
+positivity is a matter of the order, not of values.
+
+\begin{proposition}\label{prop:hv-assembly-sos-pos}
+Let $\varphi\colon\R(x)\to\R((x))$ be a ring homomorphism extending the inclusion of $\R[x]$. If
+$c\in L$ is a sum of squares, then $\varphi\bigl(\Tr_{L/K}(cy^2)\bigr)\ge0$ in $\R((x))$ for every
+$y\in L$.
+\end{proposition}
+\begin{leanexcerpt}{HeltonVinnikov/Main.lean}
+theorem nonneg_toLex_trace_mul_mul_self (hf : f.Monic) (hr : RealRootedFamily f)
+-- ⋯
+    {c : CurveField f} (hc : IsSumSq c) (y : CurveField f) :
+    0 ≤ toLex (φ (Algebra.trace (RatFunc ℝ) (CurveField f) (c * y * y))) := by
+\end{leanexcerpt}
+The elided lines introduce $\varphi$ and its compatibility with $\R[x]$.
+\begin{proof}
+By induction on the sum of squares: for $c=0$ the claim is trivial, and for $c=a^2+s$,
+\[
+  \Tr(cy^2)=\Tr\bigl((ay)^2\bigr)+\Tr(sy^2).
+\]
+The first term is nonnegative after $\varphi$ because the trace form of $L$ is positive semidefinite
+over $\R((x))$ (\eqref{eq:hv-laurent-L-pos}, \decl{nonneg_toLex_trace_mul_self}), and the second by
+induction; $\R((x))$ is an ordered field, so the sum is nonnegative.
+\end{proof}
+
+\begin{proposition}[Hanselka's positivity]\label{prop:hv-assembly-positivity}
+If $\Delta=cI^2$ with $c$ a sum of squares, then $\beta(y,y)$, a polynomial in $x$, is nonnegative
+at $x=0$ for every $y\in I$.
+\end{proposition}
+\begin{leanexcerpt}{HeltonVinnikov/Main.lean}
+theorem nonneg_eval_scaledTraceForm (hf : f.Monic) (hr : RealRootedFamily f)
+    {c : CurveField f} (hc : IsSumSq c)
+    {I : FractionalIdeal (Normalization f)⁰ (CurveField f)}
+    (h : spanSingleton _ c * I ^ 2 = codifferent f)
+    (x : (I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]) :
+    0 ≤ (scaledTraceForm h x x).eval 0 := by
+\end{leanexcerpt}
+\begin{proof}
+The polynomial $p=\beta(y,y)$ maps to $\Tr_{L/K}(cy^2)$ in $K$ (\decl{algebraMap_scaledTraceForm_apply}),
+so with $\varphi=$ \decl{RatFunc.toLaurentSeries}, \cref{prop:hv-assembly-sos-pos} says that $p$,
+viewed as a power series, is nonnegative in $\R((x))$. A power series that is nonnegative for the
+lexicographic order has a nonnegative constant coefficient, since that coefficient is either zero
+or the lowest one:
+\begin{leanexcerpt}{ToMathlib/RingTheory/LaurentSeries/Positivity.lean}
+theorem nonneg_coeff_zero_of_nonneg_toLex {R : Type*} [Semiring R] [PartialOrder R]
+    {q : R⟦X⟧} (hq : 0 ≤ toLex (HahnSeries.ofPowerSeries ℤ R q)) :
+    0 ≤ PowerSeries.coeff 0 q := by
+\end{leanexcerpt}
+(\decl{LaurentSeries.nonneg_coeff_zero_of_nonneg_toLex}). The constant coefficient of $p$ is
+$p(0)$.
+\end{proof}
+
+One real point suffices because the diagonal entries produced by Harder--Djokovi\'c are constants:
+a nonzero constant that is nonnegative at one point is positive.
+
+\begin{erratum}[label=err:hv-assembly-positivity]{Positivity from Sylvester's lemma}
+In the proof of his main theorem, having orthogonalized $\beta$ with nonzero real numbers on the
+diagonal, Hanselka writes: ``These must be positive as follows easily from Sylvester's
+Lemma~1.1 since $c$ is a sum of squares'' \cite[\S5]{Han17}. The step is correct but terse:
+it does not say how the lemma reaches the elements involved. Sylvester's lemma concerns the trace
+form of $R_0[t]/(f)$ over an ordered field $R_0$; the elements $y\in I$ and the summands $c_j$ of
+$c=\sum c_j^2$ lie in $L$, not in $\R[x][t]/(f)$, so the lemma cannot simply be applied at a real
+point $x=a$. Two ways complete the argument. Either one applies the lemma over the field $\R(x)$
+with one of its orderings, which needs $f$ to be real rooted at that ordering --- Hanselka's
+Remark~3.2(b), resting on the Tarski transfer principle and the Baer--Krull theorem, or, for the
+orderings that come from $\R((x))$, his Lemma~3.3 --- and then a real constant that is
+nonnegative in the ordering is nonnegative. Or one clears the denominators of the $c_jy$,
+applies the lemma at the real points, and concludes by continuity
+(\cref{ssec:hv-trace-conditional}). The library
+takes the first way, with the ordering of $\R((x))$ in which $x$ is a positive infinitesimal:
+\cref{prop:hv-assembly-sos-pos,prop:hv-assembly-positivity}, from the positivity of the trace form
+over $\R((x))$ (\cref{prop:hv-laurent-positivity}), needed at one real point only
+(\decl{nonneg_eval_scaledTraceForm}).
+\end{erratum}
+
+\begin{departure}[label=dep:hv-assembly-positivity]{Positivity at one point, in Laurent series}
+Hanselka obtains the positivity of the scaled trace form from his Corollary~3.1 at every point of
+the real spectrum of $\R[x]$, which consists of the real points $x=a$ and of the orderings of
+$\R(x)$, its generic points. The library proves it at the single real
+point $0$, which is all that the constant diagonal of Harder--Djokovi\'c requires
+(\decl{exists_basis_scaledTraceForm_eq_ite_one} takes nonnegativity at one point $a$), and it
+proves it in the ordered field $\R((x))$ by induction over the sum of squares $c$, rather than by
+evaluating at the real points and passing to the limit.
+\end{departure}
+
+\subsection*{The assembly}
+
+\begin{theorem}[Assembly of Hanselka's theorem]\label{thm:hv-main}
+Assume that for every $f\in\R[x][t]$ irreducible over $\R(x)$ with $X^2+1$ irreducible over
+$L$, the class group of $B[i]$ is $2$-divisible (the predicate \lean{IsClassGroupDivisible}).
+Then every monic
+real-rooted family $f\in\R[x][t]$ of degree $n$ in $t$ is the characteristic polynomial of a
+symmetric $n\times n$ matrix over $\R[x]$.
+\end{theorem}
+\begin{leanexcerpt}{HeltonVinnikov/Main.lean}
+theorem hanselka_of_isClassGroupDivisible (hdiv : IsClassGroupDivisible) {n : ℕ}
+    {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n) (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f := by
+\end{leanexcerpt}
+\begin{proof}
+By the reduction to irreducible factors (\cref{thm:hv-irreducible}, in the form
+\decl{hanselka_of_irreducible_ratFunc}) it suffices to treat $f$ irreducible over $\R(x)$; block
+diagonal matrices take care of products. For such $f$ (\decl{hanselka_irreducible}):
+\begin{enumerate}[label=(\arabic*)]
+  \item $L$ is formally real, so $X^2+1$ is irreducible over $L$ and $L(i)$, $B[i]$ exist
+    (\cref{prop:hv-assembly-formally-real});
+  \item the hypothesis gives the $2$-divisibility of $\Cl(B[i])$, so
+    $\Delta=cI^2$ with $c$ a sum of squares and $I\neq0$ (\cref{thm:hv-assembly-codifferent});
+  \item $\beta$ is nonnegative at $x=0$ on $I$ (\cref{prop:hv-assembly-positivity}), so $I$ has an
+    $\R[x]$-basis orthonormal for $\beta$ (\decl{exists_basis_scaledTraceForm_eq_ite_one},
+    \cref{thm:hv-harder});
+  \item in that basis, multiplication by $\bar t$ has a symmetric matrix with characteristic
+    polynomial $f$ (\decl{exists_isSymm_charpoly_eq_of_basis}, \cref{thm:hv-conditional}). \qedhere
+\end{enumerate}
+\end{proof}
+
+Discharging the hypothesis with \cref{sec:hv-assembly-divisible} gives Hanselka's theorem
+(\cref{thm:hv-hanselka}) itself: the proof of \decl{hanselka}, whose statement is displayed in
+\cref{sec:hv-reduction-hanselka}, is the one line
+\lean{hanselka_of_isClassGroupDivisible classGroupDivisible hf hn hr}. From there, the degree argument of \cref{thm:hv-degree} makes the entries of $M$ linear when $f$
+comes from a ternary form, and rehomogenizing gives the Helton--Vinnikov theorem (\cref{thm:hv}), as
+\cref{ch:hv-reduction} explains.
+
+\begin{example}\label{ex:hv-assembly-end-to-end}
+We follow $f=t^2-x^2-1$ through the four steps. (1) $L=\R(x)(\bar t)$ embeds into $\R((x))$ by
+$\bar t\mapsto\sqrt{1+x^2}$, so it is formally real. (2) $\Delta=cB$ with $c=1/(u^2+1)$
+(\cref{ex:hv-assembly-narrow}). (3) In terms of $x$ and $\bar t$, $c=\tfrac12+x\bar t/(2(x^2+1))$,
+and for $y=a+b\bar t\in B$ with $a,b\in\R[x]$ the traces $\Tr c=1$, $\Tr(c\bar t)=x$,
+$\Tr(c\bar t^{\,2})=x^2+1$ give
+\[
+  \beta(y,y)=a^2+2abx+b^2(x^2+1)=(a+bx)^2+b^2,
+\]
+which is nonnegative at $x=0$ (indeed everywhere). Harder--Djokovi\'c produces the orthonormal
+basis $1,u$ with $u=\bar t-x$: $\beta(1,u)=x-x=0$ and $\beta(u,u)=(x^2+1)-2x^2+x^2=1$. (4) From
+$\bar t\cdot1=x\cdot1+u$ and $\bar t\cdot u=\bar t^{\,2}-x\bar t=1-xu$,
+\[
+  M=\begin{pmatrix}x&1\\1&-x\end{pmatrix}=A_0+xA_1,\qquad
+  A_0=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad A_1=\begin{pmatrix}1&0\\0&-1\end{pmatrix},
+\]
+with $\det(tI-M)=t^2-x^2-1$. Rehomogenizing, $\det(xI-yA_1-tA_0)=x^2-y^2-t^2$: the Lorentz cone
+with which the example started, in the pencil form of \cref{thm:hv}.
+\end{example}

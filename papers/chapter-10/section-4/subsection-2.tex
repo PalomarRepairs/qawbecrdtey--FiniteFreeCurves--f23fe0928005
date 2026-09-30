@@ -1,0 +1,47 @@
+\subsection{The Hermitian relative}\label{ssec:curve-hv-herm}
+
+A real symmetric matrix is Hermitian, so \cref{thm:hv} implies at once that every hyperbolic form
+has a \emph{Hermitian} determinantal representation. That weaker statement also has other proofs,
+at least for smooth curves \cite{Dub85,Vin93,PV13}; Hanselka sketches how his method gives it in
+\cite[Section~7]{Han17}, with the key step in his thesis \cite[Theorem~2.4]{Han15}.
+
+\begin{theorem}[Hermitian Helton--Vinnikov]\label{thm:hv-herm}
+Let $h$ be a monic ternary form of degree $n$ that is hyperbolic in the $x$-direction. Then there
+are Hermitian $n\times n$ matrices $A,B$ over $\C$ with $h(x,y,t)=\det(xI-yA-tB)$ for all real
+$x,y,t$.
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/HermitianStatement.lean}
+theorem heltonVinnikovHermitian {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧
+      RepresentsOver ℂ A B h := by
+\end{leanexcerpt}
+
+The hypotheses are those of \cref{thm:hv}; the conclusion uses \decl{RepresentsOver} with $R=\C$
+and Mathlib's \decl{Matrix.IsHermitian}. \Cref{ex:curve-lorentz-pencil} is an instance.
+
+Why state and prove both? Logically the Hermitian theorem is a corollary of the symmetric one, and
+the converse direction fails for the obvious attempt: replacing a Hermitian $M=M_1+iM_2$ ($M_1$
+symmetric, $M_2$ antisymmetric) by the real symmetric
+$\left(\begin{smallmatrix}M_1&-M_2\\M_2&M_1\end{smallmatrix}\right)$ of twice the size doubles the
+multiplicity of every eigenvalue, so it represents $h^2$, not $h$. But the proofs differ enormously in cost. The
+library's proof of \cref{thm:hv-herm} follows the same three steps as that of \cref{thm:hv}, with
+Hanselka's theorem replaced by its Hermitian analogue (\decl{HeltonVinnikov.hanselka_hermitian}),
+and the Hermitian analogue needs no divisibility of class groups. In the real case Hanselka's
+proof needs a certain fractional ideal, the codifferent of the curve's coordinate ring, to be of
+the form $cI^2$ with $I$ a fractional ideal and $c$ a sum of squares, and this is where
+divisibility by two enters; in the Hermitian case it needs only a factorization $\bar I\cdot I$
+of the (complexified) codifferent into an ideal and its complex conjugate. That factorization
+follows from unique factorization of ideals alone, because the codifferent is invariant under
+complex conjugation and has order zero at every prime that conjugation fixes. So none of the
+theory of function fields and Picard groups enters the proof of \cref{thm:hv-herm}.
+
+For this book the distinction matters in \cref{ch:defect}. The matrix defect identity, the
+paper's eq.~(10), holds for Hermitian pencils as well as for symmetric ones, because every tool of
+\cref{sec:curve-pencil} does; so everything the paper deduces from the identity --- the
+contraction of the Jacobian, the matrix proof of the Stam inequality, the zero set of the defect,
+and through them the unit singular direction of \cref{ch:split} and the results of
+\cref{ch:equality,ch:geometry} that use it --- is proved in the library from \cref{thm:hv-herm}.
+(The split classification itself, \cref{thm:split}, needs neither theorem.) Only the paper's eq.~(9) itself, the existence of a \emph{real symmetric}
+pencil for $h_w$, uses \cref{thm:hv}. \Cref{sec:defect-thm} gives the precise account.

@@ -9,37 +9,36 @@ public import FiniteFreeCurves.Score.Transport
 /-!
 # Corollary 1.3: the unit singular direction
 
-Book chapter 7 §3, paper Corollary 1.3 and equations (47), (48). On the separately centered
+Paper Corollary 1.3 and equations (47), (48) (book, ch. 12). On the separately centered
 space `𝒱` the Jacobian of the root map is a contraction (`sum_sq_jacobian_le`,
 `Curve/Stam.lean`); this file says that its operator norm is exactly `1` and that the singular
 value `1` is simple, the norm-preserving directions being precisely the multiples of the
 radial direction `α° ⊕ β°`.
 
-The two halves are proved separately, and only one of them is conditional:
+The two halves are proved separately, and only one of them uses the matrix defect:
 
 * `jacobian_balance` (paper eq. (47)) and `sum_sq_jacobian_balance` (paper eq. (48)) say that
-  the radial direction is norm-preserving, so `1` *is* a singular value. They are
-  unconditional. Eq. (47) is the derivative at `t = 0` of the explicit factorization of
-  `Curve/Split.lean` at `a = b = 0`, `c = 1`: there the output roots are `γᵢ + tγ°ᵢ`, that is
-  `γ̄ + (1 + t)γ°ᵢ`, which is increasing in `i` for every `t > -1` and hence *is* the ordered
-  root vector near `t = 0`; so the chain rule and `HasDerivAt.unique` identify `J(α° ⊕ β°)`
-  with `γ°`. Eq. (48) is variance additivity
-  (`sum_sq_balance_sortedRoots_conv`, `Convolution/Moments.lean`).
+  the radial direction is norm-preserving, so `1` *is* a singular value. Neither uses a
+  determinantal representation. Eq. (47) is the derivative at `t = 0` of the explicit
+  factorization of `Curve/Split.lean` at `a = b = 0`, `c = 1`: there the output roots are
+  `γᵢ + tγ°ᵢ`, that is `γ̄ + (1 + t)γ°ᵢ`, which is increasing in `i` for every `t > -1` and hence
+  *is* the ordered root vector near `t = 0`; so the chain rule and `HasDerivAt.unique` identify
+  `J(α° ⊕ β°)` with `γ°`. Eq. (48) is variance additivity (`sum_sq_balance_sortedRoots_conv`,
+  `Convolution/Moments.lean`).
 * `sum_sq_jacobian_eq_iff` is the corollary itself, in the form "the singular value `1` is
-  simple". Its forward direction goes through the matrix defect, which since
-  `records/20260921_131407` (H6) runs through the *Hermitian* pencil and is proved, so
-  `#print axioms` reports no `sorryAx` for any declaration of this file. The remaining
-  assertion of the paper's statement, that `1` is the *operator* norm,
-  is `sum_sq_jacobian_le` (`Curve/Stam.lean`) together with `sum_sq_jacobian_balance`; it is not
-  restated as a single declaration, because `‖J|_𝒱‖` would need the restricted operator and its
-  norm, which is exactly what this file is arranged to avoid.
+  simple". Its forward direction goes through the matrix defect, and with it through the
+  *Hermitian* pencil (`defect_eq_zero_iff`, `Curve/Defect.lean`). The remaining assertion of the
+  paper's statement, that `1` is the *operator* norm, is `sum_sq_jacobian_le` (`Curve/Stam.lean`)
+  together with `sum_sq_jacobian_balance`; it is not restated as a single declaration, because
+  `‖J|_𝒱‖` would need the restricted operator and its norm, which is exactly what this file is
+  arranged to avoid.
 
 The paper's kernel formulation `ker(I_𝒱 - (J|_𝒱)* (J|_𝒱)) = span{α° ⊕ β°}` is replaced by the
 norm equality it is equivalent to — the two agree because `I - J*J` is positive semidefinite
 on `𝒱`, and a positive semidefinite operator kills every vector on which its quadratic form
 vanishes — which avoids defining the adjoint of a restricted map.
 
-`splitLocus_inf_separatelyCentered` is the last part of Milestone `ms:splitlocus`. It lives
+`splitLocus_inf_separatelyCentered` describes the split locus inside `𝒱`. It lives
 here rather than in `Curve/Split.lean` because it is the only statement about the split locus
 that mentions `𝒱`, and keeping `𝒱` out of `Curve/Split.lean` is what keeps the classification
 independent of the score machinery of `Score/Transport.lean`.
@@ -59,7 +58,7 @@ variable {n : ℕ} {α β : Fin n → ℝ}
 
 /-! ### The radial direction is norm-preserving -/
 
-/-- Paper eq. (47), Milestone `ms:cor13`: the Jacobian sends the radial direction to the
+/-- Paper eq. (47): the Jacobian sends the radial direction to the
 radial direction, `J(α° ⊕ β°) = γ°`. Differentiating the explicit factorization of the split
 curve at `a = b = 0`, `c = 1`. -/
 theorem jacobian_balance (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
@@ -98,7 +97,7 @@ theorem jacobian_balance (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) 
   exact (hasDerivAt_rootMap_line hout (Fintype.balance α) (Fintype.balance β)).unique
     (hlin.congr_of_eventuallyEq hev)
 
-/-- Paper Corollary 1.3, first assertion, Milestone `ms:cor13`: the radial direction is
+/-- Paper Corollary 1.3, first assertion: the radial direction is
 norm-preserving, so `1` is a singular value of `J|_𝒱`. It is eq. (47) above followed by
 eq. (48), which is `sum_sq_balance_sortedRoots_conv` (`Convolution/Moments.lean`) — variance
 additivity in centered form. -/
@@ -110,7 +109,7 @@ theorem sum_sq_jacobian_balance (hout : SimpleRooted (rootPoly α ⊞[n] rootPol
 
 /-! ### The split locus meets the centered space in the radial line -/
 
-/-- Milestone `ms:splitlocus`, last part: the split locus meets the separately centered space
+/-- The split locus meets the separately centered space
 `𝒱` exactly in the radial line. A velocity of the split locus is separately centered precisely
 when both its translation speeds vanish, since `∑ᵢ (a + c α°ᵢ) = n a`. No hypothesis is
 needed: for `n = 0` both sides are the trivial submodule. -/
@@ -144,7 +143,7 @@ theorem splitLocus_inf_separatelyCentered (α β : Fin n → ℝ) :
 
 /-! ### The corollary -/
 
-/-- Paper Corollary 1.3, Milestone `ms:cor13`: on the separately centered space the Jacobian
+/-- Paper Corollary 1.3: on the separately centered space the Jacobian
 of the root map preserves the norm exactly along the radial line — that is, the singular value
 `1` of `J|_𝒱` is simple. That `1` is the operator norm is the other two halves of the paper's
 statement, and they are Lean theorems too, in two other files: the bound is

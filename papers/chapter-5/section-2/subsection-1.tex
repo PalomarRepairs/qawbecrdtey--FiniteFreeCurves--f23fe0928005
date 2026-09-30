@@ -1,30 +1,68 @@
-\subsection{Characteristic polynomials of pencils}\label{ssec:pencil-charpoly}
+\subsection{Open half-planes and stable polynomials}\label{ssec:walsh-halfplanes}
 
-For a square matrix $M$, Mathlib's \lean{Matrix.charpoly M} is $\det(XI-M)$ as an element of
-\lean{R[X]}, with \lean{eval_charpoly : M.charpoly.eval t = (scalar t - M).det}. So the paper's
-$\det(xI-yA-tB)$ is \lean{(y • A + t • B).charpoly}, a monic polynomial of degree $n$ in $x$,
-and ``$h_w=\det(xI-yA_w-tB_w)$'' is the statement
-\[
-  \forall y,t\in\R:\quad (yA_w+tB_w).\mathrm{charpoly}=h_w(\cdot,y,t).
-\]
-For a real symmetric matrix $M$ the characteristic polynomial splits over $\R$ and its roots are the
-eigenvalues with multiplicity; Mathlib has \lean{Matrix.IsHermitian.eigenvalues} and the spectral
-theorem \lean{Matrix.IsHermitian.spectral_theorem} (real symmetric matrices are Hermitian:
-\lean{Matrix.isHermitian_iff_isSymm}). We shall not need the eigenvalues as a separate object; the
-equality of charpoly with $h_w$ at $(y,t)=(1,0)$ already says $\spec(A_w)=\{\gamma_1,\dots,\gamma_n\}$,
-which is the paper's condition~(9).
+An open half-plane of $\C$ is the set of points strictly on one side of a straight line. The
+library describes all of them by two parameters, a complex number $u$ and a real number $c$:
+\begin{equation}\label{eq:walsh-halfplane}
+  \mathcal H_{u,c}=\{z\in\C:\ c<\operatorname{Im}(uz)\}.
+\end{equation}
+For $u\ne0$, multiplication by $u$ is a rotation followed by a dilation, so $\mathcal H_{u,c}$ is
+the preimage under $z\mapsto uz$ of the half-plane above the horizontal line at height $c$; its
+boundary is the line $\operatorname{Im}(uz)=c$. Every open half-plane arises this way: to get the
+half-plane on the left of a directed line through $z_0$ with direction $e^{i\theta}$, take
+$u=e^{-i\theta}$ and $c=\operatorname{Im}(uz_0)$. Some examples:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$u$ & $\operatorname{Im}(uz)$ & $\mathcal H_{u,c}$\\
+\midrule
+$1$ & $\operatorname{Im}z$ & $\{\operatorname{Im}z>c\}$, above height $c$\\
+$-1$ & $-\operatorname{Im}z$ & $\{\operatorname{Im}z<-c\}$, below height $-c$\\
+$i$ & $\operatorname{Re}z$ & $\{\operatorname{Re}z>c\}$, right of $\operatorname{Re}z=c$\\
+$-i$ & $-\operatorname{Re}z$ & $\{\operatorname{Re}z<-c\}$, left of $\operatorname{Re}z=-c$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The parametrization is not unique ($\mathcal H_{ru,rc}=\mathcal H_{u,c}$ for $r>0$), which does
+no harm. For $u=0$ the set \eqref{eq:walsh-halfplane} is degenerate: it is all of $\C$ if $c<0$
+and empty if $c\ge0$. The library does not exclude $u=0$ where the statements remain true, and
+assumes $u\ne0$ where they do not (\cref{thm:walsh-gws}).
 
-\begin{milestone}[label=ms:pencil]{Pencils and their fibers}{FiniteFreeCurves/Curve/Pencil.lean}
-\begin{lstlisting}
-/-- A symmetric pencil is a hyperbolic family. -/
-theorem hyperbolicFamily_of_represents (hA : A.IsSymm) (hB : B.IsSymm) (hrep : Represents A B h) :
-    HyperbolicFamily h
-\end{lstlisting}
-\deps{Milestone~\ms{ms:ternary}; Mathlib (\lean{charpoly}, spectral theorem).}\\
-\statusdone{this theorem, in \file{FiniteFreeCurves/Curve/Pencil.lean}; real-rootedness of
-the fibers is Mathlib's \lean{Matrix.IsHermitian.splits_charpoly} through
-\lean{Matrix.isHermitian_iff_isSymm}. \lean{Represents} itself and the four lemmas that only
-unfold it are one layer down, in \file{Curve/TernaryForm.lean} (Milestone~\ms{ms:ternary}), so
-that the Helton--Vinnikov statement can name the predicate instead of repeating its
-definition}{records/20260917_145632}
-\end{milestone}
+\begin{definition}[Stable polynomial]\label{def:walsh-stable}
+A polynomial $g\in\C[z]$ is \term{stable} for the open half-plane $\mathcal H=\mathcal H_{u,c}$, or
+\emph{$\mathcal H$-stable}, if $g\ne0$ and $g(z)\ne0$ for every $z\in\mathcal H$.
+\end{definition}
+
+\begin{leanexcerpt}{Walsh/Laguerre.lean}
+structure HalfPlaneStable (u : ℂ) (c : ℝ) (g : ℂ[X]) : Prop where
+  /-- A stable polynomial is nonzero. -/
+  ne_zero : g ≠ 0
+  /-- A stable polynomial does not vanish on the half-plane. -/
+  eval_ne_zero : ∀ z : ℂ, c < (u * z).im → g.eval z ≠ 0
+\end{leanexcerpt}
+
+The definition is a \lean{structure} with two fields, one for each condition
+(\cref{sec:lean-statements}); from \lean{hg : HalfPlaneStable u c g} the two facts are
+\lean{hg.ne_zero} and \lean{hg.eval_ne_zero}. The word \emph{stable} is borrowed from the theory
+of stable polynomials, where it usually refers to one fixed half-plane (the open upper
+half-plane, or the open right half-plane in control theory); here the half-plane is a parameter.
+
+\begin{example}\label{ex:walsh-stable}
+(a) A nonzero constant is stable for every open half-plane.
+(b) A nonzero real-rooted polynomial $g\in\R[z]$, regarded as a complex polynomial, is stable for
+$\{\operatorname{Im}z>c\}$ and for $\{\operatorname{Im}z<-c\}$ whenever $c\ge0$: its roots are
+real, so they have imaginary part $0$. (c) $g=z^2+1$, with roots $\pm i$, is stable for the right half-plane
+$\{\operatorname{Re}z>0\}=\mathcal H_{i,0}$ and for the left one, but for no half-plane of the
+form $\{\operatorname{Im}z>c\}$ with $c<1$. (d) The root of $z-w$ is $w$: this polynomial is
+$\mathcal H$-stable exactly when $w\notin\mathcal H$.
+\end{example}
+
+In terms of roots, a nonzero $g$ is $\mathcal H$-stable if and only if all its complex roots lie in
+the closed half-plane $\C\setminus\mathcal H=\{\operatorname{Im}(uz)\le c\}$. Since $\C$ is
+algebraically closed, a nonzero $g$ of degree $m$ factors as
+\begin{equation}\label{eq:walsh-factor}
+  g=a\prod_{i=1}^m(z-\rho_i),\qquad a\ne0,
+\end{equation}
+and $g$ is $\mathcal H$-stable if and only if $\operatorname{Im}(u\rho_i)\le c$ for every $i$. In
+Lean this factorization is \decl{IsAlgClosed.splits}: every complex polynomial splits, in the
+sense of \decl{Polynomial.Splits} (\cref{def:poly-realrooted}), and its roots, counted with
+multiplicity, form the multiset $\{\rho_1,\dots,\rho_m\}$.

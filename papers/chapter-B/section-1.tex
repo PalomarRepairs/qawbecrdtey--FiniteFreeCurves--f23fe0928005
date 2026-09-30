@@ -1,0 +1,45 @@
+\section{Corrections to the literature}\label{sec:notes-corrections}
+
+Formalizing a proof checks every one of its steps, and so it is a severe test of the text it
+follows. The formalization found \emph{no false theorem, no wrong formula, constant or sign, and
+no gap that invalidates a proof} in the paper~\cite{HH26}, nor in the published work of Walsh,
+Marcus--Spielman--Srivastava, Fujie and Hanselka that the library follows, nor in the textbook
+results it rebuilds. It found eight places where a published statement, as written, is
+imprecise or incomplete: a hypothesis supplied only by the surrounding text, a notation used
+outside its definition, a classification stated inaccurately, a step asserted without the
+argument it needs, a degenerate case the proof does not cover. None of them affects the truth
+of the result it belongs to. \Cref{tab:notes-corrections} lists them; each is discussed in a red
+box where it occurs.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{9.9cm}>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\caption{The corrections to the literature.}\label{tab:notes-corrections}\\
+\toprule Source & What is imprecise & Where \\ \midrule \endfirsthead
+\toprule Source & What is imprecise & Where \\ \midrule \endhead
+\cite{HH26}, §2 & The recalled form of Fujie's atom theorem omits the real-rootedness of the
+  inputs, which comes only from the section's standing assumption; without it the second part
+  fails. & \cref{err:fujie-realrooted} \\
+\cite{HH26}, §§2--8 & ``Trivial'' and ``nontrivial'' output roots are used without a
+  definition, and ``atom'' is used in two senses. & \cref{err:fujie-terminology} \\
+\cite{HH26}, eqs.~(56)--(57) & The dilation $c*f$ is defined for $c>0$ but used at $c=0$. &
+  \cref{err:equality-dilation-zero} \\
+\cite{HH26}, eq.~(4) & The entropy-power inequality is displayed with no hypothesis, while
+  the paper states and proves it for inputs with simple roots. & \cref{err:equality-epi-scope} \\
+\cite{Han17}, proof of Lemma~3.4 & The finite extensions of $\R((x))$ not containing $\C$ are described
+  as ``of the form $\R((x^{1/e}))$''; for even $e$ there are two of them. The conclusion
+  is unaffected. & \cref{err:hv-laurent-extensions} \\
+\cite{Han17}, §5 & Positivity of the scaled trace form ``follows easily from Sylvester's
+  lemma''; the lemma applies at real points only after the denominators are cleared, and the
+  text does not give the argument (clearing denominators and continuity). &
+  \cref{err:hv-assembly-positivity} \\
+\cite{Han17}, §7 & The Hermitian case asserts without proof that the relevant ideal is a
+  Hermitian square, and silently needs the function field to be formally real. &
+  \cref{err:hv-assembly-hermitian-square} \\
+\cite{Han17}, Theorem~4.1 & The statement includes the case where the Dedekind domain is the
+  field $\C$, which the proof's first step does not cover (the conclusion is then trivial). &
+  \cref{err:ff-rr-field-case} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\tcblistof[\subsection]{errata}{List of corrections}

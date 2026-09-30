@@ -1,0 +1,82 @@
+% Chapter 24 overview: The divisibility of the Jacobian.
+
+This chapter proves the last input of the Helton--Vinnikov theorem: Hanselka's Theorem~4.1
+\cite[Theorem~4.1]{Han17}, in the geometric form in which the library states it.
+
+\begin{quote}
+  \emph{Let $F$ be a function field of one variable over an algebraically closed field $k$ of
+  characteristic zero. For every $n\ge1$, every divisor class of degree zero is $n$ times a
+  divisor class.}
+\end{quote}
+In the language of \cref{ch:ff-rr}: the group $\Pic^0(F/k)$ of divisor classes of degree zero is
+a divisible group. When $k=\C$ this group is the group of points of the Jacobian of the curve
+of $F$, a complex torus $\C^g/\Lambda$, and divisibility is obvious; over an arbitrary
+algebraically closed field the classical proofs construct the Jacobian as an abelian variety.
+The library does neither. It proves the theorem with the divisor theory of \cref{ch:ff-rr},
+the curve and its powers of \cref{ch:ff-curve}, and a dimension count on one explicit
+incidence of divisors --- no Jacobian, no abelian variety, no symmetric power of the curve and
+no projective space. The theorem is \decl{FunctionField.isPicZeroDivisible}; its ring form,
+\decl{ClassGroup.exists_pow_eq_of_isAlgClosed}, is the divisibility of the class group of the
+coordinate ring of a smooth affine curve, which is what \cref{ch:hv-assembly} consumes.
+
+\paragraph{The idea in one paragraph.}
+Fix $n\ge2$ and let $g\ge1$ be the genus. It suffices to show that every effective divisor $D$
+of degree $ng$ is linearly equivalent to $nB$ for an effective $B$ of degree $g$. Choose once and
+for all a divisor $A=nB_0+R_0$ of degree $ng+g$, built from two sums $B_0$, $R_0$ of $g$
+distinct places with $\ell(B_0)=\ell(R_0)=1$, and consider the set of triples of tuples of
+places $(b,r,d)$ with
+\[
+  nB+R\;\sim\;A\;\sim\;R+D .
+\]
+Such a triple gives $D\sim nB$. The triples form a closed subset of the $(2g+ng)$-th power of
+the curve, which has a component of dimension at least $ng$ through a well-chosen point; at that
+point the component is rigid in the direction of the fibers of the projection to $d$, and a
+rigid component of dimension $\ge ng$ over an $ng$-dimensional target dominates it. Closed and
+dominant, the projection is onto, so every $d$ occurs.
+
+\paragraph{What the chapter needs.}
+From \cref{ch:ff-rr}: places, divisors and their degrees (\cref{def:ff-place,def:ff-divisor,thm:ff-degree-zero}),
+the Riemann--Roch spaces $L(D)$ and their dimensions $\ell(D)$ (\cref{def:ff-rrspace}), the
+genus and Riemann's inequality (\cref{def:ff-genus,thm:ff-riemann}), the sharp form
+$\ell(D)=\deg D+1-g$ for $\deg D\ge2g-1$ (\cref{thm:ff-rr}), the Picard group
+(\cref{def:ff-pic}), the comparison with the class group of an affine chart
+(\cref{thm:ff-classgroup}) and the consequences of \cref{sec:ff-consequences}: sections with
+prescribed orders, the good divisors $B_0$ of degree $g$ with $\ell(B_0)=1$, and the section of the
+good point. From \cref{ch:ff-curve}: the dimension of a finitely generated domain
+(\cref{thm:ff-dimension}) and Krull's bound for the dimension of a component through a point
+(\cref{thm:ff-curve-krull}), the Nullstellensatz (\cref{thm:ff-nullstellensatz}), the curve
+$X=\Proj R(A)$ of a divisor $A$ of degree at least $2g+1$ (\cref{def:ff-section-ring}), its
+properness (\cref{thm:ff-proper}), the identification of its closed points with the places
+(\cref{thm:ff-closed-points}), its affine charts $D_+(s)$ with their Dedekind coordinate rings,
+and its fiber powers $X^N$ with their charts $D_+(s)^N$ (\cref{def:ff-curve-power}).
+
+\paragraph{Plan.}
+\begin{itemize}
+  \item \Cref{sec:ff-divisible-idea} explains why Riemann--Roch alone cannot prove the theorem,
+    defines the incidence and states the two theorems of the chapter
+    (\cref{thm:ff-incidence,thm:ff-divisible}); it ends with the dimension count in words and the
+    example of an elliptic curve.
+  \item \Cref{sec:ff-divisible-points} makes a moving point of an affine curve into an invertible
+    ideal, and a moving divisor into a finite projective module of constant rank --- the
+    universal divisor.
+  \item \Cref{sec:ff-divisible-closed} proves that the incidence is closed: a degeneracy locus
+    of a map between modules of constant fiber dimension, glued over the charts of the curve.
+  \item \Cref{sec:ff-divisible-flow} introduces dual numbers, derivations and first-order
+    points, and the first-order flow of a derivation, which moves points to first order.
+  \item \Cref{sec:ff-divisible-rigidity} is the computation at the good point: a first-order
+    deformation that fixes $d$ moves nothing, because the multiplicity $n$ comes out as a
+    factor, which is not zero in characteristic zero (\cref{thm:ff-rigidity}).
+  \item \Cref{sec:ff-divisible-model} writes the incidence near the good point as the zero
+    locus of an explicit ideal and bounds the dimension of its components by Krull's theorem.
+  \item \Cref{sec:ff-divisible-dominance} proves that a vanishing relative cotangent space at
+    one point makes a map dominant.
+  \item \Cref{sec:ff-divisible-assembly} assembles the pieces, passes from divisors to classes
+    and to class groups, and closes the loop to \cref{thm:hv-divisible-used} and
+    \cref{thm:hv}.
+\end{itemize}
+Every commutative-algebra tool is general and is presented first in its general form, with no
+curve in sight; the curve enters only through the Riemann--Roch computations of
+\cref{sec:ff-divisible-rigidity} and the charts of \cref{sec:ff-divisible-closed,sec:ff-divisible-assembly}.
+The reader who wants only the logic of the proof can read \cref{sec:ff-divisible-idea} and
+\cref{sec:ff-divisible-assembly} and treat the theorems of the six sections in between as black
+boxes.

@@ -1,0 +1,130 @@
+% Chapter 13 overview: Hermite equality.
+
+The finite free Stam inequality and the finite free entropy-power inequality say that
+convolution increases information in two precise senses: for $n\ge2$ and root vectors
+$\alpha,\beta\in\R^n$ with pairwise distinct coordinates and output $\gamma=\Omega(\alpha,\beta)$,
+\begin{equation}\label{eq:equality-two-inequalities}
+  \frac1{\Fisher(\gamma)}\ \ge\ \frac1{\Fisher(\alpha)}+\frac1{\Fisher(\beta)},
+  \qquad
+  \Npow(\gamma)\ \ge\ \Npow(\alpha)+\Npow(\beta).
+\end{equation}
+Both become equalities when $\alpha$ and $\beta$ are the roots of Hermite polynomials,
+translated and scaled independently of each other. Indeed the semigroup law
+$H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}$ (\cref{thm:hermite-semigroup}) adds the heat
+parameters, translations are invisible to $\Fisher$ and $\Npow$, and both $1/\Fisher$ and
+$\Npow$ of $H_{n,\tau}$ are proportional to $\tau$. The question that motivates the paper
+\cite{HH26} is the converse: \emph{are these the only equality cases?} In probability the
+analogous question has a classical answer --- equality in Stam's inequality and in Shannon's
+entropy-power inequality holds only for Gaussian summands \cite{Sta59,Bla65,Car91} --- and the
+Hermite polynomials are the finite free Gaussians. This chapter proves the finite free answer.
+
+\begin{theorem}[Hermite equality, informal version of \paper{Theorem 1.5}]
+Let $n\ge2$ and let $\alpha,\beta\in\R^n$ have pairwise distinct coordinates. Equality holds in
+the Stam inequality if and only if each of $\alpha$ and $\beta$ is, up to the order of its
+coordinates, a translate of $\sqrt\tau$ times the root vector of $\He_n$, with two positive
+parameters $\tau$ that may differ. The same pairs, and no others, give equality in the
+entropy-power inequality.
+\end{theorem}
+
+The precise statements are \cref{thm:equality-stam} (Stam), \cref{thm:equality-epi}
+(entropy power) and \cref{thm:equality-main} (the two equality cases coincide). The proof is a
+chain whose links are the paper's Section~4, and the chapter follows it:
+\begin{itemize}
+  \item \Cref{sec:equality-hermite} gives the answer a name before any question is asked. A
+    \emph{Hermite root vector} of parameter $\tau$ is a root vector of $H_{n,\tau}$ up to
+    translation (\cref{def:equality-hermite}). Its score is \emph{radial},
+    $s(\alpha)=\cen\alpha/(2\tau)$, and conversely a radial score forces Hermite roots: this is
+    the Hermite differential equation, and it is the one place where the Hermite polynomials
+    are recognized rather than assumed. The section also proves that the class is stable under
+    dilation, convolution and the heat flow, and --- the key to the last part of the
+    chapter --- that a step of the heat flow can be undone.
+  \item \Cref{sec:equality-stam} settles the Stam half. Equality in the weighted score
+    contraction of \cref{cor:defect-stam} is norm preservation by the Jacobian of the root
+    map; the unit singular direction (\cref{cor:split-singular}) says this happens only along
+    the radial direction, so both scores are radial (\paper{Proposition 4.1},
+    \cref{prop:equality-weighted}). Choosing the weights optimally gives the Stam equality
+    case; choosing convex weights and dilating the inputs accordingly gives the weighted
+    Fisher inequality and its equality case (\paper{Corollary 4.2}), in which the two Hermite
+    parameters must agree.
+  \item \Cref{sec:equality-entropy} passes from Fisher information to entropy. The de~Bruijn
+    identity says that along the heat flow the entropy grows at a rate proportional to the
+    Fisher information (\cref{prop:equality-debruijn}). Integrating the weighted Fisher
+    inequality along the flow gives the concavity of the entropy along dilations and its
+    equality case (\paper{Theorem 4.3}); normalizing both inputs to unit entropy power turns
+    concavity into the entropy-power inequality and its equality case (\paper{Theorem 4.4}).
+\end{itemize}
+\Cref{fig:equality-plan} shows how the results depend on each other and on earlier chapters.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+      inner sep=3pt, minimum height=2.2em, text width=3.1cm,
+      execute at begin node={\hyphenpenalty=10000}},
+    ext/.style={box, fill=gray!10},
+    main/.style={box, fill=departback, draw=departframe},
+    arr/.style={-{Stealth[length=2mm]}, semithick}]
+  \node[ext]  (transport) at (0,0)      {score transport\\ \cref{thm:rootmap-transport}};
+  \node[ext]  (unit)      at (3.6,0)    {unit singular direction\\ \cref{cor:split-singular}};
+  \node[ext]  (contr)     at (7.2,0)    {weighted contraction (38)\\ \cref{cor:defect-stam}};
+  \node[ext]  (flow)      at (10.8,0)    {heat flow, velocity\\ \cref{thm:hermite-flow-velocity}};
+  \node[main] (herm)      at (0,-2.0)   {Hermite root vectors\\ \cref{sec:equality-hermite}};
+  \node[main] (prop41)    at (4.4,-2.0) {Prop.~4.1\\ \cref{prop:equality-weighted}};
+  \node[main] (debruijn)  at (10.8,-2.0) {de Bruijn (55)\\ \cref{prop:equality-debruijn}};
+  \node[main] (stam)      at (2.2,-3.9) {Stam equality\\ \cref{thm:equality-stam}};
+  \node[main] (fisher)    at (6.6,-3.9) {(53), Cor.~4.2\\ \cref{cor:equality-fisher}};
+  \node[main] (conc)      at (10.8,-3.9) {(56), Thm.~4.3\\ \cref{thm:equality-concavity}};
+  \node[main] (epi)       at (10.8,-5.8) {(61), Thm.~4.4\\ \cref{thm:equality-epi}};
+  \node[main] (thm15)     at (4.4,-5.8) {Theorem 1.5\\ \cref{thm:equality-main}};
+  \draw[arr] (transport) -- (prop41);
+  \draw[arr] (contr) -- (prop41);
+  \draw[arr] (unit) -- (prop41);
+  \draw[arr] (herm) -- (prop41);
+  \draw[arr] (prop41) -- (stam);
+  \draw[arr] (prop41) -- (fisher);
+  \draw[arr] (contr) -- (fisher);
+  \draw[arr] (flow) -- (debruijn);
+  \draw[arr] (debruijn) -- (conc);
+  \draw[arr] (fisher) -- (conc);
+  \draw[arr] (conc) -- (epi);
+  \draw[arr] (stam) -- (thm15);
+  \draw[arr] (epi) -- (thm15);
+\end{tikzpicture}
+\caption{The results of this chapter (blue) and what they use from earlier chapters (gray).
+The Hermite root vectors of \cref{sec:equality-hermite} are used by every equality statement;
+only the arrow into Proposition~4.1 is drawn.}
+\label{fig:equality-plan}
+\end{figure}
+
+\paragraph{What the chapter uses.} From \cref{ch:score}: the score $s(\alpha)$, the Fisher
+information $\Fisher(\alpha)$, the entropy $\Ent(\alpha)$ and the entropy power
+$\Npow(\alpha)$ (\cref{def:score,def:score-fisher,def:score-entropy}), the sum rules
+$\sum_i s(\alpha)_i=0$ and $\ip{\cen\alpha}{s(\alpha)}=\binom n2$
+(\cref{prop:score-sum-rules}), and their behavior under translation, dilation and permutation
+(\cref{prop:score-invariance}). From \cref{ch:hermite}: the heat operator and the Hermite
+polynomials $H_{n,\tau}$, their differential equation and its uniqueness
+(\cref{thm:hermite-unique}), the semigroup law, and the heat flow $L_\sigma$ of a root vector
+with its velocity theorem. From \cref{ch:rootmap}: the root map $\Omega$, its Jacobian $J$, the
+separately centered space $\Vsp$ and score transport. From \cref{ch:defect,ch:split}: the
+weighted score contraction and the unit singular direction. The smooth-roots theorem
+(\cref{thm:poly-smooth-roots}) supplies continuity at the two ends of the heat flow, and
+Fujie's theorem (\cref{cor:fujie-simple}) makes every positive-time heat flow simple.
+
+\paragraph{Where it lives.} The chapter's seven files are in \file{FiniteFreeCurves/Equality/}:
+\lean{Hermite.lean} for \cref{sec:equality-hermite}; \lean{WeightedScore.lean},
+\lean{Stam.lean} and \lean{WeightedFisher.lean} for \cref{sec:equality-stam}; and
+\lean{DeBruijn.lean}, \lean{EntropyConcavity.lean} and \lean{EntropyPower.lean} for
+\cref{sec:equality-entropy}. The excerpts below live in the namespace
+\lean{FiniteFree}; every file declares the implicit section variable \lean{n : ℕ}, all but
+the de~Bruijn file also \lean{α β : Fin n → ℝ}, the first file \lean{τ σ : ℝ}, and the two
+files about convex weights \lean{a b : ℝ}, so these names appear in the excerpts without being
+bound there.
+Parenthesized numbers such as (38) or (53) are the paper's equation numbers; the book's own
+equations carry the chapter number, as in \eqref{eq:equality-two-inequalities}.
+
+Every inequality and every equality case of the chapter is proved in the library; none is
+imported from \cite{GVSS26}. The two ``geometric'' inputs --- the contraction (38) and the unit
+singular direction --- go through the matrix defect identity of \cref{thm:defect}, and hence
+through a determinantal representation of the finite free curve (\cref{ch:curve}); the analytic
+inputs go through Walsh's and Fujie's theorems. All of these are proved, so the theorems of this
+chapter rest only on the three standard axioms of Lean (\cref{sec:lean-trust}).

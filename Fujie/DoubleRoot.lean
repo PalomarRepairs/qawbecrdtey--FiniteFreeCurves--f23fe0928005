@@ -15,7 +15,7 @@ multiplicities adding up to at least `n + 2` — assuming the same statement for
 multiplicity `≥ 3` (which `Fujie/Derivative.lean` supplies by differentiating). The argument
 is an induction on the *excess multiplicity* `n - #{distinct roots of p}`
 (`exists_atom_of_two_le_of_three`), following `Fuj26`, Appendix A, with the case split
-(book, chapter on Fujie's theorem, §"The double-root case"):
+(book, ch. 6):
 
 * If `c` has multiplicity exactly two, Laguerre's inequality gives `Φ(P) = 0` for the cofactor
   `P` of every root of `p` (`evalConv_cofactor_eq_zero`).

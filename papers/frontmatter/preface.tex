@@ -1,0 +1,69 @@
+\chapter{Preface}
+
+This book explains one research paper, \emph{When finite free curves split} by Baran Hashemi and
+Jihoon Hyun~\cite{HH26}, together with a formalization of that paper in the proof assistant
+Lean~4 and its mathematical library Mathlib. The numbered results of the paper's Sections~2--8
+and of its Appendices~A and~B have been stated and proved in Lean, apart from a few parts that
+\cref{sec:intro-scope} lists, and so have the three theorems from the literature on which the
+paper rests: Walsh's theorem that the finite free convolution preserves real roots, Fujie's
+theorem on the atoms of a convolution, and the Helton--Vinnikov theorem on determinantal
+representations of hyperbolic curves, including the deepest ingredient of its algebraic proof,
+the divisibility of the group of divisor classes of degree zero of a curve. The formal proofs
+use no unproved assumption: the only axioms involved are the three standard ones of Lean's
+logic.
+
+The book is written for a reader who wants to understand both the mathematics and what it means
+to have it formalized. It follows the formal proofs rather than the paper's prose: the order of
+the ideas, the definitions and the arguments are those of the Lean library, and where these
+differ from the paper or from the other published sources, the book says so and explains why.
+Formalizing a paper checks every step of what it formalizes. Here no statement of the paper, and none of the
+published results it relies on, turned out to be false; but in a few places a statement as
+written is imprecise or incomplete --- a hypothesis supplied only by the surrounding text, a
+notation used outside its definition, a step asserted without the argument it needs. Each such
+place is pointed out where it occurs, and all of them are listed together at the end of the
+book.
+
+\section*{Who this book is for}
+
+The book is meant to be read from the beginning to the end by an advanced undergraduate or an
+early graduate student. We assume linear algebra (eigenvalues, symmetric matrices, the spectral
+theorem), real analysis in one and several variables (derivatives, the mean value theorem,
+limits), and a first course in abstract algebra (groups, rings, fields, polynomial rings,
+ideals). Everything else is introduced when it is first needed: briefly, in a green
+\emph{background} box, when it is standard material that a textbook treats well, and in full
+when it is part of the story. No previous knowledge of Lean is assumed; \cref{ch:lean} explains
+how to read the Lean statements quoted in the book, and nothing else about Lean is needed.
+
+The last part of the book, on the Helton--Vinnikov theorem, uses more algebra than the rest:
+Dedekind domains, trace forms, Laurent series, function fields of curves and the Riemann--Roch
+theorem. It introduces what it uses, but a reader meeting these subjects for the first time
+should expect to read it more slowly, and may take its main theorem on trust at first: the
+rest of the book uses only its statement and that of its Hermitian relative
+(\cref{thm:hv,thm:hv-herm}).
+
+\section*{How to read this book}
+
+\Cref{ch:intro} tells the story of the paper and of its formalization in a few pages, and
+\cref{sec:intro-map} draws a map of the book. The mathematics then unfolds in the order of the
+paper: the finite free convolution and its classical theorems (Part~II), information and the
+root map (Part~III), the finite free curve and its splitting (Part~IV), the equality cases and
+what lies beyond them (Part~V), the paper's outlook (Part~VI), and the Helton--Vinnikov theorem
+(Part~VII). Appendix~\ref{ch:map} maps every numbered statement of the paper to the place where
+this book treats it and to its name in the library.
+
+Four kinds of framed text accompany the mathematics.
+\begin{itemize}
+  \item \textbf{Lean excerpts} (grey) quote the library. The title bar names the file; the text
+    is copied verbatim from that file, and the build of this book checks that it still is. A
+    grey box titled \emph{Lean} is instead a small example written for the book, which its
+    checks compile against the library.
+  \item \textbf{Formalization notes} (blue) mark each place where the formalization departs
+    from the published literature: a different proof, weaker hypotheses, another normalization,
+    or a statement left out or formalized only in part.
+  \item \textbf{Corrections} (red) mark each place where a published statement, as written, is
+    imprecise or incomplete, and say what the precise statement is.
+  \item \textbf{Background} boxes (green) recall standard facts from outside the subject.
+\end{itemize}
+Names of Lean declarations are set in typewriter type, like \decl{rootMap}; each of them is
+listed, with the pages where it appears, in the index of Lean declarations at the end of the
+book.

@@ -1,0 +1,64 @@
+\section{The finite extensions of \texorpdfstring{$K((x))$}{K((x))}}\label{sec:hv-laurent-extensions}
+
+This section is off the main path: no other result of the book depends on it, and a reader
+interested only in the Helton--Vinnikov theorem may skip to \cref{sec:hv-laurent-realsplit}. It
+records that the Newton--Puiseux theorem, in the substitution language of the library, already
+classifies the finite extensions of $K((x))$ for $K$ algebraically closed of characteristic zero.
+The classification is what Hanselka's proof of his Lemma~3.4 invokes (over $\R$); the library
+proves that lemma without it (\cref{sec:hv-laurent-realsplit}), but proves the classification
+over algebraically closed fields as well.
+
+\paragraph{The ramified extension of degree $e$.} Let $K$ be a field and $e\ge1$. The image of
+$\iota_e$ is the subfield $K((x^e))\subseteq K((x))$ of series in $x^e$, and $K((x))$ is the
+ramified extension of it of degree $e$: every Laurent series is uniquely a sum
+$\sum_{j=0}^{e-1}\iota_e(c_j)\,x^j$, obtained by sorting its exponents by their residue modulo $e$.
+So $1,x,\dots,x^{e-1}$ is a basis (\decl{LaurentSeries.basisExpand}) and
+$[K((x)):K((x^e))]=e$ (\decl{LaurentSeries.finrank_fieldRange_expand}). If $K$ contains a
+primitive $e$-th root of unity $\zeta$, the rescaling $\rho_\zeta$ fixes a Laurent series exactly
+when the series lies in $K((x^e))$ (\decl{LaurentSeries.rescale_eq_self_iff}): $\rho_\zeta$
+multiplies the coefficient of $x^n$ by $\zeta^n$, which is $1$ exactly when $e\mid n$. Thus the
+$e$ rescalings $\rho_{\zeta^k}$ are $e$ automorphisms of $K((x))$ over $K((x^e))$, and the
+extension is Galois with cyclic group.
+
+\begin{theorem}[Finite extensions of $K((x))$]\label{thm:hv-laurent-extensions}
+Let $K$ be algebraically closed of characteristic zero, and let $L$ be a finite field extension
+of $K((x))$. Then for some $e\ge1$ there is a ring isomorphism $\varphi\colon L\to K((x))$ with
+$\varphi(z)=\iota_e(z)$ for $z\in K((x))$; that is, $L$ is the ramified extension
+$K((x^{1/e}))$.
+\end{theorem}
+
+This is \decl{LaurentSeries.exists_ringEquiv_expand}; with the type spelled out:
+\begin{leanexample}
+example {K : Type*} [Field K] [IsAlgClosed K] [CharZero K] {L : Type*} [Field L]
+    [Algebra (LaurentSeries K) L] [FiniteDimensional (LaurentSeries K) L] :
+    ∃ (e : ℕ) (he : e ≠ 0) (φ : L ≃+* LaurentSeries K), ∀ z : LaurentSeries K,
+      φ (algebraMap (LaurentSeries K) L z) = LaurentSeries.expand K e he z :=
+  LaurentSeries.exists_ringEquiv_expand
+\end{leanexample}
+
+\begin{proof}[Sketch]
+In characteristic zero $L=K((x))(\alpha)$ for a primitive element $\alpha$. By
+\cref{thm:hv-puiseux}(c) the minimal polynomial of $\alpha$ has a root $y\in K((x))$ after some
+substitution $x\mapsto x^e$, and $\alpha\mapsto y$ is an embedding of $L$ into $K((x))$ over
+$\iota_e$. Descend on $e$: if a rescaling $\rho_u$ by an $e$-th root of unity $u\neq1$ fixes $y$,
+then $y$ is a series in $x^d$ with $d$ the order of $u$, and $e$ can be replaced by $e/d$. Otherwise
+the $e$ rescalings send $y$ to $e$ distinct roots of its minimal polynomial over $K((x^e))$, so
+$y$ has degree at least $e$ over $K((x^e))$; as $K((x))$ itself has degree $e$, the image of the
+embedding is all of $K((x))$.
+\end{proof}
+
+Over a field that is not algebraically closed the same argument gives an embedding. If $R$ is a
+field and $\varphi\colon R\to C$ is a ring homomorphism into an algebraically closed field of
+characteristic zero, every finite extension of $R((x))$ embeds into $C((x))$ over the map $\iota_e$
+composed with $\varphi$ on coefficients, for some $e$ (\decl{LaurentSeries.exists_ringHom_mapRingHom}); for
+$\R\subseteq\C$ this says that every finite extension of $\R((x))$ lies in a field of complex
+Puiseux series.
+
+\begin{remark}\label{rem:hv-laurent-real-extensions}
+Identifying the image of such an embedding for $R=\R$ gives the classical list of the finite
+extensions $M$ of $\R((x))$: if $M$ contains a square root of $-1$ then $M$ is the ramified
+extension $\C((x^{1/e}))$ of $\C((x))$; otherwise $M=\R((x))(\xi)$ with $\xi^e=x$ or $\xi^e=-x$,
+and $M$ is isomorphic, as an abstract field, to the Laurent series field $\R((\xi))$. This
+descent from $\C$ to $\R$ is not formalized; \cref{sec:hv-laurent-realsplit} replaces the use
+Hanselka makes of it by a direct argument with rescalings.
+\end{remark}

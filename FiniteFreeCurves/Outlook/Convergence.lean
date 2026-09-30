@@ -22,14 +22,13 @@ unconditional.
 
 ## Why the Euclidean length is written out
 
-`Fin n → ℝ` carries the *sup* norm in this project (the design decision of
-`ssec:poly-rootpoly`), so Mathlib's `‖·‖` is `maxᵢ |·ᵢ|`, not the length the appendix measures
-with. The Euclidean length is `euclidNorm` of `Polynomial/Statistics.lean`, and its two
-comparisons `norm_le_euclidNorm` and `euclidNorm_le_sqrt_card_mul_norm` are what lets the one
-analytic input Mathlib supplies — a Taylor bound — be proved in Mathlib's norm and read here in
-this one. Nothing is lost by the change of norm, because that bound's constant is existential
-and the two norms differ by at most `√n`; the *linear* term, where `2^{-1/2}` is sharp, never
-leaves the Euclidean length.
+`Fin n → ℝ` carries the *sup* norm in this project (a design decision; book, ch. 3), so Mathlib's
+`‖·‖` is `maxᵢ |·ᵢ|`, not the length the appendix measures with. The Euclidean length is
+`euclidNorm` of `Polynomial/Statistics.lean`, and its two comparisons `norm_le_euclidNorm` and
+`euclidNorm_le_sqrt_card_mul_norm` are what lets the one analytic input Mathlib supplies — a Taylor
+bound — be proved in Mathlib's norm and read here in this one. Nothing is lost by the change of
+norm, because that bound's constant is existential and the two norms differ by at most `√n`; the
+*linear* term, where `2^{-1/2}` is sharp, never leaves the Euclidean length.
 
 ## Proposition B.1
 
@@ -123,7 +122,7 @@ theorem strictMono_selfConvMap {r : Fin n → ℝ} (hr : Function.Injective r) :
     (strictMono_rootMap (simpleRooted_conv_of_injective_left hr r) hij)
     (by positivity : (0:ℝ) < (Real.sqrt 2)⁻¹)
 
-/-- Paper eq. (23): the mean adds, so the dilated self-convolution has mean `2^{-1/2}·2 r̄`. -/
+/-- The mean adds, so the dilated self-convolution has mean `2^{-1/2}·2 r̄`. -/
 theorem sum_selfConvMap (r : Fin n → ℝ) :
     ∑ i, selfConvMap r i = (Real.sqrt 2)⁻¹ * (∑ i, r i + ∑ i, r i) := by
   simp only [selfConvMap, Pi.smul_apply, smul_eq_mul, ← mul_sum, sum_rootMap]

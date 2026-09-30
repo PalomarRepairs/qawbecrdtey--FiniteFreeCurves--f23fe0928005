@@ -1,0 +1,55 @@
+\subsection{Fractional ideals are lattices}\label{ssec:hv-trace-lattices}
+
+The symmetric matrix will be the matrix of multiplication by $\bar t$ in an $A$-basis of a
+fractional ideal. That such bases exist, and have $n$ elements, is the last ingredient of this
+section.
+
+\begin{definition}[Lattice]\label{def:hv-trace-lattice}
+Let $V$ be a finite-dimensional vector space over the fraction field $K$ of a domain $A$. A
+\term{lattice} in $V$ is a finitely generated $A$-submodule $N\subseteq V$ that spans $V$ over $K$.
+\end{definition}
+
+For $A=\R[x]$ and $V=K^n$ the model is $A^n$; in general a lattice is ``$A^n$ in some $K$-basis'',
+as the next statement says.
+
+\begin{background}{Modules over a principal ideal domain}
+A finitely generated torsion-free module over a principal ideal domain is free
+\cite[Chapter~III, \S7]{Lan02}. A lattice $N$ in $V$ is torsion-free (it sits in a vector space),
+hence free, and a basis of $N$ over $A$ is a basis of $V$ over $K$: it is linearly independent over
+$K$ (clear denominators) and spans $V$. So the rank of $N$ is $\dim_KV$.
+\end{background}
+
+\begin{proposition}\label{prop:hv-trace-lattice}
+A nonzero fractional ideal $I$ of $B$ is a lattice in $L$. It is a free $A$-module of rank
+$n=\deg_tf$.
+\end{proposition}
+
+\begin{leanexcerpt}{HeltonVinnikov/Codifferent.lean}
+theorem finrank_fractionalIdeal (hI : I ≠ 0) :
+    finrank ℝ[X] ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]) =
+      f.natDegree := by
+\end{leanexcerpt}
+
+The type in this statement is worth reading once. The coercion
+\lean{(I : Submodule (Normalization f) (CurveField f))} views the fractional ideal as a
+$B$-submodule of $L$, and \lean{.restrictScalars ℝ[X]} forgets that it is a $B$-module and
+remembers only its $A$-module structure. Every lattice
+statement below is about this $A$-module.
+
+\begin{proof}
+$I$ is finitely generated over $B$ ($B$ is Noetherian), hence over $A$, since $B$ is finite over
+$A$ (\decl{FractionalIdeal.module_finite}). It spans $L$ over $K$: if $0\neq y\in I$, every element
+of $L$ is $(b/a)\,y$ with $b\in B$, $0\neq a\in A$, because $L$ is the localization of $B$ at the
+nonzero elements of $A$ (\decl{FractionalIdeal.span_eq_top}). By the background box it is free
+(\decl{FractionalIdeal.module_free}) of rank $\dim_KL=n$ (\decl{FractionalIdeal.finrank_eq},
+\decl{finrank_curveField}).
+\end{proof}
+
+In the running example $I=B=A\oplus A\bar t$, with basis $1,\bar t$; the fractional ideal
+$\Delta=A\oplus A\,\bar t/(x^2+1)$ of \cref{ex:hv-trace-lorentz-codifferent} has basis
+$1,\bar t/(x^2+1)$.
+
+Hanselka uses the proposition in one sentence (``Since $A$ is a principal ideal domain and $I$ is
+finitely generated and torsion free as an $A$-module, it is already free''); the library proves it in Mathlib's
+generality, for a Noetherian domain $B$ finite over a principal ideal domain $A$, in
+\file{ToMathlib/RingTheory/DedekindDomain/Different.lean}.

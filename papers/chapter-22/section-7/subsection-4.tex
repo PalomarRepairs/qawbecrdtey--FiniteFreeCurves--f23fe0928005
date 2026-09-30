@@ -1,0 +1,88 @@
+\subsection{Divisors in general position}\label{ssec:ff-rr-general}
+
+The dimension count of \cref{ch:ff-divisible} starts from one explicit configuration of places, a
+``good point'' at which a first-order computation can be carried out. Its ingredients are a sum
+$B_0$ of $g$ distinct places with $\ell(B_0)=1$ --- a \emph{non-special} divisor of degree $g$, for
+which $i(B_0)=0$ --- and a section with prescribed behavior on $B_0$ and on a second such sum. This
+subsection constructs them. Recall that $[b_1]+\dots+[b_N]$ is \decl{FunctionField.sumPlaces}.
+
+\begin{lemma}[Each new place raises the dimension]\label{lem:ff-rr-sum-ge}
+  Let $p_1,\dots,p_N$ be distinct places with $L(E)\subsetneq L(E+[p_i])$ for each $i$. Then
+  $\ell(E+[p_1]+\dots+[p_N])\ge\ell(E)+N$.
+\end{lemma}
+
+\begin{proof}
+  Adding the places one at a time, it suffices that
+  $L(E+[p_1]+\dots+[p_{i-1}])\subsetneq L(E+[p_1]+\dots+[p_i])$. A function $v\in
+  L(E+[p_i])\setminus L(E)$ has $\ord_{p_i}(v)=-E(p_i)-1$. At $p_i$ the divisor
+  $E+[p_1]+\dots+[p_{i-1}]$ still has the value $E(p_i)$, since the places are distinct; so $v$ is not in
+  its space, but it is in the next one (\decl{FunctionField.riemannRochDim_add_sumPlaces_ge}).
+\end{proof}
+
+\begin{theorem}[Non-special sums of distinct places]\label{thm:ff-rr-nonspecial}
+  Let $k$ be algebraically closed of characteristic zero, $S$ a finite set of places and $g'\le g$.
+  There are distinct places $b_1,\dots,b_{g'}\notin S$ with $\ell([b_1]+\dots+[b_{g'}])=1$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/GeneralDivisor.lean}
+theorem exists_injective_riemannRochDim_sumPlaces_eq_one (S : Set (Place k F)) (hS : S.Finite)
+    {g : ℕ} (hg : (g : ℤ) ≤ genus k F) :
+    ∃ b : Fin g → Place k F, Function.Injective b ∧ (∀ i, b i ∉ S) ∧
+      riemannRochDim k (sumPlaces b) = 1 := by
+\end{leanexcerpt}
+(In the Lean statements of this subsection the number of places is called \lean{g}; the genus is
+\lean{genus k F}.)
+
+\begin{proof}
+  Induction on $g'$. For $g'=0$ the divisor is $0$ and $\ell(0)=1$. Suppose $b_1,\dots,b_j$ are
+  constructed, with $j+1\le g$ and $E=[b_1]+\dots+[b_j]$, $\ell(E)=1$. We need a place $p$ outside $S$
+  and the $b_i$ with $\ell(E+[p])=1$. Suppose there is none; then $L(E)\subsetneq L(E+[p])$ for every
+  such $p$. There are infinitely many places (\cref{prop:ff-rr-infinite}), so choose $2g$ distinct ones
+  $p_1,\dots,p_{2g}$ outside $S$ and the $b_i$. By \cref{lem:ff-rr-sum-ge},
+  $\ell(E+[p_1]+\dots+[p_{2g}])\ge1+2g$. But this divisor has degree $j+2g\ge2g-1$, so Riemann--Roch
+  gives $\ell=j+2g+1-g=j+g+1\le2g$. The contradiction produces $b_{j+1}=p$.
+\end{proof}
+
+Over an algebraically closed field an effective divisor of degree $N$ is a sum of $N$ places, with
+repetitions allowed (\decl{FunctionField.exists_sumPlaces_eq}), since every place has degree one.
+The good section is then one application of \cref{prop:ff-rr-full-order}.
+
+\begin{proposition}[The good section]\label{prop:ff-rr-good-section}
+  Let $k$ be algebraically closed of characteristic zero, $n\ge2$, $m\ge g$ an integer,
+  $b_1,\dots,b_m$ distinct places and $r_1,\dots,r_m$ places different from all $b_i$. Put
+  $B_0=\sum[b_i]$ and $R_0=\sum[r_j]$. There is $f_0\neq0$ in $L(nB_0+R_0)$ with a pole of order
+  exactly $n$ at each $b_i$ and order $0$ at each $r_j$, and places $d_1,\dots,d_{nm}$ with
+  $nB_0+\operatorname{div}f_0=[d_1]+\dots+[d_{nm}]$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/GeneralDivisor.lean}
+theorem exists_good_section {n g : ℕ} (hn : 2 ≤ n) (hg : genus k F ≤ g)
+    {b₀ r₀ : Fin g → Place k F} (hb₀ : Function.Injective b₀) (hbr : ∀ i j, b₀ i ≠ r₀ j) :
+    ∃ f₀ : F, f₀ ≠ 0 ∧ f₀ ∈ riemannRochSpace k (n • sumPlaces b₀ + sumPlaces r₀) ∧
+      (∀ i, (b₀ i).ord f₀ = -n) ∧ (∀ j, (r₀ j).ord f₀ = 0) ∧
+      ∃ d₀ : Fin (n * g) → Place k F, sumPlaces d₀ = n • sumPlaces b₀ + divisor k f₀ := by
+\end{leanexcerpt}
+
+\begin{proof}
+  The divisor $nB_0$ has degree $nm\ge2g$. By \cref{prop:ff-rr-full-order} applied to $nB_0$ and the
+  finite set $\{b_i\}\cup\{r_j\}$, some nonzero $f_0\in L(nB_0)$ has full pole order at all these
+  places: $\ord_{b_i}(f_0)=-n$, and $\ord_{r_j}(f_0)=0$ because $nB_0$ vanishes at $r_j$. Then
+  $f_0\in L(nB_0+R_0)$, and $nB_0+\operatorname{div}f_0$ is effective of degree $nm$
+  (\cref{thm:ff-degree-zero}), hence a sum of $nm$ places.
+\end{proof}
+
+In \cref{ch:ff-divisible}, with $A=nB_0+R_0$, the triple of tuples $(b,r,d)$ satisfies
+$nB_0+R_0\sim A\sim R_0+D_0$ with the sections $1$ and $f_0$; it is the point of the incidence
+(\cref{def:ff-incidence}) at which the rigidity computation (\cref{thm:ff-rigidity}) is made, with
+$m=g$ and $B_0$, $R_0$ chosen by \cref{thm:ff-rr-nonspecial}. Their non-speciality is what that
+computation consumes: a one-dimensional $L(B_0)$ with $B_0\ge0$ consists of the constants
+(\decl{FunctionField.exists_eq_algebraMap_of_riemannRochDim_eq_one}).
+
+\begin{example}[General position on the elliptic curve]\label{ex:ff-rr-general}
+  For $g=1$, \cref{thm:ff-rr-nonspecial} asks for one place $b$ with $\ell([b])=1$, and every place
+  qualifies (\cref{ex:ff-rr-rr}). Take $n=2$, $b_1=p_\infty$ and any $r_1\neq p_\infty$. The function
+  $f_0=x-c$ lies in $L(2[p_\infty])\subseteq L(2[p_\infty]+[r_1])$ and has a double pole at
+  $p_\infty$; if $c$ is not the $x$-coordinate of $r_1$, it has order $0$ at $r_1$. Its zeros are the
+  two points $(c,\pm\sqrt{c^3-c})$ (a double zero at one of $P_0,P_{\pm1}$ when $c^3=c$), so
+  $2[p_\infty]+\operatorname{div}f_0=[d_1]+[d_2]$ with $d_{1,2}=(c,\pm\sqrt{c^3-c})$.
+\end{example}

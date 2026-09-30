@@ -1,0 +1,79 @@
+\subsection{The projection is onto}\label{ssec:ff-divisible-onto}
+
+\paragraph{Dominance at the good point.}
+The three ingredients of the last three sections combine into one statement about the model of
+\cref{ssec:ff-divisible-model-good}, stated over an abstract neighborhood $S'$ of the good point:
+some component of the incidence through the good point maps dominantly to the chart of the
+$d$-coordinates.
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Dominance.lean}
+theorem exists_mem_minimalPrimes_incidenceIdeal_and_comap_eq_bot {n g : ℕ} (hn : 2 ≤ n)
+-- ⋯
+    ∃ p ∈ (incidenceIdeal x' (sectionToRegularAway t ht ht0)
+      (Module.finBasis k (riemannRochSpace k A)) (incidenceMult₁ n g) (incidenceMult₂ n g)
+      Sum.inl Sum.inr b₁ b₂ lam₁ lam₂).minimalPrimes,
+      Ideal.comap ((IsScalarTower.toAlgHom k S' ModelRing[S']).comp ρ' :
+        chartPowRing (A := A) t (n * g) →+* _) p = ⊥ := by
+\end{leanexcerpt}
+Here \lean{ModelRing[S']} is local notation for the polynomial ring $S'[X]$ of the model and
+\lean{ρ'} the map from $O^{\otimes ng}$ to $S'$ that reads the $d$-coordinates. The elided
+hypotheses are those of \cref{thm:ff-rigidity} and \cref{prop:ff-divisible-model-rigid}, together
+with $\dim S'=2g+ng$ and the fact that a map $S'\to k[\varepsilon]$ is determined by its composites
+with the coordinate points (true for a localization of a tensor power).
+\begin{proof}
+  Let $\mathfrak p\subseteq\ker z_0$ be the component of dimension at least $ng$ given by the count
+  of \cref{ssec:ff-divisible-model-good}; the quotient $S'[X]/\mathfrak p$ is an algebra over
+  $O^{\otimes ng}$ through $\rho'$. A first-order point of the quotient at the image of $z_0$ is a
+  first-order point of the model at $z_0$ killing $\mathfrak p$, hence the incidence ideal; if it is
+  constant on $O^{\otimes ng}$ it is constant (\cref{prop:ff-divisible-model-rigid}). So the
+  relative cotangent space of $S'[X]/\mathfrak p$ over $O^{\otimes ng}$ vanishes there
+  (\cref{prop:ff-divisible-cotangent}), and since $\dim O^{\otimes ng}=ng\le\dim S'[X]/\mathfrak p$,
+  the map $O^{\otimes ng}\to S'[X]/\mathfrak p$ is injective (\cref{thm:ff-divisible-dominance}):
+  the contraction of $\mathfrak p$ to $O^{\otimes ng}$ is zero.
+\end{proof}
+
+\paragraph{From the model to the curve.}
+Every prime of the model ring $S'[X]$ gives a point of $X^{2g+ng}$: contract it along
+$O^{\otimes N}\to S'\to S'[X]$ and apply the chart $D_+(t)^N$. Through this continuous map, three
+topological facts transport the dominance to $X^{2g+ng}$.
+
+\begin{background}{Jacobson spaces}
+  Recall (\cref{ssec:ff-curve-points-of-algebras}) that a finitely generated algebra over a field
+  is a Jacobson ring: every prime ideal is an intersection of maximal ideals. Geometrically, every
+  closed subset of its spectrum is the closure of its closed points. Over an algebraically closed
+  field those closed points are the $k$-points (\cref{thm:ff-nullstellensatz}).
+\end{background}
+
+\begin{itemize}
+  \item \emph{The zero set of a component lies in the closure of the incidence}
+    (\decl{FunctionField.image_zeroLocus_subset_closure_tuplePoints}). The zero set of $\mathfrak p$
+    in $\Spec S'[X]$ is the closure of its $k$-points; each of them kills the incidence ideal, so its
+    tuple of places is an incidence (\cref{ssec:ff-divisible-model-good}); and the map to $X^N$ is
+    continuous, so the image of the zero set lies in the closure of $\mathrm T(\text{incidence})$.
+  \item \emph{The generic point of a chart is in the projected closure}
+    (\decl{FunctionField.chartPowLeft_bot_mem_image_closure_tuplePoints}). The point $\mathfrak p$ of the
+    zero set maps to a point of $\overline{\mathrm T(\text{incidence})}$ whose projection to $X^{ng}$ is
+    the image of the prime $\mathfrak p\cap O^{\otimes ng}=0$: the generic point of the chart
+    $D_+(t)^{ng}$. This is where the two localizations of \cref{ssec:ff-divisible-model-good} are made
+    and the abstract theorem above is instantiated.
+  \item \emph{Every point of the chart specializes from its generic point}
+    (\decl{FunctionField.mem_closure_chartPowLeft_bot}), because $O^{\otimes ng}$ is a domain.
+\end{itemize}
+
+\begin{proof}[Proof of \cref{thm:ff-incidence}]
+  Let $d$ be a tuple of $ng$ places. Take the good point $(b_0,r_0,d_0)$ with its section $f_0$
+  (\decl{FunctionField.exists_good_section}), and a nonzero $t\in L(A)$ vanishing at none of the places
+  of $b_0$, $r_0$, $d_0$ \emph{and $d$} (\decl{FunctionField.exists_forall_ord_eq_neg}, which needs
+  $\deg A\ge2g$). The closed point $\bar d$ of $X^{ng}$ with tuple $d$ then lies in the chart
+  $D_+(t)^{ng}$ (\decl{FunctionField.mem_range_chartPow_of_forall_ord}), hence in the closure of the
+  generic point of the chart. The set $C=\mathrm{pr}\bigl(\overline{\mathrm T(\text{incidence})}\bigr)$
+  is closed, since $\mathrm{pr}$ is a closed map (\cref{ssec:ff-divisible-glue}), and contains that
+  generic point; so $\bar d\in C$. By \cref{prop:ff-divisible-fiber-point} some point of
+  $\mathrm T(\text{incidence})$ projects to $\bar d$: its tuple is $(b,r,d)$ for some $b$, $r$, and it
+  lies in the incidence locus, so $(b,r,d)$ is an incidence
+  (\decl{FunctionField.append_mem_incidenceLocus_iff}).
+\end{proof}
+
+A classical dimension count would argue that the projection is closed and dominant, hence onto
+because $X^{ng}$ is irreducible. The proof above never uses the irreducibility of $X^{ng}$: the chart
+is chosen \emph{after} the target $d$, so that $d$ lies in it, and inside one chart, whose ring is a
+domain, specialization from the generic point does the work.

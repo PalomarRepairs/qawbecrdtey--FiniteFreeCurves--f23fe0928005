@@ -1,0 +1,112 @@
+\section{Splitting over \texorpdfstring{$\R((x))$}{R((x))}}\label{sec:hv-laurent-realsplit}
+
+Over $\C((x))$ the Newton--Puiseux theorem is the last word: a polynomial splits after some
+substitution $x\mapsto x^e$, and in general not before. Over $\R((x))$ something better is true
+for the polynomials that matter here, those whose roots are ``real'' for both orderings of
+$\R((x))$: they split over $\R((x))$ itself. This is Hanselka's Lemma~3.4, ``over $\R((x))$
+every real rooted polynomial splits into linear factors'' \cite[Lemma~3.4]{Han17}. In the
+language of \cref{sec:hv-laurent-series}, being real rooted for the ordering $x>0$ means that the
+roots are real Puiseux series, that is, $f^{\iota_e}$ splits over $\R((x))$ for some $e$; for
+the ordering $x<0$ it means the same of $f(-x,Y)=f^{\rho_{-1}}$.
+
+\begin{lemma}[Hanselka's Lemma~3.4]\label{lem:hv-realsplit}
+Let $f\in\R((x))[Y]$. Suppose that $f^{\iota_e}$ splits over $\R((x))$ for some $e\ge1$, and that
+$(f^{\rho_{-1}})^{\iota_d}$ splits over $\R((x))$ for some $d\ge1$. Then $f$ splits over
+$\R((x))$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/LaurentSeries/Real.lean}
+theorem splits_of_splits_map_expand_rescale_neg_one {e : ℕ} (he : e ≠ 0)
+    (hsplit : (f.map (expand ℝ e he)).Splits) {d : ℕ} (hd : d ≠ 0)
+    (hsplit' : ((f.map (rescale (-1))).map (expand ℝ d hd)).Splits) : f.Splits := by
+\end{leanexcerpt}
+Here $f$ is a section variable, a polynomial over \lean{LaurentSeries ℝ}, and \lean{expand} and
+\lean{rescale} are $\iota$ and $\rho$ in the namespace \lean{LaurentSeries}; the full name is
+\decl{LaurentSeries.splits_of_splits_map_expand_rescale_neg_one}. The statement mentions neither
+the real closure nor the orderings: the second ordering is present only through $\rho_{-1}$.
+
+\begin{example}\label{ex:hv-laurent-sqrt}
+Both hypotheses are needed. For $f=Y^2-x$ the first holds with $e=2$, since
+$f^{\iota_2}=Y^2-x^2=(Y-x)(Y+x)$, but $f$ does not split over $\R((x))$. It is the second
+hypothesis that fails: $(f^{\rho_{-1}})^{\iota_d}=Y^2+x^d$ has no root in $\R((x))$ for any $d$,
+because a square in $\R((x))$ has a positive lowest coefficient and $-x^d$ does not. In terms of
+orderings: $x$ is a square in the real closure for the ordering $x>0$ and not for the ordering
+$x<0$.
+\end{example}
+
+The proof uses no classification of field extensions. Its only tool is that the rescalings by
+roots of unity permute the roots, combined with the elementary descent principle that a
+polynomial splits as soon as its image splits and every root of the image comes from the source:
+\begin{leanexcerpt}{ToMathlib/Algebra/Polynomial/Splits.lean}
+theorem splits_of_splits_map {φ : R →+* S} (hφ : Function.Injective φ) {f : R[X]}
+    (hsplit : (f.map φ).Splits) (hmem : ∀ y ∈ (f.map φ).roots, y ∈ Set.range φ) :
+    f.Splits := by
+\end{leanexcerpt}
+(\decl{Polynomial.splits_of_splits_map}, for domains $R$ and $S$; if
+$f^{\varphi}=c\prod(Y-\varphi(r_i))$ then $f=c'\prod(Y-r_i)$ by injectivity). We apply it with
+$\varphi=\iota_e$, where the condition on the roots is, by
+\decl{LaurentSeries.mem_range_expand_iff}, that their coefficients vanish away from the multiples
+of $e$. Complex Laurent series enter through the coefficientwise inclusion
+$\R((x))\subseteq\C((x))$ (Mathlib's \lean{HahnSeries.mapRingHom}); a complex Laurent series is
+\emph{real} if it lies in the image, that is, if all its coefficients are real.
+
+\begin{proof}
+\emph{Step 1: splitting over $\R((x^{1/2}))$.} We show that if $f^{\iota_e}$ splits over $\R((x))$
+then so does $f^{\iota_2}$ (\decl{LaurentSeries.splits_map_expand_two}). Replacing $e$ by $2e$ we
+may assume that $e$ is even: apply $\iota_2$ to a splitting of $f^{\iota_e}$. Let $r$ be a root of
+$f^{\iota_e}$ in $\R((x))$ and $\zeta\in\C$ a primitive $e$-th root of unity. The coefficients of
+$f^{\iota_e}$ lie in the image of $\iota_e$, so $\rho_\zeta$ fixes them by
+\eqref{eq:hv-laurent-rescale}, and $\rho_\zeta(r)$ is again a root of $f^{\iota_e}$, now viewed
+over $\C((x))$. Because $f^{\iota_e}$ splits over $\R((x))$, its roots in $\C((x))$ are the
+images of its real roots; so $\rho_\zeta(r)$ is real, that is, $\zeta^nr_n\in\R$ for every $n$.
+Where $r_n\neq0$ this makes $\zeta^n$ a real root of unity, hence $\pm1$, hence $e\mid2n$
+(\decl{IsPrimitiveRoot.dvd_two_mul_of_im_zpow_eq_zero}). With $e=2e'$ this says that the
+exponents of every root of $f^{\iota_e}=(f^{\iota_2})^{\iota_{e'}}$ are multiples of $e'$, and
+the descent principle for $\varphi=\iota_{e'}$ shows that $f^{\iota_2}$ splits.
+
+\emph{Step 2: the second ordering.} By Step~1 applied to both hypotheses, $f^{\iota_2}$ and
+$(f^{\rho_{-1}})^{\iota_2}$ split over $\R((x))$. Let $y$ be a root of $f^{\iota_2}$. The second
+identity of \eqref{eq:hv-laurent-rescale}, with $u=i$ and $u^2=-1$, gives
+$\iota_2\circ\rho_{-1}=\rho_i\circ\iota_2$ on the coefficients of $f$, viewed in $\C((x))$; so
+$\rho_i$ carries the roots of $f^{\iota_2}$ to roots of $(f^{\rho_{-1}})^{\iota_2}$, which are
+real because that polynomial splits over $\R((x))$. Hence $i^ny_n\in\R$ for all $n$, and
+$y_n=0$ for odd $n$. So every root of $f^{\iota_2}$ lies in the image of $\iota_2$, and the
+descent principle for $\varphi=\iota_2$ shows that $f$ splits.
+\end{proof}
+
+In \cref{ex:hv-laurent-sqrt} the proof stops at the second step: the root $y=x$ of $Y^2-x^2$
+has an odd exponent, and indeed $\rho_i(x)=ix$ is not real.
+
+\paragraph{Hanselka's proof.} Hanselka argues through the classification of the finite extensions
+of $\R((x))$: an irreducible real-rooted factor of $f$ generates a finite extension, every such
+extension other than $\R((x))$ has an embedding into the algebraic closure that is not real, so
+the factor is linear. His description of the extensions is imprecise in one point.
+
+\begin{erratum}[label=err:hv-laurent-extensions]{Finite extensions of the real Laurent field}
+In the proof of Lemma~3.4, Hanselka writes that ``any finite field extension of $\R((x))$ either
+contains $\C$ or is of the form $\R((x^{\frac1e}))$'', and that ``both have nonreal embeddings
+into the algebraic closure of $\R((x))$ unless $e=1$'' \cite[proof of Lemma~3.4]{Han17}. As
+extensions of $\R((x))$, which is how the proof uses them, the extensions not containing $\C$ are
+$\R((x))(\xi)$ with $\xi^e=x$ \emph{or} $\xi^e=-x$ (\cref{rem:hv-laurent-real-extensions}), and
+for even $e$ these are two different extensions: for $e=2$, the fields $\R((x))(\sqrt x)$ and
+$\R((x))(\sqrt{-x})$ are both Laurent series fields, hence formally real, and they are distinct,
+since a field containing both $\sqrt x$ and $\sqrt{-x}$ contains $\sqrt{-1}$. For these two the
+second sentence holds only when both orderings are taken into account: $\R((x))(\sqrt x)$ has
+only real embeddings for the ordering $x>0$ (and only nonreal ones for $x<0$), and
+$\R((x))(\sqrt{-x})$ the other way round. As an abstract field, $\R((x))(\xi)$ with $\xi^e=\pm x$
+is the Laurent series field $\R((\xi))$, isomorphic to $\R((x^{1/e}))$, which rescues the first
+sentence; and the conclusion of the lemma is correct, because ``real rooted'' there refers to
+both orderings of $\R((x))$ at once. \Cref{lem:hv-realsplit} makes the two orderings explicit
+hypotheses, and \cref{ex:hv-laurent-sqrt} shows that neither can be dropped. The library proves
+the lemma without any classification, as above.
+\end{erratum}
+
+\begin{departure}[label=dep:hv-laurent-realsplit]{Lemma 3.4 by rescalings}
+Hanselka proves Lemma~3.4 from the classification of the finite extensions of $\R((x))$. The
+library proves it from the action of the rescalings $\rho_\zeta$ on roots, with the second
+ordering represented by $\rho_{-1}$; the classification over $\R$ is not formalized
+(\cref{rem:hv-laurent-real-extensions}), and the classification over algebraically closed fields
+(\cref{thm:hv-laurent-extensions}) is proved but not used. The hypothesis ``real rooted over
+$\R((x))$'' is replaced by its concrete meaning, splitting after $x\mapsto x^e$ for each of the
+two orderings.
+\end{departure}

@@ -1,18 +1,268 @@
-\subsection{What the project needs}\label{ssec:hv-needs}
+\subsection{Theorem 5.1: positivity of the one-sided Jacobian}\label{ssec:contraction-thm51}
 
-Exactly one thing: the existence statement of \cref{thm:hv}, applied to the forms $h_w$ of
-\cref{def:hw}. The consumers, listed with their dependence, are:
-\begin{itemize}[leftmargin=2em]
-\item Theorem~1.1 (\cref{thm:defect}): existence of $(A_w,B_w)$ and hence the identity
-  \eqref{eq:defect};
-\item Corollary~3.2 (\cref{cor:stam}): contraction of $J$ on $\Vsp$, the Stam inequality;
-\item Corollary~1.3 (\cref{cor:unit-direction}): the direction ``norm-preserving $\Rightarrow$
-  split'' of the unit singular direction;
-\item everything in \cref{ch:equality} (Proposition~4.1 onward) and Corollary~7.8.
-\end{itemize}
-Not consumers: Theorem~1.2 (\cref{ssec:split-hvfree}), all of Sections~5--7 of the paper except
-Corollary~7.8, and the Hermite theory.
+We return to an arbitrary degree $n$ and to root vectors $\alpha,\beta\in\R^n$, with
+$\gamma=\Omega(\alpha,\beta)$ the sorted roots of $P_\alpha\ffc P_\beta$
+(\cref{def:rootmap}).
 
-Since only existence is used, the interface declaration is a bare $\exists$, and none of the
-structure of the proof (the curve, its Jacobian, the theta functions or the interlacers of the
-various proofs) leaks into the consumers. This is what makes the subproject independent.
+\paragraph{The matrix $E$.} The Jacobian $J=D\Omega(\alpha,\beta)$ of \cref{def:rootmap-jacobian}
+is a linear map on pairs $u\oplus v\in\R^n\times\R^n$. Its restriction to the first factor is the
+one-sided Jacobian; as a matrix, its $j$-th column is the image of the $j$-th standard basis
+vector $e_j$.
+
+\begin{definition}[One-sided Jacobian; \paper{Theorem 5.1}]\label{def:contraction-left}
+The \term{one-sided Jacobian} of the root map at $(\alpha,\beta)$ is the $n\times n$ matrix
+\[
+  E=D_1\Omega(\alpha,\beta),\qquad E_{ij}=\bigl(J(e_j\oplus0)\bigr)_i .
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Jacobian.lean}
+noncomputable def jacobianLeft (α β : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ jacobian α β (Pi.single j 1, 0) i
+-- ⋯
+theorem jacobianLeft_mulVec (α β u : Fin n → ℝ) :
+    jacobianLeft α β *ᵥ u = jacobian α β (u, 0) := by
+-- ⋯
+theorem jacobianLeft_mulVec_score {α : Fin n → ℝ} (hα : Function.Injective α) (β : Fin n → ℝ) :
+    jacobianLeft α β *ᵥ score α = score (rootMap α β) := by
+\end{leanexcerpt}
+
+\lean{Pi.single j 1} is the basis vector $e_j$, and \lean{E *ᵥ u} is the matrix--vector product
+$Eu$. The first theorem says that $E$ is indeed the matrix of $u\mapsto J(u\oplus0)$ (both sides
+are linear in $u$ and agree on the basis). The second is one-sided score transport,
+$E\,s(\alpha)=s(\gamma)$, which is \cref{thm:rootmap-transport} applied to the direction
+$s(\alpha)\oplus0$; it holds for every $\beta$, repeated coordinates included, as soon as
+$\alpha$ is simple. Like the Jacobian itself, $E$ is defined for all $\alpha$ and $\beta$ (a
+Fréchet derivative is $0$ where the map is not differentiable, \cref{sec:lean-junk}); the
+statements below all carry hypotheses under which $\Omega$ is smooth at $(\alpha,\beta)$.
+
+\begin{background}{Doubly stochastic matrices}
+A real $n\times n$ matrix $E$ is \emph{doubly stochastic} if its entries are nonnegative and every
+row and every column sums to $1$. Permutation matrices are doubly stochastic, and so is the
+matrix with all entries $1/n$; the doubly stochastic matrices form a convex set, closed under
+multiplication, and by the Birkhoff--von Neumann theorem it is the convex hull of the permutation
+matrices \cite{HJ13,MOA11}. The two conditions have two readings. The row condition says that each
+coordinate $(Ex)_i=\sum_jE_{ij}x_j$ of $Ex$ is a \emph{weighted average} of the coordinates of
+$x$. The column condition says that each $x_j$ is used with total weight $1$, so that averaging
+does not favor any coordinate; together they give $\sum_i\varphi((Ex)_i)\le\sum_j\varphi(x_j)$
+for every convex $\varphi$ (\cref{ssec:contraction-jensen}). Mathlib's
+\decl{doublyStochastic} \lean{ℝ (Fin n)} is the set of these matrices (a submonoid of the matrix
+monoid), and \decl{mem_doublyStochastic_iff_sum} unfolds membership into the three conditions.
+\end{background}
+
+\paragraph{Row and column sums.} Both come from exact identities of the root map, differentiated.
+They hold as soon as the output is simple, which is what makes $\Omega$ differentiable
+(\cref{thm:rootmap-smooth}).
+
+\begin{lemma}[Row and column sums]\label{lem:contraction-sums}
+If $P_\alpha\ffc P_\beta$ is simple-rooted, then $\sum_jE_{ij}=1$ for every $i$ and
+$\sum_iE_{ij}=1$ for every $j$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Jacobian.lean}
+theorem sum_row_jacobianLeft {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (i : Fin n) :
+    ∑ j, jacobianLeft α β i j = 1 := by
+-- ⋯
+theorem sum_col_jacobianLeft {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (j : Fin n) :
+    ∑ i, jacobianLeft α β i j = 1 := by
+\end{leanexcerpt}
+
+\begin{proof}
+\emph{Rows.} Translating the first input translates the output:
+$\Omega(\alpha+s\one,\beta)=\Omega(\alpha,\beta)+s\one$ (\decl{rootMap_add_const}, from
+\cref{prop:conv-translation}). Differentiating at $s=0$ along the line $s\mapsto(\alpha+s\one,\beta)$
+(\decl{hasDerivAt_rootMap_line}) gives $E\one=J(\one\oplus0)=\one$ (\decl{jacobian_one_zero}),
+and the $i$-th coordinate of $E\one$ is the $i$-th row sum.
+
+\emph{Columns.} The output roots add up to the sum of all input roots,
+$\sum_i\Omega(\alpha,\beta)_i=\sum_i\alpha_i+\sum_i\beta_i$ (\decl{sum_rootMap}; the second
+coefficient of a convolution is the sum of the second coefficients, \cref{thm:conv-moments}).
+Along the line $t\mapsto(\alpha+t\,e_j,\beta)$ the right side is $\sum\alpha+\sum\beta+t$, with
+derivative $1$; the left side has derivative $\sum_iE_{ij}$.
+\end{proof}
+
+\paragraph{Implicit differentiation along the pencil.} Moving the $j$-th input root to position
+$t$ is a curve through $\alpha$ at $t=\alpha_j$ with velocity $e_j$, so the velocity of the
+output along it is the $j$-th column of $E$ (\decl{hasDerivAt_rootMap_update}). On the other
+hand, along that curve the output polynomial is the one-root pencil $r_t=a_j-t\,b_j$ of
+\cref{ssec:contraction-pencil}, whose coefficients are affine in $t$ and whose degree is constant.
+For such a family the smooth-roots theorem (\cref{thm:poly-smooth-roots}) gives the velocity of
+a simple root $\gamma_i(t)$ by implicit differentiation of $r_t(\gamma_i(t))=0$:
+\[
+  -b_j(\gamma_i)+r'(\gamma_i)\,\dot\gamma_i=0,\qquad\text{that is}\qquad
+  \dot\gamma_i=\frac{b_j(\gamma_i)}{r'(\gamma_i)},
+\]
+where $r=r_{\alpha_j}=P_\alpha\ffc P_\beta$ and $r'$ is its derivative in $x$.
+
+\begin{lemma}[\paper{Theorem 5.1}, the entries]\label{lem:contraction-entries}
+Let $\alpha\in\R^{n+1}$ be simple and $\beta\in\R^{n+1}$ arbitrary, $r=P_\alpha\ffc[n+1]P_\beta$
+and $\gamma=\Omega(\alpha,\beta)$. Then for all $i,j$,
+\[
+  E_{ij}=\frac{b_j(\gamma_i)}{r'(\gamma_i)},
+\]
+where $b_j$ is the slope of the one-root pencil of $(P_\beta,\alpha,j)$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Jacobian.lean}
+theorem jacobianLeft_eq_div (hα : Function.Injective α) (i j : Fin (n + 1)) :
+    jacobianLeft α β i j =
+      (pencilSlope (rootPoly β) α j).eval (rootMap α β i) /
+        (derivative (rootPoly α ⊞[n + 1] rootPoly β)).eval (rootMap α β i) := by
+\end{leanexcerpt}
+
+Here \lean{α} and \lean{β} are section variables of type \lean{Fin (n + 1) → ℝ}, and
+\lean{pencilSlope (rootPoly β) α j} is $b_j$.
+
+\begin{proof}
+The output $r$ is simple-rooted because $\alpha$ is (\cref{cor:fujie-simple}), so $r'(\gamma_i)\ne0$.
+The family $t\mapsto P_{\alpha[j\mapsto t]}\ffc P_\beta$ has coefficients that are affine, hence
+analytic, functions of $t$ (\cref{lem:contraction-pencil}) and constant degree $n+1$. The
+smooth-roots theorem, in the form \decl{hasDerivAt_sortedRoots}, gives the derivative of its
+sorted roots at $t=\alpha_j$ as $-r'(\gamma_i)^{-1}\,\partial_t\bigl(r_t(\gamma_i)\bigr)$, and
+$\partial_t(a_j-t\,b_j)(\gamma_i)=-b_j(\gamma_i)$. The sorted roots of this family are
+$\Omega(\alpha[j\mapsto t],\beta)$, whose derivative at $t=\alpha_j$ is the $j$-th column of $E$;
+derivatives are unique.
+\end{proof}
+
+\paragraph{The theorem.} Everything is now in place. ``$q=P_\beta$ is not a point mass'' is, on
+root vectors, ``$\beta$ is not constant'', which the library writes
+\lean{¬ ∃ b : ℝ, β = fun _ ↦ b}; \decl{rootPoly_eq_pow_iff} translates between the two forms.
+
+\begin{theorem}[Positivity of the one-sided root Jacobian; \paper{Theorem 5.1}]\label{thm:contraction-positive}
+Let $\alpha,\beta\in\R^n$, with $\alpha$ simple and $\beta$ not constant. Then the roots
+$\gamma=\Omega(\alpha,\beta)$ are simple, every entry of $E=D_1\Omega(\alpha,\beta)$ is strictly
+positive, and $E$ is doubly stochastic.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Jacobian.lean}
+theorem jacobianLeft_pos {α β : Fin n → ℝ} (hα : Function.Injective α)
+    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) (i j : Fin n) : 0 < jacobianLeft α β i j := by
+-- ⋯
+theorem jacobianLeft_mem_doublyStochastic {α β : Fin n → ℝ} (hα : Function.Injective α)
+    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) : jacobianLeft α β ∈ doublyStochastic ℝ (Fin n) :=
+\end{leanexcerpt}
+
+\begin{proof}
+The simplicity of $\gamma$ is \cref{cor:fujie-simple} (\decl{simpleRooted_conv_of_injective_left}).
+If $n=0$ there are no entries. Otherwise write the degree as $m+1$ and fix $i$, $j$; put
+$q=P_\beta$, which is monic, real-rooted, of degree $m+1$ and not a point mass. Let
+$r=P_\alpha\ffc q=a_j-\alpha_jb_j$ (\cref{lem:contraction-pencil}). Since $r(\gamma_i)=0$,
+\[
+  a_j(\gamma_i)=\alpha_j\,b_j(\gamma_i),
+\]
+and therefore, with $r'=a_j'-\alpha_jb_j'$,
+\[
+  W(b_j,a_j)(\gamma_i)=b_j(\gamma_i)\,a_j'(\gamma_i)-b_j'(\gamma_i)\,\alpha_jb_j(\gamma_i)
+  =b_j(\gamma_i)\,r'(\gamma_i).
+\]
+(This is \eqref{eq:contraction-wronskian-member} at $t=\alpha_j$.) Combining with
+\cref{lem:contraction-entries},
+\begin{equation}\label{eq:contraction-entry}
+  E_{ij}=\frac{b_j(\gamma_i)}{r'(\gamma_i)}=\frac{W(b_j,a_j)(\gamma_i)}{r'(\gamma_i)^2}.
+\end{equation}
+The numerator is positive by \cref{thm:contraction-wronskian}, and the denominator is positive
+because $\gamma_i$ is a simple root of $r$ (\decl{eval_derivative_rootPoly_ne_zero}). So
+$E_{ij}>0$. Double stochasticity is then the positivity of the entries together with
+\cref{lem:contraction-sums}, whose hypothesis is the simplicity of $\gamma$.
+\end{proof}
+
+Formula \eqref{eq:contraction-entry} is worth reading once more. The sign of an entry of $E$ is
+not visible from $E_{ij}=b_j(\gamma_i)/r'(\gamma_i)$ alone: both $b_j(\gamma_i)$ and
+$r'(\gamma_i)$ alternate in sign as $i$ runs through the output roots. Multiplying numerator and
+denominator by $r'(\gamma_i)$ turns the denominator into a square and the numerator into the value
+of one fixed polynomial, $W(b_j,a_j)$, which has no real root.
+
+\begin{example}[Degree two, continued]\label{ex:contraction-deg2-E}
+In \cref{ex:contraction-deg2}, with $\delta=\frac{\alpha_2-\alpha_1}2>0$ and
+$R=\sqrt{\delta^2+c^2}$, the output roots are $\gamma_{1,2}=\mu\mp R$ and $r=(x-\mu)^2-R^2$, so
+$r'(\gamma_1)=-2R$. With $s=\alpha_2+\mean\beta$ we have $\gamma_1-s=-\delta-R$, and
+\eqref{eq:contraction-entry} gives
+\[
+  E_{11}=\frac{(\delta+R)^2+c^2}{4R^2}=\frac{2R^2+2\delta R}{4R^2}=\frac12+\frac{\delta}{2R}.
+\]
+The whole matrix can be read off from the explicit roots $\mu\mp R$ just as well:
+\[
+  E=\begin{pmatrix}\frac12+\frac{\delta}{2R}&\frac12-\frac{\delta}{2R}\\[2pt]
+    \frac12-\frac{\delta}{2R}&\frac12+\frac{\delta}{2R}\end{pmatrix}.
+\]
+It is doubly stochastic, and its entries are positive exactly when $\delta<R$, that is, when
+$c>0$. For a point mass ($c=0$) it is the identity: each output root follows one input root.
+One-sided score transport can be checked by hand: $s(\alpha)=(-\frac1{2\delta},\frac1{2\delta})$
+and $E\,s(\alpha)=(-\frac1{2R},\frac1{2R})=s(\gamma)$.
+\end{example}
+
+\begin{example}[The cubic, continued]\label{ex:contraction-cubic-E}
+In \cref{ex:contraction-cubic}, the middle output root is $\gamma_2=1$ and $r'(x)=3x^2-8x-9$, so
+$r'(1)=-14$. From \cref{ex:contraction-wronskians}, $W(b_2,a_2)(1)=1-\frac{16}3-\frac{22}3+48+113
+=\frac{448}3$, and \eqref{eq:contraction-entry} gives
+\[
+  E_{22}=\frac{448/3}{196}=\frac{16}{21};\qquad\text{also}\qquad
+  \frac{b_2(1)}{r'(1)}=\frac{1-\frac83-9}{-14}=\frac{16}{21}.
+\]
+The full matrix, computed from the closed form of \cref{sec:contraction-example}, is
+approximately
+\[
+  E\approx\begin{pmatrix}0.8925&0.0907&0.0169\\0.0476&0.7619&0.1905\\0.0599&0.1474&0.7927
+  \end{pmatrix},
+\]
+with every row and every column summing to $1$; its middle row is exactly
+$(\frac1{21},\frac{16}{21},\frac4{21})$.
+\end{example}
+
+The second column of $E$ can be seen in \cref{fig:contraction-pencil}: as the middle input root
+moves, every output root moves in the same direction, and none of them ever meets another.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \draw[->] (-3.2,0) -- (3.4,0) node[right] {$t$};
+  \draw[->] (0,-2.3) -- (0,3.5) node[above] {$x$};
+  \foreach \tval in {-3,3} \draw (\tval*0.5,0.08) -- (\tval*0.5,-0.08) node[below] {\small $\tval$};
+  \foreach \yval in {-3,3} \draw (0.08,\yval*0.4) -- (-0.08,\yval*0.4) node[left] {\small $\yval$};
+  \draw[gray,densely dotted] (-3,-2.4) -- (3,2.4) node[right,black] {\small $x=t$};
+  \draw[leanblue,thick] plot[smooth] coordinates {(-3.00,-2.096) (-2.88,-2.008) (-2.75,-1.921) (-2.62,-1.835) (-2.50,-1.752) (-2.38,-1.670) (-2.25,-1.591) (-2.12,-1.515) (-2.00,-1.443) (-1.88,-1.375) (-1.75,-1.311) (-1.62,-1.253) (-1.50,-1.200) (-1.38,-1.153) (-1.25,-1.111) (-1.12,-1.075) (-1.00,-1.044) (-0.88,-1.017) (-0.75,-0.994) (-0.62,-0.975) (-0.50,-0.958) (-0.38,-0.943) (-0.25,-0.931) (-0.12,-0.920) (0.00,-0.910) (0.12,-0.901) (0.25,-0.894) (0.38,-0.887) (0.50,-0.881) (0.62,-0.876) (0.75,-0.871) (0.88,-0.866) (1.00,-0.862) (1.12,-0.859) (1.25,-0.855) (1.38,-0.852) (1.50,-0.849) (1.62,-0.847) (1.75,-0.844) (1.88,-0.842) (2.00,-0.840) (2.12,-0.838) (2.25,-0.836) (2.38,-0.834) (2.50,-0.832) (2.62,-0.831) (2.75,-0.829) (2.88,-0.828) (3.00,-0.827)};
+  \draw[leanblue,thick] plot[smooth] coordinates {(-3.00,-0.657) (-2.88,-0.648) (-2.75,-0.638) (-2.62,-0.627) (-2.50,-0.614) (-2.38,-0.599) (-2.25,-0.581) (-2.12,-0.561) (-2.00,-0.537) (-1.88,-0.510) (-1.75,-0.478) (-1.62,-0.442) (-1.50,-0.400) (-1.38,-0.353) (-1.25,-0.301) (-1.12,-0.243) (-1.00,-0.182) (-0.88,-0.116) (-0.75,-0.047) (-0.62,0.024) (-0.50,0.097) (-0.38,0.172) (-0.25,0.248) (-0.12,0.324) (0.00,0.400) (0.12,0.476) (0.25,0.551) (0.38,0.626) (0.50,0.699) (0.62,0.771) (0.75,0.840) (0.88,0.907) (1.00,0.972) (1.12,1.034) (1.25,1.093) (1.38,1.148) (1.50,1.200) (1.62,1.248) (1.75,1.293) (1.88,1.334) (2.00,1.371) (2.12,1.405) (2.25,1.436) (2.38,1.464) (2.50,1.489) (2.62,1.512) (2.75,1.533) (2.88,1.551) (3.00,1.568)};
+  \draw[leanblue,thick] plot[smooth] coordinates {(-3.00,1.953) (-2.88,1.956) (-2.75,1.959) (-2.62,1.962) (-2.50,1.965) (-2.38,1.969) (-2.25,1.972) (-2.12,1.976) (-2.00,1.980) (-1.88,1.985) (-1.75,1.990) (-1.62,1.995) (-1.50,2.000) (-1.38,2.006) (-1.25,2.012) (-1.12,2.019) (-1.00,2.026) (-0.88,2.033) (-0.75,2.042) (-0.62,2.051) (-0.50,2.061) (-0.38,2.071) (-0.25,2.083) (-0.12,2.096) (0.00,2.110) (0.12,2.125) (0.25,2.142) (0.38,2.161) (0.50,2.182) (0.62,2.205) (0.75,2.231) (0.88,2.259) (1.00,2.290) (1.12,2.325) (1.25,2.362) (1.38,2.404) (1.50,2.449) (1.62,2.498) (1.75,2.551) (1.88,2.608) (2.00,2.669) (2.12,2.733) (2.25,2.800) (2.38,2.870) (2.50,2.943) (2.62,3.019) (2.75,3.097) (2.88,3.177) (3.00,3.258)};
+  \foreach \yval in {-2.275,1,5.275} \fill (0,\yval*0.4) circle (1.6pt);
+  \node[right] at (3,3.26) {\small $\gamma_3(t)$};
+  \node[right] at (3,1.57) {\small $\gamma_2(t)$};
+  \node[right] at (3,-0.83) {\small $\gamma_1(t)$};
+\end{tikzpicture}
+\caption{The roots $\gamma_1(t)<\gamma_2(t)<\gamma_3(t)$ of $P_{(-3,t,3)}\ffc[3]x^2(x-4)$ as the
+middle input root $t$ moves over $[-6,6]$ (the one-root pencil of \cref{ex:contraction-cubic});
+the dots mark $\gamma\approx(-2.275,1,5.275)$ at $t=\alpha_2=0$, and the dotted diagonal is the
+moving input root itself. The curves never meet
+(\cref{lem:contraction-members-simple}), and each is strictly increasing: its slope at $t=0$ is
+the entry $E_{i2}>0$, approximately $0.09$, $0.76$ and $0.15$.}
+\label{fig:contraction-pencil}
+\end{figure}
+
+\begin{departure}[label=dep:contraction-positivity]{Theorem 5.1 through the Wronskian}
+The paper proves \paper{Theorem 5.1} in two steps. Nonnegativity and double stochasticity of
+$E$ are imported: for simple $\beta$ they are \cite[Lemma~3.4]{GVSS26}, and a repeated $\beta$ is
+approximated by simple root vectors and the conclusion passed to the limit. Strict positivity is
+then proved by contradiction: if $E_{ij}=0$, the output root $\gamma_i$ would stay fixed as the
+$j$-th input root moves, and it would become a double root of the member of the pencil with
+$t=a_j'(\gamma_i)/b_j'(\gamma_i)$.
+
+The library does not use \cite[Lemma~3.4]{GVSS26} and does not approximate. The row and column
+sums are proved directly (\cref{lem:contraction-sums}), for every $\beta$. The sign of the entries
+comes from the formula $E_{ij}=W(b_j,a_j)(\gamma_i)/r'(\gamma_i)^2$ and the positivity of the
+Wronskian (\cref{thm:contraction-wronskian}), which yields nonnegativity and strict positivity
+in one statement. The paper's contradiction argument survives inside
+\cref{lem:contraction-wronskian-rootless} (its second case is the same double-root argument),
+applied to all points of $\R$ at once instead of to the output roots only.
+\end{departure}
+
+\begin{departure}[label=dep:contraction-hypotheses]{Hypotheses of Theorems 5.1--5.3}
+\paper{Theorem 5.1} assumes $n\ge2$ and $\alpha_1<\dots<\alpha_n$. The library assumes only that
+$\alpha$ is injective: the entries of $E$ do not depend on the order in which the input roots
+are listed, and \cref{lem:contraction-entries} is proved for any simple $\alpha$. It assumes
+nothing about $n$: a non-constant $\beta$ forces $n\ge2$ (\decl{Fintype.two_le_card_of_not_const});
+in degree $n\le1$ every $\beta$ is constant and the theorem says nothing. ``$q$ is not a point mass'' is ``$\beta$ is not
+constant''. The same holds for \paper{Theorem 5.2}, stated below for injective $\alpha$ and with
+no hypothesis on $n$. \paper{Theorem 5.3} keeps increasing inputs (\lean{StrictMono}), because
+its distance compares the $i$-th root of one configuration with the $i$-th root of the other.
+\end{departure}

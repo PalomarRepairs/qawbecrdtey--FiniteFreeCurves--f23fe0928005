@@ -1,0 +1,65 @@
+\subsection{The build, \texorpdfstring{\texttt{sorry}}{sorry}, and the axioms}\label{ssec:lean-kernel}
+
+\paragraph{The kernel.}
+When Lean reads a proof, most of the work is done by the \emph{elaborator}: it fills in implicit
+arguments, finds instances, runs tactics such as \lean{simp} or \lean{norm_num}, and produces a
+\emph{proof term}, a complete, explicit term of the type of the statement. That term is then
+passed to the \term{kernel}, a small program that checks, by a fixed set of typing rules, that the
+term really has the claimed type. Only the kernel has to be trusted: a bug in a tactic can make a
+proof fail, but it cannot make the kernel accept a term of the wrong type. The command
+\begin{center}
+  \lean{lake build}
+\end{center}
+run at the root of the repository (after \lean{lake exe cache get}, which downloads the compiled
+Mathlib) compiles the five libraries, and with them sends every proof of the formalization
+through the kernel. A build that ends without error has checked every theorem of the five
+libraries, and so every theorem of the library quoted in this book.
+
+\paragraph{\texorpdfstring{\texttt{sorry}}{sorry}.}
+Lean has an escape hatch: the term \lean{sorry} has every type, so it ``proves'' any statement.
+It exists to let a partial development compile, and it is recorded everywhere it is used. A
+declaration whose proof contains \lean{sorry} makes the build print the warning ``declaration
+uses \lean{'sorry'}''; it, and every declaration whose proof uses it, directly or through other
+declarations, depends on an axiom named \lean{sorryAx}, which appears in the output of
+\texttt{\#print axioms} (below). The package contains
+no \lean{sorry}: no file of the five libraries uses it, and the self-report of
+\cref{ssec:lean-yaml} states a \lean{sorry} count of $0$, which its checker verifies by scanning
+every Lean file of the repository. The only \lean{sorry}s in the Lean files of the repository are in
+\file{comparator/Challenge.lean}, where they are the point: that file states theorems for
+Comparator to check against their proofs elsewhere (\cref{ssec:lean-comparator}), and it is not
+part of the five libraries. Nor does the repository declare any \lean{axiom} of its own.
+
+\paragraph{The axioms.}
+Every Lean development relies on the axioms of Lean's type theory, and Lean can list, for any
+declaration, the axioms its proof depends on, following every declaration used along the way.
+For the finite free Stam inequality:
+\begin{leanexample}
+#print axioms stam
+\end{leanexample}
+prints
+\begin{center}
+  \small\texttt{'FiniteFree.stam' depends on axioms: [propext, Classical.choice, Quot.sound]}
+\end{center}
+and no theorem of the formalization depends on any axiom besides these three: the same answer
+is given for the Helton--Vinnikov theorem \decl{heltonVinnikov} and for the divisibility theorem
+\decl{FunctionField.isPicZeroDivisible} on which its proof rests. They are the three standard axioms of
+Mathlib:
+\begin{itemize}
+  \item \lean{propext}, \emph{propositional extensionality}: two propositions that imply each
+    other are equal, \lean{(a ↔ b) → a = b}.
+  \item \lean{Quot.sound}: in a quotient type, two related elements have the same class,
+    \lean{r a b → Quot.mk r a = Quot.mk r b}. Quotients are how Lean builds, for instance,
+    multisets (lists up to reordering) and the real numbers (Cauchy sequences up to equivalence),
+    and \emph{function extensionality} --- two functions with the same values are equal --- is a
+    theorem proved from this axiom.
+  \item \lean{Classical.choice}, the \emph{axiom of choice} in the form ``from a proof that a type
+    is nonempty, obtain an element of it'', \lean{Nonempty α → α}. It implies the law of excluded
+    middle, so it underlies every proof by contradiction, and it allows definitions by cases on
+    propositions that cannot be decided by computation: the line \lean{open Classical in} before
+    \decl{invFisher} (\cref{ssec:lean-junk-library}) is such a use, since whether a real vector
+    has distinct entries cannot be decided by a program.
+\end{itemize}
+These are the axioms of ordinary mathematics, and a mathematician who accepts proofs by
+contradiction and the axiom of choice accepts them. Lean's type theory together with them is
+consistent relative to ZFC set theory with a supply of inaccessible cardinals \cite{Car19}; in
+practice, a theorem proved from them is a theorem in the ordinary sense.

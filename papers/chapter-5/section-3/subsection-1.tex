@@ -1,0 +1,59 @@
+\subsection{Polarization as a pairing}\label{ssec:walsh-polarization}
+
+\begin{background}{Symmetric multi-affine polynomials}
+A polynomial $F(z_1,\dots,z_n)$ is \term{multi-affine} if it has degree at most one in each
+variable separately, and \term{symmetric} if it is unchanged by every permutation of the
+variables. The \term{elementary symmetric polynomials} $e_0=1$, $e_1=\sum_iz_i$,
+$e_2=\sum_{i<j}z_iz_j$, \dots, $e_n=z_1\cdots z_n$ are symmetric and multi-affine, and every
+symmetric multi-affine polynomial is uniquely a linear combination $\sum_kc_ke_k$: a multi-affine
+monomial is a product $\prod_{i\in S}z_i$ over a subset $S$, and symmetry forces all subsets of
+the same size to have the same coefficient. Vieta's formulas (\cref{ssec:poly-vieta}) express
+the coefficients of the polynomial with roots $z_1,\dots,z_n$ through them:
+\[
+  \prod_{i=1}^n(x-z_i)=\sum_{k=0}^n(-1)^ke_k(z)\,x^{n-k}.
+\]
+Both facts are standard: the second is proved by expanding the product.
+\end{background}
+
+Let $g=\sum_kg_k\zeta^k$ be a polynomial of degree at most $n$. Since $e_k(\zeta,\dots,\zeta)$ is
+$\binom nk\zeta^k$ (there are $\binom nk$ subsets of size $k$), the function
+\begin{equation}\label{eq:walsh-polarization}
+  F_g(z_1,\dots,z_n)=\sum_{k=0}^n\frac{g_k}{\binom nk}\,e_k(z_1,\dots,z_n)
+\end{equation}
+is symmetric, multi-affine, and satisfies $F_g(\zeta,\dots,\zeta)=g(\zeta)$. By the uniqueness
+in the background box it is the \emph{only} symmetric multi-affine function with this property;
+it is called the \term{polarization} of $g$ (in $n$ variables). For $n=2$,
+\[
+  F_g(z_1,z_2)=g_0+g_1\,\frac{z_1+z_2}2+g_2\,z_1z_2 .
+\]
+
+The library does not work with polynomials in $n$ variables at all. By Vieta's formulas,
+$e_k(z)=(-1)^kP_{n-k}$ where $P=\prod_i(x-z_i)$ and $P_j$ is its coefficient of $x^j$. So
+$F_g(z)$ is a \emph{linear function of the coefficients of the single polynomial $P$}, and this
+linear function makes sense for every polynomial $P$, not only for those of the form
+$\prod_i(x-z_i)$.
+
+\begin{definition}[Polarization pairing]\label{def:walsh-pair}
+For $n\in\N$ and $g,P\in\C[x]$,
+\[
+  \langle g\,|\,P\rangle_n=\sum_{k=0}^n\frac{g_k\,(-1)^k\,P_{n-k}}{\binom nk}.
+\]
+\end{definition}
+
+\begin{leanexcerpt}{Walsh/Polarization.lean}
+noncomputable def pair (n : ℕ) (g P : ℂ[X]) : ℂ :=
+  ∑ k ∈ range (n + 1), g.coeff k * (-1) ^ k * P.coeff (n - k) / (n.choose k : ℂ)
+\end{leanexcerpt}
+
+The pairing is bilinear in $(g,P)$, and for $P=P_z=\prod_i(x-z_i)$ it is the polarization:
+$\langle g\,|\,P_z\rangle_n=F_g(z)$. Replacing multi-affine functions of a vector $z$ by linear
+functions of the polynomial $P_z$ has two advantages. The objects are one-variable polynomials,
+for which Mathlib has a large library, instead of multivariate ones. And the induction on the
+number of variables becomes an induction on the number of linear factors of $P$: splitting off
+the variable $z_n$ is splitting off the factor $x-z_n$ of $P_z$.
+
+\begin{example}\label{ex:walsh-pair}
+Let $n=2$ and $P=x^2+P_1x+P_0$. Then
+$\langle g\,|\,P\rangle_2=g_0P_2-\tfrac12g_1P_1+g_2P_0=g_0-\tfrac12g_1P_1+g_2P_0$. For
+$P=(x-z_1)(x-z_2)$, with $P_1=-(z_1+z_2)$ and $P_0=z_1z_2$, this is $F_g(z_1,z_2)$ as above.
+\end{example}

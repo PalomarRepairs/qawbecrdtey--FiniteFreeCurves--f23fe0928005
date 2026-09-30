@@ -1,0 +1,46 @@
+\subsection{The score from the polynomial}\label{ssec:score-poly}
+
+The score can be read off the polynomial $P=P_{\alpha}$ without knowing the other roots:
+
+\begin{lemma}\label{lem:score-poly}
+If $\alpha$ is simple and $P=P_{\alpha}$, then for every $i$,
+\[
+  \score(\alpha)_i=\frac{P''(\alpha_i)}{2P'(\alpha_i)} .
+\]
+\end{lemma}
+
+\begin{proof}
+$P'(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j)$, and differentiating once more,
+$P''(\alpha_i)=2\sum_{j\ne i}\prod_{k\ne i,j}(\alpha_i-\alpha_k)$. Divide.
+\end{proof}
+
+The paper uses this identity in three places: to derive the Hermite score identity~(27) from the
+Hermite differential equation, to turn the radial-score condition into a differential equation in
+the proof of Proposition~4.1 (equation~(52)), and to compute root velocities under the heat flow
+(Appendix~A, after equation~(113)). In Lean it is a computation with \lean{derivative} of a
+finite product, \lean{Polynomial.derivative_prod_finset}, evaluated at a root.
+
+\begin{milestone}[label=ms:score-logderiv]{Score as a logarithmic derivative}{FiniteFreeCurves/Score/Def.lean}
+\begin{lstlisting}
+-- Polynomial/RootVector.lean, over any commutative ring, no hypothesis on `α`
+theorem eval_derivative_rootPoly (α : Fin n → R) (i : Fin n) :
+    (derivative (rootPoly α)).eval (α i) = ∏ j ∈ Finset.univ.erase i, (α i - α j)
+
+-- Score/Def.lean
+theorem eval_derivative_rootPoly_ne_zero (hα : Function.Injective α) (i : Fin n) :
+    (derivative (rootPoly α)).eval (α i) ≠ 0
+/-- The score is `P'' / (2 P')` at the roots. -/
+theorem score_eq_derivative_ratio (hα : Function.Injective α) (i : Fin n) :
+    score α i =
+      (derivative (derivative (rootPoly α))).eval (α i) /
+        (2 * (derivative (rootPoly α)).eval (α i))
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:score}.}\\
+\statusdone{all three. The evaluation of $P_\alpha'$ at a root needs no hypothesis (with a
+repeated coordinate the product is $0$) and is a statement about \lean{rootPoly} over any
+commutative ring, so it lives in \file{Polynomial/RootVector.lean}. The ratio formula is proved
+by splitting off the factor $X-\alpha_i$: with $P_\alpha=(X-\alpha_i)Q$ one has
+$P'(\alpha_i)=Q(\alpha_i)$, $P''(\alpha_i)=2Q'(\alpha_i)$, and $Q'(\alpha_i)/Q(\alpha_i)$ is the
+logarithmic derivative $\sum_{j\ne i}(\alpha_i-\alpha_j)^{-1}$ (\lean{derivative_prod_finset},
+\lean{Finset.mul_prod_erase})}{records/20260917_064020}
+\end{milestone}

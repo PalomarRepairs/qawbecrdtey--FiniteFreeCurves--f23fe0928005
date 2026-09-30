@@ -1,17 +1,129 @@
-\subsection{Consumers}\label{ssec:fujie-consumers}
+\subsection{The Stam equality}\label{ssec:equality-stam-eq}
 
-The only file of the main library that imports \file{Fujie/Statement.lean} is
-\file{FiniteFreeCurves/Convolution/Atoms.lean} (Milestone~\ms{ms:conv-atoms}, written in
-\file{records/20260915_053916}), and it is where the first sentence of \cref{cor:fujie-simple}
-is derived: \lean{SimpleRooted.conv_of_left}, with its mirror
-\lean{SimpleRooted.conv_of_right}. The second sentence is the atom theorem itself, already in
-the main library's vocabulary, so it is not restated --- a restatement would repeat
-\lean{exists_atom_of_two_le_rootMultiplicity_conv} word for word. Modules downstream of
-\file{Convolution/Atoms.lean} see that declaration through its \lean{public import} and apply
-it directly, as they do Walsh's \lean{RealRooted.conv} through
-\file{Convolution/RealRooted.lean} (\file{records/20260915_145524}).
+The Stam inequality $1/\Fisher(\gamma)\ge1/\Fisher(\alpha)+1/\Fisher(\beta)$ is the weighted
+score contraction at the \emph{optimal weights} (\cref{thm:stam}), and its equality case is
+therefore \cref{prop:equality-weighted} at those weights.
 
-The invariant is therefore on imports, not on names, and is checked mechanically: a grep for
-\lean{Fujie.Statement} among the modules of \file{FiniteFreeCurves/} returns
-\file{Convolution/Atoms.lean} and nothing else. The session records are expected to note any
-change to it.
+\begin{theorem}[Hermite equality for Stam; \paper{Theorem~1.5}, first half]
+\label{thm:equality-stam}
+Let $n\ge2$ and let $\alpha,\beta\in\R^n$ have pairwise distinct coordinates. Then
+\[
+  \frac1{\Fisher(\Omega(\alpha,\beta))}=\frac1{\Fisher(\alpha)}+\frac1{\Fisher(\beta)}
+\]
+if and only if there are $\tau_\alpha,\tau_\beta>0$ such that $\alpha$ is a Hermite root vector
+of parameter $\tau_\alpha$ and $\beta$ is a Hermite root vector of parameter $\tau_\beta$.
+\end{theorem}
+
+\begin{proof}
+Write $I_\alpha=\norm{s(\alpha)}^2$, $I_\beta=\norm{s(\beta)}^2$ and $I_\gamma=\norm{s(\gamma)}^2$
+for $\gamma=\Omega(\alpha,\beta)$. All three are positive: $\gamma$ is simple by Fujie's theorem
+(\cref{cor:fujie-simple}), and the score of a simple vector with $n\ge2$ coordinates is nonzero.
+For a simple vector $1/\Fisher=K/\norm{s}^2$ with the positive constant $K=n(n-1)^2/4$
+(\decl{invFisher_of_injective_eq_mul_inv}), so the Stam equality is equivalent to
+\[
+  \frac1{I_\gamma}=\frac1{I_\alpha}+\frac1{I_\beta}.
+\]
+Take $a=1/I_\alpha$ and $b=1/I_\beta$ in \eqref{eq:equality-38}. Then $a^2I_\alpha=a$ and
+$b^2I_\beta=b$, so equality in \eqref{eq:equality-38} reads $(a+b)^2I_\gamma=a+b$, and after
+cancelling the positive factor $a+b$, $1/I_\gamma=a+b$ --- exactly the displayed equation.
+This small piece of algebra about three positive reals is \decl{inv_add_inv_eq_iff}. By
+\cref{prop:equality-weighted}, the Stam equality therefore holds if and only if $\alpha$ and
+$\beta$ are Hermite of positive parameters with $\tau_\alpha/a=\tau_\beta/b$.
+
+At these particular weights the proportionality constraint is automatic. A Hermite root vector
+of parameter $\tau$ has $\norm{s}^2=n(n-1)/(4\tau)$ (\cref{lem:equality-statistics}), so
+$\tau_\alpha/a=\tau_\alpha I_\alpha=n(n-1)/4$, and likewise $\tau_\beta/b=n(n-1)/4$. Dropping
+the constraint gives the statement.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/Stam.lean}
+theorem stam_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α) (hβ : Function.Injective β) :
+    invFisher (rootMap α β) = invFisher α + invFisher β ↔
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb := by
+\end{leanexcerpt}
+
+\noindent The statement uses \decl{invFisher}, the reciprocal Fisher information with the
+convention $1/\Fisher=0$ at repeated roots (\cref{def:score-fisher}); for the simple vectors of
+the theorem it is the honest reciprocal. The vacuity of the constraint is the reason the two
+scales in Theorem~1.5 are independent: \cref{prop:equality-weighted} does relate them, but at
+the optimal weights the relation holds for every pair of Hermite root vectors. At other weights
+it does not, and \cref{ssec:equality-weighted-fisher} meets a case where it forces the scales to
+agree.
+
+The converse direction can also be seen directly, and it is instructive: if $\alpha,\beta$ are
+Hermite of parameters $\tau_\alpha,\tau_\beta$, then $\Omega(\alpha,\beta)$ is Hermite of
+parameter $\tau_\alpha+\tau_\beta$ (\cref{lem:equality-stability}), and
+$1/\Fisher=(n-1)\tau$ for all three (\cref{lem:equality-statistics}), so the reciprocal Fisher
+informations add.
+
+\paragraph{A worked example in degree three.} In degree two there is nothing to see: every
+simple quadratic is Hermite (\cref{ex:equality-low-degree}), and the Stam inequality is always
+an equality. Degree three is the first interesting case, and there everything can be computed by
+hand. Let $\alpha\in\R^3$ be simple and write the centered polynomial as
+$P_\alpha(x+\mean\alpha)=x^3+px+q$, so that $p<0$ and the discriminant
+$D=\prod_{i<j}(\alpha_i-\alpha_j)^2$ equals $-4p^3-27q^2>0$.
+
+\begin{example}[The reciprocal Fisher information of a cubic]\label{ex:equality-cubic-fisher}
+We claim
+\begin{equation}\label{eq:equality-cubic-fisher}
+  \frac1{\Fisher[3](\alpha)}=\frac{D}{6p^2}=\Var(\alpha)-\frac{9q^2}{2p^2}.
+\end{equation}
+Write $d_{ij}=\alpha_i-\alpha_j$. Expanding $s(\alpha)_i^2=\bigl(\sum_{j\ne i}d_{ij}^{-1}\bigr)^2$
+and summing over $i$, the cross terms add up to
+$2\bigl(\frac1{d_{12}d_{13}}+\frac1{d_{21}d_{23}}+\frac1{d_{31}d_{32}}\bigr)
+=2\,\frac{d_{23}-d_{13}+d_{12}}{d_{12}d_{13}d_{23}}=0$, so
+$\norm{s(\alpha)}^2=\sum_{i\ne j}d_{ij}^{-2}=2\,(u_1^{-1}+u_2^{-1}+u_3^{-1})$, where
+$u_1,u_2,u_3$ are the three squared gaps. For the centered roots $y_i$ of $x^3+px+q$ one has
+$u_1+u_2+u_3=3\sum_iy_i^2=-6p$, $u_1u_2+u_1u_3+u_2u_3=9p^2$ and $u_1u_2u_3=D$ (the classical
+cubic of squared differences, $u^3+6pu^2+9p^2u-D$). Hence
+$\norm{s(\alpha)}^2=18p^2/D$, and with $\Fisher[3]=\frac4{3\cdot4}\norm{s}^2=\norm{s}^2/3$ we get
+$1/\Fisher[3]=D/(6p^2)$. Finally $D/(6p^2)=-\frac{2p}3-\frac{9q^2}{2p^2}$ and
+$\Var(\alpha)=\frac13\sum_iy_i^2=-\frac{2p}3$.
+
+The second form of \eqref{eq:equality-cubic-fisher} makes \cref{rem:equality-cramer-rao}
+explicit in degree three: $1/\Fisher[3]\le\Var$, with equality exactly when $q=0$, that is
+(\cref{ex:equality-low-degree}) exactly for Hermite root vectors.
+\end{example}
+
+\begin{example}[Stam in degree three, by hand]\label{ex:equality-stam-cubic}
+Two further facts make \eqref{eq:equality-cubic-fisher} a complete proof of the Stam inequality
+and of \cref{thm:equality-stam} in degree three. The variance is additive under convolution,
+and so is the sum of cubes of the centered coordinates (\cref{thm:conv-moments}); since
+$\sum_iy_i^2=-2p$ and $\sum_iy_i^3=3y_1y_2y_3=-3q$ for the centered roots, both $p$ and $q$ are
+additive: $p_\gamma=p_\alpha+p_\beta$ and $q_\gamma=q_\alpha+q_\beta$. Subtracting the additive
+variances, the Stam inequality becomes
+\[
+  \frac{q_\gamma^2}{p_\gamma^2}\le\frac{q_\alpha^2}{p_\alpha^2}+\frac{q_\beta^2}{p_\beta^2}.
+\]
+Put $x=q_\alpha/p_\alpha$, $y=q_\beta/p_\beta$ and $w=p_\alpha/(p_\alpha+p_\beta)\in(0,1)$ (both
+$p$'s are negative). Then $q_\gamma/p_\gamma=wx+(1-w)y$, and
+\[
+  (wx+(1-w)y)^2\le wx^2+(1-w)y^2\le x^2+y^2
+\]
+by convexity of $t\mapsto t^2$ and because $w,1-w<1$. Equality in the second step forces
+$(1-w)x^2+wy^2=0$, that is $x=y=0$, that is $q_\alpha=q_\beta=0$: both inputs are Hermite.
+
+Now take the numbers $\alpha=(0,1,3)$, which is not Hermite, and $\beta=(-1,0,1)$, which is
+Hermite of parameter $\frac13$. Then $p_\alpha=-\frac73$, $q_\alpha=-\frac{20}{27}$,
+$p_\beta=-1$, $q_\beta=0$, and \eqref{eq:equality-cubic-fisher} gives
+\[
+  \frac1{\Fisher[3](\alpha)}=\frac{14}9-\frac{200}{441}=\frac{54}{49},\qquad
+  \frac1{\Fisher[3](\beta)}=\frac23 .
+\]
+Since $\beta$ is Hermite, the convolution with $P_\beta=H_{3,1/3}$ is the heat operator
+$e^{-\frac16\partial^2}$ (\cref{thm:hermite-semigroup}), so
+\[
+  P_\alpha\ffc[3]P_\beta=P_\alpha-\tfrac16P_\alpha''=(x^3-4x^2+3x)-\tfrac16(6x-8)
+  =x^3-4x^2+2x+\tfrac43,
+\]
+with roots $\gamma\approx(-0.369,\,1.108,\,3.261)$. Its centered form has
+$p_\gamma=-\frac{10}3=p_\alpha+p_\beta$ and $q_\gamma=-\frac{20}{27}=q_\alpha+q_\beta$, and
+$D_\gamma=\frac{400}3$, so
+\[
+  \frac1{\Fisher[3](\gamma)}=\frac{D_\gamma}{6p_\gamma^2}=\frac{400/3}{200/3}=2
+  \ >\ \frac{54}{49}+\frac23=\frac{260}{147}\approx1.769 .
+\]
+The Stam inequality is strict, with gap $\frac{34}{147}$, as \cref{thm:equality-stam} predicts.
+Replacing $\alpha$ by the Hermite vector $(-2,0,2)$ gives instead
+$1/\Fisher[3]=\frac83+\frac23=\frac{10}3$ on both sides (\cref{ex:equality-stability}).
+\end{example}

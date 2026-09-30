@@ -1,14 +1,107 @@
-\subsection{Consumers}\label{ssec:walsh-consumers}
+\subsection{The classification}\label{ssec:split-proof}
 
-The only file of the main library that imports \file{Walsh/Statement.lean} is
-\file{FiniteFreeCurves/Convolution/RealRooted.lean} (Milestone~\ms{ms:conv-realrooted}, written
-in \file{records/20260915_053916}), which restates the theorem for root vectors. Everything else
-consumes those restatements, or \lean{RealRooted.conv} itself through that file's import:
-\lean{hyperbolicFamily_curvePoly} (Milestone~\ms{ms:hyperbolic}), the root map
-(\cref{ssec:rootmap-analytic}), the interpolation of Milestone~\ms{ms:thm43}, and
-\file{Convolution/Atoms.lean} (Milestone~\ms{ms:conv-atoms}), which applies \lean{RealRooted.conv}
-to general polynomials because the statement is already in the main library's vocabulary and a
-restatement would be a verbatim copy. The invariant checked mechanically is the import: a grep
-for \lean{import Walsh} outside \file{Walsh/}, \file{Fujie/} and
-\file{FiniteFreeCurves/Convolution/RealRooted.lean} returns nothing. The session records are
-expected to note any change to this invariant.
+\begin{theorem}[Classification of split finite free curves; \paper{Theorem 1.2}]\label{thm:split}
+Let $\alpha,\beta\in\R^n$ be simple and $u,v\in\R^n$. The form $h_{u\oplus v}$ splits into $n$
+real linear forms if and only if there are $a,b,c\in\R$ with
+\[
+  u=a\one+c\,\cen\alpha,\qquad v=b\one+c\,\cen\beta .
+\]
+Equivalently, the set of directions $w\in\R^{2n}$ whose curve $h_w$ splits is the split locus
+$\Lsplit$.
+\end{theorem}
+
+In words: the output roots move along straight lines exactly when each input is translated at
+its own speed and both are dilated about their means at one common rate. Convolution mixes the
+two inputs, but it cannot hide a change in their shapes, nor a difference between their
+dilation rates.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Split.lean}
+theorem splitsIntoLines_curvePoly_iff (hα : Function.Injective α) (hβ : Function.Injective β)
+    (u v : Fin n → ℝ) :
+    SplitsIntoLines n (curvePoly α β u v) ↔
+      ∃ a b c : ℝ, u = a • 1 + c • Fintype.balance α ∧ v = b • 1 + c • Fintype.balance β := by
+-- ⋯
+theorem splitsIntoLines_curvePoly_iff_mem_splitLocus (hα : Function.Injective α)
+    (hβ : Function.Injective β) (u v : Fin n → ℝ) :
+    SplitsIntoLines n (curvePoly α β u v) ↔ (u, v) ∈ splitLocus α β :=
+\end{leanexcerpt}
+
+Here \lean{SplitsIntoLines n h} is the predicate of \cref{def:curve-split}: there are
+$\gamma,z\in\R^n$ with $h(y,t)=P_{y\gamma+tz}$ for all $y,t$, i.e.\ $h$ is the product of the $n$
+linear forms $x-y\gamma_i-tz_i$. For a family of monic polynomials such as $h_w$ this is the same
+as being a product of $n$ arbitrary real linear forms, the paper's phrasing
+(\decl{splitsIntoLines_iff_isProductOfLinearForms}). There is no hypothesis on $n$: in degree
+$n\le1$ every curve splits and every velocity has the stated form with $c=0$.
+
+\begin{proof}
+If $u\oplus v\in\Lsplit$, then $h_{u\oplus v}$ splits by \cref{prop:split-explicit}.
+
+Conversely, suppose that $h_w(\cdot,y,t)=P_{y\gamma+tz}$ for all $(y,t)$. At $y=1$ this is the
+affine trajectory \eqref{eq:split-traj}. We distinguish two cases.
+
+\emph{All output slopes are equal.} If $z_i=z_j$ for all $i,j$, the output lines are parallel.
+By \cref{lem:split-trajectory} the velocities are constant, $u=a\one$ and $v=b\one$, which is the
+assertion with $c=0$.
+
+\emph{Not all output slopes are equal.} Then \cref{lem:split-rigidity} gives a time $t_0\ne0$ and
+numbers $K,L$ with $\alpha+t_0u=K\one$ and $\beta+t_0v=L\one$. Writing
+$\alpha=\mean\alpha\one+\cen\alpha$ and solving for $u$,
+\[
+  u=\frac{K\one-\alpha}{t_0}=\frac{K-\mean\alpha}{t_0}\,\one-\frac1{t_0}\,\cen\alpha,
+  \qquad\text{and likewise}\qquad
+  v=\frac{L-\mean\beta}{t_0}\,\one-\frac1{t_0}\,\cen\beta .
+\]
+This is the assertion with $a=(K-\mean\alpha)/t_0$, $b=(L-\mean\beta)/t_0$ and $c=-1/t_0$.
+\end{proof}
+
+The common dilation rate $c$ is where the theorem gets its strength: it comes from the
+\emph{common} collapse time of \cref{lem:split-rigidity}, and that, in turn, from the uniqueness
+of the collision time in \cref{lem:split-collision}.
+
+\begin{departure}[label=dep:split-route]{Theorem 1.2 without the matrix defect}
+The paper's proof of its Theorem~1.2 first reduces to the separately centered space $\Vsp$ by the
+shear
+\[
+  h_w(x,y,t)=h_{\cen u\oplus\cen v}\bigl(x-t(a+b),y,t\bigr),\qquad a=\mean u,\ b=\mean v
+  \qquad\text{(\paper{eq.~(42)})}.
+\]
+For a splitting direction $w\in\Vsp$ it then argues: ``By Theorem~1.1, the Jacobian defect
+vanishes'', and, if all output slopes are equal, $z=0$ because $w\in\Vsp$, and ``the zero-defect
+identity then gives $\norm w^2=\norm{Jw}^2=0$''. Its Theorem~1.1 (\cref{thm:defect}) rests on the Helton--Vinnikov
+theorem, so in the paper the classification depends on it.
+
+The library's proof uses neither the defect nor the shear. The case of parallel output lines is
+settled by variance additivity (\cref{lem:split-trajectory}, \decl{variance_velocity_add}), which
+yields $u=a\one$ and $v=b\one$ directly; in the other case the constants $a$ and $b$ come out of
+the collapse values. Since both cases produce the translation speeds themselves, nothing has to
+be recentered, and eq.~(42) has no counterpart in the library. As a consequence, the split
+classification rests only on Walsh's theorem (through the moment identities, which concern the
+sorted real roots), Fujie's theorem (through \cref{lem:split-collision} and the simplicity of the output), and the
+covariance of $\ffc$; no determinantal representation and no Helton--Vinnikov theorem is
+involved, and \file{FiniteFreeCurves/Curve/Split.lean} does not import the defect.
+\end{departure}
+
+\begin{example}[Degree two]\label{ex:split-quadratic}
+In degree two the theorem can be checked by hand, with the computation of
+\cref{ex:curve-degree-two}, whose letters we keep: $\alpha=(m_\alpha-a,m_\alpha+a)$ and
+$\beta=(m_\beta-b,m_\beta+b)$ with half-gaps $a,b>0$, and $u=(m_u-r,m_u+r)$, $v=(m_v-s,m_v+s)$.
+There
+\[
+  h_w(x,y,t)=\bigl(x-y(m_\alpha+m_\beta)-t(m_u+m_v)\bigr)^2-Q(y,t),\qquad
+  Q(y,t)=(ay+rt)^2+(by+st)^2 ,
+\]
+and $h_w$ splits exactly when the positive semidefinite binary form $Q$ is the square of a real
+linear form, that is, when its determinant
+\[
+  (a^2+b^2)(r^2+s^2)-(ar+bs)^2=(as-br)^2
+\]
+vanishes (Lagrange's identity). On the other side, $\cen\alpha=(-a,a)$ and $\cen\beta=(-b,b)$,
+so $u=m_u\one+c\,\cen\alpha$ and $v=m_v\one+c\,\cen\beta$ mean $r=ca$ and $s=cb$; since $a>0$, a
+common $c$ exists exactly when $as=br$. The two conditions agree, as \cref{thm:split} asserts;
+the translation speeds of the theorem are the means $m_u,m_v$ of the velocities. In degree two
+the classification is thus the equality case of the Cauchy--Schwarz inequality
+$(ar+bs)^2\le(a^2+b^2)(r^2+s^2)$. When $as\ne br$ the form $Q$ is positive definite, every fiber
+over a nonzero parameter has two distinct real roots, and the curve is a smooth conic. For
+centered inputs and velocities this is the paper's Example~3.1 (\cref{ex:defect-quadratic}),
+where the same condition $as=br$ appears as the vanishing of the defect.
+\end{example}

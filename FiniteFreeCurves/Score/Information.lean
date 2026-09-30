@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 # Fisher information, entropy, and entropy power
 
 For a root vector `α : Fin n → ℝ` with pairwise distinct coordinates the paper's equations
-(1)–(2) define (book §4.2.1)
+(1)–(2) define (book, ch. 7)
 
   `Φₙ(P_α) = 4 / (n (n-1)²) · ‖s(α)‖²`,
   `χₙ(P_α) = (n (n-1))⁻¹ · ∑_{i ≠ j} log |αᵢ - αⱼ|`,
@@ -28,7 +28,7 @@ roots by `Φₙ = +∞`, `χₙ = -∞`, so that `1/Φₙ = 0` and `𝒩ₙ = 0`
 the unit-variance Hermite polynomial have Fisher information `1` (`Score/HermiteRoots.lean`).
 
 There is no `+∞` in `ℝ`, and `Real.log 0 = 0`, so the extension to repeated roots is made as
-follows (book §4.2.1):
+follows:
 
 * `fisherInfo α` and `entropy α` are defined by the formulas above for every `α` and are
   meaningful only for injective `α`; their theorems carry that hypothesis;

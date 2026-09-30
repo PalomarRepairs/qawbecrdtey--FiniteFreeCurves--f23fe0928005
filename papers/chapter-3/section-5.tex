@@ -1,0 +1,86 @@
+\section{Smooth dependence of simple roots}\label{sec:poly-smooth}
+
+The central object of the paper is the Jacobian $J=D\Omega(\alpha,\beta)$ of the root map, the
+derivative of the ordered roots of $P_\alpha\ffc P_\beta$ with respect to $(\alpha,\beta)$. For this
+derivative to exist, the ordered roots of a polynomial must depend differentiably on its
+coefficients, and the paper justifies this in one sentence \paper{Section~2}: ``Wherever the output
+is simple, the implicit-function theorem makes its roots analytic functions of the input
+coefficients.'' This section proves that sentence, for an arbitrary family of real polynomials.
+
+Simplicity cannot be dispensed with. The roots of $x^2-y$ are $\pm\sqrt y$: at $y=0$, where the
+two roots collide, they are not differentiable functions of $y$, and for $y<0$ they are not even
+real. Away from collisions, however, each root moves smoothly, and its velocity has a simple
+formula. Differentiating the identity $P_y(\gamma(y))=0$ along a smooth curve of roots gives
+$\partial_yP_y(\gamma)+P_y'(\gamma)\,\partial_y\gamma=0$, that is,
+\begin{equation}\label{eq:poly-velocity}
+  \partial_y\gamma=-\frac{\partial_yP_y(\gamma)}{P_y'(\gamma)} ,
+\end{equation}
+where $\partial_yP_y$ is the derivative of the polynomial with respect to the parameter, evaluated
+at the root, and $P_y'$ is its derivative in $x$. The denominator is nonzero exactly at a simple
+root. The implicit function theorem turns this formal computation into a theorem.
+
+\begin{background}{The implicit function theorem}
+Let $E$, $F$, $G$ be real Banach spaces, that is, complete normed vector spaces (for instance
+$\R^m$, $\R^k$, $\R^k$), let
+$f\colon E\times F\to G$ be $C^k$ near a point $(y_0,x_0)$ with $k\ge1$, and suppose that
+$f(y_0,x_0)=0$ and that the partial derivative $\partial_xf(y_0,x_0)\colon F\to G$ is an
+invertible continuous linear map. Then there are a neighborhood $U$ of $y_0$ and a $C^k$ map
+$\psi\colon U\to F$ with $\psi(y_0)=x_0$ and $f(y,\psi(y))=0$ for $y\in U$, and near $(y_0,x_0)$
+these are the only solutions of $f=0$. Its derivative is
+$D\psi(y_0)=-\partial_xf(y_0,x_0)^{-1}\circ\partial_yf(y_0,x_0)$.
+See \cite[Chapter~9]{Rud76} for the finite-dimensional statement and \cite{KP02} for its many
+variants. The same holds with ``$C^k$'' replaced by ``$C^\infty$'' or by ``real analytic'', that is,
+locally the sum of a convergent power series (Mathlib's smoothness class $\omega$). Mathlib's version, \decl{ContDiffAt.implicitFunction} in
+the file \lean{Mathlib/Analysis/Calculus/ImplicitContDiff.lean}, is stated for Banach spaces over
+$\R$ or $\C$ and every smoothness class $k\ne0$ in \lean{ℕ∞ω}, the type whose elements
+are the natural numbers, $\infty$ (smooth) and $\omega$ (analytic).
+\end{background}
+
+We apply the theorem in two steps: first to one simple root (\cref{ssec:poly-one-root}), then to
+all roots at once, where a counting argument shows that the $n$ continued roots are \emph{all} the
+roots and are still in increasing order (\cref{ssec:poly-all-roots}).
+
+\input{chapter-3/section-5/subsection-1}
+\input{chapter-3/section-5/subsection-2}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+\item \emph{Real-rooted} is Mathlib's \decl{Polynomial.Splits} over $\R$ (\decl{RealRooted}), with
+  the count $\#\operatorname{roots}(p)=\deg p$ as its working form; \emph{simple-rooted}
+  (\decl{SimpleRooted}) adds a repetition-free multiset of roots, equivalently multiplicities at
+  most one, or $\deg p$ distinct real roots (\cref{sec:poly-realrooted},
+  \file{FiniteFreeCurves/Polynomial/RealRooted.lean}).
+\item $P_\alpha=\prod_i(x-\alpha_i)$ (\decl{rootPoly}) is monic of degree $n$ over any commutative
+  ring, with roots the coordinates of $\alpha$; the sorted root vector $\lambda(p)$
+  (\decl{sortedRoots}) inverts it: monic real-rooted polynomials of degree $n$ correspond to
+  nondecreasing vectors, simple-rooted ones to strictly increasing vectors (\cref{thm:poly-dictionary},
+  \file{FiniteFreeCurves/Polynomial/RootVector.lean}).
+\item Mean and centering are Mathlib's \texttt{𝔼} and \decl{Fintype.balance}; the variance
+  (\decl{variance}, the paper's eq.~(21)) vanishes exactly on constant vectors; the Euclidean
+  length is \decl{euclidNorm}, because Lean's norm on \lean{Fin n → ℝ} is the supremum norm
+  (\cref{sec:poly-statistics}, \file{FiniteFreeCurves/Polynomial/Statistics.lean}).
+\item Translation and dilation are Mathlib's \decl{Polynomial.taylor} and
+  \decl{Polynomial.scaleRoots}; $\operatorname{scaleRoots}(P_\alpha,c)=P_{c\alpha}$ for every $c$
+  (\cref{ssec:poly-affine}, \file{FiniteFreeCurves/Polynomial/Affine.lean}).
+\item Derivatives of real-rooted polynomials are real-rooted, of simple-rooted ones simple-rooted,
+  and multiple roots of derivatives are inherited (\cref{thm:poly-rolle},
+  \file{FiniteFreeCurves/Polynomial/Rolle.lean}).
+\item At a simple-rooted member of a family with $C^k$ coefficients and constant degree, the sorted
+  roots are $C^k$ (analytic for $k=\omega$), with velocities $-\partial P(\gamma_i)/P'(\gamma_i)$
+  (\cref{thm:poly-smooth-roots}, \file{FiniteFreeCurves/Polynomial/SmoothRoots.lean} and
+  \file{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean}).
+\end{itemize}
+
+\begin{exercise}\label{ex:poly-exercise-vieta}
+Let $\alpha\in\R^n$ with $n\ge2$. Using \cref{prop:poly-vieta,prop:poly-variance}, show that the
+coefficients $P_\alpha=x^n+c_{n-1}x^{n-1}+c_{n-2}x^{n-2}+\dots$ determine the mean and the
+variance: $\mean\alpha=-c_{n-1}/n$ and $\Var(\alpha)=\frac{n-1}{n^2}c_{n-1}^2-\frac2nc_{n-2}$.
+\end{exercise}
+
+\begin{exercise}\label{ex:poly-exercise-velocity}
+For the family $P_t=x^3-3x+t$ of \cref{ex:poly-smooth-cubic}, verify directly from
+\eqref{eq:poly-velocity} and \cref{lem:poly-derivative-rootpoly} that the velocities of the three
+roots always sum to $0$, for every $t\in(-2,2)$. Which coefficient of $P_t$ explains this?
+\end{exercise}

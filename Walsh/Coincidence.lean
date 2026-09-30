@@ -12,10 +12,10 @@ import Mathlib.Tactic.Ring
 /-!
 # The coincidence theorem for `⊞[n]` on half-planes
 
-Walsh's coincidence theorem in the form the proof of Walsh's theorem needs (book, chapter on
-Walsh's theorem, §"The coincidence theorem"): if the root vector `α ∈ ℂⁿ` lies in an open
-half-plane `H`, `q` has degree `≤ n`, and `x` is a root of `P_α ⊞[n] q`, then `x - ζ` is a root
-of `q` for some `ζ ∈ H`; that is, the roots of `P_α ⊞[n] q` lie in `H + roots(q)`.
+Walsh's coincidence theorem in the form the proof of Walsh's theorem needs (book, ch. 5): if the
+root vector `α ∈ ℂⁿ` lies in an open half-plane `H`, `q` has degree `≤ n`, and `x` is a root of
+`P_α ⊞[n] q`, then `x - ζ` is a root of `q` for some `ζ ∈ H`; that is, the roots of `P_α ⊞[n] q` lie
+in `H + roots(q)`.
 
 The proof is the two-line reduction to the Grace–Walsh–Szegő theorem of
 `Walsh/Polarization.lean`. The function `P ↦ (P ⊞[n] q)(x)` is a linear functional of `P` of
@@ -27,9 +27,8 @@ degree `≤ n`, and by the differential-operator form of the convolution
 the polynomial `ζ ↦ q(x - ζ)` (`eval_conv_eq_pair`, `eval_shiftPoly`). Grace–Walsh–Szegő
 turns `pair n g P_α` into `g(ζ) = q(x - ζ)` for some `ζ ∈ H`.
 
-The book describes this step through the permutation formula (paper Lemma 2.1); the formal proof
-does not need it, because the pairing form of `(P_z ⊞[n] q)(x)` already exhibits it as a
-symmetric multi-affine function of `z`.
+The permutation formula (paper Lemma 2.1) is not needed for this step, because the pairing form
+already exhibits `(P_z ⊞[n] q)(x)` as a symmetric multi-affine function of `z`.
 -/
 
 open Polynomial Finset FiniteFree

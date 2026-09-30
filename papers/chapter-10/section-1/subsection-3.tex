@@ -1,101 +1,110 @@
-\subsection{Root convergence and analytic branches}\label{ssec:tangent-roots}
+\subsection{Forms as families of polynomials}\label{ssec:curve-families}
 
-The second half of Theorem~6.1 turns the identity into statements about roots.
-
-\begin{theorem}[Paper Theorem 6.1, eq.~(73)]\label{thm:tangent-branches}
-If the roots $\lambda_1<\dots<\lambda_r$ of $Q$ are distinct, the corresponding output roots
-admit smooth (indeed real analytic) branches $x_1(\varepsilon),\dots,x_r(\varepsilon)$ through
-$\varepsilon=0$ with
+Mathlib has polynomials in several variables (\lean{MvPolynomial (Fin 3) ℝ}) and a predicate
+\decl{MvPolynomial.IsHomogeneous}, so a ternary form could be represented literally. The library
+does something else, for a reason that is visible in every argument of the paper: a ternary form
+is never used as a polynomial in three variables. It is always evaluated at a real parameter
+$(y,t)$, and the resulting fiber is treated as a polynomial in $x$ --- its real roots are counted,
+sorted, differentiated, convolved, or compared with a characteristic polynomial. All of this is
+the theory of univariate polynomials \lean{ℝ[X]}, which Mathlib and the library develop in depth.
+So a ternary form is represented by its \emph{family of fibers}
 \[
-  x_j(\varepsilon)=a+b+\varepsilon\lambda_j+O(\varepsilon^2),\qquad1\le j\le r,
+  h\colon\R\to\R\to\R[X],\qquad (y,t)\longmapsto h(\,\cdot\,,y,t),
 \]
-increasingly ordered for $\varepsilon>0$ and decreasingly ordered for $\varepsilon<0$.
-\end{theorem}
+and the properties of a form become properties of the family.
+
+\begin{definition}[Monic ternary form]\label{def:curve-ternary}
+A family $h\colon\R\to\R\to\R[X]$ is a \term{monic ternary form} of degree $n$ if every fiber
+$h(\cdot\,,y,t)$ is monic of degree $n$ and, for every $m$, the coefficient of $x^m$ in
+$h(\cdot\,,y,t)$ is $P_m(y,t)$ for a homogeneous polynomial $P_m\in\R[y,t]$ of degree $n-m$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/TernaryForm.lean}
+structure IsMonicTernaryForm (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop where
+  /-- Every fiber is monic. -/
+  monic : ∀ y t, (h y t).Monic
+  /-- Every fiber has degree `n`. -/
+  natDegree : ∀ y t, (h y t).natDegree = n
+  /-- The coefficient of `Xᵐ` is a homogeneous polynomial of degree `n - m` in `(y, t)`. -/
+  homogeneous : ∀ m, ∃ P : MvPolynomial (Fin 2) ℝ, P.IsHomogeneous (n - m) ∧
+    ∀ y t, (h y t).coeff m = MvPolynomial.eval ![y, t] P
+\end{leanexcerpt}
+
+A \lean{structure} with values in \lean{Prop} is a conjunction with named components: a proof
+\lean{hform : IsMonicTernaryForm n h} provides \lean{hform.monic}, \lean{hform.natDegree} and
+\lean{hform.homogeneous}. The witness $P_m$ is a polynomial in two variables indexed by
+\lean{Fin 2}, evaluated at the point \lean{![y, t]}, the vector with entries $y$ and $t$. Two
+details of the third field deserve comment.
+\begin{itemize}
+  \item It is asked for \emph{every} $m$, not only for $m\le n$. For $m>n$ the coefficient is $0$
+    (the fiber has degree $n$), the zero polynomial is homogeneous of every degree, and $n-m$ is
+    $0$ in $\N$ by truncated subtraction (\cref{sec:lean-junk}); so the field costs nothing
+    there, and a proof that uses it can choose the witnesses $P_m$ as a function of $m$ without a
+    side condition.
+  \item Mathematically, the definition says exactly that $h$ comes from a ternary form of
+    degree $n$ with $h(1,0,0)=1$: given such a form, write it as in
+    \eqref{eq:curve-coefficients} and take the fibers; given the family, the polynomial
+    $\sum_m P_m(y,t)x^m$ is such a form, and its fibers are the given ones. (The $P_m$ are
+    unique, because a polynomial that vanishes on $\R^2$ is zero.)
+\end{itemize}
+
+\begin{example}\label{ex:curve-lorentz-family}
+The Lorentz form is the family $h(\cdot\,,y,t)=X^2-(y^2+t^2)$. It is a monic ternary form of
+degree~$2$ with $P_2=1$, $P_1=0$, $P_0=-(y^2+t^2)$, homogeneous of degrees $0$, $1$ (every degree,
+being zero) and $2$; the witnesses for $m\ge3$ are~$0$.
+\end{example}
+
+Hyperbolicity in the $x$-direction (\cref{def:curve-hyperbolic}) is a property of the fibers alone:
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/TernaryForm.lean}
+def HyperbolicFamily (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  (∀ y t, (h y t).Monic) ∧ (∀ y t, RealRooted (h y t))
+-- ⋯
+theorem IsMonicTernaryForm.hyperbolicFamily {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) : HyperbolicFamily h :=
+\end{leanexcerpt}
+
+Here \decl{RealRooted} is the library's name for ``all complex roots are real'', that is,
+Mathlib's \decl{Polynomial.Splits} over $\R$ (\cref{def:poly-realrooted}); the implicit degree
+\lean{n} is a \lean{variable} of the file. \decl{HyperbolicFamily} asks for no homogeneity, and
+the Helton--Vinnikov theorem is accordingly stated with the two hypotheses
+\lean{IsMonicTernaryForm n h} and \lean{∀ y t, RealRooted (h y t)} (\cref{sec:curve-hv}).
+
+The consequence of homogeneity that the library uses most is the following reformulation of
+\eqref{eq:curve-homogeneous}: scaling the parameter scales the roots. Recall that Mathlib's
+\decl{Polynomial.scaleRoots} is defined by $(p.\mathrm{scaleRoots}\,c)_m=p_m\,c^{\deg p-m}$; for
+$c\ne0$ it equals $c^{\deg p}p(x/c)$, whose roots are those of $p$ multiplied by $c$, and for $c=0$
+and monic $p$ it is $x^{\deg p}$ (\cref{sec:poly-statistics}).
+
+\begin{proposition}\label{prop:curve-scaleRoots}
+If $h$ is a monic ternary form of degree $n$, then $h(\cdot\,,cy,ct)=h(\cdot\,,y,t).\mathrm{scaleRoots}\,c$
+for all $c,y,t\in\R$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/TernaryForm.lean}
+theorem IsMonicTernaryForm.scaleRoots {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (c y t : ℝ) : h (c * y) (c * t) = (h y t).scaleRoots c := by
+\end{leanexcerpt}
 
 \begin{proof}
-Apply the implicit function theorem to the rescaled family of \cref{thm:tangent-identity} at
-$(\lambda_j,0)$: its value there is $\ctan Q$, whose derivative at $\lambda_j$ is
-$\ctan Q'(\lambda_j)\ne0$, so there is a real analytic $z_j(\varepsilon)$ with
-$z_j(0)=\lambda_j$ vanishing on the family, and $x_j(\varepsilon)=a+b+\varepsilon z_j(\varepsilon)$
-is a root of $h_{\varepsilon}$. The differences
-$x_j-x_i=\varepsilon(\lambda_j-\lambda_i)+O(\varepsilon^2)$ give the ordering.
+Compare the coefficients of $x^m$. On the left it is $P_m(cy,ct)=c^{n-m}P_m(y,t)$, because $P_m$
+is homogeneous of degree $n-m$; on the right it is $P_m(y,t)\,c^{n-m}$ by the definition of
+\lean{scaleRoots}, since the fiber has degree $n$. For $m>n$ both are $0$.
 \end{proof}
 
-The paper also proves, via Rouch\'e's theorem, that \emph{without} assuming $Q$ simple the $r$
-output roots approaching $a+b$ converge as a multiset to the roots of $Q$. This is deferred
-(\cref{ssec:intro-scope}): all applications in the paper concern curves through a simple base
-pair, where every tangent polynomial is simple by \cref{lem:tangent-simple}, and in that case the
-branches at all the clusters together give $n$ distinct roots for small $\varepsilon\ne0$, hence
-all roots of $h_{\varepsilon}$. No topology of root sets is needed.
+No hypothesis $c\ne0$ is needed: at $c=0$ both sides are $x^n$. For the Lorentz family the
+statement reads $X^2-c^2(y^2+t^2)=(X^2-(y^2+t^2)).\mathrm{scaleRoots}\,c$.
 
-What is formalized is the whole configuration at once, for \emph{all} the clusters of $h_0$
-together, because that is what the discriminant and the information of \cref{sec:tangent-info}
-read. The Lean object is a predicate \lean{IsBranchData} on a family of $n$ functions
-$x_i:\R\to\R$ and a velocity vector $\lambda$: each $x_i$ is analytic at $0$, starts at the
-$i$-th root of $h_0$, has velocity $\lambda_i$, two branches leaving the same root have
-different velocities, and for small $\varepsilon\ne0$ the $x_i(\varepsilon)$ are exactly the
-roots of $h_{\varepsilon}$.
-
-Three points of the construction deserve mention.
-
-\emph{Two different continuations.} A root of $h_0$ of multiplicity one is a simple root of a
-family of constant degree $n$, and the implicit function theorem applies to $h_{\varepsilon}$
-itself. A root of multiplicity $\rho\ge2$ is not simple, and the $\rho$ roots leaving it move at
-speed $1/\varepsilon$; the right family is the rescaled one, whose degree at $\varepsilon\ne0$ is
-$n$ but at $\varepsilon=0$ is only $\rho$. The degree \emph{drops}, so the smooth-roots theorem
-of Milestone~\ms{ms:roots-smooth} --- which asks for a constant degree, precisely so that $n$
-continued roots can be seen to exhaust the roots --- does not apply, and the branches are
-continued one at a time. That one-root continuation is a general fact about polynomials and is
-in \file{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean}, where the smooth-roots
-theorem now also takes it from.
-
-\emph{Indexing.} The $\rho$ branches leaving a cluster must be matched injectively with the
-$\rho$ indices $i$ with $\gamma_i=c$. The matching is the rank of $i$ inside its cluster,
-$\#\{j:j<i,\ \gamma_j=\gamma_i\}$, which is $<\rho$ and injective on each cluster because
-$\gamma$ is sorted. The input atom pair producing $c$ is chosen as a function of the
-\emph{value} $c$ and not of the index $i$, so two indices of one cluster get the same tangent
-polynomial; this is why the paper's uniqueness argument for the atom pair (the first paragraph of
-its Section~6.2) is needed nowhere in the formalization.
-
-\emph{No $z_i$ in the conclusion.} The consumers never need $x_i(\varepsilon)=\gamma_i+\varepsilon
-z_i(\varepsilon)$ with $z_i$ smooth; what they need is the limit of
-$(x_i(\varepsilon)-x_j(\varepsilon))/\varepsilon$ inside a cluster, which is the difference
-quotient of $x_i-x_j$ at $0$ and is given by the derivative. Producing such a $z_i$ for a
-\emph{singleton} cluster would need Hadamard's lemma, and a singleton cluster has no pair of
-branches to compare, so the question does not arise.
-
-\begin{milestone}[label=ms:thm61-branches]{Theorem 6.1, branches}{FiniteFreeCurves/Tangent/Branches.lean}
-\begin{lstlisting}
-/-- A simple root of a polynomial family continues smoothly (in `ToMathlib/`). -/
-theorem Polynomial.exists_contDiffAt_isRoot (hk : k ≠ 0)
-    (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀) (hdeg : ∀ y, (P y).natDegree ≤ d)
-    (hroot : (P y₀).IsRoot x₀) (hderiv : ¬ (derivative (P y₀)).IsRoot x₀) :
-    ∃ ψ : E → ℝ, ψ y₀ = x₀ ∧ ContDiffAt ℝ k ψ y₀ ∧
-      HasFDerivAt ψ (-((derivative (P y₀)).eval x₀)⁻¹ •
-        fderiv ℝ (fun y ↦ (P y).eval x₀) y₀) y₀ ∧
-      ∀ᶠ y in 𝓝 y₀, (P y).IsRoot (ψ y)
-
-/-- Paper eq. (73): the branch data of a collision. -/
-structure IsBranchData (α β u v : Fin n → ℝ) (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ) : Prop where
-  contDiffAt : ∀ i, ContDiffAt ℝ ω (x i) 0
-  apply_zero : ∀ i, x i 0 = sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
-  hasDerivAt : ∀ i, HasDerivAt (x i) (lam i) 0
-  slope_ne : ∀ i j, i ≠ j → sortedRoots n (rootPoly α ⊞[n] rootPoly β) i =
-    sortedRoots n (rootPoly α ⊞[n] rootPoly β) j → lam i ≠ lam j
-  eventually_rootPoly : ∀ᶠ ε in 𝓝[≠] (0 : ℝ),
-    rootPoly (fun i ↦ x i ε) = rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)
-
-theorem exists_isBranchData (hQ : ∀ a b : ℝ, SimpleRooted (tangentPoly α β u v a b)) :
-    ∃ (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ), IsBranchData α β u v x lam
-
-/-- The form every application uses: one simple fiber suffices. -/
-theorem exists_isBranchData_of_simpleRooted {ε₀ : ℝ}
-    (h : SimpleRooted (rootPoly (α + ε₀ • u) ⊞[n] rootPoly (β + ε₀ • v))) :
-    ∃ (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ), IsBranchData α β u v x lam
-\end{lstlisting}
-\deps{Milestones~\ms{ms:thm61-identity}, \ms{ms:lemma62}, \ms{ms:conv-atoms}.}\\
-\statusdone{\lean{IsBranchData}, \lean{exists_isBranchData} and
-\lean{exists_isBranchData_of_simpleRooted} in
-\file{FiniteFreeCurves/Tangent/Branches.lean}, unconditional (\lean{#print axioms} reports no
-\lean{sorryAx})}{records/20260921_033602}
-\end{milestone}
+\begin{departure}[label=dep:curve-families]{Ternary forms as families of fibers}
+The paper's ternary forms --- the universal polynomial $\mathcal F_n(x,\zeta,\eta)$ in $2n+1$
+variables, the curve polynomial $h_w\in\R[x,y,t]$ and the determinants $\det(xI-yA-tB)$ --- are
+polynomials in several variables. The library represents a form by the family of its fibers,
+$h\colon\R\to\R\to\R[X]$, with homogeneity and monicity in $x$ packaged as
+\decl{IsMonicTernaryForm} and hyperbolicity as \decl{HyperbolicFamily}. The universal polynomial
+$\mathcal F_n$ is not a separate object; its restrictions to planes are the families
+$(y,t)\mapsto P_{y\alpha+tu}\ffc P_{y\beta+tv}$ of \cref{def:curve-hw}. A determinantal
+representation is the predicate \decl{Represents} (\cref{def:curve-represents}), and ``$h$ is a
+product of real linear forms'' is \decl{SplitsIntoLines} (\cref{def:curve-split}). The two
+descriptions of a form are equivalent, as explained after the excerpt above, so no statement of
+the paper changes its meaning.
+\end{departure}

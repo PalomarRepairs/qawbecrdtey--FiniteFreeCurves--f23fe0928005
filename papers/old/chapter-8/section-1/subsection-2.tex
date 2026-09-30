@@ -1,0 +1,65 @@
+\subsection{Proposition 4.1: equality in the weighted score contraction}\label{ssec:eq-prop41}
+
+\begin{proposition}[Paper Proposition 4.1]\label{prop:weighted-eq}
+Let $a,b>0$ and let $\alpha,\beta$ be simple. Equality holds in \eqref{eq:38} if and only if, up
+to independent translations,
+\[
+  P_{\alpha}=H_{n,\tau_{\alpha}},\qquad P_{\beta}=H_{n,\tau_{\beta}},\qquad
+  \frac{\tau_{\alpha}}a=\frac{\tau_{\beta}}b .
+\]
+\end{proposition}
+
+\begin{proof}
+Assume equality. With $w=a\score(\alpha)\oplus b\score(\beta)\in\Vsp$, score transport says
+equality in \eqref{eq:38} is $\norm{Jw}=\norm w$, so \cref{cor:unit-direction} gives a scalar
+$\rho$ with
+\begin{equation}\label{eq:50}
+  a\,\score(\alpha)=\rho\,\cen\alpha,\qquad b\,\score(\beta)=\rho\,\cen\beta .
+\end{equation}
+Pairing the first equation with $\cen\alpha$ and using \cref{lem:radial} gives
+$a\binom n2=\rho\norm{\cen\alpha}^2$, so $\rho>0$; put $c_{\alpha}=\rho/a>0$ and
+$c_{\beta}=\rho/b>0$. Both scores are then radial, so \cref{ssec:eq-hermite} makes $\alpha$ and
+$\beta$ Hermite root vectors of parameters $\tau_{\alpha}=(2c_{\alpha})^{-1}=a/(2\rho)$ and
+$\tau_{\beta}=b/(2\rho)$, and $\tau_{\alpha}/a=1/(2\rho)=\tau_{\beta}/b$.
+
+Conversely, if $\tau_{\alpha}/a=\tau_{\beta}/b$, put $\rho=a/(2\tau_{\alpha})=b/(2\tau_{\beta})$.
+The radial score identity gives $a\score(\alpha)\oplus b\score(\beta)=\rho(\cen\alpha\oplus\cen\beta)$,
+which \cref{cor:unit-direction} says is norm-preserving; with score transport this is equality
+in \eqref{eq:38}.
+\end{proof}
+
+\begin{milestone}[label=ms:prop41]{Proposition 4.1}{FiniteFreeCurves/Equality/WeightedScore.lean}
+\begin{lstlisting}
+/-- Paper eq. (50)–(51): if `a s(α) = ρ α°` with `a > 0`, then `ρ > 0`. -/
+theorem pos_of_smul_score_eq_smul_balance {a ρ : ℝ} (ha : 0 < a) (hn : 2 ≤ n)
+    (hα : Function.Injective α) (h : a • score α = ρ • Fintype.balance α) : 0 < ρ
+
+/-- Paper Proposition 4.1. -/
+theorem weighted_score_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (a + b) ^ 2 * ∑ i, score (rootMap α β) i ^ 2 =
+        a ^ 2 * ∑ i, score α i ^ 2 + b ^ 2 * ∑ i, score β i ^ 2 ↔
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb ∧
+        τa / a = τb / b
+\end{lstlisting}
+\deps{Milestones~\ms{ms:hermite-vector}, \ms{ms:transport}, \ms{ms:cor13}.}\\
+\statusdone{all of it, and unconditional since \file{records/20260921_131407} (H6): the
+geometric input \lean{sum_sq_jacobian_eq_iff} (\ms{ms:cor13}) now rests on the Hermitian
+Helton--Vinnikov theorem, which is proved}{records/20260921_003521}
+\end{milestone}
+
+\begin{leannote}
+The Lean proof is short because both halves of the translation are already available: the
+geometric input is \lean{sum_sq_jacobian_eq_iff} and the analytic one is
+\cref{ssec:eq-hermite}. What it does itself is the bookkeeping between the two. Score transport
+(\lean{jacobian_score}) rewrites the Jacobian of the weighted score vector as
+$(a+b)\score(\gamma)$, which turns the norm equality of \cref{cor:unit-direction} into the
+displayed equality of squared score norms, and the membership $w\in\Vsp$ is
+\lean{score_mem_separatelyCentered}.
+
+\lean{pos_of_smul_score_eq_smul_balance} is stated separately because it is the only part of the
+argument that is unconditional, and because it is where $n\ge2$ is used: it needs
+$\binom n2>0$ and $\cen\alpha\ne0$ (\lean{balance_ne_zero_of_injective}). This is the sole
+hypothesis on $n$ in \cref{ssec:eq-prop41,ssec:eq-stam}, and it is genuine --- in degree
+$n\le1$ every root vector is a Hermite root vector, and both sides of the equality are $0$.
+\end{leannote}

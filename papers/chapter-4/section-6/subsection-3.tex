@@ -1,0 +1,73 @@
+\subsection{Walsh's theorem and Fujie's atom theorem}\label{ssec:conv-external}
+
+Everything so far is algebra, valid over any field of characteristic zero. Two facts about
+$\ffc$ are genuinely about the real line, and the paper takes both from the literature. The
+formalization proves both, each in a subproject of its own with a single interface statement
+(\cref{sec:lean-layout}); their proofs are the subject of \cref{ch:walsh,ch:fujie}. Here we state
+them and say what the rest of the book uses them for.
+
+\paragraph{Walsh's theorem.} It is the first fact the paper records about $\ffc$.
+
+\begin{center}
+\begin{minipage}{0.92\textwidth}
+\emph{Walsh's theorem} (\cref{thm:walsh}; \cite{Wal22}, \cite{MSS22}). If $p,q\in\R[x]$ are
+real-rooted of degree $n$, then $p\ffc q$ is real-rooted.
+\end{minipage}
+\end{center}
+
+\noindent The library states it as \decl{RealRooted.conv}, with the hypotheses
+\lean{RealRooted p}, \lean{RealRooted q}, \lean{p.natDegree = n}, \lean{q.natDegree = n}. The
+paper's standing assumption that the inputs are monic is not needed: a nonzero constant factor
+changes neither the roots of an input nor, by bilinearity, the convolution beyond the same factor.
+Real-rootedness of the inputs \emph{is} needed: $(x^2+1)\ffc[2](x^2+1)=x^2+2$ by \eqref{eq:conv-two}.
+
+The rest of the book uses Walsh's theorem in two ways.
+\begin{itemize}[leftmargin=1.5em]
+\item For root vectors, $P_\alpha\ffc P_\beta$ is real-rooted, hence equal to $P_\gamma$ for its sorted
+  root vector $\gamma=\lambda(P_\alpha\ffc P_\beta)$ (\cref{cor:walsh-rootpoly}). This is what makes
+  the root map $\Omega(\alpha,\beta)=\gamma$ of \cref{ch:rootmap} a map $\R^n\times\R^n\to\R^n$ with
+  $n$ honest roots, and it discharges the hypothesis \lean{hr} of the moment identities of
+  \cref{ssec:conv-moments,ssec:conv-third}.
+\item Applied to the root vectors $y\alpha+tu$ and $y\beta+tv$, it says that the ternary form
+  $h_w(x,y,t)$ of the paper has only real roots in $x$ for all real $(y,t)$: the finite free curve
+  is hyperbolic (\cref{ch:curve}). This is the hypothesis under which the Helton--Vinnikov theorem
+  applies.
+\end{itemize}
+
+\paragraph{Fujie's atom theorem.} Part~(i), \cref{thm:conv-mult-add}, locates roots of the output
+that are forced by repeated roots of the inputs. Part~(ii) says that there are no others among the
+repeated roots.
+
+\begin{center}
+\begin{minipage}{0.92\textwidth}
+\emph{Fujie's atom theorem, part~(ii)} (\cref{thm:fujie}; \cite[Proposition~3.8]{Fuj26}). Let
+$p,q\in\R[x]$ be real-rooted of degree $n$, and let $c$ be a root of $p\ffc q$ of multiplicity
+$r\ge2$. Then $c=a+b$, where $a$ is a root of $p$ and $b$ a root of $q$ whose multiplicities $m$
+and $k$ satisfy $m+k=n+r$.
+\end{minipage}
+\end{center}
+
+\noindent The library states it as \decl{exists_atom_of_two_le_rootMultiplicity_conv}, again
+without monicity. The count $m+k=n+r$ is exact: the proof in \cref{ch:fujie} produces $m+k\ge n+r$,
+and \cref{thm:conv-mult-add} upgrades it to equality. Together, the two parts say that the
+repeated roots of $p\ffc q$ are exactly the sums $a+b$ of input roots with $m+k\ge n+2$, and that
+all other roots of $p\ffc q$ are simple.
+
+Here real-rootedness of the inputs is essential, although part~(i) does not need it. For
+example, by \eqref{eq:conv-two},
+\[
+  (x^2+1)\ffc[2](x^2-1)=x^2,
+\]
+which has the double root $0$; but the complex roots of the inputs are $\pm i$ and $\pm1$, and no
+sum of one of each is $0$. The paper recalls Fujie's theorem without repeating the hypothesis that
+the inputs are real-rooted, which it has fixed at the start of its Section~2 for the whole
+section; \cref{err:fujie-realrooted} discusses this in detail.
+
+The rest of the book uses part~(ii) mainly through one consequence (\cref{cor:fujie-simple}):
+\emph{if one input is simple-rooted and the other real-rooted, the output is simple-rooted.}
+Indeed, a repeated output root would need $m+k=n+r\ge n+2$ with $m\le1$ and $k\le n$. This is
+what makes the root map smooth near pairs in which one input has repeated roots
+(\cref{ssec:conv-smooth}); it is used again in the split classification (\cref{ch:split}), the
+positivity of the one-sided Jacobian (\cref{ch:contraction}), and the analysis of collisions
+(\cref{ch:tangent,ch:geometry}), sometimes in the form that counts the sizes of blocks of equal
+input roots (\cref{cor:fujie-blocks}).

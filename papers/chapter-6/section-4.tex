@@ -1,0 +1,55 @@
+\section{The interface and what the rest of the book uses}\label{sec:fujie-interface}
+
+Like Walsh's theorem, Fujie's theorem is proved in a library of its own, \file{Fujie/}, and enters
+the main library through a single statement. This section describes that interface and lists the
+places where the theorem is used.
+
+\input{chapter-6/section-4/subsection-1}
+\input{chapter-6/section-4/subsection-2}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}[leftmargin=2em]
+\item Fujie's atom theorem (\cref{thm:fujie}): for real-rooted $p,q$ of degree $n$, a root $a$ of
+  $p$ and a root $b$ of $q$ with $m+k\ge n$ give a root $a+b$ of $p\ffc q$ of multiplicity exactly
+  $m+k-n$ (part~(i), \decl{rootMultiplicity_conv_add}, over any field of characteristic zero and
+  without real-rootedness), and every root of multiplicity $r\ge2$ arises in this way with
+  $m+k=n+r$ (part~(ii), \decl{exists_atom_of_two_le_rootMultiplicity_conv}, which needs
+  real-rootedness).
+\item The paper's recalled form of the theorem leaves real-rootedness implicit
+  (\cref{err:fujie-realrooted}: $(x^2+1)\ffc[2](x^2-1)=x^2$); its uses leave ``trivial'' undefined
+  and give ``atom'' two senses (\cref{err:fujie-terminology}).
+\item Consequences: a simple input gives a simple output (\cref{cor:fujie-simple},
+  \decl{SimpleRooted.conv_of_left}), and a repeated root of $P_\rho\ffc P_\sigma$ needs two blocks
+  with at least $n+2$ indices (\cref{cor:fujie-blocks},
+  \decl{exists_collision_blocks_of_not_nodup}).
+\item Laguerre's inequality $FF''\le F'^2$ for real-rooted $F$ (\cref{thm:fujie-laguerre},
+  \decl{Fujie.laguerre}) implies that a pencil which stays real-rooted cannot perturb a double
+  root (\cref{lem:fujie-pencil}); with Walsh's theorem, $\varphi(p_{\setminus\gamma})=0$ for every cofactor
+  (\cref{lem:fujie-cofactor}).
+\item The proof of part~(ii): induction on $n$, with the derivative step for multiplicity $\ge3$
+  (\cref{lem:fujie-derivative}) and, for multiplicity two, a descent on the number of distinct
+  roots of $p$ in four cases (\cref{prop:fujie-double}), using the span lemma from Lagrange
+  interpolation (\cref{lem:fujie-span}) and part~(i).
+\item The Fujie library exports only part~(ii); the one consumer,
+  \file{FiniteFreeCurves/Convolution/Atoms.lean}, derives the two consequences.
+\end{itemize}
+
+\begin{exercise}\label{ex:fujie-ex-unique}
+Show that the pair producing an atom is unique: if $a+b=a'+b'$ with $(a,b)\ne(a',b')$, where
+$a,a'$ are roots of $p$ and $b,b'$ roots of $q$, then $\mult_a(p)+\mult_b(q)$ and
+$\mult_{a'}(p)+\mult_{b'}(q)$ cannot both exceed $n$. (Hint: $a\ne a'$ and $b\ne b'$, and the
+multiplicities of distinct roots of $p$ add up to at most $n$.)
+\end{exercise}
+
+\begin{exercise}\label{ex:fujie-ex-laguerre}
+Verify identity \eqref{eq:fujie-laguerre-step}, and use it to show that
+$F'^2-FF''=n\,(x-a)^{2n-2}$ for $F=(x-a)^n$.
+\end{exercise}
+
+\begin{exercise}\label{ex:fujie-ex-deg3}
+Let $p=x^2(x-1)$ and $q=x^2(x+1)$. Compute $p\ffc[3]q$ from the coefficient formula, and check the
+predictions of \cref{thm:fujie} for the four pairs of distinct roots. Why does part~(ii) say nothing
+about the output?
+\end{exercise}

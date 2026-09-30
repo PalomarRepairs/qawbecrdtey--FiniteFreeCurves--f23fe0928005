@@ -1,0 +1,123 @@
+\subsection{Transport along the heat flow}\label{ssec:rootmap-heat}
+
+To compute $J(s(\alpha)\oplus0)$ we need a curve through $(\alpha,\beta)$ with velocity
+$s(\alpha)\oplus0$ along which $\Omega$ is known. The heat flow provides one. We recall the
+facts from \cref{ch:hermite} that we use. There the heat operator $e^{-(\sigma/2)\partial^2}$ is
+the exponential series $\sum_k\frac1{k!}\bigl(-\frac\sigma2\bigr)^k\partial^{2k}$, truncated at
+an index that does not matter on polynomials of degree at most $n$ (\cref{def:hermite-heatop};
+\decl{heatOp}).
+\begin{enumerate}[label=(H\arabic*)]
+  \item For $\deg p\le n$, $p\ffc H_{n,\sigma}=e^{-(\sigma/2)\partial^2}p$
+    (\cref{sec:hermite-semigroup}; \decl{conv_heatPoly}).
+  \item The \emph{heat flow} of a root vector is $L_\sigma\alpha=\lambda\bigl(e^{-(\sigma/2)
+    \partial^2}P_\alpha\bigr)$ (\cref{def:hermite-flow}; \decl{heatFlow}). At $\sigma=0$ the
+    operator is the identity, so $L_0\alpha=\lambda(P_\alpha)$, which is $\alpha$ when $\alpha$
+    is increasing (\decl{heatFlow_zero}).
+  \item If $\alpha$ is simple, then $e^{-(\sigma/2)\partial^2}P_\alpha$ is simple-rooted for all
+    $\sigma$ near $0$ (\decl{eventually_simpleRooted_heatOp}, the smooth-roots theorem applied to
+    the family $\sigma\mapsto e^{-(\sigma/2)\partial^2}P_\alpha$).
+  \item If $\alpha$ is strictly increasing, then $\sigma\mapsto L_\sigma\alpha$ is differentiable
+    at $\sigma=0$ with velocity $s(\alpha)$ (\cref{thm:hermite-flow-velocity};
+    \decl{hasDerivAt_heatFlow}).
+\end{enumerate}
+Fact (H4) is the paper's remark that ``along the polynomial heat flow, each root moves with its
+score as velocity'' \paper{\S1}, derived after eq.~(113) of its Appendix~A. In the notation of
+this chapter its proof is implicit differentiation \eqref{eq:rootmap-implicit} once more: the
+$\sigma$-derivative of $e^{-(\sigma/2)\partial^2}P_\alpha$ at $0$ is $-\frac12P_\alpha''$, so the
+$i$-th root moves with velocity $P_\alpha''(\alpha_i)/2P_\alpha'(\alpha_i)=s(\alpha)_i$
+(\cref{lem:score-ratio}).
+
+The second ingredient is that the heat flow commutes with the convolution. For polynomials this
+is associativity and commutativity: by (H1),
+\[
+  \bigl(e^{-(\sigma/2)\partial^2}P_\alpha\bigr)\ffc P_\beta=(P_\alpha\ffc H_{n,\sigma})\ffc P_\beta
+  =(P_\alpha\ffc P_\beta)\ffc H_{n,\sigma}=e^{-(\sigma/2)\partial^2}(P_\alpha\ffc P_\beta).
+\]
+Read on root vectors, it says that the square of \cref{fig:rootmap-intertwine} commutes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]}]
+  \node (A) at (0,0) {$(\alpha,\beta)$};
+  \node (B) at (6.2,0) {$\gamma=\Omega(\alpha,\beta)$};
+  \node (C) at (0,-2.2) {$(L_\sigma\alpha,\beta)$};
+  \node (D) at (6.2,-2.2) {$\Omega(L_\sigma\alpha,\beta)=L_\sigma\gamma$};
+  \draw[->] (A) -- node[above] {$\Omega$} (B);
+  \draw[->] (C) -- node[above] {$\Omega$} (D);
+  \draw[->] (A) -- node[left,align=right] {heat flow\\of the left input} (C);
+  \draw[->] (B) -- node[right,align=left] {heat flow\\of the output} (D);
+\end{tikzpicture}
+\caption{The root map intertwines the heat flow of the left input with the heat flow of the
+output (\cref{lem:rootmap-intertwine}). On polynomials this is
+$(P_\alpha\ffc H_{n,\sigma})\ffc P_\beta=(P_\alpha\ffc P_\beta)\ffc H_{n,\sigma}$.}
+\label{fig:rootmap-intertwine}
+\end{figure}
+
+\begin{lemma}[Intertwining]\label{lem:rootmap-intertwine}
+Let $\alpha,\beta\in\R^n$ and $\sigma\in\R$, and suppose that $e^{-(\sigma/2)\partial^2}P_\alpha$ is
+simple-rooted. Then $\Omega(L_\sigma\alpha,\beta)=L_\sigma\,\Omega(\alpha,\beta)$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+theorem rootMap_heatFlow_left {α : Fin n → ℝ} {σ : ℝ} (hσ : SimpleRooted (heatOp n σ (rootPoly α)))
+    (β : Fin n → ℝ) : rootMap (heatFlow α σ) β = heatFlow (rootMap α β) σ := by
+\end{leanexcerpt}
+
+\begin{proof}
+The polynomial $e^{-(\sigma/2)\partial^2}P_\alpha$ is monic of degree $n$ and, by hypothesis,
+real-rooted, so it is the root polynomial of its own sorted root vector:
+$P_{L_\sigma\alpha}=e^{-(\sigma/2)\partial^2}P_\alpha$ (\decl{rootPoly_sortedRoots}). With
+$\gamma=\Omega(\alpha,\beta)$, so that $P_\gamma=P_\alpha\ffc P_\beta$, the display above gives
+$P_{L_\sigma\alpha}\ffc P_\beta=e^{-(\sigma/2)\partial^2}P_\gamma$. Applying $\lambda$ to both sides
+gives $\Omega(L_\sigma\alpha,\beta)=L_\sigma\gamma$. The associativity used is
+\cref{thm:conv-assoc} (\decl{conv_assoc}, \decl{conv_comm}).
+\end{proof}
+
+Only the real-rootedness of $e^{-(\sigma/2)\partial^2}P_\alpha$ enters the proof. The hypothesis
+cannot be omitted altogether: for $\sigma<0$ the operator can destroy real-rootedness (it maps
+$x^2$ to $x^2-\sigma$), and then $L_\sigma\alpha$, a vector padded with zeros, no longer describes
+the flowed polynomial. For instance, let $n=2$, $\sigma=-2$, $\alpha=(0,0)$ and $\beta=(-1,1)$,
+so that $\Omega(\alpha,\beta)=(-1,1)$. The operator $e^{\partial^2}$ maps $P_\alpha=x^2$ to
+$x^2+2$ and $P_{(-1,1)}=x^2-1$ to $x^2+1$, neither of which has a real root, so
+$L_{-2}\alpha=(0,0)$ and $L_{-2}\,\Omega(\alpha,\beta)=(0,0)$, whereas
+$\Omega(L_{-2}\alpha,\beta)=\Omega(\alpha,\beta)=(-1,1)$. For $\sigma\ge0$ real-rootedness
+always holds, by Walsh's theorem and (H1) (\decl{realRooted_heatOp_rootPoly}), and for
+$\sigma>0$ even simple-rootedness, by Fujie's theorem, since $H_{n,\sigma}$ is simple-rooted
+(\decl{simpleRooted_heatOp_rootPoly}).
+
+\begin{proposition}[Score transport for sorted inputs]\label{prop:rootmap-transport-sorted}
+If $\alpha$ is strictly increasing and $P_\alpha\ffc P_\beta$ is simple-rooted, then
+$J\bigl(s(\alpha)\oplus0\bigr)=s(\Omega(\alpha,\beta))$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+theorem jacobian_score_left_of_strictMono {α β : Fin n → ℝ} (hα : StrictMono α)
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    jacobian α β (score α, 0) = score (rootMap α β) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Let $\gamma=\Omega(\alpha,\beta)$ and consider the curve $c(\sigma)=(L_\sigma\alpha,\beta)$ in
+$\R^n\times\R^n$. We compute the velocity of $\Omega\circ c$ at $\sigma=0$ in two ways.
+
+\emph{By the chain rule.} Since $\alpha$ is increasing, $c(0)=(\alpha,\beta)$ by (H2); since it
+is strictly increasing, $c$ has velocity $s(\alpha)\oplus0$ at $0$ by (H4). The output at
+$c(0)$ is simple-rooted, so $\Omega$ is differentiable there with derivative $J$
+(\cref{thm:rootmap-smooth}), and the chain rule gives $(\Omega\circ c)'(0)=J(s(\alpha)\oplus0)$.
+
+\emph{By the intertwining.} A strictly increasing vector is simple, so by (H3) the polynomial
+$e^{-(\sigma/2)\partial^2}P_\alpha$ is simple-rooted for all $\sigma$ in a neighborhood of $0$, and
+there $\Omega(c(\sigma))=L_\sigma\gamma$ by \cref{lem:rootmap-intertwine}. The output $\gamma$ is
+strictly increasing (\cref{prop:rootmap-simple}(i)), so by (H4) the curve $\sigma\mapsto
+L_\sigma\gamma$ has velocity $s(\gamma)$ at $0$. Two functions that agree near $0$ have the same
+derivative at $0$ (\decl{HasDerivAt.congr_of_eventuallyEq}), so $(\Omega\circ c)'(0)=s(\gamma)$.
+
+Derivatives are unique (\decl{HasDerivAt.unique}), hence $J(s(\alpha)\oplus0)=s(\gamma)$.
+\end{proof}
+
+The proof never computes an entry of $J$. It uses only the chain rule, and the fact that the heat
+flow is a curve along which $\Omega$ is known in closed form. The price is the dependence on the
+algebra of $\ffc$: associativity (\cref{thm:conv-assoc}) and the identification of $\ffc
+H_{n,\sigma}$ with the heat operator (\cref{sec:hermite-semigroup}) both enter through
+\cref{lem:rootmap-intertwine}. The roots of the Hermite polynomials are not needed, only the
+algebra of the heat operator.

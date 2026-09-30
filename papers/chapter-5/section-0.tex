@@ -1,0 +1,72 @@
+% Chapter 5 overview: Walsh's theorem.
+
+The coefficient formula of \cref{def:conv} is pure algebra. It makes sense over any field, it
+reads only the coefficients of its inputs, and nothing in it refers to the position of roots.
+Yet almost everything in this book rests on one fact about the position of roots: \emph{if $p$
+and $q$ are real-rooted of degree $n$, then so is $p\ffc q$.} Without it the root map
+$\Omega(\alpha,\beta)=\lambda(P_\alpha\ffc P_\beta)$ of \cref{ch:rootmap} would not be defined,
+since only a real-rooted polynomial has a vector of sorted real roots; the finite free curve of
+\cref{ch:curve} would not be hyperbolic; and the variances that \cref{thm:conv-moments} adds
+would not be the variances of anything. The fact is a theorem of J.~L.~Walsh from 1922
+\cite{Wal22}, and this chapter proves it completely.
+
+The proof is elementary --- complex numbers, derivatives of polynomials, and the convexity of a
+disk are all it uses --- but it is not short, and it is the first proof in this book in which a
+statement about the real line is proved by a detour through the complex plane. It follows
+Walsh's own route, specialized to open half-planes, in four steps.
+\begin{enumerate}[leftmargin=2em]
+\item \Cref{sec:walsh-laguerre}: a polynomial is \emph{stable} for an open half-plane $\mathcal H$
+  if it has no root in $\mathcal H$. \emph{Laguerre's theorem} says that the polar derivative
+  $n\,g-(x-w)\,g'$ of a stable polynomial $g$ at a point $w\in\mathcal H$ is again stable. This is
+  a one-variable fact, proved with the logarithmic derivative and the convexity of a disk.
+\item \Cref{sec:walsh-gws}: a polynomial $g$ of degree at most $n$ is the restriction to the
+  diagonal of a unique symmetric function of $n$ variables that is affine in each variable, its
+  \emph{polarization}. The \emph{coincidence theorem of Grace, Walsh and Szeg\H o} says that if
+  $z_1,\dots,z_n$ lie in an open half-plane $\mathcal H$, the value of the polarization at
+  $(z_1,\dots,z_n)$ is a value $g(\zeta)$ at a single point $\zeta\in\mathcal H$: the $n$ points
+  can be made to coincide. The proof is an induction on $n$ that applies Laguerre's theorem once
+  per variable.
+\item \Cref{sec:walsh-proof}, first half: the value $(P_\alpha\ffc q)(x)$ is the polarization of
+  the polynomial $\zeta\mapsto q(x-\zeta)$ at the point $\alpha$. With the previous step, every
+  root of $P_\alpha\ffc q$ lies in $\mathcal H+\{\text{roots of }q\}$ as soon as all $\alpha_i$
+  lie in $\mathcal H$.
+\item \Cref{sec:walsh-proof}, second half: real $\alpha_i$ lie in both half-planes
+  $\{\operatorname{Im}z>-\varepsilon\}$ and $\{\operatorname{Im}z<\varepsilon\}$, for every
+  $\varepsilon>0$; so every root of $P_\alpha\ffc P_\beta$ has imaginary part in
+  $(-\varepsilon,\varepsilon)$ for every $\varepsilon$, and is real.
+\end{enumerate}
+\Cref{sec:walsh-statement} states the theorem, explains why it is not obvious, and places it
+historically. The last section also explains how the theorem enters the rest of the library:
+through a single Lean statement, restated once for root vectors.
+
+From earlier chapters we need real-rooted polynomials, the root polynomial $P_\alpha$ and sorted
+roots (\cref{def:poly-realrooted,def:poly-rootpoly,def:poly-sortedroots}), the convolution with
+its bilinearity (\cref{def:conv}), and its form as a differential operator with constant
+coefficients (\cref{sec:conv-derivative}). From outside the book we need the complex numbers ---
+modulus, imaginary part --- and the fundamental theorem of algebra: every complex polynomial is a
+constant times a product of linear factors.
+
+In Lean the proof is a small library of its own, \file{Walsh/}, with four files that follow the
+steps above (\cref{tab:walsh-files}). It depends on the main library only through the
+definitions it states its result in, and the main library depends on it only through that
+result (\cref{ssec:walsh-interface}).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{4.2cm}p{7.2cm}p{2.6cm}@{}}
+\toprule
+File & Content & Section\\
+\midrule
+\file{Walsh/Laguerre.lean} & stable polynomials, polar derivative, the disk inequality, Laguerre's
+  theorem & \ref{sec:walsh-laguerre}\\
+\file{Walsh/Polarization.lean} & the polarization pairing, its two identities, the
+  Grace--Walsh--Szeg\H o theorem for open half-planes & \ref{sec:walsh-gws}\\
+\file{Walsh/Coincidence.lean} & the convolution as a pairing, the coincidence theorem for
+  $\ffc$ & \ref{ssec:walsh-coincidence}\\
+\file{Walsh/Statement.lean} & Walsh's theorem, for root vectors and in general &
+  \ref{ssec:walsh-assembly}\\
+\bottomrule
+\end{tabular}
+\caption[The files of the Walsh library]{The files of the Walsh library. All declarations are in the namespace \lean{Walsh},
+except the exported theorem \lean{FiniteFree.RealRooted.conv}.}\label{tab:walsh-files}
+\end{table}

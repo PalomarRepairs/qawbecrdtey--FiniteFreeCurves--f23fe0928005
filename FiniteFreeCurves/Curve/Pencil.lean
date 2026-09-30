@@ -15,7 +15,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Determinantal pencils: fibers, eigenvalue velocity, trace identities
 
-The linear algebra behind the proof of Theorem 1.1 (book §5.2). A *symmetric pencil* is
+The linear algebra behind the proof of Theorem 1.1 (book, ch. 10). A *symmetric pencil* is
 `xI - yA - tB` with `A`, `B` real symmetric; its characteristic polynomial at `(y, t)` is
 Mathlib's `(y • A + t • B).charpoly`, monic of degree `n` in `x`, and "`h = det (xI - yA - tB)`"
 is the predicate `Represents A B h`, which is defined one layer down in `Curve/TernaryForm.lean`
@@ -25,40 +25,38 @@ lemmas that only unfold it. Nothing here involves the convolution.
 **Everything but the first statement is proved for a *Hermitian* pencil over `ℝ` or `ℂ`**, i.e.
 over an `RCLike` field `𝕜`, with the conjugate transpose in place of the transpose and
 `Matrix.IsHermitian` in place of `Matrix.IsSymm`. The real symmetric statements the paper makes
-are the case `𝕜 = ℝ` and are kept under their own names; the case `𝕜 = ℂ` is what makes the
-defect identity of `Curve/Defect.lean` unconditional, since the *Hermitian* determinantal
-representation is proved (`FiniteFree.heltonVinnikovHermitian`) while the real symmetric one
-rests on Hanselka's Theorem 4.1. Nothing in the proofs distinguishes the two cases: the pencil
-`A + t B` has a *real* parameter throughout, the eigenvalues of a Hermitian matrix are real, and
-the family whose roots are sorted is the real family `h y ·`, whose complexification is the
-characteristic polynomial.
+are the case `𝕜 = ℝ` and are kept under their own names; the case `𝕜 = ℂ` is what lets the defect
+identity of `Curve/Defect.lean` run on the *Hermitian* determinantal representation
+(`FiniteFree.heltonVinnikovHermitian`), which avoids the class-group divisibility (Hanselka's
+Theorem 4.1) that the real symmetric one needs. Nothing in the proofs distinguishes the two cases:
+the pencil `A + t B` has a *real* parameter throughout, the eigenvalues of a Hermitian matrix are
+real, and the family whose roots are sorted is the real family `h y ·`, whose complexification is
+the characteristic polynomial.
 
-* Symmetric pencils (book Milestone `ms:pencil`): a symmetric pencil is a hyperbolic family, by
-  the spectral theorem (`Matrix.IsHermitian.splits_charpoly`).
-* First-order perturbation of a simple eigenvalue (book Proposition `prop:eigen-velocity`,
-  Milestone `ms:eigvelocity`): if `Uᴴ A U = diagonal γ` with `Uᴴ U = 1` and `γ` strictly
-  increasing, the `i`-th ordered root of `det (xI - A - tB)` has velocity `re ((Uᴴ B U) i i)` at
-  `t = 0`. The paper says "work in an orthonormal eigenbasis of `A`; first-order perturbation
-  of a simple eigenvalue". Here the roots are `sortedRoots`, their smoothness is the
-  smooth-roots theorem (`hasDerivAt_sortedRoots`, applied with analytic coefficients, since
-  they are polynomial in `t` by `Matrix.contDiff_coeff_charpoly_add_smul`), and the derivative is
-  `-∂ₜ/∂ₓ`: the denominator is `P_γ'(γᵢ) = ∏_{k ≠ i} (γᵢ - γₖ)` (`eval_derivative_rootPoly`),
-  the numerator is the linear term of `det (diagonal (γᵢ - γ) - t Uᴴ B U)`
-  (`Matrix.coeff_one_det_diagonal_add_X_smul`), in which only the `i`-th diagonal entry of
-  `Uᴴ B U` survives. No symmetry of `A` or `B` is used (the book's statement had both).
-* Trace identities (book Milestone `ms:trace`): for Hermitian `M`, the sum of the squared
-  eigenvalues is `tr (M²)`, which is the squared Frobenius norm `∑ ‖Mᵢⱼ‖²`; the latter is
-  invariant under unitary conjugation and splits into diagonal and off-diagonal parts. The
-  off-diagonal part in the eigenbasis `U` of `A` is `offDiagEnergy U B`, the right-hand side
-  of Theorem 1.1. Every statement here that mentions no project vocabulary is in `ToMathlib/`
-  instead — `Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow`,
-  `Matrix.trace_transpose_mul_self`, `Matrix.IsSymm.trace_mul_self`,
-  `Matrix.trace_conjTranspose_mul_self`, `Matrix.IsHermitian.trace_mul_self`,
-  `Matrix.IsHermitian.sum_normSq_apply_eq_trace` and `Matrix.sum_normSq_apply_conj`, imported
-  here so that the curve chapters get them together with `offDiagEnergy`; this file keeps only
-  what is phrased in `sortedRoots` and `offDiagEnergy`. Two of that group are no longer used by
-  the curve chapters and are kept only as `ToMathlib/` material: `Matrix.sum_sq_apply_conj`,
-  which `Curve/Defect.lean` called before the pencil became Hermitian, and its star form
+* Symmetric pencils: a symmetric pencil is a hyperbolic family, by the spectral theorem
+  (`Matrix.IsHermitian.splits_charpoly`).
+* First-order perturbation of a simple eigenvalue: if `Uᴴ A U = diagonal γ` with `Uᴴ U = 1` and `γ`
+  strictly increasing, the `i`-th ordered root of `det (xI - A - tB)` has velocity
+  `re ((Uᴴ B U) i i)` at `t = 0`. The paper says "work in an orthonormal eigenbasis of `A`;
+  first-order perturbation of a simple eigenvalue". Here the roots are `sortedRoots`, their
+  smoothness is the smooth-roots theorem (`hasDerivAt_sortedRoots`, applied with analytic
+  coefficients, since they are polynomial in `t` by `Matrix.contDiff_coeff_charpoly_add_smul`), and
+  the derivative is `-∂ₜ/∂ₓ`: the denominator is `P_γ'(γᵢ) = ∏_{k ≠ i} (γᵢ - γₖ)`
+  (`eval_derivative_rootPoly`), the numerator is the linear term of
+  `det (diagonal (γᵢ - γ) - t Uᴴ B U)` (`Matrix.coeff_one_det_diagonal_add_X_smul`), in which only
+  the `i`-th diagonal entry of `Uᴴ B U` survives. No symmetry of `A` or `B` is used.
+* Trace identities: for Hermitian `M`, the sum of the squared eigenvalues is `tr (M²)`, which is the
+  squared Frobenius norm `∑ ‖Mᵢⱼ‖²`; the latter is invariant under unitary conjugation and splits
+  into diagonal and off-diagonal parts. The off-diagonal part in the eigenbasis `U` of `A` is
+  `offDiagEnergy U B`, the right-hand side of Theorem 1.1. Every statement here that mentions no
+  project vocabulary is in `ToMathlib/` instead —
+  `Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow`, `Matrix.trace_transpose_mul_self`,
+  `Matrix.IsSymm.trace_mul_self`, `Matrix.trace_conjTranspose_mul_self`,
+  `Matrix.IsHermitian.trace_mul_self`, `Matrix.IsHermitian.sum_normSq_apply_eq_trace` and
+  `Matrix.sum_normSq_apply_conj`, imported here so that the curve chapters get them together with
+  `offDiagEnergy`; this file keeps only what is phrased in `sortedRoots` and `offDiagEnergy`. Two of
+  that group are not used by the curve chapters and are kept only as `ToMathlib/` material:
+  `Matrix.sum_sq_apply_conj`, the real form of the invariance, and its star form
   `Matrix.sum_star_mul_apply_conj`, since the norm form in `ToMathlib/Analysis/Matrix/Normed.lean`
   is what the Hermitian proof wants.
 
@@ -79,8 +77,8 @@ variable {n : ℕ} {h : ℝ → ℝ → ℝ[X]}
 
 /-! ### Symmetric pencils -/
 
-/-- Book Milestone `ms:pencil`: a symmetric pencil is a hyperbolic family (its fibers are the
-characteristic polynomials of the real symmetric matrices `y A + t B`, which split over `ℝ`). -/
+/-- A symmetric pencil is a hyperbolic family (its fibers are the characteristic polynomials of
+the real symmetric matrices `y A + t B`, which split over `ℝ`). -/
 theorem hyperbolicFamily_of_represents {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm)
     (hB : B.IsSymm) (hrep : Represents A B h) : HyperbolicFamily h :=
   ⟨hrep.monic, fun y t ↦ by
@@ -127,7 +125,7 @@ theorem eval_charpoly_add_smul (hU : Uᴴ * U = 1)
     Matrix.mul_smul, Matrix.smul_mul, scalar_apply, ← smul_eq_mul_diagonal, Matrix.smul_mul, hU,
     smul_one_eq_diagonal, sub_add_eq_sub_sub, diagonal_sub]
 
-/-- **Book Proposition `prop:eigen-velocity`, Milestone `ms:eigvelocity`, Hermitian form**: the
+/-- **First-order perturbation of a simple eigenvalue, Hermitian form** (book, ch. 10): the
 velocity at `t = 0` of the `i`-th ordered root of a *real* family `P` whose complexification is
 the pencil `A + t B` is `re ((Uᴴ B U) i i)`, for any unitary `U` diagonalising `A` with
 strictly increasing real diagonal `γ`. No Hermitian hypothesis on `A` or `B` is needed: `hU` and
@@ -257,8 +255,8 @@ right-hand side `‖off_{A}(B)‖²_F` of Theorem 1.1. -/
 noncomputable def offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) : ℝ :=
   ∑ i, ∑ j ∈ univ.erase i, ‖(Uᴴ * B * U) i j‖ ^ 2
 
-/-- Book eq. `eq:diag-off`: the squared Frobenius norm of `Uᴴ B U` is the sum of its diagonal
-squares and its off-diagonal energy. -/
+/-- The squared Frobenius norm of `Uᴴ B U` is the sum of its diagonal squares and its
+off-diagonal energy. -/
 theorem sum_sq_eq_diag_add_offDiagEnergy (U B : Matrix (Fin n) (Fin n) 𝕜) :
     ∑ i, ∑ j, ‖(Uᴴ * B * U) i j‖ ^ 2
       = ∑ i, ‖(Uᴴ * B * U) i i‖ ^ 2 + offDiagEnergy U B := by
@@ -328,7 +326,7 @@ theorem sortedRoots_charpoly_eq (hU : Uᵀ * U = 1) (hdiag : Uᵀ * A * U = diag
     (hγ : Monotone γ) : sortedRoots n A.charpoly = γ := by
   rw [charpoly_eq_rootPoly_of_transpose_mul hU hdiag, sortedRoots_rootPoly hγ]
 
-/-- Book Proposition `prop:eigen-velocity`, Milestone `ms:eigvelocity`: the velocity at `t = 0`
+/-- First-order perturbation of a simple eigenvalue (book, ch. 10): the velocity at `t = 0`
 of the `i`-th ordered eigenvalue of `A + t B` is `(Uᵀ B U) i i`, for any orthogonal `U`
 diagonalising `A` with strictly increasing diagonal `γ`. This is
 `hasDerivAt_sortedRoots_of_map_eq_charpoly` at `𝕜 = ℝ`, where the real family is the pencil's
@@ -345,8 +343,8 @@ theorem hasDerivAt_sortedRoots_charpoly_add_smul (hU : Uᵀ * U = 1)
     (fun t ↦ by rw [Algebra.algebraMap_self, Polynomial.map_id]) hUH hdH hγ i
   rwa [conjTranspose_eq_transpose_of_trivial, RCLike.re_to_real] at key
 
-/-- Book Milestone `ms:trace`, eq. `eq:trace-pencil`: for symmetric `M`, the sum of the squared
-eigenvalues (the ordered roots of the characteristic polynomial) is `tr (M²)`. -/
+/-- For symmetric `M`, the sum of the squared eigenvalues (the ordered roots of the
+characteristic polynomial) is `tr (M²)`. -/
 theorem sum_sq_sortedRoots_charpoly {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm) :
     ∑ i, sortedRoots n M.charpoly i ^ 2 = (M * M).trace := by
   rw [sum_sq_sortedRoots_eq_sum_normSq (isHermitian_iff_isSymm.2 hM)

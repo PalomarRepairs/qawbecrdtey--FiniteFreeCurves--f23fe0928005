@@ -1,99 +1,115 @@
-\subsection{Discharging the assumption}\label{ssec:hv-discharge}
+\subsection{Theorem 5.3: strict centered transport}\label{ssec:contraction-thm53}
 
-The assumption was discharged in stages, and it is gone. Since \file{records/20260917_160239}
-it was no longer \lean{heltonVinnikov} but Hanselka's theorem (Milestone~\ms{ms:hv-hanselka});
-since \file{records/20260917_180012} no longer that either, but Hanselka's Theorem 4.1, which
-the same milestone box holds and which was then the only \lean{sorry} in the package; since
-\file{records/20260922_013530} that theorem was stated in its geometric form, the divisibility
-of the Jacobian, with the class-group form proved from it (\lean{classGroup_exists_pow_eq}
-then, \lean{ClassGroup.exists_pow_eq_of_isAlgClosed} in \file{ToMathlib/} now); and
-since G6 of the same record the geometric form is the theorem
-\lean{FunctionField.isPicZeroDivisible} (\cref{ssec:outlook-hv}). The consumers were never
-touched: the discharge replaced proofs, not statements.
+The same averaging applies to any velocity, not only to the score. Integrating it along a path of
+inputs compares two configurations. Since translating an input translates the output, distances
+should be measured modulo translation.
 
-While it stood, the assumption reached, since \file{records/20260921_131407} (H6), \emph{two
-declarations of the whole library}, \lean{exists_symm_pencil} and its packaging
-\lean{exists_represents_and_eigenbasis}, and nothing else. Those two are the paper's own
-eq.~(9), the assertion that the real symmetric pencil exists; everything \emph{deduced} from a
-pencil was unconditional already, because the deduction needs only a \emph{Hermitian} pencil
-and the Hermitian Helton--Vinnikov theorem (\lean{heltonVinnikovHermitian},
-\cref{ssec:hv-hermitian}) is proved. In particular \lean{defect_nonneg} and
-\lean{defect_eq_zero_iff}, and with them the four declarations of \cref{ssec:defect-stam},
-\ms{ms:cor13}, every inequality and equality case of \cref{ch:equality} and the four
-\lean{optimalDirection} theorems of \cref{ch:geometry}, rested on nothing. So when Theorem 4.1
-was replaced by a proof, the only status lines that changed were those of
-Milestone~\ms{ms:defect} and of \cref{ch:hv} itself, and \lean{#print axioms} now reports the
-same three axioms for every declaration of the library.
+\begin{definition}[Centered root distance]\label{def:contraction-dist}
+For $r,\tilde r\in\R^n$, the \term{centered root distance} is
+\[
+  d_2(r,\tilde r)=\norm{\cen r-\cen{\tilde r}}
+  =\Bigl(\sum_i\bigl((r_i-\mean r)-(\tilde r_i-\mean{\tilde r})\bigr)^2\Bigr)^{1/2},
+\]
+where $\cen r=r-\mean r\one$ is the centering (\cref{sec:poly-statistics}) and $\norm\cdot$ the
+Euclidean norm.
+\end{definition}
 
-How much of \cref{ch:defect} rested on the assumption was therefore very small, and
-\lean{#print axioms} said exactly which part. Everything that takes a determinantal
-representation as a \emph{hypothesis} was unconditional from the start --- the defect identity
-\lean{defect_eq_offDiagEnergy} itself, its two ingredients \lean{diag_eq_jacobian} and
-\lean{trace_mul_self_eq_of_represents}, both halves of the splitting criterion in the form that
-names a representation, and Example~3.1, whose pencil is written down by hand --- and so, since
-H6, was everything that only needs \emph{a} pencil.
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Transport.lean}
+noncomputable def centeredDist (r r' : Fin n → ℝ) : ℝ :=
+  euclidNorm (Fintype.balance r - Fintype.balance r')
+\end{leanexcerpt}
 
-\paragraph{No easy-cases milestone.} The first draft of this chapter scheduled a
-\file{HeltonVinnikov/Easy.lean} with the split case and the case $n=2$, on the model of
-\file{Walsh/Easy.lean} and \file{Fujie/Easy.lean}, so that the interface could be exercised on
-examples while the general proof was built. It is dropped, by the user's decision
-(\file{records/20260917_160239}), and unlike the Walsh and Fujie ones it is dropped rather than
-postponed, because after \cref{ssec:hv-reduction} neither half of it is in the right place any
-more.
-\begin{itemize}[leftmargin=2em]
-\item \emph{The split case is not about this theorem.} ``A split form has a diagonal
-  representation'' is
-  \[
-    y\operatorname{diag}(\gamma)+t\operatorname{diag}(z)=\operatorname{diag}(y\gamma+tz),
-    \qquad \det\big(xI-\operatorname{diag}(c)\big)=\prod_i(x-c_i)=P_c ,
-  \]
-  i.e.\ Mathlib's \lean{Matrix.charpoly_diagonal} against the definition of
-  \lean{SplitsIntoLines}, with no hyperbolicity, no homogeneity and no Hanselka in it. Both
-  predicates live in \file{Curve/TernaryForm.lean} (Milestone~\ms{ms:ternary}), so the lemma
-  belongs there, and its consumer is the splitting criterion of \cref{ch:defect}: it is listed
-  in Milestone~\ms{ms:defect-split} as \lean{represents_diagonal_of_splitsIntoLines}. Putting it
-  in the subproject would have made \cref{ch:defect} depend on \file{HeltonVinnikov/} for a fact
-  about diagonal matrices.
-\item \emph{The $n=2$ case has lost its purpose.} It was scheduled as a test of the interface,
-  and the interface is now tested by the proof of \lean{heltonVinnikov} itself, which runs the
-  whole reduction end to end. What a separate degree-two proof would still buy is an
-  \emph{unconditional} instance of the theorem --- one that does not go through
-  Milestone~\ms{ms:hv-hanselka} --- which was worth having only if some later chapter wanted a
-  sorry-free example. Example~3.1 was the natural candidate and it turned out not to need one:
-  \lean{represents_quadratic} (Milestone~\ms{ms:defect-example}) exhibits the pencil of
-  eq.~(36) explicitly and is sorry-free without any degree-two case of the theorem. The route
-  is nevertheless recorded here so that it need not be found again. With
-  $\operatorname{tr}(yA+tB)=-c_1(y,t)$ and $\det(yA+tB)=c_0(y,t)$, writing $yA+tB$ as
-  $\begin{psmallmatrix}p&q\\q&r\end{psmallmatrix}$ makes the discriminant
-  $(p-r)^2+(2q)^2=c_1^2-4c_0$; hyperbolicity says exactly that the binary quadratic form
-  $c_1^2-4c_0$ is positive semidefinite, hence a sum of two squares of linear forms, and that
-  is the choice of $p-r$ and $2q$, so of $A$ and $B$.
-\end{itemize}
-The remaining chain is therefore \cref{ssec:hv-chain} unchanged. Its first link,
-Milestone~\ms{ms:hv-irreducible}, is done, and so are Sylvester's theorem,
-Milestone~\ms{ms:hv-sylvester}, Bender's lemma on the scaled trace form,
-Milestone~\ms{ms:hv-codifferent}, and the Harder--Djokovi\'c theorem,
-Milestone~\ms{ms:hv-harder} (all four \file{records/20260917_180012}). The same record's fifth,
-sixth and seventh parts supply what the first of the two blocked milestones was blocked on:
-Hensel's factorization lemma, Milestone~\ms{ms:hv-hensel}; the Newton--Puiseux theorem, over
-power series as Milestone~\ms{ms:hv-puiseux} and over Laurent series as
-Milestone~\ms{ms:hv-laurent}; the classification of the finite extensions of $K((x))$ for $K$
-algebraically closed, Milestone~\ms{ms:hv-ramified}; and, in the same record's eighth part,
-Hanselka's Lemma 3.4, Milestone~\ms{ms:hv-realsplit}, which is where that classification was
-headed --- over $\R$ the rescalings prove the lemma directly, so the descent of the
-classification from $\C((x))$ to $\R((x))$ is not needed and is not done. The ninth part adds
-Hanselka's Lemma 3.3, Milestone~\ms{ms:hv-laurentsplit}: a real rooted family splits over
-$\R((x))$ itself, by the trace form rather than by his preordering. The tenth adds his
-Corollary 3.5, Milestone~\ms{ms:hv-unramified}: no real prime divides the different. That one
-had been called blocked on the decomposition $L\otimes_KK_v\cong\prod_wL_w$ of a finite
-extension over a completion, which Mathlib does not have; it is not, because the splitting
-provides the $n$ embeddings of $L$ into $\R((x-a))$ directly, and they carry the argument. The
-eleventh part is Milestone~\ms{ms:hv-classgroup}, his Corollary 4.2, \emph{from} his Theorem 4.1
-as an explicit hypothesis: the divisibility of the class group of the complexified curve was
-the one input of the chain that Mathlib could not support, and it was then the only one. The
-twelfth is the assembly, Milestone~\ms{ms:hv-main}, which carries that hypothesis to
-\cref{thm:hanselka} and so to the theorem of this chapter. The chain was therefore complete,
-and Theorem 4.1 in its geometric form --- the divisibility of the Jacobian of a curve over an
-algebraically closed field of characteristic zero --- was the package's only \lean{sorry},
-until \file{records/20260922_013530} proved it as \lean{FunctionField.isPicZeroDivisible}
-(\cref{ssec:outlook-hv}).
+The Euclidean length is written out as \decl{euclidNorm} because the norm Mathlib puts on
+\lean{Fin n → ℝ} is the supremum norm (\cref{sec:lean-objects}). For increasing $r$ and $\tilde r$,
+$d_2(r,\tilde r)$ is $\sqrt n$ times the quadratic Wasserstein distance between the centered
+empirical measures $\frac1n\sum_i\delta_{r_i-\mean r}$ and $\frac1n\sum_i\delta_{\tilde r_i-\mean{\tilde r}}$
+(the square root of the least mean squared displacement that moves one measure onto the other),
+because the increasing matching is optimal on the line; this reformulation of the paper plays no
+role in the proofs and is not formalized.
+
+\begin{theorem}[Strict centered root transport; \paper{Theorem 5.3}]\label{thm:contraction-transport}
+Let $\alpha,\tilde\alpha\in\R^n$ be strictly increasing with $\cen\alpha\ne\cen{\tilde\alpha}$
+(the two configurations differ modulo translation), and $\beta\in\R^n$. Then
+\[
+  d_2\bigl(\Omega(\alpha,\beta),\Omega(\tilde\alpha,\beta)\bigr)<d_2(\alpha,\tilde\alpha)
+\]
+if and only if $\beta$ is not constant. If $\beta$ is constant, the two sides are equal.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Transport.lean}
+theorem centeredDist_rootMap_lt_iff (hα : StrictMono α) (hα' : StrictMono α')
+    (hne : Fintype.balance α ≠ Fintype.balance α') :
+    centeredDist (rootMap α β) (rootMap α' β) < centeredDist α α' ↔ ¬ ∃ b : ℝ, β = fun _ ↦ b := by
+\end{leanexcerpt}
+
+The two halves are \decl{centeredDist_rootMap_lt} (strict contraction when $\beta$ is not
+constant) and \decl{centeredDist_rootMap_const} (equality for a point mass, which only needs
+monotone inputs).
+
+\begin{proof}
+\emph{Point mass.} If $\beta=b\one$, then for a monotone $\rho$ the output $\Omega(\rho,\beta)$
+is $\rho+b\one$ (\decl{rootMap_const}), whose centering is $\cen\rho$. Both sides of the
+inequality are then $d_2(\alpha,\tilde\alpha)$.
+
+\emph{Reduction to centered inputs.} Translating an input translates the output, so
+$\cen{\Omega(\alpha,\beta)}=\cen{\Omega(\cen\alpha,\beta)}$ (\decl{balance_rootMap_balance}).
+Moreover $\Omega(\cen\alpha,\beta)$ and $\Omega(\cen{\tilde\alpha},\beta)$ both have mean
+$0+\mean\beta$ (\decl{expect_rootMap}), so their centerings differ by the same vector as they
+do:
+\[
+  d_2\bigl(\Omega(\alpha,\beta),\Omega(\tilde\alpha,\beta)\bigr)
+  =\norm{\Omega(\cen{\tilde\alpha},\beta)-\Omega(\cen\alpha,\beta)}
+\]
+(\decl{centeredDist_rootMap_eq}). Put $a=\cen\alpha$, $\tilde a=\cen{\tilde\alpha}$ and
+$v=\tilde a-a$. Then $v\ne0$, $\sum_iv_i=0$, so $v$ is not constant, and
+$d_2(\alpha,\tilde\alpha)=\norm v$.
+
+\emph{The path.} For $t\in[0,1]$ let $\alpha_t=a+t\,v=(1-t)\,a+t\,\tilde a$. A convex combination
+of two strictly increasing vectors is strictly increasing, so every $\alpha_t$ is simple, and
+by \cref{thm:contraction-positive} the matrix $E_t=D_1\Omega(\alpha_t,\beta)$ is doubly
+stochastic with positive entries. The output path $g(t)=\Omega(\alpha_t,\beta)$ is differentiable
+with $g'(t)=E_t\,v$ (the chain rule along the line through $\alpha_t$ in direction $v$), and
+\cref{lem:contraction-jensen} with $\varphi(x)=x^2$ gives
+\[
+  \norm{E_tv}<\norm v\qquad(0\le t\le1).
+\]
+
+\emph{Pairing with a fixed vector.} Let $e=g(1)-g(0)$; we must show $\norm e<\norm v$. If $e=0$
+this is clear. Otherwise consider the real function $\psi(t)=\ip{g(t)}{e}$. Its derivative is
+$\psi'(t)=\ip{E_tv}{e}\le\norm{E_tv}\,\norm e<\norm v\,\norm e=:M$ by Cauchy--Schwarz. Hence
+$\phi(t)=M\,t-\psi(t)$ is continuous on $[0,1]$ with $\phi'>0$ on $(0,1)$, so $\phi$ is strictly
+increasing on $[0,1]$ (the mean value theorem, \decl{strictMonoOn_of_deriv_pos}). From
+$\phi(0)<\phi(1)$,
+\[
+  \norm e^2=\ip{g(1)-g(0)}{e}=\psi(1)-\psi(0)<M=\norm v\,\norm e,
+\]
+and dividing by $\norm e>0$ gives $\norm e<\norm v$.
+\end{proof}
+
+\begin{example}\label{ex:contraction-transport}
+In degree two a strictly increasing vector is $(m-\delta,m+\delta)$ with $\delta>0$, and
+$\Omega$ keeps the mean shape: $\Omega\bigl((m-\delta,m+\delta),\beta\bigr)=(m'-R,m'+R)$ with
+$R=\sqrt{\delta^2+c^2}$ (\cref{ex:contraction-deg2}). For two inputs with half-gaps
+$\delta\ne\tilde\delta$ the theorem reads
+\[
+  \sqrt2\,\Bigl|\sqrt{\delta^2+c^2}-\sqrt{\tilde\delta^2+c^2}\Bigr|<\sqrt2\,\abs{\delta-\tilde\delta}
+  \qquad(c>0),
+\]
+which holds because $\delta\mapsto\sqrt{\delta^2+c^2}$ has derivative $\delta/\sqrt{\delta^2+c^2}<1$.
+This is also the whole proof above in miniature: that derivative is the difference of the two
+entries in a row of the matrix $E$ of \cref{ex:contraction-deg2-E}, applied to the centered
+velocity $v=(-1,1)$.
+\end{example}
+
+\begin{departure}[label=dep:contraction-transport]{Theorem 5.3 without a mean value inequality}
+The paper's proof of \paper{Theorem 5.3} bounds $\norm{E_tv}\le\kappa\norm v$ uniformly on $[0,1]$
+with some $\kappa<1$, obtained from continuity and compactness, and integrates the derivative of
+the output path (\paper{eq.~(68)}). The library avoids both the uniform constant and the
+integral. Mathlib's norm on \lean{Fin n → ℝ} is the supremum norm, so a vector-valued mean value
+inequality would have to be transported to the Euclidean norm, and the compactness step would
+need the continuity of $t\mapsto E_t$. Pairing the path with the \emph{fixed} vector
+$e=\Omega(\cen{\tilde\alpha},\beta)-\Omega(\cen\alpha,\beta)$ reduces everything to a real
+function of a real variable with a strict derivative bound at each point, for which the
+one-variable mean value theorem suffices. No constant $\kappa$ appears, and the Wasserstein
+reformulation of the paper is not stated.
+\end{departure}

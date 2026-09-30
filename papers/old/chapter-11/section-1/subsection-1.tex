@@ -1,0 +1,159 @@
+\subsection{Theorem 7.1: ordinary real singularities}\label{ssec:geom-thm71}
+
+A plane-curve singularity is an \emph{ordinary $r$-fold point} if the lowest-degree homogeneous
+part of the local equation is a product of $r$ distinct linear forms, and \emph{totally real} if
+those forms can be chosen real.
+
+Neither ``singular point'' nor ``tangent cone'' is a Mathlib notion for plane curves, and the
+curve of \cref{ch:curve} is carried not by a ternary polynomial but by the family
+$h\colon(y,t)\mapsto h_w(\cdot,y,t)$ of its fibers, which is all that the convolution, the
+pencil and the split classification ever needed. The present theorem is the first statement of
+the project that needs the form itself, so the chapter opens with the dictionary.
+
+\begin{definition}\label{def:localeq}
+A binary polynomial $G$ is \emph{a local equation} of a family $h$ at the point $(x_0,y_0)$ of
+the chart $t=1$ when $G(X,Y)=h(x_0+X,\,y_0+Y,\,1)$ for all real $X,Y$.
+\end{definition}
+
+A monic ternary form has one at every point, and only one: existence substitutes $y_0+X_1$ and
+$1$ into the homogeneous witness of each coefficient supplied by \lean{IsMonicTernaryForm} and
+expands the fiber in powers of $x_0+X_0$, and uniqueness is that a polynomial over an infinite
+field is determined by its values. The point is an ordinary, totally real $r$-fold point exactly
+when the homogeneous components of $G$ of degree $<r$ vanish and the degree-$r$ one is a nonzero
+multiple of a product of $r$ distinct real linear forms; that is the standard definition, in
+terms Mathlib has.
+
+\begin{milestone}[label=ms:localeq]{The local equation}{FiniteFreeCurves/Geometry/LocalEquation.lean}
+\begin{lstlisting}
+/-- `G` is a local equation of `h` at `(x₀, y₀)` in the chart `t = 1`. -/
+def IsLocalEquation (h : ℝ → ℝ → ℝ[X]) (x₀ y₀ : ℝ) (G : MvPolynomial (Fin 2) ℝ) : Prop :=
+  ∀ X Y : ℝ, MvPolynomial.eval ![X, Y] G = (h (y₀ + Y) 1).eval (x₀ + X)
+
+theorem IsMonicTernaryForm.exists_isLocalEquation (hform : IsMonicTernaryForm n h) (x₀ y₀ : ℝ) :
+    ∃ G, IsLocalEquation h x₀ y₀ G
+theorem IsLocalEquation.unique (hG : IsLocalEquation h x₀ y₀ G)
+    (hG' : IsLocalEquation h x₀ y₀ G') : G = G'
+
+/-- The tangent cone from a rescaled limit. -/
+theorem IsLocalEquation.homogeneousComponent_eq_of_tendsto (hG : IsLocalEquation h x₀ y₀ G)
+    {r : ℕ} {f : ℝ → ℝ}
+    (hlim : ∀ z : ℝ, Tendsto (fun Y ↦ (h (y₀ + Y) 1).eval (x₀ + Y * z) / Y ^ r)
+      (𝓝[≠] (0 : ℝ)) (𝓝 (f z)))
+    {F : MvPolynomial (Fin 2) ℝ} (hF : F.IsHomogeneous r)
+    (hFval : ∀ z, MvPolynomial.eval ![z, 1] F = f z) :
+    (∀ d < r, MvPolynomial.homogeneousComponent d G = 0) ∧
+      MvPolynomial.homogeneousComponent r G = F
+/-- The fiber through the point, read off the components at the direction `(1, 0)`. -/
+theorem IsLocalEquation.coeff_taylor (hG : IsLocalEquation h x₀ y₀ G) (d : ℕ) :
+    (taylor x₀ (h y₀ 1)).coeff d
+      = MvPolynomial.eval ![1, 0] (MvPolynomial.homogeneousComponent d G)
+\end{lstlisting}
+\deps{Milestone~\ms{ms:ternary}; Mathlib's \lean{MvPolynomial.homogeneousComponent}.}\\
+\statusdone{the five declarations above in
+\file{FiniteFreeCurves/Geometry/LocalEquation.lean}, unconditional}{records/20260921_043053}
+\end{milestone}
+
+Both bridges are proved by restricting $G$ to the line $X_0=zX_1$. That restriction is a
+univariate polynomial whose coefficient of $X^d$ is the degree-$d$ homogeneous component of $G$
+evaluated at $(z,1)$, which is how a homogeneous decomposition is read off one univariate
+polynomial; the forward bridge then reads the coefficients off the limit, and the backward one
+takes the direction $(1,0)$ instead. Both supporting facts are about Mathlib's objects alone and
+live in \file{ToMathlib/RingTheory/MvPolynomial/Homogeneous.lean}, together with the third,
+that a binary form is determined by its dehomogenisation.
+
+\begin{theorem}[Paper Theorem 7.1]\label{thm:ordinary}
+Every real singular point of $C_w$ is an ordinary, totally real multiple point, and all real
+singular points lie over one real projective parameter. Precisely: if at $[-c:1]$ the output root
+$a+b$ has multiplicity $r\ge2$, with maximal input blocks $I,J$ at $a,b$ for the configurations
+$u-c\alpha$, $v-c\beta$, $m=\abs I$, $k=\abs J$, $r=m+k-n$, then the tangent polynomial
+\[
+  Q_{I,J}(z)=\Bigl(\frac{r!}{m!}\frac{d^{m-r}}{dz^{m-r}}P_{\alpha_I}(z)\Bigr)\ffc[r]
+  \Bigl(\frac{r!}{k!}\frac{d^{k-r}}{dz^{k-r}}P_{\beta_J}(z)\Bigr)
+\]
+has $r$ distinct real roots $\zeta_1<\dots<\zeta_r$, and in the chart $t=1$ the tangent cone at
+$[a+b:-c:1]$ is a nonzero multiple of $\prod_{\ell}(X-\zeta_{\ell} Y)$, $X=x-a-b$, $Y=y+c$.
+\end{theorem}
+
+\begin{proof}
+In the chart $t=1$ with local coordinate $Y=y+c$ the fibers of $h_w$ are
+$P_{(u-c\alpha)+Y\alpha}\ffc P_{(v-c\beta)+Y\beta}$: they are the affine family of
+\cref{ch:collision} with base configurations $u-c\alpha$, $v-c\beta$ and \emph{velocities}
+$\alpha$, $\beta$. That substitution is the whole content of the chapter's opening paragraph,
+and every statement below is \cref{ch:collision} read through it.
+
+Fujie's theorem turns the multiplicity $r\ge2$ into the atom pair $(a,b)$ with $m+k=n+r$.
+Paper eq.~(72), \lean{eval_conv_eq}, then says that for $Y\ne0$
+\[
+  h_w(a+b+Yz,\,-c+Y,\,1)=Y^{r}\,\bigl(\text{\lean{rescaledPoly}}\ Y\bigr)(z),
+\]
+and the rescaled polynomial is continuous in $Y$ with value $c_{\mathrm{tan}}Q_{I,J}$ at $Y=0$,
+so the quotient by $Y^r$ converges to $c_{\mathrm{tan}}Q_{I,J}(z)$ for every $z$. The forward
+bridge of Milestone~\ms{ms:localeq} converts that into the two statements about the homogeneous
+components of the local equation, with the degree-$r$ one the homogenisation of
+$c_{\mathrm{tan}}Q_{I,J}$.
+
+It remains to see that $Q_{I,J}$ has $r$ distinct real roots. $P_{\alpha_I}$ and $P_{\beta_J}$
+are simple, their normalized derivatives are simple by Rolle (Milestone~\ms{ms:rolle}), and the
+convolution is simple by \cref{cor:fujie-simple}; in Lean this is Lemma~6.2
+(Milestone~\ms{ms:lemma62}), whose hypothesis is a \emph{single} simple fiber of the affine
+family. The base fiber $[1:0]$ of the paper is not in the chart, but Lemma~3.3 supplies what is
+needed: the collision is at $Y=0$, so \emph{every} other $Y$ gives a fiber with distinct roots,
+and $Y=1$ will do.
+
+Conversely, a point of the curve whose local equation has neither a constant nor a linear part
+is a repeated root of its own fiber: the backward bridge identifies the two lowest Taylor
+coefficients of the fiber at $x_0$ with the values of those components at the direction $(1,0)$.
+So the theorem accounts for all real singular points, and \cref{lem:collision-unique} puts all of
+them over a single parameter.
+\end{proof}
+
+\begin{milestone}[label=ms:thm71]{Theorem 7.1}{FiniteFreeCurves/Geometry/Singularities.lean}
+\begin{lstlisting}
+/-- The chart `t = 1` at the parameter `[-c : 1]` is the affine family of chapter 10. -/
+theorem curvePoly_sub_smul (α β u v : Fin n → ℝ) (c Y : ℝ) :
+    curvePoly α β u v (Y - c) 1 =
+      rootPoly ((u - c • α) + Y • α) ⊞[n] rootPoly ((v - c • β) + Y • β)
+/-- Lemma 3.3 in the chart: every other parameter is simple. -/
+theorem simpleRooted_curvePoly_of_ne (hα : Function.Injective α) (hβ : Function.Injective β)
+    (hcol : ¬ (curvePoly α β u v y₀ 1).roots.Nodup) (hy : y ≠ y₀) :
+    SimpleRooted (curvePoly α β u v y 1)
+
+/-- Paper Theorem 7.1: an ordinary, totally real multiple point. -/
+theorem homogeneousComponent_localEq (hα : Function.Injective α) (hβ : Function.Injective β)
+    (hG : IsLocalEquation (curvePoly α β u v) x₀ (-c) G)
+    (hr : 2 ≤ (curvePoly α β u v (-c) 1).rootMultiplicity x₀) :
+    (∀ d < (curvePoly α β u v (-c) 1).rootMultiplicity x₀,
+        MvPolynomial.homogeneousComponent d G = 0) ∧
+      ∃ κ : ℝ, κ ≠ 0 ∧ ∃ ζ : Fin ((curvePoly α β u v (-c) 1).rootMultiplicity x₀) → ℝ,
+        StrictMono ζ ∧
+          MvPolynomial.homogeneousComponent
+              ((curvePoly α β u v (-c) 1).rootMultiplicity x₀) G =
+            MvPolynomial.C κ *
+              ∏ l, (MvPolynomial.X 0 - MvPolynomial.C (ζ l) * MvPolynomial.X 1)
+/-- Its converse: no other kind of real singular point. -/
+theorem two_le_rootMultiplicity_of_homogeneousComponent
+    (hG : IsLocalEquation (curvePoly α β u v) x₀ y₀ G)
+    (h0 : MvPolynomial.homogeneousComponent 0 G = 0)
+    (h1 : MvPolynomial.homogeneousComponent 1 G = 0) :
+    2 ≤ (curvePoly α β u v y₀ 1).rootMultiplicity x₀
+/-- All real singular points lie over one parameter. -/
+theorem eq_of_two_le_rootMultiplicity (hα : Function.Injective α) (hβ : Function.Injective β)
+    (h₁ : 2 ≤ (curvePoly α β u v y₁ 1).rootMultiplicity x₁)
+    (h₂ : 2 ≤ (curvePoly α β u v y₂ 1).rootMultiplicity x₂) : y₁ = y₂
+\end{lstlisting}
+\deps{Milestones~\ms{ms:localeq}, \ms{ms:rolle}, \ms{ms:lemma33}, \ms{ms:lemma62},
+\ms{ms:thm61-identity}; \cref{cor:fujie-simple}.}\\
+\statusdone{the declarations above in \file{FiniteFreeCurves/Geometry/Singularities.lean},
+unconditional}{records/20260921_043053}
+\end{milestone}
+
+\begin{leannote}
+The theorem is stated through \lean{MvPolynomial.homogeneousComponent}: the vanishing of the
+components of degree $<r$ is the statement that the point has multiplicity $r$ (in particular is
+singular for $r\ge2$), and the factorization of the degree-$r$ component is the ordinary,
+totally real condition.
+
+The branches $X_{\ell}(Y)=\zeta_{\ell}Y+O(Y^2)$ of paper eq.~(88) are not restated here: they
+are Milestone~\ms{ms:thm61-branches}, \lean{IsBranchData}, applied to the same relabelled
+family, and \cref{ssec:geom-covering} is where they are used.
+\end{leannote}

@@ -1,0 +1,57 @@
+\section{From an orthonormal basis to a symmetric matrix}\label{sec:hv-trace-matrix}
+
+The last step of the plan is the one we already know from the model case
+(\cref{ssec:hv-reduction-model}): in an orthonormal basis, the matrix of a self-adjoint map is
+symmetric, and its characteristic polynomial does not depend on the basis. Over $\R[x]$ one point
+needs care --- the basis is a basis of the lattice $I$ over $\R[x]$, while the characteristic
+polynomial of multiplication by $\bar t$ is known over the field $\R(x)$.
+
+\input{chapter-19/section-6/subsection-1}
+\input{chapter-19/section-6/subsection-2}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item The trace of $R[t]/(f)$ is computed by division with remainder and commutes with base
+    change (\decl{AdjoinRoot.trace_mk_eq_sum_coeff}, \decl{AdjoinRoot.map_trace_mk}); over a
+    splitting field it is the sum of the values at the roots with multiplicity
+    (\cref{thm:hv-trace-formula}, \decl{AdjoinRoot.trace_mk_eq_sum_roots}). All in
+    \file{ToMathlib/RingTheory/Trace/Basic.lean}.
+  \item Sylvester's theorem (\cref{thm:hv-sylvester}, \decl{AdjoinRoot.sigPos_traceForm},
+    \decl{AdjoinRoot.sigNeg_traceForm}, in \file{ToMathlib/RingTheory/Trace/Signature.lean}): the
+    indices of the trace form of $\R[t]/(f)$ count the distinct complex roots in the closed and the
+    open upper half-plane; the form is semidefinite iff $f$ is real-rooted. Over $\R[x]$ at the real
+    points: \decl{realRootedFamily_iff_eval_trace_nonneg}.
+  \item The field $L$ (\decl{CurveField}), the Dedekind domain $B$ (\decl{Normalization}), the
+    codifferent $\Delta$ (\cref{def:hv-codifferent}, \decl{codifferent}) and the freeness of
+    fractional ideals of rank $n$ (\decl{finrank_fractionalIdeal}) are in
+    \file{HeltonVinnikov/Codifferent.lean}, on top of Mathlib's theory of the different.
+  \item The dual of a lattice is its dual module (\decl{LinearMap.BilinForm.dualSubmoduleToDual_bijective});
+    Bender's lemma (\cref{lem:hv-bender}, \decl{FractionalIdeal.dualSubmodule_eq_self_iff}): the
+    scaled trace form $\Tr(abc)$ is unimodular on $I$ iff $cI^2=\Delta$; its packaged form is
+    \decl{scaledTraceForm}.
+  \item Harder--Djoković (\cref{thm:hv-harder}; \decl{LinearMap.exists_basis_isOrthoᵢ_isUnit}
+    in the directory \file{ToMathlib/LinearAlgebra/SesquilinearForm/}): a unimodular symmetric or
+    Hermitian form
+    over $K[x]$ has an orthogonal basis with constant diagonal, proved by Djoković's descent on
+    dominant diagonals. Applied: \decl{exists_basis_scaledTraceForm_eq_ite_one}.
+  \item In an orthonormal basis the matrix of multiplication by $\bar t$ is symmetric with
+    characteristic polynomial $f$ (\decl{exists_isSymm_charpoly_eq_of_basis}), which gives the
+    conditional form of Hanselka's theorem (\cref{thm:hv-conditional}).
+  \item For the running example $f=t^2-x^2-1$: $B=\R[u,u^{-1}]$ with $u=\bar t-x$,
+    $\Delta=(1/(u^2+1))$, $c=1/(u^2+1)$ a sum of two squares, $I=B$, orthonormal basis $1,u$, and
+    $M=\bigl(\begin{smallmatrix}x&1\\1&-x\end{smallmatrix}\bigr)$.
+\end{itemize}
+
+\begin{exercise}\label{ex:hv-trace-exercise-sylvester}
+Compute the Gram matrix of the trace form of $\R[t]/(t^3-2t^2+t)$ in the power basis, and check
+Sylvester's theorem for it. (The roots are $0$ and $1$, the latter double; the power sums are
+$p_k=2$ for $k\ge1$ and $p_0=3$.)
+\end{exercise}
+
+\begin{exercise}\label{ex:hv-trace-exercise-bender}
+Let $f=t^2-x^2-1$ as in the running example, and $c=1/(2\bar t)$. Show that $\beta_c$ is
+unimodular on $B$ but that no $\R[x]$-basis of $B$ is orthonormal for it. Which orthogonal basis
+with constant diagonal does the proof of \cref{thm:hv-harder} produce?
+\end{exercise}

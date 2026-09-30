@@ -1,56 +1,93 @@
-\subsection{Stam equality (Theorem 1.5, first half)}\label{ssec:eq-stam}
+\subsection{Uniqueness, and Mathlib's Hermite polynomials}\label{ssec:hermite-heat-unique}
 
-\begin{theorem}[Paper Theorem 1.5, Stam part]\label{thm:stam-eq}
-Let $f,g$ be monic of degree $n$ with simple real roots. Equality holds in the finite free Stam
-inequality if and only if $f$ and $g$ are independently translated and positively scaled copies
-of $\He_n$.
+The Hermite differential equation $\tau p''-xp'+np=0$ is linear, and among monic polynomials of
+degree $n$ it has exactly one solution. This is the tool behind the semigroup law, the dilation
+formula, the identification with Mathlib's Hermite polynomials, and the characterization of
+equality in \cref{ch:equality}: in each case one shows that some polynomial satisfies the
+equation, and uniqueness names it.
+
+Comparing coefficients turns the equation into a recursion. The coefficient of $x^m$ in $p''$ is
+$(m+2)(m+1)p_{m+2}$ and in $x\,p'$ it is $m\,p_m$, where $p_m$ is the coefficient of $x^m$ in
+$p$. So $\tau p''-xp'+np=0$ holds if and only if
+\begin{equation}\label{eq:hermite-recursion}
+  (m+2)(m+1)\,\tau\,p_{m+2}=(m-n)\,p_m\qquad\text{for all }m\ge0 .
+\end{equation}
+Since $m-n\ne0$ for $m<n$ (this is where characteristic zero is used), the recursion determines
+every coefficient below degree $n$ from those above it.
+
+\begin{lemma}\label{lem:hermite-ode-zero}
+Let $\tau\in K$. If $q\in K[x]$ has degree less than $n$ and satisfies
+$\tau q''-xq'+nq=0$, then $q=0$.
+\end{lemma}
+
+\begin{proof}
+We show $q_m=0$ for all $m$, by descending induction. For $m\ge n$ this holds because
+$\deg q<n$. If $m<n$ and $q_{m+2}=0$ is already known, \eqref{eq:hermite-recursion} gives
+$(m-n)q_m=0$, hence $q_m=0$.
+\end{proof}
+
+\begin{theorem}[Uniqueness for the Hermite equation]\label{thm:hermite-unique}
+Let $\tau\in K$ and let $p\in K[x]$ be monic of degree $n$ with
+$\tau p''-xp'+np=0$. Then $p=H_{n,\tau}$.
 \end{theorem}
 
 \begin{proof}
-Put $I_{\alpha}=\norm{\score(\alpha)}^2$, $I_{\beta}=\norm{\score(\beta)}^2$ and choose
-$a=I_{\alpha}^{-1}$, $b=I_{\beta}^{-1}$ in \eqref{eq:38}. At those weights
-$a^2I_{\alpha}=a$ and $b^2I_{\beta}=b$, so \eqref{eq:38} reads $(a+b)^2I_{\gamma}\le a+b$, which
-after cancelling the positive factor $a+b$ is $a+b\le I_{\gamma}^{-1}$: equality in Stam is
-exactly equality in that instance of \eqref{eq:38}. \Cref{prop:weighted-eq} makes both inputs
-translated Hermite polynomials of some positive scales.
-
-The proportionality constraint $\tau_{\alpha}/a=\tau_{\beta}/b$ imposes nothing at these
-particular weights. A Hermite root vector of parameter $\tau$ has $\norm{\score}^2=n(n-1)/(4\tau)$,
-so $a=4\tau_{\alpha}/(n(n-1))$ and $\tau_{\alpha}/a=n(n-1)/4$, the same number on both sides.
-Conversely, for $H_{n,\tau}$ and $H_{n,\sigma}$ the semigroup law gives $H_{n,\tau+\sigma}$, and
-$1/\Fisher(H_{n,\tau})=(n-1)\tau$ is additive; translations change neither the convolution (up to
-translation) nor the Fisher information.
+Both $p$ and $H_{n,\tau}$ are monic of degree $n$ (\cref{prop:hermite-identities}(a)), so
+$q=p-H_{n,\tau}$ has degree less than $n$. Both satisfy the equation
+(\cref{prop:hermite-identities}(d)), and the equation is linear, so $q$ satisfies it too.
+\Cref{lem:hermite-ode-zero} gives $q=0$.
 \end{proof}
 
-``Positively scaled copies of $\He_n$'' means $c*\He_n$ with $c>0$, that is $H_{n,c^2}$;
-the Lean statement uses \lean{IsHermiteRoots} with a positive heat parameter, which is the same
-thing by \cref{ssec:eq-hermite}. That the two scales may be chosen \emph{independently} is
-exactly the vacuity of the constraint just observed; it is the one place where Theorem~1.5 and
-\cref{cor:weighted-fisher-eq}, which forces equal variances, part company.
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+theorem eq_zero_of_ode_of_degree_lt {q : K[X]} {τ : K} (hq : q.degree < n)
+    (h : τ • derivative (derivative q) - X * derivative q + (n : K) • q = 0) : q = 0 := by
+-- ⋯
+theorem eq_heatPoly_of_ode {p : K[X]} {τ : K} (hp : p.Monic) (hn : p.natDegree = n)
+    (h : τ • derivative (derivative p) - X * derivative p + (n : K) • p = 0) :
+    p = heatPoly n τ := by
+\end{leanexcerpt}
+In Lean the descending induction is an induction on $j$ of the statement ``$q_m=0$ whenever
+$m+j\ge n$''. The theorem has no hypothesis on $\tau$: at $\tau=0$ the equation $xp'=np$
+forces $p=x^n$, which is $H_{n,0}$.
 
-\begin{milestone}[label=ms:stam-eq]{Stam equality}{FiniteFreeCurves/Equality/Stam.lean}
-\begin{lstlisting}
-/-- Paper Theorem 1.5, Stam part. -/
-theorem stam_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
-    (hβ : Function.Injective β) :
-    invFisher (rootMap α β) = invFisher α + invFisher β ↔
-      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb
-\end{lstlisting}
-\deps{Milestones~\ms{ms:stam}, \ms{ms:hermite-vector}, \ms{ms:prop41}.}\\
-\statusdone{all of it, and unconditional since \file{records/20260921_131407} (H6), which
-discharged the assumption inherited from \ms{ms:prop41}}{records/20260921_003521}
-\end{milestone}
+\begin{example}\label{ex:hermite-unique-cubic}
+Let $p=x^3+ax^2+bx+c$ satisfy $\tau p''-xp'+3p=0$. The recursion~\eqref{eq:hermite-recursion}
+with $m=2,1,0$ gives $12\tau\cdot0=-a$ (there is no $x^4$), then $6\tau\cdot1=-2b$, then
+$2\tau a=-3c$. So $a=0$, $b=-3\tau$, $c=0$, and $p=x^3-3\tau x=H_{3,\tau}$.
+\end{example}
 
-\begin{leannote}
-Two steps of the paper's one-line proof have to be spelled out, and both are pure arithmetic,
-so both are isolated from the mathematics. The first is \lean{inv_add_inv_eq_iff}: the
-equivalence between the Stam equality and equality in \eqref{eq:38} at the optimal weights,
-which is the cancellation of $a+b>0$ and is stated for three abstract positive reals. It lives
-in \file{FiniteFreeCurves/Curve/Stam.lean} beside the $\le$ form that \lean{stam} itself uses
-(Milestone~\ms{ms:stam}), so that the optimal-weight algebra is written once. The second is that
-$1/\Fisher$ and $\norm{\score}^{-2}$ differ by the fixed positive factor $n(n-1)^2/4$
-(\lean{invFisher_of_injective_eq_mul_inv}), so that the two equalities are equivalent; that
-factor is where $n\ge2$ is needed a second time.
+\paragraph{Mathlib's Hermite polynomials.}
+Mathlib defines the probabilists' Hermite polynomials over $\Z$ by the recursion
+$\He_0=1$, $\He_{n+1}=x\He_n-\He_n'$, as \decl{Polynomial.hermite}, and proves that they are
+monic of degree $n$ (\decl{Polynomial.hermite_monic}, \decl{Polynomial.natDegree_hermite}),
+an explicit coefficient formula, and the Rodrigues-type formula
+$\He_n(x)=(-1)^ne^{x^2/2}\frac{d^n}{dx^n}e^{-x^2/2}$ (\decl{Polynomial.hermite_eq_deriv_gaussian}).
+It does not have the Appell property or the differential equation at the version the library
+uses. Both are proved in \file{ToMathlib/}, exactly as in \cref{prop:hermite-identities}(c)--(d)
+with $\tau=1$:
+\begin{leanexcerpt}{ToMathlib/RingTheory/Polynomial/Hermite/Basic.lean}
+theorem derivative_hermite_succ (n : ℕ) : derivative (hermite (n + 1)) = (n + 1) • hermite n := by
+-- ⋯
+theorem hermite_ode (n : ℕ) :
+    derivative (derivative (hermite n)) - X * derivative (hermite n) + n • hermite n = 0 := by
+\end{leanexcerpt}
+(Here \lean{n • hermite n} is $\He_n$ added to itself $n$ times, $n$ being a natural number.) Uniqueness now identifies
+the two families.
 
-The vacuity of the constraint is \lean{IsHermiteRoots.sum_sq_score_eq} and a \lean{field_simp}.
-\end{leannote}
+\begin{corollary}[$H_{n,1}=\He_n$]\label{cor:hermite-mathlib}
+For every $n$, $H_{n,1}$ is Mathlib's $\He_n$ with its integer coefficients mapped to $K$.
+\end{corollary}
+
+\begin{proof}
+$\He_n$ mapped to $K$ is monic of degree $n$ (the map $\Z\to K$ is injective in characteristic
+zero) and satisfies $p''-xp'+np=0$, the image of \decl{Polynomial.hermite_ode}.
+\Cref{thm:hermite-unique} with $\tau=1$ gives $p=H_{n,1}$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+theorem heatPoly_one (n : ℕ) : heatPoly n (1 : K) = (hermite n).map (Int.castRingHom K) := by
+\end{leanexcerpt}
+Thus the library has a single family of Hermite polynomials, \decl{heatPoly}, and Mathlib's
+$\He_n$ is one member of it. In particular every fact proved below for $H_{n,\tau}$ with
+$\tau>0$ holds for Mathlib's $\He_n$, which is how the library shows that $\He_n$ has $n$
+simple real roots (\decl{simpleRooted_map_hermite}).

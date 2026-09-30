@@ -1,0 +1,89 @@
+\subsection{Theorem 6.1, the algebraic identity}\label{ssec:tangent-identity}
+
+\begin{theorem}[Paper Theorem 6.1, eq.~(72)]\label{thm:tangent-identity}
+In the setup above, with $r=m+k-n>0$, there is a polynomial $R\in\R[z,\varepsilon]$ with
+\[
+  h_{\varepsilon}(a+b+\varepsilon z)=\varepsilon^r\bigl(\ctan\,Q(z)+\varepsilon R(z,\varepsilon)\bigr).
+\]
+\end{theorem}
+
+The paper proves this by a double counting over the permutations of Lemma~2.1 with exactly $r$
+internal matches. The formalization does not: two covariance identities give it directly, and no
+permutation, no subset count and no averaging formula appear.
+
+\begin{proof}
+Substituting $x=a+b+\varepsilon z$ is a translation followed by the substitution
+$x\mapsto\varepsilon x$. Translation commutes with $\ffc$ outright (paper eq.~(22)), and
+substituting $\varepsilon x$ in \emph{both} inputs costs exactly $\varepsilon^n$:
+\begin{equation}\label{eq:comp-conv}
+  p(\varepsilon x)\ffc q(\varepsilon x)=\varepsilon^n\,(p\ffc q)(\varepsilon x),
+\end{equation}
+straight from the coefficient formula, because the weight of $(i,j)$ pairs the coefficients in
+degrees $n-i$ and $n-j$ in degree $n-i-j$, and $(n-i)+(n-j)=n+(n-i-j)$.
+
+Apply both to the inputs. For $i\in I$ the factor $x-\alpha_i-\varepsilon u_i$ of
+$p_{\varepsilon}$ becomes $\varepsilon(z-u_i)$, and for $i\notin I$ it becomes
+$(a-\alpha_i)+\varepsilon(z-u_i)$; so
+\[
+  p_{\varepsilon}(a+\varepsilon z)=\varepsilon^m\,U(z)\,\check A_{\varepsilon}(z),\qquad
+  \check A_{\varepsilon}(z)=\prod_{i\notin I}\bigl((a-\alpha_i)+\varepsilon(z-u_i)\bigr),
+\]
+and likewise $q_{\varepsilon}(b+\varepsilon z)=\varepsilon^k\,V(z)\,\check B_{\varepsilon}(z)$.
+With \eqref{eq:comp-conv} and $m+k=n+r$ this reads
+\[
+  h_{\varepsilon}(a+b+\varepsilon z)=\varepsilon^{r}\,
+    \bigl((U\check A_{\varepsilon})\ffc(V\check B_{\varepsilon})\bigr)(z),
+\]
+an identity of polynomials in $z$ for every $\varepsilon\ne0$. The right-hand factor is a
+polynomial family in $\varepsilon$ defined at $\varepsilon=0$ as well, where
+$\check A_0=\prod_{i\notin I}(a-\alpha_i)$ and $\check B_0=\prod_{j\notin J}(b-\beta_j)$ are
+constants, so it equals
+\[
+  \Bigl(\prod_{i\notin I}(a-\alpha_i)\Bigr)\Bigl(\prod_{j\notin J}(b-\beta_j)\Bigr)\,(U\ffc V)
+  =\ctan\,Q
+\]
+by \eqref{eq:conv-reduce} applied to $U$, $V$, whose degrees are $m$ and $k$ with $m+k=n+r$.
+\end{proof}
+
+There is no $R$ in the Lean statement. The remainder of eq.~(72) is
+$(\text{\lean{rescaledPoly} }\varepsilon-\text{\lean{rescaledPoly} }0)/\varepsilon$, and every
+use the paper makes of it is a statement about the family at small $\varepsilon$, which the
+family itself provides --- it is an honest polynomial family, not an asymptotic expansion, and
+it is the object the implicit function theorem is applied to in \cref{ssec:tangent-roots}.
+
+\begin{milestone}[label=ms:thm61-identity]{Theorem 6.1, identity (72)}{FiniteFreeCurves/Tangent/Convolution.lean}
+\begin{lstlisting}
+/-- Substituting `cX` in both inputs, in `Convolution/Covariance.lean`. -/
+theorem comp_C_mul_X_conv (c : K) (p q : K[X]) :
+    p.comp (C c * X) ⊞[n] q.comp (C c * X) = c ^ n • (p ⊞[n] q).comp (C c * X)
+
+/-- The outer factor `∏_(i ∉ I) ((a - αᵢ) + ε(X - uᵢ))`. -/
+noncomputable def outerPoly (α u : Fin n → ℝ) (a ε : ℝ) : ℝ[X] :=
+  ∏ i ∈ (block α a)ᶜ, (C (a - α i) + C ε * (X - C (u i)))
+/-- The rescaled family `z ↦ ε^(-r) h_ε(a + b + ε z)`, defined at `ε = 0` as well. -/
+noncomputable def rescaledPoly (α β u v : Fin n → ℝ) (a b ε : ℝ) : ℝ[X] :=
+  (blockPoly u (block α a) * outerPoly α u a ε) ⊞[n] (blockPoly v (block β b) * outerPoly β v b ε)
+
+/-- Paper Theorem 6.1, eq. (72), evaluated. -/
+theorem eval_conv_eq (hn : n ≤ #(block α a) + #(block β b)) {ε : ℝ} (hε : ε ≠ 0) (z : ℝ) :
+    (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)).eval (a + b + ε * z) =
+      ε ^ tangentDegree α β a b * (rescaledPoly α β u v a b ε).eval z
+
+/-- Paper eq. (70)-(71): the value of the rescaled family at `ε = 0`. -/
+theorem rescaledPoly_zero (hn : n ≤ #(block α a) + #(block β b)) :
+    rescaledPoly α β u v a b 0 = tangentConst α β a b • tangentPoly α β u v a b
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:tangent-data}.}\\
+\statusdone{the four declarations above, with \lean{comp_C_mul_X_taylor_conv} and
+\lean{isRoot_conv_iff}, unconditional (\lean{#print axioms} reports no
+\lean{sorryAx})}{records/20260921_033602}
+\end{milestone}
+
+\begin{leannote}
+Fujie's part~(i) is \emph{not} rederived here. The first draft of this chapter proposed to
+recover it from eq.~(72) at $u=v=0$, as a consistency check; it is already proved directly from
+the coefficient formula (\lean{rootMultiplicity_conv_add}, \cref{ssec:fujie-part-i}), the check
+would be a second proof of a statement nothing doubts, and the identity above is used in the
+opposite direction --- \lean{isRoot_conv_iff} turns a root of the rescaled family into a root of
+$h_{\varepsilon}$, which is what the branches of \cref{ssec:tangent-roots} need.
+\end{leannote}

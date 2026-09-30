@@ -1,0 +1,50 @@
+% Chapter 8 overview: Hermite polynomials and the heat flow.
+
+In classical probability the Gaussian distributions are distinguished in three ways. They are
+stable under independent sums: the sum of independent Gaussians of variances $\tau$ and
+$\sigma$ is Gaussian of variance $\tau+\sigma$. Adding an independent Gaussian of variance
+$\sigma$ to a random variable acts on its density by the heat semigroup, the solution operator
+of the heat equation at time $\sigma$. And they are the equality cases of the Stam,
+entropy-power and Cram\'er--Rao inequalities, because their score is linear. This chapter
+develops the finite free counterparts of all three facts. The Gaussians become the
+\emph{Hermite polynomials}
+\[
+  H_{n,\tau}=e^{-(\tau/2)\partial^2}x^n ,\qquad \partial=\frac{d}{dx},
+\]
+the heat semigroup becomes the \emph{heat operator} $e^{-(\sigma/2)\partial^2}$ on polynomials, which
+turns out to be convolution with $H_{n,\sigma}$, and the linear score becomes the identity
+$s(h)=h/(2\tau)$ for the roots $h$ of $H_{n,\tau}$. The last section follows the roots of an
+arbitrary polynomial under the heat operator and proves the fact that makes the whole theory
+work: along this \emph{heat flow} every root moves with velocity equal to its score.
+
+The chapter needs the finite free convolution and its frozen-operator form from
+\cref{ch:conv}, the score and the Fisher information from \cref{ch:score}, and for the last
+section the smooth dependence of simple roots on coefficients (\cref{thm:poly-smooth-roots}),
+Walsh's theorem (\cref{thm:walsh}) and Fujie's theorem (\cref{thm:fujie}). Its results are used
+by every later chapter that speaks of equality: score transport (\cref{ch:rootmap}) is proved
+along the heat flow, the Hermite equality theorem (\cref{ch:equality}) identifies its extremizers
+through the Hermite differential equation and the radial score, and the coupling spectrum of
+\cref{ch:outlook} is the spectrum of convolution with $H_{n,\sigma}$, linearized at the roots of
+$H_{n,\tau}$.
+
+\begin{itemize}
+  \item \Cref{sec:hermite-heat} defines the heat operator and the Hermite polynomials $H_{n,\tau}$
+    for every value of the parameter, derives their recursion, their Appell property and their
+    differential equation, proves that the equation determines them, and identifies $H_{n,1}$
+    with Mathlib's probabilists' Hermite polynomial $\He_n$.
+  \item \Cref{sec:hermite-semigroup} shows that convolving with $H_{n,\sigma}$ is applying the
+    heat operator, proves the semigroup law $H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}$ (the
+    paper's equation~(26)), and describes how dilation acts on the family.
+  \item \Cref{sec:hermite-roots} proves that $H_{n,\tau}$ has $n$ simple real roots for
+    $\tau>0$, by a Rolle argument against a Gaussian, and computes the mean, the variance, the
+    score (the paper's equation~(27)) and the Fisher information of those roots.
+  \item \Cref{sec:hermite-flow} defines the heat flow of a root vector and proves that roots move
+    with the score as velocity, that the flow makes every configuration simple at positive
+    times, and that it is a semigroup.
+\end{itemize}
+The Lean sources are \file{FiniteFreeCurves/Score/Hermite.lean} (the algebra, over an arbitrary
+field of characteristic zero), \file{FiniteFreeCurves/Score/HermiteRoots.lean} (the roots, over
+$\R$) and the first half of \file{FiniteFreeCurves/Score/Transport.lean} (the heat flow), with
+three general facts in \file{ToMathlib/}: the Appell property and the differential equation of
+Mathlib's $\He_n$, Rolle's theorem on a half-line, and the decay of a polynomial times a
+Gaussian.

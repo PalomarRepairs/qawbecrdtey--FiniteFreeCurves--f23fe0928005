@@ -1,0 +1,107 @@
+\subsection{Hermite root vectors}\label{ssec:eq-hermite}
+
+Every equality statement of this chapter has the same answer --- the inputs are translated and
+positively scaled Hermite polynomials --- so the answer is given a name and a small calculus of
+its own before any of the statements is proved. In Lean the predicate is
+\lean{IsHermiteRoots}, and \lean{IsHermiteRoots} $\alpha$ $\tau$ says
+\[
+  \exists m\in\R,\qquad P_{\alpha}(x)=H_{n,\tau}(x+m) ;
+\]
+that is, $\alpha$ is the root vector of $H_{n,\tau}$ up to a translation. The heat parameter is
+part of the predicate because the equality statements relate the parameters of the two inputs;
+for $\tau>0$ it is determined by $\alpha$, being $\Var(\alpha)/(n-1)$.
+
+Three descriptions of the same thing are proved equivalent, or nearly so, and each is used
+somewhere.
+
+\begin{enumerate}
+\item \emph{The definition}, an identity of polynomials, is what the convolution and the heat
+  flow act on. Convolution adds the parameters (paper eq.~(26)), the heat flow for time $\sigma$
+  adds $\sigma$ to the parameter, and --- crucially for \cref{ssec:eq-concavity} --- a heat step
+  can be \emph{cancelled}, because $\exp(-(\sigma/2)\partial^2)$ is invertible with inverse
+  $\exp(+(\sigma/2)\partial^2)$: if $L_{\sigma}\alpha$ is Hermite of parameter $\tau$ then
+  $\alpha$ is Hermite of parameter $\tau-\sigma$.
+\item \emph{The explicit form} $\alpha_i=\sqrt\tau\,h_{\pi(i)}+m$, with $h$ the root vector of
+  $H_{n,1}$, reduces every statistic of $\alpha$ to the case $\tau=1$ through the scaling,
+  translation and permutation laws of \cref{ssec:info-scaling}. That $\alpha$ is a translate of
+  a \emph{permutation} of $\sqrt\tau h$ and not of $\sqrt\tau h$ itself is unavoidable --- the
+  predicate only fixes $P_{\alpha}$ --- and it costs nothing, because entropy, entropy power,
+  variance and the Fisher information are all permutation-invariant. In Lean the permutation
+  comes from \lean{exists_comp_perm_of_rootPoly_eq}: two root vectors with the same root
+  polynomial differ by a permutation, both being listed in increasing order by
+  \lean{sortedRoots}.
+\item \emph{The radial score} $\score(\alpha)=\cen\alpha/(2\tau)$ (paper eq.~(27)) and its
+  converse (paper eq.~(52)) are the bridge to the geometry of \cref{ch:defect,ch:split}:
+  \cref{cor:unit-direction} produces a radial score, and the Hermite differential equation is
+  what turns a radial score back into a heat polynomial.
+\end{enumerate}
+
+The converse in (3) is the one proof with content, and it deserves a word because it is the
+reason the Hermite polynomial appears at all. Centre $\alpha$ and put $P=P_{\alpha}$. The
+radial condition says $P''(\alpha_i)=2c\,\alpha_iP'(\alpha_i)$ at every root, so the polynomial
+\[
+  (2c)^{-1}P''-xP'+nP
+\]
+vanishes at the $n$ distinct roots of $P$. Its two leading terms cancel --- $xP'$ and $nP$ both
+have leading coefficient $n$, as $P$ is monic of degree $n$ --- so it has degree at most $n-1$
+and is therefore zero (\lean{Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero}: a nonzero
+polynomial has at most as many roots as its degree). That is the Hermite equation with
+$\tau=(2c)^{-1}$, whose unique monic solution of degree $n$ is $H_{n,\tau}$
+(\lean{eq_heatPoly_of_ode}, Milestone~\ms{ms:hermite-ode}). This is also the step that fixes the
+normalisation: the equality inputs are the \emph{probabilists'} Hermite polynomials of
+\cref{ssec:hermite-mathlib}, which is the one Mathlib has.
+
+\begin{leannote}
+The predicate carries no positivity hypothesis. For $\tau<0$ the polynomial $H_{n,\tau}$ has no
+real roots and \lean{IsHermiteRoots} is simply false in degree $n\ge2$; rather than assume
+$\tau>0$, the statements below assume that $\alpha$ is simple --- which the paper assumes
+anyway --- and \emph{derive} $\tau>0$ from it (\lean{IsHermiteRoots.pos}), by pairing the radial
+score with $\cen\alpha$: $\norm{\cen\alpha}^2=2\tau\binom n2$, and the left side is positive.
+Only the statements that mention the root vector of $H_{n,\tau}$ itself, which is meaningless
+for $\tau<0$, carry $0\le\tau$ or $0<\tau$.
+\end{leannote}
+
+\begin{milestone}[label=ms:hermite-vector]{Hermite root vectors}{FiniteFreeCurves/Equality/Hermite.lean}
+\begin{lstlisting}
+/-- `α` is, up to translation, the root vector of `H_{n,τ}`. -/
+def IsHermiteRoots (α : Fin n → ℝ) (τ : ℝ) : Prop :=
+  ∃ m : ℝ, rootPoly α = taylor m (heatPoly n τ)
+
+theorem isHermiteRoots_iff_exists (hτ : 0 ≤ τ) :
+    IsHermiteRoots α τ ↔ ∃ (m : ℝ) (e : Equiv.Perm (Fin n)),
+      α = (((Real.sqrt τ • sortedRoots n (heatPoly n 1)) ∘ e) · + m)
+
+/-- Paper eq. (27): the score of a Hermite root vector is radial. -/
+theorem IsHermiteRoots.score_eq_smul (h : IsHermiteRoots α τ)
+    (hα : Function.Injective α) : score α = (2 * τ)⁻¹ • Fintype.balance α
+
+/-- Paper eq. (52): a radial score forces Hermite roots. -/
+theorem isHermiteRoots_of_score_eq_smul (hα : Function.Injective α) {c : ℝ} (hc : c ≠ 0)
+    (h : score α = c • Fintype.balance α) : IsHermiteRoots α (2 * c)⁻¹
+
+theorem IsHermiteRoots.pos (h : IsHermiteRoots α τ) (hα : Function.Injective α)
+    (hn : 2 ≤ n) : 0 < τ
+theorem IsHermiteRoots.variance_eq (h : IsHermiteRoots α τ) (hα : Function.Injective α)
+    (hτ : τ ≠ 0) (hn : 1 ≤ n) : variance α = ((n : ℝ) - 1) * τ
+theorem IsHermiteRoots.fisherInfo_eq (h : IsHermiteRoots α τ)
+    (hα : Function.Injective α) (hτ : 0 < τ) (hn : 2 ≤ n) :
+    fisherInfo α = 1 / (((n : ℝ) - 1) * τ)
+theorem IsHermiteRoots.entropy_eq (h : IsHermiteRoots α τ) (hτ : 0 < τ) (hn : 2 ≤ n) :
+    entropy α = entropy (sortedRoots n (heatPoly n 1)) + Real.log τ / 2
+theorem IsHermiteRoots.entropyPower_eq (h : IsHermiteRoots α τ) (hτ : 0 ≤ τ)
+    (hn : 2 ≤ n) : entropyPower α = τ * entropyPower (sortedRoots n (heatPoly n 1))
+
+theorem isHermiteRoots_smul_iff {c : ℝ} (hc : 0 < c) (hτ : 0 ≤ τ) (α : Fin n → ℝ) :
+    IsHermiteRoots (c • α) τ ↔ IsHermiteRoots α (τ / c ^ 2)
+theorem isHermiteRoots_rootMap (hα : IsHermiteRoots α τ) (hβ : IsHermiteRoots β σ) :
+    IsHermiteRoots (rootMap α β) (τ + σ)
+theorem isHermiteRoots_heatFlow (h : IsHermiteRoots α τ) (hσ : 0 ≤ σ) :
+    IsHermiteRoots (heatFlow α σ) (τ + σ)
+theorem IsHermiteRoots.of_heatFlow {r : Fin n → ℝ} (h : IsHermiteRoots (heatFlow r σ) τ)
+    (hσ : 0 ≤ σ) : IsHermiteRoots r (τ - σ)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:radial}, \ms{ms:info-scaling}, \ms{ms:hermite-ode}, \ms{ms:heatpoly-props}, \ms{ms:heat-velocity}.}\\
+\statusdone{\lean{IsHermiteRoots} and its calculus in
+\file{FiniteFreeCurves/Equality/Hermite.lean}, unconditional (\lean{#print axioms} reports no
+\lean{sorryAx} for any declaration of the file)}{records/20260921_003521}
+\end{milestone}

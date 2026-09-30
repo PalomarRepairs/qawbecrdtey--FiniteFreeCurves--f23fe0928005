@@ -1,0 +1,16 @@
+\section{The theorem}\label{sec:fujie-thm}
+
+The second analytic fact about $\ffc$ concerns multiplicities: a repeated root of $p\ffc q$ can
+only arise from a large collision of roots of $p$ with roots of $q$, and its multiplicity is then
+exactly determined. The paper uses this constantly, almost always in the form ``if one input is
+simple, the output is simple''. This chapter states the theorem, explains what the project needs
+from it, fixes the single Lean declaration through which it is used, and records the proof as it
+was formalized. The subproject lives in the top-level directory \file{Fujie/}, a sibling of the
+main library \file{FiniteFreeCurves/} (\cref{ssec:intro-subprojects}), and is \emph{proved}: the
+session \file{records/20260914_150828} wrote the whole of it, following Fujie's own proof with one
+substitution, an algebraic inequality in place of the continuity of roots
+(\cref{ssec:fujie-doubleroot}).
+
+\input{chapter-13/section-1/subsection-1}
+\input{chapter-13/section-1/subsection-2}
+\input{chapter-13/section-1/subsection-3}

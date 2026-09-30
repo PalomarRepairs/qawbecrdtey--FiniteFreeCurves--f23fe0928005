@@ -184,10 +184,10 @@ theorem riemannRochDim_sub_le_speciality {D : Divisor k F}
   have h := LinearMap.finrank_le_finrank_of_injective hinj
   rwa [finrank_differentialSpace] at h
 
-/-- **A special divisor has degree at most `2g - 2`** (Stichtenoth I.5.15): a nonzero
-differential bounded by `D` injects `L(D - E)` into `Ω(E)` for every `E`, and taking `E` of
-negative degree — where `ℓ(E) = 0` and `i(E) = g - 1 - deg E` — against Riemann's inequality
-for `D - E` leaves exactly `deg D ≤ 2g - 2`. -/
+/-- **A special divisor has degree at most `2g - 2`** (equivalent to Stichtenoth I.5.17): a nonzero
+differential bounded by `D` injects `L(D - E)` into `Ω(E)` for every `E`, and taking `E` of negative
+degree — where `ℓ(E) = 0` and `i(E) = g - 1 - deg E` — against Riemann's inequality for `D - E`
+leaves exactly `deg D ≤ 2g - 2`. -/
 theorem deg_le_two_mul_genus_sub_two_of_speciality_pos {D : Divisor k F}
     (h : 0 < speciality k F D) : Divisor.deg D ≤ 2 * genus k F - 2 := by
   have hne : differentialSpace D ≠ ⊥ := fun hbot ↦ by
@@ -208,7 +208,7 @@ theorem deg_le_two_mul_genus_sub_two_of_speciality_pos {D : Divisor k F}
   have h1' : (riemannRochDim k (D - E) : ℤ) ≤ speciality k F E := by exact_mod_cast h1
   lia
 
-/-- **The Riemann–Roch theorem** (Stichtenoth I.5.15, the sharp form of Riemann's theorem):
+/-- **The Riemann–Roch theorem** (Stichtenoth I.5.17, the sharp form of Riemann's theorem):
 `ℓ(D) = deg D + 1 - g` for every divisor of degree at least `2g - 1`. The unspecified constant
 of `FunctionField.exists_forall_riemannRochDim_eq` is thus `2g - 1`. -/
 theorem riemannRochDim_eq_of_le_deg {D : Divisor k F} (h : 2 * genus k F - 1 ≤ Divisor.deg D) :

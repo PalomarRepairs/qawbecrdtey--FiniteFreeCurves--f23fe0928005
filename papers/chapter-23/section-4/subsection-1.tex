@@ -1,0 +1,73 @@
+\subsection{The point of a place}\label{ssec:ff-curve-point-of-place}
+
+\begin{definition}[Vanishing ideal of a place]\label{def:ff-curve-vanishing}
+For a place $p$ of $F$, let $\mathfrak P_p\subseteq R(A)$ be the set of elements $\sum_mc_mT^m$ of
+the section ring all of whose coefficients vanish at $p$ as sections of $mA$:
+\[
+  \mathfrak P_p=\Bigl\{\sum_mc_mT^m\in R(A): c_m\in L(mA-[p])\text{ for every } m\Bigr\}.
+\]
+Its degree-$m$ part is $L(mA-[p])\,T^m$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Proj.lean}
+def vanishingIdeal (A : Divisor k F) (p : Place k F) : Ideal ↥(sectionAlgebra k A) where
+  carrier := {x | ∀ m, (x : F[X]).coeff m ∈ riemannRochSpace k (m • A - Finsupp.single p 1)}
+\end{leanexcerpt}
+
+In Lean the divisor $[p]$ is \lean{Finsupp.single p 1}. That $\mathfrak P_p$ is an ideal is the
+inclusion $L(iA)\,L(jA-[p])\subseteq L((i+j)A-[p])$, and it is homogeneous by its definition,
+coefficient by coefficient (\decl{FunctionField.isHomogeneous_vanishingIdeal}).
+
+\begin{example}\label{ex:ff-curve-points-P1}
+For $F=k(x)$ and $A=[\infty]$, where $R(A)=k[x_0,x_1]$ with $x_0=T$ and $x_1=xT$
+(\cref{ex:ff-curve-veronese}): a form $G$ of degree $m$ corresponds to the section $G(1,x)$ of
+$m[\infty]$. It vanishes at the finite place $a$ when $G(1,a)=0$, that is when $x_1-ax_0$ divides
+$G$; so $\mathfrak P_a=(x_1-ax_0)$. It vanishes at $\infty$ when $G(1,x)$ has degree less than
+$m$, that is when the coefficient of $x_1^m$ in $G$ is zero, that is when $x_0$ divides $G$; so
+$\mathfrak P_\infty=(x_0)$. These are the points $[1:a]$ and $[0:1]$ of $\PP^1$. On the plane cubic
+of \cref{ex:ff-curve-cubic}, the sections $u_0=T$ and $u_1=xT$ of $3[\infty]$ vanish at $\infty$ (their pole
+orders $0$ and $2$ are less than $3$) while $u_2=yT$ does not; so $\mathfrak P_\infty$ contains
+$u_0,u_1$ and is the point $[0:0:1]$.
+\end{example}
+
+\begin{proposition}\label{prop:ff-curve-vanishing-prime}
+For every place $p$, the ideal $\mathfrak P_p$ is a relevant homogeneous prime of $R(A)$, hence a
+point of $X_A$; and $\mathfrak P_p\ne0$.
+\end{proposition}
+
+\begin{proof}
+Primality (\decl{FunctionField.isPrime_vanishingIdeal}). The constant $1$ is a section of $0\cdot A$
+that does not vanish at $p$, so $\mathfrak P_p\ne R(A)$. Let $x,y\notin\mathfrak P_p$, and let $I$
+(resp.\ $J$) be the least degree in which the coefficient $x_I$ of $x$ (resp.\ $y_J$ of $y$) does
+not vanish at $p$. A section $c$ of $D$ that does not vanish at $p$ is nonzero with
+$\ord_pc=-D(p)$ exactly (\lean{notMem_riemannRochSpace_sub_single_iff}); so
+$\ord_p(x_Iy_J)=-(I+J)A(p)$, and $x_Iy_J$ does not vanish at $p$ as a section of $(I+J)A$. Every
+other term $x_iy_j$ of the coefficient of $T^{I+J}$ in $xy$ has $i<I$ or $j<J$, so one of its
+factors vanishes at $p$ and so does the product. The coefficient is therefore a vanishing sum plus
+a non-vanishing term, and does not vanish: $xy\notin\mathfrak P_p$.
+
+Relevance (\decl{FunctionField.not_irrelevant_le_vanishingIdeal}). Since $\deg A\ge2g$, some section
+$c$ of $A$ does not vanish at $p$ (base-point-freeness); then $cT$ is an element of degree one
+outside $\mathfrak P_p$, so $\mathfrak P_p$ does not contain the irrelevant ideal.
+
+Nonvanishing (\decl{FunctionField.vanishingIdeal_ne_bot}). The divisor $A-[p]$ has degree
+$\deg A-1\ge2g$, so it has a nonzero section $c$; then $cT\in\mathfrak P_p$.
+\end{proof}
+
+Denote the resulting point of $X_A$ by $\mathfrak P_p$ as well
+(\decl{FunctionField.toProjectiveSpectrum}). Distinct places give distinct points, and in a strong
+sense.
+
+\begin{lemma}[Incomparability]\label{lem:ff-curve-incomparable}
+If $\mathfrak P_p\subseteq\mathfrak P_q$, then $p=q$.
+\end{lemma}
+
+\begin{proof}
+Suppose $p\ne q$. The divisor $A-[p]$ has degree $\deg A-1\ge2g$, so by base-point-freeness at $q$
+it has a section $c$ that does not vanish at $q$: $\ord_qc=-(A-[p])(q)=-A(q)$. As a section of
+$A$, $c$ vanishes at $p$ (it lies in $L(A-[p])$) but not at $q$. So $cT\in\mathfrak
+P_p\setminus\mathfrak P_q$. This is \decl{FunctionField.eq_of_vanishingIdeal_le}.
+\end{proof}
+
+Here the hypothesis $\deg A\ge2g+1$, rather than $2g$, is used: the sections of $A$ must separate
+points, not only avoid base points.

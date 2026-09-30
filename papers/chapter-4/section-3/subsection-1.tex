@@ -1,63 +1,63 @@
-\subsection{\texorpdfstring{$\He_n$}{He\_n} in Mathlib}\label{ssec:hermite-mathlib}
+\subsection{Statement}\label{ssec:conv-perm-statement}
 
-The paper's $\He_n$ is the monic probabilists' Hermite polynomial, characterized by the
-differential equation $\He_n''-x\He_n'+n\He_n=0$. Mathlib has it, over $\Z$, defined by the
-recursion
-\begin{lstlisting}
-noncomputable def Polynomial.hermite : ℕ → Polynomial ℤ
-  | 0 => 1
-  | n + 1 => X * hermite n - derivative (hermite n)
-\end{lstlisting}
-together with \lean{hermite_monic}, \lean{natDegree_hermite}, an explicit coefficient formula
-\lean{coeff_hermite_explicit}, and the Rodrigues-type formula
-\lean{hermite_eq_deriv_gaussian}: $\He_n(x)=(-1)^ne^{x^2/2}\frac{d^n}{dx^n}e^{-x^2/2}$.
-$\He_2=x^2-1$, $\He_3=x^3-3x$, $\He_4=x^4-6x^2+3$.
+For root vectors $\alpha,\beta\in K^n$ and a permutation $\pi\in S_n$, the vector
+$(\alpha_i+\beta_{\pi(i)})_i$ adds the roots of $P_\alpha$ and $P_\beta$ in the pairing prescribed
+by $\pi$. The paper defines the average
+\begin{equation}\label{eq:conv-permavg}
+  \mathcal F_n(x,\alpha,\beta)=\frac1{n!}\sum_{\pi\in S_n}\prod_{i=1}^n\bigl(x-\alpha_i-\beta_{\pi(i)}\bigr)
+  \qquad\text{\cite[eq.~(23)]{HH26}}.
+\end{equation}
 
-Two facts the paper needs are not in Mathlib at the pinned version and become milestones: the
-differential equation, and real-rootedness with simple roots.
+\begin{theorem}[Permutation formula; \paper{Lemma 2.1}]\label{thm:conv-perm}
+Let $K$ be a field of characteristic zero and $\alpha,\beta\in K^n$. Then
+\[
+  \frac1{n!}\sum_{\pi\in S_n}\prod_{i=1}^n\bigl(x-\alpha_i-\beta_{\pi(i)}\bigr)=P_\alpha\ffc P_\beta .
+\]
+\end{theorem}
 
-\begin{milestone}[label=ms:hermite-ode]{Hermite differential equation and real roots}{ToMathlib/RingTheory/Polynomial/Hermite/Basic.lean, FiniteFreeCurves/Score/Hermite.lean, FiniteFreeCurves/Score/HermiteRoots.lean}
-\begin{lstlisting}
--- ToMathlib/RingTheory/Polynomial/Hermite/Basic.lean: Mathlib's `hermite n : ℤ[X]`
-/-- Appell property `Heₙ₊₁' = (n + 1) Heₙ`. -/
-theorem Polynomial.derivative_hermite_succ (n : ℕ) :
-    derivative (hermite (n + 1)) = (n + 1) • hermite n
-/-- The Hermite equation `Heₙ'' - X Heₙ' + n Heₙ = 0`. -/
-theorem Polynomial.hermite_ode (n : ℕ) :
-    derivative (derivative (hermite n)) - X * derivative (hermite n) + n • hermite n = 0
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Permutation.lean}
+noncomputable def permAvg (α β : Fin n → K) : K[X] :=
+  (n.factorial : K)⁻¹ • ∑ π : Equiv.Perm (Fin n), ∏ i, (X - C (α i + β (π i)))
+-- ⋯
+theorem permAvg_eq_conv (α β : Fin n → K) : permAvg α β = rootPoly α ⊞[n] rootPoly β := by
+\end{leanexcerpt}
 
--- Score/Hermite.lean, over any field `K` of characteristic zero
-/-- The monic degree-`n` solution of `τ p'' - X p' + n p = 0` is `H_{n,τ}`. -/
-theorem eq_heatPoly_of_ode {p : K[X]} {τ : K} (hp : p.Monic) (hn : p.natDegree = n)
-    (h : τ • derivative (derivative p) - X * derivative p + (n : K) • p = 0) :
-    p = heatPoly n τ
-/-- `H_{n,1}` is Mathlib's `Heₙ`, transported to `K`. -/
-theorem heatPoly_one (n : ℕ) : heatPoly n (1 : K) = (hermite n).map (Int.castRingHom K)
+\noindent Here \lean{Equiv.Perm (Fin n)} is Mathlib's symmetric group on the index set
+$\{0,\dots,n-1\}$; it is a finite type with $n!$ elements, so the sum over $\pi$ is an ordinary
+finite sum. The constant polynomial $a$ is \lean{C a}, so \lean{X - C (α i + β (π i))} is the
+linear factor $x-\alpha_i-\beta_{\pi(i)}$, and \lean{rootPoly α} is $P_\alpha$
+(\cref{def:poly-rootpoly}). As everywhere in this chapter, $K$ is any field of characteristic
+zero; for the book's purposes $K=\R$.
 
--- Score/HermiteRoots.lean
-/-- `Heₙ` has `n` distinct real roots. -/
-theorem simpleRooted_map_hermite (n : ℕ) : SimpleRooted ((hermite n).map (Int.castRingHom ℝ))
-\end{lstlisting}
-\deps{Milestones~\ms{ms:realrooted}, \ms{ms:heatop}; for the real roots \ms{ms:heatpoly-props}.}\\
-\statusdone{all five, with three changes of plan. There is no definition \lean{hermiteR}: the
-real Hermite polynomial is Mathlib's \lean{hermite n} mapped to $\R$, and it is also
-\lean{heatPoly n 1}, so a third name for the same object would violate the rule of
-\cref{ssec:intro-rules}; the two facts about Mathlib's polynomial that Mathlib lacks are
-proved over $\Z$ in \file{ToMathlib/}. The uniqueness statement is proved for every parameter
-$\tau$ at once (\lean{eq_heatPoly_of_ode}, Milestone~\ms{ms:heatop}), by the triangular
-coefficient recursion described below, so that \cref{ch:equality} needs no transport by
-dilation; \lean{heatPoly_one} is its instance $\tau=1$ applied to Mathlib's polynomial, which
-satisfies the equation. And real-rootedness is proved for every $H_{n,\tau}$, $\tau>0$, by the
-Gaussian--Rolle induction of Milestone~\ms{ms:heatpoly-props}, then specialized to
-$\tau=1$}{records/20260917_064020}
-\end{milestone}
+\begin{example}\label{ex:conv-perm}
+For $n=2$ there are two permutations, and the formula says
+\[
+  P_{(\alpha_1,\alpha_2)}\ffc[2]P_{(\beta_1,\beta_2)}=\tfrac12\bigl[(x-\alpha_1-\beta_1)(x-\alpha_2-\beta_2)
+  +(x-\alpha_1-\beta_2)(x-\alpha_2-\beta_1)\bigr].
+\]
+For $\alpha=(0,2)$ and $\beta=(1,3)$ this is the average of $(x-1)(x-5)$ and $(x-3)^2$ found in
+\cref{ex:conv-two}. For $\alpha=(-s,s)$ and $\beta=(-t,t)$ the two pairings give $(x+s+t)(x-s-t)$
+and $(x+s-t)(x-s+t)$, with average $x^2-s^2-t^2$, as in the same example.
+\end{example}
 
-The Appell property follows from the recursion by induction (differentiate
-$\He_{n+1}=X\He_n-\He_n'$ and use the induction hypothesis on $\He_n'$); the equation is the
-recursion for $\He_{n+1}$ with $\He_{n+1}'=(n+1)\He_n$ substituted. Real-rootedness is a
-classical argument, carried out in \cref{ssec:hermite-props} for all the $H_{n,\tau}$:
-$\bigl(H_{n,\tau}(x)e^{-x^2/2\tau}\bigr)'=-\tau^{-1}H_{n+1,\tau}(x)e^{-x^2/2\tau}$, and
-induction with Rolle's theorem (between consecutive zeros, and beyond the extreme zeros since
-$e^{-x^2/2\tau}q(x)\to0$ at $\pm\infty$) gives $n+1$ distinct real zeros of $H_{n+1,\tau}$. The
-uniqueness statement is the last step of the proof of Proposition~4.1: the Hermite equation is a
-linear recursion on coefficients that determines all lower coefficients from the leading one.
+The formula makes several properties visible that the coefficient formula hides.
+\begin{itemize}[leftmargin=1.5em]
+\item The average does not depend on the order of the entries of $\alpha$ and of $\beta$, and
+  is symmetric in $\alpha$ and $\beta$: reindexing the sum by $\pi\mapsto\pi^{-1}$ exchanges
+  their roles.
+\item Replacing $\alpha$ by $\alpha+a\one$ and $\beta$ by $\beta+b\one$ replaces $x$ by $x-a-b$ in
+  every summand: convolution commutes with translation (\cref{prop:conv-translation}). Replacing
+  $\alpha,\beta$ by $c\alpha,c\beta$ multiplies every root of every summand by $c$ (dilation,
+  \cref{prop:conv-dilation}).
+\item Each summand is a product of $n$ linear factors in $(x,\alpha,\beta)$ jointly, so
+  $P_\alpha\ffc P_\beta$ is a homogeneous polynomial of degree $n$ in $x$ and the $2n$ entries of
+  $\alpha$ and $\beta$. This homogeneity is behind the finite free curves of \cref{ch:curve}.
+\item The mean of the roots of each summand is $\bar\alpha+\bar\beta$, so the same holds for the
+  average (compare \cref{thm:conv-moments}).
+\end{itemize}
+The library proves the translation and dilation statements from the operator form and the
+coefficient formula (\cref{sec:conv-covariance}), the mean from Vieta's formulas
+(\cref{thm:conv-moments}), and defines the curves through $\ffc$ (\cref{def:curve-hw}),
+so none of these uses of the permutation formula is needed later; the formula is formalized as a
+statement of the paper in its own right. The paper also notes that it appears in the work of
+Gorin and Marcus \cite{GM20}.

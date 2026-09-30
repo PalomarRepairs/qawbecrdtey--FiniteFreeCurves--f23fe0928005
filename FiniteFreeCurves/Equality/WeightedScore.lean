@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Proposition 4.1: equality in the weighted score contraction
 
-Book §8.1.1, paper Proposition 4.1 and equations (50)–(52). The weighted score contraction
+Paper Proposition 4.1 and equations (50)–(52) (book, ch. 13). The weighted score contraction
 (paper eq. (38), `weighted_score_contraction` in `Curve/Stam.lean`) is the Jacobian contraction
 applied to the separately centered velocity `w = a s(α) ⊕ b s(β)`, so equality in it is norm
 preservation by `J` — and Corollary 1.3 (`sum_sq_jacobian_eq_iff`,
@@ -32,13 +32,10 @@ root vector of parameter `a/(2ρ)`. Backwards, `IsHermiteRoots.score_eq_smul` pr
 radial scores and the constraint `τ_α/a = τ_β/b` says that the two constants `a/(2τ_α)` and
 `b/(2τ_β)` agree, which is what makes `w` radial.
 
-The determinantal representation enters the *equality* statements of chapter 8 only here, and
-only through the forward direction of `sum_sq_jacobian_eq_iff`; it enters the chapter's
-*inequalities* separately, through `sum_sq_jacobian_le` (`Curve/Stam.lean`, used in
-`Equality/WeightedFisher.lean`). Both now go through the **Hermitian** pencil, which is proved,
-so since `records/20260921_131407` (H6) `#print axioms` reports no `sorryAx` for
-`weighted_score_eq_iff`, for anything derived from it, or for
-`pos_of_smul_score_eq_smul_balance`.
+The determinantal representation enters the *equality* statements of `Equality/` only here, and
+only through the forward direction of `sum_sq_jacobian_eq_iff`; it enters the *inequalities*
+separately, through `sum_sq_jacobian_le` (`Curve/Stam.lean`, used in
+`Equality/WeightedFisher.lean`). Both go through the **Hermitian** pencil.
 -/
 
 open Polynomial Finset

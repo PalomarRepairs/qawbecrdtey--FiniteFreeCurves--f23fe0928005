@@ -1,0 +1,72 @@
+\subsection{The span lemma}\label{ssec:fujie-span}
+
+The descent repeatedly needs the following fact: a polynomial with distinct roots, together with
+its cofactors, spans all polynomials of degree at most the number of roots. It is Fujie's Lemma~A.1
+\cite{Fuj26}, and it is a restatement of Lagrange interpolation.
+
+\begin{background}{Lagrange interpolation}
+Let $s=\{\gamma_1,\dots,\gamma_N\}$ be a set of $N$ distinct real numbers (the \emph{nodes}). The
+\term{nodal polynomial} is $\mathrm{nd}_s=\prod_{i=1}^N(x-\gamma_i)$, and the cofactor of the node
+$\gamma_i$ is $\mathrm{nd}_{s\setminus\{\gamma_i\}}=\prod_{j\ne i}(x-\gamma_j)$, which vanishes at every
+node except $\gamma_i$. Every polynomial $r$ of degree less than $N$ is determined by its values at
+the nodes, and
+\[
+  r=\sum_{i=1}^N r(\gamma_i)\,\frac{\mathrm{nd}_{s\setminus\{\gamma_i\}}}
+     {\mathrm{nd}_{s\setminus\{\gamma_i\}}(\gamma_i)}
+\]
+(both sides have degree less than $N$ and agree at the $N$ nodes). Mathlib calls the nodal
+polynomial \decl{Lagrange.nodal}, the fractions the Lagrange basis \decl{Lagrange.basis}, and the
+right side \decl{Lagrange.interpolate}; the identity is \decl{Lagrange.eq_interpolate}.
+\end{background}
+
+\begin{lemma}[The span lemma]\label{lem:fujie-span}
+Let $L$ be a linear map from $\R[x]$ to a real vector space, $g\in\R[x]$, and $s$ a finite set of
+real numbers. If $L$ vanishes on $g\cdot\mathrm{nd}_s$ and on $g\cdot\mathrm{nd}_{s\setminus\{\gamma\}}$
+for every $\gamma\in s$, then $L(g\,h)=0$ for every polynomial $h$ of degree at most $\#s$.
+\end{lemma}
+
+\begin{leanexcerpt}{Fujie/Span.lean}
+theorem map_mul_eq_zero_of_natDegree_le {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : ℝ[X] →ₗ[ℝ] M) (g : ℝ[X]) (s : Finset ℝ) (h0 : L (g * Lagrange.nodal s id) = 0)
+    (h1 : ∀ γ ∈ s, L (g * Lagrange.nodal (s.erase γ) id) = 0) {h : ℝ[X]}
+    (hh : h.natDegree ≤ s.card) : L (g * h) = 0 := by
+\end{leanexcerpt}
+
+In the excerpt the nodes are the elements of \lean{s} themselves (Mathlib's nodal polynomial takes
+a second argument, a function assigning a node to each element, here the identity \lean{id}), and
+\lean{s.erase γ} is $s\setminus\{\gamma\}$.
+
+\begin{proof}
+Let $N=\#s$ and let $h_N$ be the coefficient of $x^N$ in $h$. Since $\mathrm{nd}_s$ is monic of
+degree $N$, the polynomial $r=h-h_N\,\mathrm{nd}_s$ has degree less than $N$, so by Lagrange
+interpolation it is a linear combination of the cofactors $\mathrm{nd}_{s\setminus\{\gamma\}}$.
+Hence $g\,h=h_N\,g\,\mathrm{nd}_s+g\,r$ is a linear combination of $g\,\mathrm{nd}_s$ and the
+$g\,\mathrm{nd}_{s\setminus\{\gamma\}}$, on all of which $L$ vanishes.
+\end{proof}
+
+\begin{example}\label{ex:fujie-span}
+For $s=\{0,1\}$: $\mathrm{nd}_s=x(x-1)$, with cofactors $x-1$ and $x$. A quadratic
+$h=h_2x^2+h_1x+h_0$ is
+\[
+  h=h_2\,x(x-1)-h_0\,(x-1)+(h_0+h_1+h_2)\,x ,
+\]
+the last two terms being the Lagrange interpolation of $r=h-h_2\,x(x-1)$ from its values $r(0)=h_0$
+and $r(1)=h_0+h_1+h_2$.
+\end{example}
+
+Two instances of the lemma are used, with $L$ equal to $\varphi$ or to the pair $(\varphi,\psi)$ of
+\cref{ssec:fujie-functionals}: $g=1$ when all roots of $p$ are simple, and $g=(x-\alpha)^m$ when
+$p$ has a single repeated root $\alpha$ of multiplicity $m$. The link to $p$ is the following
+factorization, for real-rooted $p$ all of whose roots other than one point $\alpha$ are simple:
+\begin{equation}\label{eq:fujie-shape}
+  p=\operatorname{lc}(p)\,(x-\alpha)^m\,\mathrm{nd}_s,\qquad m=\mult_\alpha(p),\quad
+  s=\{\text{roots of }p\}\setminus\{\alpha\},
+\end{equation}
+with $\operatorname{lc}(p)$ the leading coefficient (\decl{Fujie.eq_smul_pow_mul_nodal}; $m=0$ is
+allowed). For $\gamma\in s$ the cofactor of $\gamma$ is then
+$p_{\setminus\gamma}=\operatorname{lc}(p)\,(x-\alpha)^m\,\mathrm{nd}_{s\setminus\{\gamma\}}$
+(\decl{Fujie.eq_X_sub_C_mul_of_mem_erase}), and $\deg p=m+\#s$
+(\decl{Fujie.natDegree_eq_rootMultiplicity_add_card}). So $p$ and the cofactors of its simple roots
+are exactly, up to the nonzero factor $\operatorname{lc}(p)$, the polynomials $g\,\mathrm{nd}_s$ and
+$g\,\mathrm{nd}_{s\setminus\{\gamma\}}$ of the span lemma, with $g=(x-\alpha)^m$ and
+$\#s=n-m$.

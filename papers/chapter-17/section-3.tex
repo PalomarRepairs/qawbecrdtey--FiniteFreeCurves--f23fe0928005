@@ -1,0 +1,32 @@
+\section{The Hermite coupling spectrum}\label{sec:outlook-coupling}
+
+The Hermite polynomials are the extremizers of the finite free information inequalities, and
+the semigroup law $H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}$ (\cref{thm:hermite-semigroup}) says
+that the root map sends a pair of Hermite configurations to a Hermite configuration. For
+$\tau>0$ let $h^{(\tau)}=\lambda(H_{n,\tau})$ be the increasing root vector of $H_{n,\tau}$; for
+$\sigma\ge0$ the output $\Omega(h^{(\tau)},h^{(\sigma)})=h^{(\tau+\sigma)}$ is simple, so the root
+map is smooth there. The paper's Appendix~A computes completely its derivative in the first
+argument (\paper{eq.~(103)}),
+\[
+  E_{n;\tau,\sigma}=D_1\Omega\bigl(h^{(\tau)},h^{(\sigma)}\bigr),\qquad
+  E_{n;\tau,\sigma}\,u=J\bigl(h^{(\tau)},h^{(\sigma)}\bigr)(u\oplus0),
+\]
+the one-sided Jacobian of \cref{def:contraction-left} at a pair of Hermite configurations. For
+$\sigma>0$ and $n\ge2$ it is doubly stochastic with positive entries, like every one-sided
+Jacobian with a simple first input and a non-constant second (\cref{thm:contraction-positive}).
+At a Hermite pair much more is true: it has an orthogonal basis of eigenvectors, the
+\term{Hermite modes}, with eigenvalues $(\tau/(\tau+\sigma))^{k/2}$, $0\le k<n$ (Theorem~A.1,
+\cref{thm:outlook-coupling}).
+
+The proof has three independent parts. \emph{Orthogonality} of the modes is a statement about
+sums over the roots of $H_{n,\tau}$, that is, Gauss--Hermite quadrature, which the library proves
+algebraically, with no integral (\cref{ssec:outlook-gauss,ssec:outlook-quadrature}). \emph{The
+eigenvalue equation} splits into a parameter shift, a consequence of $\ffc H_{n,\sigma}$ being the
+heat operator, and a dilation law for the modes (\cref{ssec:outlook-modes}). \emph{The spectral
+consequences} --- symmetry, positive definiteness, the spectrum, the contraction on centered
+vectors --- follow by expanding in the orthogonal eigenbasis (\cref{ssec:outlook-eigenbasis}).
+
+\input{chapter-17/section-3/subsection-1}
+\input{chapter-17/section-3/subsection-2}
+\input{chapter-17/section-3/subsection-3}
+\input{chapter-17/section-3/subsection-4}

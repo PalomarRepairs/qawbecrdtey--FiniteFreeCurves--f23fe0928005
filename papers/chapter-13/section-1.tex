@@ -1,15 +1,32 @@
-\section{The theorem}\label{sec:fujie-thm}
+\section{Hermite root vectors}\label{sec:equality-hermite}
 
-The second analytic fact about $\ffc$ concerns multiplicities: a repeated root of $p\ffc q$ can
-only arise from a large collision of roots of $p$ with roots of $q$, and its multiplicity is then
-exactly determined. The paper uses this constantly, almost always in the form ``if one input is
-simple, the output is simple''. This chapter states the theorem, explains what the project needs
-from it, fixes the single Lean declaration through which it is used, and records the proof as it
-was formalized. The subproject lives in the top-level directory \file{Fujie/}, a sibling of the
-main library \file{FiniteFreeCurves/} (\cref{ssec:intro-subprojects}), and is \emph{proved}: the
-session \file{records/20260914_150828} wrote the whole of it, following Fujie's own proof with one
-substitution, an algebraic inequality in place of the continuity of roots
-(\cref{ssec:fujie-doubleroot}).
+Every equality statement of this chapter has the same answer: the inputs are translated and
+scaled Hermite polynomials. This section gives that answer a name and a small calculus of its
+own, so that the proofs of \cref{sec:equality-stam,sec:equality-entropy} can quote it instead
+of recomputing. A Hermite root vector has three descriptions, and each of them is used
+somewhere:
+\begin{enumerate}
+  \item the \emph{definition}, an identity of polynomials, is what convolution and the heat
+    flow act on (\cref{ssec:equality-stability});
+  \item the \emph{explicit form}, a formula for the coordinates, is how every statistic of a
+    Hermite root vector --- variance, Fisher information, entropy, entropy power --- is
+    computed (\cref{ssec:equality-definition,ssec:equality-stability});
+  \item the \emph{radial score} is the bridge to the geometry of the finite free curve: the
+    unit singular direction of \cref{ch:split} produces radial scores, and the Hermite
+    differential equation turns a radial score back into a Hermite polynomial
+    (\cref{ssec:equality-radial}).
+\end{enumerate}
+
+The classical picture behind the third description is worth recalling. For a smooth positive
+probability density $f$ on $\R$ the score is $f'/f=(\log f)'$, and a density whose score is an
+affine function of $x$ is Gaussian: $(\log f)'=-(x-m)/v$ integrates to
+$f\propto e^{-(x-m)^2/(2v)}$. The paper takes this classical fact
+\cite{Sta59,Bla65,Car91} as the model for the last step of its equality proof. The finite free
+score
+$s(\alpha)_i=\sum_{j\ne i}(\alpha_i-\alpha_j)^{-1}$ is the force that the other roots exert on
+the $i$-th root in a logarithmic repulsion, and the analogue of an affine score is a force
+proportional to the displacement from the center of mass. The Hermite polynomials play the role
+of the Gaussians.
 
 \input{chapter-13/section-1/subsection-1}
 \input{chapter-13/section-1/subsection-2}

@@ -1,0 +1,115 @@
+\subsection{Means and variances add}\label{ssec:conv-moments}
+
+For real root vectors $\alpha,\beta\in\R^n$ let $\gamma=\lambda(P_\alpha\ffc P_\beta)$ be the sorted
+root vector of the convolution (\cref{def:poly-sortedroots}). By Walsh's theorem
+(\cref{ssec:conv-external}) the convolution has $n$ real roots, and then $P_\gamma=P_\alpha\ffc P_\beta$
+(\decl{rootPoly_sortedRoots}). The statistics of $\gamma$ are determined by the top coefficients of
+this polynomial, which the coefficient formula computes from those of the inputs.
+
+\paragraph{Vieta and Newton.} Recall from \cref{ssec:poly-vieta} that the coefficient of
+$x^{n-k}$ in $P_\rho$ is $(-1)^ke_k(\rho)$, with $e_k$ the $k$-th elementary symmetric
+polynomial, and that the library expresses the three top coefficients through the power sums
+$s_m(\rho)=\sum_i\rho_i^m$ (\cref{prop:poly-vieta}; \decl{coeff_rootPoly_succ},
+\decl{two_mul_coeff_rootPoly}, \decl{six_mul_coeff_rootPoly}). In terms of the $e_k$ these are the first three of Newton's
+identities \cite[Chapter~I, \S2]{Mac95},
+\[
+  s_1=e_1,\qquad s_2=e_1^2-2e_2,\qquad s_3=e_1^3-3e_1e_2+3e_3 .
+\]
+
+\paragraph{The top three coefficients.} In the paper's signed notation, $c_k=a_k+b_k+\dots$ with
+the cross terms weighted by $w_n(i,j)$ for $i,j\ge1$. The first cross term appears for $k=2$ and
+the second for $k=3$:
+\begin{equation}\label{eq:conv-top}
+  c_1=a_1+b_1,\qquad c_2=a_2+b_2+\frac{n-1}n\,a_1b_1,\qquad
+  c_3=a_3+b_3+\frac{n-2}n\,(a_1b_2+a_2b_1),
+\end{equation}
+since $w_n(1,1)=\frac{(n-1)!^2}{n!\,(n-2)!}=\frac{n-1}n$ and
+$w_n(1,2)=\frac{(n-1)!\,(n-2)!}{n!\,(n-3)!}=\frac{n-2}n$. These identities hold for all polynomials
+over any field of characteristic zero; following the convention of \cref{sec:poly-rootvectors}
+the library states them in degrees $n+1$, $n+2$ and $n+3$, so that $(n-1)/n$ appears as
+$(n+1)/(n+2)$ and $(n-2)/n$ as $(n+1)/(n+3)$:
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Moments.lean}
+theorem coeff_conv_succ (p q : K[X]) :
+    (p ⊞[n + 1] q).coeff n = p.coeff (n + 1) * q.coeff n + p.coeff n * q.coeff (n + 1) := by
+-- ⋯
+theorem coeff_conv_add_two (p q : K[X]) :
+    (p ⊞[n + 2] q).coeff n = p.coeff (n + 2) * q.coeff n +
+      ((n : K) + 1) / (n + 2) * (p.coeff (n + 1) * q.coeff (n + 1)) +
+      p.coeff n * q.coeff (n + 2) := by
+\end{leanexcerpt}
+
+\begin{theorem}[Means and variances add]\label{thm:conv-moments}
+Let $\alpha,\beta\in\R^n$ and let $\gamma=\lambda(P_\alpha\ffc P_\beta)$. Then
+\begin{align*}
+  \textstyle\sum_i\gamma_i&=\textstyle\sum_i\alpha_i+\sum_i\beta_i, &
+  \mean\gamma&=\mean\alpha+\mean\beta,\\
+  \textstyle\sum_i\gamma_i^2&=\textstyle\sum_i\alpha_i^2+\sum_i\beta_i^2+2n\,\mean\alpha\,\mean\beta, &
+  \Var(\gamma)&=\Var(\alpha)+\Var(\beta),
+\end{align*}
+and $\norm{\cen\gamma}^2=\norm{\cen\alpha}^2+\norm{\cen\beta}^2$ for the centered vectors.
+\end{theorem}
+
+The identity for $\sum_i\gamma_i^2$ is \cite[eq.~(31)]{HH26} at $t=0$, and the one for the centered
+vectors is \cite[eq.~(48)]{HH26}.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Moments.lean}
+theorem sum_sq_sortedRoots_conv (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ∑ i, sortedRoots n (rootPoly α ⊞[n] rootPoly β) i ^ 2 =
+      ∑ i, α i ^ 2 + ∑ i, β i ^ 2 + 2 * n * (𝔼 i, α i) * (𝔼 i, β i) := by
+-- ⋯
+theorem expect_sortedRoots_conv (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    𝔼 i, sortedRoots n (rootPoly α ⊞[n] rootPoly β) i = 𝔼 i, α i + 𝔼 i, β i := by
+-- ⋯
+theorem variance_sortedRoots_conv (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
+    variance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = variance α + variance β := by
+\end{leanexcerpt}
+
+\noindent The root vectors \lean{α β : Fin n → ℝ} are variables of the section; the expression
+written with $\mathbb E$ is the mean $\mean\alpha$ (Mathlib's \lean{Finset.expect}); \lean{variance} is
+\cref{def:poly-variance}. Each statement carries the hypothesis \lean{hr} that
+$P_\alpha\ffc P_\beta$ is real-rooted; it is discharged by Walsh's theorem, in the form
+\decl{FiniteFree.realRooted_rootPoly_conv} (\cref{cor:walsh-rootpoly}), wherever the theorem is
+applied. The centered form is \decl{sum_sq_balance_sortedRoots_conv}, and the forms for the root
+multiset instead of the sorted vector are \decl{sum_roots_conv} and \decl{sum_sq_roots_conv}.
+
+\begin{proof}
+Write $s_m$ for power sums. By real-rootedness, $P_\gamma=P_\alpha\ffc P_\beta$, so the
+coefficients of $P_\gamma$ are given by \eqref{eq:conv-top} with $a_k=e_k(\alpha)$,
+$b_k=e_k(\beta)$, $c_k=e_k(\gamma)$ (Vieta). The first identity is $c_1=a_1+b_1$. For the second,
+by Newton's identity $s_2=e_1^2-2e_2$,
+\[
+  s_2(\gamma)=(a_1+b_1)^2-2\Bigl(a_2+b_2+\frac{n-1}na_1b_1\Bigr)
+  =(a_1^2-2a_2)+(b_1^2-2b_2)+\frac2n\,a_1b_1 ,
+\]
+and $a_1^2-2a_2=s_2(\alpha)$, $b_1^2-2b_2=s_2(\beta)$, $a_1b_1=n^2\mean\alpha\,\mean\beta$. This
+needs $n\ge2$, so that the coefficient of $x^{n-2}$ exists; for $n=1$ the single output root is
+$\alpha_1+\beta_1$ and the identity is $(\alpha_1+\beta_1)^2=\alpha_1^2+\beta_1^2+2\alpha_1\beta_1$,
+and for $n=0$ all sums are empty. The mean is the first identity divided by $n$. For the variance
+use $\Var(\rho)=s_2(\rho)/n-\mean\rho^2$ (\decl{variance_eq_sum_sq_div_sub_sq}):
+\[
+  \Var(\gamma)=\frac{s_2(\alpha)+s_2(\beta)}n+2\mean\alpha\mean\beta-(\mean\alpha+\mean\beta)^2
+  =\Var(\alpha)+\Var(\beta).
+\]
+Finally $\norm{\cen\rho}^2=n\Var(\rho)$ (\decl{sum_sq_balance}).
+\end{proof}
+
+The degrees $n\le1$ are handled inside the proofs, so none of the statements carries a hypothesis
+on $n$; for $n=0$ the variance of the empty vector is $0$ by the convention $0/0=0$.
+
+\begin{departure}[label=dep:conv-moments]{How the moment identities are proved and stated}
+The paper states that $\ffc$ adds means and variances, citing \cite{MSS22}, and uses the
+second-moment identity (its eq.~(31)) in the proof of \paper{Theorem 1.1}. The library proves
+the identities from the top coefficients \eqref{eq:conv-top} and Vieta's formulas, for all $n$ and
+all real root vectors. The real-rootedness of $P_\alpha\ffc P_\beta$, which Walsh's theorem
+provides, is a hypothesis \lean{hr} of each statement rather than a consequence proved inside:
+the moment identities then do not depend on the proof of Walsh's theorem, and each application
+supplies \decl{FiniteFree.realRooted_rootPoly_conv}.
+\end{departure}
+
+\paragraph{Where it is used.} The second-moment identity computes the Frobenius norm of the
+second matrix of the Helton--Vinnikov pencil in \cref{ch:defect}; the centered form makes the
+radial direction $\cen\alpha\oplus\cen\beta$ norm-preserving for the Jacobian of the root map in
+\cref{ch:split}; the additivity of the variance drives the rigidity lemma of the same chapter;
+and the additivity of the mean is used for the root map in \cref{ch:rootmap} and for the split
+locus in \cref{ch:split}.

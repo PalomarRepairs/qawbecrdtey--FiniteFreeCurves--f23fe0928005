@@ -1,29 +1,147 @@
-\subsection{Example 7.3: reducible without real singular points}\label{ssec:geom-ex73}
+\subsection{Proof of the identity}\label{ssec:defect-proof}
 
-Take $\alpha=\beta=(-1,0,1)$, $u=\alpha$, $v=0$. Both inputs are odd cubics and
-$h_w(x,y,t)=x\bigl(x^2-(y+t)^2-y^2\bigr)$. Every real fiber with $(y,t)\ne0$ has three distinct
-roots, so $w\notin\Sigma_2$; yet the curve is reducible, its line and conic meeting at two non-real
-points. So the complement of $\Sigma_2$ contains reducible curves and curves with complex
-singularities: the arrangement of \cref{thm:arrangement} is a statement about \emph{real}
-collisions only.
+Fix a representation $(A,B)$ of $h_w$ and an orthonormal eigenbasis $U$ of $A$ with
+$U^{\mathsf H}AU=\diag(\gamma)$, $\gamma=\Omega(\alpha,\beta)$, and write
+$\tilde B=U^{\mathsf H}BU$. The two lemmas below are stated, as in the library, for a Hermitian
+pencil over $\Bbbk=\R$ or $\C$; for $\Bbbk=\R$, $U^{\mathsf H}=U^{\mathsf T}$ and ``Hermitian'' means
+``symmetric''. The first computes the diagonal of $\tilde B$.
 
-The identity is a two-line computation in the operator form of the convolution
-(Milestone~\ms{ms:conv-def}): both moving inputs are $P_{s\alpha}=x^3-s^2x$, and for
-$q=x^3-Bx$ only the terms $k=0$ and $k=2$ of $p\ffc q=\sum_k\frac{(n-k)!}{n!}q_{n-k}\partial^kp$
-survive, giving $p-\tfrac{B}{6}p''$. Like paper Example 3.1 and Example 5.4 it is a pair of
-named theorems, not an anonymous \lean{example}.
+\begin{lemma}[{\paper{eq.~(30)}}]\label{lem:defect-diag}
+Suppose $P_\alpha\ffc P_\beta$ has simple roots and $(A,B)$ represents $h_w$ over $\Bbbk$. If
+$U^{\mathsf H}U=I$ and $U^{\mathsf H}AU=\diag(\gamma)$, then
+$\operatorname{Re}\tilde B_{ii}=(Jw)_i$ for every $i$; if $B$ is Hermitian, $\tilde B_{ii}=(Jw)_i$.
+In words: the diagonal of $B$ in the ordered eigenbasis of $A$ is the velocity of the output.
+\end{lemma}
 
-\begin{milestone}[label=ms:ex73]{Example 7.3 as a test}{FiniteFreeCurves/Geometry/Arrangement.lean}
-\begin{lstlisting}
-/-- Paper Example 7.3: the curve of `α = β = u = (-1,0,1)`, `v = 0`. -/
-theorem curvePoly_example (y t : ℝ) :
-    curvePoly ![-1, 0, 1] ![-1, 0, 1] ![-1, 0, 1] 0 y t =
-      X * (X ^ 2 - C ((y + t) ^ 2 + y ^ 2))
-/-- It is reducible, yet has no real singular point. -/
-theorem notMem_collisionLocus_example :
-    ((![-1, 0, 1] : Fin 3 → ℝ), (0 : Fin 3 → ℝ)) ∉ collisionLocus ![-1, 0, 1] ![-1, 0, 1] 2
-\end{lstlisting}
-\deps{Milestones~\ms{ms:curvepoly}, \ms{ms:thm72}.}\\
-\statusdone{the two theorems above in \file{FiniteFreeCurves/Geometry/Arrangement.lean},
-unconditional}{records/20260921_043053}
-\end{milestone}
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Defect.lean}
+theorem re_diag_eq_jacobian (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hrep : RepresentsOver 𝕜 A B (curvePoly α β u v)) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ ((rootMap α β i : ℝ) : 𝕜)) :
+    (fun i ↦ RCLike.re ((Uᴴ * B * U) i i)) = jacobian α β (u, v) := by
+-- ⋯
+theorem diag_eq_jacobian (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hrep : Represents A B (curvePoly α β u v)) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal (rootMap α β)) :
+    (Uᵀ * B * U).diag = jacobian α β (u, v) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Consider the moving spectrum $t\mapsto\Omega(\alpha+tu,\beta+tv)$, the ordered roots of the real
+family $P(t)=h_w(\cdot\,,1,t)$ (\cref{lem:defect-chart}), and compute its derivative at $t=0$ in two
+ways.
+\begin{itemize}
+  \item \emph{Through the pencil.} The image of $P(t)$ in $\Bbbk[x]$ is $\det(xI-A-tB)$, because
+    $(A,B)$ represents $h_w$ over $\Bbbk$. The diagonal $\gamma=\Omega(\alpha,\beta)$ is strictly
+    increasing because the output is simple (\decl{strictMono_rootMap}). The velocity theorem
+    (\cref{thm:curve-velocity}) gives the derivative $\operatorname{Re}\tilde B_{ii}$ of the $i$-th
+    coordinate.
+  \item \emph{Through the root map.} The output is simple, so $\Omega$ is differentiable at
+    $(\alpha,\beta)$ with derivative $J$ (\cref{thm:rootmap-smooth}), and by the chain rule along
+    the line $t\mapsto(\alpha+tu,\beta+tv)$ the derivative is $J(u\oplus v)=Jw$
+    (\decl{hasDerivAt_rootMap_line}).
+\end{itemize}
+A function has at most one derivative at a point, so the two agree. If $B$ is Hermitian, so is
+$\tilde B$, whose diagonal entries are therefore real.
+\end{proof}
+
+Note that the family whose roots are differentiated is always the \emph{real} family
+$h_w(\cdot\,,1,t)$; only its complexification is a characteristic polynomial. That is what lets
+the same proof serve a real symmetric and a complex Hermitian pencil. The second lemma computes
+the Frobenius norm of $B$.
+
+\begin{lemma}[{\paper{eq.~(32)}}]\label{lem:defect-frobenius}
+If Hermitian $A,B$ represent $h_w$ over $\Bbbk$, then
+\[
+  \norm B_F^2=\norm u^2+\norm v^2+2n\,\mean u\,\mean v .
+\]
+\end{lemma}
+
+No simplicity is needed here. The lemma rests on the identity, valid for all root vectors
+$\rho,\sigma\in\R^n$,
+\begin{equation}\label{eq:defect-second-moment}
+  \sum_i\Omega(\rho,\sigma)_i^2=\norm\rho^2+\norm\sigma^2+2n\,\mean\rho\,\mean\sigma ,
+\end{equation}
+which is the additivity of means and variances under $\ffc$ (\cref{thm:conv-moments}) in
+disguise: $\sum_i\gamma_i^2=n\Var(\gamma)+n\mean\gamma^2$ for any $\gamma\in\R^n$, and for
+$\gamma=\Omega(\rho,\sigma)$ we have $\Var(\gamma)=\Var(\rho)+\Var(\sigma)$ and
+$\mean\gamma=\mean\rho+\mean\sigma$, so
+$\sum_i\gamma_i^2=n\Var(\rho)+n\Var(\sigma)+n(\mean\rho+\mean\sigma)^2=\norm\rho^2+\norm\sigma^2+2n\,\mean\rho\,\mean\sigma$
+(\decl{sum_sq_sortedRoots_conv}; the paper's eq.~(31) is this identity along the line
+$(\alpha+tu,\beta+tv)$).
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Defect.lean}
+theorem sum_sq_rootMap_second_difference (α β u v : Fin n → ℝ) :
+    ∑ i, rootMap (α + u) (β + v) i ^ 2 + ∑ i, rootMap (α - u) (β - v) i ^ 2 -
+        2 * ∑ i, rootMap α β i ^ 2 =
+      2 * (∑ i, u i ^ 2 + ∑ i, v i ^ 2 + 2 * n * (𝔼 i, u i) * (𝔼 i, v i)) := by
+-- ⋯
+theorem sum_normSq_apply_eq_of_representsOver (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (hrep : RepresentsOver 𝕜 A B (curvePoly α β u v)) :
+    ∑ i, ∑ j, ‖B i j‖ ^ 2
+      = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 + 2 * n * (𝔼 i, u i) * (𝔼 i, v i) := by
+\end{leanexcerpt}
+
+For a real symmetric pencil the lemma reads $\tr(B^2)=\norm u^2+\norm v^2+2n\,\mean u\,\mean v$
+(\decl{trace_mul_self_eq_of_represents}).
+
+\begin{proof}[Proof of \cref{lem:defect-frobenius}]
+Let $f(t)=\sum_i\Omega(\alpha+tu,\beta+tv)_i^2$. By \cref{lem:defect-chart} and the trace identity
+$\sum_i\mu_i^2=\norm M_F^2$ for a Hermitian matrix $M$ with eigenvalues $\mu_i$
+(\cref{sec:curve-pencil}), applied to $M=A+tB$,
+\[
+  f(t)=\norm{A+tB}_F^2\qquad\text{for every real }t .
+\]
+The paper reads off the coefficient of $t^2$ on both sides. The library evaluates the
+\emph{second difference} $f(1)+f(-1)-2f(0)$ instead, which for a quadratic polynomial is twice
+its $t^2$-coefficient, and which can be computed on both sides without writing either as a
+polynomial in $t$.
+\begin{itemize}
+  \item On the root side, apply \eqref{eq:defect-second-moment} at the three points
+    $(\alpha\pm u,\beta\pm v)$ and $(\alpha,\beta)$. The parallelogram law
+    $\norm{\rho+\omega}^2+\norm{\rho-\omega}^2=2\norm\rho^2+2\norm\omega^2$
+    (\decl{Finset.sum_add_sq_add_sum_sub_sq}) and the identity
+    $(a+c)(b+d)+(a-c)(b-d)-2ab=2cd$ give
+    $f(1)+f(-1)-2f(0)=2\bigl(\norm u^2+\norm v^2+2n\,\mean u\,\mean v\bigr)$; this is
+    \decl{sum_sq_rootMap_second_difference}.
+  \item On the matrix side, $\norm M_F^2=\tr(M^2)$ for Hermitian $M$, and
+    $(A+B)^2+(A-B)^2=2A^2+2B^2$, so
+    $\norm{A+B}_F^2+\norm{A-B}_F^2-2\norm A_F^2=2\norm B_F^2$.
+\end{itemize}
+Comparing the two gives the lemma.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:defect}\,(2)]
+The Frobenius norm is invariant under conjugation by $U$ (\decl{Matrix.sum_normSq_apply_conj}), and
+splits into diagonal and off-diagonal parts (\decl{sum_sq_eq_diag_add_offDiagEnergy}):
+\[
+  \norm B_F^2=\norm{\tilde B}_F^2=\sum_i\abs{\tilde B_{ii}}^2+\sum_{i\ne j}\abs{\tilde B_{ij}}^2 .
+\]
+By \cref{lem:defect-frobenius} the left side is $\norm w^2+2n\,\mean u\,\mean v$, and by
+\cref{lem:defect-diag} the diagonal part is $\norm{Jw}^2$. Subtracting,
+$\sum_{i\ne j}\abs{\tilde B_{ij}}^2=\norm w^2-\norm{Jw}^2+2n\,\mean u\,\mean v$.
+\end{proof}
+
+The Hermitian statement, of which \decl{defect_eq_offDiagEnergy} is the case $\Bbbk=\R$, is:
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Defect.lean}
+theorem defect_eq_offDiagEnergy_of_representsOver
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (hB : B.IsHermitian)
+    (hrep : RepresentsOver 𝕜 A B (curvePoly α β u v)) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ ((rootMap α β i : ℝ) : 𝕜)) :
+    defect α β u v = offDiagEnergy U B := by
+\end{leanexcerpt}
+
+It needs $B$ Hermitian (for \cref{lem:defect-frobenius} and to make the diagonal of $\tilde B$ real)
+but not $A$: the hypotheses on $U$ already give $A=U\diag(\gamma)U^{\mathsf H}$, which is Hermitian
+because $\gamma$ is real (\decl{Matrix.isHermitian_of_conjTranspose_mul_mul_eq_diagonal}).
+
+\begin{departure}[label=dep:defect-proof-route]{How the identity is proved}
+The paper obtains eq.~(30) from ``first-order perturbation of a simple eigenvalue'' and eq.~(32)
+by ``taking one half of the second derivative at zero'' of eq.~(31) and of $\tr(A+tB)^2$. The
+library proves the first from the velocity theorem (\cref{thm:curve-velocity}), with the
+hypotheses made explicit in \cref{dep:curve-velocity}. It proves the second by comparing the
+second differences $f(1)+f(-1)-2f(0)$ of the two sides of \eqref{eq:defect-second-moment} and of the
+trace identity, so that neither side has to be presented as a polynomial in $t$ and no second
+derivative is taken. The mathematics is the paper's; the difference is which elementary facts
+carry it.
+\end{departure}

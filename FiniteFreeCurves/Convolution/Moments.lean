@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Additivity of the first two moments under `⊞[n]`, and of the third for centered inputs
 
-Book §3.3.2, paper eq. (31) at `t = 0`: the first two moments of the roots add under the
+Paper eq. (31) at `t = 0` (book, ch. 4): the first two moments of the roots add under the
 convolution. For root vectors `α β : Fin n → ℝ` and the sorted root vector `γ` of
 `P_α ⊞[n] P_β`,
 

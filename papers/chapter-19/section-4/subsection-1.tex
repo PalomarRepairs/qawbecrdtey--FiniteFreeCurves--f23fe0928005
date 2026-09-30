@@ -1,0 +1,75 @@
+\subsection{The dual of a lattice}\label{ssec:hv-trace-duallattice}
+
+\begin{background}{Dual modules and unimodular forms}
+The \emph{dual} of a module $N$ over a commutative ring $A$ is $N^*=\operatorname{Hom}_A(N,A)$,
+Mathlib's \decl{Module.Dual}. A bilinear form $\beta\colon N\times N\to A$ defines the map
+$N\to N^*$, $v\mapsto\beta(v,\cdot)$, and $\beta$ is \term{unimodular} if this map is bijective.
+If $N$ is free with basis $b_1,\dots,b_n$, the map has the Gram matrix $(\beta(b_i,b_j))$ in the
+basis and the dual basis, so $\beta$ is unimodular if and only if the Gram determinant is a unit of
+$A$. Over a field this is nondegeneracy; over $A=\R[x]$ it is the much stronger condition that the
+Gram determinant be a nonzero \emph{constant}. For instance $(a,b)\mapsto x\,ab$ on $A$ is
+nondegenerate but not unimodular: its image is $xA^*$.
+\end{background}
+
+Let now $A$ be a domain with fraction field $K$, $V$ a finite-dimensional $K$-vector space, and
+$\beta$ a nondegenerate symmetric bilinear form on $V$ with values in $K$.
+
+\begin{definition}[Dual lattice]\label{def:hv-trace-duallattice}
+The \term{dual} of an $A$-submodule $N\subseteq V$ with respect to $\beta$ is
+$N^\vee=\{v\in V:\beta(v,z)\in A\text{ for all }z\in N\}$ (Mathlib's
+\decl{LinearMap.BilinForm.dualSubmodule}).
+\end{definition}
+
+Each $v\in N^\vee$ pairs with $N$ into $A$, so there is a natural $A$-linear map $N^\vee\to N^*$,
+$v\mapsto\beta(v,\cdot)|_N$ (\decl{LinearMap.BilinForm.dualSubmoduleToDual}). The trace dual
+$M'$ of \cref{def:hv-codifferent} is the case of the trace form. Mathlib proves that this map is
+injective when $N$ spans $V$; the source file notes that it should be perfect when $N$ is a
+lattice. The library proves it.
+
+\begin{theorem}[The dual of a lattice is its dual module]\label{thm:hv-trace-duallattice}
+If $\beta$ is nondegenerate and $N$ is a lattice in $V$, the map $N^\vee\to N^*$ is bijective.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/BilinearForm/DualLattice.lean}
+theorem dualSubmoduleToDual_bijective (hB : B.Nondegenerate) (N : Submodule R M)
+    (hN : Submodule.span S (N : Set M) = ⊤) :
+    Function.Bijective (B.dualSubmoduleToDual N) :=
+\end{leanexcerpt}
+
+In the file the ring is called $R$, its fraction field $S$, the space $M$ and the form $B$; they
+are \lean{variable}s, with the hypotheses \lean{[IsFractionRing R S]} and
+\lean{[FiniteDimensional S M]}. The theorem needs only that $N$ spans $M$ over $S$.
+
+\begin{proof}
+\emph{Injective.} If $\beta(v,z)=0$ for all $z\in N$, then for all $z\in V$, since $N$ spans $V$;
+so $v=0$ by nondegeneracy.
+
+\emph{Surjective.} Let $\varphi\colon N\to A$ be $A$-linear. Every vector of $V$ is $z/s$ with
+$z\in N$ and $0\ne s\in A$ --- $V$ is the localization of $N$ at the nonzero elements of $A$
+(\decl{Submodule.isLocalizedModule_subtype}) --- so $\varphi$ extends uniquely to a $K$-linear
+functional $\psi$ on $V$, $\psi(z/s)=\varphi(z)/s$. By nondegeneracy on the finite-dimensional
+space $V$, $\psi=\beta(v,\cdot)$ for some $v\in V$. Then $\beta(v,z)=\varphi(z)\in A$ for $z\in N$,
+so $v\in N^\vee$, and $v$ maps to $\varphi$.
+\end{proof}
+
+When $\beta$ takes values in $A$ on $N$, that is $N\subseteq N^\vee$, the restriction of $\beta$ to
+$N$ is an $A$-valued form, and the map $N\to N^*$ it defines is the composite
+$N\hookrightarrow N^\vee\to N^*$. The second map being bijective, unimodularity is a statement
+about the first.
+
+\begin{corollary}[Bender's lemma, abstract form]\label{cor:hv-trace-bender-abstract}
+Let $\beta$ be nondegenerate and $N$ a lattice with $N\subseteq N^\vee$. The $A$-valued
+restriction of $\beta$ to $N$ is unimodular if and only if $N^\vee=N$.
+\end{corollary}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/BilinearForm/DualLattice.lean}
+theorem bijective_dualSubmoduleToDual_comp_inclusion_iff (hB : B.Nondegenerate)
+    {N : Submodule R M} (hN : Submodule.span S (N : Set M) = ⊤)
+    (hN' : N ≤ B.dualSubmodule N) :
+    Function.Bijective ((B.dualSubmoduleToDual N).comp (Submodule.inclusion hN')) ↔
+      B.dualSubmodule N = N := by
+\end{leanexcerpt}
+
+A lattice with $N^\vee=N$ is called \emph{self-dual} or \emph{unimodular}. The model is $A^n$ with
+the standard form $\sum_iv_iw_i$; the lattice $xA^n$ is not self-dual, its dual being
+$x^{-1}A^n$.

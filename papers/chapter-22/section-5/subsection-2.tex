@@ -1,0 +1,109 @@
+\subsection{Weil differentials and the Riemann--Roch theorem}\label{ssec:ff-rr-weil}
+
+The index of speciality is the dimension of a quotient; its dual is a space of linear
+functionals, and on functionals the field $F$ acts. This action turns the numerical statement of
+\cref{thm:ff-rr-speciality} into a comparison between Riemann--Roch spaces.
+
+\begin{definition}[Weil differentials]\label{def:ff-rr-weil}
+  A \term{Weil differential} bounded by $D$ is a $k$-linear functional
+  $\omega\colon\mathbb A_F\to k$ that vanishes on $\mathbb A_F(D)+F$. They form the space
+  $\Omega(D)$. For $x\in F$ and a functional $\omega$, put $(x\omega)(\alpha)=\omega(x\alpha)$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Differential.lean}
+def differentialSpace (D : Divisor k F) : Submodule k (Module.Dual k ↥(adeleSpace k F)) :=
+  (adeleSubspaceSup k F D).dualAnnihilator
+\end{leanexcerpt}
+\decl{FunctionField.differentialSpace} is the annihilator of $\mathbb A_F(D)+F$ in the dual space
+\lean{Module.Dual k}. By Mathlib's \decl{Submodule.dualQuotEquivDualAnnihilator} it is the dual of
+the quotient $\mathbb A_F/(\mathbb A_F(D)+F)$, so $\dim\Omega(D)=i(D)$
+(\decl{FunctionField.finrank_differentialSpace}). The action of $x$ is
+\decl{FunctionField.smulDual}: precompose with multiplication of adeles by the principal adele
+$x$ (\decl{FunctionField.mulAdele}).
+
+\begin{proposition}[Multiplying differentials by functions]\label{prop:ff-rr-weil-mul}
+  Let $\omega\in\Omega(D)$ and $x\in L(D-E)$. Then $x\omega\in\Omega(E)$. If $\omega\neq0$, the map
+  $x\mapsto x\omega$ is injective. Consequently, if $i(D)>0$ then $\ell(D-E)\le i(E)$ for every
+  divisor $E$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Differential.lean}
+theorem smulDual_mem_differentialSpace {ω : Module.Dual k ↥(adeleSpace k F)} {D E : Divisor k F}
+    (hω : ω ∈ differentialSpace D) {x : F} (hx : x ∈ riemannRochSpace k (D - E)) :
+    smulDual ω x ∈ differentialSpace E := by
+\end{leanexcerpt}
+
+\begin{proof}
+  We may take $x\neq0$; then $x\in L(D-E)$ says $E\le D+\operatorname{div}x$. If
+  $\alpha\in\mathbb A_F(E)$ then $\ord_p(x\alpha_p)\ge\ord_p(x)-E(p)\ge-D(p)$ (or $x\alpha_p=0$),
+  so $x\alpha\in\mathbb A_F(D)$; and $xF=F$. So multiplication by $x$ maps $\mathbb A_F(E)+F$ into
+  $\mathbb A_F(D)+F$, where $\omega$ vanishes. If $x\omega=0$ with $x\neq0$, then
+  $\omega(\alpha)=(x\omega)(x^{-1}\alpha)=0$ for all $\alpha$, so $\omega=0$
+  (\decl{FunctionField.smulDual_injective}). Finally, if $i(D)>0$ there is a nonzero
+  $\omega\in\Omega(D)$, and $x\mapsto x\omega$ embeds $L(D-E)$ into $\Omega(E)$, of dimension $i(E)$
+  (\decl{FunctionField.riemannRochDim_sub_le_speciality}).
+\end{proof}
+
+\begin{theorem}[Special divisors have small degree]\label{thm:ff-rr-special-degree}
+  If $i(D)>0$ then $\deg D\le2g-2$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Differential.lean}
+theorem deg_le_two_mul_genus_sub_two_of_speciality_pos {D : Divisor k F}
+    (h : 0 < speciality k F D) : Divisor.deg D ≤ 2 * genus k F - 2 := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Take any place $p$ and $E=-[p]$. Since $\deg E<0$, $\ell(E)=0$ and
+  \cref{thm:ff-rr-speciality} gives $i(E)=0+\deg p-1+g$. By \cref{prop:ff-rr-weil-mul} and
+  Riemann's inequality for $D-E=D+[p]$,
+  \[
+    \deg D+\deg p+1-g\ \le\ \ell(D+[p])\ \le\ i(-[p])=\deg p+g-1 ,
+  \]
+  and $\deg p$ cancels: $\deg D\le2g-2$.
+\end{proof}
+
+\begin{theorem}[Riemann--Roch]\label{thm:ff-rr}
+  Let $F$ be a function field of one variable over a field $k$ of characteristic zero, of genus
+  $g$. Every divisor $D$ with $\deg D\ge2g-1$ satisfies
+  \[
+    \ell(D)=\deg D+1-g .
+  \]
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Differential.lean}
+theorem riemannRochDim_eq_of_le_deg {D : Divisor k F} (h : 2 * genus k F - 1 ≤ Divisor.deg D) :
+    (riemannRochDim k D : ℤ) = Divisor.deg D + 1 - genus k F := by
+\end{leanexcerpt}
+
+\begin{proof}
+  By \cref{thm:ff-rr-special-degree}, $i(D)=0$; by \cref{thm:ff-rr-speciality},
+  $0=\ell(D)-\deg D-1+g$.
+\end{proof}
+
+This is the form in which the next two chapters use the theory. The bound is sharp: the elliptic
+curve has $g=1$ and $\ell(0)=1\neq0+1-1$, and the projective line has
+$\ell(-2[p_\infty])=0\neq-2+1-0$; in both cases $\deg D=2g-2$.
+
+\begin{example}[Riemann--Roch on the running examples]\label{ex:ff-rr-rr}
+  For $k(x)$ the theorem says $\ell(D)=\deg D+1$ whenever $\deg D\ge-1$, as found directly in
+  \cref{ex:ff-rr-genus}. For the elliptic curve it says $\ell(D)=\deg D$ whenever $\deg D\ge1$; in
+  particular $L([p])=k$ for every place $p$.
+\end{example}
+
+\begin{departure}[label=dep:ff-rr-no-canonical]{No canonical divisor}
+  The textbook continues from \cref{prop:ff-rr-weil-mul} to the full structure of Weil
+  differentials \cite[Section~1.5]{Sti09}: they form a one-dimensional $F$-vector space; each
+  nonzero $\omega$ has a largest divisor $W$ with $\omega\in\Omega(W)$; these divisors form one
+  linear equivalence class, the \emph{canonical class}; $\deg W=2g-2$ and $\ell(W)=g$; and
+  $\ell(D)=\deg D+1-g+\ell(W-D)$ for every $D$ \cite[Theorem~1.5.15]{Sti09}. The sharp form
+  $\deg D\ge2g-1\Rightarrow\ell(D)=\deg D+1-g$ is then derived from it
+  \cite[Theorem~1.5.17]{Sti09}.
+
+  None of that is in the library: there is no canonical divisor, no one-dimensionality of the
+  space of Weil differentials, no identity $\ell(D)-\ell(W-D)=\deg D+1-g$, and no local components
+  of differentials. The library proves the sharp form directly: when $i(D)>0$, the divisor $D$
+  itself bounds the nonzero differential that $i(D)>0$ provides, and the one injection
+  $L(D-E)\hookrightarrow\Omega(E)$ with $E=-[p]$ suffices. Everything the Helton--Vinnikov chain needs
+  from Riemann--Roch lies in the non-special range $\deg D\ge2g-1$.
+\end{departure}

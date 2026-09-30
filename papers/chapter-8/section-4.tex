@@ -1,0 +1,64 @@
+\section{The heat flow of a root vector}\label{sec:hermite-flow}
+
+Convolution with $H_{n,\sigma}$ applies the heat operator; as $\sigma$ grows from $0$, the roots
+of $P_r\ffc H_{n,\sigma}$ trace paths starting at the coordinates of $r$. This section defines
+these paths, the \emph{heat flow} of the root vector $r$, proves that the flow is well behaved
+for $\sigma\ge0$, and proves the fact announced in the paper's introduction: ``along the
+polynomial heat flow, each root moves with its score as velocity''. The flow is the device
+through which the score enters every later argument --- score transport in \cref{ch:rootmap}, the
+de~Bruijn identity and entropy concavity in \cref{ch:equality} --- and the last subsection
+explains how.
+
+\input{chapter-8/section-4/subsection-1}
+\input{chapter-8/section-4/subsection-2}
+\input{chapter-8/section-4/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item The heat operator $e^{-(\sigma/2)\partial^2}=\sum_{k\le n}\frac{(-\sigma/2)^k}{k!}\partial^{2k}$
+    (\decl{heatOp}) is the exponential series, truncated at an index $n$ that does not matter on
+    polynomials of degree $\le2n+1$. It commutes with $\partial$, preserves degree and leading
+    coefficient, and satisfies
+    $[e^{-(\sigma/2)\partial^2},x]=-\sigma\partial e^{-(\sigma/2)\partial^2}$ (\decl{heatOp_X_mul}); all
+    in \file{FiniteFreeCurves/Score/Hermite.lean}, over any field of characteristic zero.
+  \item $H_{n,\tau}=e^{-(\tau/2)\partial^2}x^n$ (\decl{heatPoly}), for every $\tau$, satisfies
+    $H_{n+1,\tau}=xH_{n,\tau}-\tau H_{n,\tau}'$, $H_{n+1,\tau}'=(n+1)H_{n,\tau}$ and
+    $\tau H''-xH'+nH=0$; the last equation characterizes it among monic polynomials of degree
+    $n$ (\decl{eq_heatPoly_of_ode}), and Mathlib's $\He_n$ is $H_{n,1}$ (\decl{heatPoly_one},
+    with \decl{Polynomial.hermite_ode} in \file{ToMathlib/}).
+  \item $p\ffc H_{n,\sigma}=e^{-(\sigma/2)\partial^2}p$ for $\deg p\le n$ (\decl{conv_heatPoly}),
+    $H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}$ (\decl{heatPoly_conv_heatPoly}), and
+    $\operatorname{scaleRoots}(H_{n,\tau},c)=H_{n,c^2\tau}$ for every $c$
+    (\decl{scaleRoots_heatPoly}).
+  \item For $\tau>0$, $H_{n,\tau}$ has $n$ simple real roots (\decl{simpleRooted_heatPoly}, by a
+    Gaussian--Rolle induction); its root vector $h$ has mean $0$, variance $(n-1)\tau$, score
+    $s(h)=h/(2\tau)$ and Fisher information $1/((n-1)\tau)$ (\decl{variance_sortedRoots_heatPoly},
+    \decl{score_sortedRoots_heatPoly}, \decl{fisherInfo_sortedRoots_heatPoly}), in
+    \file{FiniteFreeCurves/Score/HermiteRoots.lean}.
+  \item The heat flow $L_\sigma r=\lambda(P_r\ffc H_{n,\sigma})$ (\decl{heatFlow}) is real-rooted
+    for $\sigma\ge0$, simple for $\sigma>0$ whatever $r$ is, a semigroup
+    (\decl{heatFlow_heatFlow}), and moves each root with velocity equal to its score
+    (\decl{hasDerivAt_heatFlow}, \decl{hasDerivAt_heatFlow_of_simpleRooted}); in
+    \file{FiniteFreeCurves/Score/Transport.lean}.
+\end{itemize}
+
+\paragraph{Exercises.}
+
+\begin{exercise}\label{ex:hermite-parity}
+Show that $H_{n,\tau}(-x)=(-1)^nH_{n,\tau}(x)$, and deduce that for $\tau>0$ the root vector is
+symmetric: $h^{(\tau)}_{n+1-i}=-h^{(\tau)}_i$ for every $i$.
+\end{exercise}
+
+\begin{exercise}\label{ex:hermite-tau-derivative}
+Show that $\partial_\tau H_{n,\tau}=-\frac12H_{n,\tau}''=-\frac{n(n-1)}2H_{n-2,\tau}$ for $n\ge2$.
+(Differentiate the finite sum defining $H_{n,\tau}$ and use the Appell property.)
+\end{exercise}
+
+\begin{exercise}\label{ex:hermite-flow-moments}
+Let $r\in\R^n$ with $n\ge1$ and let $\sigma\ge0$. Using \cref{thm:conv-moments} and
+\cref{prop:hermite-moments}, show that the heat flow preserves the mean and increases the
+variance linearly: $\overline{L_\sigma r}=\mean r$ and $\Var(L_\sigma r)=\Var(r)+(n-1)\sigma$. Check
+the result against \cref{ex:hermite-flow-two}.
+\end{exercise}

@@ -12,8 +12,8 @@ public import ToMathlib.Algebra.Polynomial.RingDivision
 Fujie's atom theorem, part (ii), `FiniteFree.exists_atom_of_two_le_rootMultiplicity_conv` in
 `Fujie/Statement.lean`, says that every repeated root of `p ⊞[n] q` is an atom `a + b` with
 `a`, `b` roots of `p`, `q` whose multiplicities add up to `n` plus the multiplicity of `a + b`.
-This is the only file of the main library that imports the subproject's statement (book
-§3.4.2). The paper uses the theorem through the two halves of its Corollary "Fujie, simple":
+This is the only file of the main library that imports the subproject's statement (book,
+ch. 6). The paper uses the theorem through the two halves of its Corollary "Fujie, simple":
 
 * a repeated output root of multiplicity `r ≥ 2` comes from a *collision* `a + b` with
   `m + k = n + r`. That is the atom theorem itself, and it is already phrased in the main

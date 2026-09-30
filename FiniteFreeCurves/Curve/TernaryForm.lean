@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Polynomial.ScaleRoots
 
 The paper's ternary forms `h(x, y, t)` — the universal form `𝓕ₙ`, the curve polynomial `h_w`,
 and the determinantal forms `det (xI - yA - tB)` — are all homogeneous of degree `n` and monic
-in `x`. The project does not represent them as `MvPolynomial (Fin 3) ℝ` (book §5.1.1): every use
+in `x`. The project does not represent them as `MvPolynomial (Fin 3) ℝ` (book, ch. 10): every use
 is through the univariate polynomial `x ↦ h(x, y, t)` at a real parameter `(y, t)`, so a form is
 a *family* `h : ℝ → ℝ → ℝ[X]`, and this file fixes the three predicates on such families that
 the curve chapters and the Helton–Vinnikov subproject share:
@@ -24,16 +24,15 @@ the curve chapters and the Helton–Vinnikov subproject share:
   homogeneous of degree `0`, so the field is a total statement with no side condition, which is
   what its consumers want (they `choose` the witnesses).
 * `HyperbolicFamily h`: monic and real-rooted at every `(y, t)`; this is hyperbolicity in the
-  direction `(1, 0, 0)` (book §5.1.3, Gårding's definition specialised to that direction).
+  direction `(1, 0, 0)` (Gårding's definition specialised to that direction).
 * `SplitsIntoLines n h`: `h y t = ∏ᵢ (X - C (y γᵢ + t zᵢ))`, i.e. `h` is a product of `n` real
   linear forms `x - yγᵢ - tzᵢ`, normalised to be monic in `x`. Written with `rootPoly`, so that
   "the output roots are `y γᵢ + t zᵢ`" is literally the definition.
 * `Represents A B h`: `h y t = det (x I - y A - t B)`, i.e. the pair `(A, B)` is a determinantal
   representation of the form. This is the *conclusion* of the Helton–Vinnikov theorem and a
   *hypothesis* of everything the curve chapters deduce from it, so it belongs in the layer the
-  two share rather than in either of them (it was written in `Curve/Pencil.lean` and moved down
-  in `records/20260917_145632`, so that the subproject's statement names it instead of
-  repeating its definition). Only the four lemmas that unfold it are here; everything that needs
+  two share rather than in either of them, so that the subproject's statement names it instead
+  of repeating its definition. Only the four lemmas that unfold it are here; everything that needs
   the spectral theorem — starting with "a *symmetric* pencil is a hyperbolic family" — is in
   `Curve/Pencil.lean`.
 * `RepresentsOver R A B h`: the same with the matrices over an `ℝ`-algebra `R` and the fiber
@@ -70,7 +69,7 @@ structure IsMonicTernaryForm (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop where
     ∀ y t, (h y t).coeff m = MvPolynomial.eval ![y, t] P
 
 /-- Hyperbolicity in the `x`-direction of a family of polynomials indexed by `(y, t)`: every
-fiber is monic and real-rooted (book Definition `def:hyperbolic`). -/
+fiber is monic and real-rooted (book, ch. 10). -/
 def HyperbolicFamily (h : ℝ → ℝ → ℝ[X]) : Prop :=
   (∀ y t, (h y t).Monic) ∧ (∀ y t, RealRooted (h y t))
 

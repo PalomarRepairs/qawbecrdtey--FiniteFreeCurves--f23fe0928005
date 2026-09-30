@@ -1,78 +1,86 @@
-\subsection{The separately centered space and score transport}\label{ssec:rootmap-V}
+\subsection{The frozen operator}\label{ssec:conv-frozen}
 
-\begin{definition}[paper eq.~(24)]
-The separately centered tangent space is
-$\Vsp=\{u\oplus v\in\R^n\oplus\R^n:\ip u{\one}=0,\ \ip v{\one}=0\}$.
+The operator $T_q$ of \cref{ssec:conv-operator} is the symbol of $q$ evaluated at $\partial$. The
+library packages it as a linear map, so that it can be applied to polynomials of any degree and
+composed with other operators.
+
+\begin{definition}[Frozen operator; {\cite[eq.~(64)]{HH26}}]\label{def:conv-frozen}
+Let $K$ be a field, $n\in\N$ and $q\in K[x]$. The \term{frozen operator} of degree $n$ of $q$ is
+the linear map $K[x]\to K[x]$
+\[
+  T_q=\mathcal D_q(\partial)=\sum_{k=0}^n\frac{q_{n-k}}{(n)_k}\,\partial^k .
+\]
 \end{definition}
 
-Score vectors have coordinate sum zero, so $a\score(\alpha)\oplus b\score(\beta)\in\Vsp$ for all
-$a,b$.
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Symbol.lean}
+noncomputable def frozen (n : ℕ) (q : K[X]) : K[X] →ₗ[K] K[X] :=
+  ∑ k ∈ range (n + 1), (q.coeff (n - k) / (n.descFactorial k : K)) • (derivative ^ k)
+\end{leanexcerpt}
 
-\begin{proposition}[Score transport, paper eq.~(25); \cite{GVSS26}, Lemma 3.2]\label{prop:transport}
-For simple $\alpha,\beta$ with $\gamma=\Omega(\alpha,\beta)$ and all $a,b\in\R$,
-\[
-  J\bigl(a\,\score(\alpha)\oplus b\,\score(\beta)\bigr)=(a+b)\,\score(\gamma).
-\]
+\noindent Mathlib's \decl{Polynomial.derivative} is a $K$-linear map
+\lean{K[X] →ₗ[K] K[X]}; its powers \lean{derivative ^ k} are powers in the ring of linear
+endomorphisms, and a linear combination of them is again a linear endomorphism. The type
+\lean{K[X] →ₗ[K] K[X]} records that \lean{frozen n q} is linear.
+
+\begin{proposition}[Properties of the frozen operator]\label{prop:conv-frozen}
+Let $K$ be a field of characteristic zero and $q\in K[x]$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $T_qp=p\ffc q$ for every $p$ of degree $\le n$ \cite[eq.~(64)]{HH26}.
+\item $T_p\,x^n=p$ for every $p$ of degree $\le n$.
+\item $\partial\,T_qp=T_q\,\partial p$ for every $p$.
+\item Frozen in degree $n+1$, on polynomials $u$ of degree $\le n$, $T_q$ is convolution of degree
+  $n$ with the normalized derivative: $T_qu=u\ffc[n]\partial q/(n+1)$ \cite[eq.~(65)]{HH26}.
+\end{enumerate}
 \end{proposition}
 
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Symbol.lean}
+theorem frozen_apply {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    frozen n q p = p ⊞[n] q := by
+-- ⋯
+theorem frozen_X_pow {p : K[X]} (hp : p.natDegree ≤ n) : frozen n p (X ^ n) = p := by
+-- ⋯
+theorem derivative_frozen (q p : K[X]) :
+    derivative (frozen n q p) = frozen n q (derivative p) := by
+-- ⋯
+theorem frozen_succ_apply {u : K[X]} (hu : u.natDegree ≤ n) (q : K[X]) :
+    frozen (n + 1) q u = u ⊞[n] normDeriv (n + 1) q := by
+\end{leanexcerpt}
+
 \begin{proof}
-By linearity of $J$ it suffices to treat $(a,b)=(1,0)$. Consider the curve
-$\sigma\mapsto(\alpha(\sigma),\beta)$ where $\alpha(\sigma)$ is the heat flow of $\alpha$. Its
-velocity at $\sigma=0$ is $\score(\alpha)\oplus0$ by \cref{prop:heat-velocity}. Its image under
-$\Omega$ is the ordered root vector of
-\[
-  L_{\sigma} P_{\alpha}\ffc P_{\beta}=(P_{\alpha}\ffc H_{n,\sigma})\ffc P_{\beta}
-  =(P_{\alpha}\ffc P_{\beta})\ffc H_{n,\sigma}=L_{\sigma}(P_{\alpha}\ffc P_{\beta}),
-\]
-by associativity and commutativity, that is, the heat flow of $\gamma$, whose velocity at $0$ is
-$\score(\gamma)$. The chain rule gives $J(\score(\alpha)\oplus0)=\score(\gamma)$.
+(a) is \cref{thm:conv-operator}, with the factorials rewritten as $(n-k)!/n!=1/(n)_k$. (b) is (a)
+for $q=p$ and $p=x^n$, followed by the unit property $x^n\ffc p=p$. (c) holds because each
+$\partial^k$ commutes with $\partial$; (c) needs no characteristic assumption. (d) is (a) in
+degree $n+1$ followed by \cref{prop:conv-lower}.
 \end{proof}
 
-The proof shows why associativity (Milestone~\ms{ms:conv-symbol}) and the semigroup structure of the heat
-polynomials had to come first. It also shows that the identity is really a statement about the
-one-sided Jacobians $D_1\Omega$ and $D_2\Omega$: $D_1\Omega\,\score(\alpha)=\score(\gamma)$ holds
-whenever $\alpha$ is simple and the output is simple, regardless of $\beta$. This one-sided form
-is what the proofs of Corollary~3.2 and Theorem~5.2 use for a $\beta$ with repeated coordinates
-(the paper obtains it by a limiting argument; here it is direct).
+Property (a) is where the frozen operator and the convolution coincide, and it needs $\deg p\le n$:
+the operator is defined on all of $K[x]$, the convolution with $q$ agrees with it only on
+polynomials of degree $\le n$. This is the reason for having both. The convolution is the object
+of the paper; the operator is linear on the whole polynomial ring, so it can be applied to a
+family of polynomials whose degree varies, and it commutes with every other constant-coefficient
+operator.
 
-\begin{milestone}[label=ms:transport]{Score transport (paper eq.~(25))}{FiniteFreeCurves/Score/Transport.lean}
-\begin{lstlisting}
-/-- The separately centered tangent space `𝒱` (paper eq. (24)). -/
-def separatelyCentered (n : ℕ) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) where
-  carrier := {w | ∑ i, w.1 i = 0 ∧ ∑ i, w.2 i = 0}
-  ...
+\paragraph{Where the frozen operator is used.} Three later arguments rest on it.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{The heat operator} (\cref{ch:hermite}). The Hermite polynomial $H_{n,\sigma}$ is
+  $e^{-(\sigma/2)\partial^2}x^n$ (\cref{def:hermite-poly}). Since the heat operator commutes with
+  $T_p$, property (b) gives
+  $e^{-(\sigma/2)\partial^2}p=e^{-(\sigma/2)\partial^2}T_px^n=T_pH_{n,\sigma}=p\ffc H_{n,\sigma}$:
+  convolution with $H_{n,\sigma}$ \emph{is} the heat operator \cite[eq.~(109)]{HH26}.
+\item \emph{The one-root pencil} (\cref{ch:contraction}). For $\alpha$ with $n+1$ entries,
+  moving the $j$-th root of $P_\alpha$ to a position $t$ gives $f_t=(x-t)\,g_j$, where
+  $g_j=\prod_{i\ne j}(x-\alpha_i)$ is the cofactor, of degree $n$. With $T_q$ frozen in degree
+  $n+1$, linearity makes $T_qf_t=T_q(xg_j)-t\,T_qg_j$ affine in $t$, and by (d) the slope is
+  $T_qg_j=g_j\ffc[n]\partial q/(n+1)$. This is the mechanism of \paper{Theorem 5.1}.
+\item \emph{A first-order example} (\cref{ex:contraction-mixing}). For $q=x^{n}(x-b)$, only two
+  coefficients of $q$ are nonzero, and the frozen operator of degree $n+1$ is
+  $\mathrm{id}-\frac b{n+1}\partial$: convolution with $q$ is a first-order differential operator.
+\end{itemize}
 
-theorem mem_separatelyCentered {w : (Fin n → ℝ) × (Fin n → ℝ)} :
-    w ∈ separatelyCentered n ↔ ∑ i, w.1 i = 0 ∧ ∑ i, w.2 i = 0
-theorem score_mem_separatelyCentered (a b : ℝ) (α β : Fin n → ℝ) :
-    (a • score α, b • score β) ∈ separatelyCentered n
-theorem balance_mem_separatelyCentered (α β : Fin n → ℝ) :
-    (Fintype.balance α, Fintype.balance β) ∈ separatelyCentered n
-
-/-- `Ω` intertwines the heat flow of the left input with the heat flow of the output. -/
-theorem rootMap_heatFlow_left (hσ : SimpleRooted (heatOp n σ (rootPoly α))) (β : Fin n → ℝ) :
-    rootMap (heatFlow α σ) β = heatFlow (rootMap α β) σ
-/-- One-sided score transport: `D₁Ω s(α) = s(γ)`. -/
-theorem jacobian_score_left (hα : Function.Injective α)
-    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
-    jacobian α β (score α, 0) = score (rootMap α β)
-theorem jacobian_score_right (hβ : Function.Injective β)
-    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
-    jacobian α β (0, score β) = score (rootMap α β)
-/-- Paper eq. (25): score transport. -/
-theorem jacobian_score (hα : Function.Injective α) (hβ : Function.Injective β) (a b : ℝ) :
-    jacobian α β (a • score α, b • score β) = (a + b) • score (rootMap α β)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-symbol}, \ms{ms:heatop}, \ms{ms:roots-smooth}, \ms{ms:heat-velocity}, \ms{ms:conv-atoms} for simplicity of the output.}\\
-\statusdone{all of the above, in \file{FiniteFreeCurves/Score/Transport.lean}, exactly along
-the proof below: \lean{jacobian_score_left_of_strictMono} is the chain rule for a sorted
-simple $\alpha$ (the velocity of $\sigma\mapsto(\mathrm{heatFlow}\,\alpha\,\sigma,\beta)$ is
-$(\score(\alpha),0)$, its image under $\Omega$ is the heat flow of $\gamma$ by
-\lean{rootMap_heatFlow_left}, and \lean{HasDerivAt.unique} compares the two derivatives at
-$\sigma=0$); \lean{jacobian_score_left} removes the ordering by sorting $\alpha$ with Mathlib's
-\lean{Tuple.sort} and using the permutation covariance of $\Omega$ and $J$
-(\lean{rootMap_comp_perm_left}, \lean{jacobian_comp_perm_left}, \lean{score_comp_perm});
-\lean{jacobian_score_right} is the swap; and \lean{jacobian_score} is the linearity of $J$.
-Milestone~\ms{ms:heatpoly-props} is not needed: only the algebra of the heat operator enters,
-not the roots of $H_{n,\sigma}$}{records/20260917_064020}
-\end{milestone}
+\begin{departure}[label=dep:conv-frozen]{The frozen operator on all polynomials}
+The paper defines $T_q$ \cite[eq.~(64)]{HH26} for $q$ monic of degree $n$ and states $T_qf=f\ffc q$
+for monic $f$ of degree $n$ and eq.~(65) for monic $u$ of degree $n-1$. The library defines
+\decl{frozen} for every $q$ and proves (a) and (d) for every $p$ of degree $\le n$, respectively
+every $u$ of degree $\le n$ convolved in degree $n+1$ (\cref{ssec:conv-lower}); no monicity is
+used.
+\end{departure}

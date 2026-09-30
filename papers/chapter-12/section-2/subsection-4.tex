@@ -1,0 +1,50 @@
+\subsection{Why both inputs must be simple}\label{ssec:split-simple}
+
+The defect identity (\cref{thm:defect}) needs only the \emph{output} to be simple, and by Fujie's theorem one simple input
+suffices for that (\cref{cor:fujie-simple}). The classification is different: it needs both
+inputs simple. The paper makes this point in its Remark~1.4 with the most degenerate second
+input, $P_\beta=x^n$, that is $\beta=0$. We treat the classification here and the singular
+direction in \cref{ssec:split-remark}.
+
+\begin{example}[A repeated input]\label{ex:split-repeated}
+Let $\alpha\in\R^n$ be simple, $\beta=0$ and $v=0$. Then $y\beta+tv=0$ for all $(y,t)$, and
+$P_0=x^n$ is the unit of $\ffc$ (\decl{conv_X_pow}), so
+\[
+  h_{u\oplus0}(\cdot,y,t)=P_{y\alpha+tu}\ffc x^n=P_{y\alpha+tu}\qquad\text{for every }u\in\R^n .
+\]
+Every one of these curves splits: its lines are $x=y\alpha_i+tu_i$. But since $\cen\beta=0$, the
+direction $u\oplus0$ has the form \eqref{eq:split-11} only if $u\in\operatorname{span}\{\one,
+\cen\alpha\}$, a plane. For $n\ge3$ this plane is a proper subspace of $\R^n$ --- for $n=3$ and
+$\alpha=(-1,0,1)$ the plane consists of the vectors $(a-c,a,a+c)$, which does not contain
+$u=(0,1,0)$ --- so the classification fails. \Cref{lem:split-collision} fails as well: for $\alpha=(-1,0,1)$ and
+$u=(0,1,0)$ the fibers are $P_{(-y,\,t,\,y)}$, which have a repeated root at the three distinct
+points $[1:-1]$, $[1:1]$ and $[0:1]$ of $\PP^1(\R)$.
+\end{example}
+
+The library checks the first computation in general:
+\begin{leanexample}
+example {n : ℕ} (α u : Fin n → ℝ) : SplitsIntoLines n (curvePoly α 0 u 0) := by
+  refine ⟨α, u, fun y t ↦ ?_⟩
+  have h0 : rootPoly (0 : Fin n → ℝ) = Polynomial.X ^ n := by
+    simp [rootPoly, Finset.prod_const]
+  rw [curvePoly, smul_zero, smul_zero, add_zero, h0]
+  exact conv_X_pow (natDegree_rootPoly _).le
+\end{leanexample}
+The witness \lean{⟨α, u, …⟩} names the vectors $\gamma=\alpha$ and $z=u$ of the splitting; the
+proof computes $P_0=x^n$ and applies \decl{conv_X_pow}.
+
+In degree two the example proves nothing: $\operatorname{span}\{\one,\cen\alpha\}=\R^2$ for
+simple $\alpha\in\R^2$, and indeed the computation of \cref{ex:split-quadratic} with $b=0$
+shows that the classification remains true for $n=2$ when $\beta$ is repeated (the curve splits
+exactly when $as=0$, that is, when $s=0$ and $v$ is constant). The hypothesis that both inputs be simple
+matters from degree three on.
+
+\begin{departure}[label=dep:split-remark]{Remark 1.4 has no declaration}
+The paper's Remark~1.4 is a counterexample, not a theorem, and the library has no declaration
+stating it. Its computation is \decl{conv_X_pow}, the fact that $x^n$ is the unit of $\ffc$,
+and the example above. Its role in the library is structural: it is the reason why
+\decl{collision_param_unique}, \decl{splitsIntoLines_curvePoly_iff}, the corollary of the next
+section and the equality theorems of \cref{ch:equality} carry the hypothesis
+\lean{Function.Injective} on \emph{both} inputs, while the defect identity and the contraction
+of \cref{ch:defect} only ask for a simple output.
+\end{departure}

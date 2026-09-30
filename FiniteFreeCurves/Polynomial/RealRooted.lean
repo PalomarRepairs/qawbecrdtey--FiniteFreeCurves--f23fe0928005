@@ -10,7 +10,7 @@ public import ToMathlib.Algebra.Polynomial.Roots
 # Real-rooted and simple-rooted polynomials
 
 The paper works with "monic real-rooted polynomials of degree `n`". This file fixes the two
-predicates the whole project uses for the roots of a real polynomial (book, §2.1.3):
+predicates the whole project uses for the roots of a real polynomial (book, ch. 3):
 
 * `FiniteFree.RealRooted p`: `p` splits over `ℝ`, i.e. it has `natDegree p` real roots counted
   with multiplicity. It is an `abbrev` for `Polynomial.Splits`, so every Mathlib lemma about
@@ -24,7 +24,7 @@ Besides the two predicates the file keeps the handful of facts about them that a
 more than one place and are not Mathlib lemmas about `Splits`: the two factors of a real-rooted
 product are real-rooted, and a real-rooted polynomial with only simple roots has as many
 distinct roots as its degree (`card_roots_toFinset_eq_natDegree`, which the Fujie subproject
-proved for itself until `records/20260917_053415`), and the converse
+also uses), and the converse
 (`simpleRooted_of_natDegree_le_card_roots_toFinset`): as many distinct real roots as the degree
 forces simple real roots.
 

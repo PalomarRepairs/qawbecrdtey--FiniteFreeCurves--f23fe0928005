@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 /-!
 # The one-sided root Jacobian is positive doubly stochastic
 
-Paper Theorem 5.1, book §9.1.2. Holding `β` fixed, the derivative of the output roots in the
+Paper Theorem 5.1 (book, ch. 14). Holding `β` fixed, the derivative of the output roots in the
 input roots is the matrix
 
   `Eᵢⱼ = ∂Ω(α, β)ᵢ / ∂αⱼ`   (`jacobianLeft`),
@@ -26,10 +26,9 @@ as `α` is simple and `q = P_β` is not a point mass. The three parts are indepe
 
     `Eᵢⱼ = W(bⱼ, aⱼ)(γᵢ) / r'(γᵢ)²`,
 
-  positive because `W(bⱼ, aⱼ)` is (`eval_wronskian_pencil_pos`). This is shorter than the
-  paper's route, which gets nonnegativity from [GVSS26, Lemma 3.4] by approximating `β` with
-  simple vectors and then argues separately that no entry vanishes, and shorter than the book's
-  planned interlacing milestone.
+  positive because `W(bⱼ, aⱼ)` is (`eval_wronskian_pencil_pos`). This is shorter than the paper's
+  route, which gets nonnegativity from [GVSS26, Lemma 3.4] by approximating `β` with simple vectors
+  and then argues separately that no entry vanishes, and it needs no interlacing argument.
 
 The paper's "`q` is not a point mass" is `¬ ∃ b, β = fun _ ↦ b` here; `rootPoly_eq_pow_iff`
 turns it into `∀ b, P_β ≠ (X - b)^n`, the form `Contraction/Frozen.lean` uses. No hypothesis

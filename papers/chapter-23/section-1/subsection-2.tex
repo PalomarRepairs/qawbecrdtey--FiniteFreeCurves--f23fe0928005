@@ -1,0 +1,129 @@
+\subsection{The dimension theorem}\label{ssec:ff-curve-trdeg}
+
+\begin{background}{Transcendence degree}
+Let $A$ be a $k$-algebra. A family $(a_i)$ of elements of $A$ is \emph{algebraically
+independent} over $k$ if no nonzero polynomial with coefficients in $k$ vanishes on it, and a
+\emph{transcendence basis} if moreover $A$ is algebraic over the subalgebra it generates. All
+transcendence bases have the same cardinality, the \emph{transcendence degree}
+$\trdeg_kA$ \cite[Chapter~VIII]{Lan02}. For a field $K$ finitely generated over $k$ it is the number
+of ``independent variables'': $\trdeg_kk(x_1,\dots,x_n)=n$, and $\trdeg_k F=1$ for a function
+field of one variable. Mathlib's \decl{Algebra.trdeg} is a cardinal; the library converts it to
+an element of $\N\cup\{\infty\}$ with \lean{Cardinal.toENat} in order to compare it with a Krull
+dimension.
+\end{background}
+
+The central theorem of dimension theory for varieties says that the two notions of dimension ---
+chains of subvarieties, and number of independent functions --- agree.
+
+\begin{theorem}[The dimension theorem]\label{thm:ff-dimension}
+Let $A$ be a domain, finitely generated as an algebra over a field $k$. Then
+\[
+  \dim A=\trdeg_kA .
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/KrullDimension/TranscendenceDegree.lean}
+variable (k A : Type*) [Field k] [CommRing A] [Algebra k A]
+-- ⋯
+variable [IsDomain A] [Algebra.FiniteType k A]
+-- ⋯
+theorem ringKrullDim_eq_trdeg : ringKrullDim A = Cardinal.toENat (Algebra.trdeg k A) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Take a Noether normalization $\varphi\colon k[Y_1,\dots,Y_s]\to A$. By
+\cref{lem:ff-curve-normalization}, $\dim A=s$. The images $\varphi(Y_1),\dots,\varphi(Y_s)$ are
+algebraically independent, because $\varphi$ is injective; and $A$ is integral, in particular
+algebraic, over the subalgebra they generate, which is the image of $\varphi$. So they form a
+transcendence basis of $A$, and $\trdeg_kA=s$ as well.
+\end{proof}
+
+The proof is ``two invariances meeting in the middle'': the Krull dimension does not change
+along the finite extension (\cref{thm:ff-curve-integral}), and neither does the transcendence
+degree. The theorem is textbook material \cite[Chapter~8, Theorem~A]{Eis95}, but Mathlib does
+not have it; it is the one missing piece that turns every dimension in the count of
+\cref{ch:ff-divisible} into something computable.
+
+\begin{example}[An affine elliptic curve]\label{ex:ff-curve-elliptic-dim}
+Let $A=k[x,y]/(y^2-x^3-ax-b)$. The inclusion $k[x]\to A$ is a Noether normalization: $A$ is a
+free $k[x]$-module with basis $1,y$, since every polynomial in $x$ and $y$ reduces, using
+$y^2=x^3+ax+b$, to $p(x)+q(x)y$ in exactly one way. So $\dim A=1=\trdeg_kA$, as it should be for
+a curve. For $A=k[x_1,\dots,x_n]$ itself the theorem returns $n$ on both sides: the dimension is
+Mathlib's computation, and the variables are a transcendence basis.
+\end{example}
+
+The dimension theorem has a list of corollaries, each a one-line proof in the library, which
+together form the vocabulary of a dimension count.
+
+\begin{corollary}\label{cor:ff-curve-trdeg-consequences}
+Let $A$ and $B$ be domains finitely generated over $k$.
+\begin{enumerate}[label=(\roman*)]
+  \item A finite transcendence basis of $A$ computes its dimension
+    (\decl{IsTranscendenceBasis.ringKrullDim_eq}), and $\dim A<\infty$
+    (\decl{finiteRingKrullDim}).
+  \item The dimension is a \emph{birational invariant}: if $A$ and $B$ have the same fraction
+    field $K$ (compatibly with $k$), then $\dim A=\dim B=\trdeg_kK$
+    (\decl{ringKrullDim_eq_of_isFractionRing}, \decl{ringKrullDim_eq_trdeg_of_isFractionRing}).
+  \item An injective $k$-algebra map $A\to B$ gives $\dim A\le\dim B$
+    (\decl{ringKrullDim_le_of_injective}): the source of a dominant morphism of affine varieties
+    is at least as large as its target.
+  \item Inverting one nonzero element does not change the dimension:
+    $\dim A[1/f]=\dim A$ for $f\ne0$ (\decl{ringKrullDim_localizationAway}).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) is the theorem read backwards. (ii) holds because a localization, in particular the fraction
+field, has the same transcendence degree as the ring it localizes: it is algebraic over it.
+(iii) is the monotonicity of the transcendence degree along an injective map, and (iv) is (ii)
+for $A\subseteq A[1/f]\subseteq K$.
+\end{proof}
+
+The most useful corollary is a relative version, the dimension formula for a dominant morphism.
+
+\begin{theorem}[The dimension formula]\label{thm:ff-curve-dimension-formula}
+Let $A\subseteq B$ be domains finitely generated over $k$, with $B$ an $A$-algebra compatibly with
+$k$ and $A\to B$ injective. Then
+\[
+  \dim B=\dim A+\trdeg_AB .
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/KrullDimension/TranscendenceDegree.lean}
+theorem ringKrullDim_eq_add_trdeg [Algebra A B] [IsScalarTower k A B] [FaithfulSMul A B] :
+    ringKrullDim B = ringKrullDim A + Cardinal.toENat (Algebra.trdeg A B) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Transcendence degrees add in towers, $\trdeg_kB=\trdeg_kA+\trdeg_AB$ (Mathlib's
+\lean{lift_trdeg_add_eq}); apply \cref{thm:ff-dimension} at both ends.
+\end{proof}
+
+Geometrically, $\Spec B\to\Spec A$ is a dominant morphism of affine varieties, $\trdeg_AB$ is the
+dimension of its generic fiber, and the formula says that the total space has the dimension of
+the base plus that of the generic fiber. For $B=A[X]$ it returns $\dim A[X]=\dim A+1$, which
+Mathlib proves by a different route (\decl{Polynomial.ringKrullDim_of_isNoetherianRing}, through
+heights); the two agree. For $k[t]\to k[x]$, $t\mapsto x^2$, the extension is algebraic, the
+generic fiber is finite, and both sides equal $1$.
+
+The last tool of this kind says that cutting a variety by a nontrivial equation lowers its
+dimension.
+
+\begin{lemma}[Proper quotients are smaller]\label{lem:ff-curve-quotient}
+Let $R$ be a domain and $I\ne0$ an ideal of $R$. Then $\dim(R/I)+1\le\dim R$.
+\end{lemma}
+
+\begin{proof}
+Mathlib has the case of a principal ideal $I=(r)$ with $r$ a non-zero-divisor
+(\lean{ringKrullDim_quotient_succ_le_of_nonZeroDivisor}): a chain of primes of $R/(r)$ lifts to a
+chain of primes containing $r$, and the prime $0$, which does not contain $r$, can be put below
+it. A nonzero $I$ in a domain contains a nonzero $r$, and $R/I$ is a quotient of $R/(r)$, so its
+dimension is at most that of $R/(r)$. In the library this is
+\decl{ringKrullDim_quotient_succ_le_of_ne_bot}.
+\end{proof}
+
+For instance $k[x,y]/(f)$ has dimension at most $1$ for every nonzero $f$: a plane curve is
+smaller than the plane. \Cref{ch:ff-divisible} uses the lemma in this form: if a finitely
+generated domain $B$ over $A$ has $\dim A\le\dim B$ and is algebraic over the image of $A$, then
+the kernel of $A\to B$ is zero, since otherwise the image would be a proper quotient of $A$ and
+too small.

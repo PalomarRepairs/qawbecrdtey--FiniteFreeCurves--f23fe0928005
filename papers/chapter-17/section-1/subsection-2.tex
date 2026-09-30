@@ -1,0 +1,172 @@
+\subsection{Degree three: the output speed in closed form}\label{ssec:outlook-closed-formula}
+
+In degree three the separately centered space $\Vsp$ is four-dimensional, and the target of $J$
+restricted to $\Vsp$ is the space of centered vectors of $\R^3$ (by \decl{sum_jacobian},
+$\sum_i(Jw)_i=\sum_iu_i+\sum_iv_i=0$). That space is a \emph{plane}. A linear map into a plane is
+known once two independent pairings of its values are known, and in degree three the root map
+supplies exactly two, by differentiating the addition of the second and of the third central
+moment. This subsection turns that observation into a closed formula for $\norm{Jw}^2$.
+
+\paragraph{Notation.}
+Throughout, $\alpha,\beta\in\R^3$ with $\alpha$ simple, $w=u\oplus v\in\Vsp$, and
+\[
+  a=\cen\alpha,\quad b=\cen\beta,\quad g=\cen{\Omega(\alpha,\beta)},\qquad
+  A=\norm a^2,\quad B=\norm b^2,\quad R=A+B,\quad T=\sum_ia_i^3+\sum_ib_i^3,
+\]
+\[
+  S=\ip au+\ip bv,\qquad P=\ip{a^2}u+\ip{b^2}v,\qquad W=\norm w^2=\norm u^2+\norm v^2,
+\]
+where $a^2$ is the coordinatewise square $(a_i^2)_i$. Thus $R$ and $T$ are the second and third
+central moments of the inputs added together, $S$ is the radial pairing of the velocity, and $P$ is
+its pairing with the squared inputs.
+
+\paragraph{The moments of the output.}
+Two facts of \cref{ch:rootmap} carry the computation; both hold in every degree.
+
+\begin{lemma}[Three moments add]\label{lem:outlook-moments}
+For all $\alpha,\beta\in\R^n$ the centered output $g=\cen{\Omega(\alpha,\beta)}$ satisfies
+\[
+  \sum_ig_i=0,\qquad \norm g^2=\norm{\cen\alpha}^2+\norm{\cen\beta}^2,\qquad
+  \sum_ig_i^3=\sum_i(\cen\alpha_i)^3+\sum_i(\cen\beta_i)^3 .
+\]
+\end{lemma}
+
+These are the additivity of variances and of third central moments under $\ffc$
+(\cref{thm:conv-moments}), transferred to the root map in \cref{sec:rootmap-def}
+(\decl{sum_sq_balance_sortedRoots_conv}, \decl{sum_cube_balance_rootMap}): centering commutes with
+$\Omega$, and for centered inputs the coefficient formula adds the elementary symmetric functions
+$e_2$ and $e_3$ of the roots, which are $-p_2/2$ and $p_3/3$ when $e_1=0$. The fourth central
+moment does \emph{not} add, already in degree two: for $\alpha=\beta=(-1,1)$ the output is
+$g=(-\sqrt2,\sqrt2)$, with $\sum_ig_i^4=8\ne2+2$. This is the first sign that degree three is
+special.
+
+\begin{lemma}[Differentiated moment identities]\label{lem:outlook-differentiated}
+Let $\alpha,\beta\in\R^n$ with $P_\alpha\ffc P_\beta$ simple, let $w=u\oplus v\in\Vsp$ and
+$g=\cen{\Omega(\alpha,\beta)}$. Then
+\[
+  \sum_i(Jw)_i=0,\qquad
+  \ip{g}{Jw}=\ip{\cen\alpha}u+\ip{\cen\beta}v,\qquad
+  \ip{g^2}{Jw}=\ip{(\cen\alpha)^2}u+\ip{(\cen\beta)^2}v .
+\]
+\end{lemma}
+
+Each identity of \cref{lem:outlook-moments} holds for \emph{all} pairs of inputs, so it can be
+differentiated along the line $t\mapsto(\alpha+tu,\beta+tv)$, on which the input and output means
+stay constant because $u$ and $v$ are centered; the derivative of $\sum_ig_i^{k+1}$ is
+$(k+1)\ip{g^k}{Jw}$. This is \decl{sum_pow_mul_balance_jacobian} of \cref{sec:rootmap-jacobian},
+with the instances \decl{sum_jacobian}, \decl{sum_mul_balance_jacobian} and
+\decl{sum_sq_mul_balance_jacobian}. In the notation above, $\ip g{Jw}=S$ and $\ip{g^2}{Jw}=P$.
+
+\paragraph{Three identities in a plane.}
+Everything else is algebra in the plane $\{\rho\in\R^3:\rho_1+\rho_2+\rho_3=0\}$.
+
+\begin{lemma}[Identities for three coordinates summing to zero]\label{lem:outlook-plane}
+Let $\rho,x,y,z$ be vectors with three entries in a commutative ring, each with coordinate sum
+$0$, and write $\ip xy=\sum_ix_iy_i$. Then for all $p,q,r$ in the ring:
+\begin{enumerate}[label=(\alph*)]
+  \item $2\sum_i(p\rho_i^2+q\rho_i+r)^2=p^2\bigl(\sum_i\rho_i^2\bigr)^2+4pq\sum_i\rho_i^3
+    +(2q^2+4pr)\sum_i\rho_i^2+6r^2$;
+  \item $\ip xx\ip yy\ip zz+2\ip xy\ip yz\ip zx
+    =\ip xx\ip yz^2+\ip yy\ip zx^2+\ip zz\ip xy^2$;
+  \item $\bigl(\sum_i\rho_i^2\bigr)^3-6\bigl(\sum_i\rho_i^3\bigr)^2
+    =2\bigl((\rho_1-\rho_2)(\rho_1-\rho_3)(\rho_2-\rho_3)\bigr)^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Substitute $\rho_3=-\rho_1-\rho_2$ (and likewise for $x,y,z$) and expand; each side becomes the
+same polynomial. The identities are \decl{Fin.two_mul_sum_sq_quadratic_of_sum_eq_zero},
+\decl{Fin.gram_eq_of_sum_eq_zero} and \decl{Fin.cube_sub_six_sq_of_sum_eq_zero}, each proved by
+exactly this substitution followed by \lean{ring}.
+\end{proof}
+
+Each identity has a meaning. Write $p_k=\sum_i\rho_i^k$ and $e_k$ for the elementary symmetric
+functions of $\rho$; here $e_1=0$, so Newton's identities give $p_2=-2e_2$, $p_3=3e_3$ and
+$p_4=2e_2^2$. In (a) the only power sum beyond $p_3$ on the left is $p_4$, and $2p_4=p_2^2$ (the
+case $q=r=0$). (b) expands the vanishing Gram determinant $\det(M^{\mathsf T}M)=(\det M)^2$ of the
+matrix $M$ with columns $x,y,z$, which lie in a plane. (c) is the discriminant of the depressed cubic $x^3+e_2x-e_3$ with roots $\rho$,
+$-4e_2^3-27e_3^2=\tfrac12(p_2^3-6p_3^2)$, which is the squared Vandermonde product; over $\R$ it
+says that $6p_3^2<p_2^3$ exactly when the three coordinates are distinct.
+
+\begin{lemma}[The denominator of eq.~(102) is positive]\label{lem:outlook-disc}
+If $\alpha\in\R^3$ is simple, then $6T^2<R^3$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:outlook-moments}, $\norm g^2=R$ and $\sum_ig_i^3=T$, so by
+\cref{lem:outlook-plane}(c), $R^3-6T^2$ is twice the squared Vandermonde product of $g$. The
+output of a simple $\alpha$ is simple (\cref{cor:fujie-simple}), and centering does not change
+differences of coordinates, so the coordinates of $g$ are distinct and the product is nonzero
+(\decl{six_mul_sq_lt_cube_three}).
+\end{proof}
+
+\paragraph{The closed formula.}
+
+\begin{theorem}[The output speed in degree three]\label{thm:outlook-closed-formula}
+Let $\alpha,\beta\in\R^3$ with $\alpha$ simple, and $w\in\Vsp$. Then
+\begin{equation}\label{eq:outlook-closed}
+  R\,(R^3-6T^2)\,\norm{Jw}^2=6\,(RP-TS)^2+S^2\,(R^3-6T^2).
+\end{equation}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Stability.lean}
+theorem sum_sq_jacobian_three {α β : Fin 3 → ℝ} (hα : Function.Injective α)
+    {u v : Fin 3 → ℝ} (hw : (u, v) ∈ separatelyCentered 3) {R T S P : ℝ}
+    (hR : ∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2 = R)
+    (hT : ∑ i, Fintype.balance α i ^ 3 + ∑ i, Fintype.balance β i ^ 3 = T)
+    (hS : ∑ i, Fintype.balance α i * u i + ∑ i, Fintype.balance β i * v i = S)
+    (hP : ∑ i, Fintype.balance α i ^ 2 * u i + ∑ i, Fintype.balance β i ^ 2 * v i = P) :
+    R * (R ^ 3 - 6 * T ^ 2) * ∑ i, jacobian α β (u, v) i ^ 2 =
+      6 * (R * P - T * S) ^ 2 + S ^ 2 * (R ^ 3 - 6 * T ^ 2) :=
+\end{leanexcerpt}
+
+\begin{proof}
+Three vectors of the centered plane carry the argument: $x=Jw$, the output $g$, and the part of
+the coordinatewise square $g^2$ orthogonal to $\one$ and to $g$, which after clearing
+denominators is
+\[
+  Q=3R\,g^2-3T\,g-R^2\one .
+\]
+By \cref{lem:outlook-moments} ($\sum g_i=0$, $\sum g_i^2=R$, $\sum g_i^3=T$) and
+\cref{lem:outlook-differentiated} ($\sum(Jw)_i=0$, $\ip g{Jw}=S$, $\ip{g^2}{Jw}=P$):
+\[
+  \textstyle\sum_iQ_i=3R\cdot R-0-3R^2=0,\qquad
+  \ip gQ=3RT-3TR-0=0,\qquad
+  \ip Q{Jw}=3RP-3TS.
+\]
+\Cref{lem:outlook-plane}(a) with $\rho=g$, $p=3R$, $q=-3T$, $r=-R^2$ computes
+\[
+  2\norm Q^2=9R^4-36RT^2+(18T^2-12R^3)R+6R^4=3R^4-18RT^2=3R\,(R^3-6T^2).
+\]
+Now apply the Gram identity \cref{lem:outlook-plane}(b) to $x=Jw$, $y=g$, $z=Q$. Since $\ip yz=0$
+it reads
+\[
+  \norm{Jw}^2\,R\,\norm Q^2=R\,\ip Q{Jw}^2+\norm Q^2S^2
+  =9R\,(RP-TS)^2+\norm Q^2S^2 .
+\]
+Multiply by $2$, insert $2\norm Q^2=3R(R^3-6T^2)$, and cancel the common factor $3R$, which is
+positive because $\alpha$ is simple ($A>0$, \decl{sum_sq_balance_pos}). What remains is
+\eqref{eq:outlook-closed}.
+\end{proof}
+
+When $6T^2<R^3$ (\cref{lem:outlook-disc}) the vectors $g$ and $Q$ are an orthogonal basis of the
+centered plane, and \eqref{eq:outlook-closed} is the Pythagorean theorem in that basis:
+\[
+  \norm{Jw}^2=\frac{\ip g{Jw}^2}{\norm g^2}+\frac{\ip Q{Jw}^2}{\norm Q^2}
+  =\frac{S^2}{R}+\frac{6\,(RP-TS)^2}{R\,(R^3-6T^2)} .
+\]
+The Gram form of the argument avoids dividing by $\norm Q^2$ and needs no case distinction. In
+words: \emph{in degree three the output speed is determined by the four numbers $R,T,S,P$.}
+
+\begin{example}\label{ex:outlook-closed}
+Let $\alpha=\beta=(-1,0,1)$. Then $a=b=(-1,0,1)$, $R=4$, $T=0$, and the output is the root vector
+$(-\sqrt2,0,\sqrt2)$ of $(x^3-x)\ffc[3](x^3-x)=x^3-2x$. The formula becomes
+$256\,\norm{Jw}^2=96P^2+64S^2$, that is
+\[
+  \norm{Jw}^2=\tfrac18\bigl(3P^2+2S^2\bigr).
+\]
+For the radial velocity $u=v=(-1,0,1)$ we have $S=4$ and $P=2\sum_ia_i^3=0$, so
+$\norm{Jw}^2=4=\norm w^2$: the radial direction keeps its length, as it must. For
+$u=v=(1,-2,1)$ we have $S=0$ and $P=2(1+0+1)=4$, so $\norm{Jw}^2=6$, half of $\norm w^2=12$. Solving
+$\sum_i x_i=0$, $\ip gx=0$, $\ip{g^2}x=4$ for $x=Jw$ gives $Jw=(1,-2,1)$ itself.
+\end{example}

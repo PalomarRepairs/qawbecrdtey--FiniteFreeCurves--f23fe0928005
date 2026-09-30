@@ -1,0 +1,102 @@
+\subsection{Appendix C: geometric interpretations}\label{ssec:outlook-appc}
+
+Appendix~C of the paper records two algebraic readings of the classifications of the main text and
+an example about which quotient of root configurations carries the information. None of it is used
+elsewhere, and none of it is formalized.
+
+\paragraph{The split incidence.}
+Let $\mathrm{Split}_n(\C)\subset\PP(\mathrm{Sym}^n\C^3)$ be the set of ternary forms of degree $n$
+that are products of $n$ linear forms, up to scalars --- the variety of completely decomposable
+forms \cite{AB11} --- and $\mathrm{Split}_n(\R)$ the products of real linear forms. For fixed simple $\alpha,\beta$ let $\Theta_{\alpha,\beta}(w)=[h_w]$ send a
+velocity to the class of its ternary form.
+
+\begin{proposition}[Dimension of the real split incidence; \paper{Proposition~C.1}]\label{prop:outlook-c1}
+$\mathrm{Split}_n(\C)$ is irreducible of dimension $2n$, hence of codimension $\binom n2$ in
+$\PP(\mathrm{Sym}^n\C^3)$. For simple $\alpha,\beta\in\R^n$,
+$\Theta_{\alpha,\beta}^{-1}(\mathrm{Split}_n(\R))=\Lsplit$, which has dimension $3$; this exceeds the
+dimension $2n-\binom n2$ expected from a transverse intersection by $\binom{n-2}2$.
+\end{proposition}
+
+\begin{proof}[Sketch]
+Multiplying $n$ linear forms, each up to scale, maps $(\PP^2)^n$ onto $\mathrm{Split}_n(\C)$ with
+finite generic fibers (unique factorization), so the codimension is
+$\binom{n+2}2-1-2n=\binom n2$. The inverse-image identity is the split classification
+(\cref{thm:split}), $\dim\Lsplit=3$ (\cref{prop:split-dim}), and
+$3-\bigl(2n-\binom n2\bigr)=\binom{n-2}2$.
+\end{proof}
+
+The comparison concerns the real preimage only; it says nothing about the complex inverse-image
+scheme or an intersection multiplicity. The direction $\one\oplus(-\one)$, translating the two
+inputs oppositely, leaves the output and hence $h_w$ unchanged; removing it lowers both dimensions
+by one and leaves the excess unchanged.
+
+\paragraph{The Hermite critical scheme.}
+On the open set $U_n=\{z\in\C^n:\Delta(z)\ne0\}$, $\Delta(z)=\prod_{i<j}(z_i-z_j)^2$, consider the
+algebraic one-form
+\[
+  \omega_n=d\log\Delta-\sum_iz_i\,dz_i=\sum_i\bigl(2s(z)_i-z_i\bigr)\,dz_i ,
+\]
+where $s(z)_i=\sum_{j\ne i}1/(z_i-z_j)$ is the score (\cref{def:score}), now of a complex vector.
+Its zeros are the equilibria of the electrostatic picture: $n$ unit charges with logarithmic
+repulsion in the confining potential $\tfrac12\sum_iz_i^2$.
+
+\begin{proposition}[The Hermite critical scheme; \paper{Proposition~C.2}]\label{prop:outlook-c2}
+Let $h_1<\dots<h_n$ be the roots of $\He_n$. The zero scheme of $\omega_n$ on $U_n$ is reduced
+(every zero is simple: the Jacobian matrix of the coefficients of $\omega_n$ is invertible there) and
+consists of the $n!$ orderings of $h$. Every zero satisfies $\sum_iz_i=0$ and
+$\sum_iz_i^2=n(n-1)$.
+\end{proposition}
+
+\begin{proof}[Sketch]
+At a zero $s(z)_i=z_i/2$. Summing, and pairing with $z$, gives the two moment identities, since
+$\sum_is(z)_i=0$ and $\sum_iz_is(z)_i=\binom n2$. With $P=\prod_i(x-z_i)$ and
+$s(z)_i=P''(z_i)/(2P'(z_i))$, the polynomial $P''-xP'+nP$ has degree $<n$ and vanishes at the $n$
+points $z_i$, so it is zero, and $P=\He_n$ by the uniqueness of the monic solution of the Hermite
+equation (\cref{thm:hermite-unique}). Reducedness: with $F_i=2s(z)_i-z_i$, every nonzero
+$u\in\R^n$ has $u^{\mathsf T}DF(h)\,u=-2\sum_{i<j}(u_i-u_j)^2/(h_i-h_j)^2-\norm u^2<0$
+(\paper{eq.~(132)}), so $DF(h)$ is invertible and the Jacobian criterion applies.
+\end{proof}
+
+\paragraph{Shapes and the information retained by roots.}
+The affine group $z\mapsto az+b$ acts freely on ordered configurations in $U_n$; adding a marked
+point at infinity identifies the quotient with the moduli space $M_{0,n+1}$ of $n+1$ distinct
+ordered points on $\PP^1$, and $\mathfrak X_n=M_{0,n+1}/S_n$ forgets the order of the finite
+points. By Theorem~1.5 (\cref{thm:equality-main}) the image of the entropy-power equality locus of
+simple real pairs in $\mathfrak X_n\times\mathfrak X_n$ is the single point
+$([\He_n],[\He_n])$. For quantitative questions the quotient matters: increasingly ordered real
+roots, centered and normalized by a positive scale, distinguish a configuration from its reflection
+$z\mapsto-z$, and the affine moduli space does not.
+
+\begin{example}[Reflection changes the deficit; \paper{Example~C.3}]\label{ex:outlook-c3}
+Let $f_c(x)=x^3-3x+c$ with $\abs c<2$. Its discriminant $108-27c^2$ is positive, so the roots are
+real and simple; they have mean $0$ and variance $2$. Since $f_c(-x)=-f_{-c}(x)$, reflecting the
+roots, $z\mapsto-z$, turns the roots of $f_c$ into those of $f_{-c}$, so $f_c$ and $f_{-c}$ define
+the same point of $\mathfrak X_3$. For centered cubics
+the coefficient formula of $\ffc[3]$ adds the two lower coefficients (\cref{thm:conv-moments}), so
+\[
+  f_1\ffc[3]f_1=x^3-6x+2,\qquad f_1\ffc[3]f_{-1}=x^3-6x .
+\]
+For a simple centered cubic $x^3+ax+b$ with $\Delta=-4a^3-27b^2$ one has $\Fisher[3]=6a^2/\Delta$
+(computed in \cref{sec:equality-stam}; the paper uses it in its Example~6.5). Each input has $\Delta=81$ and
+$1/\Fisher[3]=81/54=3/2$; the outputs have $\Delta=756$ and $\Delta=864$, so
+$1/\Fisher[3]=756/216=7/2$ and $864/216=4$. The Stam deficits
+$1/\Fisher[3](p\ffc[3]q)-1/\Fisher[3](p)-1/\Fisher[3](q)$ are $1/2$ and $1$, although the two pairs
+consist of the same moduli points with the same variances.
+\end{example}
+
+The same family shows the difference between the two kinds of coordinates for the dynamics of
+\cref{sec:outlook-convergence}: normalized self-convolution sends $f_c$ to $f_{c/\sqrt2}$
+(\cref{ex:outlook-cubic}), a multiplier $2^{-1/2}$ in the real shape coordinate $c$, while a
+coordinate on the coarse quotient near the Hermite point is $c^2$, with multiplier $1/2$. The
+estimates of \cref{sec:outlook-convergence} are statements on ordered root vectors.
+
+\begin{departure}[label=dep:outlook-appc]{Appendix C is not formalized}
+Propositions~C.1 and C.2 and Example~C.3 are not stated in the library. Proposition~C.1 would need
+the variety of completely decomposable forms over $\C$ and dimensions of images of morphisms of
+projective varieties; its real half is the split classification, which the library proves.
+Proposition~C.2 is the closest: the uniqueness theorem for the Hermite equation holds over every
+field of characteristic zero (\decl{eq_heatPoly_of_ode}), but the identity
+$s_i=P''(z_i)/(2P'(z_i))$ is stated only for real root vectors (\decl{score_eq_derivative_ratio}),
+and reducedness needs zero schemes and the Jacobian criterion. Example~C.3 would need the cubic
+formula $\Fisher[3]=6a^2/\Delta$, which the library does not state.
+\end{departure}

@@ -1,4 +1,5 @@
-% Preamble of the book.  Build with `make` (latexmk -pdf -lualatex main.tex).
+% Preamble of the book.  Build with `make` in papers/ (latexmk -pdf -lualatex main.tex).
+% The conventions every chapter follows are in ../.claude/book.md.
 \PassOptionsToPackage{obeyspaces,spaces}{url}
 \usepackage{amsmath}
 \usepackage{amsthm}
@@ -13,10 +14,8 @@
 \setmathfont{Latin Modern Math}
 \usepackage[a4paper,margin=2.6cm]{geometry}
 \usepackage{microtype}
-% A paragraph holding a long unbreakable \lean{}/\file{} could not always be set inside the
-% text block and ran into the margin.  \emergencystretch is TeX's third line-breaking pass and
-% runs *only* on a paragraph that would otherwise be overfull, so paragraphs that already fit
-% are untouched; see `make check-hbox'.
+% A paragraph holding a long unbreakable \decl{}/\lean{}/\file{} is re-broken by TeX's third
+% line-breaking pass instead of running into the margin; paragraphs that fit are untouched.
 \emergencystretch=2em
 \usepackage{xcolor}
 \usepackage{booktabs}
@@ -25,11 +24,16 @@
 \usepackage{enumitem}
 \usepackage{csquotes}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
 \usepackage{listings}
 \usepackage[most]{tcolorbox}
 \usepackage[backend=biber,style=alphabetic,maxbibnames=6,giveninits=true]{biblatex}
 \addbibresource{refs.bib}
+\usepackage{imakeidx}
+\makeindex[name=decls,title={Index of Lean declarations},columns=2,columnsep=18pt,intoc]
+\makeindex[name=terms,title={Index of terms},columns=2,intoc]
+% Long camelCase declaration names cannot break inside \path: set the indexes small.
+\indexsetup{othercode=\footnotesize\raggedcolumns}
 \usepackage{url}\urlstyle{tt}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
@@ -39,27 +43,20 @@
 \definecolor{leangreen}{RGB}{40,120,60}
 \definecolor{leanpurple}{RGB}{110,40,140}
 \definecolor{boxgray}{RGB}{245,245,247}
-\definecolor{milestone}{RGB}{225,236,250}
-\definecolor{milestoneframe}{RGB}{60,100,170}
-\definecolor{assumption}{RGB}{252,238,222}
-\definecolor{assumptionframe}{RGB}{190,110,40}
+\definecolor{departback}{RGB}{232,242,252}
+\definecolor{departframe}{RGB}{50,95,165}
+\definecolor{errback}{RGB}{253,236,232}
+\definecolor{errframe}{RGB}{180,60,40}
+\definecolor{bgback}{RGB}{240,246,238}
+\definecolor{bgframe}{RGB}{80,130,70}
 
 % ---------------------------------------------------------------- Lean listings
-% Unicode inside lstlisting.  listings only knows how to *process* characters up to U+00FF
-% (its \lst@DefEC table); anything above that is handed straight to the typesetter while the
-% characters around it are still sitting in listings' output buffer, so it comes out in the
-% wrong place: `(α : Fin n → ℝ)` printed as `α( : Fin n → ℝ)`, `t₀` as `₀t`, `hα` as `αh`.
-% The fix is to extend that table, which is what \lstuniRange does: it registers every
-% character of a code-point range the way listings registers U+0080-U+00FF, namely as an
-% extended character processed by \lst@ProcessLetter.
-%
-% The `~` and `/` below must keep the catcodes they have in this file (active and other):
-% that is how \lst@CCECUse distinguishes the character it defines from the character it
-% writes into the definition, and it is why the two \lccode assignments are needed.
-%
-% If a Lean listing ever uses a character outside the ranges selected below it will be
-% misplaced again, silently.  tools/check-listings.py, which `make` runs before LuaLaTeX,
-% reports any such character; add the missing block to \lstuniRanges when it does.
+% Unicode inside listings.  listings only processes characters up to U+00FF; anything above is
+% handed to the typesetter while the characters around it are still in listings' buffer, so it
+% comes out in the wrong place (`(α : Fin n → ℝ)` printed as `α( : Fin n → ℝ)`).  \lstuniRange
+% registers every character of a code-point range the way listings registers U+0080-U+00FF.
+% The `~` and `/` below must keep the catcodes they have in this file (active and other).
+% tools/check-listings.py, which `make` runs first, reports a character outside these ranges.
 \makeatletter
 \newcount\lstuni@c
 \def\lstuniRange#1#2{%
@@ -76,7 +73,6 @@
     \lst@ifactivechars \catcode`#1=\active \fi
     \def#1{\lst@ProcessLetter#2}%
   \fi}
-% The code blocks Lean notation draws on.  U+0080-U+00FF listings already handles itself.
 \def\lstuniRanges{%
   \lstuniRange{"100}{"4FF}%    Latin Extended-A/B, IPA, modifiers, combining marks, Greek, Cyrillic
   \lstuniRange{"1D00}{"1DBF}%  phonetic extensions: superscript and subscript letters
@@ -93,15 +89,15 @@
     section,variable,universe,import,example,abbrev,by,fun,have,show,from,let,in,with,match,
     if,then,else,do,return,at,deriving,notation,infixl,infixr,prefix,local,scoped,set_option,
     attribute,private,protected,mutual,inductive,calc,intro,intros,exact,apply,refine,simp,
-    simp_all,rw,constructor,cases,rcases,obtain,induction,use,exists,sorry,decide,lia,grind,positivity,
-    linarith,nlinarith,field_simp,ring,ring_nf,norm_num,ext,funext,unfold,exact?,apply?,
-    Prop,Type,Sort,Fin,ℕ,ℝ,ℂ,ℤ,ℚ},
+    simp_all,rw,constructor,cases,rcases,obtain,induction,use,exists,decide,lia,grind,positivity,
+    linarith,nlinarith,field_simp,ring,ring_nf,norm_num,ext,funext,unfold,
+    Prop,Type,Sort},
   sensitive=true,
   morecomment=[l]{--},
   morecomment=[s]{/-}{-/},
   morestring=[b]",
 }
-\lstset{
+\lstdefinestyle{leanstyle}{
   language=Lean,
   basicstyle=\ttfamily\small,
   keywordstyle=\color{leanblue}\bfseries,
@@ -112,19 +108,48 @@
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
-  frame=single,
-  framerule=0.3pt,
-  rulecolor=\color{gray!50},
-  backgroundcolor=\color{boxgray},
-  xleftmargin=0.5em,
-  xrightmargin=0.5em,
-  aboveskip=0.8em,
-  belowskip=0.8em,
   tabsize=2,
 }
-% inline Lean identifiers (underscores etc. need no escaping)
+\lstset{style=leanstyle}
+
+% \begin{leanexcerpt}{Path/To/File.lean} ... \end{leanexcerpt}
+% A verbatim excerpt of the library: tools/check-lean.py checks that the body occurs in the named
+% file (whitespace-insensitively).  A line consisting of `-- ⋯` alone elides text; the pieces
+% between elisions must occur in the file in order.
+\newtcblisting{leanexcerpt}[1]{
+  listing only, enhanced, breakable,
+  colback=boxgray, colframe=gray!55, boxrule=0.4pt, arc=1mm,
+  title={\path{#1}}, fonttitle=\footnotesize\ttfamily, coltitle=black!75,
+  colbacktitle=gray!14, toptitle=0.3mm, bottomtitle=0.3mm,
+  listing options={style=leanstyle},
+  left=1.5mm, right=1.5mm, top=0.5mm, bottom=0.5mm,
+  before skip=0.8em, after skip=0.8em,
+}
+% \begin{leanexample} ... \end{leanexample}
+% A self-contained piece of Lean that `tools/check-lean.py --lean` compiles against the library
+% (after `import Mathlib`, the five libraries, and `open FiniteFree`).
+\newtcblisting{leanexample}{
+  listing only, enhanced, breakable,
+  colback=boxgray, colframe=gray!55, boxrule=0.4pt, arc=1mm,
+  title={Lean}, fonttitle=\footnotesize\sffamily, coltitle=black!75,
+  colbacktitle=gray!14, toptitle=0.3mm, bottomtitle=0.3mm,
+  listing options={style=leanstyle},
+  left=1.5mm, right=1.5mm, top=0.5mm, bottom=0.5mm,
+  before skip=0.8em, after skip=0.8em,
+}
+
+% \decl{Name}: a Lean declaration.  tools/check-lean.py --lean checks that every name resolves
+% (with FiniteFree, Walsh, Fujie and HeltonVinnikov open), and it is entered in the index.
+% Never use \decl inside a section or box title (use \lean there).
+\newcommand{\decl}[1]{\path{#1}\index[decls]{#1@\protect\path{#1}}}
+% \lean{code}: a short piece of Lean code in running text (not checked).
 \newcommand{\lean}[1]{\path{#1}}
+% \file{Path/To/File.lean}: a file of the repository; tools/check-lean.py checks it exists.
 \newcommand{\file}[1]{\path{#1}}
+% \term{word}: a term being defined; set in italics and entered in the index of terms.
+\newcommand{\term}[1]{\emph{#1}\index[terms]{#1}}
+% \paper{Theorem 1.2}: a numbered statement of the paper [HH26].
+\newcommand{\paper}[1]{\cite[#1]{HH26}}
 
 % ---------------------------------------------------------------- theorem environments
 \theoremstyle{plain}
@@ -137,71 +162,56 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
 \newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{question}[theorem]{Question}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{convention}[theorem]{Convention}
+% All of these share the counter `theorem', and cleveref (with this kernel and amsthm) records
+% every label in them as a theorem, so \cref printed "Theorem" for a lemma.  Alias the counter
+% to the environment's own name inside each environment.
+\ExplSyntaxOn
+\clist_map_inline:nn { lemma, proposition, corollary, conjecture, definition, example,
+  exercise, question, remark, convention }
+  { \AddToHook { env/#1/begin } { \crefalias { theorem } { #1 } } }
+\ExplSyntaxOff
 
-% ---------------------------------------------------------------- milestone boxes
-\newcounter{milestone}[chapter]
-\renewcommand{\themilestone}{\thechapter.\arabic{milestone}}
-% \begin{milestone}[label=ms:slug]{Title}{planned Lean file}
-% The optional argument is passed to tcolorbox; `label=ms:slug` makes the box referable with
-% \ms{ms:slug} (number only) or \cref{ms:slug} ("Milestone 3.2").
-\crefname{milestone}{Milestone}{Milestones}
-\Crefname{milestone}{Milestone}{Milestones}
-\newtcolorbox{milestone}[3][]{
+% ---------------------------------------------------------------- boxes
+% \begin{departure}[label=dep:slug]{Short title} ... \end{departure}
+% Where the formalization does something other than the literature: another route, weaker
+% hypotheses, a different convention, or a part left out.  Listed in the appendix.
+\newtcolorbox[auto counter,number within=chapter,list inside=departures,
+  crefname={Formalization note}{Formalization notes}]{departure}[2][]{
   enhanced, breakable,
-  colback=milestone, colframe=milestoneframe,
-  fonttitle=\bfseries, coltitle=white,
-  code={\refstepcounter{milestone}},
-  title={Milestone \themilestone\quad #2},
-  subtitle style={colback=milestoneframe!70, coltext=white},
-  % \path, not \texttt{\detokenize{...}}: the latter has no breakpoint, so a title plus a
-  % path too long for the bar ran past its right edge and tcolorbox *clipped* the last
-  % characters of the file name out of the PDF (Milestone 3.8 lost the `n' of `.lean').
-  % \path breaks after a `/', so the header wraps instead; short headers are unchanged.
-  % The glue is `1em plus 1fill', not \hfill: with \hfill a path whose first line happens to
-  % fill the bar exactly left no gap at all, and the title ran straight into the file name
-  % (Milestone 15.5, found in `records/20260921_070719'). The 1em is a floor on that gap.
-  after title={\hskip 1em plus 1fill\normalfont\small\path{#3}},
-  left=1mm, right=1mm, top=1mm, bottom=1mm,
-  before skip=1em, after skip=1em,
-  #1,
+  colback=departback, colframe=departframe,
+  fonttitle=\bfseries\small, coltitle=white,
+  title={Formalization note~\thetcbcounter\quad #2},
+  list entry={\protect\numberline{\thetcbcounter}#2},
+  left=1.5mm, right=1.5mm, top=1mm, bottom=1mm,
+  before skip=1em, after skip=1em, #1,
 }
-% \ms{ms:slug}: the number of a milestone box, for "Milestone~\ms{ms:slug}" in running text.
-\newcommand{\ms}[1]{\ref{#1}}
-% \begin{assumption}{Title}
-\newtcolorbox{assumption}[1]{
+% \begin{erratum}[label=err:slug]{Short title} ... \end{erratum}
+% Where the published literature is wrong or incomplete: a false statement, a missing hypothesis,
+% a wrong formula, a gap in a proof.  Listed in the appendix.
+\newtcolorbox[auto counter,number within=chapter,list inside=errata,
+  crefname={Correction}{Corrections}]{erratum}[2][]{
   enhanced, breakable,
-  colback=assumption, colframe=assumptionframe,
-  fonttitle=\bfseries, coltitle=white,
-  title={Assumption\quad #1},
-  left=1mm, right=1mm, top=1mm, bottom=1mm,
-  before skip=1em, after skip=1em,
+  colback=errback, colframe=errframe,
+  fonttitle=\bfseries\small, coltitle=white,
+  title={Correction~\thetcbcounter\quad #2},
+  list entry={\protect\numberline{\thetcbcounter}#2},
+  left=1.5mm, right=1.5mm, top=1mm, bottom=1mm,
+  before skip=1em, after skip=1em, #1,
 }
-% \begin{leannote} for remarks about Lean/Mathlib representation choices
-\newtcolorbox{leannote}{
+% \begin{background}{Short title} ... \end{background}
+% A prerequisite recalled for the reader (a standard fact from outside the book's subject).
+\newtcolorbox{background}[2][]{
   enhanced, breakable,
-  colback=white, colframe=gray!60, boxrule=0.4pt,
-  title={Why it is stated this way in Lean}, fonttitle=\bfseries\small, coltitle=black,
-  colbacktitle=gray!15,
-  left=1mm, right=1mm, top=1mm, bottom=1mm,
-  before skip=1em, after skip=1em,
+  colback=bgback, colframe=bgframe,
+  fonttitle=\bfseries\small, coltitle=white,
+  title={Background\quad #2},
+  left=1.5mm, right=1.5mm, top=1mm, bottom=1mm,
+  before skip=1em, after skip=1em, #1,
 }
-% status tags inside milestone boxes
-\newcommand{\statusplanned}{\textcolor{milestoneframe}{\textbf{Status:} planned, no Lean code yet}}
-% \statusdone{Lean declarations}{records/YYYYMMDD_HHMMSS}: the milestone is proved in the library
-\newcommand{\statusdone}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; session \file{#2}}}
-% \statusdonesessions{Lean declarations}{\file{records/...}, \file{records/...}}: the same,
-% for a milestone that took more than one session; the records are written out by the caller,
-% since \file is \path and cannot hold a list.
-\newcommand{\statusdonesessions}[2]{\textcolor{leangreen}{\textbf{Status:} done --- #1; sessions #2}}
-\newcommand{\statusassumed}{\textcolor{assumptionframe}{\textbf{Status:} to be taken as an assumption first, proved later}}
-% \statusreduced{what it now rests on}{records/YYYYMMDD_HHMMSS}: the statement is proved in Lean,
-% but from an assumption that is itself not proved yet, so the box stays orange.
-\newcommand{\statusreduced}[2]{\textcolor{assumptionframe}{\textbf{Status:} proved in Lean from #1; session \file{#2}}}
-\newcommand{\deps}[1]{\textbf{Depends on:} #1}
-\newcommand{\paperref}[1]{\textbf{Paper:} #1}
 
 % ---------------------------------------------------------------- math macros
 \newcommand{\R}{\mathbb{R}}
@@ -211,31 +221,32 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\PP}{\mathbb{P}}
 \newcommand{\ffc}[1][n]{\mathbin{\boxplus_{#1}}}
-\newcommand{\score}{s}
 \newcommand{\Fisher}[1][n]{\Phi_{#1}}
 \newcommand{\Ent}[1][n]{\chi_{#1}}
 \newcommand{\Npow}[1][n]{\mathcal{N}_{#1}}
 \newcommand{\norm}[1]{\lVert #1\rVert}
 \newcommand{\abs}[1]{\lvert #1\rvert}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cen}[1]{#1^{\circ}}
+\newcommand{\mean}[1]{\bar{#1}}
+\newcommand{\Lsplit}{L_{\alpha,\beta}}
+\newcommand{\Vsp}{\mathcal{V}}
 \DeclareMathOperator{\Var}{Var}
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator{\off}{off}
-\DeclareMathOperator{\spec}{spec}
 \DeclareMathOperator{\Disc}{Disc}
 \DeclareMathOperator{\ord}{ord}
 \DeclareMathOperator{\dist}{dist}
-\DeclareMathOperator{\Split}{Split}
-\DeclareMathOperator{\gcdop}{gcd}
-\DeclareMathOperator{\roots}{roots}
 \DeclareMathOperator{\He}{He}
-\newcommand{\one}{\mathbf{1}}
-\newcommand{\Fn}{\mathcal{F}_n}
-\newcommand{\Lsplit}{L_{\alpha,\beta}}
-\newcommand{\Vsp}{\mathcal{V}}
-\newcommand{\Hcheck}{\check{H}_n}
-\newcommand{\ctan}{c_{\mathrm{tan}}}
-\newcommand{\Sigmar}[1]{\Sigma_{#1}}
-\newcommand{\cen}[1]{#1^{\circ}}
-\newcommand{\mean}[1]{\bar{#1}}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Div}{Div}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Proj}{Proj}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\mult}{mult}

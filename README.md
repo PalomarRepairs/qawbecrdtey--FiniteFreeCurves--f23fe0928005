@@ -5,8 +5,11 @@ formalization of *When Finite Free Curves Split*, by Baran Hashemi and Jihoon Hy
 ([arXiv:2609.10367](https://arxiv.org/abs/2609.10367); the PDF is included at the repository
 root).
 
-**Every numbered result of the paper's Sections 2–8 is formalized, and the package contains no
-`sorry`.** `lake build` succeeds with no warning. Everything — including Walsh's theorem and
+**The numbered results of the paper's Sections 2–8 are formalized, and the package contains no
+`sorry`.** The few formalized only in part or not at all (among them Questions 8.2–8.5 and the
+global layer of Theorem 7.4) are listed, with what is missing, in the `alignment` of
+[`formalization.yaml`](formalization.yaml) and in the book's Appendix A. `lake build` succeeds
+with no warning. Everything — including Walsh's theorem and
 Fujie's atom theorem, the two external inputs the paper cites, and Hanselka's Theorem 4.1, the
 divisibility of the Jacobian of a curve, which was the package's one assumption until the
 divisor theory built for it proved it — is proved from Mathlib. See
@@ -14,8 +17,11 @@ divisor theory built for it proved it — is proved from Mathlib. See
 
 Alongside the Lean code the repository carries two deliverables that are part of the project:
 
-* [`papers/`](papers/) — a book (LaTeX) that lays out *what* is formalized, *in which order*, and
-  explains every milestone for undergraduates and early graduate students.
+* [`papers/`](papers/) — a book (LaTeX) that explains the formalized paper, and the three
+  theorems of the literature it rests on, to undergraduates and early graduate students: the
+  mathematics as the library proves it, every place where the formalization departs from the
+  literature, and every correction to the literature. The previous edition, the formalization
+  plan with its milestones, is kept in `papers/old/`.
 * [`records/`](records/) — one directory per Claude Code session, logging what was attempted,
   what compiled, which Mathlib lemmas were found or missing, and every dead end. The project is
   also an experiment in autoformalization, so failures are recorded as carefully as successes.
@@ -49,11 +55,11 @@ All of these are in namespace `FiniteFree`.
 > carry a hypothesis `hβ : Function.Injective β`, and the computation behind the counterexample
 > is `conv_X_pow` (`p ⊞[n] Xⁿ = p`) in
 > [`FiniteFreeCurves/Convolution/Def.lean`](FiniteFreeCurves/Convolution/Def.lean). The
-> book states it as a remark in `papers/chapter-7/section-3.tex`.
+> book explains it in `papers/chapter-12/section-2/subsection-4.tex`.
 
 A complete map from *every* numbered statement of the paper (lemmas, propositions, examples,
-the appendices) to its Lean name is in the book, Appendix A.1.1
-(`papers/chapter-A/section-1/subsection-1.tex`).
+the appendices) to its Lean name is in the book, Appendix A (`papers/chapter-A/`), generated from
+the `alignment` of [`formalization.yaml`](formalization.yaml).
 
 ### The statements in full
 
@@ -206,7 +212,7 @@ and the proof here uses none of them. It is a dimension count on the curve `Proj
 its fibre powers, built in `ToMathlib/` from the places, divisors and Riemann–Roch theorem of a
 function field of one variable: for `n ≥ 2` the incidence `nB + R ∼ A ∼ R + D` of tuples of
 places is closed, by semicontinuity, and dominant, by a first-order rigidity at one good point,
-so it projects onto every `ng`-tuple `D`; the book's §15.1.3 tells the story. Everything else
+so it projects onto every `ng`-tuple `D`; the book's chapters 22–24 give the proof. Everything else
 in the Helton–Vinnikov chain was proved before it — Sylvester's law for trace forms, Bender's
 lemma, Harder–Djoković, Newton–Puiseux over power and Laurent series, the classification of the
 finite extensions of `K⸨X⸩`, Dedekind's different theorem applied at real points, the assembly,
@@ -238,7 +244,8 @@ and the conditional side, which had shrunk to two declarations, is now empty:
 Walsh's theorem (`RealRooted.conv`) and Fujie's atom theorem
 (`exists_atom_of_two_le_rootMultiplicity_conv`) are proved outright as well.
 
-How the last gap was closed is told in the book: §15.1.3 records what exactly was needed, the
+How the last gap was closed is recorded in `records/20260922_013530` and in the previous
+edition of the book (`papers/old/`, §15.1.3): what exactly was needed, the
 three routes through the literature that were read and found to lead back to the Jacobian
 (Frey 1979; Knebusch 1976; Gross–Harris 1981), the feasibility audit that judged the geometry a
 different project, and the chain G0–G6 that built it anyway — with no Jacobian and no symmetric
@@ -335,9 +342,12 @@ The book:
 cd papers && make        # builds main.pdf with LuaLaTeX + biber
 ```
 
-`make` also runs four guards that fail the build, because each catches an otherwise silent
-failure: Unicode characters `listings` cannot place, characters the mono font has no glyph for,
-content that runs off the bottom of a page, and content that runs off the right margin.
+`make` also runs guards that fail the build, because each catches an otherwise silent failure:
+a quoted Lean excerpt that is no longer verbatim in the library, a file path that does not exist,
+prose narrating the project's history instead of the mathematics, Unicode characters `listings`
+cannot place, characters the mono font has no glyph for, and content that runs off the page.
+After `lake build`, `make check-lean` also resolves every Lean name the book mentions and
+compiles its Lean examples. `make old` builds the previous edition.
 
 ---
 
@@ -360,20 +370,20 @@ The main library follows the paper's sections, one paper concept per file:
 
 | Directory | Paper | Book | Content |
 |---|---|---|---|
-| `Polynomial/` | §2 | ch. 2 | `RealRooted`, `SimpleRooted`, root vectors, statistics, smooth roots |
-| `Convolution/` | §2 | ch. 3 | `⊞[n]`, the coefficient formula, moments, multiplicities, the symbol |
-| `Score/` | §2, §4 | ch. 4 | score, Fisher information, entropy, Hermite polynomials, the root map `Ω` and its Jacobian, Gauss–Hermite quadrature |
-| `Curve/` | §3 | ch. 5–7 | ternary forms, `curvePoly`, symmetric pencils, the defect, the split locus |
-| `Equality/` | §4 | ch. 8 | the Hermite equality case, de Bruijn, entropy concavity, entropy power |
-| `Contraction/` | §5 | ch. 9 | strict contraction of scores and of centered root distance |
-| `Tangent/` | §6 | ch. 10 | the tangent convolution at a collision, branches, discriminant |
-| `Geometry/` | §7 | ch. 11 | local equations, ordinary singularities, the arrangement, the real covering |
-| `Outlook/` | §8, App. A–B | ch. 15 | the stability conjecture, the Hermite coupling spectrum, local convergence |
+| `Polynomial/` | §2 | ch. 3 | `RealRooted`, `SimpleRooted`, root vectors, statistics, smooth roots |
+| `Convolution/` | §2 | ch. 4 | `⊞[n]`, the coefficient formula, moments, multiplicities, the symbol |
+| `Score/` | §2, §4 | ch. 7–9, 17 | score, Fisher information, entropy, Hermite polynomials, the root map `Ω` and its Jacobian, Gauss–Hermite quadrature |
+| `Curve/` | §3 | ch. 10–12 | ternary forms, `curvePoly`, symmetric pencils, the defect, the split locus |
+| `Equality/` | §4 | ch. 13 | the Hermite equality case, de Bruijn, entropy concavity, entropy power |
+| `Contraction/` | §5 | ch. 14 | strict contraction of scores and of centered root distance |
+| `Tangent/` | §6 | ch. 15 | the tangent convolution at a collision, branches, discriminant |
+| `Geometry/` | §7 | ch. 16 | local equations, ordinary singularities, the arrangement, the real covering |
+| `Outlook/` | §8, App. A–B | ch. 17 | the stability conjecture, the Hermite coupling spectrum, local convergence |
 
 **Three subprojects.** Walsh's theorem, Fujie's atom theorem and the Helton–Vinnikov theorem are
 external results with substantial proofs, so each is its own Lean library with one named
 interface statement (`Walsh/Statement.lean`, `Fujie/Statement.lean`,
-`HeltonVinnikov/Statement.lean`) and its own book chapter. Exactly one module of the main library
+`HeltonVinnikov/Statement.lean`) and its own chapters of the book. Exactly one module of the main library
 imports each interface and restates it in the vocabulary the rest of the library uses, so
 finishing a subproject changes nothing downstream.
 
@@ -430,7 +440,8 @@ Mathlib multisets; the Jacobian is an `fderiv`; ternary forms are families `ℝ 
 
 ## Reading further
 
-* The book's Chapter 1 has the dependency graph of the formalization and the milestone order;
-  Appendix A.1.1 maps every numbered paper statement to a Lean name, and A.1.3 lists every file.
+* The book's Chapter 1 has the dependency graph of its chapters; Appendix A maps every numbered
+  paper statement to a Lean name, Appendix B lists every formalization note and correction to
+  the literature, and Appendix C lists every module.
 * `records/` is the first place to look for a Mathlib name already confirmed or found missing;
   `CLAUDE.md` collects the pitfalls found at this Mathlib version.

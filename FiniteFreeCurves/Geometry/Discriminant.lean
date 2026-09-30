@@ -9,7 +9,7 @@ public import ToMathlib.Data.Fintype.EquivFin
 /-!
 # Paper Corollary 7.7: the sharp gap of non-real discriminant zeros
 
-Book chapter 11 §3.1. At a real collision fiber of the curve `C_w` the discriminant
+Book, ch. 16. At a real collision fiber of the curve `C_w` the discriminant
 `D_w(y, t) = Disc_x h_w` vanishes to order `∑ⱼ rⱼ (rⱼ - 1)`, where `(r₁, …, r_κ)` are the
 multiplicities of the repeated roots of the fiber. Since `D_w` has total degree `n(n-1)` and
 Lemma 3.3 (`Curve/Collision.lean`) allows at most one real collision, the number of *non-real*
@@ -18,7 +18,7 @@ and `w` outside the split locus this is at least `2n - 2`, with equality exactly
 multiplicity pattern `(n-1, 1)`.
 
 What is formalized here is that *combinatorial core*, and it is stated without introducing a
-new notion of composition: chapter 10 already carries the quantity `∑ⱼ rⱼ(rⱼ-1)` as
+new notion of composition: `Tangent/` already carries the quantity `∑ⱼ rⱼ(rⱼ-1)` as
 `collisionPairs` (`Tangent/Discriminant.lean`), the number of ordered pairs `i ≠ j` of
 coordinates of the output root vector with `γ i = γ j`. The four statements are
 
@@ -61,12 +61,15 @@ lower bound on the total either.
 ## Out of scope
 
 That `n(n-1) - collisionPairs γ` counts the *zeros of the binary form* `Disc_x h_w` is not
-formalized: this project has no discriminant of a polynomial as a polynomial in its
-coefficients (book §1.4, the `discr` bridge) and no factorization of a binary form over `ℂ`,
-so neither the total degree `n(n-1)` of `D_w` nor the order of vanishing at the collision
-point is available as a statement about a polynomial. The rationality half of Corollary 7.7 —
-that the curve `C_w` is rational exactly in the equality case, which the paper reads off the
-genus formula — is out of scope for the same reason, and because the project has no genus.
+formalized: this library's discriminant is the gap product `gapDisc` of the roots, not the
+polynomial in the coefficients that is Mathlib's `Polynomial.discr`, and the identity between the
+two is not stated (book, ch. 7); nor is there a factorization of a binary form over `ℂ`. So neither
+the total degree `n(n-1)` of `D_w` nor the order of vanishing at the collision point is available as
+a statement about a polynomial. The rationality half of Corollary 7.7 — that the curve `C_w` is
+rational exactly in the equality case, which the paper reads off the genus formula — is out of scope
+for the same reason, and because the genus of a function field (`FunctionField.genus`,
+`ToMathlib/NumberTheory/FunctionField/RiemannRoch.lean`) is not connected to the curves `C_w`, which
+this library carries as families of fibers.
 -/
 
 open Finset

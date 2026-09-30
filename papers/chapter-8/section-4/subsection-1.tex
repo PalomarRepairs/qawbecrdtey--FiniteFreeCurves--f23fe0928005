@@ -1,0 +1,98 @@
+\subsection{The flow and its basic properties}\label{ssec:hermite-flow-def}
+
+\begin{definition}[Heat flow]\label{def:hermite-flow}
+The \term{heat flow} of a root vector $r\in\R^n$ is the family of root vectors
+\[
+  L_\sigma r=\lambda\bigl(e^{-(\sigma/2)\partial^2}P_r\bigr)=\lambda\bigl(P_r\ffc H_{n,\sigma}\bigr),
+  \qquad\sigma\in\R,
+\]
+the sorted roots of the polynomial obtained from $P_r$ by running the heat operator for time
+$\sigma$. The two expressions agree by \cref{prop:hermite-conv}.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+noncomputable def heatFlow (r : Fin n → ℝ) (σ : ℝ) : Fin n → ℝ :=
+  sortedRoots n (heatOp n σ (rootPoly r))
+\end{leanexcerpt}
+Like \decl{sortedRoots} itself (\cref{def:poly-sortedroots}), \decl{heatFlow} has a value for every
+$\sigma$, but it is the list of all the roots of $e^{-(\sigma/2)\partial^2}P_r$ only when that
+polynomial is real-rooted, which is guaranteed for $\sigma\ge0$ and fails in general for
+$\sigma<0$. Since the heat operator at $\sigma=0$ is the identity, $L_0r$ is the sorted rearrangement of $r$:
+it is $r$ itself when $r$ is nondecreasing (\decl{heatFlow_zero}) and $r\circ\pi$ for the
+sorting permutation $\pi$ in general (\decl{heatFlow_zero_eq_comp_sort}).
+
+\begin{proposition}[Real roots, smoothing, semigroup]\label{prop:hermite-flow-basic}
+Let $r\in\R^n$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item If $\sigma\ge0$, then $e^{-(\sigma/2)\partial^2}P_r$ is real-rooted, so $L_\sigma r$ is
+    nondecreasing and $P_{L_\sigma r}=e^{-(\sigma/2)\partial^2}P_r$.
+  \item If $\sigma>0$, then $e^{-(\sigma/2)\partial^2}P_r$ has $n$ simple real roots, whatever $r$
+    is; so $L_\sigma r$ is strictly increasing.
+  \item If $e^{-(\sigma/2)\partial^2}P_r$ is real-rooted (for instance if $\sigma\ge0$), then
+    $L_t(L_\sigma r)=L_{t+\sigma}r$ for every $t\in\R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $e^{-(\sigma/2)\partial^2}P_r=P_r\ffc H_{n,\sigma}$ is a convolution of two real-rooted polynomials
+of degree $n$ ($H_{n,\sigma}$ by \cref{thm:hermite-roots}(b)), hence real-rooted by Walsh's
+theorem (\cref{thm:walsh}). It is monic of degree $n$, so it is the polynomial of its sorted
+roots.
+
+(b) Now $H_{n,\sigma}$ has simple roots (\cref{thm:hermite-roots}(a)), and a convolution of a
+real-rooted polynomial with a simple-rooted one of the same degree is simple-rooted, by Fujie's
+theorem (\cref{cor:fujie-simple}). A sorted vector without repetitions is strictly increasing.
+
+(c) By (a), or by hypothesis, $P_{L_\sigma r}=e^{-(\sigma/2)\partial^2}P_r$, so
+$L_t(L_\sigma r)=\lambda\bigl(e^{-(t/2)\partial^2}e^{-(\sigma/2)\partial^2}P_r\bigr)
+=\lambda\bigl(e^{-((t+\sigma)/2)\partial^2}P_r\bigr)$
+by the exponential law, \cref{cor:hermite-exp-law}.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+theorem realRooted_heatOp_rootPoly (r : Fin n → ℝ) {σ : ℝ} (hσ : 0 ≤ σ) :
+    RealRooted (heatOp n σ (rootPoly r)) := by
+-- ⋯
+theorem simpleRooted_heatOp_rootPoly (r : Fin n → ℝ) {σ : ℝ} (hσ : 0 < σ) :
+    SimpleRooted (heatOp n σ (rootPoly r)) := by
+-- ⋯
+theorem heatFlow_heatFlow {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : RealRooted (heatOp n σ (rootPoly r))) (t : ℝ) :
+    heatFlow (heatFlow r σ) t = heatFlow r (t + σ) := by
+\end{leanexcerpt}
+The consequences for the vector are \decl{rootPoly_heatFlow}, \decl{monotone_heatFlow},
+\decl{strictMono_heatFlow} and \decl{injective_heatFlow}.
+
+Part (b) is the \emph{smoothing property} of the heat flow: however the charges start, even all
+at one point, they are separated at every positive time. For $r=0$, where $P_r=x^n$, the flow is
+$L_\sigma0=\lambda(x^n\ffc H_{n,\sigma})=h^{(\sigma)}$, the Hermite root vector: a single point
+of multiplicity $n$ explodes instantly into the Hermite configuration. More generally the
+semigroup law says that the flow merely dilates Hermite configurations,
+\[
+  L_\sigma h^{(\tau)}=h^{(\tau+\sigma)}=\sqrt{\frac{\tau+\sigma}\tau}\;h^{(\tau)}\qquad(\tau>0,\ \sigma\ge0),
+\]
+so along the flow they keep their shape and their variance grows linearly, $(n-1)(\tau+\sigma)$.
+
+\begin{example}[Degree two]\label{ex:hermite-flow-two}
+Let $r=(m-d,m+d)$ with $d>0$, so $P_r=(x-m)^2-d^2$. Then $\partial^2P_r=2$ and
+$e^{-(\sigma/2)\partial^2}P_r=(x-m)^2-(d^2+\sigma)$, so
+\[
+  L_\sigma r=\bigl(m-\sqrt{d^2+\sigma},\ m+\sqrt{d^2+\sigma}\bigr)\qquad(\sigma\ge-d^2).
+\]
+Forward in time the two roots separate, their mean staying at $m$ and their variance
+$d^2+\sigma$ growing at unit rate. Backward in time they approach each other and collide at
+$\sigma=-d^2$; for $\sigma<-d^2$ the polynomial has no real roots and \decl{heatFlow} returns a
+meaningless value.
+\end{example}
+
+\begin{departure}[label=dep:hermite-heat-time]{Heat time}
+The library parametrizes the heat flow by the heat parameter $\sigma$ of $H_{n,\sigma}$, as the
+paper does in its Appendix~A, where it writes $L_\sigma p=p\ffc H_{n,\sigma}$. In its de~Bruijn
+identity~(55), however, the paper flows along $p\ffc\sqrt t*\check H_n$, with
+$\check H_n=H_{n,1/(n-1)}$ the unit-variance Hermite polynomial. By
+\cref{prop:hermite-dilation}, $\sqrt t*\check H_n=H_{n,t/(n-1)}$, so the two times are related
+by $t=(n-1)\sigma$: the paper's time $t$ is the variance added to the roots, the library's
+$\sigma$ the heat parameter. The library states everything in heat time; in particular its
+de~Bruijn identity (\cref{prop:equality-debruijn}) has the constant $\frac{n-1}2$ where the
+paper's has $\frac12$, and the paper's form, a one-line change of variables, is not stated.
+\end{departure}

@@ -1,4 +1,13 @@
-\section{Translation, dilation, and derivatives}\label{sec:poly-affine}
+\section{Conventions that surprise}\label{sec:lean-junk}
+
+A function in Lean is defined on all of its domain: a function \lean{ℝ → ℝ} has a value at every
+real number. So the division of real numbers, a function of two real arguments, has a value when
+the divisor is $0$, the logarithm has a value at $0$ and at negative numbers, and the sorted roots
+of a polynomial are a vector even when the polynomial has no real roots at all. These values
+are called \term{junk values}: they are chosen for convenience, not for meaning. This section
+lists the junk values of Mathlib (\cref{ssec:lean-total}) and of the library
+(\cref{ssec:lean-junk-library}) that a reader of this book meets, and explains why they do not
+compromise the statements of the library (\cref{ssec:lean-honest}).
 
 \input{chapter-2/section-3/subsection-1}
 \input{chapter-2/section-3/subsection-2}

@@ -1,96 +1,119 @@
-\subsection{Theorem 5.1: positivity of the one-sided Jacobian}\label{ssec:contr-thm51}
+\subsection{Symmetries, covariance and moments}\label{ssec:rootmap-covariance}
 
-\begin{theorem}[Paper Theorem 5.1]\label{thm:onesided-positive}
-Let $n\ge2$, $\alpha_1<\dots<\alpha_n$, and let $q=P_{\beta}$ be monic real-rooted of degree $n$
-and not a point mass. Then $\gamma=\Omega(\alpha,\beta)$ is simple, and the matrix
-$E=D_1\Omega(\alpha,\beta)$ is doubly stochastic with every entry strictly positive.
-\end{theorem}
+The convolution is commutative, it does not see the order of the factors of $P_\alpha$, it
+commutes with translations and dilations, and it adds the mean and the second and third central
+moments of the roots (\cref{ch:conv}). Each of these properties becomes a property of $\Omega$.
+Recall that $\mean\alpha=\frac1n\sum_i\alpha_i$ is the mean of $\alpha$ (in Lean
+\texttt{𝔼 i, α i}) and $\cen\alpha=\alpha-\mean\alpha\one$ its centering (in Lean
+\lean{Fintype.balance α}).
+
+\begin{proposition}[Symmetries and covariance of the root map]\label{prop:rootmap-covariance}
+Let $\alpha,\beta\in\R^n$ and $\gamma=\Omega(\alpha,\beta)$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Symmetry:} $\Omega(\alpha,\beta)=\Omega(\beta,\alpha)$.
+  \item \emph{Relabeling:} $\Omega(\alpha\circ\pi,\beta)=\Omega(\alpha,\beta)=
+    \Omega(\alpha,\beta\circ\pi)$ for every permutation $\pi$ of $\{1,\dots,n\}$.
+  \item \emph{Means add:} $\sum_i\gamma_i=\sum_i\alpha_i+\sum_i\beta_i$, equivalently
+    $\mean\gamma=\mean\alpha+\mean\beta$.
+  \item \emph{Translation:} $\Omega(\alpha+s\one,\beta)=\Omega(\alpha,\beta)+s\one$ for every
+    $s\in\R$. If $\rho$ is increasing, then $\Omega(\rho,b\one)=\rho+b\one$ for every $b\in\R$.
+  \item \emph{Centering:} $\Omega(\cen\alpha,\cen\beta)=\cen\gamma$ and
+    $\cen{\Omega(\cen\alpha,\beta)}=\cen\gamma$.
+  \item \emph{Dilation:} $\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$ for every $c\ge0$.
+  \item \emph{Second and third central moments add:}
+    \[
+      \sum_i(\cen\gamma_i)^2=\sum_i(\cen\alpha_i)^2+\sum_i(\cen\beta_i)^2,\qquad
+      \sum_i(\cen\gamma_i)^3=\sum_i(\cen\alpha_i)^3+\sum_i(\cen\beta_i)^3 .
+    \]
+\end{enumerate}
+\end{proposition}
+
+The library states these as \decl{rootMap_comm}, \decl{rootMap_comp_perm_left} and
+\decl{rootMap_comp_perm_right}, \decl{sum_rootMap} and \decl{expect_rootMap},
+\decl{rootMap_add_const} and \decl{rootMap_const}, \decl{rootMap_balance} and
+\decl{balance_rootMap_balance}, \decl{rootMap_smul}, and, for (g),
+\decl{sum_sq_balance_sortedRoots_conv} (\paper{eq.~(48)}, stated in \cref{ch:conv} for
+$\lambda(P_\alpha\ffc P_\beta)$, which is $\Omega(\alpha,\beta)$ by definition) and
+\decl{sum_cube_balance_rootMap}. Three of them read:
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem rootMap_comp_perm_left (α β : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
+    rootMap (α ∘ σ) β = rootMap α β := by
+-- ⋯
+theorem rootMap_add_const (α β : Fin n → ℝ) (s : ℝ) :
+    rootMap (fun i ↦ α i + s) β = fun i ↦ rootMap α β i + s := by
+-- ⋯
+theorem rootMap_smul {c : ℝ} (hc : 0 ≤ c) (α β : Fin n → ℝ) :
+    rootMap (c • α) (c • β) = c • rootMap α β := by
+\end{leanexcerpt}
+
+A permutation is \lean{σ : Equiv.Perm (Fin n)}, and \lean{α ∘ σ} is the relabeled vector
+$i\mapsto\alpha_{\sigma(i)}$; a vector plus a constant is written coordinatewise,
+\lean{fun i ↦ α i + s}, and \lean{c • α} is the scalar multiple $c\alpha$.
 
 \begin{proof}
-Simplicity of $\gamma$ is \cref{cor:fujie-simple}. Row sums: moving all of $\alpha$ by $s\one$
-translates the output by $s\one$ (translation covariance), so $E\one=\one$. Column sums: the sum
-of the output roots is $\sum\alpha_i+\sum\beta_i$, so $\partial_{\alpha_j}\sum_i\gamma_i=1$.
-Nonnegativity of the entries is \cite[Lemma~3.4]{GVSS26} for simple $\beta$; the paper extends it
-to repeated $\beta$ by approximation. Strict positivity: if $E_{ij}=0$ then $b_j(\gamma_i)=0$, and
-since $r_{\alpha_j}(\gamma_i)=0$ also $a_j(\gamma_i)=0$; hence $\gamma_i$ is a root of every $r_t$.
-As $\gamma_i$ is a simple root of $b_j$, the choice $t=a_j'(\gamma_i)/b_j'(\gamma_i)$ makes
-$r_t'(\gamma_i)=0$, so $\gamma_i$ is a repeated root of $r_t$, contradicting simplicity of the
-pencil.
+(a) The convolution is commutative (\decl{conv_comm}), so $P_\alpha\ffc P_\beta=
+P_\beta\ffc P_\alpha$ and the two sides are $\lambda$ of the same polynomial.
+
+(b) Relabeling the coordinates of $\alpha$ reorders the factors of the product $P_\alpha=
+\prod_i(x-\alpha_i)$, so $P_{\alpha\circ\pi}=P_\alpha$ (\decl{rootPoly_comp_perm}); again both sides
+are $\lambda$ of the same polynomial.
+
+(c) This is the additivity of the mean (\cref{thm:conv-moments}), applied to the real-rooted
+polynomial $P_\alpha\ffc P_\beta$ (\decl{sum_sortedRoots_conv}, \decl{expect_sortedRoots_conv}).
+
+(d) Translating all roots of $P_\alpha$ by $s$ is the Taylor shift: $P_{\alpha+s\one}(x)=
+P_\alpha(x-s)$. By translation covariance (\cref{prop:conv-translation}) the convolution of a
+shifted polynomial of degree at most $n$ with any $q$ is the shift of the convolution, so
+\[
+  P_{\alpha+s\one}\ffc P_\beta=(P_\alpha\ffc P_\beta)(x-s)=P_\gamma(x-s)=P_{\gamma+s\one}.
+\]
+The vector $\gamma+s\one$ is increasing because $\gamma$ is, and the sorting principle
+(\cref{lem:rootmap-sorting}) gives $\Omega(\alpha+s\one,\beta)=\gamma+s\one$. For the second
+claim, $P_{b\one}=(x-b)^n$ is a point mass, and $(x-b)^n\ffc q=q(x-b)$ for every $q$ of degree
+at most $n$ (\cref{prop:conv-translation}); hence $P_\rho\ffc P_{b\one}=P_{\rho+b\one}$
+(\decl{conv_rootPoly_const}), and $\rho+b\one$ is increasing because $\rho$ is.
+
+(e) Apply (d) twice, with $s=-\mean\alpha$ on the left and, by symmetry, $s=-\mean\beta$ on the
+right: $\Omega(\cen\alpha,\cen\beta)=\gamma-(\mean\alpha+\mean\beta)\one=\gamma-\mean\gamma\one=
+\cen\gamma$ by (c). For the second identity, (d) gives $\Omega(\cen\alpha,\beta)=\gamma-\mean\alpha
+\one$, and centering does not see an added constant (\decl{balance_add_const}).
+
+(f) Multiplying all roots by $c$ is the dilation $P_{c\alpha}=\operatorname{scaleRoots}(P_\alpha,c)$,
+which for $c\ne0$ is $x\mapsto c^nP_\alpha(x/c)$ and for $c=0$ is $x^n$
+(\decl{scaleRoots_rootPoly}). Dilation covariance (\cref{prop:conv-dilation}) gives
+$P_{c\alpha}\ffc P_{c\beta}=\operatorname{scaleRoots}(P_\gamma,c)=P_{c\gamma}$ for every $c$
+(\decl{rootPoly_smul_conv}), and $c\gamma$ is increasing because $c\ge0$.
+
+(g) The first identity is the additivity of the variance (\cref{thm:conv-moments}), multiplied
+by $n$ and read on the centered vectors. For the second, (e) replaces $\alpha,\beta$ by the
+centered vectors $\cen\alpha,\cen\beta$, whose output is $\cen\gamma$; for centered inputs the
+third moments add (\cref{thm:conv-moments}, \decl{sum_cube_sortedRoots_conv}).
 \end{proof}
 
-\paragraph{On nonnegativity.} The one step of the proof that is not self-contained in the paper
-is $E_{ij}\ge0$. The book's first plan was to get it, together with the strict positivity,
-from interlacing: because $r_t=a_j-tb_j$ is real-rooted for \emph{every} real $t$ with
-$\deg a_j=n$ and $\deg b_j=n-1$, the roots of $a_j$ and $b_j$ interlace (one direction of the
-Hermite--Kakeya--Obreschkoff theorem), and the signs of $r'(\gamma_i)$ and of $b_j(\gamma_i)$ are
-then both $(-1)^{n-i}$. That plan was dropped: the classical proof of the interlacing statement
-follows the $n$ continuous, never-colliding root functions of the pencil as $t\to\pm\infty$, and
-it is elementary but not short.
+In degree two, \eqref{eq:rootmap-two} exhibits all of this at once: the output depends on the
+inputs only through $\mean\alpha+\mean\beta$ and $\delta_\alpha^2+\delta_\beta^2$, a shift of
+$\alpha$ shifts both output roots, and multiplying everything by $c\ge0$ multiplies the mean and
+the gap $D$ by $c$. The centered moments are $\sum(\cen\alpha_i)^2=\delta_\alpha^2/2$ and
+$\sum(\cen\gamma_i)^2=D^2/2$, which add by Pythagoras; the third central moment of any vector in
+$\R^2$ is $0$.
 
-What is formalized instead is the \emph{Wronskian} criterion, which is the same classical fact in
-the form that needs no interlacing. Put
-\[
-  W=b_ja_j'-b_j'a_j .
-\]
-It is monic of degree $2n-2$, because in $b_ja_j'$ the leading coefficients contribute $n$ and in
-$b_j'a_j$ they contribute $n-1$. It has \emph{no real root}: at a point $x$ with $b_j(x)\ne0$ the
-member of the pencil through $x$, the one with $t=a_j(x)/b_j(x)$, satisfies $W(x)=b_j(x)r_t'(x)$
-and has a simple root at $x$; and at a root $x$ of $b_j$ one has $W(x)=-b_j'(x)a_j(x)$, where
-$b_j'(x)\ne0$ because $b_j$ is simple-rooted and $a_j(x)\ne0$ because otherwise the member with
-$t=a_j'(x)/b_j'(x)$ would have a double root at $x$. A monic real polynomial with no real root is
-positive everywhere, so $W>0$ on $\R$. Finally $a_j(\gamma_i)=\alpha_jb_j(\gamma_i)$, since
-$r_{\alpha_j}(\gamma_i)=0$, whence $W(\gamma_i)=b_j(\gamma_i)r'(\gamma_i)$ and
-\[
-  E_{ij}=\frac{b_j(\gamma_i)}{r'(\gamma_i)}=\frac{W(\gamma_i)}{r'(\gamma_i)^2}>0 .
-\]
-This makes nonnegativity and strict positivity a single statement, needs no limit and no
-approximation of $\beta$ by simple root vectors, and the whole of it lives in
-Milestone~\ms{ms:onerootpencil}.
+\begin{remark}[Negative dilations]\label{rem:rootmap-negative}
+The hypothesis $c\ge0$ in (f) cannot be dropped. The polynomial identity
+$P_{c\alpha}\ffc P_{c\beta}=P_{c\gamma}$ holds for every $c$, but for $c<0$ the vector $c\gamma$
+is decreasing, and the sorted output is its reversal:
+$\Omega(c\alpha,c\beta)=(c\gamma_n,\dots,c\gamma_1)$. With $\alpha=(0,3)$ and $\beta=(0,4)$ from
+\cref{ex:rootmap-two}, $\Omega(-\alpha,-\beta)=(-6,-1)$, whereas $-\Omega(\alpha,\beta)=
+(-1,-6)$. The same caveat explains the hypothesis on $\rho$ in (d): for $\rho=(1,0)$ and $b=0$
+we get $\Omega(\rho,0)=(0,1)\ne\rho$.
+\end{remark}
 
-\begin{milestone}[label=ms:thm51]{Theorem 5.1}{FiniteFreeCurves/Contraction/Jacobian.lean}
-\begin{lstlisting}
-/-- The one-sided Jacobian `E = D₁Ω(α, β)` as a matrix. -/
-noncomputable def jacobianLeft (α β : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j ↦ jacobian α β (Pi.single j 1, 0) i
-
-/-- `E` is the matrix of the one-sided Jacobian, and it transports the score. -/
-theorem jacobianLeft_mulVec (α β u : Fin n → ℝ) :
-    jacobianLeft α β *ᵥ u = jacobian α β (u, 0)
-theorem jacobianLeft_mulVec_score (hα : Function.Injective α) (β : Fin n → ℝ) :
-    jacobianLeft α β *ᵥ score α = score (rootMap α β)
-
-/-- Row sums by translation covariance, column sums by Vieta. -/
-theorem sum_row_jacobianLeft (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (i : Fin n) :
-    ∑ j, jacobianLeft α β i j = 1
-theorem sum_col_jacobianLeft (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (j : Fin n) :
-    ∑ i, jacobianLeft α β i j = 1
-
-/-- Implicit differentiation along the one-root pencil. -/
-theorem jacobianLeft_eq_div (hα : Function.Injective α) (i j : Fin (n + 1)) :
-    jacobianLeft α β i j =
-      (pencilSlope (rootPoly β) α j).eval (rootMap α β i) /
-        (derivative (rootPoly α ⊞[n + 1] rootPoly β)).eval (rootMap α β i)
-
-/-- Paper Theorem 5.1. -/
-theorem jacobianLeft_pos (hα : Function.Injective α) (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b)
-    (i j : Fin n) : 0 < jacobianLeft α β i j
-theorem jacobianLeft_mem_doublyStochastic (hα : Function.Injective α)
-    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) : jacobianLeft α β ∈ doublyStochastic ℝ (Fin n)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:roots-smooth}, \ms{ms:transport}, \ms{ms:onerootpencil}.}\\
-\statusdone{\lean{jacobianLeft} and the seven theorems above in
-\file{FiniteFreeCurves/Contraction/Jacobian.lean}, unconditional (\lean{#print axioms} reports no
-\lean{sorryAx})}{records/20260921_020638}
-\end{milestone}
-
-Mathlib's \lean{doublyStochastic ℝ (Fin n)} is the submonoid of matrices with nonnegative entries
-and all row and column sums $1$ (\file{Analysis/Convex/DoublyStochasticMatrix.lean}); the
-membership statement packages exactly the paper's conclusion. ``Not a point mass'' is rendered as
-``$\beta$ is not constant'', \lean{¬ ∃ b, β = fun _ ↦ b}, which is what
-\lean{rootPoly_eq_pow_iff} turns into the form Milestone~\ms{ms:onerootpencil} uses. Two planned
-hypotheses are gone. \lean{StrictMono α} is only \lean{Function.Injective α}: the entries of $E$
-do not see the order of the input roots, and \lean{jacobianLeft_eq_div} is proved for a merely
-simple $\alpha$. And $n\ge2$ is not assumed: in degree $n\le1$ every root vector is constant, so
-the hypothesis on $\beta$ is already empty there, which is the new \file{ToMathlib/} lemma
-\lean{Fintype.two_le_card_of_not_const}. No statement of this chapter carries a hypothesis
-on $n$.
+\begin{remark}[The fourth moment]\label{rem:rootmap-fourth}
+Additivity stops at the third central moment (\cref{thm:conv-moments}). Degree two already shows
+it: $\sum(\cen\gamma_i)^4=D^4/8$, while $\sum(\cen\alpha_i)^4+\sum(\cen\beta_i)^4=
+(\delta_\alpha^4+\delta_\beta^4)/8$, and the two differ by $\delta_\alpha^2\delta_\beta^2/4$. In the
+language of \cite{AP18}, the mean, the variance and the third central moment are, up to factors
+depending only on $n$, the first three \emph{finite free cumulants}, which $\ffc$ adds; from the
+fourth on, the cumulants are no longer central moments. This is why the moment identities for
+the Jacobian in \cref{ssec:rootmap-moments} stop at the third moment.
+\end{remark}

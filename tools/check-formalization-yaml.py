@@ -22,7 +22,7 @@ drift from the code unnoticed:
   `comparator_theorem`;
 * `status.axioms` contains the axioms of every main result;
 * every declaration under `alignment` is declared in one of its `module`s, and every name in the
-  Lean column of the book's statement map (Appendix A.1.1) is under `alignment`.
+  Lean column of the book's statement map (the two tables of Appendix A) is under `alignment`.
 
 With `--lean` every declaration named anywhere in the file is also resolved by Lean itself
 (`lake env lean` on a generated file importing the five libraries, so it needs an up-to-date
@@ -47,7 +47,9 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 YAML_FILE = ROOT / "formalization.yaml"
 SCHEMA_FILE = ROOT / "tools" / "formalization-yaml" / "v0.4.schema.json"
-STATEMENT_MAP = ROOT / "papers" / "chapter-A" / "section-1" / "subsection-1.tex"
+# The book's statement map (Appendix A): the paper's statements, then the literature's.
+STATEMENT_MAP = [ROOT / "papers" / "chapter-A" / "section-1" / "subsection-1.tex",
+                 ROOT / "papers" / "chapter-A" / "section-2" / "subsection-1.tex"]
 SOLUTION = ROOT / "comparator" / "Solution.lean"
 # `sorry` there is the challenge, not an open proof obligation.
 SORRY_EXEMPT = {"comparator/Challenge.lean"}
@@ -330,11 +332,12 @@ def check_alignment(data):
             named.add(decl)
             if not any((ROOT / m).is_file() and decl in declared_in(m) for m in modules):
                 fail(f"{where}: {decl} is not declared in {' or '.join(modules) or 'any module'}")
-    book = STATEMENT_MAP.read_text(encoding="utf-8")
-    for name in sorted(set(re.findall(r"\\lean\{([^}]*)\}", book))):
-        if not any(d == name or d.endswith("." + name) for d in named):
-            fail(f"the book's statement map ({STATEMENT_MAP.relative_to(ROOT)}) names {name}, "
-                 f"which is not under alignment")
+    for table in STATEMENT_MAP:
+        book = table.read_text(encoding="utf-8")
+        for name in sorted(set(re.findall(r"\\(?:decl|lean)\{([^}]*)\}", book))):
+            if not any(d == name or d.endswith("." + name) for d in named):
+                fail(f"the book's statement map ({table.relative_to(ROOT)}) names {name}, "
+                     f"which is not under alignment")
 
 
 def check_in_lean(data):

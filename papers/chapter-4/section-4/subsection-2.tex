@@ -1,64 +1,43 @@
-\subsection{The heat flow moves roots by the score}\label{ssec:rootmap-heat}
+\subsection{Associativity}\label{ssec:conv-assoc}
 
-Write $L_{\sigma} p=p\ffc H_{n,\sigma}=e^{-\sigma\partial_x^2/2}p$ (paper eq.~(109)).
-
-\begin{proposition}\label{prop:heat-velocity}
-Let $p$ be simple-rooted of degree $n$ with root vector $r$. Then for $\sigma$ in a neighbourhood
-of $0$ the polynomial $L_{\sigma} p$ is simple-rooted, its ordered root vector $r(\sigma)$ is smooth,
-and
+\begin{theorem}[Associativity]\label{thm:conv-assoc}
+Let $K$ be a field of characteristic zero. For all $p,q,r\in K[x]$,
 \[
-  r'(0)=\score(r).
+  (p\ffc q)\ffc r=p\ffc(q\ffc r).
 \]
-More generally $r'(\sigma)=\score(r(\sigma))$ wherever defined.
-\end{proposition}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Symbol.lean}
+theorem conv_assoc (p q r : K[X]) : (p ⊞[n] q) ⊞[n] r = p ⊞[n] (q ⊞[n] r) := by
+\end{leanexcerpt}
 
 \begin{proof}
-$\partial_\sigma L_\sigma p=-\tfrac12\partial_x^2L_\sigma p$. By \cref{thm:roots-smooth} and
-\cref{lem:score-poly},
-\[
-  r_i'(\sigma)=-\frac{\partial_\sigma(L_\sigma p)(r_i)}{(L_\sigma p)'(r_i)}
-  =\frac{(L_\sigma p)''(r_i)}{2(L_\sigma p)'(r_i)}=\score(r(\sigma))_i .
-\]
+Both sides have degree $\le n$ (\cref{prop:conv-algebra}), so by the injectivity of the symbol
+it suffices to show that their symbols have the same coefficients of $z^k$ for every $k\le n$
+(above degree $n$ both symbols vanish). By \cref{thm:conv-symbol-mul}, applied twice, the
+coefficient of $z^k$ in $\mathcal D_{(p\ffc q)\ffc r}$ is that of
+$\mathcal D_{p\ffc q}\,\mathcal D_r$, and the coefficient of $z^k$ in a product depends only on the
+coefficients of degree $\le k$ of the factors (\decl{Polynomial.coeff_mul_eq_of_coeff_eq}); in
+these degrees $\mathcal D_{p\ffc q}$ agrees with $\mathcal D_p\mathcal D_q$. So the coefficient
+is that of $(\mathcal D_p\mathcal D_q)\mathcal D_r$. In the same way the coefficient of $z^k$ in
+$\mathcal D_{p\ffc(q\ffc r)}$ is that of $\mathcal D_p(\mathcal D_q\mathcal D_r)$, and
+multiplication of polynomials is associative.
 \end{proof}
 
-This is the paper's sentence ``Along the polynomial heat flow, each root moves with its score as
-velocity'', and it is proved in the paper after equation~(113). It is used twice: for score
-transport below, and for the de Bruijn identity in \cref{ssec:eq-debruijn}. In Lean it is
-\cref{thm:roots-smooth} for the one-parameter family $\sigma\mapsto e^{-\sigma\partial^2/2}P_r$
-(\lean{hasDerivAt_sortedRoots}), whose coefficients are polynomial in $\sigma$ and whose degree
-is $n$ for every $\sigma$; neither Walsh's nor Fujie's theorem is involved, since the family is
-simple-rooted near $\sigma=0$ by the theorem itself.
+The theorem holds for all polynomials, with no hypothesis on degrees: convolution in degree $n$
+only ever reads coefficients of degree $\le n$, and all the polynomials compared have degree
+$\le n$. Associativity is used wherever three convolutions meet. In \cref{ch:hermite} it turns
+the semigroup law $H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}$ of the Hermite polynomials
+into the exponential law of the heat operator; with commutativity it gives the identity
+$(P_\alpha\ffc H)\ffc P_\beta=(P_\alpha\ffc P_\beta)\ffc H$ along which score transport is proved
+(\cref{ch:rootmap}); and in \cref{ch:equality} it rearranges the convolutions in the proof of
+entropy concavity.
 
-\begin{milestone}[label=ms:heat-velocity]{Heat flow velocity}{FiniteFreeCurves/Score/Transport.lean}
-\begin{lstlisting}
-/-- The heat flow of a root vector: ordered roots of `exp(-(σ/2)∂²) P_r`. -/
-noncomputable def heatFlow (r : Fin n → ℝ) (σ : ℝ) : Fin n → ℝ :=
-  sortedRoots n (heatOp n σ (rootPoly r))
-
-theorem heatFlow_zero (hr : Monotone r) : heatFlow r 0 = r
-theorem eventually_simpleRooted_heatOp (hr : Function.Injective r) :
-    ∀ᶠ σ in 𝓝 (0 : ℝ), SimpleRooted (heatOp n σ (rootPoly r))
-theorem hasDerivAt_heatFlow (hr : StrictMono r) : HasDerivAt (heatFlow r) (score r) 0
-\end{lstlisting}
-\deps{Milestones~\ms{ms:score-logderiv}, \ms{ms:heatop}, \ms{ms:roots-smooth}.}\\
-\statusdone{all three, in \file{FiniteFreeCurves/Score/Transport.lean}, together with
-\lean{contDiff_coeff_heatOp} (the coefficients of $e^{-\sigma\partial^2/2}p$ are polynomial in
-$\sigma$) and \lean{hasDerivAt_eval_heatOp}, the derivative
-$\partial_\sigma(e^{-\sigma\partial^2/2}p)(x)|_{\sigma=0}=-p''(x)/2$. One change from the plan:
-the velocity statement assumes $r$ \emph{sorted} (\lean{StrictMono r}) rather than merely
-simple, because \lean{heatFlow r 0} is the sorted root vector of $P_r$, which is $r$ only when
-$r$ is increasing; for an unsorted simple $r$ the flow is the flow of the sorted vector, and the
-velocity is the permuted score. \file{records/20260921_003521} added the arbitrary-time form
-\lean{hasDerivAt_heatFlow_of_simpleRooted}, which the de Bruijn identity of
-\cref{ssec:eq-debruijn} differentiates at every $\sigma>0$: the flow property
-\lean{heatFlow_heatFlow}, the exponential law of the operator read on root vectors, moves the
-time-$0$ statement to time $\sigma$, and no ordering hypothesis is left, because
-\lean{heatFlow r σ} is a \lean{sortedRoots} by construction. It added the smoothing property
-\lean{simpleRooted_heatOp_rootPoly} in the same place --- for $\sigma>0$ the flow of
-\emph{any} root vector is simple, by Fujie --- together with the six small facts the two need:
-\lean{realRooted_heatOp_rootPoly}, \lean{rootPoly_heatFlow} ($P$ of the flowed vector is the
-flowed polynomial), \lean{monotone_heatFlow}, \lean{strictMono_heatFlow},
-\lean{injective_heatFlow}, and \lean{heatFlow_zero_eq_comp_sort}, the hypothesis-free form of
-\lean{heatFlow_zero} that lets a permutation-invariant statistic be read at time
-$0$}{records/20260917_064020}
-\end{milestone}
+\begin{departure}[label=dep:conv-assoc]{Associativity through the symbol}
+The paper states that $\ffc$ is commutative and associative, citing \cite{MSS22}; it uses the
+symbol identity $\mathcal D_{p\ffc q}\equiv\mathcal D_p\mathcal D_q\pmod{z^{n+1}}$ only later, in its
+Appendix~A \cite[eq.~(108)]{HH26}. The library proves associativity, for all polynomials over
+any field of characteristic zero, from that symbol identity (\decl{coeff_symbol_conv},
+\decl{eq_of_symbol_eq}), which avoids comparing two triple sums of products of weights.
+Commutativity comes directly from the symmetry of the weights (\decl{conv_comm}).
+\end{departure}

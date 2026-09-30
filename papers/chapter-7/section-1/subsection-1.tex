@@ -1,81 +1,96 @@
-\subsection{Lemma 3.3: at most one real collision parameter}\label{ssec:split-lemma33}
+\subsection{Charges on a line}\label{ssec:score-def-charges}
 
-\begin{lemma}[Paper Lemma 3.3]\label{lem:collision-unique}
-Let $\alpha,\beta\in\R^n$ be simple. For every $w\in\R^{2n}$ there is at most one
-$[y:t]\in\PP^1(\R)$ at which $h_w(\cdot,y,t)$ has a repeated root.
-\end{lemma}
-
-\begin{proof}
-Suppose the fibers at two non-proportional parameters $(y_1,t_1)$ and $(y_2,t_2)$ both have a
-repeated root. By \cref{cor:fujie-simple}, applied to the inputs $y_{\ell}\alpha+t_{\ell} u$ and
-$y_{\ell}\beta+t_{\ell} v$, there are index sets $I_{\ell}\subseteq\{1,\dots,n\}$ (labels of first-input
-roots that coincide at parameter $\ell$) and $J_{\ell}$ (second input) with
+Place $n$ unit charges at the points $\alpha_1,\dots,\alpha_n$ of the real line, and let any two
+of them repel each other with the \term{logarithmic potential}: the energy of a pair at distance
+$d$ is $-\log d$, so that it grows without bound as the two charges approach each other. The
+energy of the whole configuration is
 \[
-  \abs{I_{\ell}}+\abs{J_{\ell}}\ge n+2,\qquad\ell=1,2 .
+  E(\alpha)=-\sum_{i<j}\log\abs{\alpha_i-\alpha_j},
 \]
-If two distinct labels $i\ne j$ belonged to both $I_1$ and $I_2$, the linear form
-$(y,t)\mapsto y(\alpha_i-\alpha_j)+t(u_i-u_j)$ would vanish at two non-proportional points, hence
-identically; its $y$-coefficient $\alpha_i-\alpha_j$ is nonzero because $\alpha$ is simple.
-So $\abs{I_1\cap I_2}\le1$ and $\abs{I_1}+\abs{I_2}\le n+1$; likewise $\abs{J_1}+\abs{J_2}\le n+1$.
-Adding, $2n+4\le2n+2$, a contradiction.
-\end{proof}
+defined when the $\alpha_i$ are pairwise distinct. (This is the Coulomb energy of charges in the
+plane, restricted to a line; in random matrix theory the same configuration is called a
+\emph{log-gas}.) The force on the $i$-th charge is minus the derivative of the energy in its
+position. Since $\partial_{\alpha_i}\log\abs{\alpha_i-\alpha_j}=1/(\alpha_i-\alpha_j)$,
+\[
+  -\frac{\partial E}{\partial\alpha_i}(\alpha)=\sum_{j\ne i}\frac1{\alpha_i-\alpha_j}.
+\]
+Each term pushes $\alpha_i$ away from $\alpha_j$ (it is positive when $\alpha_i>\alpha_j$), with
+a strength inversely proportional to their distance.
 
-The argument is projective: it includes a collision ``at infinity'' in the time chart, that is at
-$[y:t]=[0:1]$, where the inputs are $u$ and $v$ themselves. This is essential in Section~7 of the
-paper (pure translations collide at infinity).
+\begin{definition}[Score vector; \paper{eq.~(1)}]\label{def:score}
+Let $\alpha\in\R^n$ have pairwise distinct coordinates. Its \term{score vector} is the vector
+$s(\alpha)\in\R^n$ with coordinates
+\[
+  s(\alpha)_i=\sum_{j\ne i}\frac1{\alpha_i-\alpha_j},\qquad i=1,\dots,n .
+\]
+\end{definition}
 
-\begin{milestone}[label=ms:lemma33]{Lemma 3.3}{FiniteFreeCurves/Curve/Collision.lean}
-\begin{lstlisting}
-/-- The incidence count for one of the two inputs: at two non-proportional parameters the
-blocks on which the moving vector `y ρ + t ω` is constant meet in at most one index. -/
-theorem card_add_card_le_of_mul_ne_mul {ρ ω : Fin n → ℝ} (hρ : Function.Injective ρ)
-    {y₁ t₁ y₂ t₂ : ℝ} (hne : y₁ * t₂ ≠ y₂ * t₁) (a₁ a₂ : ℝ) :
-    #{i | (y₁ • ρ + t₁ • ω) i = a₁} + #{i | (y₂ • ρ + t₂ • ω) i = a₂} ≤ n + 1
+So $s(\alpha)=-\nabla E(\alpha)$ is the vector of forces of the log-gas. Equivalently, it is the
+logarithmic gradient of the absolute Vandermonde product $V(\alpha)=\prod_{i<j}\abs{\alpha_i-\alpha_j}$:
+\[
+  s(\alpha)=\nabla\log V(\alpha).
+\]
+The name comes from statistics, where the \emph{score} of a probability density $\rho$ is its
+logarithmic derivative $\rho'/\rho$; for a Gaussian of variance $v$ it is the linear function
+$-x/v$. In free probability the role of the score is played by the Hilbert transform of a
+measure $\mu$, which up to a constant factor is the principal-value integral
+$x\mapsto\int\frac{d\mu(y)}{x-y}$ \cite{Voi98}. For the empirical measure
+$\frac1n\sum_j\delta_{\alpha_j}$ at the point $\alpha_i$, with the singular term $j=i$ left out,
+this integral is $s(\alpha)_i/n$.
+The analogy with the Gaussian score $-x/v$ will be made precise in \cref{prop:hermite-score}:
+for the roots of a Hermite polynomial the score is a multiple of the centered root vector, just
+as the score of a centered Gaussian is a multiple of $x$. (The multiple is positive for the
+roots and negative for the Gaussian: the forces of the log-gas point away from the center of the
+configuration.)
 
-/-- Paper Lemma 3.3: uniqueness of the real collision parameter. Two parameters at which the
-fiber has a repeated root are proportional. -/
-theorem collision_param_unique (hα : Function.Injective α) (hβ : Function.Injective β)
-    {y₁ t₁ y₂ t₂ : ℝ}
-    (hc₁ : ¬ (curvePoly α β u v y₁ t₁).roots.Nodup)
-    (hc₂ : ¬ (curvePoly α β u v y₂ t₂).roots.Nodup) :
-    y₁ * t₂ = y₂ * t₁
+In the library the score is defined for every vector:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Def.lean}
+noncomputable def score (α : Fin n → ℝ) : Fin n → ℝ :=
+  fun i ↦ ∑ j ∈ univ.erase i, (α i - α j)⁻¹
+\end{leanexcerpt}
+The sum runs over the finite set \lean{univ.erase i} of all indices other than \lean{i}, so this is
+the formula of \cref{def:score} with $1/x$ written \lean{x⁻¹}. The same double sum
+\lean{∑ i, ∑ j ∈ univ.erase i}, over the $n(n-1)$ \emph{ordered} pairs $(i,j)$ with $i\ne j$,
+recurs in every definition of this chapter.
 
-/-- The same in the affine chart `y = 1`, the form the rest of the chapter uses. -/
-theorem collision_time_unique (hα : Function.Injective α) (hβ : Function.Injective β)
-    {t₁ t₂ : ℝ}
-    (hc₁ : ¬ (rootPoly (α + t₁ • u) ⊞[n] rootPoly (β + t₁ • v)).roots.Nodup)
-    (hc₂ : ¬ (rootPoly (α + t₂ • u) ⊞[n] rootPoly (β + t₂ • v)).roots.Nodup) :
-    t₁ = t₂
-\end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:curvepoly}, \ms{ms:conv-atoms}; \cref{cor:fujie-simple}.}\\
-\statusdone{all three, in \file{FiniteFreeCurves/Curve/Collision.lean}; unconditional
-(\lean{#print axioms} reports no \lean{sorryAx})}{records/20260919_154912}
-\end{milestone}
+\begin{departure}[label=dep:score-total]{A score for every root vector}
+The paper defines the score only for root vectors with pairwise distinct coordinates (``the
+score vector itself is used only for simple configurations''). The library's \decl{score} is
+a function on all of $\R^n$, because Lean's inverse is total with $0^{-1}=0$
+(\cref{sec:lean-junk}): a pair of coinciding coordinates simply contributes $0$ to the sum. At
+such a vector \decl{score} has a value, but it is not a force and means nothing; for instance
+$\alpha=(0,0,1)$ gets the ``score'' $(-1,-1,2)$. Accordingly every theorem of the library that
+uses the \emph{values} of the score assumes that $\alpha$ is \emph{simple}, which in Lean reads
+\lean{Function.Injective α} (``$i\ne j$ implies $\alpha_i\ne\alpha_j$''). The exceptions are
+identities in which both sides are the same sum rearranged, such as $\sum_is(\alpha)_i=0$ below
+or the invariances of \cref{sec:score-invariance}; they hold for every $\alpha$, colliding pairs
+contributing $0$ on both sides, and the library states them without hypothesis.
+\end{departure}
 
-\begin{leannote}
-$\PP^1(\R)$ does not appear in the statement: ``at most one point of $\PP^1(\R)$'' is rendered as
-``any two parameters with a collision are proportional''. This avoids Mathlib's
-\lean{Projectivization} in a lemma that is used throughout the chapter, and it is also the form
-in which the proof naturally ends (``a linear form vanishing at two non-proportional points is
-zero'').
-
-The first draft of the box also carried $(y_\ell,t_\ell)\ne0$, because the fiber at the origin is
-$x^n$, which has a repeated root for trivial reasons. Those two hypotheses were dropped when the
-box was proved: the conclusion $y_1t_2=y_2t_1$ is \emph{true} at the origin, since both sides are
-then $0$, so the degenerate parameter is harmless rather than excluded. This is the project's
-rule of checking whether a hypothesis is part of a statement before adding it
-(\cref{ssec:intro-rules}), and it saves every call site a side condition. What remains of the
-distinction is that ``at most one point of $\PP^1(\R)$'' is the statement restricted to nonzero
-parameters, which is what the Lean statement gives.
-
-Fujie's theorem enters as \lean{exists_collision_blocks_of_not_nodup} in
-\file{FiniteFreeCurves/Convolution/Atoms.lean} (Milestone~\ms{ms:conv-atoms}), the root-vector
-form of the second sentence of \cref{cor:fujie-simple}: a repeated root of
-$P_\rho\ffc P_\sigma$ produces two values $a$, $b$ whose \emph{blocks} $\{i:\rho_i=a\}$ and
-$\{j:\sigma_j=b\}$ have at least $n+2$ elements together, which is what an incidence count
-needs. The exact multiplicity $m+k-n$ that Fujie's statement gives is discarded, as the paper
-says it may be; it stays reachable, because every consumer also sees
-\lean{exists_atom_of_two_le_rootMultiplicity_conv} itself through the same import. The block
-sizes are counted by \lean{rootMultiplicity_rootPoly} (Milestone~\ms{ms:rootpoly}), the
-multiplicity of $a$ in $P_\rho$ as the number of coordinates of $\rho$ equal to $a$.
-\end{leannote}
+\begin{example}[Two and three charges]\label{ex:score-small}
+\leavevmode
+\begin{enumerate}[leftmargin=2em]
+  \item For $n=2$ and $\alpha=(a,b)$ with $a\ne b$,
+    $s(\alpha)=\bigl(\tfrac1{a-b},\tfrac1{b-a}\bigr)$: two equal and opposite forces, of size
+    one over the gap.
+  \item For $\alpha=(-1,0,1)$,
+    \[
+      s(\alpha)_1=\tfrac1{-1}+\tfrac1{-2}=-\tfrac32,\qquad
+      s(\alpha)_2=\tfrac11+\tfrac1{-1}=0,\qquad
+      s(\alpha)_3=\tfrac12+\tfrac11=\tfrac32 .
+    \]
+    The middle charge is balanced by symmetry and the outer two are pushed outwards. Note that
+    $s(\alpha)=\tfrac32\alpha$; we will see in \cref{ch:hermite} that $x^3-x$ is a Hermite
+    polynomial, and that this proportionality characterizes them.
+  \item For $\alpha=(0,1,3)$,
+    \[
+      s(\alpha)_1=-1-\tfrac13=-\tfrac43,\qquad
+      s(\alpha)_2=1-\tfrac12=\tfrac12,\qquad
+      s(\alpha)_3=\tfrac13+\tfrac12=\tfrac56 .
+    \]
+    The charge at $1$ is pushed to the right because its left neighbor is closer than its
+    right one. This vector is not proportional to the centered vector
+    $\cen\alpha=(-\tfrac43,-\tfrac13,\tfrac53)$.
+\end{enumerate}
+In all three cases the forces add up to zero. This is the first of the sum rules.
+\end{example}

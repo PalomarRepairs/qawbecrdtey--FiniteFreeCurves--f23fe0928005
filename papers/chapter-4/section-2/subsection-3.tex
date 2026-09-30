@@ -1,26 +1,145 @@
-\subsection{The inequalities of Garza-Vargas, Srivastava, and Stier}\label{ssec:info-gvss}
+\subsection{Convolving a polynomial of lower degree}\label{ssec:conv-lower}
 
-The paper is about equality cases in the following inequalities, all proved in \cite{GVSS26}
-for monic real-rooted inputs $f,g$ of degree $n$:
-\begin{align}
-  \frac{1}{\Fisher(f\ffc g)}&\ \ge\ \frac1{\Fisher(f)}+\frac1{\Fisher(g)}, \tag{Stam, paper (3)}\\
-  \Npow(f\ffc g)&\ \ge\ \Npow(f)+\Npow(g), \tag{entropy power, paper (4)}\\
-  \Fisher\bigl(\sqrt\lambda*f\ffc\sqrt{1-\lambda}*g\bigr)&\ \le\ \lambda\Fisher(f)+(1-\lambda)\Fisher(g),
-  \tag{weighted Fisher, paper (53)}\\
-  \Ent\bigl[\sqrt\lambda*f\ffc\sqrt{1-\lambda}*g\bigr]&\ \ge\ \lambda\Ent[f]+(1-\lambda)\Ent[g].
-  \tag{entropy concavity, paper (56)}
-\end{align}
-for $0\le\lambda\le1$.
+The definition allows $p\ffc q$ for $p$ of degree less than $n$. Such convolutions occur
+naturally: moving one root of $P_\alpha$ while holding the others fixed changes $P_\alpha$ by
+a polynomial of degree $n-1$ (\cref{ch:contraction}), and when roots collide the leading behavior
+of the output is governed by inputs of even lower degree (\cref{ch:tangent}). This subsection
+shows that such a convolution is a convolution of lower degree with a normalized derivative.
 
-The project does not import these as assumptions. The paper's own arguments prove all four from
-Theorem~1.1 and the de Bruijn identity: Stam is Corollary~3.2; weighted Fisher is Stam applied to
-scaled inputs (\cref{ssec:eq-weighted}); entropy concavity is the interpolation argument of
-Theorem~4.3, whose derivative is controlled by weighted Fisher (\cref{ssec:eq-concavity}); and
-entropy power is entropy concavity applied to inputs normalized to unit entropy power
-(\cref{ssec:eq-epi}). The plan follows the paper: each inequality is proved together with its
-equality case, in \cref{ch:equality}. What is needed from \cite{GVSS26} beyond that is the
-de Bruijn identity, and it is proved in \cref{ssec:eq-debruijn} from the heat-flow description of
-the score. So every \emph{inequality} of \cref{ch:equality} rests on Theorem~1.1 (hence on
-Helton--Vinnikov) and on the material of this chapter --- but not everything there does: the
-Hermite vocabulary of \cref{ssec:eq-hermite} and the de Bruijn identity itself are
-unconditional, as is the analytic skeleton of the interpolation in \cref{ssec:eq-concavity}.
+The paper states its lowering identities for a polynomial of degree $n-1$ convolved in degree
+$n$, for instance $T_qu=u\ffc[n-1]q'/n$ for $\deg u=n-1$ \cite[eq.~(65)]{HH26}. Following the
+convention of \cref{sec:poly-rootvectors} (degree $n+1$ instead of $n-1$), the library states
+each of them one degree up, for a polynomial of degree $\le n$ convolved in degree $n+1$; this is
+\cref{prop:conv-lower} below, which is eq.~(65) with $n$ renamed $n+1$. The derivative formula
+(\cref{thm:conv-derivative}) and the moment identities of \cref{ssec:conv-moments} are indexed the
+same way.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Derivative.lean}
+noncomputable def normDeriv (n : ℕ) (p : K[X]) : K[X] := (n : K)⁻¹ • derivative p
+-- ⋯
+theorem conv_succ {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    p ⊞[n + 1] q = p ⊞[n] normDeriv (n + 1) q := by
+\end{leanexcerpt}
+
+\begin{proposition}[Lowering the degree by one; {\cite[eq.~(65)]{HH26}}]\label{prop:conv-lower}
+Let $K$ be a field of characteristic zero, $p,q\in K[x]$ and $\deg p\le n$. Then
+\[
+  p\ffc[n+1]q=p\ffc[n]\frac{\partial q}{n+1}.
+\]
+If $q$ is monic of degree $n+1$, then $\partial q/(n+1)$ is monic of degree $n$
+(\decl{monic_normDeriv}, \decl{natDegree_normDeriv}).
+\end{proposition}
+
+\begin{proof}
+Expand both sides by \cref{thm:conv-operator}. On the left, $\deg p\le n\le n+1$ and the term
+$k=n+1$ contains $\partial^{n+1}p=0$, so
+\[
+  p\ffc[n+1]q=\sum_{k=0}^n\frac{(n+1-k)!}{(n+1)!}\,q_{n+1-k}\,\partial^kp .
+\]
+On the right the coefficient of $\partial^kp$ is
+$\frac{(n-k)!}{n!}\cdot\frac{(n-k+1)\,q_{n-k+1}}{n+1}=\frac{(n+1-k)!}{(n+1)!}\,q_{n+1-k}$, the same.
+The statement about $\partial q/(n+1)$ is the computation of its top coefficient,
+$(n+1)\cdot1/(n+1)=1$.
+\end{proof}
+
+For $n=1$ and $q=x^2+q_1x+q_0$, for instance, $(x-a)\ffc[2]q=(x-a)\ffc[1](x+\tfrac12q_1)=
+x-a+\tfrac12q_1$: a linear polynomial convolved in degree two sees only the mean of the roots of
+$q$, which is the root of $\partial q/2$.
+
+\paragraph{Moving a factor $x$ across.} The permutation formula (\cref{sec:conv-perm}) needs to
+know what happens to a convolution when one input is multiplied by $x$. Leibniz's rule gives
+$\partial^{k+1}(xp)=x\,\partial^{k+1}p+(k+1)\,\partial^kp$ (in the library
+\decl{Polynomial.iterate_derivative_X_mul_succ}), and feeding this into the operator form yields
+the following identity.
+
+\begin{lemma}[A factor $x$ across $\ffc$]\label{lem:conv-xmul}
+Let $K$ be a field of characteristic zero, $p,q\in K[x]$ and $\deg p\le n$. Then
+\[
+  (xp)\ffc[n+1]q=x\,\bigl(p\ffc[n+1]q\bigr)+p\ffc[n]\Bigl(q-\frac{x\,\partial q}{n+1}\Bigr).
+\]
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Derivative.lean}
+theorem X_mul_conv {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    (X * p) ⊞[n + 1] q = X * (p ⊞[n + 1] q) + p ⊞[n] (q - X * normDeriv (n + 1) q) := by
+\end{leanexcerpt}
+
+\begin{proof}
+Write $c_k=\frac{(n+1-k)!}{(n+1)!}q_{n+1-k}$ for the coefficients of the operator of degree
+$n+1$. Since $\deg(xp)\le n+1$,
+\[
+  (xp)\ffc[n+1]q=c_0\,xp+\sum_{j=0}^{n}c_{j+1}\,\partial^{j+1}(xp)
+  =x\sum_{k=0}^{n+1}c_k\,\partial^kp+\sum_{j=0}^n(j+1)\,c_{j+1}\,\partial^jp .
+\]
+The first sum is $p\ffc[n+1]q$. In the second,
+$(j+1)c_{j+1}=\frac{(n-j)!}{n!}\cdot\frac{j+1}{n+1}\,q_{n-j}$, so it is the operator form in
+degree $n$ of $p\ffc[n]r$, where $r$ is any polynomial with $r_m=\frac{n+1-m}{n+1}\,q_m$ for
+$m\le n$. The polynomial $q-x\,\partial q/(n+1)$ has exactly these coefficients:
+its coefficient of $x^m$ is $q_m-\frac{m\,q_m}{n+1}$ (\decl{coeff_sub_X_mul_normDeriv}).
+\end{proof}
+
+\paragraph{Lowering the degree all the way.} Iterating \cref{prop:conv-lower} lowers the degree
+of the convolution as far as the degree of $p$ allows. Each step produces a normalized
+derivative; the $n-m$ normalizations $1/n,1/(n-1),\dots,1/(m+1)$ multiply to $m!/n!$, and the
+result is (\decl{conv_eq_smul_conv_iterate_derivative})
+\begin{equation}\label{eq:conv-lower-iter}
+  p\ffc[n]q=\frac{m!}{n!}\;p\ffc[m]\partial^{\,n-m}q\qquad(\deg p\le m\le n).
+\end{equation}
+When \emph{both} inputs have low degree, one can lower the degree on both sides. The natural
+normalization is the \term{normalized iterated derivative}
+\[
+  \frac{r!}{m!}\,\partial^{\,m-r}p ,
+\]
+which sends a monic polynomial of degree $m$ to a monic polynomial of degree $r$
+(\decl{monic_normIterDeriv}), because $m-r$ differentiations turn the leading coefficient $1$
+into $m!/r!$. It has the same root multiplicities as $\partial^{m-r}p$
+(\decl{rootMultiplicity_normIterDeriv}), and for $r=m-1$ it is the normalized derivative.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Derivative.lean}
+noncomputable def normIterDeriv (m r : ℕ) (p : K[X]) : K[X] :=
+  ((r.factorial : K) / m.factorial) • derivative^[m - r] p
+-- ⋯
+theorem conv_eq_smul_normIterDeriv_conv {p q : K[X]} {m k : ℕ} (hp : p.natDegree ≤ m)
+    (hq : q.natDegree ≤ k) (hmn : m ≤ n) (hkn : k ≤ n) (hn : n ≤ m + k) :
+    p ⊞[n] q = ((m.factorial * k.factorial : K) / (n.factorial * (m + k - n).factorial)) •
+      (normIterDeriv m (m + k - n) p ⊞[m + k - n] normIterDeriv k (m + k - n) q) := by
+\end{leanexcerpt}
+
+\begin{theorem}[Convolution of two polynomials of low degree]\label{thm:conv-low-degree}
+Let $K$ be a field of characteristic zero and $p,q\in K[x]$ with $\deg p\le m$, $\deg q\le k$,
+where $m,k\le n\le m+k$. Put $r=m+k-n$. Then
+\[
+  p\ffc[n]q=\frac{m!\,k!}{n!\,r!}\;\Bigl(\frac{r!}{m!}\,\partial^{\,m-r}p\Bigr)\ffc[r]
+  \Bigl(\frac{r!}{k!}\,\partial^{\,k-r}q\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:conv-lower-iter}, $p\ffc[n]q=\frac{m!}{n!}\,p\ffc[m]w$ with $w=\partial^{n-m}q$,
+which has degree $\le k-(n-m)=r$. By symmetry and \eqref{eq:conv-lower-iter} again, now lowering
+from degree $m$ to degree $r$ with $w$ in the role of the low-degree input,
+$p\ffc[m]w=\frac{r!}{m!}\,w\ffc[r]\partial^{m-r}p$. Together,
+$p\ffc[n]q=\frac{r!}{n!}\,\partial^{m-r}p\ffc[r]\partial^{k-r}q$, since $n-m=k-r$; inserting the
+normalizations $r!/m!$ and $r!/k!$ by bilinearity gives the stated constant
+$\frac{r!}{n!}\cdot\frac{m!}{r!}\cdot\frac{k!}{r!}$.
+\end{proof}
+
+In words: \emph{if the degrees of the inputs add up to $n+r$, their convolution of degree $n$ is
+a convolution of degree $r$ of their normalized iterated derivatives, up to a constant.} The two
+factors on the right are those of the polynomial the paper defines in its eq.~(70). For monic
+inputs of degrees $m$ and $k$, the output has degree exactly $r$ and leading coefficient
+$m!\,k!/(n!\,r!)$.
+
+\begin{example}\label{ex:conv-low-degree}
+Take $n=2$ and two monic linear polynomials, $m=k=1$, so $r=0$. The theorem predicts
+$(x-a)\ffc[2](x-b)=\frac{1!\,1!}{2!\,0!}\cdot1\ffc[0]1=\tfrac12$, a constant. Directly from
+\eqref{eq:conv-coeff}: the coefficients of degree $2$ of both inputs vanish, so only the term
+$w_2(1,1)\,p_1q_1=\tfrac12$ survives, in degree $0$. In particular the roots $a$, $b$ have
+disappeared entirely: two inputs of degree $1$ carry too little to produce an output root in
+degree $2$.
+\end{example}
+
+\Cref{thm:conv-low-degree} is the algebraic half of the tangent convolution of \cref{ch:tangent}
+(\cref{thm:tangent-conv}): near a collision of $m$ roots of $P_\alpha$ with $k$ roots of $P_\beta$,
+the colliding parts of the inputs behave like polynomials of degrees $m$ and $k$, and the $r$
+output roots that emerge are the roots of a convolution of degree $r$.

@@ -11,12 +11,12 @@ public import ToMathlib.RingTheory.Trace.Basic
 /-!
 # Scaled trace forms and the codifferent, in Hanselka's setting
 
-The book's Milestone `ms:hv-codifferent`: Hanselka's §2 (arXiv:1610.06634) for the rings his
-proof of Theorem 1 works with. For `f ∈ ℝ[x][t]` monic and irreducible over `K = ℝ(x)`, he
-writes `L = K[t]/(f)` for the function field of the plane curve `f = 0`, `A = ℝ[x]`, `B` for the
-integral closure of `A` in `L` (the coordinate ring of the normalized curve), `Δ = Δ(B|A)` for
-the codifferent — the dual of `B` under the trace form of `L|K` — and, for a fractional ideal
-`I` of `B` and `c ∈ L`, `β(a, b) = Tr_{L|K}(abc)` for the scaled trace form on `I`.
+Hanselka's §2 (arXiv:1610.06634) for the rings his proof of Theorem 1 works with (book, ch. 19). For
+`f ∈ ℝ[x][t]` monic and irreducible over `K = ℝ(x)`, he writes `L = K[t]/(f)` for the function field
+of the plane curve `f = 0`, `A = ℝ[x]`, `B` for the integral closure of `A` in `L` (the coordinate
+ring of the normalized curve), `Δ = Δ(B|A)` for the codifferent — the dual of `B` under the trace
+form of `L|K` — and, for a fractional ideal `I` of `B` and `c ∈ L`, `β(a, b) = Tr_{L|K}(abc)` for
+the scaled trace form on `I`.
 
 * `CurveField f`, `Normalization f`: `L` and `B`, with the instances that make Mathlib's
   AKLB machinery apply (`B` is a Dedekind domain, finite and free over `ℝ[x]`, `L` its fraction
@@ -45,10 +45,10 @@ Mathlib's `FractionalIdeal.dual_eq_mul_inv`), with
 Hanselka's Lemma 2.3 — a prime at which `B|A` is unramified does not divide the different — is
 Mathlib's `not_dvd_differentIdeal_iff` and is not restated.
 
-The assembly of Hanselka's theorem (`HeltonVinnikov/Main.lean`, Milestone `ms:hv-main`) feeds
-`scaledTraceForm h` to the Harder–Djoković theorem (Milestone `ms:hv-harder`), with `h` supplied
-by the class-group milestone; Sylvester's theorem (Milestone `ms:hv-sylvester`) then makes the
-diagonal constants positive, and the matrix of multiplication by `t̄` in the resulting
+The assembly of Hanselka's theorem (`HeltonVinnikov/Main.lean`) feeds `scaledTraceForm h` to
+the Harder–Djoković theorem (`HeltonVinnikov/Harder.lean`), with `h` supplied by
+`HeltonVinnikov/ClassGroup.lean`; Sylvester's theorem (`HeltonVinnikov/Sylvester.lean`) then
+makes the diagonal constants positive, and the matrix of multiplication by `t̄` in the resulting
 orthonormal basis is the symmetric matrix Hanselka's theorem asks for.
 -/
 

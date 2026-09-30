@@ -1,36 +1,74 @@
-\subsection{Scaling laws}\label{ssec:info-scaling}
+\subsection{Differentiation commutes with convolution}\label{ssec:conv-diff}
 
-Under translation, the score and all three quantities are unchanged. Under dilation by $c>0$,
-the score has degree $-1$, so (paper eq.~(54) and the remark before Corollary~4.2)
+Because $T_q$ commutes with $\partial$, differentiating a convolution is the same as
+differentiating one input first:
+\begin{equation}\label{eq:conv-diff-left}
+  \partial(p\ffc q)=\partial T_qp=T_q\,\partial p=(\partial p)\ffc q\qquad(\deg p\le n),
+\end{equation}
+where the last step uses \cref{thm:conv-operator} again, for $\partial p$, which also has degree
+$\le n$. This is \decl{derivative_conv_left}. The more symmetric statement differentiates both
+inputs and lowers the degree of the convolution by one.
+
+\begin{theorem}[Derivative formula]\label{thm:conv-derivative}
+Let $K$ be a field of characteristic zero, $p,q\in K[x]$ and $\deg p\le n+1$. Then
 \[
-  \Fisher(c*p)=c^{-2}\Fisher(p),\qquad
-  \Ent[c*p]=\Ent[p]+\log c,\qquad
-  \Npow(c*p)=c^2\Npow(p).
+  \partial p\ffc[n]\partial q=(n+1)\,\partial\bigl(p\ffc[n+1]q\bigr).
 \]
+Equivalently, with the \term{normalized derivative} $\hat p=\partial p/(n+1)$ of a polynomial of
+degree $n+1$,
+\begin{equation}\label{eq:conv-normderiv}
+  \widehat{p\ffc[n+1]q}=\hat p\ffc[n]\hat q .
+\end{equation}
+\end{theorem}
 
-\begin{milestone}[label=ms:info-scaling]{Scaling of information quantities}{FiniteFreeCurves/Score/Information.lean}
-\begin{lstlisting}
-theorem fisherInfo_smul (c : ℝ) (α : Fin n → ℝ) : fisherInfo (c • α) = c⁻¹ ^ 2 * fisherInfo α
-theorem entropy_smul {c : ℝ} (hc : c ≠ 0) (hα : Function.Injective α) (hn : 2 ≤ n) :
-    entropy (c • α) = entropy α + Real.log c
-theorem entropyPower_smul (hn : 2 ≤ n) (c : ℝ) (α : Fin n → ℝ) :
-    entropyPower (c • α) = c ^ 2 * entropyPower α
-theorem gapDisc_smul (c : ℝ) (α : Fin n → ℝ) : gapDisc (c • α) = |c| ^ (n * (n - 1)) * gapDisc α
-theorem fisherInfo_add_const (a : ℝ) (α : Fin n → ℝ) : fisherInfo (α · + a) = fisherInfo α
-theorem entropy_add_const (a : ℝ) (α : Fin n → ℝ) : entropy (α · + a) = entropy α
-theorem entropyPower_add_const (a : ℝ) (α : Fin n → ℝ) : entropyPower (α · + a) = entropyPower α
-\end{lstlisting}
-\deps{Milestone~\ms{ms:info}.}\\
-\statusdone{all of the above, together with \lean{gapDisc_add_const} and the permutation
-invariance of all four quantities (\lean{fisherInfo_comp_perm}, \lean{gapDisc_comp_perm},
-\lean{entropy_comp_perm}, \lean{entropyPower_comp_perm}), in
-\file{FiniteFreeCurves/Score/Information.lean}. Hypotheses are the minimal ones: the Fisher
-law holds for every $c$ (both sides are $0$ at $c=0$, since \lean{score_smul} does), the
-entropy-power law for every $c$ once $2\le n$ (at $c=0$ both sides are $0$ because $0\cdot\alpha$
-has repeated coordinates), and the entropy law for every $c\ne0$, with $\log c$ read as
-Mathlib's even logarithm, $\log(-c)=\log c$}{records/20260917_064020}
-\end{milestone}
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Derivative.lean}
+variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
+-- ⋯
+theorem derivative_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
+    derivative p ⊞[n] derivative q = ((n : K) + 1) • derivative (p ⊞[n + 1] q) := by
+-- ⋯
+theorem normDeriv_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
+    normDeriv (n + 1) (p ⊞[n + 1] q) = normDeriv (n + 1) p ⊞[n] normDeriv (n + 1) q := by
+\end{leanexcerpt}
 
-The entropy law needs $c\ne0$ only for $\log c$; the entropy-power law holds for all
-$c$ since the product of the gaps scales by $|c|^{n(n-1)}$ (\lean{gapDisc_smul}). These laws are the mechanism of
-the proof of Theorem~4.4: normalize the inputs to unit entropy power, and undo it at the end.
+\noindent The \lean{variable} line fixes the standing assumptions of the file
+\file{FiniteFreeCurves/Convolution/Derivative.lean}: its statements are over a field of
+characteristic zero, except for a few coefficient and degree bounds that drop that hypothesis.
+The normalized derivative \lean{normDeriv m p} is defined as $m^{-1}\,\partial p$
+(\cref{ssec:conv-lower}).
+
+\begin{proof}
+Both sides are expanded by \cref{thm:conv-operator}. On the left, $\deg\partial p\le n$, so
+\[
+  \partial p\ffc[n]\partial q=\sum_{k=0}^n\frac{(n-k)!}{n!}\,(\partial q)_{n-k}\,\partial^{k+1}p,
+  \qquad(\partial q)_{n-k}=(n-k+1)\,q_{n-k+1},
+\]
+and the coefficient of $\partial^{k+1}p$ is $\frac{(n+1-k)!}{n!}\,q_{n+1-k}$. On the right,
+\[
+  (n+1)\,\partial\bigl(p\ffc[n+1]q\bigr)
+  =(n+1)\sum_{k=0}^{n+1}\frac{(n+1-k)!}{(n+1)!}\,q_{n+1-k}\,\partial^{k+1}p ,
+\]
+whose coefficient of $\partial^{k+1}p$ is again $\frac{(n+1-k)!}{n!}\,q_{n+1-k}$; the extra term
+$k=n+1$ contains $\partial^{n+2}p=0$. The normalized form follows by dividing by $(n+1)^2$ and
+using bilinearity.
+\end{proof}
+
+In words: \emph{taking normalized derivatives commutes with convolution}. For monic $p$ of degree
+$n+1$ the normalized derivative $\hat p$ is monic of degree $n$, and by Rolle's theorem
+(\cref{thm:poly-rolle}) its roots interlace those of $p$ when $p$ is real-rooted. So
+\eqref{eq:conv-normderiv} says that the ``critical points'' of a convolution are the convolution
+of the critical points.
+
+\begin{example}\label{ex:conv-derivative}
+Take $n+1=2$, $p=x^2+p_1x+p_0$ and $q=x^2+q_1x+q_0$. By \eqref{eq:conv-two} the normalized
+derivative of $p\ffc[2]q$ is $x+\tfrac12(p_1+q_1)$; and $\hat p=x+\tfrac12p_1$,
+$\hat q=x+\tfrac12q_1$, whose degree-one convolution is $x+\tfrac12p_1+\tfrac12q_1$
+(\cref{ex:conv-one}). In root terms: the critical point of a quadratic is the mean of its roots,
+and means add.
+\end{example}
+
+\paragraph{Where it is used.} The derivative formula drives the induction in the proof of Fujie's
+atom theorem (\cref{ch:fujie}): a root $c$ of multiplicity $r\ge3$ of $p\ffc[n+1]q$ is a root of
+multiplicity $r-1$ of its derivative, hence, by the theorem, of $\partial p\ffc[n]\partial q$, a
+convolution one degree lower. The one-sided form \eqref{eq:conv-diff-left} enters the same proof
+through the pencils of \cref{sec:fujie-laguerre}.

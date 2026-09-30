@@ -1,0 +1,128 @@
+\subsection{Proposition 6.3: the discriminant at a collision}\label{ssec:tangent-disc}
+
+\begin{departure}[label=dep:tangent-gapdisc]{Discriminants of Section 6 as gap products}
+As everywhere in the library, the discriminant in this chapter is the gap discriminant
+$D(\gamma)=\prod_{i\ne j}\abs{\gamma_i-\gamma_j}$ of a root vector (\decl{gapDisc},
+\cref{def:score-entropy}); its identification with Mathlib's \decl{Polynomial.discr}, a
+polynomial in the coefficients, is not formalized (\cref{sec:score-info}). For the paper's
+Section~6 this has one consequence: the statements that rest on the discriminant being a
+\emph{polynomial} in $\varepsilon$ --- that $d_{\mathrm{reg}}$ below is a polynomial, that the
+discriminant of $h_\varepsilon$ is or is not ``identically zero'' --- become statements about gap
+products and limits.
+\end{departure}
+
+\paragraph{The two constants.} The paper attaches to the collision the integer and the positive
+constant
+\[
+  M=\sum_{\ell=1}^\kappa r_\ell(r_\ell-1),\qquad
+  D_*=\prod_{\ell=1}^\kappa\Disc(Q_\ell)\prod_{\ell<j}\abs{c_\ell-c_j}^{2r_\ell r_j}
+\]
+(\paper{eq.~(75)}), where for a cluster of size $r_\ell\ge2$, $Q_\ell$ is its tangent polynomial,
+and for a singleton $\Disc(Q_\ell)=1$, the empty product. The library writes both as single sums
+and products over ordered pairs $(i,j)$, $i\ne j$, of indices of $\gamma$, with no enumeration of
+the clusters.
+
+\begin{definition}[\paper{eq.~(75)}]\label{def:tangent-collision-constants}
+For $\gamma,\eta\in\R^n$ let
+\[
+  M(\gamma)=\#\{(i,j):i\ne j,\ \gamma_i=\gamma_j\},\qquad
+  D_*(\gamma,\eta)=\prod_{i\ne j}\begin{cases}\abs{\eta_i-\eta_j}&\text{if }\gamma_i=\gamma_j,\\
+  \abs{\gamma_i-\gamma_j}&\text{otherwise.}\end{cases}
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Discriminant.lean}
+noncomputable def collisionPairs (γ : Fin n → ℝ) : ℕ := ∑ i, #{j ∈ univ.erase i | γ i = γ j}
+-- ⋯
+noncomputable def collisionConst (γ lam : Fin n → ℝ) : ℝ :=
+  ∏ i, ∏ j ∈ univ.erase i, |if γ i = γ j then lam i - lam j else γ i - γ j|
+\end{leanexcerpt}
+
+These are the paper's numbers. A cluster of size $r_\ell$ contains $r_\ell(r_\ell-1)$ ordered pairs,
+so $M(\gamma)=\sum_\ell r_\ell(r_\ell-1)$. For the branch data of \cref{thm:tangent-branches} the
+velocities inside a cluster of size $r_\ell\ge2$ are the $r_\ell$ distinct roots of $Q_\ell$, so its
+ordered pairs contribute $\prod_{a\ne b}\abs{\eta_a-\eta_b}=\Disc(Q_\ell)$; a singleton
+contributes no pair; and the $2r_\ell r_j$ ordered pairs with one index in cluster $\ell$ and the
+other in cluster $j$ contribute $\abs{c_\ell-c_j}^{2r_\ell r_j}$. So
+$D_*(\gamma,\eta)$ is the paper's $D_*$.
+
+\begin{lemma}\label{lem:tangent-constants}
+$M(\gamma)$ is even, and $M(\gamma)>0$ if and only if $\gamma$ has a repeated coordinate. For branch
+data $(x,\eta)$, $D_*(\gamma,\eta)>0$.
+\end{lemma}
+
+\begin{proof}
+The pairs counted by $M$ come in couples $(i,j)$, $(j,i)$ (\decl{even_collisionPairs});
+$M>0$ exactly when some pair exists (\decl{collisionPairs_pos_iff}). Every factor of $D_*$ is
+nonzero: inside a cluster by condition (b) of \cref{def:tangent-branch}, across clusters because
+the values differ (\decl{collisionConst_pos}).
+\end{proof}
+
+$M$ only sees which coordinates agree, so it is invariant under permutations and nonzero dilations
+of $\gamma$ (\decl{collisionPairs_comp_perm}, \decl{collisionPairs_smul}); \cref{ch:geometry} uses
+this to make $M/(n(n-1))$ a projective invariant of a collision.
+
+\begin{proposition}[Discriminant at a collision; \paper{Proposition 6.3}]\label{prop:tangent-disc}
+Let $(x,\eta)$ be branch data for $h_\varepsilon$, and $M=M(\gamma)$, $D_*=D_*(\gamma,\eta)$. As
+$\varepsilon\to0$ with $\varepsilon\ne0$,
+\[
+  \frac{D(h_\varepsilon)}{\abs\varepsilon^M}\longrightarrow D_*
+  \qquad\text{and}\qquad
+  \frac{D(h_\varepsilon)}{\varepsilon^M}\longrightarrow D_*>0,
+\]
+where $D(h_\varepsilon)$ is the gap discriminant of the sorted roots of
+$h_\varepsilon$. In particular the discriminant of $h_\varepsilon$ vanishes to order exactly $M$ at
+$\varepsilon=0$. Branch data exist as soon as one fiber $h_{\varepsilon_0}$ is simple-rooted
+(\cref{thm:tangent-branches}).
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Discriminant.lean}
+theorem tendsto_gapDisc_div (hb : IsBranchData α β u v x lam) :
+    Tendsto (fun ε ↦ gapDisc (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))) /
+        |ε| ^ collisionPairs (sortedRoots n (rootPoly α ⊞[n] rootPoly β)))
+      (𝓝[≠] (0 : ℝ))
+      (𝓝 (collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam)) := by
+\end{leanexcerpt}
+
+The version over $\varepsilon^M$ is \decl{tendsto_gapDisc_div_pow}; it follows because $M$ is even,
+so $\abs\varepsilon^M=\varepsilon^M$.
+
+\begin{proof}
+For small $\varepsilon\ne0$ the sorted roots of $h_\varepsilon$ are the values $x_i(\varepsilon)$ in
+increasing order (\cref{cor:tangent-branch-facts}), and the gap discriminant does not depend on the
+order of the coordinates (\decl{gapDisc_comp_perm}); so
+$D(h_\varepsilon)=\prod_{i\ne j}\abs{x_i(\varepsilon)-x_j(\varepsilon)}$. Put
+\[
+  f_{ij}(\varepsilon)=\begin{cases}(x_i(\varepsilon)-x_j(\varepsilon))/\varepsilon&\text{if }\gamma_i=\gamma_j,\\
+  x_i(\varepsilon)-x_j(\varepsilon)&\text{otherwise.}\end{cases}
+\]
+Then $\abs{x_i(\varepsilon)-x_j(\varepsilon)}=\abs\varepsilon\,\abs{f_{ij}(\varepsilon)}$ for the
+$M$ ordered pairs inside clusters and $=\abs{f_{ij}(\varepsilon)}$ for the others, so
+\[
+  D(h_\varepsilon)=\abs\varepsilon^M\prod_{i\ne j}\abs{f_{ij}(\varepsilon)} .
+\]
+By \cref{cor:tangent-branch-facts}, $f_{ij}(\varepsilon)\to\eta_i-\eta_j$ inside a cluster and
+$f_{ij}(\varepsilon)\to\gamma_i-\gamma_j$ otherwise, and a finite product of convergent factors
+converges to the product of the limits, which is $D_*$.
+\end{proof}
+
+\begin{example}\label{ex:tangent-disc-small}
+In \cref{ex:tangent-two-double}, $\gamma=(0,0)$ is one cluster of size $2$ and $\eta=(-\sqrt2,\sqrt2)$,
+so $M=2$ and $D_*=\abs{-2\sqrt2}\cdot\abs{2\sqrt2}=8$. Indeed the roots $\pm\sqrt2\,\varepsilon$ of
+$h_\varepsilon$ have gap discriminant $(2\sqrt2\,\varepsilon)^2=8\varepsilon^2$, exactly.
+\end{example}
+
+\begin{departure}[label=dep:tangent-disc]{Proposition 6.3 as a limit}
+The paper states \paper{Proposition 6.3} as a factorization $\Disc(h_\varepsilon)=\varepsilon^Md_{\mathrm{reg}}(\varepsilon)$
+with $d_{\mathrm{reg}}\in\R[\varepsilon]$ and $d_{\mathrm{reg}}(0)=D_*$ (\paper{eq.~(76)}), proved
+by showing that $\varepsilon^{-M}\Disc(h_\varepsilon)$ extends analytically to $0$ and using that
+the discriminant is a polynomial in $\varepsilon$. The library states the limit
+$D(h_\varepsilon)/\varepsilon^M\to D_*$, that is, the continuous extension to
+$0$ with value $D_*$, which is what \paper{Corollary 6.4} consumes. That $d_{\mathrm{reg}}$ is a
+polynomial (or analytic) is not formalized, since it needs the discriminant as a polynomial in the
+coefficients (\cref{dep:tangent-gapdisc}). The constants $M$ and $D_*$ are written as a sum and a
+product over ordered pairs of indices rather than over clusters, which needs neither an
+enumeration of the clusters nor the uniqueness of the atom pair producing each of them; the
+limit is stated both over $\abs\varepsilon^M$, the form the logarithm below needs, and over
+$\varepsilon^M$, the paper's form.
+\end{departure}

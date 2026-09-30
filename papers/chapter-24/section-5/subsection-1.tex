@@ -1,0 +1,66 @@
+\subsection{The local lemma: the multiplicity as a factor}\label{ssec:ff-divisible-local}
+
+Let $x$ be a $k$-point of the chart, $\mathfrak m=\ker x$ its maximal ideal, and $\pi$ a
+\emph{uniformizer}, an element of $\mathfrak m\setminus\mathfrak m^2$
+(\decl{FunctionField.exists_mem_ker_notMem_ker_sq}); so $\ord_{p_x}\pi=1$ and
+$\mathfrak m=(\pi)+\mathfrak m^2$. A derivation $\delta$ of $O$ has at $x$ the \emph{tangent vector}
+$a\mapsto x(\delta a)$, a derivation $O\to k$ at $x$, and it is determined by its value on $\pi$:
+
+\begin{lemma}\label{lem:ff-divisible-tangent}
+  If $x(\delta\pi)=0$ then $x(\delta a)=0$ for all $a\in O$
+  (\decl{FunctionField.forall_apply_eq_zero_of_apply_eq_zero}).
+\end{lemma}
+\begin{proof}
+  Write $a-x(a)=b\pi+m$ with $m\in\mathfrak m^2$. Then $\delta a=b\,\delta\pi+\pi\,\delta b+\delta m$,
+  and $x(\pi)=0$, $x(\delta\pi)=0$ by hypothesis, $x(\delta m)=0$ because $\delta m\in\mathfrak m$
+  (\cref{lem:ff-divisible-derivation-pow}).
+\end{proof}
+
+The local lemma is the heart of the rigidity. It describes the solutions $z$ of ``$zy+\delta y$
+vanishes to the order of $y$'', where $y$ is a function vanishing to order $e$ at $x$.
+
+\begin{lemma}[The local lemma]\label{lem:ff-divisible-local}
+  Let $y\in O$ have $\ord_{p_x}y=e\ge1$, let $\delta$ be a derivation of $O$, and let $z\in F$ be
+  such that $zy+\delta y$ is zero or vanishes to order at least $e$ at $p_x$. Then $z$ has at most
+  a simple pole at $p_x$, and it is regular there if and only if $x(\delta\pi)=0$.
+\end{lemma}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Rigidity.lean}
+theorem le_ord_and_iff_of_le_ord (x : regularAway k A s →ₐ[k] k) {π : regularAway k A s}
+    (hπ : π ∈ RingHom.ker x) (hπ2 : π ∉ RingHom.ker x ^ 2)
+    (δ : Derivation k (regularAway k A s) (regularAway k A s))
+    {y : regularAway k A s} {e : ℕ} (he : 1 ≤ e) (hy : (pointPlace hA s x).ord (y : F) = e)
+    {z : F} (hz : z * y + δ y ∈ (pointPlace hA s x).poleSpace (-e)) :
+    -1 ≤ (pointPlace hA s x).ord z ∧ (0 ≤ (pointPlace hA s x).ord z ↔ x (δ π) = 0) := by
+\end{leanexcerpt}
+\begin{proof}
+  Write $p=p_x$. From $\mathfrak m=(\pi)+\mathfrak m^2$ one gets $\mathfrak m^e\subseteq(\pi^e)+\mathfrak
+  m^{e+1}$ (\decl{Ideal.pow_le_span_singleton_pow_sup_pow_succ}), so $y=a\pi^e+m$ with $a\in O$ and
+  $m\in\mathfrak m^{e+1}$; and $x(a)\ne0$, since otherwise $y\in\mathfrak m^{e+1}$, contradicting
+  $\ord_py=e$. By the Leibniz rule
+  \[
+    \delta y=\pi^e\,\delta a+e\,a\,\pi^{e-1}\,\delta\pi+\delta m ,
+  \]
+  and the first and last terms lie in $\mathfrak m^e$ (\cref{lem:ff-divisible-derivation-pow}). So
+  with $W=e\,a\,\pi^{e-1}\delta\pi$, the function $zy+W$ is zero or vanishes to order at least $e$.
+  \begin{itemize}
+    \item If $x(\delta\pi)=0$, then $\delta\pi\in\mathfrak m$ and $W\in\mathfrak m^e$, so $zy$ vanishes to
+      order at least $e=\ord_py$: $z$ is zero or regular at $p$.
+    \item If $x(\delta\pi)\ne0$, then $\ord_pa=\ord_p\delta\pi=0$, $\ord_p\pi=1$, and $e\ne0$ in $F$
+      because $F$ has characteristic zero; so $\ord_pW=e-1$ exactly. Since $zy+W$ has order at least
+      $e>\ord_pW$, the ultrametric inequality forces $\ord_p(zy)=\ord_pW=e-1$, i.e.\ $\ord_pz=-1$.
+  \end{itemize}
+  In both cases $\ord_pz\ge-1$, and $\ord_pz\ge0$ happens exactly in the first case.
+\end{proof}
+
+The multiplicity $e$ of $y$ does not become a pole order of $z$; it appears only as the factor $e$
+in $\delta(\pi^e)=e\pi^{e-1}\delta\pi$, and the conclusion ``simple pole unless the tangent vector
+vanishes'' is the same for every $e\ge1$. This is where characteristic zero is used.
+
+\begin{example}[Why characteristic zero]\label{ex:ff-divisible-charp}
+  Take $O=k[x]$ at the point $0$, $\pi=x$, $\delta=\frac{d}{dx}$ (so $x(\delta\pi)=1\ne0$) and
+  $y=x^e$. Then $\delta y=e\,x^{e-1}$, and $zy+\delta y=x^{e-1}(zx+e)$ vanishes to order $e$ exactly
+  when $zx+e$ vanishes at $0$: $z=-e/x+(\text{regular})$, a simple pole with residue $-e$. Over a
+  field of characteristic $p$ with $p\mid e$ --- outside the hypotheses of the library --- the
+  factor $e$ is zero, $z=0$ is a solution, and the lemma fails: a nonzero tangent vector goes
+  undetected. In the rigidity below the lemma is applied with $e=n$ at the places of $B_0$.
+\end{example}

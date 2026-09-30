@@ -1,48 +1,42 @@
-\subsection{Proof}\label{ssec:defect-proof}
+\subsection{Examples}\label{ssec:fujie-examples}
 
-\paragraph{Existence of the pencil.} $h_w$ is hyperbolic in the $x$-direction with $h_w(1,0,0)=1$
-(\cref{prop:hw-hyperbolic}); the Helton--Vinnikov theorem (\cref{thm:hv}) gives symmetric $A,B$
-with $h_w=\det(xI-yA-tB)$. Taking $(y,t)=(1,0)$ shows that the characteristic polynomial of $A$
-is $P_{\alpha}\ffc P_{\beta}$, so the eigenvalues of $A$ are the $\gamma_i$, and they are distinct.
+\begin{example}[A point mass]\label{ex:fujie-pointmass}
+Let $q=(x-b)^n$, the polynomial of the root vector $(b,\dots,b)$. Convolution with it is a
+translation, $p\ffc q=p(x-b)$ (\cref{prop:conv-translation}), so
+$\mult_{a+b}(p\ffc q)=\mult_a(p)$ for every $a$. This agrees with part~(i): here $k=n$, and
+$m+k-n=m$. It also agrees with part~(ii): every root of the output is $a+b$ with $m+k=m+n=n+r$.
+Every root of the output, simple or not, is an atom in this case.
+\end{example}
 
-\paragraph{The diagonal of $B$ is $Jw$.} Choose an orthogonal $U$ with $U^{\mathsf T}AU=\diag(\gamma)$,
-$\gamma$ increasing, and let $\tilde B=U^{\mathsf T}BU$. By \cref{prop:eigen-velocity} the $i$-th
-ordered root of the fiber $t\mapsto h_w(\cdot,1,t)$ has velocity $\tilde B_{ii}$ at $t=0$. But
-that fiber is $P_{\alpha+tu}\ffc P_{\beta+tv}$, whose $i$-th ordered root is
-$\Omega(\alpha+tu,\beta+tv)_i$, with velocity $(Jw)_i$ at $t=0$ by the chain rule
-(\cref{thm:roots-smooth}). Hence
-\begin{equation}\label{eq:diag-Jw}
-  \diag(\tilde B)=Jw .
-\end{equation}
+\begin{example}[Degree two]\label{ex:fujie-deg2}
+For monic real-rooted quadratics, \cref{ssec:walsh-surprise} showed that the discriminants add:
+$\Delta(p\ffc[2]q)=\Delta(p)+\Delta(q)$, with both terms nonnegative. So $p\ffc[2]q$ has a double
+root if and only if $\Delta(p)=\Delta(q)=0$, that is, $p=(x-a)^2$ and $q=(x-b)^2$. Then
+$p\ffc[2]q=(x-a-b)^2$ by the previous example, and the double root $a+b$ is produced by
+$m=k=2$, with $m+k=4=n+r$, as part~(ii) says.
+\end{example}
 
-\paragraph{The Frobenius norm of $B$.} For every real $t$, the roots $\gamma_i(t)$ of the fiber at
-$(1,t)$ satisfy, by \cref{prop:additivity},
-\begin{equation}\label{eq:31}
-  \sum_i\gamma_i(t)^2=\norm{\alpha+tu}^2+\norm{\beta+tv}^2+2n(\mean\alpha+t\mean u)(\mean\beta+t\mean v),
-\end{equation}
-and by \eqref{eq:trace-pencil} the left side is $\tr((A+tB)^2)$. Both sides are polynomials in
-$t$; comparing coefficients of $t^2$,
-\begin{equation}\label{eq:32}
-  \norm B_F^2=\norm u^2+\norm v^2+2n\,\mean u\,\mean v .
-\end{equation}
-
-\paragraph{Subtract.} Diagonal and off-diagonal parts are orthogonal, \eqref{eq:diag-off}, and
-$\norm{\tilde B}_F=\norm B_F$, so
+\begin{example}[Degree four]\label{ex:fujie-deg4}
+Let $n=4$, $p=x^3(x-2)=x^4-2x^3$ and $q=x^3(x+2)=x^4+2x^3$. In the coefficient formula
+(\cref{def:conv}) only the coefficients $p_4=q_4=1$, $p_3=-2$, $q_3=2$ are nonzero, so the only
+terms are those with $i,j\le1$:
 \[
-  \norm{\off_A(B)}_F^2=\norm B_F^2-\sum_i\tilde B_{ii}^2
-  =\norm w^2+2n\mean u\mean v-\norm{Jw}^2 .
+  p\ffc[4]q=x^4+(p_3+q_3)\,x^3+w_4(1,1)\,p_3q_3\,x^2=x^4-3x^2=x^2\bigl(x^2-3\bigr),
 \]
+using $w_4(1,1)=\frac{3!\,3!}{4!\,2!}=\frac34$. The output has a double root at $0$ and simple roots
+$\pm\sqrt3$. Compare with the theorem.
+\begin{itemize}[leftmargin=2em]
+\item $0=0+0$ with $m=k=3$: $m+k-n=2$, and $0$ is indeed a double root (part~(i)), and the
+  only repeated root is produced in this way (part~(ii)).
+\item $2=2+0$ with $m=1$, $k=3$, and $-2=0+(-2)$ with $m=3$, $k=1$: here $m+k=n$, and part~(i)
+  predicts that $\pm2$ are \emph{not} roots. Indeed $16-12\ne0$.
+\item $0=2+(-2)$ with $m=k=1$: here $m+k<n$ and the theorem says nothing; the point $0$ is an
+  atom anyway, but produced by the other pair.
+\item The simple roots $\pm\sqrt3$ are not atoms: they are not a sum of roots of $p$ and $q$
+  at all.
+\end{itemize}
+\end{example}
 
-\paragraph{Zero defect means splitting.} If the off-diagonal part vanishes, $\tilde B$ is
-diagonal, so $U^{\mathsf T}(yA+tB)U=\diag(y\gamma_i+t\tilde B_{ii})$ and
-\[
-  h_w(x,y,t)=\prod_i\bigl(x-y\gamma_i-t\tilde B_{ii}\bigr).
-\]
-Conversely, suppose $h_w=\prod_i\ell_i$ with real linear forms $\ell_i$. Since $h_w$ is monic in
-$x$, each $\ell_i$ has a nonzero $x$-coefficient and can be normalized to $x-yc_i-tz_i$; at
-$(y,t)=(1,0)$ the roots are the $c_i$, so $\{c_i\}=\{\gamma_i\}$ as multisets, and since the
-$\gamma_i$ are distinct we may relabel so that $c_i=\gamma_i$. Then the roots of the fiber at
-$(1,t)$ are $\gamma_i+tz_i$, which for small $t$ are in increasing order, so $Jw=z$. Comparing the
-$t^2$-coefficients of $\tr((A+tB)^2)=\sum_i(\gamma_i+tz_i)^2$ gives $\norm B_F^2=\norm z^2$, while
-\eqref{eq:diag-Jw} gives $\sum_i\tilde B_{ii}^2=\norm{Jw}^2=\norm z^2$. So the off-diagonal part
-has zero Frobenius norm. \qed
+The last example shows the typical picture: most roots of the output are simple and are not
+related to the input roots in any simple way, while the few repeated ones are rigidly determined
+by heavily repeated input roots.

@@ -1,0 +1,52 @@
+\section{The coincidence theorem for \texorpdfstring{$\boxplus_n$}{the convolution} and the proof}\label{sec:walsh-proof}
+
+This section connects the convolution to the polarization, proves the coincidence theorem for
+$\ffc$ on open half-planes, and deduces Walsh's theorem. It ends with the way the theorem enters
+the rest of the library.
+
+\input{chapter-5/section-4/subsection-1}
+\input{chapter-5/section-4/subsection-2}
+\input{chapter-5/section-4/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}[leftmargin=2em]
+\item An open half-plane is $\mathcal H_{u,c}=\{c<\operatorname{Im}(uz)\}$, and a polynomial is
+  $\mathcal H$-stable if it is nonzero with no root in $\mathcal H$ (\decl{Walsh.HalfPlaneStable}).
+\item Laguerre's theorem (\cref{thm:walsh-laguerre}, \decl{Walsh.HalfPlaneStable.polar}): the polar
+  derivative $n\,g-(z-w)\,g'$ of an $\mathcal H$-stable $g$ of degree $\le n$ at a pole
+  $w\in\mathcal H$ is $\mathcal H$-stable. The proof inverts the half-plane into a disk and uses its
+  convexity (\decl{Walsh.normSq_sum_add_card_mul_im_sum_le}, \decl{Walsh.natCast_ne_mul_sum_inv}).
+\item The polarization of $g$ is the pairing $\langle g\,|\,P\rangle_n$ (\decl{Walsh.pair}); it
+  evaluates $g$ on the diagonal and turns into the polar derivative when a linear factor is split
+  off (\decl{Walsh.pair_X_sub_C_pow}, \decl{Walsh.pair_X_sub_C_mul}).
+\item Grace--Walsh--Szeg\H o for open half-planes (\cref{thm:walsh-gws},
+  \decl{Walsh.exists_pair_eq_eval}): for $z\in\mathcal H^n$, $\langle g\,|\,P_z\rangle_n=g(\zeta)$ for
+  some $\zeta\in\mathcal H$. Proof by induction on $n$ with Laguerre's theorem.
+\item $(P\ffc q)(x)$ is the pairing of $P$ with $\zeta\mapsto q(x-\zeta)$
+  (\decl{Walsh.eval_conv_eq_pair}), which gives the coincidence theorem
+  (\cref{thm:walsh-coincidence}, \decl{Walsh.exists_eval_sub_eq_zero}): the roots of
+  $P_\alpha\ffc q$ lie in $\mathcal H+\{\text{roots of }q\}$ when all $\alpha_i\in\mathcal H$.
+\item Walsh's theorem (\cref{thm:walsh}, \decl{RealRooted.conv}), with no monicity hypothesis, from
+  the half-planes $\{\operatorname{Im}z>-\varepsilon\}$ and $\{\operatorname{Im}z<\varepsilon\}$. It
+  is the only export of \file{Walsh/}, and \file{FiniteFreeCurves/Convolution/RealRooted.lean}
+  restates it for root vectors (\cref{cor:walsh-rootpoly}).
+\end{itemize}
+
+\begin{exercise}\label{ex:walsh-ex-average}
+Show that $(x-1)^2\ffc[2](x+1)^2=x^2$, both from \eqref{eq:conv-two} and from the fact that
+convolution with a point mass is a translation. Compare with the average
+$\frac12\bigl((x-1)^2+(x+1)^2\bigr)=x^2+1$ of \cref{ssec:walsh-surprise}.
+\end{exercise}
+
+\begin{exercise}\label{ex:walsh-ex-polar}
+Show that the polar derivative of a point mass is $D^n_w(z-a)^n=n(w-a)(z-a)^{n-1}$, and deduce
+\cref{thm:walsh-laguerre} directly for $g=(z-a)^n$.
+\end{exercise}
+
+\begin{exercise}\label{ex:walsh-ex-degenerate}
+Show that \decl{Walsh.exists_pair_eq_eval} becomes false if the hypothesis \lean{hu : u ≠ 0} is
+removed: take $u=0$, $c=0$ and $n=0$. Why does \decl{Walsh.HalfPlaneStable.polar} need no such
+hypothesis?
+\end{exercise}

@@ -1,0 +1,144 @@
+\subsection{The section ring}\label{ssec:ff-curve-section-ring}
+
+\begin{definition}[Section ring]\label{def:ff-section-ring}
+The \term{section ring} of a divisor $A$ of $F$ is the graded $k$-algebra
+\[
+  R(A)=\bigoplus_{m\ge0}L(mA)\,T^m
+    =\Bigl\{\sum_m c_mT^m\in F[T]: c_m\in L(mA)\text{ for every } m\Bigr\},
+\]
+a subalgebra of the polynomial ring $F[T]$, graded by the degree in $T$: its homogeneous elements
+of degree $m$ are the monomials $cT^m$ with $c$ a section of $mA$.
+\end{definition}
+
+The inclusion $L(iA)\,L(jA)\subseteq L((i+j)A)$ is exactly what makes $R(A)$ closed under
+multiplication. The variable $T$ does nothing but remember in which $L(mA)$ a coefficient is
+taken: the same function $c$ may be a section of $A$ and of $2A$, and $cT$ and $cT^2$ are then
+different elements of $R(A)$ --- a section of $2A$ is in general not a section of $A$, and a
+section of $A$ ``vanishes more'' as a section of $2A$. The library writes $X$ for Mathlib's
+polynomial variable where this book writes $T$.
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/SectionRing.lean}
+noncomputable def sectionAlgebra (A : Divisor k F) : Subalgebra k F[X] :=
+-- ⋯
+theorem mem_sectionAlgebra_iff {A : Divisor k F} {q : F[X]} :
+    q ∈ sectionAlgebra k A ↔ ∀ m, q.coeff m ∈ riemannRochSpace k (m • A) := by
+-- ⋯
+noncomputable def sectionGrading (A : Divisor k F) (m : ℕ) :
+    Submodule k ↥(sectionAlgebra k A) :=
+\end{leanexcerpt}
+
+The definition of \decl{FunctionField.sectionAlgebra} is the subalgebra spanned by the pieces
+$L(mA)T^m$ (\lean{sectionSubmodule}); \decl{FunctionField.mem_sectionAlgebra_iff} is the
+description of the definition. \decl{FunctionField.sectionGrading} is the family of its graded
+pieces, and a \lean{GradedAlgebra} instance on it is what Mathlib's $\Proj$ consumes. Realizing
+$R(A)$ inside $F[T]$ is a choice with three pay-offs: multiplication is multiplication of
+polynomials, the grading is the decomposition of a polynomial into monomials, and $R(A)$ is a
+domain for free, $F[T]$ being one. Mathlib produces the grading from the independence of the
+pieces, which leaves the decomposition map opaque; the lemma
+\decl{FunctionField.coe_decompose_sectionGrading} makes it computable --- the degree-$m$
+component of $q\in R(A)$ is the monomial $c_mT^m$ --- and every later statement about homogeneous
+ideals of $R(A)$ goes through it. The general fact behind the grading, that an independent family
+of submodules decomposes the submodule it spans, is
+\decl{DirectSum.isInternal_comap_subtype_of_iSupIndep}.
+
+\begin{proposition}[First properties]\label{prop:ff-curve-section-ring}
+Let $A$ be a divisor of $F$.
+\begin{enumerate}[label=(\roman*)]
+  \item The degree-$m$ piece of $R(A)$ is isomorphic to $L(mA)$; in particular it has dimension
+    $\ell(mA)$, which is $m\deg A+1-g$ for $m\ge1$ when $\deg A\ge 2g$.
+  \item $R(A)_0=k$.
+  \item If $\deg A>0$, every element of $F$ is a quotient $d/c$ of two sections $c\ne0$, $d$ of the
+    same multiple $mA$; so the homogeneous fractions of degree zero of $R(A)$ are all of $F$.
+\end{enumerate}
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/SectionRing.lean}
+theorem finrank_sectionGrading (A : Divisor k F) (m : ℕ) :
+    Module.finrank k ↥(sectionGrading k A m) = riemannRochDim k (m • A) :=
+-- ⋯
+theorem sectionGrading_zero (A : Divisor k F) : sectionGrading k A 0 = 1 := by
+-- ⋯
+theorem exists_div_eq_of_deg_pos {A : Divisor k F} (hA : 0 < Divisor.deg A) (h : F) :
+    ∃ m : ℕ, ∃ c ∈ riemannRochSpace k (m • A), ∃ d ∈ riemannRochSpace k (m • A),
+      c ≠ 0 ∧ d / c = h := by
+\end{leanexcerpt}
+
+\begin{proof}
+(i) The map $c\mapsto cT^m$ is a $k$-linear isomorphism $L(mA)\to R(A)_m$
+(\lean{sectionGradingEquiv}), and for $m\ge1$ the degree $m\deg A\ge2g$ is in the range of the sharp
+Riemann--Roch theorem. (ii) $R(A)_0=L(0)$, which is $k$ because $k$ is algebraically closed; in
+Lean, \lean{sectionGrading k A 0 = 1} says that the degree-zero piece is the $k$-span of $1$.
+(iii) Let $h\ne0$ and let $P$ be the pole divisor of $h$, the part of $-\operatorname{div}h$ that is
+positive. Choose $m$ with $m\ge g+\deg P$. Then $\deg(mA-P)\ge m-\deg P\ge g$, so Riemann's
+inequality gives $\ell(mA-P)\ge1$: there is $c\ne0$ in $L(mA-P)\subseteq L(mA)$. Its product
+$d=hc$ lies in $L(mA)$, since at every place $\ord_p(hc)+mA(p)\ge\ord_ph+P(p)\ge0$. So $h=d/c$.
+\end{proof}
+
+\begin{example}[The projective line as a Veronese ring]\label{ex:ff-curve-veronese}
+Let $F=k(x)$, of genus $0$, and $A=d\cdot[\infty]$ with $d\ge1$. Then $L(mA)$ is the space
+$k[x]_{\le md}$ of polynomials of degree at most $md$, and
+\[
+  k[x_0,x_1]_{md}\longrightarrow R(A)_m,\qquad G\longmapsto G(1,x)\,T^m,
+\]
+is a bijection in each degree (dehomogenization) and multiplicative. So $R(A)$ is isomorphic to
+the $d$-th \emph{Veronese ring} $\bigoplus_mk[x_0,x_1]_{md}$ of $k[x_0,x_1]$. For $d=1$ it is
+$k[x_0,x_1]$ itself, with $x_0\leftrightarrow T$ and $x_1\leftrightarrow xT$. The dimension of
+$R(A)_m$ is $md+1=m\deg A+1-g$, as (i) predicts.
+\end{example}
+
+\begin{example}[An elliptic curve as a plane cubic]\label{ex:ff-curve-cubic}
+Let $F=k(x,y)$ with $y^2=x^3+ax+b$ ($4a^3+27b^2\ne0$), of genus $1$, and let $\infty$ be its place
+at infinity, the only pole of $x$ and $y$, with $\ord_\infty x=-2$ and $\ord_\infty y=-3$. The functions with
+poles only at $\infty$ are $k[x,y]=k[x]\oplus k[x]\,y$, and the monomials $x^iy^\varepsilon$
+($\varepsilon\in\{0,1\}$) have the pairwise distinct pole orders $2i+3\varepsilon$; so $L(m[\infty])$ has
+the basis $\{x^iy^\varepsilon: 2i+3\varepsilon\le m\}$, of size $m$ for $m\ge1$, in accordance with
+$\ell(m[\infty])=m+1-g$. Take $A=3[\infty]$, of degree $3=2g+1$. The three sections $u_0=T$, $u_1=xT$,
+$u_2=yT$ of degree one span $R(A)_1=L(3[\infty])T$, and they satisfy the cubic relation
+\[
+  u_0u_2^2=u_1^3+a\,u_0^2u_1+b\,u_0^3\qquad\text{in } R(A)_3,
+\]
+which is $y^2=x^3+ax+b$ multiplied by $T^3$. They generate $R(A)$ (a classical fact, which the
+next theorem does not quite reach; see \cref{rem:ff-curve-degree-one}), and comparing dimensions
+--- $\dim R(A)_m=3m$, and $\binom{m+2}2-\binom{m-1}2=3m$ for the forms of degree $m$ in three
+variables modulo one cubic --- shows that the cubic relation is the only one:
+$R(A)\cong k[x_0,x_1,x_2]/(x_0x_2^2-x_1^3-ax_0^2x_1-bx_0^3)$, the homogeneous coordinate ring of
+the plane cubic.
+\end{example}
+
+The section ring is finitely generated as soon as $\deg A\ge2g+1$. This is where projective
+normality enters.
+
+\begin{theorem}[Finite generation]\label{thm:ff-curve-fg}
+If $\deg A\ge 2g+1$, then $R(A)$ is generated as a $k$-algebra by its pieces of degrees one and
+two; in particular it is a finitely generated $k$-algebra, and finitely generated over $R(A)_0$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/SectionRing.lean}
+theorem fg_sectionAlgebra {A : Divisor k F} (hA : 2 * genus k F + 1 ≤ Divisor.deg A) :
+    (sectionAlgebra k A).FG := by
+\end{leanexcerpt}
+
+\begin{proof}
+For $m\ge2$ the pieces multiply onto the next one: $R(A)_{m+1}=R(A)_1\,R(A)_m$
+(\decl{FunctionField.sectionSubmodule_succ_le_mul}). Indeed $L(A)\,L(mA)=L((m+1)A)$ by projective
+normality (c), whose hypotheses hold: $\deg A\ge2g$, and $\deg(mA)=m\deg A\ge2\deg A\ge\deg A+2g+1$.
+By induction on $m$, every $R(A)_m$ with $m\ge3$ lies in the subalgebra generated by $R(A)_1$ and
+$R(A)_2$; and $R(A)_0=k$. Choosing finite bases of $L(A)$ and $L(2A)$ gives a finite set of
+generators. Finite generation over $R(A)_0$ follows because $k\to R(A)_0$ is onto
+(\decl{FunctionField.finiteType_sectionGrading_zero}, through the scalar tower
+$k\to R(A)_0\to R(A)$ of \lean{SetLike.GradeZero.isScalarTower}).
+\end{proof}
+
+\begin{remark}[Degree one]\label{rem:ff-curve-degree-one}
+For $\deg A\ge2g+1$ the ring $R(A)$ is in fact generated in degree one, $L(A)^2=L(2A)$: this is a
+theorem of Castelnuovo, Mattuck and Mumford \cite{Mum70b}, and it is what makes the complete
+linear system of $A$ embed the curve in projective space with projectively normal image. The
+library does not prove it and does not need it. Projective normality (c) with $D=A$ would require
+$\deg A\ge\deg A+2g-1$, which fails for $g\ge1$: one base-point-free pencil reaches only a
+subspace of codimension $g$ in $L(2A)$ (\cref{dep:ff-rr-projective-normality}). On the elliptic
+curve of \cref{ex:ff-curve-cubic} the pencil $1,y$ is base-point-free for $A=3[\infty]$, and its
+image $\langle1,x,y\rangle+y\langle1,x,y\rangle=\langle1,x,y,xy,y^2\rangle$ misses $x^2$, the
+element of pole order $4$ --- although $x\cdot x$ is of course a product of two sections of $A$.
+Nothing in this chapter depends on how $R(A)$ is generated, because $\Proj$ is defined for every
+graded ring and properness needs only finite generation.
+\end{remark}

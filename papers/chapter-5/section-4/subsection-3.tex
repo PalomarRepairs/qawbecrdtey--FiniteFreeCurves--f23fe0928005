@@ -1,0 +1,76 @@
+\subsection{The interface and its consumers}\label{ssec:walsh-interface}
+
+The Walsh library follows the arrangement described in \cref{ssec:lean-interfaces}. It exports
+exactly one statement, the theorem \decl{RealRooted.conv} of \file{Walsh/Statement.lean}
+(\cref{ssec:walsh-thm}), phrased in the main library's vocabulary and placed in the namespace
+\lean{FiniteFree}. For this it imports two foundational modules of the main library,
+\file{FiniteFreeCurves/Polynomial/RootVector.lean} (and with it
+\file{FiniteFreeCurves/Polynomial/RealRooted.lean}) and \file{FiniteFreeCurves/Convolution/Def.lean}. Everything else in \file{Walsh/} --- stable
+polynomials, the pairing, the coincidence theorem --- is in the namespace \lean{Walsh} and is not
+used outside it; a reader of the rest of the book needs \cref{thm:walsh} and nothing else from
+this chapter.
+
+\paragraph{The consumer.} Exactly one module of the main library imports
+\file{Walsh/Statement.lean}: \file{FiniteFreeCurves/Convolution/RealRooted.lean}. It restates the
+theorem in the three forms that the rest of the library uses, for root vectors.
+
+\begin{corollary}\label{cor:walsh-rootpoly}
+Let $\alpha,\beta\in\R^n$. Then
+\begin{enumerate}[label=(\alph*)]
+\item $P_\alpha\ffc P_\beta$ is real-rooted;
+\item $P_\alpha\ffc P_\beta$ is the root polynomial of its own sorted root vector:
+  $P_{\lambda(P_\alpha\ffc P_\beta)}=P_\alpha\ffc P_\beta$;
+\item there is $\gamma\in\R^n$ with $P_\alpha\ffc P_\beta=P_\gamma$.
+\end{enumerate}
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/RealRooted.lean}
+theorem realRooted_rootPoly_conv (α β : Fin n → ℝ) : RealRooted (rootPoly α ⊞[n] rootPoly β) :=
+-- ⋯
+theorem rootPoly_sortedRoots_conv (α β : Fin n → ℝ) :
+    rootPoly (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = rootPoly α ⊞[n] rootPoly β :=
+-- ⋯
+theorem exists_rootPoly_conv (α β : Fin n → ℝ) :
+    ∃ γ : Fin n → ℝ, rootPoly α ⊞[n] rootPoly β = rootPoly γ :=
+\end{leanexcerpt}
+
+The degree $n$ is a section variable \texttt{\{n : ℕ\}} of the file. The three names are in
+\lean{FiniteFree}.
+
+\begin{proof}
+(a) is \cref{thm:walsh} for $p=P_\alpha$ and $q=P_\beta$, which are real-rooted of degree $n$
+(\decl{realRooted_rootPoly}, \decl{natDegree_rootPoly}). (b) $P_\alpha\ffc P_\beta$ is monic of
+degree $n$ (\decl{monic_rootPoly_conv}, \decl{natDegree_rootPoly_conv}) and real-rooted by (a),
+and such a polynomial is the root polynomial of its sorted root vector
+(\decl{rootPoly_sortedRoots}, \cref{def:poly-sortedroots}). (c) Take
+$\gamma=\lambda(P_\alpha\ffc P_\beta)$ in (b).
+\end{proof}
+
+Statement (a) is the same as the internal \decl{Walsh.realRooted_rootPoly_conv} of
+\cref{lem:walsh-rootvectors}, but the main library's \decl{FiniteFree.realRooted_rootPoly_conv}
+is derived from the exported theorem, not from the internal lemma, so that the main library
+depends on \file{Walsh/} through \decl{RealRooted.conv} alone.
+
+\paragraph{Where the theorem is used.} Every later use of Walsh's theorem goes through
+\cref{cor:walsh-rootpoly}, or through \decl{RealRooted.conv} itself, which is visible to every
+module that imports \file{FiniteFreeCurves/Convolution/RealRooted.lean}.
+\begin{itemize}[leftmargin=2em]
+\item \emph{The root map.} $\Omega(\alpha,\beta)$ is the sorted root vector of
+  $P_\alpha\ffc P_\beta$ (\cref{def:rootmap}); by (b) its coordinates are the $n$ roots of the
+  output, counted with multiplicity. The moment identities of \cref{thm:conv-moments} (means,
+  variances and third moments add) are stated in \cref{ch:conv} with the real-rootedness of the
+  output as a hypothesis, and \cref{ch:rootmap} discharges it with (a).
+\item \emph{The finite free curve.} Each fiber $h_w(\cdot,y,t)$ of the curve polynomial is a
+  convolution $P_{y\alpha+tu}\ffc P_{y\beta+tv}$, so by (a) it is real-rooted for every real
+  $(y,t)$: the curve is hyperbolic (\decl{realRooted_curvePoly}, \cref{sec:curve-hw}). The paper
+  refers for this to the hyperbolicity of the universal convolution polynomial
+  \cite[Proposition~1.6]{LR18}; the library obtains it directly from Walsh's theorem and does not
+  use that reference.
+\item \emph{Fujie's theorem.} The pencil argument of \cref{sec:fujie-laguerre} applies
+  \decl{RealRooted.conv} to a one-parameter family of inputs. This is why \file{Fujie/} imports
+  \file{Walsh/Statement.lean} --- the only import between two of the three external libraries.
+\item \emph{Later chapters}: the heat flow of root vectors (\cref{sec:hermite-flow}), the defect
+  and split classification (\cref{ch:defect,ch:split}), the frozen pencils of
+  \cref{ch:contraction}, the tangent convolution of \cref{ch:tangent}, and the stability and
+  convergence results of \cref{ch:outlook} use (a) or \decl{RealRooted.conv} directly.
+\end{itemize}

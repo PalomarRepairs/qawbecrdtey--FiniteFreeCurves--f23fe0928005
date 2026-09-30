@@ -1,0 +1,59 @@
+\subsection{How to read an excerpt}\label{ssec:lean-reading}
+
+The quotations of the library in this book come in grey boxes of two kinds. A box whose title
+bar names a file, such as \file{FiniteFreeCurves/Score/Transport.lean}, is an \term{excerpt}: its
+text is copied from that file, and the build of the book checks, every time the book is compiled,
+that it still occurs there verbatim (up to line breaks and indentation; a line
+\lean{-- ⋯} marks an omission). A box titled \emph{Lean} is an \term{example}: a small piece of
+Lean written for the book, which the book's checks compile against the library. Excerpts usually stop
+at \lean{:=} or \lean{:= by}, where the proof begins. \Cref{ssec:lean-limits} says more about
+these checks.
+
+A statement can be read in six steps.
+\begin{enumerate}[leftmargin=2em]
+  \item The \emph{file} in the title bar says where the statement lives
+    (\cref{sec:lean-layout}).
+  \item The \emph{docstring}, when it is quoted, says in words what the statement is, and names
+    the numbered statement of the paper that it formalizes.
+  \item The \emph{objects} are the binders whose types are not propositions, together with the
+    variables of the file that the statement mentions (\cref{ssec:lean-names}).
+  \item The \emph{hypotheses} are the binders whose types are propositions. They are the place
+    to compare with the paper: a hypothesis of the paper that is missing, or a hypothesis that
+    the paper does not state, is always pointed out in the text, in a blue box when it is a
+    departure from the paper.
+  \item The \emph{conclusion} is the type after the colon that follows the last binder.
+  \item Finally, each function in the statement should be checked for the value it takes where
+    the paper's formula is undefined (\cref{sec:lean-junk}); for the functions of this book that
+    value is given where the function is defined, and collected in \cref{tab:lean-library-junk}.
+\end{enumerate}
+
+\begin{example}\label{ex:lean-reading}
+Score transport, the paper's equation~(25), says that the Jacobian $J$ of the root map
+$\Omega$ carries a combination of the input scores to a multiple of the output score
+(\cref{thm:rootmap-transport}). In the library:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+/-- Paper eq. (25), score transport: `J (a s(α) ⊕ b s(β)) = (a + b) s(γ)` for simple `α`, `β`. -/
+theorem jacobian_score {α β : Fin n → ℝ} (hα : Function.Injective α) (hβ : Function.Injective β)
+    (a b : ℝ) : jacobian α β (a • score α, b • score β) = (a + b) • score (rootMap α β) := by
+\end{leanexcerpt}
+Step by step: the file is the one on score transport; the docstring names equation~(25). The
+objects are the degree \lean{n} (a variable of the file, implicit), two root vectors
+\lean{α β}, implicit because they can be read off the hypotheses, and two reals \lean{a b}. The
+hypotheses \lean{hα}, \lean{hβ} say that $\alpha$ and $\beta$ have pairwise distinct entries,
+exactly the paper's assumption that $P_\alpha$ and $P_\beta$ have simple roots. The
+conclusion is an equation between vectors of $\R^n$. On its left, \lean{jacobian α β} is the
+derivative $J=D\Omega(\alpha,\beta)$, a linear map from pairs of vectors to vectors
+(\cref{def:rootmap-jacobian}), applied to the pair \lean{(a • score α, b • score β)}; the symbol
+\lean{•} is multiplication of a vector by a scalar, and the pair is what the book writes
+$a\,s(\alpha)\oplus b\,s(\beta)$. On the right is $(a+b)\,s(\Omega(\alpha,\beta))$. So the
+statement is:
+\begin{quote}
+  \emph{If $\alpha,\beta\in\R^n$ have pairwise distinct entries, then for all $a,b\in\R$,
+  $J\bigl(a\,s(\alpha)\oplus b\,s(\beta)\bigr)=(a+b)\,s(\Omega(\alpha,\beta))$.}
+\end{quote}
+It remains to check the functions. The score has a junk value at repeated entries, but the
+hypotheses exclude them; \decl{jacobian} is defined as a derivative and is the true derivative
+because the output of the convolution is simple-rooted, which follows from the hypotheses
+(\cref{ssec:lean-junk-library}). Nothing is left for the reader to worry about, and the Lean
+statement is the paper's.
+\end{example}

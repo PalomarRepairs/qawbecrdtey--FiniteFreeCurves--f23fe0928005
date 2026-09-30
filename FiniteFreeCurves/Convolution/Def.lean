@@ -13,7 +13,7 @@ import Mathlib.Tactic.FieldSimp
 # The finite free additive convolution `⊞[n]`
 
 The finite free additive convolution of degree `n` is defined by the paper's coefficient formula
-(paper eq. (19)–(20), book §3.1.1): writing `p.coeff (n - i)` for the coefficient of `Xⁿ⁻ⁱ`,
+(paper eq. (19)–(20); book, ch. 4): writing `p.coeff (n - i)` for the coefficient of `Xⁿ⁻ⁱ`,
 
   `(p ⊞[n] q).coeff (n - k)
     = ∑_{i + j = k} (n-i)! (n-j)! / (n! (n-k)!) · p.coeff (n-i) · q.coeff (n-j)`.

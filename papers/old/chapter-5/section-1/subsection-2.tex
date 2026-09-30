@@ -1,0 +1,146 @@
+\subsection{The form \texorpdfstring{$h_w$}{h\_w} and the curve \texorpdfstring{$C_w$}{C\_w}}\label{ssec:curve-hw}
+
+\begin{definition}[paper eq.~(7), (28)]\label{def:hw}
+Fix root vectors $\alpha,\beta\in\R^n$ and a direction $w=u\oplus v\in\R^{2n}$. The ternary form
+of the direction $w$ is
+\[
+  h_w(x,y,t)=\Fn(x,\ y\alpha+tu,\ y\beta+tv),
+\]
+homogeneous of degree $n$ in $(x,y,t)$ with $h_w(1,0,0)=1$. The finite free curve is
+$C_w=V(h_w)\subset\PP^2_{\R}$.
+\end{definition}
+
+In the affine chart $y=1$, $h_w(x,1,t)=(P_{\alpha+tu}\ffc P_{\beta+tv})(x)$, so the curve records,
+for each time $t$, the output roots when the inputs move along the straight lines $\alpha+tu$,
+$\beta+tv$. The chart $t=1$ is used in Section~7 of the paper to look at collisions ``at infinity''
+in the time chart; the projective parameter $[y:t]\in\PP^1(\R)$ is the coordinate on the base of
+the projection $[x:y:t]\mapsto[y:t]$, which is defined on all of $C_w$ because
+$h_w(1,0,0)=1\ne0$ means $[1:0:0]\notin C_w$.
+
+\begin{milestone}[label=ms:ternary]{Ternary forms as families}{FiniteFreeCurves/Curve/TernaryForm.lean}
+\begin{lstlisting}
+/-- A ternary form of degree `n` in `(x, y, t)`, monic in `x`, as a family of univariate
+polynomials: each `h y t` is monic of degree `n`, and its coefficient of `Xᵐ` is a homogeneous
+polynomial of degree `n - m` in `(y, t)`. -/
+structure IsMonicTernaryForm (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop where
+  monic : ∀ y t, (h y t).Monic
+  natDegree : ∀ y t, (h y t).natDegree = n
+  homogeneous : ∀ m, ∃ P : MvPolynomial (Fin 2) ℝ, P.IsHomogeneous (n - m) ∧
+    ∀ y t, (h y t).coeff m = MvPolynomial.eval ![y, t] P
+
+/-- Hyperbolicity in the `x`-direction: every fiber is monic and real-rooted. -/
+def HyperbolicFamily (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  (∀ y t, (h y t).Monic) ∧ (∀ y t, RealRooted (h y t))
+
+/-- `h` splits into `n` real lines: `h y t = ∏ᵢ (X - C (y γᵢ + t zᵢ)) = P_{yγ + tz}`. -/
+def SplitsIntoLines (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∃ γ z : Fin n → ℝ, ∀ y t, h y t = rootPoly (y • γ + t • z)
+/-- The same without the normalisation, in the paper's phrasing. -/
+def IsProductOfLinearForms (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∃ a b c : Fin n → ℝ, ∀ y t, h y t = ∏ i, (C (a i) * X + C (b i * y + c i * t))
+theorem splitsIntoLines_iff_isProductOfLinearForms (hm : ∀ y t, (h y t).Monic) :
+    SplitsIntoLines n h ↔ IsProductOfLinearForms n h
+
+theorem IsMonicTernaryForm.hyperbolicFamily (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) : HyperbolicFamily h
+
+/-- Homogeneity in the form the rest of the project uses it: scaling `(y, t)` by `c` scales the
+roots of the fiber by `c`. Holds for `c = 0` too, where both sides are `Xⁿ`. -/
+theorem IsMonicTernaryForm.scaleRoots (hform : IsMonicTernaryForm n h) (c y t : ℝ) :
+    h (c * y) (c * t) = (h y t).scaleRoots c
+
+/-- `(A, B)` represents `h` when `h y t = det (X I - y A - t B)` for all `y t`. -/
+def Represents (A B : Matrix (Fin n) (Fin n) ℝ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∀ y t, (y • A + t • B).charpoly = h y t
+
+theorem Represents.charpoly_left (hrep : Represents A B h) : A.charpoly = h 1 0
+theorem Represents.charpoly_right (hrep : Represents A B h) : B.charpoly = h 0 1
+theorem Represents.monic (hrep : Represents A B h) (y t : ℝ) : (h y t).Monic
+theorem Represents.natDegree (hrep : Represents A B h) (y t : ℝ) : (h y t).natDegree = n
+\end{lstlisting}
+\deps{Milestone~\ms{ms:rootpoly}; Mathlib (\lean{MvPolynomial.IsHomogeneous},
+\lean{Matrix.charpoly}).}\\
+\statusdonesessions{the five predicates and their trivial projections, in
+\file{FiniteFreeCurves/Curve/TernaryForm.lean}; the examples (\lean{curvePoly}, split families)
+are Milestone~\ms{ms:curvepoly}, and everything about \lean{Represents} that needs the spectral
+theorem is Milestone~\ms{ms:pencil}. \lean{IsMonicTernaryForm.scaleRoots} was added to the same
+file for the Helton--Vinnikov reduction (Milestone~\ms{ms:hv-reduction}), which is the only
+consequence of homogeneity that reduction uses}{\file{records/20260917_145632},
+\file{records/20260917_160239}}
+\end{milestone}
+
+This is the vocabulary shared by the curve chapters and the Helton--Vinnikov subproject
+(\cref{ssec:hv-interface}), which imports this one module of \file{Curve/}, the two foundational
+modules \file{Polynomial/RealRooted.lean} and \file{Polynomial/RootVector.lean}, and nothing
+about the convolution. Three remarks on the shapes. The homogeneity field is indexed by the coefficient
+index $m$ and asked for \emph{every} $m$ (for $m>n$ the coefficient is $0$, homogeneous of every
+degree), rather than ``for $k\le n$, the coefficient of $x^{n-k}$'': a consumer then obtains the
+witnesses $P_m$ with \lean{choose} as a total function, with no side condition to discharge and no
+truncated subtraction in the coefficient index. \lean{HyperbolicFamily} is
+\cref{def:hyperbolic} verbatim. \lean{SplitsIntoLines} is planned in the first draft for
+\file{Curve/Defect.lean} (Milestone~\ms{ms:defect-split}); it moved down to this file because it
+is a predicate on families alone, needed by \cref{ch:defect} both in the splitting criterion and
+through \lean{represents_diagonal_of_splitsIntoLines}, and it is written with \lean{rootPoly} so that ``the
+output roots are $y\gamma_i+tz_i$'' is literally the definition. That last lemma was written in
+\file{records/20260919_091713} with the extra conclusion \lean{Monotone γ} --- the lines of a
+splitting may be listed in any order, so \lean{Tuple.sort} puts the $\gamma_i$ in increasing
+order --- which is what lets \cref{ssec:defect-lean} identify them with $\Omega(\alpha,\beta)$.
+The same session added \lean{IsProductOfLinearForms}, the paper's unnormalised ``product of $n$
+real linear forms $a_ix+b_iy+c_it$'', and the equivalence of the two for a family whose fibers
+are monic: each $a_i$ is nonzero, because a vanishing one makes the $i$-th factor vanish at
+$(y,t)=(0,0)$, where the fiber is monic and so nonzero; then $\prod_ia_i=1$
+by monicity, so dividing the $i$-th factor by $a_i$ normalises the splitting. No hypothesis on
+the degree of the fibers is needed --- the product forces it. Without that
+lemma the docstrings of \cref{ssec:defect-lean} could not honestly say ``Paper Theorem~1.1'',
+since the paper's conclusion is the unnormalised one. \lean{Represents} moved down
+here for the same reason, from \file{Curve/Pencil.lean} where it was first written: it is the
+\emph{conclusion} of the Helton--Vinnikov theorem and a \emph{hypothesis} of everything
+\cref{ch:defect} deduces from it, so it belongs to the layer the two sides share. Writing it out
+in \file{HeltonVinnikov/Statement.lean} instead would be the second copy of the statement that
+the subproject rule of \cref{ssec:intro-subprojects} forbids, and a later change to the shape of
+\lean{Represents} would then silently stop matching the assumption. Only the four lemmas that
+unfold the definition are here; \lean{hyperbolicFamily_of_represents}, which needs the spectral
+theorem, stays in \file{Curve/Pencil.lean} (Milestone~\ms{ms:pencil}).
+
+\begin{milestone}[label=ms:curvepoly]{The curve polynomial $h_w$}{FiniteFreeCurves/Curve/Form.lean}
+\begin{lstlisting}
+/-- `h_w(·, y, t) = 𝓕ₙ(·, yα + tu, yβ + tv)`, as a polynomial in `x` (paper eq. (28)). -/
+noncomputable def curvePoly (α β u v : Fin n → ℝ) (y t : ℝ) : ℝ[X] :=
+  rootPoly (y • α + t • u) ⊞[n] rootPoly (y • β + t • v)
+
+theorem curvePoly_monic : (curvePoly α β u v y t).Monic
+theorem natDegree_curvePoly : (curvePoly α β u v y t).natDegree = n
+theorem curvePoly_zero_zero : curvePoly α β u v 0 0 = X ^ n
+theorem curvePoly_one_zero : curvePoly α β u v 1 0 = rootPoly α ⊞[n] rootPoly β
+theorem curvePoly_zero_one : curvePoly α β u v 0 1 = rootPoly u ⊞[n] rootPoly v
+/-- The fibers over the line `y = 1`, the affine chart the paper works in. -/
+theorem curvePoly_one : curvePoly α β u v 1 t =
+    rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v)
+/-- Homogeneity of degree `n` in `(x, y, t)`; no hypothesis on `c`. -/
+theorem curvePoly_smul (c : ℝ) :
+    curvePoly α β u v (c * y) (c * t) = (curvePoly α β u v y t).scaleRoots c
+/-- The coefficients of `h_w` are polynomial in `(y, t)`, homogeneous of degree `n - m`. -/
+theorem isMonicTernaryForm_curvePoly : IsMonicTernaryForm n (curvePoly α β u v)
+/-- A split family is a monic ternary form. -/
+theorem SplitsIntoLines.isMonicTernaryForm (h : SplitsIntoLines n h) : IsMonicTernaryForm n h
+
+/-- The finite free curve `C_w ⊆ ℙ²(ℝ)`. -/
+def curve (α β u v : Fin n → ℝ) : Set (Projectivization ℝ (Fin 3 → ℝ)) :=
+  {P | (curvePoly α β u v (P.rep 1) (P.rep 2)).eval (P.rep 0) = 0}
+theorem mem_curve_mk {p : Fin 3 → ℝ} (hp : p ≠ 0) :
+    Projectivization.mk ℝ p hp ∈ curve α β u v ↔ (curvePoly α β u v (p 1) (p 2)).eval (p 0) = 0
+\end{lstlisting}
+\deps{Milestones~\ms{ms:ternary}, \ms{ms:affine}, \ms{ms:conv-def}, \ms{ms:conv-covariance}.}\\
+\statusdone{all of the above, in \file{FiniteFreeCurves/Curve/Form.lean};
+\lean{curvePoly_one} was added in \file{records/20260919_154912}, where it is what lets
+\cref{ch:split} be written in convolution vocabulary}{records/20260917_145632}
+\end{milestone}
+
+The set \lean{curve} is only used in \cref{ch:geometry}. It is defined through Mathlib's
+\lean{Projectivization} of $\R^3$, with the condition evaluated on the chosen representative
+\lean{P.rep}; that the condition does not depend on the representative is the homogeneity
+\lean{curvePoly_smul} (\lean{mem_curve_mk}), and $[1:0:0]\notin C_w$ is
+\lean{curvePoly_zero_zero}. Everything in \cref{ch:defect,ch:split,ch:equality} is a statement
+about the family \lean{curvePoly}. The homogeneity in \lean{curvePoly_smul} is stated with
+\lean{scaleRoots} and needs no hypothesis on $c$ (both sides are $x^n$ at $c=0$), as in
+Milestone~\ms{ms:conv-covariance}; the first draft had \lean{dilate n c} and $c\ne0$.

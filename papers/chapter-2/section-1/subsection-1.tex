@@ -1,29 +1,82 @@
-\subsection{The type \texorpdfstring{\texttt{ℝ[X]}}{R[X]} and coefficients}\label{ssec:poly-type}
+\subsection{Types, terms and propositions}\label{ssec:lean-types}
 
-Mathlib's \lean{Polynomial R} is the ring of polynomials in one variable over a semiring
-\lean{R}, built as finitely supported functions $\N\to R$ (the coefficient sequences). Nothing about
-this construction matters to us except three consequences.
+Every expression of Lean has a \term{type}, and the notation \lean{e : T} says that the expression
+\lean{e} (a \term{term}) has the type \lean{T}. The natural numbers form the type \lean{ℕ}, the
+integers \lean{ℤ}, the reals \lean{ℝ}, the complex numbers \lean{ℂ}; the numeral \lean{3} can be
+given any of these types, and \lean{(3 : ℝ)} is the real number three. Types can be built from
+other types. If \lean{A} and \lean{B} are types, \lean{A → B} is the type of functions from
+\lean{A} to \lean{B} and \lean{A × B} the type of pairs. The type \lean{Fin n} has exactly $n$
+elements, which is how Lean says ``an index between $1$ and $n$'' (\cref{sec:lean-objects} has
+the details), so a real vector with $n$ coordinates is a function \lean{α : Fin n → ℝ}. Types
+also depend on parameters: \lean{Polynomial ℝ}, written \lean{ℝ[X]}, is the type of polynomials
+with real coefficients, and \lean{Matrix (Fin n) (Fin n) ℝ} the type of real $n\times n$
+matrices.
 
-\begin{itemize}[leftmargin=2em]
-\item A polynomial is determined by its coefficients: two polynomials are equal if and only if
-  \lean{p.coeff k = q.coeff k} for all \lean{k}. This is the lemma \lean{Polynomial.ext}, and it is
-  how one proves identities between polynomials defined by coefficient formulas, such as the
-  convolution of \cref{ch:conv}.
-\item The degree comes in two flavours: \lean{p.degree : WithBot ℕ}, which is $-\infty$ for the
-  zero polynomial, and \lean{p.natDegree : ℕ}, which is $0$ for the zero polynomial. The project
-  uses \lean{natDegree} throughout and carries \lean{p.Monic} (leading coefficient $1$) as a
-  hypothesis where it matters; a monic polynomial is nonzero, so the two degrees agree.
-\item Evaluation \lean{p.eval x}, composition \lean{p.comp q} (the polynomial $p(q(x))$), and the
-  formal derivative \lean{derivative p} are ring homomorphisms or derivations in the expected sense,
-  and Mathlib has the corresponding \lean{simp} lemmas (\lean{eval_add}, \lean{derivative_mul},
-  \dots).
-\end{itemize}
+A function is applied by writing its argument after it, without parentheses: \lean{α i} is the
+$i$-th coordinate of \lean{α}, and \lean{rootPoly α} is the polynomial $P_\alpha$. Parentheses
+only group: \lean{rootPoly (sortedRoots n p)} applies \decl{rootPoly} to the vector
+\lean{sortedRoots n p}. A function of several arguments is a function that returns a function, so
+\lean{conv : ℕ → K[X] → K[X] → K[X]} takes a degree and two polynomials, and
+\lean{conv n p q} is $p\ffc q$. A function can be written down directly with \lean{fun}:
+\lean{fun i ↦ α i + 1} is the vector $(\alpha_i+1)_i$, and Lean abbreviates it further to
+\lean{(α · + 1)}, the dot marking the argument.
 
-The paper writes a degree-$n$ polynomial with alternating signs,
-\begin{equation}\label{eq:paper-coeff}
-  p(x)=\sum_{k=0}^n (-1)^k a_k x^{n-k},\qquad a_0=1,
-\end{equation}
-so that $a_k$ is the $k$-th elementary symmetric function of the roots. In Lean the natural
-datum is \lean{p.coeff (n - k)}, which equals $(-1)^k a_k$. The project never introduces the $a_k$
-as a separate object; \cref{ssec:conv-coeff} explains how the coefficient formula is stated in
-terms of \lean{coeff} without any signs.
+\paragraph{Propositions.}
+Statements are terms too. Their type is \lean{Prop}, the type of propositions: \lean{2 ≤ n}, the
+equation \lean{rootPoly α = p}, and ``$p$ is monic'', \lean{p.Monic}, are terms of type
+\lean{Prop}. The crucial convention is that a proposition is itself a type, whose terms are its
+proofs. To have \lean{h : 2 ≤ n} is to have a proof of $2\le n$; to prove a theorem is to
+construct a term of the type that states it; and a false proposition is a type with no terms at
+all. This is the \term{propositions-as-types} principle, and it explains the shape of everything
+that follows. In particular, a hypothesis is simply a named variable whose type is a
+proposition: in the library such variables are conventionally called \lean{h}, \lean{hp},
+\lean{hα}, \lean{hn}, and the name usually says which object the hypothesis is about.
+
+\paragraph{Definitions.}
+A definition gives a name to a term. Here is the definition of $P_\alpha=\prod_i(x-\alpha_i)$,
+together with the two lines, higher up in its file, that declare the variables it uses:
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+variable {n : ℕ}
+-- ⋯
+variable {R : Type*} [CommRing R]
+
+/-- `P_α = ∏ᵢ (X - αᵢ)`, the monic polynomial with root vector `α` (paper §2). -/
+noncomputable def rootPoly (α : Fin n → R) : R[X] := ∏ i, (X - C (α i))
+\end{leanexcerpt}
+The text between \lean{/--} and \lean{-/} is a \term{docstring}, a comment attached to the
+declaration (a comment that is not attached starts with \lean{--}). Then comes the keyword
+\lean{def}, the name, the arguments in parentheses, a colon, the type of the result, and after
+\lean{:=} the value: for a vector \lean{α : Fin n → R} with entries in a commutative ring
+\lean{R}, the polynomial \lean{rootPoly α} of type \lean{R[X]} is the product over all indices
+\lean{i} of \lean{X - C (α i)}, where \lean{X} is the variable and \lean{C a} the constant
+polynomial with value $a$ (\cref{ssec:lean-polys}). The word \lean{noncomputable} says that Lean
+cannot turn the definition into an executable program --- Mathlib's polynomials, like its real
+numbers, are not implemented for computation --- and has no mathematical content; the reader can
+ignore it. The
+\lean{variable} lines are explained in \cref{ssec:lean-names}.
+
+A property of an object is a function to \lean{Prop}. The library's notion of a real-rooted
+polynomial is
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RealRooted.lean}
+/-- A real polynomial is real-rooted when it splits over `ℝ`. -/
+abbrev RealRooted (p : ℝ[X]) : Prop := p.Splits
+\end{leanexcerpt}
+so that \lean{RealRooted p} is a proposition for every \lean{p : ℝ[X]}. The keyword
+\lean{abbrev} makes a definition that Lean unfolds whenever needed: \decl{RealRooted} is only a
+new name for Mathlib's \decl{Polynomial.Splits} (``$p$ is a product of a constant and monic
+linear factors''), and every theorem about \decl{Polynomial.Splits} applies to it unchanged.
+
+A property made of several conditions is often written as a \lean{structure}, whose
+\term{fields} are the conditions:
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RealRooted.lean}
+/-- Real-rooted with pairwise distinct roots. -/
+structure SimpleRooted (p : ℝ[X]) : Prop where
+  /-- A simple-rooted polynomial is real-rooted. -/
+  realRooted : RealRooted p
+  /-- The multiset of roots of a simple-rooted polynomial has no repetition. -/
+  nodup : p.roots.Nodup
+\end{leanexcerpt}
+A proof \lean{hp : SimpleRooted p} is a pair of proofs, one of each field: \lean{hp.realRooted}
+proves that $p$ is real-rooted and \lean{hp.nodup} that its multiset of roots has no repeated
+element, that is, that the roots are simple. So a \lean{structure} with values in \lean{Prop} is
+a conjunction whose parts have names.

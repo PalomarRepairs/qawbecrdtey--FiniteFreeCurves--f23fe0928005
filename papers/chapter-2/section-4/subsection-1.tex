@@ -1,0 +1,80 @@
+\subsection{The package and its five libraries}\label{ssec:lean-package}
+
+The package is described by the file \file{lakefile.toml}, read by Lake, Lean's build tool. It
+fixes the versions of everything the formalization depends on: the Lean compiler (named in
+\file{lean-toolchain}) and Mathlib are both pinned at version \lean{v4.34.1}. Every statement
+in this book refers to Mathlib at that version; Mathlib changes continually, and a name quoted
+here may have changed in later versions. The file also lists the libraries of the package: the
+five libraries of the formalization, which the command \lean{lake build} builds
+(\cref{ssec:lean-kernel}), and two small ones used only by the Comparator check
+(\cref{ssec:lean-comparator}), which it builds only on request. Each of the five has a root file
+of the same name, which imports every module of the library, and a directory holding the
+modules; \cref{tab:lean-libraries} gives an overview.
+
+\begin{longtable}{@{}p{3.3cm}p{1.4cm}p{10.2cm}@{}}
+\caption{The five libraries of the package.}\label{tab:lean-libraries}\\
+\toprule
+Directory & Modules & Content \\
+\midrule
+\endfirsthead
+\toprule
+Directory & Modules & Content \\
+\midrule
+\endhead
+\file{FiniteFreeCurves/} & 59 & the paper, Sections 2--8 and Appendices A--B, in the namespace
+  \lean{FiniteFree}; Parts II--VI of this book \\
+\file{Walsh/} & 4 & Walsh's theorem, \cref{ch:walsh} \\
+\file{Fujie/} & 7 & Fujie's atom theorem, \cref{ch:fujie} \\
+\file{HeltonVinnikov/} & 19 & the Helton--Vinnikov theorem through Hanselka's theorem; Part VII \\
+\file{ToMathlib/} & 164 & general lemmas about Mathlib's objects, destined for Mathlib
+  (\cref{ssec:lean-tomathlib}) \\
+\bottomrule
+\end{longtable}
+
+Together the five libraries have about $42\,500$ lines of Lean. The main library is organized
+by the sections of the paper, one concept to a file, in the following directories of
+\file{FiniteFreeCurves/}:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Directory & Content & Chapters \\
+\midrule
+\lean{Polynomial/} & real-rooted polynomials, root vectors, statistics & \cref{ch:poly} \\
+\lean{Convolution/} & the convolution $\ffc$ and its properties & \cref{ch:conv} \\
+\lean{Score/} & score, information, Hermite polynomials, root map &
+  \cref{ch:score,ch:hermite,ch:rootmap} \\
+\lean{Curve/} & ternary forms, the curve $h_w$, the defect, the split & \cref{ch:curve,ch:defect,ch:split} \\
+\lean{Equality/} & the Hermite equality cases & \cref{ch:equality} \\
+\lean{Contraction/} & strict contraction & \cref{ch:contraction} \\
+\lean{Tangent/} & the convolution at a collision & \cref{ch:tangent} \\
+\lean{Geometry/} & the real geometry of $C_w$ & \cref{ch:geometry} \\
+\lean{Outlook/} & Section 8 and the appendices of the paper & \cref{ch:outlook} \\
+\bottomrule
+\end{tabular}
+\end{center}
+A module is named after its path: the file \file{FiniteFreeCurves/Score/RootMap.lean} is the module
+\lean{FiniteFreeCurves.Score.RootMap}, and it is \emph{imported} under that name by the modules
+that use it. The import relation is acyclic and follows the order of the book: the convolution
+modules import the polynomial modules, the curve modules import the root map, and so on.
+
+\paragraph{The header of a file.}
+Every file starts with a header of the following form, before the declarations:
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RealRooted.lean}
+module
+
+public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.Basic.Real.Basic
+public import ToMathlib.Algebra.Polynomial.Roots
+
+@[expose] public section
+\end{leanexcerpt}
+The word \lean{module} says that the file uses Lean's module system, which lets a file control
+what it exports. A \lean{public import} makes the declarations of the imported module available
+in this file and in every file that imports it; a plain \lean{import} (common for the tactics
+used in proofs) makes them available in this file only. The line
+\lean{@[expose] public section} says that everything that follows is exported, definitions
+together with their bodies, so that other files can unfold them. The header is followed by a
+\term{module docstring}, a comment between \lean{/-!} and \lean{-/} that explains what the file
+does and how, and that often states the paper's result the file formalizes, its route, and the
+reasons for the form of its statements. Much of the explanation in this book is an expanded
+version of these docstrings.

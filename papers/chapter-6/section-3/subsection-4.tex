@@ -1,0 +1,29 @@
+\subsection{The assembly}\label{ssec:fujie-assembly}
+
+\begin{proof}[Proof of \cref{prop:fujie-inductive}]
+Induction on $n$. The degree $0$ is vacuous (\cref{ssec:fujie-induction}). Assume the statement
+in degree $n$, and let $p,q$ be real-rooted of degree $n+1$ and $c$ a root of $p\ffc[n+1]q$ of
+multiplicity $r\ge2$. If $r\ge3$, the derivative step (\cref{lem:fujie-derivative}) gives the
+conclusion. If $r=2$, apply the double-root case (\cref{prop:fujie-double}) in degree $n+1$; its
+hypothesis --- the conclusion, with the bound $(n+1)+2$, for every real-rooted $p'$ of degree $n+1$
+with $\mult_c(p'\ffc[n+1]q)\ge3$ --- is again supplied by the derivative step, since
+$(n+1)+\mult_c(p'\ffc[n+1]q)\ge(n+1)+3$. The double-root case gives $a+b=c$ with
+$\mult_a(p)+\mult_b(q)\ge(n+1)+2=(n+1)+r$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:fujie}]
+Part~(i) is \cref{thm:conv-mult-add}: real-rooted polynomials of degree $n$ are nonzero polynomials
+of degree at most $n$. For part~(ii), let $c$ be a root of $p\ffc q$ of multiplicity $r\ge2$. By
+\cref{prop:fujie-inductive} there are $a+b=c$ with $m+k\ge n+r$, where $m=\mult_a(p)$ and
+$k=\mult_b(q)$. In particular $m+k\ge n$, so part~(i) applies and gives $r=\mult_{a+b}(p\ffc q)=m+k-n$,
+that is, $m+k=n+r$. Finally $m\ge n+r-k\ge r\ge2$ because $k\le n$, and likewise $k\ge2$, so $a$ is
+a root of $p$ and $b$ a root of $q$.
+\end{proof}
+
+The second proof is the body of \decl{exists_atom_of_two_le_rootMultiplicity_conv}, and the first
+is \decl{Fujie.exists_atom}, whose induction step calls \decl{Fujie.exists_atom_of_three_le} and
+\decl{Fujie.exists_atom_of_two_le_of_three}. The case distinction of \cref{prop:fujie-double} is
+spread over \file{Fujie/Descent.lean} (cases~A and~C) and \file{Fujie/DoubleRoot.lean} (cases~B
+and~D, and the induction on the excess). Apart from Walsh's theorem, the only analysis in the
+proof is Laguerre's inequality and the choice of a small parameter in case~C; everything else is linear algebra on
+polynomials of degree at most $n$.

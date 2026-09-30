@@ -9,7 +9,7 @@ public import FiniteFreeCurves.Polynomial.SmoothRoots
 /-!
 # Paper Theorem 6.1, eq. (73): the analytic branches at a collision
 
-Book chapter 10 §1.3. When every tangent polynomial is simple-rooted — which by Lemma 6.2
+Book, ch. 15. When every tangent polynomial is simple-rooted — which by Lemma 6.2
 (`Tangent/Simplicity.lean`) holds as soon as one fiber has simple roots — the `n` output roots
 of the affine family `h_ε = P_{α+εu} ⊞[n] P_{β+εv}` are given, near `ε = 0`, by `n` analytic
 branches `x i` through the roots of `h₀`, whose velocities `lam i` are distinct inside each

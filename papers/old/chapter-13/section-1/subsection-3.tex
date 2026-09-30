@@ -1,0 +1,47 @@
+\subsection{Part (i) is proved in the main library}\label{ssec:fujie-part-i}
+
+Part~(i) of \cref{thm:fujie} is a statement about the lowest nonvanishing coefficient of
+$p\ffc q$, and it is proved in the main library directly from the coefficient formula, with no
+real-rootedness, in \file{FiniteFreeCurves/Convolution/Multiplicity.lean}. Translate $a$ and $b$
+to the origin (translation covariance, Milestone~\ms{ms:conv-covariance}). The multiplicity of
+the root $0$ of a polynomial is its trailing degree, so $p=x^{m}\tilde p$ and $q=x^{k}\tilde q$
+with $\tilde p(0),\tilde q(0)\ne0$, and the coefficient of $x^{n-j}$ in $p\ffc q$ is a sum over
+$i+l=j$ of $w_{il}\,[x^{n-i}]p\,[x^{n-l}]q$. The factor $[x^{n-i}]p$ vanishes unless
+$n-i\ge m$, and $[x^{n-l}]q$ unless $n-l\ge k$; so every coefficient of degree below $m+k-n$
+vanishes, and in degree exactly $m+k-n$ the single term $i=n-m$, $l=n-k$ survives, with the
+nonzero weight $w_{n-m,n-k}=m!\,k!/(n!\,(m+k-n)!)$ and the nonzero trailing coefficients. This is
+also Fujie's own proof of his Proposition~3.6.
+
+\begin{milestone}[label=ms:conv-multiplicity]{Fujie's theorem, part (i)}{FiniteFreeCurves/Convolution/Multiplicity.lean}
+\begin{lstlisting}
+/-- Fujie's theorem, part (i), at the origin: the trailing degree of `p ⊞[n] q` is
+`natTrailingDegree p + natTrailingDegree q - n` when that sum is `≥ n`. -/
+theorem natTrailingDegree_conv [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0 : q ≠ 0)
+    (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
+    (h : n ≤ p.natTrailingDegree + q.natTrailingDegree) :
+    (p ⊞[n] q).natTrailingDegree = p.natTrailingDegree + q.natTrailingDegree - n
+
+/-- Fujie's theorem, part (i): if `a` is a root of `p` of multiplicity `m` and `b` a root of `q`
+of multiplicity `k` with `m + k ≥ n`, then `a + b` is a root of `p ⊞[n] q` of multiplicity
+exactly `m + k - n` (which may be `0`: then `a + b` is not a root). -/
+theorem rootMultiplicity_conv_add [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0 : q ≠ 0)
+    (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) {a b : K}
+    (h : n ≤ p.rootMultiplicity a + q.rootMultiplicity b) :
+    (p ⊞[n] q).rootMultiplicity (a + b) = p.rootMultiplicity a + q.rootMultiplicity b - n
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-covariance} (translation).}\\
+\statusdone{both declarations, over any field of characteristic zero, with
+\lean{Polynomial.rootMultiplicity_taylor} as the bridge between multiplicities at $a+b$ and
+trailing degrees --- proved in this file until \file{records/20260917_053415}, and now in
+Milestone~\ms{ms:tomathlib}, being a fact about \lean{taylor} and nothing
+else}{records/20260914_150828}
+\end{milestone}
+
+The first draft planned to obtain part~(i) from the paper's own Theorem~6.1: with zero
+velocities $u=v=0$ the expansion~(72) reads $h_0(a+b+y)=\ctan\,y^{r}+O(y^{r+1})$ with
+$\ctan\ne0$ and $r=m+k-n$ (\cref{ssec:tangent-identity}). That derivation is still correct and
+is a consistency check for Milestone~\ms{ms:thm61-identity}, but it is no longer on the critical
+path: the direct proof above is a few dozen lines, and the subproject uses part~(i) at the very
+end of its proof of part~(ii) (\cref{ssec:fujie-doubleroot}), which is why part~(i) was proved
+first, and in the main library rather than under \file{Fujie/}, so that it is available to both.
+The interface of \cref{ssec:fujie-interface} is part~(ii) only.

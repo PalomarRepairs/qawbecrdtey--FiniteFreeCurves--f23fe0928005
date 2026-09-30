@@ -1,0 +1,16 @@
+\section{The degree argument}\label{sec:hv-reduction-degree}
+
+Let $h$ be a hyperbolic monic ternary form of degree $n$ and $f$ its dehomogenization. Hanselka's
+theorem gives a symmetric $M$ over $\R[x]$ with $\det(tI-M)=f$. To obtain a pencil we need more:
+the entries of $M$ must be \emph{linear} in $x$, so that $M=A_0+xA_1$. What we know about $f$ is
+that its coefficient of $t^m$ has degree at most $n-m$ in $x$ --- the trace of homogeneity. This
+section shows that these degree bounds force the entries of $M$ to be linear. It is Hanselka's
+Corollary~6.2 \cite{Han17}, proved in the library by a route of its own.
+
+Symmetry is essential. The matrix $\bigl(\begin{smallmatrix}0&x^2\\0&0\end{smallmatrix}\bigr)$
+has characteristic polynomial $t^2$, whose coefficients are constants and satisfy every degree
+bound one could ask for, yet it has an entry of degree $2$. A symmetric matrix cannot hide a large
+entry in this way, because its entries are controlled by its eigenvalues.
+
+\input{chapter-18/section-4/subsection-1}
+\input{chapter-18/section-4/subsection-2}

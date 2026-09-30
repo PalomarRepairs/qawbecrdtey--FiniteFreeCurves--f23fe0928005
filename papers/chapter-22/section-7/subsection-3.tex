@@ -1,0 +1,75 @@
+\subsection{Prescribed poles, holomorphy rings, and infinitely many places}\label{ssec:ff-rr-holomorphy}
+
+\begin{proposition}[A function with poles exactly on a given set]\label{prop:ff-rr-prescribed-poles}
+  For every finite set $S$ of places there is $u\in F$ that is regular exactly at the places outside
+  $S$.
+\end{proposition}
+
+\begin{proof}
+  This is \decl{FunctionField.exists_forall_mem_iff_notMem}. For $S$ empty take $u=1$. Otherwise let $N=2g+1$ and $D=\sum_{p\in S}N[p]$, of degree
+  $N\#S\ge2g$. By \cref{prop:ff-rr-full-order} some nonzero $u\in L(D)$ has $\ord_p(u)=-N<0$ at every
+  $p\in S$, and $u\in L(D)$ makes it regular elsewhere.
+\end{proof}
+
+Such functions identify the affine curves obtained by removing finitely many points. The ring of
+functions regular on a set of places is a classical object \cite[Section~3.2]{Sti09}.
+
+\begin{definition}[Holomorphy ring]\label{def:ff-rr-holomorphy}
+  For a set $U$ of places, the \term{holomorphy ring} $\mathcal O_U=\bigcap_{p\in U}\mathcal O_p$ is the
+  $k$-algebra of functions regular at every place of $U$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Holomorphy.lean}
+def holomorphyRing (U : Set (Place k F)) : Subalgebra k F where
+  carrier := {z | ∀ p ∈ U, z ∈ p}
+\end{leanexcerpt}
+
+\begin{theorem}[Holomorphy rings are charts]\label{thm:ff-rr-holomorphy}
+  \leavevmode
+  \begin{enumerate}
+    \item For $t$ transcendental with $F$ finite and separable over $k(t)$, the functions regular at
+      every place where $t$ is regular are exactly the elements of the chart $R_t$.
+    \item Let $k$ be algebraically closed of characteristic zero and $S$ a finite nonempty set of
+      places. Then $\mathcal O_{S^c}$, the ring of functions regular off $S$, equals $R_u$ for any $u$
+      with poles exactly at $S$; it is a Dedekind domain, finitely generated over $k$, not a field,
+      with fraction field $F$, and the places containing it are exactly the places outside $S$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) A place where $t$ is regular contains $R_t$ (\cref{prop:ff-rr-charts}(3)), so
+  $R_t\subseteq\mathcal O_U$ for $U=\{p: t\in\mathcal O_p\}$. Conversely, the places containing the
+  Dedekind domain $R_t$ are its localizations at primes, all in $U$, and $R_t$ is the intersection of
+  them (\decl{FunctionField.holomorphyRing_setOf_mem_eq_chart}).
+  (2) This is \decl{FunctionField.exists_holomorphyRing_compl_eq_chart}. Take $u$ from
+  \cref{prop:ff-rr-prescribed-poles}. It has a pole, so it is transcendental (\cref{prop:ff-rr-ord}(5)),
+  and in characteristic zero it is separating; the places where $u$ is regular are those outside $S$,
+  so (1) gives $\mathcal O_{S^c}=R_u$, and \cref{prop:ff-rr-charts} gives the rest
+  (\decl{FunctionField.isDedekindDomain_holomorphyRing_compl},
+  \decl{FunctionField.finiteType_holomorphyRing_compl},
+  \decl{FunctionField.holomorphyRing_compl_le_toSubalgebra_iff}). It is not a field: $u$ lies in it,
+  but $u^{-1}$ does not, as $u$ has a zero outside $S$
+  (\decl{FunctionField.not_isField_holomorphyRing_compl}).
+\end{proof}
+
+In \cref{ch:ff-curve} these rings are the coordinate rings of the affine pieces of the curve: for a
+section $s$ of a divisor $A$ with support $S$, the functions regular where $s$ does not vanish.
+
+\begin{proposition}[Infinitely many places]\label{prop:ff-rr-infinite}
+  In characteristic zero, a function field of one variable has infinitely many places.
+\end{proposition}
+
+\begin{proof}
+  Let $t$ be a separating element. For each $a\in k$ the element $t-a$ is transcendental, so it has a
+  zero $p_a$ (\cref{cor:ff-rr-constants}). If $p_a=p_b$ with $a\neq b$, then $(t-b)-(t-a)=a-b$ would
+  have positive order at $p_a$ by the ultrametric inequality, but it is a nonzero constant, of order
+  $0$. So $a\mapsto p_a$ is injective, and $k$, of characteristic zero, is infinite
+  (\decl{FunctionField.Place.instInfinite}).
+\end{proof}
+
+\begin{example}[Removing two points from the projective line]\label{ex:ff-rr-holomorphy}
+  In $k(x)$ let $S=\{p_0,p_\infty\}$. The function $u=x+x^{-1}$ has simple poles exactly at $p_0$ and
+  $p_\infty$, so \cref{thm:ff-rr-holomorphy} gives $\mathcal O_{S^c}=R_u=k[x,x^{-1}]$, the ring of
+  \cref{ex:ff-rr-affine}: the functions regular away from $0$ and $\infty$ are the Laurent
+  polynomials.
+\end{example}

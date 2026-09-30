@@ -1,65 +1,113 @@
-\subsection{Proposition 4.1: equality in the weighted score contraction}\label{ssec:eq-prop41}
+\subsection{The Hermite polynomials}\label{ssec:hermite-heat-poly}
 
-\begin{proposition}[Paper Proposition 4.1]\label{prop:weighted-eq}
-Let $a,b>0$ and let $\alpha,\beta$ be simple. Equality holds in \eqref{eq:38} if and only if, up
-to independent translations,
+\begin{definition}[Hermite polynomials; \paper{eq.~(5)}]\label{def:hermite-poly}
+For $n\in\N$ and $\tau\in K$, the \term{Hermite polynomial} with parameter $\tau$ is the image of
+$x^n$ under the heat operator of index $n$,
 \[
-  P_{\alpha}=H_{n,\tau_{\alpha}},\qquad P_{\beta}=H_{n,\tau_{\beta}},\qquad
-  \frac{\tau_{\alpha}}a=\frac{\tau_{\beta}}b .
+  H_{n,\tau}=e^{-(\tau/2)\partial^2}x^n .
 \]
+The \term{probabilists' Hermite polynomial} is $\He_n=H_{n,1}$, and the \term{unit-variance
+Hermite polynomial} of degree $n\ge2$ is $\check H_n=H_{n,1/(n-1)}$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+noncomputable def heatPoly (n : ℕ) (τ : K) : K[X] := heatOp n τ (X ^ n)
+\end{leanexcerpt}
+
+Since $\partial^{2k}x^n=\frac{n!}{(n-2k)!}x^{n-2k}$ for $2k\le n$ and $0$ otherwise, the
+definition is the explicit formula
+\[
+  H_{n,\tau}=\sum_{0\le k\le n/2}\Bigl(-\frac\tau2\Bigr)^k\frac{n!}{k!\,(n-2k)!}\,x^{n-2k},
+\]
+from which the first few are
+\[
+\begin{gathered}
+  H_{0,\tau}=1,\qquad H_{1,\tau}=x,\qquad H_{2,\tau}=x^2-\tau,\qquad H_{3,\tau}=x^3-3\tau x,\\
+  H_{4,\tau}=x^4-6\tau x^2+3\tau^2,\qquad H_{5,\tau}=x^5-10\tau x^3+15\tau^2x .
+\end{gathered}
+\]
+At $\tau=1$ these are the familiar $\He_2=x^2-1$, $\He_3=x^3-3x$, $\He_4=x^4-6x^2+3$. The
+polynomial $x^3-x$ of \cref{ex:hermite-heatop-cubic} (and of \cref{sec:score-def}) is $H_{3,1/3}$, and its
+roots $(-1,0,1)$ have variance $\frac23=(3-1)\cdot\frac13$, a first instance of
+\cref{prop:hermite-moments}. Note that $H_{n,\tau}$ is a polynomial in $\tau$ as well as in $x$.
+
+\begin{proposition}[Recursion, Appell property, differential equation]\label{prop:hermite-identities}
+For all $n\in\N$ and $\tau\in K$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $H_{n,\tau}$ is monic of degree $n$, $H_{n,0}=x^n$, $H_{0,\tau}=1$, and in $H_{n+2,\tau}$
+    the coefficient of $x^{n+1}$ is $0$ and that of $x^n$ is $-\tau\frac{(n+2)(n+1)}2$;
+  \item $H_{n+1,\tau}=x\,H_{n,\tau}-\tau\,H_{n,\tau}'$;
+  \item $H_{n+1,\tau}'=(n+1)\,H_{n,\tau}$, and more generally
+    $H_{n,\tau}^{(m)}=(n)_m\,H_{n-m,\tau}$ with $(n)_m=n(n-1)\cdots(n-m+1)$ (both sides are $0$
+    for $m>n$);
+  \item $\tau\,H_{n,\tau}''-x\,H_{n,\tau}'+n\,H_{n,\tau}=0$.
+\end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Assume equality. With $w=a\score(\alpha)\oplus b\score(\beta)\in\Vsp$, score transport says
-equality in \eqref{eq:38} is $\norm{Jw}=\norm w$, so \cref{cor:unit-direction} gives a scalar
-$\rho$ with
-\begin{equation}\label{eq:50}
-  a\,\score(\alpha)=\rho\,\cen\alpha,\qquad b\,\score(\beta)=\rho\,\cen\beta .
-\end{equation}
-Pairing the first equation with $\cen\alpha$ and using \cref{lem:radial} gives
-$a\binom n2=\rho\norm{\cen\alpha}^2$, so $\rho>0$; put $c_{\alpha}=\rho/a>0$ and
-$c_{\beta}=\rho/b>0$. Both scores are then radial, so \cref{ssec:eq-hermite} makes $\alpha$ and
-$\beta$ Hermite root vectors of parameters $\tau_{\alpha}=(2c_{\alpha})^{-1}=a/(2\rho)$ and
-$\tau_{\beta}=b/(2\rho)$, and $\tau_{\alpha}/a=1/(2\rho)=\tau_{\beta}/b$.
+(a) By \cref{lem:hermite-heatop-props}(c), $H_{n,\tau}=e^{-(\tau/2)\partial^2}x^n$ has the degree and
+the leading coefficient of $x^n$; by (a) of the lemma, $H_{n,0}=x^n$; and
+$H_{0,\tau}=e^{-(\tau/2)\partial^2}(1)=1$. The two coefficients are read off the explicit formula:
+only the powers $x^{n+2-2k}$ occur, and the term $k=1$ is
+$-\frac\tau2(n+2)(n+1)x^n$.
 
-Conversely, if $\tau_{\alpha}/a=\tau_{\beta}/b$, put $\rho=a/(2\tau_{\alpha})=b/(2\tau_{\beta})$.
-The radial score identity gives $a\score(\alpha)\oplus b\score(\beta)=\rho(\cen\alpha\oplus\cen\beta)$,
-which \cref{cor:unit-direction} says is norm-preserving; with score transport this is equality
-in \eqref{eq:38}.
+(b) We have $x^{n+1}=x\cdot x^n$ with $\deg x^n=n\le2n$, and $x^{n+1}$ has degree
+$n+1\le2n+1$, so the heat operators of indices $n+1$ and $n$ agree on it, and we may use the one
+of index $n$. The commutator \cref{lem:hermite-heatop-props}(d) gives
+\[
+  H_{n+1,\tau}=e^{-(\tau/2)\partial^2}(x\cdot x^n)
+  =x\,e^{-(\tau/2)\partial^2}x^n-\tau\,\partial\,e^{-(\tau/2)\partial^2}x^n
+  =x\,H_{n,\tau}-\tau\,H_{n,\tau}' .
+\]
+
+(c) The heat operator commutes with $\partial$, so
+$H_{n+1,\tau}'=e^{-(\tau/2)\partial^2}(\partial x^{n+1})=(n+1)\,e^{-(\tau/2)\partial^2}x^n=(n+1)H_{n,\tau}$,
+the truncation index ($n+1$ here, $n$ in $H_{n,\tau}$) being irrelevant on $x^n$. The general formula follows by induction on $m$.
+
+(d) For $n=0$ all terms vanish. For $n=m+1$, write $H=H_{m,\tau}$. By (c) and (b),
+$H_{m+1,\tau}'=(m+1)H$ and $H_{m+1,\tau}''=(m+1)H'$, so
+\[
+  \tau(m+1)H'-x(m+1)H+(m+1)\bigl(xH-\tau H'\bigr)=0 .
+\]
 \end{proof}
 
-\begin{milestone}[label=ms:prop41]{Proposition 4.1}{FiniteFreeCurves/Equality/WeightedScore.lean}
-\begin{lstlisting}
-/-- Paper eq. (50)–(51): if `a s(α) = ρ α°` with `a > 0`, then `ρ > 0`. -/
-theorem pos_of_smul_score_eq_smul_balance {a ρ : ℝ} (ha : 0 < a) (hn : 2 ≤ n)
-    (hα : Function.Injective α) (h : a • score α = ρ • Fintype.balance α) : 0 < ρ
+The library's statements are
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+theorem heatPoly_succ (n : ℕ) (τ : K) :
+    heatPoly (n + 1) τ = X * heatPoly n τ - τ • derivative (heatPoly n τ) := by
+-- ⋯
+theorem derivative_heatPoly (n : ℕ) (τ : K) :
+    derivative (heatPoly (n + 1) τ) = ((n : K) + 1) • heatPoly n τ := by
+-- ⋯
+theorem heatPoly_ode (n : ℕ) (τ : K) :
+    τ • derivative (derivative (heatPoly n τ)) - X * derivative (heatPoly n τ) +
+      (n : K) • heatPoly n τ = 0 := by
+\end{leanexcerpt}
+together with \decl{heatPoly_monic}, \decl{natDegree_heatPoly}, \decl{heatPoly_zero_right},
+\decl{heatPoly_zero_left}, the two coefficients \decl{coeff_heatPoly_succ} and
+\decl{coeff_heatPoly_add_two}, and the iterated Appell property
+\decl{iterate_derivative_heatPoly}, in which $(n)_m$ is Mathlib's \decl{Nat.descFactorial}.
+Scalars act on polynomials by \lean{•}; for example \lean{τ • derivative (heatPoly n τ)} is
+$\tau H_{n,\tau}'$.
 
-/-- Paper Proposition 4.1. -/
-theorem weighted_score_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
-    (hβ : Function.Injective β) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    (a + b) ^ 2 * ∑ i, score (rootMap α β) i ^ 2 =
-        a ^ 2 * ∑ i, score α i ^ 2 + b ^ 2 * ∑ i, score β i ^ 2 ↔
-      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb ∧
-        τa / a = τb / b
-\end{lstlisting}
-\deps{Milestones~\ms{ms:hermite-vector}, \ms{ms:transport}, \ms{ms:cor13}.}\\
-\statusdone{all of it, and unconditional since \file{records/20260921_131407} (H6): the
-geometric input \lean{sum_sq_jacobian_eq_iff} (\ms{ms:cor13}) now rests on the Hermitian
-Helton--Vinnikov theorem, which is proved}{records/20260921_003521}
-\end{milestone}
+The three identities (b)--(d) are the classical ones for $\He_n$, with $1$ replaced by $\tau$.
+The recursion (b) says that the $H_{n,\tau}$ are obtained from $1$ by repeatedly applying
+$x-\tau\partial$, and it is the key to their real roots (\cref{sec:hermite-roots}). The Appell
+property (c) says that the family is closed under differentiation, as the family $(x^n)$ is.
+The differential equation (d) is the most useful of the three, because it characterizes
+$H_{n,\tau}$, as we show next.
 
-\begin{leannote}
-The Lean proof is short because both halves of the translation are already available: the
-geometric input is \lean{sum_sq_jacobian_eq_iff} and the analytic one is
-\cref{ssec:eq-hermite}. What it does itself is the bookkeeping between the two. Score transport
-(\lean{jacobian_score}) rewrites the Jacobian of the weighted score vector as
-$(a+b)\score(\gamma)$, which turns the norm equality of \cref{cor:unit-direction} into the
-displayed equality of squared score norms, and the membership $w\in\Vsp$ is
-\lean{score_mem_separatelyCentered}.
-
-\lean{pos_of_smul_score_eq_smul_balance} is stated separately because it is the only part of the
-argument that is unconditional, and because it is where $n\ge2$ is used: it needs
-$\binom n2>0$ and $\cen\alpha\ne0$ (\lean{balance_ne_zero_of_injective}). This is the sole
-hypothesis on $n$ in \cref{ssec:eq-prop41,ssec:eq-stam}, and it is genuine --- in degree
-$n\le1$ every root vector is a Hermite root vector, and both sides of the equality are $0$.
-\end{leannote}
+\begin{departure}[label=dep:hermite-definition]{Hermite polynomials from the heat operator}
+The paper defines $H_{n,\tau}$ for $\tau>0$ by two expressions, $e^{-(\tau/2)\partial^2}x^n$
+and $\tau^{n/2}\He_n(x/\sqrt\tau)$, where $\He_n$ is the monic solution of
+$\He_n''-x\He_n'+n\He_n=0$. The library takes the first expression as the definition, for
+\emph{every} parameter $\tau$ in any field of characteristic zero, and proves the second
+(\cref{cor:hermite-sqrt}). The reasons are mathematical. The heat-operator form involves no
+square root, so $H_{n,\tau}$ is a polynomial in $\tau$ and every identity holds for all $\tau$:
+at $\tau=0$ it gives $x^n$, and negative $\tau$ is allowed (the roots are then no longer real,
+\cref{ex:hermite-negative}). Convolution with $H_{n,\sigma}$ is then literally the heat operator
+(\cref{prop:hermite-conv}), which is how the semigroup law and the heat flow are proved. And
+there is no separate definition of $\He_n$: Mathlib already has the probabilists' Hermite
+polynomial, \decl{Polynomial.hermite}, and the library proves that it \emph{is} $H_{n,1}$
+(\cref{cor:hermite-mathlib}).
+\end{departure}

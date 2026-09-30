@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The real roots of the heat polynomials and their statistics
 
-Book §4.3.3, paper eq. (26)–(27). For `τ > 0` the heat polynomial `H_{n,τ}` of
+Paper eq. (26)–(27) (book, ch. 8). For `τ > 0` the heat polynomial `H_{n,τ}` of
 `Score/Hermite.lean` has `n` distinct real roots, and the sorted root vector `h` of `H_{n,τ}`
 has mean `0`, variance `(n - 1) τ`, the *radial score* `s(h) = h / (2τ)`, and Fisher
 information `1 / ((n - 1) τ)`. This file is the point where the algebra of `Score/Hermite.lean`,
@@ -154,8 +154,7 @@ theorem simpleRooted_heatPoly_succ {τ : ℝ} (hτ : 0 < τ) (hn : 1 ≤ n)
   rw [natDegree_heatPoly]
   lia
 
-/-- Book §4.3.3 (2), paper eq. (26): for `τ > 0` the heat polynomial `H_{n,τ}` has `n` distinct
-real roots. -/
+/-- Paper eq. (26): for `τ > 0` the heat polynomial `H_{n,τ}` has `n` distinct real roots. -/
 theorem simpleRooted_heatPoly {τ : ℝ} (hτ : 0 < τ) : SimpleRooted (heatPoly n τ) := by
   induction n with
   | zero =>
@@ -265,12 +264,12 @@ theorem sum_sq_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) :
     push_cast
     linarith
 
-/-- Book §4.3.3 (2): the roots of `H_{n,τ}` have mean `0`. -/
+/-- The roots of `H_{n,τ}` have mean `0`. -/
 theorem expect_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) :
     𝔼 i, sortedRoots n (heatPoly n τ) i = 0 := by
   rw [Fintype.expect_eq_sum_div_card, sum_sortedRoots_heatPoly hτ, zero_div]
 
-/-- Book §4.3.3 (2), paper eq. (26): the roots of `H_{n,τ}` have variance `(n - 1) τ`. -/
+/-- Paper eq. (26): the roots of `H_{n,τ}` have variance `(n - 1) τ`. -/
 theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) (hn : 1 ≤ n) :
     variance (sortedRoots n (heatPoly n τ)) = ((n : ℝ) - 1) * τ := by
   rw [variance_eq_sum_sq_div_sub_sq, expect_sortedRoots_heatPoly hτ, sum_sq_sortedRoots_heatPoly hτ]
@@ -280,7 +279,7 @@ theorem variance_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 ≤ τ) (hn : 1 ≤ n)
 
 /-! ### The radial score -/
 
-/-- Book §4.3.3 (3), paper eq. (27): the score of the roots of `H_{n,τ}` is radial,
+/-- Paper eq. (27): the score of the roots of `H_{n,τ}` is radial,
 `s(h) = h / (2τ)`. The Hermite equation at a root `hᵢ` reads `τ H''(hᵢ) = hᵢ H'(hᵢ)`. -/
 theorem score_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
     score (sortedRoots n (heatPoly n τ)) = (2 * τ)⁻¹ • sortedRoots n (heatPoly n τ) := by
@@ -298,7 +297,7 @@ theorem score_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
   field_simp
   linear_combination hode
 
-/-- Book §4.3.3 (4): the Fisher information of `H_{n,τ}` is `1 / ((n - 1) τ)`; in particular
+/-- The Fisher information of `H_{n,τ}` is `1 / ((n - 1) τ)`; in particular
 the unit-variance Hermite polynomial `H_{n,1/(n-1)}` has Fisher information `1`. -/
 theorem fisherInfo_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 2 ≤ n) :
     fisherInfo (sortedRoots n (heatPoly n τ)) = 1 / (((n : ℝ) - 1) * τ) := by

@@ -1,0 +1,99 @@
+\subsection{Discharging the assumption}\label{ssec:hv-discharge}
+
+The assumption was discharged in stages, and it is gone. Since \file{records/20260917_160239}
+it was no longer \lean{heltonVinnikov} but Hanselka's theorem (Milestone~\ms{ms:hv-hanselka});
+since \file{records/20260917_180012} no longer that either, but Hanselka's Theorem 4.1, which
+the same milestone box holds and which was then the only \lean{sorry} in the package; since
+\file{records/20260922_013530} that theorem was stated in its geometric form, the divisibility
+of the Jacobian, with the class-group form proved from it (\lean{classGroup_exists_pow_eq}
+then, \lean{ClassGroup.exists_pow_eq_of_isAlgClosed} in \file{ToMathlib/} now); and
+since G6 of the same record the geometric form is the theorem
+\lean{FunctionField.isPicZeroDivisible} (\cref{ssec:outlook-hv}). The consumers were never
+touched: the discharge replaced proofs, not statements.
+
+While it stood, the assumption reached, since \file{records/20260921_131407} (H6), \emph{two
+declarations of the whole library}, \lean{exists_symm_pencil} and its packaging
+\lean{exists_represents_and_eigenbasis}, and nothing else. Those two are the paper's own
+eq.~(9), the assertion that the real symmetric pencil exists; everything \emph{deduced} from a
+pencil was unconditional already, because the deduction needs only a \emph{Hermitian} pencil
+and the Hermitian Helton--Vinnikov theorem (\lean{heltonVinnikovHermitian},
+\cref{ssec:hv-hermitian}) is proved. In particular \lean{defect_nonneg} and
+\lean{defect_eq_zero_iff}, and with them the four declarations of \cref{ssec:defect-stam},
+\ms{ms:cor13}, every inequality and equality case of \cref{ch:equality} and the four
+\lean{optimalDirection} theorems of \cref{ch:geometry}, rested on nothing. So when Theorem 4.1
+was replaced by a proof, the only status lines that changed were those of
+Milestone~\ms{ms:defect} and of \cref{ch:hv} itself, and \lean{#print axioms} now reports the
+same three axioms for every declaration of the library.
+
+How much of \cref{ch:defect} rested on the assumption was therefore very small, and
+\lean{#print axioms} said exactly which part. Everything that takes a determinantal
+representation as a \emph{hypothesis} was unconditional from the start --- the defect identity
+\lean{defect_eq_offDiagEnergy} itself, its two ingredients \lean{diag_eq_jacobian} and
+\lean{trace_mul_self_eq_of_represents}, both halves of the splitting criterion in the form that
+names a representation, and Example~3.1, whose pencil is written down by hand --- and so, since
+H6, was everything that only needs \emph{a} pencil.
+
+\paragraph{No easy-cases milestone.} The first draft of this chapter scheduled a
+\file{HeltonVinnikov/Easy.lean} with the split case and the case $n=2$, on the model of
+\file{Walsh/Easy.lean} and \file{Fujie/Easy.lean}, so that the interface could be exercised on
+examples while the general proof was built. It is dropped, by the user's decision
+(\file{records/20260917_160239}), and unlike the Walsh and Fujie ones it is dropped rather than
+postponed, because after \cref{ssec:hv-reduction} neither half of it is in the right place any
+more.
+\begin{itemize}[leftmargin=2em]
+\item \emph{The split case is not about this theorem.} ``A split form has a diagonal
+  representation'' is
+  \[
+    y\operatorname{diag}(\gamma)+t\operatorname{diag}(z)=\operatorname{diag}(y\gamma+tz),
+    \qquad \det\big(xI-\operatorname{diag}(c)\big)=\prod_i(x-c_i)=P_c ,
+  \]
+  i.e.\ Mathlib's \lean{Matrix.charpoly_diagonal} against the definition of
+  \lean{SplitsIntoLines}, with no hyperbolicity, no homogeneity and no Hanselka in it. Both
+  predicates live in \file{Curve/TernaryForm.lean} (Milestone~\ms{ms:ternary}), so the lemma
+  belongs there, and its consumer is the splitting criterion of \cref{ch:defect}: it is listed
+  in Milestone~\ms{ms:defect-split} as \lean{represents_diagonal_of_splitsIntoLines}. Putting it
+  in the subproject would have made \cref{ch:defect} depend on \file{HeltonVinnikov/} for a fact
+  about diagonal matrices.
+\item \emph{The $n=2$ case has lost its purpose.} It was scheduled as a test of the interface,
+  and the interface is now tested by the proof of \lean{heltonVinnikov} itself, which runs the
+  whole reduction end to end. What a separate degree-two proof would still buy is an
+  \emph{unconditional} instance of the theorem --- one that does not go through
+  Milestone~\ms{ms:hv-hanselka} --- which was worth having only if some later chapter wanted a
+  sorry-free example. Example~3.1 was the natural candidate and it turned out not to need one:
+  \lean{represents_quadratic} (Milestone~\ms{ms:defect-example}) exhibits the pencil of
+  eq.~(36) explicitly and is sorry-free without any degree-two case of the theorem. The route
+  is nevertheless recorded here so that it need not be found again. With
+  $\operatorname{tr}(yA+tB)=-c_1(y,t)$ and $\det(yA+tB)=c_0(y,t)$, writing $yA+tB$ as
+  $\begin{psmallmatrix}p&q\\q&r\end{psmallmatrix}$ makes the discriminant
+  $(p-r)^2+(2q)^2=c_1^2-4c_0$; hyperbolicity says exactly that the binary quadratic form
+  $c_1^2-4c_0$ is positive semidefinite, hence a sum of two squares of linear forms, and that
+  is the choice of $p-r$ and $2q$, so of $A$ and $B$.
+\end{itemize}
+The remaining chain is therefore \cref{ssec:hv-chain} unchanged. Its first link,
+Milestone~\ms{ms:hv-irreducible}, is done, and so are Sylvester's theorem,
+Milestone~\ms{ms:hv-sylvester}, Bender's lemma on the scaled trace form,
+Milestone~\ms{ms:hv-codifferent}, and the Harder--Djokovi\'c theorem,
+Milestone~\ms{ms:hv-harder} (all four \file{records/20260917_180012}). The same record's fifth,
+sixth and seventh parts supply what the first of the two blocked milestones was blocked on:
+Hensel's factorization lemma, Milestone~\ms{ms:hv-hensel}; the Newton--Puiseux theorem, over
+power series as Milestone~\ms{ms:hv-puiseux} and over Laurent series as
+Milestone~\ms{ms:hv-laurent}; the classification of the finite extensions of $K((x))$ for $K$
+algebraically closed, Milestone~\ms{ms:hv-ramified}; and, in the same record's eighth part,
+Hanselka's Lemma 3.4, Milestone~\ms{ms:hv-realsplit}, which is where that classification was
+headed --- over $\R$ the rescalings prove the lemma directly, so the descent of the
+classification from $\C((x))$ to $\R((x))$ is not needed and is not done. The ninth part adds
+Hanselka's Lemma 3.3, Milestone~\ms{ms:hv-laurentsplit}: a real rooted family splits over
+$\R((x))$ itself, by the trace form rather than by his preordering. The tenth adds his
+Corollary 3.5, Milestone~\ms{ms:hv-unramified}: no real prime divides the different. That one
+had been called blocked on the decomposition $L\otimes_KK_v\cong\prod_wL_w$ of a finite
+extension over a completion, which Mathlib does not have; it is not, because the splitting
+provides the $n$ embeddings of $L$ into $\R((x-a))$ directly, and they carry the argument. The
+eleventh part is Milestone~\ms{ms:hv-classgroup}, his Corollary 4.2, \emph{from} his Theorem 4.1
+as an explicit hypothesis: the divisibility of the class group of the complexified curve was
+the one input of the chain that Mathlib could not support, and it was then the only one. The
+twelfth is the assembly, Milestone~\ms{ms:hv-main}, which carries that hypothesis to
+\cref{thm:hanselka} and so to the theorem of this chapter. The chain was therefore complete,
+and Theorem 4.1 in its geometric form --- the divisibility of the Jacobian of a curve over an
+algebraically closed field of characteristic zero --- was the package's only \lean{sorry},
+until \file{records/20260922_013530} proved it as \lean{FunctionField.isPicZeroDivisible}
+(\cref{ssec:outlook-hv}).

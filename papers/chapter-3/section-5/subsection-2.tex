@@ -1,0 +1,137 @@
+\subsection{All roots at once}\label{ssec:poly-all-roots}
+
+When the degree does not drop, the continued roots of a simple-rooted polynomial account for all
+roots of the nearby polynomials, and they stay in increasing order. This gives the theorem the rest
+of the book uses.
+
+\begin{theorem}[Smooth dependence of simple roots]\label{thm:poly-smooth-roots}
+Let $E$ be a real Banach space, $P\colon E\to\R[x]$, $y_0\in E$, and $k\ne0$ a smoothness class
+($k\in\{1,2,\dots,\infty,\omega\}$). Assume:
+\begin{enumerate}[label=(\roman*)]
+\item every coefficient $y\mapsto[x^m]P_y$ is $C^k$ at $y_0$;
+\item $\deg P_y=n$ for \emph{every} $y\in E$;
+\item $P_{y_0}$ is simple-rooted.
+\end{enumerate}
+Write $\gamma=\lambda(P_{y_0})$, so that $\gamma_1<\dots<\gamma_n$ are the roots of $P_{y_0}$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $P_y$ is simple-rooted for every $y$ in a neighborhood of $y_0$;
+\item the sorted root vector $y\mapsto\lambda(P_y)\in\R^n$ is $C^k$ at $y_0$ (analytic if
+  $k=\omega$);
+\item its derivative at $y_0$ is given coordinatewise by
+  \[
+    D\lambda_i(P_y)\big|_{y=y_0}=-\frac{D_y\bigl[P_y(\gamma_i)\bigr](y_0)}{P_{y_0}'(\gamma_i)};
+  \]
+\item in particular, for a one-parameter family $t\mapsto P_t$ ($E=\R$),
+  \[
+    \frac{d}{dt}\lambda_i(P_t)\Big|_{t=t_0}=-\frac{\partial_t\bigl[P_t(\gamma_i)\bigr]_{t=t_0}}{P_{t_0}'(\gamma_i)} .
+  \]
+\end{enumerate}
+\end{theorem}
+
+In the library, (a) is \decl{eventually_simpleRooted}, (b) is \decl{contDiffAt_sortedRoots}, (c)
+is \decl{hasFDerivAt_sortedRoots} and (d) is \decl{hasDerivAt_sortedRoots}; all four are read off
+\decl{exists_sortedRoots_eventually_eq}, which provides the local root functions themselves.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/SmoothRoots.lean}
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  {n : ℕ} {P : E → ℝ[X]} {y₀ : E} {k : ℕ∞ω}
+-- ⋯
+theorem contDiffAt_sortedRoots (hk : k ≠ 0)
+    (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀)
+    (hdeg : ∀ y, (P y).natDegree = n) (h₀ : SimpleRooted (P y₀)) :
+    ContDiffAt ℝ k (fun y ↦ sortedRoots n (P y)) y₀ := by
+-- ⋯
+theorem hasDerivAt_sortedRoots {P : ℝ → ℝ[X]} {t₀ : ℝ} (hk : k ≠ 0)
+    (hcoeff : ∀ m, ContDiffAt ℝ k (fun t ↦ (P t).coeff m) t₀)
+    (hdeg : ∀ t, (P t).natDegree = n) (h₀ : SimpleRooted (P t₀)) :
+    HasDerivAt (fun t ↦ sortedRoots n (P t))
+      (fun i ↦ -((derivative (P t₀)).eval (sortedRoots n (P t₀) i))⁻¹ *
+        deriv (fun t ↦ (P t).eval (sortedRoots n (P t₀) i)) t₀) t₀ := by
+\end{leanexcerpt}
+
+The three hypotheses \lean{hcoeff}, \lean{hdeg}, \lean{h₀} are (i)--(iii), and \lean{hk} is
+$k\ne0$. In the second statement the family is re-declared with the parameter space $\R$, and
+\lean{deriv} is the ordinary derivative of a function of one real variable. The derivative of the
+vector-valued function $t\mapsto\lambda(P_t)$ is the vector of the derivatives of its coordinates,
+written as the function \lean{fun i ↦ …} of the index.
+
+\begin{proof}
+The Lean proof of \decl{exists_sortedRoots_eventually_eq} proceeds in five steps.
+
+\emph{Step 1: the roots at $y_0$.} Since $P_{y_0}$ is simple-rooted of degree $n$, $\gamma$ is
+strictly increasing (\cref{thm:poly-dictionary}) and its coordinates are the $n$ roots of $P_{y_0}$.
+
+\emph{Step 2: they are simple.} By \cref{prop:poly-simple}(d), $P_{y_0}'(\gamma_i)\ne0$ for every
+$i$. (By \cref{thm:poly-dictionary,lem:poly-derivative-rootpoly}, the value is
+$\operatorname{lc}(P_{y_0})\prod_{j\ne i}(\gamma_i-\gamma_j)$; for a monic family the denominators
+in (c) and (d) are the products $\prod_{j\ne i}(\gamma_i-\gamma_j)$.)
+
+\emph{Step 3: continue each root.} \Cref{prop:poly-one-root}, with $d=n$ by (ii), gives for each
+$i$ a function $\psi_i$, $C^k$ at $y_0$, with $\psi_i(y_0)=\gamma_i$, the derivative in (c), and
+$P_y(\psi_i(y))=0$ for $y$ near $y_0$.
+
+\emph{Step 4: the order persists.} Each $\psi_i$ is continuous at $y_0$ and
+$\psi_1(y_0)<\dots<\psi_n(y_0)$. Strict inequalities between finitely many continuous functions
+persist on a neighborhood, so $\psi_1(y)<\dots<\psi_n(y)$ for all $y$ near $y_0$.
+
+\emph{Step 5: count.} For such $y$, the multiset $\{\psi_1(y),\dots,\psi_n(y)\}$ has no repetitions
+and consists of roots of $P_y$, so it is contained in $\operatorname{roots}(P_y)$; it has $n$
+elements, and $\operatorname{roots}(P_y)$ has at most $\deg P_y=n$, by (ii). So the two multisets
+are equal. Hence $P_y$ has $n=\deg P_y$ roots, pairwise distinct, so it is simple-rooted, which is
+(a); and since $(\psi_i(y))_i$ is strictly increasing with multiset of coordinates $\operatorname{roots}(P_y)$,
+\cref{lem:poly-sorted-basic}(c) gives $\lambda(P_y)=(\psi_1(y),\dots,\psi_n(y))$.
+
+Thus $y\mapsto\lambda(P_y)$ agrees on a neighborhood of $y_0$ with $y\mapsto(\psi_i(y))_i$, which
+is $C^k$ at $y_0$ with the derivative in (c). Smoothness at a point and the derivative at a point
+depend only on the values near that point (\lean{ContDiffAt.congr_of_eventuallyEq},
+\lean{HasFDerivAt.congr_of_eventuallyEq}), which proves (b) and (c); (d) is the case $E=\R$.
+\end{proof}
+
+Step 5 is where (ii) is used, and it cannot be weakened to $\deg P_{y_0}=n$. For the family
+$P_y=yx^2+x-1$ of \cref{ssec:poly-one-root}, take $n=1$: $P_0=x-1$ is simple-rooted of degree $1$,
+but for small $y>0$ the sorted root vector of length $1$ is the \emph{smaller} root
+$\approx-1/y$, so $y\mapsto\lambda(P_y)$ is not even continuous at $0$. The root continued by
+\cref{prop:poly-one-root} is still there; it is just no longer the first one. The families to
+which the library applies the theorem --- the convolutions $P_\alpha\ffc P_\beta$ and the heat
+flow --- are monic of degree $n$ for every value of the parameter, so (ii) costs nothing there.
+
+\begin{example}[Moving roots of a cubic]\label{ex:poly-smooth-cubic}
+Consider $P_t=x^3-3x+t$, the family of \cref{ex:poly-cubic}. It is monic of degree $3$ for every
+$t$, its coefficients are polynomial (hence analytic) in $t$, and $P_0=x^3-3x$ is simple-rooted
+with $\lambda(P_0)=(-\sqrt3,0,\sqrt3)$. Here $\partial_tP_t=1$ and $P_0'(x)=3x^2-3$, so by
+\cref{thm:poly-smooth-roots}(d) the three roots move with velocities
+\[
+  \frac{d}{dt}\lambda_i(P_t)\Big|_{t=0}=-\frac{1}{3\gamma_i^2-3}
+  =\Bigl(-\frac16,\ \frac13,\ -\frac16\Bigr).
+\]
+The velocities sum to $0$, as they must: the coefficient of $x^2$ is $0$ for every $t$, so the sum
+of the roots is constant (\cref{prop:poly-vieta}). The middle root moves up and the top root moves
+down, and at $t=2$ they collide at $1$, where $P_2=(x-1)^2(x+2)$. There $P_2'(1)=0$, the formula
+breaks down, and the colliding roots behave like $1\pm\sqrt{(2-t)/3}$ to leading order, which is
+not differentiable at $t=2$. For $t>2$ the pair has left the real line.
+\end{example}
+
+\begin{departure}[label=dep:poly-smooth]{Smooth roots for an arbitrary family}
+The paper asserts the smoothness of the ordered roots for the family that defines the root map,
+$(\alpha,\beta)\mapsto P_\alpha\ffc P_\beta$, as a one-sentence consequence of the implicit
+function theorem \paper{Section~2}. The library proves it as a general theorem about an arbitrary
+family $P\colon E\to\R[x]$ over a real Banach space, with $C^k$ coefficients for any $k\ne0$,
+including $k=\omega$ (analyticity, the paper's word). The paper's standing ``monic of degree $n$''
+is replaced by the hypothesis that is actually needed, $\deg P_y=n$ for every $y$, which makes the
+count of Step~5 work. The continuation of a single root (\cref{prop:poly-one-root}) is a separate
+statement in \file{ToMathlib/}, since it mentions no notion of the library and is also used where
+the degree drops. The derivative is Mathlib's Fréchet derivative \lean{fderiv}; the Jacobian of the
+root map is defined as \lean{fderiv} of $\Omega$, and this theorem is what shows that it is the
+true derivative wherever the output is simple (\cref{thm:rootmap-smooth}).
+\end{departure}
+
+\paragraph{Where the theorem is used.}
+The theorem is applied in the rest of the book always with $k=\omega$, to families whose
+coefficients are polynomial in the parameters: to $(\alpha,\beta)\mapsto P_\alpha\ffc P_\beta$, to
+obtain the Jacobian of the root map (\cref{thm:rootmap-smooth}); to the heat flow of a root vector,
+to show that its roots move with the score as velocity (\cref{thm:hermite-flow-velocity}); to the
+characteristic polynomials of a matrix pencil, for the eigenvalue velocities
+(\cref{thm:curve-velocity}); to the motion of a single input root in the proof of strict
+contraction (\cref{thm:contraction-positive}); and to perturbations of Hermite polynomials in the
+coupling spectrum of the paper's Appendix~A (\cref{thm:outlook-coupling}). In each case the velocity
+formula (c) or (d) is the starting point of the computation.

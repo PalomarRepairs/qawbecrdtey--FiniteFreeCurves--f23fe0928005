@@ -1,0 +1,19 @@
+\section{Rigidity at the good point}\label{sec:ff-divisible-rigidity}
+
+This section contains the one computation of the chapter that is about the curve: a first-order
+deformation of the good point along the incidence, with the $d$-coordinates held fixed, moves
+nothing. It combines a local lemma about orders of vanishing (\cref{ssec:ff-divisible-local}),
+in which the multiplicity comes out as a factor, with the two Riemann--Roch conditions
+$\ell(B_0)=\ell(R_0)=1$ (\cref{ssec:ff-divisible-rigid}).
+
+Throughout, $A$ is a divisor of positive degree, $s\in L(A)$ is nonzero, and $O$ is the coordinate
+ring of the chart $D_+(s)$, whose $k$-points $x$ are the places $p_x$ where $s$ does not vanish
+(\cref{ssec:ff-divisible-vanishing}). For $b\in O$ nonzero, $b\in\mathfrak m_x^m$ exactly when
+$\ord_{p_x}b\ge m$ (\decl{FunctionField.mem_ker_pow_iff_le_ord}), and every element of $O$ has
+nonnegative order at $p_x$. In Lean $\ord_p0=0$ rather than $+\infty$, so ``$f$ vanishes to order at
+least $e$ at $p$'' is written as membership in the space
+$\{f: f=0\text{ or }\ord_pf\ge e\}$, which the library calls \lean{p.poleSpace (-e)} (functions with
+a pole of order at most $-e$).
+
+\input{chapter-24/section-5/subsection-1}
+\input{chapter-24/section-5/subsection-2}

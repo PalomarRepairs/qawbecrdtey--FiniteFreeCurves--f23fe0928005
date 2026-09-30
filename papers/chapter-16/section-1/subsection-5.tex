@@ -1,0 +1,61 @@
+\subsection{A reducible curve without real singular points}\label{ssec:geometry-reducible}
+
+\Cref{thm:geometry-main} is about \emph{real} singular points. The next example, the paper's
+Example~7.3, shows that this restriction matters: a direction outside $\Sigma_2$ can still give a
+reducible curve, whose components meet in non-real points.
+
+\begin{example}[A reducible curve without real singular points; \paper{Example 7.3}]\label{ex:geometry-reducible}
+Let $n=3$, $\alpha=\beta=u=(-1,0,1)$ and $v=0$. The moving inputs are $y\alpha+tu=(y+t)\alpha$ and
+$y\beta+tv=y\beta$, with root polynomials $x^3-(y+t)^2x$ and $x^3-y^2x$. By
+\eqref{eq:geometry-cubic-conv} with $q=x^3-Bx$, $q''=6x$, the convolution of two such odd cubics
+simply adds the coefficients: $(x^3-Ax)\ffc[3](x^3-Bx)=x^3-(A+B)x$. Hence
+\[
+  h_w(x,y,t)=x^3-\bigl((y+t)^2+y^2\bigr)x=x\,\bigl(x^2-(y+t)^2-y^2\bigr).
+\]
+\begin{itemize}
+  \item \emph{No real singular point.} For real $(y,t)\ne0$ the number $D=(y+t)^2+y^2$ is
+    positive, so the fiber $x^3-Dx$ has the three distinct roots $0,\pm\sqrt D$. Thus
+    $w\notin\Sigma_2$.
+  \item \emph{Reducible.} The curve is the union of the line $x=0$ and the conic
+    $x^2=(y+t)^2+y^2$. They meet where $x=0$ and $(y+t)^2+y^2=0$, that is $y+t=\pm iy$: at the
+    two non-real points $[0:1:-1\pm i]$. There $h_w=x\,g$ with $x=g=0$, so the gradient
+    $g\nabla x+x\nabla g$ vanishes: they are singular points of the complex curve, lying over the
+    non-real parameters $[1:-1\pm i]$.
+\end{itemize}
+So the complement of $\Sigma_2$ contains reducible curves and curves with complex singular
+points: $\Sigma_2$ sees only collisions over real parameters (\cref{fig:geometry-reducible}).
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.3cm, y=0.75cm, every node/.style={font=\small}]
+  \draw[->, gray!60] (-2.5,0)--(1.6,0) node[right, black] {$y$};
+  \draw[->, gray!60] (0,-2.9)--(0,3.1) node[above, black] {$x$};
+  \draw[thick, blue!70!black] (-2.4,0)--(1.4,0);
+  \draw[thick, red!70!black, smooth, samples=60, domain=-2.3:1.3]
+    plot ({\x},{sqrt((\x+1)*(\x+1)+(\x)*(\x))});
+  \draw[thick, red!70!black, smooth, samples=60, domain=-2.3:1.3]
+    plot ({\x},{-sqrt((\x+1)*(\x+1)+(\x)*(\x))});
+\end{tikzpicture}
+\caption{The real points of the curve of \cref{ex:geometry-reducible} in the chart $t=1$, with
+the parameter $y$ horizontal: the line $x=0$ (blue) and the conic $x^2=(y+1)^2+y^2$ (red), a
+hyperbola. Every vertical line meets the curve in three distinct points, and the two components
+meet only at the non-real points $y=-\frac12\pm\frac i2$, $x=0$.}
+\label{fig:geometry-reducible}
+\end{figure}
+
+The library proves the formula for $h_w$ and the absence of real singular points:
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Arrangement.lean}
+theorem curvePoly_example (y t : ℝ) :
+    curvePoly ![-1, 0, 1] ![-1, 0, 1] ![-1, 0, 1] 0 y t =
+      X * (X ^ 2 - C ((y + t) ^ 2 + y ^ 2)) := by
+-- ⋯
+theorem notMem_collisionLocus_example :
+    ((![-1, 0, 1] : Fin 3 → ℝ), (0 : Fin 3 → ℝ)) ∉ collisionLocus ![-1, 0, 1] ![-1, 0, 1] 2 := by
+\end{leanexcerpt}
+The first is computed by bilinearity from $x\ffc[3]x=0$ (\decl{conv_X_conv_X}; in the operator
+form of the convolution the coefficient of $x$ multiplies a second derivative, and $x''=0$). The
+second avoids square roots: a double root $x$ of $x^3-Dx$ satisfies $x^3=Dx$ and $3x^2=D$, so
+$x^3=\frac x2(3x^2-D)-\frac12(x^3-Dx)=0$, whence $x=0$ and $D=0$, which is impossible for
+$(y,t)\ne0$. The reducibility and the two complex intersection points are read off the
+factorization and are not stated in Lean.

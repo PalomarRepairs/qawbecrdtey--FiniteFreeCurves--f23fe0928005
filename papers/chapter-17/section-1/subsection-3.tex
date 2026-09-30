@@ -1,0 +1,164 @@
+\subsection{The optimal constant one half}\label{ssec:outlook-optimal}
+
+\begin{theorem}[Stability in degree three; \paper{eq.~(102)}]\label{thm:outlook-three}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item $1/2$ is a stability constant in degree three: for all simple $\alpha,\beta\in\R^3$ and all
+    $w\in\Vsp$,
+    \[
+      \norm w^2-\norm{Jw}^2\ \ge\ \frac12\cdot\frac{4V_pV_q}{(V_p+V_q)^2}\cdot\dist(w,\Lsplit)^2 .
+    \]
+  \item Consequently \cref{conj:outlook-stability} holds for $n=3$.
+  \item No constant larger than $1/2$ is a stability constant in degree three.
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Stability.lean}
+theorem isStabilityConstant_three : IsStabilityConstant 3 (1 / 2) :=
+-- ⋯
+theorem stabilityConjecture_three : StabilityConjecture 3 :=
+-- ⋯
+theorem le_half_of_isStabilityConstant_three {c : ℝ} (h : IsStabilityConstant 3 c) :
+    c ≤ 1 / 2 :=
+-- ⋯
+theorem isGreatest_isStabilityConstant_three :
+    IsGreatest {c : ℝ | IsStabilityConstant 3 c} (1 / 2) :=
+\end{leanexcerpt}
+
+Mathlib's \lean{IsGreatest s x} means that $x\in s$ and $x$ is an upper bound of $s$; so the last
+statement is (i) and (iii) together: $1/2$ is the largest stability constant in degree three.
+
+\paragraph{Reduction to an inequality between numbers.}
+We use the notation of \cref{ssec:outlook-closed-formula} and write $Z=\norm{Jw}^2$. Three
+translations turn part~(i) into an inequality between real numbers.
+\begin{itemize}
+  \item $\norm{\cen\alpha}^2=n\Var(\alpha)$ (\decl{sum_sq_balance}), so $A=3V_p$, $B=3V_q$, and the
+    variance factor times $1/2$ is $\frac12\cdot\frac{4\cdot 9V_pV_q}{9(V_p+V_q)^2}=\frac{2AB}{R^2}$.
+  \item By \cref{lem:outlook-distance}, $\dist(w,\Lsplit)^2=W-S^2/R$.
+  \item On $\Vsp$ the defect is $W-Z$.
+\end{itemize}
+Part~(i) therefore reads
+\begin{equation}\label{eq:outlook-target}
+  \frac{2AB}{R^2}\Bigl(W-\frac{S^2}R\Bigr)\ \le\ W-Z .
+\end{equation}
+The closed formula \eqref{eq:outlook-closed} expresses $Z$ through $R,T,S,P$. What is missing is a
+bound on $P$, the pairing of $w$ with the squared inputs, in terms of $W$ and $S$. It comes from
+the input side of the same geometry.
+
+\paragraph{The input side: Cauchy--Schwarz off the radial line.}
+On the output side the square vector $g^2$ was projected away from $\one$ and $g$. On the input
+side the corresponding vector is
+\[
+  Q_a\oplus Q_b,\qquad Q_a=3R\,a^2-3T\,a-RA\,\one,\qquad Q_b=3R\,b^2-3T\,b-RB\,\one .
+\]
+Using $\sum a_i=\sum b_i=0$, $\sum a_i^2=A$, $\sum b_i^2=B$, $\sum a_i^3+\sum b_i^3=T$ and
+$\sum u_i=\sum v_i=0$:
+\begin{itemize}
+  \item $\sum_i(Q_a)_i=3RA-3RA=0$ and likewise for $Q_b$: the vector lies in $\Vsp$;
+  \item $\ip{Q_a}a+\ip{Q_b}b=3RT-3T(A+B)=0$: it is orthogonal to the radial direction $a\oplus b$;
+  \item $\ip{Q_a}u+\ip{Q_b}v=3RP-3TS$;
+  \item by \cref{lem:outlook-plane}(a), applied to $a$ and to $b$ separately and added,
+    $2\bigl(\norm{Q_a}^2+\norm{Q_b}^2\bigr)=3R\bigl(R(A^2+B^2)-6T^2\bigr)$.
+\end{itemize}
+Let $w'=w-\frac SR(a\oplus b)$ be the component of $w$ orthogonal to the radial direction; then
+$\norm{w'}^2=W-S^2/R$, and since $Q_a\oplus Q_b\perp a\oplus b$ the pairing does not change:
+$\ip{Q_a\oplus Q_b}{w'}=3(RP-TS)$. The Cauchy--Schwarz inequality for the pair of vectors
+$Q_a\oplus Q_b$ and $w'$ (\decl{Finset.sum_mul_add_sum_mul_sq_le}, Cauchy--Schwarz on
+$\R^n\oplus\R^n$) gives $9(RP-TS)^2\le\tfrac32\bigl(R(A^2+B^2)-6T^2\bigr)\bigl(W-S^2/R\bigr)R$,
+that is,
+\begin{equation}\label{eq:outlook-cs}
+  6\,(RP-TS)^2\ \le\ (RW-S^2)\bigl(R(A^2+B^2)-6T^2\bigr).
+\end{equation}
+
+\paragraph{The arithmetic.}
+What remains uses nothing but the three relations \eqref{eq:outlook-closed},
+\eqref{eq:outlook-cs} and \cref{lem:outlook-disc}.
+
+\begin{lemma}\label{lem:outlook-arith}
+Let $A,B>0$, $R=A+B$, and let $T,W,S,P,Z$ be real numbers with $M=R^3-6T^2>0$,
+\begin{gather*}
+  R\,M\,Z=6(RP-TS)^2+S^2M,\\
+  6(RP-TS)^2\le(RW-S^2)\bigl(R(A^2+B^2)-6T^2\bigr),\qquad RW-S^2\ge0 .
+\end{gather*}
+Then $\frac{2AB}{R^2}\bigl(W-\frac{S^2}R\bigr)\le W-Z$.
+\end{lemma}
+
+\begin{proof}
+Put $M_s=R(A^2+B^2)-6T^2$. The whole proof turns on two polynomial identities:
+\[
+  M-M_s=R\bigl(R^2-A^2-B^2\bigr)=2ABR,\qquad M\le R^3 .
+\]
+From the first hypothesis, $RM(W-Z)=M(RW-S^2)-6(RP-TS)^2$, and by the second hypothesis this is at
+least $(RW-S^2)(M-M_s)=2ABR\,(RW-S^2)$. Dividing by $R>0$:
+\[
+  M\,(W-Z)\ \ge\ 2AB\,(RW-S^2)\ \ge\ 0 .
+\]
+Since $M>0$ this shows $W-Z\ge0$, and then $M\le R^3$ gives $R^3(W-Z)\ge M(W-Z)\ge2AB(RW-S^2)$.
+Dividing by $R^3$ gives $W-Z\ge\frac{2AB}{R^3}(RW-S^2)=\frac{2AB}{R^2}\bigl(W-\frac{S^2}R\bigr)$.
+\end{proof}
+
+In the library this lemma is the private helper \lean{defect_ge_of_sum_sq_jacobian} of
+\file{FiniteFreeCurves/Outlook/Stability.lean}, stated for bare real numbers so that the geometry
+is out of sight.
+
+\begin{proof}[Proof of \cref{thm:outlook-three}]
+(i) With the reduction above, \eqref{eq:outlook-target} is \cref{lem:outlook-arith}: $A,B>0$
+because both inputs are simple (\decl{sum_sq_balance_pos}); $M>0$ is \cref{lem:outlook-disc};
+the first hypothesis is the closed formula \eqref{eq:outlook-closed}; the second is
+\eqref{eq:outlook-cs}; and $RW-S^2\ge0$ is Cauchy--Schwarz for $a\oplus b$ and $w$.
+
+(ii) is (i) with $c=1/2>0$ (\decl{stabilityConjecture_three}).
+
+(iii) Suppose $c$ is a stability constant in degree three, and take $\alpha=\beta=(-1,0,1)$ and
+$u=v=(1,-2,1)$ as in \cref{ex:outlook-distance,ex:outlook-closed}. Both inputs are simple and have
+the same variance $2/3$, so the variance factor is $1$. We computed $\dist(w,\Lsplit)^2=12$ and
+$\norm{Jw}^2=6$, so $\delta(w)=12-6=6$, and the inequality of \cref{def:outlook-constant} reads
+$12c\le6$. Hence $c\le1/2$.
+\end{proof}
+
+The library's proof of (iii) evaluates $R=4$, $T=0$, $S=0$, $P=4$ and reads $\norm{Jw}^2=6$ off
+the closed formula \decl{sum_sq_jacobian_three}; it never computes the output roots or their
+derivatives.
+
+\paragraph{The paper's form of the bound.}
+The paper phrases the degree-three bound as a statement about the smallest eigenvalue of the
+defect on the complement of the radial line inside $\Vsp$. There $S=0$, the closed formula becomes
+$Z=6RP^2/M$, and \eqref{eq:outlook-cs} is an equality for $w'$ proportional to $Q_a\oplus Q_b$.
+The smallest value of $(W-Z)/W$ on the complement is therefore
+\begin{equation}\label{eq:outlook-102}
+  1-\frac{M_s}{M}=1-\frac{(A^2+B^2)/6-T^2/R}{R^2/6-T^2/R}=\frac{2AB}{R^2-6T^2/R}\ \ge\ \frac{2AB}{R^2},
+\end{equation}
+which is \paper{eq.~(102)}; the inequality at the end is $M\le R^3$. The two fractions in the
+middle are the squared norms of the projected square vectors $Q_a\oplus Q_b$ and $Q$, each divided
+by $(3R)^2$. The bound $2AB/R^2$ is attained exactly when $T=0$, as in the example.
+
+\begin{departure}[label=dep:outlook-three]{Degree three through a closed formula}
+The paper computes the squared operator norm of $J$ on the complement of the radial line as the
+ratio $M_s/M$ of \eqref{eq:outlook-102}, using that $J$ maps that complement into the line
+$\{\one,g\}^\perp$ and that the images of the radial and complementary directions are orthogonal.
+The library splits the same geometry into two facts: the closed formula
+\decl{sum_sq_jacobian_three}, valid for \emph{every} $w\in\Vsp$ and proved from a vanishing Gram
+determinant, and the Cauchy--Schwarz inequality \eqref{eq:outlook-cs} on the input side; no
+decomposition of $w$ is needed. The paper's statement that the output has sum of cubes $T$ is
+proved in \emph{every} degree (\decl{sum_cube_sortedRoots_conv}). The degree-three case uses
+neither Theorem~1.1 nor the Helton--Vinnikov theorem: only Walsh's and Fujie's theorems, the
+moment identities, and the definition of the defect.
+\end{departure}
+
+\begin{remark}\label{rem:outlook-mode}
+The extremal velocity has a meaning that \cref{sec:outlook-coupling} makes precise. The vector
+$(-1,0,1)$ is the root vector of $x^3-x=H_{3,1/3}$, a Hermite configuration, and $(1,-2,1)$ is a
+multiple of its third Hermite mode. At a Hermite pair the one-sided Jacobian multiplies the third
+mode by $1/2$ (\cref{thm:outlook-coupling}), and the full Jacobian on the diagonal velocity
+$u\oplus u$ is twice the one-sided one (\decl{jacobian_diag}). So $Jw=2\cdot\frac12u=u$, and
+$\norm{Jw}^2/\norm w^2=\norm u^2/(2\norm u^2)=1/2$. In this example the sharp constant of
+degree three comes from a Hermite eigenvalue.
+\end{remark}
+
+\paragraph{Beyond degree three.}
+The proof used three facts that are special to $n=3$: the output velocity lives in a plane, the
+three moments that add under $\ffc$ (the mean, the variance and the third central moment) give
+two independent pairings of $Jw$ in that plane, and those pairings can be computed from the
+inputs. For $n\ge4$ the centered space of outputs has dimension $n-1\ge3$, and the next moment,
+the fourth, does not add; the pairings that are available no longer determine $Jw$. This is where
+\cref{conj:outlook-stability} is open.

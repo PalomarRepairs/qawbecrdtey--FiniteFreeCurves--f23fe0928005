@@ -1,0 +1,60 @@
+\subsection{The theorem and its history}\label{ssec:hv-reduction-history}
+
+A ternary form $h(x,y,t)$ of degree $n$ with $h(1,0,0)=1$ is \emph{hyperbolic in the direction
+$e=(1,0,0)$} if for every real $(y,t)$ the polynomial $x\mapsto h(x,y,t)$ has only real roots
+(\cref{def:curve-hyperbolic}). The basic example is a determinant. If $A$ and $B$ are real
+symmetric $n\times n$ matrices, then
+\begin{equation}\label{eq:hv-reduction-pencil}
+  h(x,y,t)=\det(xI-yA-tB)
+\end{equation}
+is a form of degree $n$ with $h(1,0,0)=\det I=1$, and for fixed $(y,t)$ the roots of
+$x\mapsto h(x,y,t)$ are the eigenvalues of the real symmetric matrix $yA+tB$, which are real.
+
+\begin{background}{The spectral theorem}
+A real symmetric matrix $S$ has an orthonormal basis of eigenvectors: $S=U\diag(\lambda)U^{\mathsf
+T}$ with $U$ orthogonal and $\lambda\in\R^n$. Hence $\det(xI-S)=\prod_i(x-\lambda_i)$ has only real
+roots. The same holds for a complex Hermitian matrix $S=S^*$, with $U$ unitary and $\lambda$ still
+real \cite[Theorem~4.1.5]{HJ13}. In Mathlib the second statement is the one proved, and the first
+is its case $\mathbb K=\R$; the library quotes it as \decl{Matrix.IsHermitian.splits_charpoly}.
+\end{background}
+
+The Helton--Vinnikov theorem (\cref{thm:hv}) is the converse in three variables. In words:
+\emph{if $h$ is a monic ternary form of degree $n$ (\cref{def:curve-ternary}) all of whose fibers
+$h(\cdot\,,y,t)$ are real-rooted, then there are real symmetric $A$, $B$ with
+$\det(xI-yA-tB)=h(x,y,t)$ for all $(x,y,t)$.} In the library the conclusion is
+\lean{A.IsSymm ∧ B.IsSymm ∧ Represents A B h}, where \decl{Represents}
+(\cref{def:curve-represents}) says that $(yA+tB).\mathrm{charpoly}=h(\cdot\,,y,t)$ for every real
+$y$, $t$; the declaration is \decl{heltonVinnikov}. Its history is told in \cref{sec:curve-hv}:
+Lax conjectured it in 1958 \cite{Lax58}, and it follows, as Lewis, Parrilo and Ramana observed
+\cite{LPR05}, from the work of Helton and Vinnikov \cite{HV07}, which builds on Vinnikov's
+theory \cite{Vin93} and constructs the matrices from theta functions on the Jacobian of the
+complexified curve. The literal analogue in four or more variables fails for large degree,
+already by a count of parameters: in four variables the forms of degree $n$ depend on about
+$n^3/6$ coefficients, while three symmetric $n\times n$ matrices, taken up to a common orthogonal
+conjugation, depend on about $n^2$ parameters.
+
+\Cref{sec:curve-hv} also points out three features of the statement; they shape this part, so we
+recall them.
+
+\emph{No smoothness is assumed.} The curve $\{h=0\}\subset\PP^2$ may be singular, or reducible,
+as the curves $C_w$ of the split locus are. A proof that assumes a smooth curve --- such as the
+elementary approach of Plaumann and Vinzant \cite{PV13} --- would not suffice. Hanselka's proof,
+which this part formalizes, makes no smoothness assumption: where it needs a smooth curve, it
+passes to the \emph{normalization} of the curve, an algebraic object that exists for every curve.
+
+\emph{The matrices are real symmetric.} The weaker Hermitian theorem, \cref{thm:hv-herm}, is
+older and easier, going back to Dubrovin \cite{Dub85} and Vinnikov \cite{Vin93}; in the library it
+is \decl{heltonVinnikovHermitian}. The natural attempts to go back from a Hermitian pencil to a
+real symmetric one fail (\cref{sec:curve-hv}). The paper needs the real symmetric form only for
+its eq.~(9), which the library states as \decl{exists_symm_pencil}; the matrix defect identity of
+\cref{thm:defect} and everything the paper deduces from it hold for a Hermitian pencil, and the
+library proves them from the Hermitian form \decl{exists_herm_pencil}. Why the two theorems differ
+so much in cost is explained in \cref{ssec:hv-reduction-why}.
+
+\emph{Nothing is claimed about uniqueness.} Conjugating $A$ and $B$ by one orthogonal matrix
+changes neither the determinant nor the symmetry; the library states only existence.
+
+Finally, the library states only the normalized case --- $e=(1,0,0)$, $h(e)=1$, the pencil
+$xI-yA-tB$ --- that the paper uses. Hanselka states the theorem \cite[Theorem~2]{Han17} for an
+arbitrary direction $e$ with $h(e)>0$; the general statement reduces to the normalized one by a
+linear change of coordinates (\cref{dep:curve-hv-statement}).

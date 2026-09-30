@@ -1,55 +1,29 @@
-\subsection{Current status}\label{ssec:tables-status}
+\subsection{Theorems from the literature}\label{ssec:map-literature-table}
 
-As of session \file{records/20260922_013530} (September 2026), the main library consists of the
-six modules of \cref{ch:poly} (\file{FiniteFreeCurves/Polynomial/}), the ten modules of
-\cref{ch:conv} (\file{FiniteFreeCurves/Convolution/}), the seven modules of \cref{ch:score}
-(\file{FiniteFreeCurves/Score/}), the nine modules of \cref{ch:curve,ch:defect,ch:split}
-(\file{FiniteFreeCurves/Curve/}), the seven modules of \cref{ch:equality}
-(\file{FiniteFreeCurves/Equality/}), the five modules of \cref{ch:contraction}
-(\file{FiniteFreeCurves/Contraction/}), the six modules of \cref{ch:collision}
-(\file{FiniteFreeCurves/Tangent/}), the six modules of \cref{ch:geometry}
-(\file{FiniteFreeCurves/Geometry/}) and the three modules of \cref{ch:outlook}
-(\file{FiniteFreeCurves/Outlook/}): every milestone of those eleven chapters,
-\ms{ms:realrooted}--\ms{ms:appB-contraction}, is done. Indeed the only milestone boxes of the whole book
-that are not done are the two ``easy cases'' boxes \ms{ms:walsh-easy} and \ms{ms:fujie-easy},
-both postponed by decision. No box is orange any more: the last three that were ---
-\ms{ms:hv-hanselka} and \ms{ms:hv-classgroup}, and \ms{ms:defect}, whose
-\lean{exists_symm_pencil} was the assumption's single point of entry into the main library ---
-turned blue when G6 of \file{records/20260922_013530} proved Hanselka's Theorem 4.1
-(\cref{ssec:outlook-hv}). The one hundred and sixty-four modules of
-\file{ToMathlib/} (\ms{ms:tomathlib}) sit below it, and the three subprojects (\file{Walsh/},
-\file{Fujie/}, \file{HeltonVinnikov/}, \cref{ch:walsh,ch:fujie,ch:hv}) are complete; all of it
-proved, with no linter warning and no \lean{sorry}. The definitions and
-theorem statements displayed in \cref{ch:conv,ch:score,ch:curve,ch:defect,ch:split,ch:equality},
-and the interface declarations of \cref{ch:walsh,ch:fujie,ch:hv}, were checked to elaborate against Mathlib
-\lean{v4.33.1} in a scratch file (with \lean{sorry} for every proof); the result of that check is
-recorded in the session summary that produced the first draft (\file{records/20260912_082729}).
-The pin has since moved to \lean{v4.34.0} and then to \lean{v4.34.1} (both in
-\file{records/20260922_013530}), against which the whole library compiles; no displayed
-statement changed shape in either move.
-Every statement displayed in \cref{ch:contraction,ch:collision,ch:geometry} is taken from the
-library itself: no box of those three chapters is a shape any more, and the two helper objects
-their first drafts had invented are gone --- \lean{Composition'} is Mathlib's
-\lean{Composition} and \lean{localEq} is \lean{IsLocalEquation}.
+% Generated from the `alignment` of formalization.yaml.
 
-{\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
-\toprule
-Item & Status & Where recorded\\
-\midrule
-\endhead
-Lean library & \cref{ch:poly} done (six modules); \cref{ch:conv} done (ten modules); \cref{ch:score} done (seven modules); \cref{ch:curve} done (three modules); \cref{ch:defect} done (two modules); \cref{ch:split} done (four modules); \cref{ch:equality} done (seven modules); \cref{ch:contraction} done (five modules); \cref{ch:collision} done (six modules); \cref{ch:geometry} done (six modules); \cref{ch:outlook} done (three modules); no \lean{sorry} & \file{records/20260914_013701}, \file{records/20260914_055709}, \file{records/20260914_150828}, \file{records/20260915_053916}, \file{records/20260915_145524}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}, \file{records/20260919_091713}, \file{records/20260919_154912}, \file{records/20260921_003521}, \file{records/20260921_020638}, \file{records/20260921_033602}, \file{records/20260921_043053}, \file{records/20260921_070719}\\
-Walsh's theorem & \emph{proved} (\lean{RealRooted.conv}, no \lean{sorry}) & \cref{ssec:walsh-interface}, \file{records/20260914_055709}\\
-Fujie's theorem & \emph{proved} (\lean{exists_atom_of_two_le_rootMultiplicity_conv}, no \lean{sorry}) & \cref{ssec:fujie-interface}, \file{records/20260914_150828}\\
-Helton--Vinnikov theorem & \emph{proved} in Lean from Hanselka's theorem (\lean{heltonVinnikov}, no \lean{sorry}), and Hanselka's theorem is proved outright since \file{records/20260922_013530} & \ms{ms:hv-thm}, \cref{ssec:hv-interface}, \file{records/20260917_160239}\\
-Hermitian Helton--Vinnikov & \emph{proved}, unconditionally (\lean{heltonVinnikovHermitian}); since \file{records/20260921_131407} it is what Theorem 1.1's identity and inequality rest on, which confined the assumption, while it stood, to \lean{exists_symm_pencil} and its packaging & \ms{ms:hv-hermitian}, \cref{ssec:hv-herm-chain}, \file{records/20260921_131407}\\
-Hanselka's theorem & \emph{proved} in Lean from his Theorem 4.1 (\lean{hanselka}, no \lean{sorry}) & \ms{ms:hv-hanselka}, \file{records/20260917_180012}\\
-Hanselka's Theorem 4.1 & \emph{proved}, in its geometric form, the divisibility of the Jacobian of a curve over an algebraically closed field of characteristic zero (\lean{FunctionField.isPicZeroDivisible}, in \file{ToMathlib/}), by the dimension count of \cref{ssec:outlook-hv} --- with no Jacobian and no symmetric power, after a feasibility audit had judged it a different project; the ring-theoretic form \lean{ClassGroup.exists_pow_eq_of_isAlgClosed} (in \file{ToMathlib/}, like its real form \lean{ClassGroup.exists_pow_eq_of_isSquare_neg_one}) and the instance the chain uses, \lean{classGroupDivisible}, are proved from it. It was the package's documented \lean{sorry} from \file{records/20260917_180012} to G6 of \file{records/20260922_013530} & \ms{ms:hv-hanselka}, \cref{ssec:outlook-hv}, \file{records/20260917_180012}, \file{records/20260922_013530}\\
-Subproject libraries & \file{Walsh/}, \file{Fujie/} declared, built, complete; \file{HeltonVinnikov/} declared, built, nineteen modules --- the real chain from the interface down to the assembly, and the Hermitian chain beside it --- complete, with nothing assumed since \file{records/20260922_013530} & \cref{ssec:intro-subprojects}, \file{records/20260921_131407}, \file{records/20260922_013530}\\
-\file{ToMathlib/} & declared, built; one hundred and sixty-four modules, nine hundred and forty-nine lemmas and one hundred and forty-eight definitions, all proved & \cref{ssec:poly-tomathlib}, \file{records/20260917_053415}, \file{records/20260917_064020}, \file{records/20260917_145632}, \file{records/20260917_160239}, \file{records/20260917_180012}, \file{records/20260919_091713}, \file{records/20260919_154912}, \file{records/20260921_003521}, \file{records/20260921_020638}, \file{records/20260921_033602}, \file{records/20260921_043053}, \file{records/20260921_070719},
-\file{records/20260921_131407}, \file{records/20260922_013530}\\
-Comparator check & \file{comparator/} declared and run: the sixteen headline results certified against \lean{propext}, \lean{Quot.sound} and \lean{Classical.choice} --- statements matched against the challenge, axioms audited over the whole proof-term closure, kernel replay of the export accepted. Until G7 of \file{records/20260922_013530} paper eq.~(9)'s real symmetric form was certified separately, permitting \lean{sorryAx} as well; it is in the one configuration now & \cref{sec:tables-files}, \file{records/20260922_003048}, \file{records/20260922_013530}\\
-Self-report & \file{formalization.yaml} in the \texttt{formalization.yaml} standard, version~0.4, with nineteen main results and the whole statement map; \file{tools/check-formalization-yaml.py} passes in both modes, and every code review runs it & \cref{sec:tables-files}, \file{records/20260922_013530}\\
-This book & first complete draft & \file{papers/}\\
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{1.3cm}@{}}
+\toprule Statement & Book & Lean & Status \\ \midrule \endhead
+Walsh: finite free convolution preserves real-rootedness & \cref{thm:walsh} & \decl{RealRooted.conv} & proved \\
+Fujie, the atom theorem, part (ii) & \cref{thm:fujie} & \decl{exists_atom_of_two_le_rootMultiplicity_conv} & proved \\
+Fujie, the atom theorem, part (i) & \cref{thm:conv-mult-add} & \decl{rootMultiplicity_conv_add} & proved \\
+Helton--Vinnikov: the real symmetric determinantal representation & \cref{thm:hv,thm:hv-main} & \decl{heltonVinnikov} & proved \\
+Hanselka (thesis), Theorem 2.4: the Hermitian case, and the Hermitian Helton--Vinnikov theorem & \cref{thm:hv-herm,thm:hv-hermitian} & \decl{HeltonVinnikov.hanselka_hermitian}, \decl{heltonVinnikovHermitian} & proved \\
+Hanselka, Theorem 1 & \cref{thm:hv-hanselka,thm:hv-main} & \decl{HeltonVinnikov.hanselka} & proved \\
+Hanselka, Lemma 2.1 (Bender's lemma) & \cref{lem:hv-bender} & \decl{HeltonVinnikov.bijective_scaledTraceForm}, \decl{FractionalIdeal.dualSubmodule_eq_self_iff} & proved \\
+Hanselka, Corollary 3.1 (Sylvester's theorem for the trace form) & \cref{thm:hv-sylvester} & \decl{HeltonVinnikov.realRootedFamily_iff_eval_trace_nonneg}, \decl{AdjoinRoot.sigPos_traceForm} & proved \\
+Hanselka, Lemma 3.3 & \cref{lem:hv-laurentsplit} & \decl{HeltonVinnikov.RealRootedFamily.exists_splits_map_expand} & proved \\
+Hanselka, Lemma 3.4 & \cref{lem:hv-realsplit} & \decl{LaurentSeries.splits_of_splits_map_expand_rescale_neg_one} & proved \\
+Hanselka, Corollary 3.5 & \cref{cor:hv-unramified} & \decl{HeltonVinnikov.RealRootedFamily.isUnramifiedAt} & proved \\
+Hanselka, Theorem 4.1 & \cref{thm:ff-divisible,cor:ff-divisible-classgroup,thm:hv-divisible-used} & \decl{FunctionField.isPicZeroDivisible}, \decl{ClassGroup.exists_pow_eq_of_isAlgClosed}, \decl{ClassGroup.exists_pow_eq_of_isSquare_neg_one} & proved \\
+Hanselka, Corollary 4.2 & \cref{cor:hv-narrow} & \decl{HeltonVinnikov.exists_spanSingleton_mul_sq_eq_codifferent}, \decl{FractionalIdeal.isNarrowSquare_of_forall_even} & proved \\
+Knus, VII §2 (Djoković): Harder's theorem & \cref{thm:hv-harder} & \decl{LinearMap.exists_basis_isOrthoᵢ_isUnit}, \decl{LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit} & proved \\
+The Newton--Puiseux theorem, over power and Laurent series & \cref{thm:hv-puiseux} & \decl{Polynomial.Monic.exists_isRoot_map_expand}, \decl{LaurentSeries.exists_splits_map_expand} & proved \\
+Stichtenoth I.4.11: a principal divisor has degree zero & \cref{thm:ff-degree-zero} & \decl{FunctionField.deg_divisor} & proved \\
+Stichtenoth I.4.14--I.4.17: the genus, Riemann's inequality and Riemann's theorem & \cref{def:ff-genus,thm:ff-riemann} & \decl{FunctionField.genus}, \decl{FunctionField.riemann}, \decl{FunctionField.exists_forall_riemannRochDim_eq} & proved \\
+Stichtenoth I.5.4: the index of speciality & \cref{thm:ff-rr-speciality} & \decl{FunctionField.speciality_eq} & proved \\
+Stichtenoth §I.5: $\ell(D) = \deg D + 1 - g$ for $\deg D \ge 2g - 1$ & \cref{thm:ff-rr} & \decl{FunctionField.riemannRochDim_eq_of_le_deg} & proved \\
 \bottomrule
-\end{longtable}}
+\end{longtable}
+\endgroup

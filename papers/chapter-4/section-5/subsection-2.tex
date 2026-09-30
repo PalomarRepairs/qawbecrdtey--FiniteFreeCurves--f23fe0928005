@@ -1,0 +1,69 @@
+\subsection{Dilation}\label{ssec:conv-dilation}
+
+The paper dilates a polynomial of degree $n$ by $c>0$ as $c*p(x)=c^np(x/c)$, which multiplies
+the roots by $c$. The library uses Mathlib's \decl{Polynomial.scaleRoots}: for $p$ of degree $n$,
+\lean{p.scaleRoots c} has the coefficient $c^{\,n-k}\,p_k$ in degree $k$, which equals $c*p$ for
+$c\ne0$ and makes sense for every $c$ (\cref{sec:poly-statistics}). For a root vector,
+$P_\alpha$ scaled by $c$ is $P_{c\alpha}$ (\decl{scaleRoots_rootPoly}).
+
+\begin{proposition}[Dilation covariance]\label{prop:conv-dilation}
+Let $K$ be a field of characteristic zero, $c\in K$, and $p,q\in K[x]$ of degree exactly $n$. Then
+the dilation by $c$ of $p\ffc q$ is the convolution of the dilations by $c$ of $p$ and $q$. For
+root vectors $\alpha,\beta\in K^n$,
+\[
+  P_{c\alpha}\ffc P_{c\beta}=\text{the dilation by $c$ of }P_\alpha\ffc P_\beta ,
+\]
+that is, the roots of the output are multiplied by $c$. There is no hypothesis on $c$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Covariance.lean}
+theorem scaleRoots_conv {p q : K[X]} (hp : p.natDegree = n) (hq : q.natDegree = n) (c : K) :
+    p.scaleRoots c ⊞[n] q.scaleRoots c = (p ⊞[n] q).scaleRoots c := by
+-- ⋯
+theorem rootPoly_smul_conv (c : K) (α β : Fin n → K) :
+    rootPoly (c • α) ⊞[n] rootPoly (c • β) = (rootPoly α ⊞[n] rootPoly β).scaleRoots c := by
+\end{leanexcerpt}
+
+\begin{proof}
+If $p=0$ or $q=0$ both sides are $0$. Otherwise $p\ffc q$ has degree exactly $n$
+(\cref{prop:conv-algebra}), so all three dilations multiply the coefficient of $x^{n-i}$ by $c^i$.
+In the coefficient formula the term $w_n(i,j)\,p_{n-i}q_{n-j}$ of $(p\ffc q)_{n-k}$ is multiplied
+by $c^ic^j=c^k$ on the left, and the whole coefficient $(p\ffc q)_{n-k}$ is multiplied by $c^k$ on
+the right. The root-vector form follows from \decl{scaleRoots_rootPoly}, applied three times.
+\end{proof}
+
+The hypothesis that the degrees are exactly $n$ is needed because \lean{scaleRoots} reads the
+degree off the polynomial. At $c=0$ the statement is not empty: the dilation by $0$ of a
+polynomial of degree $n$ is its leading coefficient times $x^n$, and the proposition says that
+$P_0\ffc P_0=P_0$. For $c=-1$ it says that negating all input roots negates the output roots; for
+instance $x(x+2)\ffc[2](x+1)(x+3)=x^2+6x+7$, with roots $-3\pm\sqrt2$ (compare
+\cref{ex:conv-two}).
+
+\paragraph{Substituting in the variable.} Dilation of the roots should not be confused with
+substitution of $cx$ for $x$, which divides the roots by $c$ and does \emph{not} preserve
+monicity. The substitution satisfies a covariance of its own, with a factor $c^n$ and no
+hypothesis at all:
+\begin{equation}\label{eq:conv-comp}
+  p(cx)\ffc q(cx)=c^n\,(p\ffc q)(cx)\qquad(p,q\in K[x],\ c\in K),
+\end{equation}
+because the term $(i,j)$ of the coefficient formula pairs $p_{n-i}c^{n-i}$ with $q_{n-j}c^{n-j}$ in
+degree $n-k$, and $(n-i)+(n-j)=n+(n-k)$ (\decl{comp_C_mul_X_conv}; this identity holds in every
+field). It is the form needed for the \emph{rescaled} polynomial at a collision in
+\cref{ch:tangent}: there the roots are scaled by $1/\varepsilon$ with $\varepsilon\to0$, the inputs
+do not stay of degree $n$ in the limit, and \cref{prop:conv-dilation} says nothing.
+
+\begin{departure}[label=dep:conv-covariance]{Covariance for all scales and all fields}
+The paper uses that $\ffc$ ``commutes with translations'' and is compatible with dilation for
+monic real-rooted inputs, and it defines the dilation $c*p$ only for $c>0$
+(\cref{dep:poly-affine}). The library proves
+translation covariance for all polynomials of degree $\le n$ (\decl{taylor_conv_taylor}) and
+dilation covariance for polynomials of degree exactly $n$ and \emph{every} scale $c$, including
+$c=0$ and $c<0$ (\decl{scaleRoots_conv}, \decl{rootPoly_smul_conv}), over any field of
+characteristic zero; the substitution identity \eqref{eq:conv-comp} holds over every field. The
+proofs use the operator form and the coefficient formula respectively, not the permutation
+formula.
+\end{departure}
+
+\paragraph{The output of two root vectors.} Two facts about $P_\alpha\ffc P_\beta$ are needed before
+one can speak of its roots at all: it is monic (\decl{monic_rootPoly_conv}) and of degree $n$
+(\decl{natDegree_rootPoly_conv}); both are \cref{prop:conv-algebra}(d).

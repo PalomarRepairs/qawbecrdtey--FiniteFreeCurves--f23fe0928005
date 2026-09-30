@@ -1,0 +1,75 @@
+\section{Hensel's factorization lemma}\label{sec:hv-laurent-hensel}
+
+The Newton--Puiseux theorem is proved by splitting a polynomial with power series coefficients
+into two factors of smaller degree, according to a factorization of its reduction modulo $x$.
+Lifting factorizations from the residue field is Hensel's lemma. Mathlib's henselian rings lift
+\emph{roots} of the reduction, not factorizations; what is needed here is the special case in
+which one residual factor is a power of $Y$, and that case is exactly the Weierstrass
+preparation theorem, which Mathlib has.
+
+Throughout this section $A$ is a commutative local ring with maximal ideal $\mathfrak m$ and
+residue field $\kappa=A/\mathfrak m$, and polynomials over $A$ are written in a variable $Y$.
+The example to keep in mind is $A=K[[x]]$ with $\mathfrak m=(x)$ and $\kappa=K$; reduction
+modulo $\mathfrak m$ is then evaluation at $x=0$.
+
+\begin{background}{Completeness and Weierstrass preparation}
+The local ring $A$ is \term{complete} if every sequence that is Cauchy for the
+$\mathfrak m$-adic topology converges and the topology is Hausdorff; in Lean this is
+\lean{IsAdicComplete (IsLocalRing.maximalIdeal A) A}. The ring $K[[x]]$ is complete, since a
+sequence of power series whose terms agree modulo ever higher powers of $x$ converges
+coefficientwise. A monic polynomial $P\in A[Y]$ of degree $m$ is \term{distinguished} if all its
+coefficients below the leading one lie in $\mathfrak m$, that is, if $P\equiv Y^m$ modulo
+$\mathfrak m$. The \term{Weierstrass preparation theorem} says: if $A$ is complete and
+$g\in A[[Y]]$ is a power series whose reduction $\bar g\in\kappa[[Y]]$ is nonzero, of order $m$,
+then $g=P\cdot U$ with $P$ a distinguished polynomial of degree $m$ and $U$ a unit of $A[[Y]]$
+\cite[Chapter~IV, \S9]{Lan02}. Mathlib states it as
+\decl{PowerSeries.exists_isWeierstrassFactorization}.
+\end{background}
+
+\begin{theorem}[Hensel's factorization lemma]\label{thm:hv-hensel}
+Let $A$ be a local ring, complete for its maximal ideal $\mathfrak m$, and let $f\in A[Y]$ be
+monic. Suppose that the reduction of $f$ modulo $\mathfrak m$ has order exactly $m$: the
+coefficients of $f$ below $Y^m$ lie in $\mathfrak m$ and the coefficient of $Y^m$ does not. Then
+$f=PQ$ with $P,Q\in A[Y]$ monic and $\deg P=m$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean}
+theorem exists_monic_mul_of_notMem_maximalIdeal {A : Type*} [CommRing A] [IsLocalRing A]
+    [IsAdicComplete (IsLocalRing.maximalIdeal A) A] {f : A[X]} (hf : f.Monic) {m : ℕ}
+    (hlt : ∀ i < m, f.coeff i ∈ IsLocalRing.maximalIdeal A)
+    (hm : f.coeff m ∉ IsLocalRing.maximalIdeal A) :
+    ∃ P Q : A[X], P.Monic ∧ P.natDegree = m ∧ Q.Monic ∧ f = P * Q := by
+\end{leanexcerpt}
+The full name is \decl{Polynomial.Monic.exists_monic_mul_of_notMem_maximalIdeal}, so that it can
+be applied as \lean{hf.exists_monic_mul_of_notMem_maximalIdeal} to a proof \lean{hf} that $f$ is
+monic. No bound $m\le\deg f$ is assumed: the leading coefficient $1$ is not in $\mathfrak m$, so
+the reduction has order at most $\deg f$, and the two hypotheses force $m\le\deg f$.
+
+\begin{proof}
+Regard $f$ as a power series in $Y$. Its reduction is nonzero of order $m$, by the two
+hypotheses, so Weierstrass preparation gives $f=P\cdot U$ in $A[[Y]]$ with $P$ distinguished of
+degree $m$ and $U$ a unit. It remains to see that $P$ divides $f$ in the \emph{polynomial} ring,
+with a monic quotient. For a distinguished polynomial $P$, the natural map
+$A[Y]/(P)\to A[[Y]]/(P)$ is an isomorphism (Mathlib's
+\decl{Polynomial.IsDistinguishedAt.algEquivQuotient}; it is the statement that division with
+remainder by $P$ works equally well for power series). The class of $f$ in $A[[Y]]/(P)$ is zero,
+because $f=PU$; by injectivity its class in $A[Y]/(P)$ is zero, that is, $f=PQ$ for some
+$Q\in A[Y]$. Since $f$ and $P$ are monic, so is $Q$.
+\end{proof}
+
+To apply the lemma to $K[[x]]$, one needs Lean to know that $K[[x]]$ is complete for
+\lean{IsLocalRing.maximalIdeal}. Mathlib knows that it is complete for the ideal $(x)$ and,
+separately, that its maximal ideal is $(x)$; the instance combining the two facts is in
+\file{ToMathlib/RingTheory/AdicCompletion/Completeness.lean}.
+
+\begin{example}\label{ex:hv-laurent-hensel}
+Over $A=\R[[x]]$ take $f=Y^2-(1+x)$. Its reduction $Y^2-1$ has the simple root $1$. Shifting it
+to the origin, $f(Y+1)=Y^2+2Y-x$ has coefficients $-x\in\mathfrak m$ and $2\notin\mathfrak m$,
+so the lemma applies with $m=1$ and splits off a monic linear factor $Y-s$:
+here $s=\sqrt{1+x}-1=\tfrac12x-\tfrac18x^2+\cdots$, and undoing the shift,
+$f=\bigl(Y-\sqrt{1+x}\bigr)\bigl(Y+\sqrt{1+x}\bigr)$ with the binomial series
+$\sqrt{1+x}\in\R[[x]]$. By contrast, $f=Y^2-x$ has the reduction $Y^2$, of order $2=\deg f$; the
+lemma only returns $P=f$, and indeed $Y^2-x$ has no root in $K[[x]]$ for any field $K$, since a
+root would have order $\tfrac12$. The next section shows how the substitution $x\mapsto x^2$
+removes this obstruction.
+\end{example}

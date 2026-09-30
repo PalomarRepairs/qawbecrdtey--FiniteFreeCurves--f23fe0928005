@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The derivative formula for `⊞[n]`
 
-Paper eq. (21), book §3.3.3: differentiation commutes with the finite free convolution, up to
+Differentiation commutes with the finite free convolution (book, ch. 4), up to
 the change of degree,
 
   `∂p ⊞[n] ∂q = (n + 1) · ∂(p ⊞[n+1] q)`
@@ -62,7 +62,8 @@ namespace FiniteFree
 
 variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
 
-/-- Paper eq. (21): `∂p ⊞[n] ∂q = (n + 1) · ∂(p ⊞[n+1] q)` for `p` of degree `≤ n + 1`. -/
+/-- The derivative formula: `∂p ⊞[n] ∂q = (n + 1) · ∂(p ⊞[n+1] q)` for `p` of degree
+`≤ n + 1`. -/
 theorem derivative_conv {p : K[X]} (hp : p.natDegree ≤ n + 1) (q : K[X]) :
     derivative p ⊞[n] derivative q = ((n : K) + 1) • derivative (p ⊞[n + 1] q) := by
   have hp' : (derivative p).natDegree ≤ n := (natDegree_derivative_le p).trans (by lia)

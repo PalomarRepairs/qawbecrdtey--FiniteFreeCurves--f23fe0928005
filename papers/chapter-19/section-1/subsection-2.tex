@@ -1,0 +1,94 @@
+\subsection{The trace formula}\label{ssec:hv-trace-roots}
+
+Over a field over which $f$ splits, the trace of $\bar g$ is the sum of the values of $g$ at the
+roots of $f$. For $f$ with simple roots this is the computation of the model case
+(\cref{ssec:hv-reduction-model}); the point here is that roots of any multiplicity are allowed.
+
+\begin{theorem}[Trace formula]\label{thm:hv-trace-formula}
+Let $K$ be a field, $f\in K[t]$ monic and split over $K$, with roots $z_1,\dots,z_n$ listed with
+multiplicity. Then for every $g\in K[t]$
+\[
+  \Tr_{K[t]/(f)}(\bar g)=\sum_{k=1}^ng(z_k).
+\]
+More generally, if $f\in K[t]$ is monic and splits over a field extension $F$ of $K$, with roots
+$z_1,\dots,z_n\in F$, then the image of $\Tr_{K[t]/(f)}(\bar g)$ in $F$ is $\sum_kg(z_k)$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Trace/Basic.lean}
+theorem trace_mk_eq_sum_roots {K : Type*} [Field K] {f : K[X]} (hf : f.Monic) (hs : f.Splits)
+    (g : K[X]) :
+    Algebra.trace K (AdjoinRoot f) (mk f g) = (f.roots.map fun z ↦ g.eval z).sum := by
+-- ⋯
+theorem algebraMap_trace_mk_eq_sum_aroots {K F : Type*} [Field K] [Field F] [Algebra K F]
+    {f : K[X]} (hf : f.Monic) (hs : (f.map (algebraMap K F)).Splits) (g : K[X]) :
+    algebraMap K F (Algebra.trace K (AdjoinRoot f) (mk f g)) =
+      ((f.aroots F).map fun z ↦ aeval z g).sum := by
+\end{leanexcerpt}
+
+Here \lean{f.roots} is the multiset of roots of $f$ in $K$, each root repeated according to its
+multiplicity, and \lean{f.aroots F} the multiset of its roots in $F$.
+
+The proof splits off one root at a time, with its full multiplicity. It uses two standard facts.
+
+\begin{background}{Chinese remainder theorem; nilpotent elements}
+If $p,q\in R[t]$ are coprime ($up+vq=1$ for some $u,v$), then $g\mapsto(g\bmod p,\,g\bmod q)$ is an
+isomorphism of $R$-algebras $R[t]/(pq)\cong R[t]/(p)\times R[t]/(q)$ \cite[Proposition~1.10]{AM69};
+in the library it is \decl{AdjoinRoot.equivProdOfIsCoprime}. The trace of a product algebra is the
+sum of the traces of the factors, since multiplication acts block-diagonally. Finally, if an
+element $a$ of a finite free algebra is nilpotent, multiplication by $a$ is a nilpotent
+endomorphism, whose trace is nilpotent in $R$ (\decl{Algebra.isNilpotent_trace_of_isNilpotent});
+over a field, or any reduced ring, it is therefore $0$.
+\end{background}
+
+\begin{lemma}\label{lem:hv-trace-local}
+Let $R$ be a reduced commutative ring, $a\in R$ and $m\ge0$. On $R[t]/((t-a)^m)$ the trace of
+$\bar g$ is $m\,g(a)$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Trace/Basic.lean}
+theorem trace_mk_X_sub_C_pow [IsReduced R] (a : R) (m : ℕ) (g : R[X]) :
+    Algebra.trace R (AdjoinRoot ((X - C a) ^ m)) (mk _ g) = m • g.eval a := by
+\end{leanexcerpt}
+
+\begin{proof}
+Write $g=g(a)+(t-a)h$. In $R[t]/((t-a)^m)$ the element $\overline{(t-a)h}$ is nilpotent, so its
+trace is $0$; the constant $g(a)$ acts as a scalar on a free module of rank $m$, with trace
+$m\,g(a)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:hv-trace-formula}]
+Induction on $n=\deg f$; for $n=0$ both sides are $0$. Otherwise pick a root $z$ of multiplicity
+$m\ge1$ and write $f=(t-z)^mq$ with $(t-z)\nmid q$. Then $(t-z)^m$ and $q$ are coprime ($t-z$ is
+irreducible and does not divide $q$), so $K[t]/(f)\cong K[t]/((t-z)^m)\times K[t]/(q)$ and
+\[
+  \Tr_{K[t]/(f)}(\bar g)=\Tr_{K[t]/((t-z)^m)}(\bar g)+\Tr_{K[t]/(q)}(\bar g)
+  =m\,g(z)+\sum_{w\text{ root of }q}g(w)
+\]
+by \cref{lem:hv-trace-local} and the induction hypothesis for $q$, which is monic and split of
+smaller degree. The roots of $f$ are $z$ with multiplicity $m$ together with those of $q$. The
+general form follows by base change (\cref{lem:hv-trace-basechange}) along $K\to F$.
+\end{proof}
+
+\begin{example}[Hankel matrices]\label{ex:hv-trace-hankel}
+In the power basis the Gram matrix of the trace form is $\bigl(\Tr(\bar t^{\,i+j})\bigr)_{i,j<n}$,
+and by the trace formula $\Tr(\bar t^{\,k})=p_k=\sum_lz_l^k$, the $k$-th power sum of the roots.
+So the Gram matrix is the Hankel matrix of the power sums. For $f=t^3-t$, with roots $-1,0,1$:
+$p_0=3$, $p_1=0$, $p_2=2$, $p_3=0$, $p_4=2$, and
+\[
+  \begin{pmatrix}3&0&2\\0&2&0\\2&0&2\end{pmatrix},
+\]
+with leading principal minors $3,6,4$: positive definite. For $f=t^3-1$, with roots $1,\omega,
+\bar\omega$ ($\omega=e^{2\pi i/3}$): $p_0=3$, $p_1=p_2=0$, $p_3=3$, $p_4=0$, and
+\[
+  \begin{pmatrix}3&0&0\\0&0&3\\0&3&0\end{pmatrix},
+\]
+with eigenvalues $3,3,-3$: two positive directions and one negative. The next section explains
+these numbers.
+\end{example}
+
+Mathlib has the trace formula only for the generator $\bar t$ of a field extension
+(\decl{PowerBasis.trace_gen_eq_sum_roots}); the library's version allows any element $\bar g$ and
+any monic $f$, not necessarily irreducible, which the multiplicities require. A related form,
+used in \cref{ch:hv-laurent}, expresses the trace of a finite separable field extension as the sum
+of its embeddings into any field in which the relevant polynomials split
+(\decl{Algebra.trace_eq_sum_algHom}); Mathlib has it for algebraically closed targets only.

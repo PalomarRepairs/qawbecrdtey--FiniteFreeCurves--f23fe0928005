@@ -1,0 +1,96 @@
+\subsection{Hermitian pencils, and what rests on which theorem}\label{ssec:defect-hermitian}
+
+Nothing in the proof of \cref{ssec:defect-proof} used that the pencil is real: the velocity theorem,
+the trace identity and the invariance of the Frobenius norm hold for Hermitian matrices over $\C$
+with unitary eigenbases. So the identity can be fed with the pencil of the Hermitian
+Helton--Vinnikov theorem (\cref{thm:hv-herm}) instead of the real symmetric one.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Defect.lean}
+theorem exists_herm_pencil (α β u v : Fin n → ℝ) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧
+      RepresentsOver ℂ A B (curvePoly α β u v) :=
+  heltonVinnikovHermitian (isMonicTernaryForm_curvePoly α β u v) (realRooted_curvePoly α β u v)
+-- ⋯
+theorem exists_representsOver_and_eigenbasis (α β u v : Fin n → ℝ) :
+    ∃ A B U : Matrix (Fin n) (Fin n) ℂ, B.IsHermitian ∧
+      RepresentsOver ℂ A B (curvePoly α β u v) ∧ Uᴴ * U = 1 ∧
+        Uᴴ * A * U = diagonal fun i ↦ ((rootMap α β i : ℝ) : ℂ) := by
+\end{leanexcerpt}
+
+The second statement is the Hermitian analogue of \decl{exists_represents_and_eigenbasis}: a
+Hermitian representation of $h_w$ together with a unitary eigenbasis of $A$ in which $A$ is the
+diagonal matrix of the ordered output roots. Its proof is that of \cref{prop:defect-pencil}, with
+the unitary ordered spectral theorem
+(\decl{Matrix.IsHermitian.exists_conjTranspose_mul_eq_one_and_diagonal_monotone}).
+
+\begin{corollary}[{\paper{Theorem~1.1}}]\label{cor:defect-nonneg}
+If $P_\alpha\ffc P_\beta$ has simple roots, then
+$\norm w^2-\norm{Jw}^2+2n\,\mean u\,\mean v\ge0$ for every $w=u\oplus v$.
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Defect.lean}
+theorem defect_nonneg (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    0 ≤ defect α β u v := by
+\end{leanexcerpt}
+
+\begin{proof}
+Take the Hermitian representation and eigenbasis of \decl{exists_representsOver_and_eigenbasis};
+by the Hermitian identity the defect is an off-diagonal energy, a sum of squares of moduli.
+\end{proof}
+
+The paper does not state this corollary separately; it is the inequality contained in its
+eq.~(10), and it is the form in which the identity is used from now on. In the library it is
+proved from the Hermitian theorem, and so is everything downstream of it. The following table
+records, for each result of this chapter and the main results that depend on them, which of the
+two theorems of \cref{sec:curve-hv} its proof uses.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{7.1cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\caption{Which statements rest on which form of the Helton--Vinnikov theorem.}
+\label{tab:defect-dependencies}\\
+\toprule
+Statement & Lean & Proof uses \\
+\midrule
+\endfirsthead
+\toprule
+Statement & Lean & Proof uses \\
+\midrule
+\endhead
+Eq.~(9), real symmetric pencil & \decl{exists_symm_pencil}, \decl{exists_represents_and_eigenbasis}
+  & \cref{thm:hv} \\
+Eq.~(9), Hermitian pencil & \decl{exists_herm_pencil}, \decl{exists_representsOver_and_eigenbasis}
+  & \cref{thm:hv-herm} \\
+Eqs.~(10), (30), (32) for a given pencil & \decl{defect_eq_offDiagEnergy},
+  \decl{defect_eq_offDiagEnergy_of_representsOver}, \decl{diag_eq_jacobian},
+  \decl{trace_mul_self_eq_of_represents} & neither \\
+Eq.~(34) for a given pencil & \decl{offDiagEnergy_eq_zero_iff_splitsIntoLines},
+  \decl{defect_eq_zero_of_splitsIntoLines} & neither \\
+Defect $\ge0$; defect $=0$ iff split & \decl{defect_nonneg}, \decl{defect_eq_zero_iff}
+  & \cref{thm:hv-herm} \\
+Example~3.1 & \decl{curvePoly_quadratic}, \decl{represents_quadratic} & neither \\
+Corollary~3.2 (Stam) & \decl{sum_sq_jacobian_le}, \decl{weighted_score_contraction},
+  \decl{invFisher_le_invFisher_rootMap}, \decl{stam} & \cref{thm:hv-herm} \\
+Theorem~1.2 (split curves) & \decl{splitsIntoLines_curvePoly_iff} & neither \\
+Corollary~1.3, Section~4, Corollary~7.8 & see \cref{ch:split,ch:equality,ch:geometry}
+  & \cref{thm:hv-herm} \\
+\bottomrule
+\end{longtable}
+
+Since both theorems are proved in the library, every entry is unconditional; the table describes
+how much of the theory each proof draws on. The real symmetric theorem, whose proof needs the
+divisibility of class groups and the theory of function fields behind it (\cref{sec:curve-hv}),
+is used for exactly one mathematical statement: the existence of a real symmetric pencil for $h_w$,
+the paper's eq.~(9). The split classification (Theorem~1.2, \cref{thm:split}) uses neither
+theorem: the library proves it from Walsh's and Fujie's theorems alone (\cref{ch:split}).
+
+\begin{departure}[label=dep:defect-hermitian]{The identity needs only a Hermitian pencil}
+The paper proves eq.~(10) in a real orthonormal eigenbasis of the real symmetric matrix $A_w$
+given by the Helton--Vinnikov theorem, and derives Corollary~3.2 and everything after it from that
+identity. The library proves the identity for a Hermitian pencil over $\R$ or $\C$ in a unitary
+eigenbasis (\decl{defect_eq_offDiagEnergy_of_representsOver}); the paper's real statement is its
+case $\Bbbk=\R$. The inequality and the zero set of the defect, and with them all later uses, are
+derived from the Hermitian pencil of \cref{thm:hv-herm}. The real symmetric representation of
+\cref{thm:hv} is needed for the statement of eq.~(9) itself, and for nothing else in the paper.
+(A Hermitian pencil cannot simply be converted into a real symmetric one: its real form of
+twice the size represents $h_w^2$ (\cref{ssec:curve-hv-herm}), whose doubled roots also violate
+the simplicity that \cref{thm:curve-velocity} needs.)
+\end{departure}

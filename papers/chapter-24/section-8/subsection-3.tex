@@ -1,0 +1,40 @@
+\subsection{The class group of a smooth affine curve}\label{ssec:ff-divisible-classgroup}
+
+Hanselka's Theorem~4.1 is stated for rings: the coordinate ring of a smooth affine curve over $\C$
+--- a Dedekind domain that is a finitely generated $\C$-algebra --- has a divisible class group
+\cite[Theorem~4.1]{Han17}. The library proves it over any algebraically closed field of
+characteristic zero.
+
+\begin{corollary}[Hanselka's Theorem 4.1, ring form]\label{cor:ff-divisible-classgroup}
+  Let $k$ be algebraically closed of characteristic zero and $R$ a Dedekind domain that is a
+  finitely generated $k$-algebra. For every $n\ge1$, every ideal class of $R$ is an $n$-th power.
+\end{corollary}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisible.lean}
+theorem ClassGroup.exists_pow_eq_of_isAlgClosed (k : Type*) {R : Type*} [Field k] [IsAlgClosed k]
+    [CharZero k] [CommRing R] [IsDedekindDomain R] [Algebra k R] [Algebra.FiniteType k R]
+    {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
+    ∃ D, D ^ n = C := by
+  rcases em (IsField R) with hR | hR
+\end{leanexcerpt}
+\begin{proof}
+  The first line of the proof splits off the field case, which the statement, like Hanselka's,
+  includes and his proof does not cover (\cref{err:ff-rr-field-case}); there the class group is
+  trivial (\decl{card_classGroup_eq_one}). Otherwise the fraction field of $R$ is a function field
+  of one variable over $k$ and $R$ is one of its affine charts
+  (\decl{FunctionField.isFunctionField_of_not_isField}, \cref{thm:ff-rr-affine-chart}), and
+  \cref{thm:ff-classgroup} says that the class group of such a chart is $n$-divisible as soon as
+  $\Pic^0$ is. The divisibility of $\Pic^0$ is \cref{thm:ff-divisible}.
+\end{proof}
+
+The library thus has Theorem~4.1 in three forms --- this one, the geometric \cref{thm:ff-divisible},
+and the form over $\R$ that the chain applies to $B[i]$, \cref{thm:hv-divisible-used} ---
+related as described in \cref{dep:hv-assembly-41-form}.
+
+\paragraph{Closing the loop.}
+\Cref{thm:hv-divisible-used} is thereby proved, and with it the divisibility input of Hanselka's
+Corollary~4.2 (\cref{cor:hv-narrow}): the class group of $B[i]$ is $2$-divisible
+(\decl{HeltonVinnikov.classGroupDivisible}). That is the last hypothesis of Hanselka's theorem
+(\cref{thm:hv-main}), and hence of the Helton--Vinnikov theorem in its real symmetric form
+(\cref{thm:hv}): every hyperbolic ternary form has a determinantal representation
+$\det(xI-yA-tB)$ with real symmetric $A$, $B$. Every declaration on this path depends only on the
+three axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.

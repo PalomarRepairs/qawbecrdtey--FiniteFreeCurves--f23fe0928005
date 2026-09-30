@@ -1,0 +1,109 @@
+\subsection{Function fields of one variable}\label{ssec:ff-rr-fields}
+
+\begin{background}{Transcendence and separability}
+  Let $k\subseteq F$ be fields. An element $t\in F$ is \term{transcendental} over $k$ if no
+  nonzero polynomial with coefficients in $k$ vanishes at $t$; then $k[t]\cong k[X]$ and the
+  subfield $k(t)$ it generates is isomorphic to the field of rational functions $k(X)$. An
+  element that is not transcendental is \term{algebraic}. A finite extension $K\subseteq F$ has a
+  degree $[F:K]=\dim_KF$, and degrees multiply in towers. A finite extension is
+  \term{separable} if the minimal polynomial of every element has distinct roots in an algebraic
+  closure; every finite extension of a field of characteristic zero is separable
+  \cite[Chapters~V and~VIII]{Lan02}. In Lean these are \decl{Transcendental},
+  \decl{IsAlgebraic}, \decl{FiniteDimensional} and \decl{Algebra.IsSeparable}; the subfield $k(t)$
+  is an \lean{IntermediateField}, written \lean{k} followed by \lean{t} in flattened brackets in
+  the listings below, and \lean{↥} turns it into a type.
+\end{background}
+
+The curves of this book are one-dimensional, so their function fields have ``one free
+variable'': a single transcendental element $t$, over which everything else is algebraic.
+
+\begin{definition}[Function field of one variable]\label{def:ff-rr-function-field}
+  The field $F$ is a \term{function field of one variable} over $k$ if there is an element
+  $t\in F$, transcendental over $k$, such that $F$ is a finite separable extension of $k(t)$.
+  Such a $t$ is a \term{separating element}.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Defs.lean}
+class IsFunctionField : Prop where
+  /-- Some transcendental element of `F` is a separating element. -/
+  exists_separatingElement : ∃ t : F, Transcendental k t ∧ FiniteDimensional ↥k⟮t⟯ F ∧
+    Algebra.IsSeparable ↥k⟮t⟯ F
+\end{leanexcerpt}
+The class lives in the namespace \lean{Algebra}, so its full name is
+\decl{Algebra.IsFunctionField}, and it takes $k$ and $F$ as arguments:
+\lean{Algebra.IsFunctionField k F}. It is a \emph{property} of the $k$-algebra $F$: the separating
+element is only asserted to exist, and no choice of it is part of the data. The rational
+function field is the basic instance, and Lean finds it automatically:
+\begin{leanexample}
+example (k : Type) [Field k] : Algebra.IsFunctionField k (RatFunc k) := inferInstance
+\end{leanexample}
+The class is used as an instance argument \lean{[Algebra.IsFunctionField k F]} by every
+definition that concerns the whole field --- orders, divisors, the genus, the Picard group ---
+so that none of them depends on a choice.
+
+A separating element is one choice among many: in characteristic zero every transcendental
+element will do.
+
+\begin{proposition}[Finite over every non-constant function]\label{prop:ff-rr-finite}
+  Let $x,y\in F$ be transcendental over $k$, and suppose that $F$ is finite over $k(x)$. Then
+  $F$ is finite over $k(y)$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField.lean}
+theorem FiniteDimensional.adjoin_of_transcendental {x y : F} (hx : Transcendental k x)
+    (hy : Transcendental k y) [FiniteDimensional ↥k⟮x⟯ F] : FiniteDimensional ↥k⟮y⟯ F :=
+\end{leanexcerpt}
+
+\begin{proof}
+  Since $F$ is finite over $k(x)$, the element $y$ is algebraic over $k(x)$: there is a nonzero
+  polynomial $P(X,Y)\in k[X,Y]$ with $P(x,y)=0$. The polynomial $P$ involves $X$, for otherwise
+  $P(x,y)=0$ would say that $y$ is algebraic over $k$. So $P(X,y)$, as a polynomial in $X$ over
+  $k(y)$, is nonzero (its coefficients are polynomials in $y$, not all zero, and $y$ is
+  transcendental), and $x$ is algebraic over $k(y)$. Hence $k(y)(x)=k(x,y)$ is finite over
+  $k(y)$; and $F$ is finite over $k(x)\subseteq k(x,y)$, hence over $k(x,y)$. The degrees
+  multiply along $k(y)\subseteq k(x,y)\subseteq F$.
+\end{proof}
+
+Mathlib contains this statement for a fixed copy of the rational function field inside $F$; the
+library's version has the rational subfield removed from the statement, with Mathlib's proof. In
+a function field of one variable it gives \decl{Algebra.IsFunctionField.finiteDimensional_adjoin}:
+$F$ is finite over $k(y)$ for every transcendental $y$. In characteristic zero the extension is
+also separable (\decl{Algebra.IsFunctionField.isSeparable_adjoin}), so \emph{every}
+non-constant function is a separating element. This is the reason most theorems of this chapter
+assume characteristic zero: their proofs apply the chart construction of the next subsection to
+a function chosen along the way, and that needs it to be separating.
+
+\begin{example}[The two running examples]\label{ex:ff-rr-fields}
+  The rational function field $k(x)$ is a function field of one variable, with separating
+  element $x$ and $[k(x):k(x)]=1$.
+
+  For the elliptic function field, let $F=k(x)[Y]/(Y^2-x^3+x)$ and let $y$ be the class of $Y$,
+  so that $y^2=x^3-x$. The polynomial $Y^2-(x^3-x)$ is irreducible over $k(x)$, because
+  $x^3-x=x(x-1)(x+1)$ has a simple factor $x$ and so is not a square in $k(x)$. Hence $F$ is a
+  field, $[F:k(x)]=2$, and $F$ is separable over $k(x)$ since the characteristic is not $2$. The
+  element $y$ is transcendental too, and $F=k(y)(x)$ with $x$ a root of $X^3-X-y^2$. That
+  polynomial is irreducible over $k(y)$: it is monic with coefficients in $k[y]$, so a root in
+  $k(y)$ would lie in the integrally closed ring $k[y]$, and no polynomial $a(y)$ satisfies
+  $a^3-a=y^2$ (the left side is constant or of degree $3\deg a\neq2$). So $[F:k(y)]=3$. We shall recover both degrees by counting
+  zeros in \cref{ex:ff-rr-degree}.
+\end{example}
+
+\begin{departure}[label=dep:ff-rr-function-field]{What counts as a function field}
+  Stichtenoth calls $F/K$ an algebraic function field of one variable if $F$ is a finite
+  extension of $K(x)$ for some transcendental $x$, with no separability condition, and from
+  then on he assumes that $K$ is the full field of constants, that is, algebraically closed in
+  $F$ \cite[Section~1.1]{Sti09}. Mathlib's own notion, \decl{FunctionField}, is the finiteness of
+  $F$ over a \emph{chosen} copy of the rational function field, given as an instance
+  \lean{Algebra (RatFunc k) F}; that choice would be data every statement about $F$ carries, so
+  the library does not use it.
+
+  \decl{Algebra.IsFunctionField} asks in addition for a \emph{separating} element. The reason is
+  a gap in the available algebra: the charts of the next subsection are Dedekind domains by
+  Mathlib's \decl{integralClosure.isDedekindDomain}, which needs a finite \emph{separable}
+  extension, and Mathlib (at the version the library uses) has neither the Krull--Akizuki theorem,
+  which would remove the separability there, nor F.~K.~Schmidt's theorem that a function field
+  over a perfect field has a separating element. In characteristic zero separability is
+  automatic, so for the fields the Helton--Vinnikov chain uses ($k=\C$) nothing is lost. The
+  field $k$ is not required to be algebraically closed in $F$; how this affects degrees is
+  \cref{dep:ff-rr-degrees}.
+\end{departure}

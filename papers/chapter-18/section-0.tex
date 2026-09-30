@@ -1,0 +1,55 @@
+% Chapter 18 overview: the Helton--Vinnikov theorem and Hanselka's reduction.
+
+The paper uses one theorem from real algebraic geometry: every ternary form that is hyperbolic in
+the direction $(1,0,0)$ and monic in $x$ is a determinant $\det(xI-yA-tB)$ of a pencil of real
+symmetric matrices. This is the Helton--Vinnikov theorem, stated in \cref{thm:hv}; its weaker
+Hermitian relative is \cref{thm:hv-herm}. The seven chapters of this part prove both, following
+the algebraic proof of Hanselka \cite{Han17}, and this chapter is their entrance. It does three
+things.
+\begin{itemize}
+  \item It recalls the theorem, says precisely which form of it the library proves and why that
+    form is the one the paper needs (\cref{sec:hv-reduction-forms}).
+  \item It reduces the theorem about ternary forms to a theorem about polynomials in two
+    variables. Setting $t=1$ turns the form $h(x,y,t)$ into a polynomial $f(x,t)$, monic in
+    $t$, whose specializations $f(a,t)$ at real $a$ have only real roots. Hanselka's theorem
+    (\cref{thm:hv-hanselka}) says that such an $f$ is the characteristic polynomial of a
+    symmetric matrix $M(x)$ with entries in $\R[x]$. A degree argument then shows that the
+    entries of $M$ are linear, $M=A_0+xA_1$, and setting $t$ free again gives the pencil
+    (\cref{sec:hv-reduction-dehom,sec:hv-reduction-hanselka,sec:hv-reduction-degree}). All of
+    this is proved in the chapter, except Hanselka's theorem itself.
+  \item It reduces Hanselka's theorem to the case where $f$ is irreducible
+    (\cref{sec:hv-reduction-irreducible}), explains the idea of Hanselka's proof on the case of
+    constant coefficients, and lays out the plan of the six chapters that follow
+    (\cref{sec:hv-plan}), with a map of the whole part in \cref{fig:hv-reduction-plan}.
+\end{itemize}
+
+The chapter uses the definitions of \cref{ch:curve}: monic ternary forms
+(\cref{def:curve-ternary}), hyperbolicity (\cref{def:curve-hyperbolic}), forms that split into
+lines (\cref{def:curve-split}) and determinantal representations (\cref{def:curve-represents}),
+together with real-rooted polynomials (\cref{def:poly-realrooted}) and the polynomial
+$P_\gamma=\prod_i(x-\gamma_i)$ of a root vector (\cref{def:poly-rootpoly}). Beyond these it needs
+only linear algebra --- the spectral theorem, characteristic polynomials, block matrices --- and,
+in the last section, the trace of a finite-dimensional algebra, which is explained there. The
+later chapters of the part use more algebra (Dedekind domains, the different, class groups,
+function fields); each is explained where it first appears.
+
+Apart from the definitions just listed, Part~VII is independent of Parts~II to~VI. In the other
+direction, the rest of the book uses the Helton--Vinnikov theorem only
+through its statement and that of its Hermitian relative, so a reader interested in the finite
+free curves may skip this part.
+
+\paragraph{How to read this part.} The part has two halves. \Cref{ch:hv-reduction,ch:hv-trace,ch:hv-laurent,ch:hv-assembly}
+prove Hanselka's theorem, and with it the Helton--Vinnikov theorem, from one statement about
+class groups, Hanselka's Theorem~4.1; \cref{ch:ff-rr,ch:ff-curve,ch:ff-divisible} prove that
+statement. The two halves meet only in \cref{sec:hv-assembly-divisible}, so a reader may take
+Theorem~4.1 on trust and stop after \cref{ch:hv-assembly}; conversely, the last three chapters
+use nothing before them but basic algebra, recall what they need from the first half, and can be
+read on their own as an introduction to function fields of one variable. A reader interested
+only in the Hermitian theorem (\cref{thm:hv-herm}) needs this chapter, \cref{ch:hv-trace,ch:hv-laurent},
+and \cref{sec:hv-assembly-primes,sec:hv-assembly-hermitian} of \cref{ch:hv-assembly}, and nothing
+of the last three chapters. \Cref{sec:hv-laurent-extensions}, on the finite extensions of a field
+of Laurent series, is off the main path. The prerequisites are those of the rest of the book ---
+linear algebra and a first course in abstract algebra; everything beyond them (Dedekind domains
+and fractional ideals, valuation rings, Krull dimension, K\"ahler differentials, schemes and
+$\Proj$) is explained in a background box where it is first used, with a textbook reference, and
+recalled briefly when it is used again.

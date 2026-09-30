@@ -1,0 +1,96 @@
+\section{Dominance from a vanishing cotangent space}\label{sec:ff-divisible-dominance}
+
+We now have a component $\Spec(S'[X]/\mathfrak p)$ of the incidence of dimension at least $ng$ and a
+map from it to the chart $\Spec O^{\otimes ng}$ of $X^{ng}$ (the $d$-coordinates), whose target has
+dimension exactly $ng$. The component is rigid at the good point in the direction of the fibers. The
+classical conclusion --- the fiber through the good point is finite, so by the theorem on the
+dimension of fibers the map is dominant --- would need that theorem. The library uses a sharper and
+cheaper statement: \emph{one} point at which the relative cotangent space vanishes suffices. In ring
+terms, a morphism $\Spec B\to\Spec A$ is \term{dominant} when its image is dense, which for domains
+means that $A\to B$ is injective.
+
+\begin{background}{Unramified field extensions}
+  An algebra $B$ over $A$ is \term{formally unramified} when $\Omega_{B/A}=0$: no nonzero derivation of
+  $B$ over $A$ exists, into any module. For a finitely generated field extension $L/K$ this happens
+  exactly when $L$ is finite and separable over $K$ \cite[Section~26]{Mat89},
+  \cite[Chapter~16]{Eis95}; in particular, in characteristic zero a transcendental element $t$
+  always has $dt\ne0$ (think of $d/dt$ on $K(t)$). Mathlib's notion is \decl{Algebra.FormallyUnramified}.
+\end{background}
+
+The criterion is proved in three steps. Here $A$ and $B$ are rings, not divisors
+(\cref{sec:ff-divisible-flow}); $B$ is a domain and all rings are of finite type over a field $k$.
+
+\begin{enumerate}
+  \item \emph{Vanishing at one point spreads to the generic point}
+    (\decl{Algebra.FormallyUnramified.fractionRing_of_subsingleton_residueField_tensorProduct}). If
+    $\kappa(\mathfrak w)\otimes_B\Omega_{B/A}=0$ at one prime $\mathfrak w$ of $B$, then the fraction
+    field of $B$ is formally unramified over $A$. Indeed $\Omega_{B/A}$ is a finitely generated
+    $B$-module, so its support is closed; it misses $\mathfrak w$, hence misses the generic point
+    $(0)$, which specializes to $\mathfrak w$; and $\Omega$ commutes with localization, so
+    $\Omega_{\operatorname{Frac}B/A}=\operatorname{Frac}B\otimes_B\Omega_{B/A}=0$.
+  \item \emph{Formally unramified fields are algebraic}
+    (\decl{Algebra.IsAlgebraic.of_formallyUnramified}). A field $L$ containing the domain $A$, essentially
+    of finite type and formally unramified over it, is finite over $\operatorname{Frac}A$ (Mathlib's
+    \decl{Algebra.FormallyUnramified.finite_of_free}), hence algebraic over $A$.
+  \item \emph{Algebraic over the image means the same dimension.} Let $A'$ be the image of $A$ in $B$.
+    By the dimension formula of \cref{ch:ff-curve}, $\dim B=\dim A'+\trdeg_{A'}B$
+    (\decl{ringKrullDim_eq_add_trdeg}), and the transcendence degree is $0$ by the first two steps. If
+    $A\to B$ had a nonzero kernel, then $\dim A'=\dim A/\ker<\dim A$
+    (\decl{ringKrullDim_quotient_succ_le_of_ne_bot}), contradicting $\dim A\le\dim B$.
+\end{enumerate}
+
+\begin{theorem}[Dominance from one point]\label{thm:ff-divisible-dominance}
+  Let $A\to B$ be a map of domains of finite type over a field $k$, with $\dim A\le\dim B$. If the
+  relative cotangent space $\kappa(\mathfrak w)\otimes_B\Omega_{B/A}$ vanishes at one prime
+  $\mathfrak w$ of $B$, then $A\to B$ is injective: $\Spec B\to\Spec A$ is dominant.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/RingTheory/KrullDimension/Unramified.lean}
+theorem injective_algebraMap_of_subsingleton_residueField_tensorProduct_kaehler (w : Ideal B)
+    [w.IsPrime] (hΩ : Subsingleton (w.ResidueField ⊗[B] Ω[B⁄A]))
+    (hdim : ringKrullDim A ≤ ringKrullDim B) : Function.Injective (algebraMap A B) := by
+\end{leanexcerpt}
+Here $k$, $A$, $B$ are section variables: domains of finite type over the field $k$, with a scalar
+tower $k\to A\to B$. The prime $\mathfrak w$ need not be maximal.
+
+\begin{example}\label{ex:ff-divisible-square}
+  Let $A=k[t]\to B=k[x]$, $t\mapsto x^2$, with $k$ of characteristic zero. Then $\Omega_{B/A}$ is
+  $k[x]\,dx$ modulo $d(x^2)=2x\,dx$, that is $k[x]/(2x)$. Its fiber at the point $x=1$ is
+  $k/(2)=0$, so the map is dominant --- as it is, $x^2$ taking every value. At $x=0$ the fiber is $k$:
+  the map is ramified there, and that point alone would prove nothing. So \emph{one} good point is
+  enough, and the other points do not matter. The dimension hypothesis cannot be dropped: for
+  $k[t,s]\to k[x]$, $t\mapsto x$, $s\mapsto0$, the map is onto, so $\Omega_{B/A}=0$ everywhere, but it
+  is not injective --- here $\dim A=2>1=\dim B$.
+\end{example}
+
+\paragraph{Cotangent spaces from first-order points.}
+The rigidity of \cref{prop:ff-divisible-model-rigid} is a statement about first-order points; the
+criterion wants a cotangent space. The translation is the correspondence of \cref{ssec:ff-divisible-dual}.
+
+\begin{proposition}\label{prop:ff-divisible-cotangent}
+  Let $A\to B$ be $k$-algebras and $z$ a $k$-point of $B$. If every first-order point of $B$ at $z$ that
+  is constant on $A$ is the constant point, then $\kappa(z)\otimes_B\Omega_{B/A}=0$.
+\end{proposition}
+\begin{leanexcerpt}{ToMathlib/RingTheory/Kaehler/DualNumber.lean}
+theorem subsingleton_residueField_tensorProduct_kaehler_of_forall_algHom_eq
+    {k A B : Type*} [Field k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] [Algebra A B]
+    [IsScalarTower k A B] (z : B →ₐ[k] k) [(RingHom.ker z).IsPrime]
+    (h : ∀ ζ : B →ₐ[k] k[ε], (TrivSqZeroExt.fstHom k k k).comp ζ = z →
+      ζ.comp (IsScalarTower.toAlgHom k A B) =
+        ((Algebra.ofId k k[ε]).comp z).comp (IsScalarTower.toAlgHom k A B) →
+      ζ = (Algebra.ofId k k[ε]).comp z) :
+    Subsingleton ((RingHom.ker z).ResidueField ⊗[B] Ω[B⁄A]) := by
+\end{leanexcerpt}
+\begin{proof}
+  A $B$-linear map $\Omega_{B/A}\to\kappa(z)=B/\ker z$ is an $A$-derivation $D\colon B\to\kappa(z)$, and
+  $b\mapsto z(b)+D(b)\varepsilon$ is a first-order point at $z$, constant on $A$ because $D$ kills $A$.
+  By hypothesis it is constant, so $D=0$. Thus every linear functional on the $\kappa(z)$-vector space
+  $\kappa(z)\otimes_B\Omega_{B/A}$ vanishes, and the space is zero
+  (\decl{Module.subsingleton_tensorProduct_of_forall_linearMap_eq_zero}).
+\end{proof}
+
+Combined, the two statements are what the next section applies, with the ring $O^{\otimes ng}$
+of the chart of $X^{ng}$ in the role of $A$ and $S'[X]/\mathfrak p$ in the role of $B$:
+\cref{prop:ff-divisible-model-rigid} feeds \cref{prop:ff-divisible-cotangent} at the good point,
+$\dim O^{\otimes ng}=ng\le\dim S'[X]/\mathfrak p$ by the count of
+\cref{ssec:ff-divisible-model-good}, and \cref{thm:ff-divisible-dominance} concludes. No theorem on
+the dimension of fibers, no generic smoothness and no irreducibility of the incidence enter.

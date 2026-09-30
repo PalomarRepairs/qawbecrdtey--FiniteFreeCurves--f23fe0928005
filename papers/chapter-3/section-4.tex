@@ -1,12 +1,24 @@
-\section{Real-rootedness and multiplicities}\label{sec:conv-ext}
+\section{Derivatives of real-rooted polynomials}\label{sec:poly-rolle}
 
-Everything so far is algebra over any field of characteristic zero. The two facts that make finite
-free convolution a theory of \emph{real-rooted} polynomials are analytic and are due to other
-authors. They are recalled here in the exact form the paper uses. Each is the subject of its own
-chapter (\cref{ch:walsh,ch:fujie}) and enters the main library through a single named declaration
-in its own subproject, in the sense of \cref{ssec:intro-assumptions}; what this section adds are
-the two small files of the main library through which every consumer uses them.
+Differentiation is the second basic operation on polynomials in finite free probability, after
+multiplication: the convolution of \cref{ch:conv} is a combination of derivatives, and
+\emph{normalized derivatives} $p'/n$ appear throughout the paper. The paper uses the behavior of
+roots under differentiation in three places, each time with a reference to Rolle's theorem. In
+Section~5 it notes that ``$q'/n$ is monic and real-rooted by Rolle's theorem''; in the proof of
+Theorem~6.1 the normalized derivatives of real-rooted polynomials are again real-rooted; and in
+the proof of Lemma~6.2 it uses a sharper form, ``a multiple root of a derivative of a real-rooted
+polynomial must be inherited from a root of the original polynomial: each differentiation lowers an
+inherited multiplicity by one, and all roots newly occurring between distinct roots are simple''.
+This section proves all three statements (\cref{thm:poly-rolle}).
+
+\begin{background}{Rolle's theorem}
+Let $f\colon[a,b]\to\R$ be continuous, differentiable on $(a,b)$, with $f(a)=f(b)$. Then
+$f'(c)=0$ for some $c\in(a,b)$. The proof: $f$ attains a maximum and a minimum on the compact
+interval $[a,b]$; if both are attained at the endpoints, $f$ is constant; otherwise one of them is
+attained at an interior point, where the derivative vanishes \cite[Chapter~5]{Rud76}. Mathlib's
+version is \decl{exists_deriv_eq_zero}. For a polynomial $p$ with two consecutive distinct real
+roots $a<b$, it produces a root of $p'$ strictly between them.
+\end{background}
 
 \input{chapter-3/section-4/subsection-1}
 \input{chapter-3/section-4/subsection-2}
-\input{chapter-3/section-4/subsection-3}

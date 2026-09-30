@@ -1,0 +1,23 @@
+\subsection{Induction through the derivative}\label{ssec:fujie-derivative}
+
+The derivative formula~\eqref{eq:derivative-conv} (Milestone~\ms{ms:conv-derivative}, in the
+form $\partial p\ffc[n-1]\partial q=n\,\partial(p\ffc q)$) says that the derivative of $p\ffc q$
+is, up to the factor $n$, the convolution in degree $n-1$ of the derivatives of $p$ and $q$.
+Real-rootedness passes to derivatives (Milestone~\ms{ms:rolle}), and a root of multiplicity
+$r\ge1$ of a polynomial is a root of multiplicity exactly $r-1$ of its derivative
+(Mathlib's \lean{derivative_rootMultiplicity_of_root}). So if $c$ is a root of $p\ffc q$ of
+multiplicity $r\ge3$, it is a root of multiplicity $r-1\ge2$ of $p'\ffc[n-1]q'$, and the
+induction hypothesis in degree $n-1$ applies: $c=a+b$ with $a$, $b$ roots of $p'$, $q'$ of
+multiplicities $m'$, $k'$ satisfying $m'+k'\ge(n-1)+(r-1)$. Since $k'\le n-1$, this forces
+$m'\ge r-1\ge2$, and symmetrically $k'\ge2$; so $a$ and $b$ are repeated roots of $p'$ and $q'$,
+hence (this is where real-rootedness is used: for a real-rooted polynomial the roots of the
+derivative that are not roots of the polynomial are simple, Milestone~\ms{ms:deriv-roots},
+\lean{RealRooted.rootMultiplicity_iterate_derivative}) roots of $p$ and $q$ of multiplicities
+$m=m'+1$ and $k=k'+1$, with $m+k\ge n+r$.
+
+The induction therefore produces the \emph{inequality} $m+k\ge n+r$ (this is the statement
+\lean{Fujie.exists_atom} of \cref{ssec:fujie-interface}), and part~(i) turns it into the equality
+$m+k=n+r$ at the end. It reduces part~(ii) to the case $r=2$: \emph{a double root of $p\ffc q$
+is an atom}. This is the base case that needs an idea beyond the derivative, because a double
+root of the output is only a simple root of $p'\ffc[n-1]q'$, about which the induction hypothesis
+says nothing.

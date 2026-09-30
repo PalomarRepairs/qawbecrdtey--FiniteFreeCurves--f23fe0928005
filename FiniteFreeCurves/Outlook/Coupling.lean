@@ -74,12 +74,12 @@ Paper eq. (113)–(114), the identification `E_{n;τ,σ} = exp(-Aₙ log((τ+σ)
 classical inverse-square-gap matrix of the Hermite zeros, is not formalized: it needs the
 uniqueness of solutions of a *matrix* ODE and `Matrix.exp`, neither of which the rest of this
 project uses, and it proves nothing that the eigenbasis above does not already give. Appendix B
-(local convergence of normalized self-convolution in root distance) and Appendix C are not
-formalized either; see the outlook chapter of the book.
+(local convergence of normalized self-convolution in root distance) is `Outlook/Convergence.lean`;
+Appendix C (geometric interpretations) is not formalized (book, ch. 17).
 
-Since `Fin n → ℝ` carries the *sup* norm in this project (the design decision of
-`ssec:poly-rootpoly`), every statement about Euclidean length here is written out as a sum of
-squares, exactly as in `Outlook/Stability.lean` and `Contraction/Transport.lean`.
+Since `Fin n → ℝ` carries the *sup* norm in this project (a design decision; book, ch. 3), every
+statement about Euclidean length here is written out as a sum of squares, exactly as in
+`Outlook/Stability.lean` and `Contraction/Transport.lean`.
 -/
 
 open Polynomial Finset Filter Topology Module

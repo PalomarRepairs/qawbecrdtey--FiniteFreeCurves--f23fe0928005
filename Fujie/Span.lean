@@ -9,13 +9,12 @@ public import Mathlib.LinearAlgebra.Lagrange
 # The span of a polynomial and its cofactors
 
 Lemma A.1 of `Fuj26`: if `∏ᵢ (X - γᵢ)` has distinct roots then it and its cofactors
-`∏_{j ≠ i} (X - γⱼ)` span the polynomials of degree `≤ card`. This file proves the form the
-Fujie subproject uses (book, chapter on Fujie's theorem, §"The span lemma"): a linear map
-that kills `g · ∏ᵢ (X - γᵢ)` and every `g · ∏_{j ≠ i} (X - γⱼ)` kills `g · h` for every `h` of
-degree `≤ card`. The proof is Lagrange interpolation at the nodes `γᵢ` (Mathlib's
-`Lagrange.interpolate`): after subtracting the right multiple of the nodal polynomial, `h` has
-degree `< card`, so it is the interpolation of its values, a combination of the Lagrange basis
-polynomials, which are the cofactors up to nonzero constants.
+`∏_{j ≠ i} (X - γⱼ)` span the polynomials of degree `≤ card`. This file proves the form the Fujie
+subproject uses (book, ch. 6): a linear map that kills `g · ∏ᵢ (X - γᵢ)` and every
+`g · ∏_{j ≠ i} (X - γⱼ)` kills `g · h` for every `h` of degree `≤ card`. The proof is Lagrange
+interpolation at the nodes `γᵢ` (Mathlib's `Lagrange.interpolate`): after subtracting the right
+multiple of the nodal polynomial, `h` has degree `< card`, so it is the interpolation of its values,
+a combination of the Lagrange basis polynomials, which are the cofactors up to nonzero constants.
 
 The second half writes a real-rooted polynomial all of whose roots other than `α` are simple
 as `c · (X - α)^m · ∏_{γ ≠ α} (X - γ)` with `m` the multiplicity of `α`

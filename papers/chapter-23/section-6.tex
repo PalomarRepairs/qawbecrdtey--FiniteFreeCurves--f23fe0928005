@@ -1,0 +1,80 @@
+\section{Fiber powers of the curve}\label{sec:ff-curve-powers}
+
+The incidence of \cref{ch:ff-divisible} is a set of tuples of places: $g$ places $b_i$, $g$ places
+$r_i$ and $ng$ places $d_i$, subject to linear equivalences. By \cref{thm:ff-closed-points}, a
+place is a closed point of $X_A$, so a tuple of $N$ places should be a closed point of the $N$-th
+power $X_A^N=X_A\times_k\dots\times_kX_A$. This section constructs these powers, proves that
+their closed points are exactly the $N$-tuples of places, and covers those closed points by
+affine charts $D_+(s)^N$ whose rings are tensor powers of the chart rings of
+\cref{sec:ff-curve-charts} --- domains of dimension $N$, to which the dimension theory of
+\cref{sec:ff-curve-dimension} applies. The general constructions are in
+\file{ToMathlib/CategoryTheory/Monoidal/TensorPow.lean},
+\file{ToMathlib/AlgebraicGeometry/FiberPower.lean} and
+\file{ToMathlib/Algebra/Category/CommAlgCat/TensorPow.lean}; their application to the curve is
+\file{ToMathlib/NumberTheory/FunctionField/CurvePower.lean}.
+
+\input{chapter-23/section-6/subsection-1}
+\input{chapter-23/section-6/subsection-2}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+For a function field $F$ over an algebraically closed field $k$ of characteristic zero, of genus
+$g$, and a divisor $A$ with $\deg A\ge2g+1$:
+\begin{itemize}
+  \item \emph{Dimension theory} (\file{ToMathlib/RingTheory/KrullDimension/}): the Krull dimension
+    is unchanged along an injective integral extension (\decl{ringKrullDim_eq_of_isIntegral}); a
+    finitely generated domain has dimension equal to its transcendence degree
+    (\decl{ringKrullDim_eq_trdeg}, \cref{thm:ff-dimension}), with the dimension formula
+    $\dim B=\dim A+\trdeg_AB$ (\decl{ringKrullDim_eq_add_trdeg}); its maximal ideals have full
+    height (\decl{Ideal.height_eq_ringKrullDim_of_isMaximal}), which with Krull's height theorem
+    bounds the dimension of a component through a point
+    (\decl{Ideal.exists_mem_minimalPrimes_le_and_le_ringKrullDim_quotient}).
+  \item \emph{Nullstellensatz and products}: maximal ideals of a finitely generated algebra are
+    kernels of $k$-points, and in a reduced one functions are determined by their values
+    (\file{ToMathlib/RingTheory/Nullstellensatz.lean}, \cref{thm:ff-nullstellensatz}); tensor
+    products of domains are domains (\decl{Algebra.TensorProduct.isDomain_of_isAlgClosed}) and
+    dimensions add (\decl{ringKrullDim_tensorProduct}).
+  \item \emph{The curve}: the section ring $R(A)=\bigoplus_mL(mA)$
+    (\decl{FunctionField.sectionAlgebra}, \cref{def:ff-section-ring}) is a graded domain with
+    $R(A)_0=k$, pieces of dimension $m\deg A+1-g$, fraction field $F$, generated in degrees one and
+    two (\decl{FunctionField.fg_sectionAlgebra}); the curve $X_A=\Proj R(A)$
+    (\decl{FunctionField.curve}) is proper over $k$ (\decl{FunctionField.isProper_curveToSpec},
+    \cref{thm:ff-proper}).
+  \item \emph{Points}: the closed points of $X_A$ are the places of $F$, the place $p$ being the
+    homogeneous prime $\mathfrak P_p$ of the sections vanishing at $p$
+    (\cref{thm:ff-closed-points}, \decl{FunctionField.placeEquivClosedPoints}).
+  \item \emph{Charts}: for a nonzero section $s$ of $A$, $D_+(sT)\cong\Spec O_s$ with $O_s$ the ring
+    of functions regular wherever $s$ does not vanish (\decl{FunctionField.awayEquivRegularAway}); it
+    is a Dedekind domain of dimension one whose K\"ahler differentials are projective of rank one
+    (\decl{KaehlerDifferential.projective_of_isDedekindDomain},
+    \decl{FunctionField.projective_kaehler_regularAway}); the chart sends places to places
+    (\decl{FunctionField.chartιLeft_apply}).
+  \item \emph{Powers}: $X_A^N$ is proper, its closed points are the $N$-tuples of places
+    (\decl{FunctionField.closedPointsCurvePowEquiv}), and they are covered by charts
+    $D_+(s)^N=\Spec O_s^{\otimes N}$ (\decl{FunctionField.chartPow},
+    \decl{FunctionField.exists_mem_range_chartPow}, \cref{def:ff-curve-power}) whose rings are
+    domains of dimension $N$ (\decl{FunctionField.ringKrullDim_unop_tensorPow_regularAway}).
+\end{itemize}
+\Cref{ch:ff-divisible} takes $A=nB_0+R_0$ for suitable sums $B_0$, $R_0$ of $g$ places, and
+studies the tuples $(b,r,d)$ of places in $X_A^{g+g+ng}$ with $nB+R\sim A\sim R+D$
+(\cref{def:ff-incidence}): closed by the charts of this chapter and semicontinuity, of dimension at
+least $ng$ near a good point by \cref{thm:ff-curve-krull}, and dominant onto $X_A^{ng}$ by a
+first-order rigidity (\cref{thm:ff-rigidity}); properness of $X_A^{2g}$ then makes the projection
+onto, which is the divisibility of $\Pic^0$ (\cref{thm:ff-divisible}).
+
+\begin{exercise}\label{ex:ff-curve-conic}
+Let $F=k(x)$ and $A=[0]+[\infty]$, of degree $2$.
+(a) Show that $L(A)$ has basis $x^{-1},1,x$ and that $L(mA)$ has basis $x^{-m},\dots,x^m$.
+(b) Show that $u=x^{-1}T$, $v=T$, $w=xT$ generate $R(A)$ and that
+$R(A)\cong k[u,v,w]/(uw-v^2)$, by comparing the dimensions $2m+1$ in each degree: the curve $X_A$ is
+the conic $uw=v^2$. (c) Show that $O_1=k[x,x^{-1}]$ and $O_x=k[x^{-1}]$, and identify the places
+missing from each chart.
+\end{exercise}
+
+\begin{exercise}\label{ex:ff-curve-cubic-exercise}
+In \cref{ex:ff-curve-cubic}, show that the pencil $1,x$ of $L(3[\infty])$ is not base-point-free while
+$1,y$ is, and that nevertheless $L(3[\infty])\cdot L(3[\infty])=L(6[\infty])$, by listing the pole
+orders at $\infty$ of the
+six products of $1,x,y$.
+\end{exercise}

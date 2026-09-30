@@ -1,0 +1,111 @@
+\subsection{The powers of the curve and their charts}\label{ssec:ff-curve-powers}
+
+From now on $\deg A\ge2g+1$ and $k$, $F$ lie in one universe. The curve $X_A$ with its structure
+morphism is an object of the category of schemes over $k$
+(\decl{FunctionField.curveOver}), proper by \cref{thm:ff-proper}.
+
+\begin{definition}[Powers of the curve and their charts]\label{def:ff-curve-power}
+For $N\ge0$, the \term{$N$-th power of the curve} is the fiber power
+$X_A^N=X_A\times_k\dots\times_kX_A$, the $N$-th tensor power of $X_A$ in the category of schemes
+over $k$. For a nonzero section $s$ of $A$, the \term{chart} $D_+(s)^N$ of $X_A^N$ is the morphism
+\[
+  \Spec\bigl(O_s^{\otimes N}\bigr)\;\cong\;(\Spec O_s)^N\longrightarrow X_A^N,
+\]
+the $N$-th power of the chart $\Spec O_s\to X_A$ of \cref{sec:ff-curve-charts}, preceded by the
+identification of $\Spec$ of a tensor power with a fiber power ($\Spec$ is monoidal).
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/CurvePower.lean}
+noncomputable def curveOver (A : Divisor k F) : Over (Spec (.of k)) :=
+  Over.mk (curveToSpec k A)
+-- ⋯
+noncomputable def chartPow (hs : s ∈ riemannRochSpace k A) (hs0 : s ≠ 0) (n : ℕ) :
+    (algSpec (.of k)).obj (tensorPow (op (CommAlgCat.of k (regularAway k A s))) n) ⟶
+      tensorPow (curveOver k A) n :=
+\end{leanexcerpt}
+
+The power itself has no name of its own in the library: it is \lean{tensorPow (curveOver k A) n}
+(\decl{CategoryTheory.MonoidalCategory.tensorPow} applied to the curve), and its underlying scheme
+is \lean{(tensorPow (curveOver k A) n).left}. The source of \decl{FunctionField.chartPow} is
+$\Spec$ (\lean{algSpec}) of the $n$-th tensor power of the $k$-algebra $O_s$
+(\lean{regularAway k A s}); the morphism is an open immersion, a power of open immersions being one,
+and its $i$-th coordinate is the chart $\Spec O_s\to X_A$ after the $i$-th projection
+(\decl{FunctionField.chartPow_tensorPowProj}). Charts are compatible with the projections
+$X_A^N\to X_A^M$ along index maps (\decl{FunctionField.chartPow_tensorPowProjMap}).
+
+\begin{theorem}[Powers of the curve]\label{thm:ff-curve-powers}
+Let $\deg A\ge2g+1$ and $N\ge0$.
+\begin{enumerate}[label=(\roman*)]
+  \item $X_A^N$ is proper over $k$, and the projections $X_A^N\to X_A^M$ along index maps are closed
+    maps.
+  \item The closed points of $X_A^N$ are in bijection with the $N$-tuples of places of $F$, the
+    $i$-th place of a closed point $z$ being the place of its $i$-th projection:
+    $\mathfrak P_{p_i}=\mathrm{pr}_i(z)$.
+  \item For every $s\in F$, the ring $O_s^{\otimes N}$ of the chart is a finitely generated domain
+    of Krull dimension $N$.
+  \item The charts cover the closed points: for every closed point $z$ of $X_A^N$ there is a
+    nonzero section $s$ of $A$ such that $z$ lies in the image of the chart $D_+(s)^N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/CurvePower.lean}
+theorem ringKrullDim_unop_tensorPow_regularAway (hA : 0 < Divisor.deg A) (s : F) (n : ℕ) :
+    ringKrullDim (tensorPow (op (CommAlgCat.of k (regularAway k A s))) n).unop = n := by
+-- ⋯
+noncomputable def closedPointsCurvePowEquiv (hA : 2 * genus k F + 1 ≤ Divisor.deg A) (n : ℕ) :
+    closedPoints (tensorPow (curveOver k A) n).left ≃ (Fin n → Place k F) :=
+-- ⋯
+theorem exists_mem_range_chartPow (hA : 2 * genus k F + 1 ≤ Divisor.deg A) {n : ℕ}
+    (z : closedPoints (tensorPow (curveOver k A) n).left) :
+    ∃ (s : F) (hs : s ∈ riemannRochSpace k A) (hs0 : s ≠ 0),
+      (z : (tensorPow (curveOver k A) n).left) ∈ Set.range (chartPow hs hs0 n).left := by
+\end{leanexcerpt}
+
+\begin{proof}
+(i) is \cref{thm:ff-curve-fiber-powers}(i) and (iii) applied to the proper curve
+(\decl{FunctionField.isProper_curveOver_hom}).
+
+(ii) (\decl{FunctionField.closedPointsCurvePowEquiv}.) A proper scheme is of finite type, so
+\cref{thm:ff-curve-fiber-powers}(ii) identifies the closed points of $X_A^N$ with $N$-tuples of
+closed points of $X_A$, and \cref{thm:ff-closed-points} identifies each of those with a place. The
+description of the coordinates is
+\decl{FunctionField.toProjectiveSpectrum_closedPointsCurvePowEquiv_apply}.
+
+(iii) By \cref{prop:ff-curve-chart-props}, $O_s$ is a domain of finite type of dimension one, and
+\cref{prop:ff-curve-tensor-power} gives $\dim O_s^{\otimes N}=N\cdot1$ and integrality.
+
+(iv) Let $z$ correspond to the places $p_1,\dots,p_N$. Base-point-freeness for finitely many places
+(\cref{ssec:ff-curve-graded}(b)) gives a nonzero section $s$ of $A$ that vanishes at none of them:
+$\ord_{p_i}s=-A(p_i)$ for all $i$. This is where $k$ being infinite is used: $s$ must avoid the
+finitely many proper subspaces $L(A-[p_i])$ of $L(A)$, and a vector space over an infinite field is
+not a finite union of proper subspaces (Mathlib's
+\decl{Submodule.exists_forall_notMem_of_forall_ne_top}). By \cref{prop:ff-curve-chart-points} each
+$\mathfrak P_{p_i}$ lies in the image of the chart $\Spec O_s\to X_A$. Now let $t\colon\Spec k\to
+X_A^N$ be the $k$-point of $z$. Each coordinate $\mathrm{pr}_i\circ t$ lands in the image of the
+open immersion $\Spec O_s\to X_A$, so it factors through it (\lean{IsOpenImmersion.lift}); the
+$N$ factorizations form one $k$-point of $(\Spec O_s)^N=\Spec O_s^{\otimes N}$, which the chart
+sends to $t$ (\decl{FunctionField.mem_range_chartPow_of_forall_ord}). So $z$ is in the image of the
+chart.
+\end{proof}
+
+\begin{example}[Powers of the projective line]\label{ex:ff-curve-P1-powers}
+For $F=k(x)$ and $A=[\infty]$ the curve is $\PP^1$ and $X_A^N=(\PP^1)^N$. The chart of the section
+$s=1$ is $\Spec k[x]$, the affine line, and its $N$-th power is
+$\Spec k[x]^{\otimes N}=\Spec k[x_1,\dots,x_N]=\mathbb A^N$, of dimension $N$ as (iii) says. It misses
+every tuple with a coordinate at $\infty$. Given places $p_1,\dots,p_N$ of $\PP^1$, choose $c\in k$
+different from the finitely many finite ones among them; the section $s=x-c$ of $[\infty]$ vanishes
+only at $c$ ($\ord_\infty(x-c)=-1=-A(\infty)$), so all the $p_i$ lie in its chart
+$\PP^1\setminus\{c\}=\Spec k[1/(x-c)]$, and the tuple lies in the chart
+$\Spec k[1/(x-c)]^{\otimes N}\cong\mathbb A^N$ --- which is (iv). No single chart contains all closed
+points, but each closed point is in some chart, and that is all the incidence argument needs.
+\end{example}
+
+Three features of this construction shape \cref{ch:ff-divisible}. First, points are handled as
+$k$-points and places throughout; a non-closed point of $X_A^N$ is never described. Second, the
+chart used at a given tuple is chosen \emph{after} the tuple, as in (iv), so no statement about
+all of $X_A^N$ at once --- for instance that it is irreducible --- is ever needed, and none is
+proved; what is proved is that each chart ring is a domain. Third, a subset of closed points
+that is described chart by chart, as the closed points of a closed subset of each chart, is the set
+of closed points of its closure in $X_A^N$, because the charts are open and reach every closed point
+(\decl{closure_inter_closedPoints_eq_self}, a lemma of pure topology); this is how the incidence
+is shown to be closed.

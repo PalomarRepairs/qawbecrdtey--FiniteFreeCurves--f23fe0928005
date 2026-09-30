@@ -1,0 +1,109 @@
+\subsection{The class group as a quotient of the Picard group}\label{ssec:ff-rr-classgroup}
+
+We can now carry divisibility from $\Pic^0$ to the class group of a chart. The one geometric input
+is a place \emph{outside} the chart: it is what allows the class of a single point, which has
+degree $1$, to be corrected to degree $0$.
+
+\begin{theorem}[Divisibility descends to a chart]\label{thm:ff-rr-classgroup-chart}
+  Let $k$ be algebraically closed of characteristic zero, $F$ a function field of one variable over
+  $k$, and $B\subseteq F$ a Dedekind $k$-subalgebra with fraction field $F$ such that some place $q$
+  does not contain $B$. If $\Pic^0(F/k)$ is divisible, then so is $\Cl(B)$: for every $n\ge1$, every
+  class is an $n$-th power.
+\end{theorem}
+
+\begin{proof}
+  This is \decl{FunctionField.exists_pow_eq_of_isPicZeroDivisible}. By
+  \decl{ClassGroup.exists_pow_eq_of_forall_prime} it suffices to show that the class of a nonzero
+  prime $\mathfrak p$ of $B$ is an $n$-th power. Let $p$ be the place of $\mathfrak p$. Both $p$ and
+  $q$ have degree $1$ (\cref{prop:ff-rr-degree}), so $D_0=[p]-[q]$ has degree $0$, and by hypothesis
+  $[D_0]=n[E]$ for some divisor $E$: there is $x\neq0$ with
+  \[
+    \operatorname{div}x=nE-[p]+[q]
+  \]
+  (\decl{FunctionField.Pic.mk_eq_mk_iff}). Restrict to $B$. The place $q$ is not a point of
+  $\operatorname{Spec}B$, so $[q]$ restricts to $0$, while $[p]$ restricts to the exponent family of
+  $\mathfrak p$ itself:
+  \[
+    \operatorname{res}_B\operatorname{div}x+\operatorname{res}_B[p]=n\operatorname{res}_BE .
+  \]
+  Apply $\mathcal I$: by \cref{prop:ff-rr-ofDivisor,prop:ff-rr-restrict} this reads
+  $(x)\cdot\mathfrak p=J^n$ with $J=\mathcal I(\operatorname{res}_BE)$. So
+  $[\mathfrak p]=[J]^n$ in $\Cl(B)$ (\decl{ClassGroup.exists_pow_eq_mk0}).
+\end{proof}
+
+\begin{theorem}[The class group of an affine curve is a quotient of Pic zero]\label{thm:ff-classgroup}
+  Let $k$ be algebraically closed of characteristic zero and $R$ a Dedekind domain that is a finitely
+  generated $k$-algebra and not a field, with fraction field $F$. If $\Pic^0(F/k)$ is divisible, then
+  $\Cl(R)$ is divisible.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/ClassGroup.lean}
+theorem ClassGroup.exists_pow_eq_of_isPicZeroDivisible (k : Type*) {R F : Type*} [Field k]
+    [IsAlgClosed k] [CharZero k] [CommRing R] [IsDedekindDomain R] [Algebra k R]
+    [Algebra.FiniteType k R] [Field F] [Algebra R F] [IsFractionRing R F] [Algebra k F]
+    [IsScalarTower k R F] [Algebra.IsFunctionField k F] (hR : ¬ IsField R)
+    (H : FunctionField.IsPicZeroDivisible k F) {n : ℕ} (hn : n ≠ 0) (C : ClassGroup R) :
+    ∃ D, D ^ n = C := by
+\end{leanexcerpt}
+
+\begin{proof}
+  By \cref{thm:ff-rr-affine-chart}, the image of $R$ in $F$ is a chart $R_t$ with $t$ transcendental;
+  as rings $R\cong R_t$, so $\Cl(R)\cong\Cl(R_t)$ (Mathlib's \decl{ClassGroup.mulEquiv}). The
+  transcendental element $t$ has a pole $q$ (\cref{cor:ff-rr-constants}), and $q$ does not contain
+  $R_t\ni t$. \Cref{thm:ff-rr-classgroup-chart} applies to $B=R_t$.
+\end{proof}
+
+The hypothesis \lean{[Algebra.IsFunctionField k F]} in the Lean statement is no restriction: by
+\cref{thm:ff-rr-affine-chart} it holds for the fraction field of every such $R$. The hypothesis
+$\neg$\,\lean{IsField R} is needed by the proof; a field is treated separately where the theorem is
+combined with the divisibility of $\Pic^0$ (\cref{err:ff-rr-field-case}).
+
+\begin{example}[Class groups of the running examples]\label{ex:ff-rr-classgroups}
+  For the charts of $k(x)$ --- $k[x]$, $k[x^{-1}]$, $k[x,x^{-1}]$ --- the class groups are trivial,
+  these rings being principal ideal domains; this matches $\Pic^0(k(x)/k)=0$. For the affine cubic
+  $R=k[x,y]$ the surjection $\Pic(F/k)\to\Cl(R)$ described after \cref{prop:ff-rr-restrict} has as
+  kernel the classes of the divisors supported at the missing place, the multiples of
+  $[p_\infty]$; these meet $\Pic^0$ only in $0$, and every class of $\Pic$ is a multiple of
+  $[p_\infty]$ plus a class of degree $0$. So here $\Cl(R)\cong\Pic^0(E/k)$, the group of points of the
+  elliptic curve (\cref{ex:ff-rr-pic}). The library does not state this isomorphism; it needs, and
+  proves, only that divisibility passes from $\Pic^0$ to $\Cl(R)$.
+\end{example}
+
+\begin{departure}[label=dep:ff-rr-hanselka-first-step]{The first sentence of Hanselka's proof}
+  Hanselka's proof of his Theorem~4.1 consists of one sentence and citations
+  \cite[Theorem~4.1]{Han17}: the class group of $A$ is a quotient of the degree-zero divisor class
+  group of the function field $\operatorname{Quot}A$, and that group is divisible by the results
+  cited (Frey's, or those on the Jacobian). In the library the first sentence is
+  \cref{thm:ff-rr-affine-chart,thm:ff-rr-classgroup-chart,thm:ff-classgroup}, and it needs three
+  ingredients that the sentence leaves implicit: that a Dedekind domain of finite type over $k$ that
+  is not a field \emph{is} a chart of its fraction field (Noether normalization and dimension
+  theory); the dictionary between orders of functions and exponents of ideals
+  (\cref{cor:ff-rr-ord-chart,prop:ff-rr-restrict}); and a place of degree one outside the chart
+  (algebraic closedness, and \cref{cor:ff-rr-constants}). The library proves the divisibility
+  transfer rather than constructing the quotient map; the cited step, the divisibility of
+  $\Pic^0$, is proved in \cref{ch:ff-divisible} without a Jacobian.
+\end{departure}
+
+\begin{erratum}[label=err:ff-rr-field-case]{The field case of Hanselka's Theorem 4.1}
+  Hanselka's Theorem~4.1 states: \emph{if $A$ is a Dedekind domain that is a finitely generated
+  $\C$-algebra, then its class group is divisible} \cite[Theorem~4.1]{Han17}. Its proof begins:
+  \emph{the class group $\Cl A$ is a quotient of the degree zero part $\Cl^0K$ of the divisor class
+  group of the univariate function field $K=\operatorname{Quot}A$ over $\C$.}
+
+  Hanselka refers to Serre \cite[Chapter~I]{Ser79} for Dedekind domains, and with that definition,
+  as with Mathlib's \decl{IsDedekindDomain}, a field is a Dedekind domain. So the hypothesis of the
+  theorem is also satisfied by $A=\C$, up to isomorphism the only field finitely generated as a
+  $\C$-algebra (by Zariski's lemma). For it the first sentence of the proof does not apply:
+  $\operatorname{Quot}A=\C$ is not a function field of one variable, and there is no $\Cl^0K$. The statement remains true ---
+  the class group of a field is trivial --- so the omission concerns only the proof, and only this
+  degenerate case: the argument given covers the Dedekind domains that are not fields.
+
+  The library's statement is the ring form for any algebraically closed $k$ of characteristic zero,
+  \decl{ClassGroup.exists_pow_eq_of_isAlgClosed} (\cref{cor:ff-divisible-classgroup}), and it
+  splits off the field case before anything else: its proof begins with the case distinction
+  \lean{rcases em (IsField R) with hR | hR}. In the first
+  branch the class group is trivial (Mathlib's \decl{card_classGroup_eq_one}, a field being a
+  principal ideal ring); in the second, \cref{thm:ff-classgroup} applies, with
+  \decl{FunctionField.isFunctionField_of_not_isField} supplying the function field structure and
+  \cref{thm:ff-divisible} the divisibility of $\Pic^0$.
+\end{erratum}

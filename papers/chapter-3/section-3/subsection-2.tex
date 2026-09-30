@@ -1,111 +1,45 @@
-\subsection{Means and variances add}\label{ssec:conv-additivity}
+\subsection{The Euclidean length}\label{ssec:poly-euclid}
 
-\begin{proposition}[additivity]\label{prop:additivity}
-Let $\gamma$ be the root multiset of $P_{\alpha}\ffc P_{\beta}$. Then
-\[
-  \sum_i\gamma_i=\sum_i\alpha_i+\sum_i\beta_i,\qquad
-  \sum_i\gamma_i^2=\norm\alpha^2+\norm\beta^2+2n\,\mean\alpha\,\mean\beta,\qquad
-  \Var(\gamma)=\Var(\alpha)+\Var(\beta),
-\]
-and, if $\sum_i\alpha_i=\sum_i\beta_i=0$, also $\sum_i\gamma_i^3=\sum_i\alpha_i^3+\sum_i\beta_i^3$.
-\end{proposition}
+The paper measures root vectors with the Euclidean norm $\norm{\rho}=\bigl(\sum_i\rho_i^2\bigr)^{1/2}$:
+it appears in the matrix defect $\norm{w}^2-\norm{Jw}^2$ of \cref{ch:defect}, in the Stam
+inequality, and in the root distances of \cref{ch:contraction,ch:outlook}. Mathlib, however, gives
+the type \lean{Fin n → ℝ} of root vectors the \emph{supremum} norm, $\norm{\rho}_\infty=\max_i\abs{\rho_i}$,
+as it does for every finite product of normed spaces (\cref{sec:lean-objects}). The library
+therefore never uses Lean's \lean{‖ρ‖} for a Euclidean quantity.
 
-The middle identity is the paper's equation~(31) (with $t=0$), the one from which the Frobenius
-norm of $B_w$ is computed in Theorem~1.1. The proof is a two-coefficient computation:
-$c_1=a_1+b_1$ and $c_2=a_2+b_2+\frac{n-1}{n}a_1b_1$ from \cref{def:conv}; then
-$\sum\gamma_i^2=c_1^2-2c_2=(a_1^2-2a_2)+(b_1^2-2b_2)+\frac2na_1b_1$, and $a_1^2-2a_2=\sum\alpha_i^2$
-by Newton's identity, $a_1b_1=n^2\mean\alpha\mean\beta$. The variance identity follows by
-subtracting $n(\mean\alpha+\mean\beta)^2$.
+\begin{definition}[Euclidean length]\label{def:poly-euclid}
+For $\rho\in\R^n$, $\norm{\rho}=\sqrt{\sum_i\rho_i^2}$. In Lean this is \decl{euclidNorm}.
+\end{definition}
 
-The last identity is the additivity of the third free cumulant. It holds in every degree, is
-used only in \cref{ch:outlook}, for the degree-three case of the stability conjecture, and is
-sharp in the sense that the fourth central moment does \emph{not} add. Its proof is the same
-computation one coefficient further: $c_3=a_3+b_3+\frac{n-2}{n}(a_1b_2+a_2b_1)$, which for
-centered inputs ($a_1=b_1=0$) is $c_3=a_3+b_3$, and $\sum\gamma_i^3=3c_3$ by Newton's identity
-with $c_1=0$.
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/Statistics.lean}
+noncomputable def euclidNorm (ρ : Fin n → ℝ) : ℝ := Real.sqrt (∑ i, ρ i ^ 2)
+\end{leanexcerpt}
 
-Only real-rootedness of the output is needed to speak of $\Var(\gamma)$ as a variance of a root
-vector; the coefficient identities hold regardless. In Lean the statement is therefore split:
-unconditional identities for the coefficients of $x^{n-1}$, $x^{n-2}$ and $x^{n-3}$ of $p\ffc q$,
-valid for any polynomials over any field of characteristic zero, and the statements about the
-roots, which carry the real-rootedness of the output as a hypothesis. The coefficients are turned into
-sums over the roots by Vieta's formulas for $P_{\alpha}$, \lean{coeff_rootPoly_succ}
-($-\sum\alpha_i$) and \lean{two_mul_coeff_rootPoly} ($(\sum\alpha_i)^2-\sum\alpha_i^2$), of
-Milestone~\ms{ms:rootpoly} (and \lean{six_mul_coeff_rootPoly},
-$(\sum\alpha_i)^3-3(\sum\alpha_i)(\sum\alpha_i^2)+2\sum\alpha_i^3$, for the third), applied to
-$\alpha$, to $\beta$, and to the sorted root vector $\gamma$ of $P_{\alpha}\ffc P_{\beta}$, for
-which $P_{\gamma}=P_{\alpha}\ffc P_{\beta}$ (\lean{rootPoly_sortedRoots}).
+It has the properties of a norm: \decl{euclidNorm_nonneg}, \decl{euclidNorm_eq_zero_iff},
+\decl{euclidNorm_smul} ($\norm{c\rho}=\abs c\norm\rho$) and the triangle inequality
+\decl{euclidNorm_add_le} (Minkowski's inequality, which \file{ToMathlib/Analysis/Real/Sqrt.lean}
+derives from Mathlib's Cauchy--Schwarz inequality); \decl{sq_euclidNorm} recovers the sum of
+squares. The
+two norms are compared by
+\begin{equation}\label{eq:poly-norm-compare}
+  \norm{\rho}_\infty\le\norm{\rho}\le\sqrt n\,\norm{\rho}_\infty
+\end{equation}
+(\decl{norm_le_euclidNorm}, \decl{euclidNorm_le_sqrt_card_mul_norm}): each coordinate is at most
+the length, and the length is at most $\sqrt n$ times the largest coordinate. The comparison is
+what lets an analytic estimate that Mathlib proves in its own norm --- the quadratic Taylor bound
+behind the local convergence theorem of Appendix~B of the paper (\cref{thm:outlook-contraction}),
+for instance --- be read in the Euclidean one, at the cost of a constant the estimate does not care
+about. By \cref{prop:poly-variance}(c), $\norm{\cen\rho}^2=n\Var(\rho)$: the length of the centered
+vector is the third statistic of a root vector, after the mean and the variance.
 
-\begin{milestone}[label=ms:conv-additivity]{Additivity of mean and variance}{FiniteFreeCurves/Convolution/Moments.lean}
-\begin{lstlisting}
-/-- `c₁ = a₁ + b₁`. -/
-theorem coeff_conv_succ (p q : K[X]) :
-    (p ⊞[n + 1] q).coeff n = p.coeff (n + 1) * q.coeff n + p.coeff n * q.coeff (n + 1)
-/-- `c₂ = a₂ + b₂ + (n+1)/(n+2) · a₁ b₁`, in degree `n + 2`. -/
-theorem coeff_conv_add_two (p q : K[X]) :
-    (p ⊞[n + 2] q).coeff n = p.coeff (n + 2) * q.coeff n +
-      ((n : K) + 1) / (n + 2) * (p.coeff (n + 1) * q.coeff (n + 1)) +
-      p.coeff n * q.coeff (n + 2)
-
-theorem sum_roots_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
-    (rootPoly α ⊞[n] rootPoly β).roots.sum = ∑ i, α i + ∑ i, β i
-/-- Paper eq. (31) at `t = 0`. -/
-theorem sum_sq_roots_conv (α β : Fin n → ℝ) (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
-    ((rootPoly α ⊞[n] rootPoly β).roots.map (· ^ 2)).sum =
-      ∑ i, α i ^ 2 + ∑ i, β i ^ 2 + 2 * n * (𝔼 i, α i) * (𝔼 i, β i)
-theorem expect_sortedRoots_conv (α β : Fin n → ℝ)
-    (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
-    𝔼 i, sortedRoots n (rootPoly α ⊞[n] rootPoly β) i = 𝔼 i, α i + 𝔼 i, β i
-theorem variance_sortedRoots_conv (α β : Fin n → ℝ)
-    (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
-    variance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) = variance α + variance β
-/-- Paper eq. (48): the centered form, with no correction term. -/
-theorem sum_sq_balance_sortedRoots_conv (α β : Fin n → ℝ)
-    (hr : RealRooted (rootPoly α ⊞[n] rootPoly β)) :
-    ∑ i, Fintype.balance (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) i ^ 2 =
-      ∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2
-/-- `c₃ = a₃ + b₃ + (n+1)/(n+3) · (a₂ b₁ + a₁ b₂)`, in degree `n + 3`. -/
-theorem coeff_conv_add_three (p q : K[X]) :
-    (p ⊞[n + 3] q).coeff n = p.coeff (n + 3) * q.coeff n +
-      ((n : K) + 1) / (n + 3) * (p.coeff (n + 2) * q.coeff (n + 1)) +
-      ((n : K) + 1) / (n + 3) * (p.coeff (n + 1) * q.coeff (n + 2)) +
-      p.coeff n * q.coeff (n + 3)
-/-- The third central moment adds: the third free cumulant is additive. -/
-theorem sum_cube_sortedRoots_conv (α β : Fin n → ℝ)
-    (hr : RealRooted (rootPoly α ⊞[n] rootPoly β))
-    (hα : ∑ i, α i = 0) (hβ : ∑ i, β i = 0) :
-    ∑ i, sortedRoots n (rootPoly α ⊞[n] rootPoly β) i ^ 3 = ∑ i, α i ^ 3 + ∑ i, β i ^ 3
-\end{lstlisting}
-\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:sortedroots}, \ms{ms:statistics}, \ms{ms:conv-def}.}\\
-\statusdone{all declarations listed, together with the sorted-root forms
-\lean{sum_sortedRoots_conv} and \lean{sum_sq_sortedRoots_conv} from which the multiset forms
-follow by \lean{univ_val_map_sortedRoots}, and \lean{convWeight_one_one} for the one weight,
-$(n-1)/n$, that is not $1$. The first draft's \lean{mean_conv} and \lean{variance_conv} are the
-last two declarations, renamed after the Mathlib mean $\mathbb E$ (\cref{ssec:poly-variance});
-the earlier remark that \lean{sum_roots_conv} might not need \lean{hr} was wrong, since without
-real-rootedness the root multiset has fewer than $n$ elements. These declarations were written
-in \file{Convolution/Covariance.lean} and moved to a file of their own in
-\file{records/20260917_053415}, so that the covariance file stays an identity of polynomials
-over an arbitrary field and the modules above it do not carry the real-valued statistics of
-\file{Polynomial/Statistics.lean} for nothing. \lean{sum_sq_balance_sortedRoots_conv}, paper
-eq.~(48), was added in \file{records/20260919_154912}: it is variance additivity cleared of
-the $n^{-1}$, and it is what makes the radial direction norm-preserving for the Jacobian
-(\cref{sec:split-cor13}). \lean{coeff_conv_add_three}, \lean{convWeight_one_two} and
-\lean{sum_cube_sortedRoots_conv} were added in \file{records/20260921_070719} for
-Milestone~\ms{ms:conj81}; the centering hypotheses are what keeps the third identity free of
-correction terms, and the degrees $n\le2$, where a centered root vector already has
-$\sum\rho_i^3=0$, are proved separately inside it}{records/20260915_053916}
-\end{milestone}
-
-\begin{leannote}
-The hypothesis \lean{hr} is discharged by Walsh's theorem (\cref{ssec:conv-walsh}) in every
-application, but it is kept as a hypothesis here so that this file does not depend on the Walsh
-subproject; the consumer supplies \lean{realRooted_rootPoly_conv} (Milestone~\ms{ms:conv-realrooted}).
-This is the pattern for the whole project: state with the minimal hypothesis, and let the
-consumer supply it. The cases $n=0$ and $n=1$, where the coefficient of $x^{n-2}$ does not exist,
-are proved separately inside \lean{sum_sq_sortedRoots_conv} (for $n=1$ the single root is
-$\alpha_0+\beta_0$ and the identity is $(\alpha_0+\beta_0)^2=\alpha_0^2+\beta_0^2+2\alpha_0\beta_0$),
-so that no statement carries a hypothesis on $n$; likewise \lean{variance_sortedRoots_conv} uses
-\lean{variance_eq_sum_sq_div_sub_sq} (Milestone~\ms{ms:statistics}), which holds for $n=0$ by
-Lean's $x/0=0$ and the empty mean being $0$.
-\end{leannote}
+\begin{departure}[label=dep:poly-euclid]{Euclidean length and the supremum norm}
+Mathlib norms \lean{Fin n → ℝ} with the supremum norm, while all of the paper's norms of root
+vectors are Euclidean. The library keeps root vectors as bare functions \lean{Fin n → ℝ} rather
+than elements of Mathlib's \lean{EuclideanSpace ℝ (Fin n)}, whose norm is Euclidean. Every
+Euclidean statement is written with explicit sums of squares $\sum_i\rho_i^2$, or with
+\decl{euclidNorm}, and never with Lean's \lean{‖·‖}. Explicit sums have two advantages: a reader
+does not need to know which norm a type carries, and the algebra of the paper (expanding
+$\norm{\alpha+tu}^2$, comparing coefficients of $t$) is a computation with finite sums rather than
+with an inner-product structure. Where differentiability is at stake, as for the Jacobian of the
+root map, the choice of norm is irrelevant, since all norms on $\R^n$ are equivalent.
+\end{departure}

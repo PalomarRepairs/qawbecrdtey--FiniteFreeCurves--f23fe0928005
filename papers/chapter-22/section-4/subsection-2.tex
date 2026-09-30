@@ -1,0 +1,121 @@
+\subsection{Riemann's inequality and the genus}\label{ssec:ff-rr-genus}
+
+\Cref{cor:ff-rr-finite} bounds $\ell$ from above. The genus comes from a bound in the other
+direction: Riemann--Roch spaces are \emph{large}. The source of large spaces is a separating
+element $x$ and a basis of $F$ over $k(x)$.
+
+\begin{proposition}[Many functions with bounded poles]\label{prop:ff-rr-lower}
+  Let $x\in F$ be transcendental and $E=(x)_\infty$ its pole divisor. There is an effective divisor
+  $C$ such that $\ell(rE+C)\ge(r+1)[F:k(x)]$ for every $r\in\N$.
+\end{proposition}
+
+\begin{proof}
+  This is \decl{FunctionField.exists_nonneg_and_forall_le_riemannRochDim}.
+  Let $m=[F:k(x)]$, let $u_1,\dots,u_m$ be a basis of $F$ over $k(x)$, and let
+  $C=\sum_i(u_i)_\infty$, which bounds the poles of every $u_i$. For $0\le j\le r$ and every place
+  $p$,
+  \[
+    \ord_p(x^ju_i)=j\ord_p(x)+\ord_p(u_i)\ge-jE(p)-C(p)\ge-rE(p)-C(p),
+  \]
+  since $\ord_p(x)\ge-E(p)$ and $E\ge0$; so the $(r+1)m$ functions $x^ju_i$ lie in $L(rE+C)$. They
+  are linearly independent over $k$: the powers $1,x,\dots,x^r$ are independent over $k$ because
+  $x$ is transcendental (\decl{Transcendental.linearIndependent_pow}), the $u_i$ are independent
+  over $k(x)$, and products of independent families in a tower are independent (Mathlib's
+  \decl{linearIndependent_smul}).
+\end{proof}
+
+\begin{theorem}[Riemann's inequality, first form]\label{thm:ff-rr-riemann-bound}
+  There is a constant $c$ with $\deg D-\ell(D)\le c$ for every divisor $D$.
+\end{theorem}
+
+\begin{proof}
+  Fix a separating element $x$ and $E$, $C$, $m$ as above; recall $\deg E=m$
+  (\cref{thm:ff-degree-zero}). We show $c=\deg C-m$ works. At $M_r=rE+C$ we have
+  $\deg M_r-\ell(M_r)\le rm+\deg C-(r+1)m=\deg C-m$. Given any divisor $D$, let
+  $r=\deg D^+$. Since $M_r-D^+\le M_r$, \cref{cor:ff-rr-finite} gives
+  \[
+    \ell(M_r-D^+)\ge\ell(M_r)-\deg D^+\ge(r+1)m-r\ge1 ,
+  \]
+  so there is $z\neq0$ with $D\le D^+\le M_r+\operatorname{div}z$. As $\deg-\ell$ grows with the
+  divisor and is invariant under linear equivalence (\cref{prop:ff-rr-space-basic}(4)),
+  $\deg D-\ell(D)\le\deg M_r-\ell(M_r)\le\deg C-m$
+  (\decl{FunctionField.exists_forall_deg_sub_riemannRochDim_le}).
+\end{proof}
+
+\begin{definition}[Genus]\label{def:ff-genus}
+  The \term{genus} of $F/k$ is
+  \[
+    g=\max_D\,\bigl(\deg D+1-\ell(D)\bigr)\in\Z ,
+  \]
+  the maximum over all divisors, which exists by \cref{thm:ff-rr-riemann-bound}.
+\end{definition}
+
+This is Stichtenoth's definition \cite[Definition~1.4.15]{Sti09}, except that degrees and
+dimensions are measured over $k$ (\cref{dep:ff-rr-degrees}); the two agree when $k$ is
+algebraically closed.
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/RiemannRoch.lean}
+noncomputable def genus : ℤ :=
+  sSup {n : ℤ | ∃ D : Divisor k F, n = Divisor.deg D + 1 - riemannRochDim k D}
+\end{leanexcerpt}
+\decl{FunctionField.genus} is the supremum of a set of integers. The set is nonempty and, by
+\cref{thm:ff-rr-riemann-bound}, bounded above, so the supremum is attained
+(\decl{FunctionField.exists_deg_add_one_sub_riemannRochDim_eq_genus}, from Mathlib's
+\decl{Int.csSup_mem}). The definition itself carries no hypothesis on the characteristic, but
+the library proves the set bounded above only in characteristic zero (through
+\cref{thm:ff-degree-zero}), and \lean{sSup} of a set of integers that is not bounded above is a
+meaningless value; so every theorem about the genus assumes characteristic zero.
+
+\begin{theorem}[Riemann's inequality]\label{thm:ff-riemann}
+  For every divisor $D$, $\ell(D)\ge\deg D+1-g$. If $k$ is algebraically closed, $g\ge0$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/RiemannRoch.lean}
+theorem riemann (D : Divisor k F) :
+    Divisor.deg D + 1 - genus k F ≤ riemannRochDim k D := by
+\end{leanexcerpt}
+
+\begin{proof}
+  The inequality is the definition of $g$ as a supremum (\decl{FunctionField.le_genus}). For
+  $D=0$ it reads $g\ge1-\ell(0)=0$ when $\ell(0)=1$ (\decl{FunctionField.genus_nonneg}).
+\end{proof}
+
+The genus measures the failure of the naive count ``a divisor of degree $d$ imposes $d$
+conditions'': by \cref{thm:ff-riemann}, $L(D)$ always has at least the expected dimension
+$\deg D+1-g$. For divisors of large degree the expected dimension is the actual one.
+
+\begin{theorem}[Riemann's theorem]\label{thm:ff-rr-riemann-theorem}
+  There is a constant $c$ such that $\ell(D)=\deg D+1-g$ for every $D$ with $\deg D\ge c$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/RiemannRoch.lean}
+theorem exists_forall_riemannRochDim_eq :
+    ∃ c : ℤ, ∀ D : Divisor k F, c ≤ Divisor.deg D →
+      (riemannRochDim k D : ℤ) = Divisor.deg D + 1 - genus k F := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Let $D_0$ attain the maximum, $\deg D_0-\ell(D_0)=g-1$, and put $c=\deg D_0+g$. If $\deg D\ge c$,
+  \cref{thm:ff-riemann} gives $\ell(D-D_0)\ge\deg D-\deg D_0+1-g\ge1$, so $D_0\le
+  D+\operatorname{div}z$ for some $z\neq0$. By monotonicity and invariance,
+  \[
+    g-1=\deg D_0-\ell(D_0)\le\deg(D+\operatorname{div}z)-\ell(D+\operatorname{div}z)=\deg D-\ell(D)\le g-1 ,
+  \]
+  so $\ell(D)=\deg D+1-g$.
+\end{proof}
+
+This is Stichtenoth's proof \cite[Theorem~1.4.17]{Sti09}, and it gives no control over $c$. The
+next section shows that $c=2g-1$ works.
+
+\begin{example}[The genus of the running examples]\label{ex:ff-rr-genus}
+  In $k(x)$ every divisor of degree $0$ is principal: $\sum_an_a[p_a]+n_\infty[p_\infty]$ with
+  $n_\infty=-\sum n_a$ is $\operatorname{div}\prod_a(x-a)^{n_a}$ by \cref{ex:ff-rr-div-rational}.
+  So a divisor of degree $d$ is linearly equivalent to $d[p_\infty]$, and
+  $\ell(D)=\ell(d[p_\infty])$ is $d+1$ for $d\ge0$ (\cref{ex:ff-rr-spaces}) and $0$ for $d<0$. The
+  value of $\deg D+1-\ell(D)$ is therefore $0$ for $d\ge-1$ and $d+1<0$ for $d\le-2$: the genus of
+  $k(x)$ is $0$.
+
+  On the elliptic curve, $\ell(n[p_\infty])=n$ for $n\ge1$ gives $\deg+1-\ell=1$ along these
+  divisors, so $g\ge1$; and Riemann's theorem, applied to $n[p_\infty]$ with $n$ large, gives
+  $n=n+1-g$, so $g=1$.
+\end{example}

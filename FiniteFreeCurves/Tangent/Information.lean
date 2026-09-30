@@ -7,7 +7,7 @@ public import FiniteFreeCurves.Tangent.Discriminant
 /-!
 # Paper Corollary 6.4: localization of information at a collision
 
-Book chapter 10 §2.2. With `M` and `D_*` as in Proposition 6.3 and `θ = M/(n(n-1))`, the three
+Book, ch. 15. With `M` and `D_*` as in Proposition 6.3 and `θ = M/(n(n-1))`, the three
 information quantities of the fiber `h_ε` behave as follows when `ε → 0`:
 
 * the entropy diverges at the rate `θ`, and `χ - θ log|ε|` converges to `log D_* / (n(n-1))`

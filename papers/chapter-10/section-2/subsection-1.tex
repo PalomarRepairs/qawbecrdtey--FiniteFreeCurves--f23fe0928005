@@ -1,71 +1,113 @@
-\subsection{Proposition 6.3: the discriminant at a collision}\label{ssec:tangent-disc}
+\subsection{The curve polynomial}\label{ssec:curve-hw-def}
 
-Write $h_0(x)=\prod_{\ell=1}^\kappa(x-c_{\ell})^{r_{\ell}}$ with $c_1<\dots<c_{\kappa}$ and
-$\sum r_{\ell}=n$. For $r_{\ell}\ge2$, Fujie's theorem gives an input atom pair producing
-$c_{\ell}$, and $Q_{\ell}$ denotes its tangent polynomial; for a singleton cluster put
-$Q_{\ell}(z)=z-\lambda_{\ell}$ with $\lambda_{\ell}$ the velocity of that simple root, and
-$\Disc(Q_{\ell})=1$.
-
-Throughout this chapter $\Disc$ of a real-rooted polynomial means the product of squared root gaps
-(\lean{gapDisc} of its sorted root vector, \cref{ssec:info-def}).
-
-\begin{proposition}[Paper Proposition 6.3]\label{prop:disc-collision}
-Suppose every $Q_{\ell}$ is simple-rooted. Put
+For $\zeta,\eta\in\R^n$ put
 \[
-  M=\sum_{\ell} r_{\ell}(r_{\ell}-1),\qquad
-  D_*=\prod_{\ell}\Disc(Q_{\ell})\prod_{\ell<j}\abs{c_{\ell}-c_j}^{2r_{\ell} r_j}>0 .
+  \mathcal F_n(x,\zeta,\eta)=\bigl(P_\zeta\ffc P_\eta\bigr)(x).
 \]
-Then $\varepsilon^{-M}\Disc(h_{\varepsilon})\to D_*$ as $\varepsilon\to0$, $\varepsilon\ne0$. The
-hypothesis holds whenever some $h_{\varepsilon}$ is simple.
-\end{proposition}
+By the coefficient formula (\cref{def:conv}), the coefficient of $x^{n-k}$ in $P_\zeta\ffc P_\eta$
+is
+\[
+  \sum_{i+j=k}w_n(i,j)\,(-1)^k e_i(\zeta)\,e_j(\eta)
+\]
+with the convolution weights $w_n(i,j)$ of \cref{def:conv}, where $e_i$ is the $i$-th elementary
+symmetric polynomial. Each term is a polynomial in $(\zeta,\eta)$, homogeneous of degree $i+j=k$.
+So $\mathcal F_n$ is a homogeneous polynomial of degree $n$ in the $2n+1$ variables
+$(x,\zeta,\eta)$, monic in $x$. By Walsh's theorem (\cref{thm:walsh}), its
+fiber at every real $(\zeta,\eta)$ is real-rooted, and the increasingly ordered roots of that
+fiber are the root map $\Omega(\zeta,\eta)$ (\cref{def:rootmap}). The finite free curve is the
+restriction of $\mathcal F_n$ to a plane in $(\zeta,\eta)$-space.
 
-\begin{proof}
-The branches of \cref{thm:tangent-branches} at every cluster are $n$ functions that are pairwise
-distinct for small $\varepsilon\ne0$, hence are all the roots. A gap inside a cluster is
-$\varepsilon\,(\lambda_{\ell a}-\lambda_{\ell b}+o(1))$, a gap between clusters tends to
-$c_{\ell}-c_j$. Multiplying the $M$ inside gaps and the remaining ones gives the two products of
-$D_*$. The last sentence is \cref{lem:tangent-simple}.
-\end{proof}
+\begin{definition}[The finite free curve; {\paper{eq.~(7)}}]\label{def:curve-hw}
+For $\alpha,\beta,u,v\in\R^n$ and $w=u\oplus v$, the \term{curve polynomial} is the ternary form
+\[
+  h_w(x,y,t)=\mathcal F_n(x,\,y\alpha+tu,\,y\beta+tv)
+  =\bigl(P_{y\alpha+tu}\ffc P_{y\beta+tv}\bigr)(x).
+\]
+\end{definition}
 
-Both constants are written in Lean as \emph{single} products over the ordered pairs $(i,j)$,
-$i\ne j$, of output roots: $M$ counts the pairs inside a cluster, and $D_*$ takes the gap of the
-two branch velocities for such a pair and the gap of the two roots otherwise. That is the same
-number --- the pairs inside cluster $\ell$ contribute $\Disc(Q_{\ell})$, and the $2r_{\ell}r_j$
-ordered pairs across two clusters contribute $\abs{c_{\ell}-c_j}^{2r_{\ell}r_j}$ --- and it needs
-neither an enumeration of the clusters nor the uniqueness of the atom pair producing each of
-them, so no \lean{CollisionData} structure appears.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Form.lean}
+noncomputable def curvePoly (α β u v : Fin n → ℝ) (y t : ℝ) : ℝ[X] :=
+  rootPoly (y • α + t • u) ⊞[n] rootPoly (y • β + t • v)
+\end{leanexcerpt}
 
-The limit is stated over $\abs{\varepsilon}^M$: that is what the computation produces, and it is
-what the logarithm of \cref{cor:info-localization} wants. Since $M$ is even --- the ordered pairs
-it counts come in swapped couples --- the two forms agree, and both are stated.
+In keeping with \cref{dep:curve-families}, \lean{curvePoly α β u v} is the family of fibers of
+$h_w$: \lean{curvePoly α β u v y t} is the polynomial $x\mapsto h_w(x,y,t)$. The definition is
+marked \lean{noncomputable} because Lean cannot execute arithmetic on real numbers or on
+Mathlib's polynomials; this has no mathematical meaning. Four fibers have a direct
+interpretation:
 
-The paper's $d_{\mathrm{reg}}$ is a polynomial, because the discriminant is a polynomial in the
-coefficients. With the product-of-gaps definition this is not visible; the limit above is what the
-information asymptotics need, and the polynomial refinement is attached to the \lean{discr}
-bridge milestone of \cref{ssec:intro-scope}.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Form.lean}
+variable (α β u v : Fin n → ℝ) (y t : ℝ)
+-- ⋯
+theorem curvePoly_zero_zero : curvePoly α β u v 0 0 = X ^ n := by
+-- ⋯
+theorem curvePoly_one_zero : curvePoly α β u v 1 0 = rootPoly α ⊞[n] rootPoly β := by
+-- ⋯
+theorem curvePoly_zero_one : curvePoly α β u v 0 1 = rootPoly u ⊞[n] rootPoly v := by
+-- ⋯
+theorem curvePoly_one : curvePoly α β u v 1 t = rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) := by
+\end{leanexcerpt}
 
-\begin{milestone}[label=ms:prop63]{Proposition 6.3}{FiniteFreeCurves/Tangent/Discriminant.lean}
-\begin{lstlisting}
-/-- Paper eq. (75): `M`, as a sum over the roots rather than over the clusters. -/
-noncomputable def collisionPairs (γ : Fin n → ℝ) : ℕ := ∑ i, #{j ∈ univ.erase i | γ i = γ j}
-/-- Paper eq. (75): `D_*`, as one product over the ordered pairs `i ≠ j`. -/
-noncomputable def collisionConst (γ lam : Fin n → ℝ) : ℝ :=
-  ∏ i, ∏ j ∈ univ.erase i, |if γ i = γ j then lam i - lam j else γ i - γ j|
+(The first line is the \lean{variable} declaration of the file: $\alpha,\beta,u,v$, and $y,t$
+where they occur, are explicit arguments of these theorems.) At $(0,0)$ the fiber is $x^n$, since $P_0=x^n$ is the unit of
+$\ffc$; in particular $h_w(1,0,0)=1$. At $(1,0)$ it is the output polynomial $P_\alpha\ffc P_\beta$
+of the base pair, and at $(0,1)$ it is the convolution $P_u\ffc P_v$ of the velocities. The last
+identity is the reason for the whole construction: \emph{in the chart $y=1$, the fiber at time $t$
+is the output polynomial of the moving inputs $\alpha+tu$ and $\beta+tv$}, so the real points of
+the curve in this chart are the graphs of the $n$ functions
+\[
+  t\longmapsto\Omega(\alpha+tu,\beta+tv)_i,\qquad i=1,\dots,n.
+\]
+\Cref{fig:curve-trajectories} shows them for the cubic of \cref{fig:curve-ovals}(a). The fiber at
+$(0,1)$ has a dynamical meaning too: by homogeneity (\cref{prop:curve-hw-form}) the roots at
+time $t\ne0$ are $t$ times the roots of the fiber at $(1/t,1)$, and these tend to the roots of
+$P_u\ffc P_v$ as $t\to\pm\infty$. So as $t\to+\infty$ the output roots of the moving inputs are
+$t\,\Omega(u,v)+o(t)$ (as $t\to-\infty$ the same holds with the order of the coordinates of
+$\Omega(u,v)$ reversed): their asymptotic velocities are the output roots of the velocities.
 
-theorem even_collisionPairs (γ : Fin n → ℝ) : Even (collisionPairs γ)
-theorem collisionConst_pos (hb : IsBranchData α β u v x lam) :
-    0 < collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\draw[->,gray] (-2.8,0) -- (2.9,0) node[right] {\small $t$};
+\draw[->,gray] (0,-2.6) -- (0,2.8) node[above] {\small $x$};
+\foreach \s in {-1,1} {\draw[gray] (1.6*\s,0.06) -- (1.6*\s,-0.06) node[below] {\scriptsize $\s$};}
+\foreach \s in {-4,-2,2,4} {\draw[gray] (0.06,0.45*\s) -- (-0.06,0.45*\s) node[left] {\scriptsize $\s$};}
+\draw[thick] plot[smooth] coordinates {(-2.560,-1.748) (-2.528,-1.737) (-2.496,-1.725) (-2.464,-1.713) (-2.432,-1.702) (-2.400,-1.690) (-2.368,-1.679) (-2.336,-1.667) (-2.304,-1.656) (-2.272,-1.645) (-2.240,-1.634) (-2.208,-1.623) (-2.176,-1.611) (-2.144,-1.600) (-2.112,-1.590) (-2.080,-1.579) (-2.048,-1.568) (-2.016,-1.557) (-1.984,-1.547) (-1.952,-1.536) (-1.920,-1.525) (-1.888,-1.515) (-1.856,-1.504) (-1.824,-1.494) (-1.792,-1.484) (-1.760,-1.473) (-1.728,-1.463) (-1.696,-1.453) (-1.664,-1.443) (-1.632,-1.433) (-1.600,-1.423) (-1.568,-1.413) (-1.536,-1.403) (-1.504,-1.393) (-1.472,-1.384) (-1.440,-1.374) (-1.408,-1.364) (-1.376,-1.355) (-1.344,-1.345) (-1.312,-1.336) (-1.280,-1.326) (-1.248,-1.317) (-1.216,-1.308) (-1.184,-1.298) (-1.152,-1.289) (-1.120,-1.280) (-1.088,-1.271) (-1.056,-1.262) (-1.024,-1.253) (-0.992,-1.244) (-0.960,-1.235) (-0.928,-1.226) (-0.896,-1.217) (-0.864,-1.209) (-0.832,-1.200) (-0.800,-1.191) (-0.768,-1.183) (-0.736,-1.175) (-0.704,-1.166) (-0.672,-1.158) (-0.640,-1.150) (-0.608,-1.141) (-0.576,-1.133) (-0.544,-1.125) (-0.512,-1.117) (-0.480,-1.110) (-0.448,-1.102) (-0.416,-1.094) (-0.384,-1.087) (-0.352,-1.079) (-0.320,-1.072) (-0.288,-1.065) (-0.256,-1.058) (-0.224,-1.051) (-0.192,-1.044) (-0.160,-1.037) (-0.128,-1.031) (-0.096,-1.024) (-0.064,-1.018) (-0.032,-1.012) (0.000,-1.006) (0.032,-1.001) (0.064,-0.995) (0.096,-0.990) (0.128,-0.986) (0.160,-0.981) (0.192,-0.977) (0.224,-0.973) (0.256,-0.970) (0.288,-0.967) (0.320,-0.965) (0.352,-0.963) (0.384,-0.962) (0.416,-0.962) (0.448,-0.962) (0.480,-0.963) (0.512,-0.965) (0.544,-0.967) (0.576,-0.971) (0.608,-0.976) (0.640,-0.982) (0.672,-0.989) (0.704,-0.997) (0.736,-1.006) (0.768,-1.016) (0.800,-1.028) (0.832,-1.040) (0.864,-1.054) (0.896,-1.069) (0.928,-1.085) (0.960,-1.102) (0.992,-1.119) (1.024,-1.138) (1.056,-1.157) (1.088,-1.177) (1.120,-1.198) (1.152,-1.219) (1.184,-1.241) (1.216,-1.263) (1.248,-1.286) (1.280,-1.309) (1.312,-1.332) (1.344,-1.356) (1.376,-1.380) (1.408,-1.405) (1.440,-1.429) (1.472,-1.454) (1.504,-1.479) (1.536,-1.505) (1.568,-1.530) (1.600,-1.556) (1.632,-1.581) (1.664,-1.607) (1.696,-1.633) (1.728,-1.659) (1.760,-1.686) (1.792,-1.712) (1.824,-1.739) (1.856,-1.765) (1.888,-1.792) (1.920,-1.819) (1.952,-1.845) (1.984,-1.872) (2.016,-1.899) (2.048,-1.926) (2.080,-1.953) (2.112,-1.980) (2.144,-2.007) (2.176,-2.035) (2.208,-2.062) (2.240,-2.089) (2.272,-2.116) (2.304,-2.144) (2.336,-2.171) (2.368,-2.198) (2.400,-2.226) (2.432,-2.253) (2.464,-2.281) (2.496,-2.308) (2.528,-2.336) (2.560,-2.364)};
+\draw[thick] plot[smooth] coordinates {(-2.560,-0.502) (-2.528,-0.486) (-2.496,-0.470) (-2.464,-0.454) (-2.432,-0.438) (-2.400,-0.421) (-2.368,-0.405) (-2.336,-0.388) (-2.304,-0.372) (-2.272,-0.355) (-2.240,-0.339) (-2.208,-0.322) (-2.176,-0.306) (-2.144,-0.289) (-2.112,-0.272) (-2.080,-0.255) (-2.048,-0.238) (-2.016,-0.222) (-1.984,-0.205) (-1.952,-0.188) (-1.920,-0.171) (-1.888,-0.154) (-1.856,-0.137) (-1.824,-0.120) (-1.792,-0.103) (-1.760,-0.086) (-1.728,-0.068) (-1.696,-0.051) (-1.664,-0.034) (-1.632,-0.017) (-1.600,0.000) (-1.568,0.017) (-1.536,0.034) (-1.504,0.051) (-1.472,0.068) (-1.440,0.085) (-1.408,0.102) (-1.376,0.119) (-1.344,0.136) (-1.312,0.153) (-1.280,0.169) (-1.248,0.186) (-1.216,0.202) (-1.184,0.218) (-1.152,0.234) (-1.120,0.250) (-1.088,0.265) (-1.056,0.280) (-1.024,0.295) (-0.992,0.309) (-0.960,0.322) (-0.928,0.335) (-0.896,0.346) (-0.864,0.357) (-0.832,0.367) (-0.800,0.374) (-0.768,0.380) (-0.736,0.384) (-0.704,0.386) (-0.672,0.385) (-0.640,0.381) (-0.608,0.375) (-0.576,0.366) (-0.544,0.354) (-0.512,0.341) (-0.480,0.325) (-0.448,0.308) (-0.416,0.290) (-0.384,0.271) (-0.352,0.250) (-0.320,0.229) (-0.288,0.208) (-0.256,0.185) (-0.224,0.163) (-0.192,0.140) (-0.160,0.117) (-0.128,0.094) (-0.096,0.070) (-0.064,0.047) (-0.032,0.023) (0.000,0.000) (0.032,-0.023) (0.064,-0.047) (0.096,-0.070) (0.128,-0.093) (0.160,-0.116) (0.192,-0.138) (0.224,-0.160) (0.256,-0.182) (0.288,-0.204) (0.320,-0.225) (0.352,-0.245) (0.384,-0.265) (0.416,-0.285) (0.448,-0.304) (0.480,-0.322) (0.512,-0.339) (0.544,-0.356) (0.576,-0.371) (0.608,-0.386) (0.640,-0.399) (0.672,-0.412) (0.704,-0.423) (0.736,-0.433) (0.768,-0.442) (0.800,-0.450) (0.832,-0.457) (0.864,-0.463) (0.896,-0.467) (0.928,-0.471) (0.960,-0.474) (0.992,-0.476) (1.024,-0.477) (1.056,-0.477) (1.088,-0.477) (1.120,-0.476) (1.152,-0.474) (1.184,-0.472) (1.216,-0.470) (1.248,-0.467) (1.280,-0.464) (1.312,-0.460) (1.344,-0.456) (1.376,-0.452) (1.408,-0.447) (1.440,-0.443) (1.472,-0.438) (1.504,-0.432) (1.536,-0.427) (1.568,-0.422) (1.600,-0.416) (1.632,-0.410) (1.664,-0.404) (1.696,-0.398) (1.728,-0.392) (1.760,-0.386) (1.792,-0.379) (1.824,-0.373) (1.856,-0.367) (1.888,-0.360) (1.920,-0.353) (1.952,-0.347) (1.984,-0.340) (2.016,-0.333) (2.048,-0.326) (2.080,-0.319) (2.112,-0.312) (2.144,-0.305) (2.176,-0.298) (2.208,-0.291) (2.240,-0.284) (2.272,-0.277) (2.304,-0.270) (2.336,-0.263) (2.368,-0.255) (2.400,-0.248) (2.432,-0.241) (2.464,-0.234) (2.496,-0.226) (2.528,-0.219) (2.560,-0.212)};
+\draw[thick] plot[smooth] coordinates {(-2.560,2.251) (-2.528,2.223) (-2.496,2.195) (-2.464,2.167) (-2.432,2.139) (-2.400,2.111) (-2.368,2.084) (-2.336,2.056) (-2.304,2.028) (-2.272,2.000) (-2.240,1.973) (-2.208,1.945) (-2.176,1.917) (-2.144,1.889) (-2.112,1.862) (-2.080,1.834) (-2.048,1.806) (-2.016,1.779) (-1.984,1.751) (-1.952,1.724) (-1.920,1.696) (-1.888,1.669) (-1.856,1.641) (-1.824,1.614) (-1.792,1.586) (-1.760,1.559) (-1.728,1.532) (-1.696,1.504) (-1.664,1.477) (-1.632,1.450) (-1.600,1.423) (-1.568,1.396) (-1.536,1.369) (-1.504,1.342) (-1.472,1.315) (-1.440,1.289) (-1.408,1.262) (-1.376,1.236) (-1.344,1.209) (-1.312,1.183) (-1.280,1.157) (-1.248,1.131) (-1.216,1.106) (-1.184,1.080) (-1.152,1.055) (-1.120,1.030) (-1.088,1.006) (-1.056,0.982) (-1.024,0.958) (-0.992,0.935) (-0.960,0.913) (-0.928,0.891) (-0.896,0.871) (-0.864,0.852) (-0.832,0.834) (-0.800,0.817) (-0.768,0.803) (-0.736,0.790) (-0.704,0.780) (-0.672,0.773) (-0.640,0.768) (-0.608,0.767) (-0.576,0.767) (-0.544,0.771) (-0.512,0.777) (-0.480,0.784) (-0.448,0.793) (-0.416,0.804) (-0.384,0.816) (-0.352,0.829) (-0.320,0.843) (-0.288,0.857) (-0.256,0.872) (-0.224,0.888) (-0.192,0.904) (-0.160,0.920) (-0.128,0.937) (-0.096,0.954) (-0.064,0.971) (-0.032,0.989) (0.000,1.006) (0.032,1.024) (0.064,1.042) (0.096,1.060) (0.128,1.078) (0.160,1.097) (0.192,1.115) (0.224,1.134) (0.256,1.152) (0.288,1.171) (0.320,1.190) (0.352,1.209) (0.384,1.228) (0.416,1.247) (0.448,1.266) (0.480,1.285) (0.512,1.304) (0.544,1.323) (0.576,1.342) (0.608,1.361) (0.640,1.381) (0.672,1.400) (0.704,1.419) (0.736,1.439) (0.768,1.458) (0.800,1.478) (0.832,1.497) (0.864,1.517) (0.896,1.536) (0.928,1.556) (0.960,1.575) (0.992,1.595) (1.024,1.615) (1.056,1.634) (1.088,1.654) (1.120,1.674) (1.152,1.694) (1.184,1.713) (1.216,1.733) (1.248,1.753) (1.280,1.773) (1.312,1.792) (1.344,1.812) (1.376,1.832) (1.408,1.852) (1.440,1.872) (1.472,1.892) (1.504,1.912) (1.536,1.932) (1.568,1.952) (1.600,1.972) (1.632,1.992) (1.664,2.012) (1.696,2.032) (1.728,2.052) (1.760,2.072) (1.792,2.092) (1.824,2.112) (1.856,2.132) (1.888,2.152) (1.920,2.172) (1.952,2.192) (1.984,2.212) (2.016,2.232) (2.048,2.252) (2.080,2.272) (2.112,2.292) (2.144,2.313) (2.176,2.333) (2.208,2.353) (2.240,2.373) (2.272,2.393) (2.304,2.413) (2.336,2.434) (2.368,2.454) (2.400,2.474) (2.432,2.494) (2.464,2.515) (2.496,2.535) (2.528,2.555) (2.560,2.575)};
+\fill (0,1.006) circle (1.5pt) (0,0) circle (1.5pt) (0,-1.006) circle (1.5pt);
+\end{tikzpicture}
+\caption{The cubic of \cref{fig:curve-ovals}(a) in the chart $y=1$: the three output roots
+$\Omega(\alpha+tu,\beta+tv)$ for $\alpha=(-1,0,1)$, $\beta=(-2,0,2)$, $u=(0,-1,1)$,
+$v=(1,-3,2)$ and $-1.6\le t\le1.6$. At $t=0$ (dots) they are the roots $0,\pm\sqrt5$ of
+$P_\alpha\ffc[3]P_\beta=x^3-5x$. Every vertical line meets the curve in three points, which is
+hyperbolicity seen in this chart.}
+\label{fig:curve-trajectories}
+\end{figure}
 
-/-- Paper Proposition 6.3. -/
-theorem tendsto_gapDisc_div (hb : IsBranchData α β u v x lam) :
-    Tendsto (fun ε ↦ gapDisc (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))) /
-        |ε| ^ collisionPairs (sortedRoots n (rootPoly α ⊞[n] rootPoly β)))
-      (𝓝[≠] (0 : ℝ))
-      (𝓝 (collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam))
-/-- The same over `ε ^ M`, since `M` is even. -/
-theorem tendsto_gapDisc_div_pow (hb : IsBranchData α β u v x lam) : ...
-\end{lstlisting}
-\deps{Milestones~\ms{ms:info}, \ms{ms:thm61-branches}, \ms{ms:lemma62}.}\\
-\statusdone{the six declarations above in \file{FiniteFreeCurves/Tangent/Discriminant.lean},
-unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_033602}
-\end{milestone}
+\begin{example}[Degree two]\label{ex:curve-degree-two}
+Every root vector of length two is $(m-a,m+a)$ for its mean $m$ and a half-gap $a$, and
+$P_{(m-a,m+a)}=(x-m)^2-a^2$. The coefficient formula in degree two reads
+$(x^2-p_1x+p_2)\ffc[2](x^2-q_1x+q_2)=x^2-(p_1+q_1)x+p_2+q_2+\tfrac12p_1q_1$, from which
+\[
+  \bigl((x-m_1)^2-a^2\bigr)\ffc[2]\bigl((x-m_2)^2-b^2\bigr)=(x-m_1-m_2)^2-(a^2+b^2):
+\]
+means add, and squared half-gaps add. Now write $\alpha=(m_\alpha-a,m_\alpha+a)$,
+$\beta=(m_\beta-b,m_\beta+b)$, $u=(m_u-r,m_u+r)$, $v=(m_v-s,m_v+s)$. The input $y\alpha+tu$ has
+mean $ym_\alpha+tm_u$ and half-gap $ya+tr$, and similarly for $y\beta+tv$, so
+\begin{equation}\label{eq:curve-degree-two}
+  h_w(x,y,t)=\bigl(x-y(m_\alpha+m_\beta)-t(m_u+m_v)\bigr)^2-(ay+rt)^2-(by+st)^2 .
+\end{equation}
+In the chart $y=1$ the two output roots are
+$M(t)\pm\sqrt{(a+rt)^2+(b+st)^2}$ with $M(t)=m_\alpha+m_\beta+t(m_u+m_v)$: real for every $t$,
+as hyperbolicity demands, because the radicand is a sum of two squares. The conic splits into two
+lines exactly when the quadratic form $(ay+rt)^2+(by+st)^2=\norm{y(a,b)+t(r,s)}^2$ is the square
+of a linear form, that is, when the vectors $(a,b)$ and $(r,s)$ of $\R^2$ are linearly dependent,
+$as-br=0$. (If they are independent, the form is positive definite and vanishes only at the
+origin, so it is not a square, as in \cref{ex:curve-split-conic}.) If $(a,b)\ne(0,0)$, the
+condition $as=br$ says that $(r,s)=c(a,b)$ for some $c$, that is, $u=m_u\one+c\,\cen\alpha$ and
+$v=m_v\one+c\,\cen\beta$, where $\cen\alpha=(-a,a)$ and $\cen\beta=(-b,b)$ are the centered
+inputs: each input is translated at its own speed, and the two centered inputs are dilated at the
+same rate. This is the degree-two case of Theorem~1.2 of the paper (\cref{thm:split});
+\cref{ex:defect-quadratic} returns to it with matrices.
+\end{example}

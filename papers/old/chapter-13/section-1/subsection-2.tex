@@ -1,0 +1,23 @@
+\subsection{What the project needs}\label{ssec:fujie-needs}
+
+Every use of Fujie's theorem in the paper goes through \cref{cor:fujie-simple}, in one of two
+forms.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Simple $\ffc$ real-rooted is simple.} This is what makes the root map differentiable
+  at pairs where only one input is simple (Milestones~\ms{ms:roots-smooth} and \ms{ms:transport};
+  the paper points this out after Lemma~2.1), what keeps the interpolations of \cref{ch:equality}
+  simple for $t<1$ (Milestone~\ms{ms:thm43}), and what Theorems~5.1 and~5.2 need
+  (Milestones~\ms{ms:thm51} and \ms{ms:thm52}).
+\item \emph{A repeated output root is a large collision.} If $p\ffc q$ has a root of multiplicity
+  $r\ge2$, it equals $a+b$ with $m+k=n+r$. This is the form used by Lemma~3.3
+  (Milestone~\ms{ms:lemma33}), by Lemma~6.2 and Proposition~6.3 (Milestones~\ms{ms:lemma62} and
+  \ms{ms:prop63}), and by Theorems~7.1 and~7.2 (Milestones~\ms{ms:thm71} and \ms{ms:thm72}).
+\end{itemize}
+Both forms are consequences of part~(ii) alone: a repeated output root must be an atom by (ii),
+with $m+k-n\ge2$; if $p$ is simple then $m\le1$ forces $k\ge n+1>\deg q$, which is impossible.
+Part~(i) is used only through the counting that (ii) already contains. The table in
+\cref{ssec:conv-assumptions-use} lists the consumers chapter by chapter.
+
+Not consumers: the algebra of \cref{ch:conv}, the Hermite theory, Theorem~1.1 and Corollary~3.2
+(which assume simple inputs and get simple outputs from the same corollary), and the identity
+half of Theorem~6.1.

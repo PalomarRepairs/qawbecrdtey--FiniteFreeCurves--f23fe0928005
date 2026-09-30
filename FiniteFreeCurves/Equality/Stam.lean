@@ -12,7 +12,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Theorem 1.5, Stam part: equality in the finite free Stam inequality
 
-Book §8.1.3, paper Theorem 1.5. The Stam inequality `1/Φ(α) + 1/Φ(β) ≤ 1/Φ(Ω(α,β))` (`stam`,
+Paper Theorem 1.5 (book, ch. 13). The Stam inequality `1/Φ(α) + 1/Φ(β) ≤ 1/Φ(Ω(α,β))` (`stam`,
 `Curve/Stam.lean`) was obtained from the weighted score contraction (paper eq. (38)) by
 optimising the weights, `a = ‖s(α)‖⁻²` and `b = ‖s(β)‖⁻²`. At those weights the inequality
 *is* the contraction — `a² ‖s(α)‖² = a` and `b² ‖s(β)‖² = b`, so eq. (38) reads

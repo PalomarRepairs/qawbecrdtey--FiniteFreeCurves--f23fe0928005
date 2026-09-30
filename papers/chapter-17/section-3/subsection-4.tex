@@ -1,0 +1,167 @@
+\subsection{The orthogonal eigenbasis}\label{ssec:outlook-eigenbasis}
+
+\paragraph{Orthogonality of the modes.}
+Through \eqref{eq:outlook-appell}, the Euclidean inner product of two modes is a weighted sum of
+products of Hermite polynomials over the roots of $H_{n,\tau}$, exactly the sum that the discrete
+orthogonality \cref{cor:outlook-discrete} evaluates.
+
+\begin{proposition}[Orthogonality and norms of the modes; \paper{eq.~(112)}]\label{prop:outlook-orth-modes}
+For $1\le m,\ell\le n$,
+\[
+  \tau^{m-1}\,\ip{v^{(m,\tau)}}{v^{(\ell,\tau)}}=\begin{cases}(n)_m,&m=\ell,\\0,&m\ne\ell.\end{cases}
+\]
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Coupling.lean}
+theorem sum_hermiteMode_mul_hermiteMode (hτ : 0 < τ) {l : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
+    (hl : 1 ≤ l) (hln : l ≤ n) :
+    τ ^ (m - 1) * ∑ i, hermiteMode n m τ i * hermiteMode n l τ i =
+      if m = l then (n.descFactorial m : ℝ) else 0 :=
+\end{leanexcerpt}
+
+\begin{proof}
+By the Appell property, $v^{(m,\tau)}_iv^{(\ell,\tau)}_i=(n)_m(n)_\ell\,
+H_{n-m,\tau}(h_i)H_{n-\ell,\tau}(h_i)/H'(h_i)^2$. Both $n-m$ and $n-\ell$ are less than $n$, so by
+\cref{cor:outlook-discrete}
+\[
+  \ip{v^{(m,\tau)}}{v^{(\ell,\tau)}}=(n)_m(n)_\ell\,\frac{\delta_{m\ell}\,(n-m)!\,\tau^{n-m}}{n!\,\tau^{n-1}} .
+\]
+For $m\ne\ell$ this is $0$. For $m=\ell$ use $(n)_m\,(n-m)!=n!$: the value is
+$(n)_m\,\tau^{1-m}$.
+\end{proof}
+
+The paper states only the orthogonality; the library computes the norms as well
+(\decl{sum_sq_hermiteMode}), and the norms show that the modes $v^{(1,\tau)},\dots,v^{(n,\tau)}$
+are nonzero (\decl{hermiteMode_ne_zero}). Two consequences are used in the next section.
+Every mode with $m\ge2$ is orthogonal to $v^{(1,\tau)}=-\one$, so it is centered
+(\decl{sum_hermiteMode}); and every mode with $m\ne2$ is orthogonal to $v^{(2,\tau)}=-h/\tau$, so
+it is orthogonal to the configuration $h$ itself (\decl{sum_hermiteMode_mul_sortedRoots_heatPoly}).
+In \cref{ex:outlook-modes3} the three inner products $\ip{v^{(1)}}{v^{(2)}}$, $\ip{v^{(1)}}{v^{(3)}}=1-2+1$,
+$\ip{v^{(2)}}{v^{(3)}}=\tau^{-3/2}(-\sqrt3+\sqrt3)$ vanish, and the norms are
+$\norm{v^{(1)}}^2=3=(3)_1$, $\tau\norm{v^{(2)}}^2=6=(3)_2$, $\tau^2\norm{v^{(3)}}^2=6=(3)_3$.
+
+\paragraph{The basis.}
+The library indexes the modes by \lean{Fin n}, the $k$-th being $v^{(k+1,\tau)}$ for
+$0\le k<n$ (\decl{hermiteModes}). An orthogonal family of nonzero vectors is linearly independent:
+pairing a vanishing combination $\sum_\ell c_\ell v^{(\ell)}=0$ with $v^{(k)}$ leaves
+$c_k\norm{v^{(k)}}^2=0$ (\decl{linearIndependent_hermiteModes}). Since there are $n$ of them, the
+modes form a basis of $\R^n$ (\decl{hermiteModeBasis}), and every vector is a combination
+$u=\sum_kc_kv^{(k+1,\tau)}$ (\decl{exists_sum_smul_hermiteModes}). In these coordinates the
+coupling operator is diagonal:
+$E_{n;\tau,\sigma}\sum_kc_kv^{(k+1,\tau)}=\sum_kc_k\mu^k\,v^{(k+1,\tau)}$ with
+$\mu=\sqrt{\tau/(\tau+\sigma)}$ (\decl{hermiteCoupling_sum_smul_hermiteModes}), and inner products
+are diagonal sums: $\ip{\sum_kc_kv^{(k+1)}}{\sum_\ell d_\ell v^{(\ell+1)}}=\sum_kc_kd_k\norm{v^{(k+1)}}^2$.
+
+\paragraph{Theorem A.1.}
+
+\begin{theorem}[Unequal Hermite coupling spectrum; \paper{Theorem~A.1}]\label{thm:outlook-coupling}
+Let $n\in\N$, $\tau>0$, $\sigma\ge0$, and $\mu=\sqrt{\tau/(\tau+\sigma)}$.
+\begin{enumerate}[label=(\roman*)]
+  \item The modes $v^{(1,\tau)},\dots,v^{(n,\tau)}$ form an orthogonal basis of $\R^n$, and
+    $E_{n;\tau,\sigma}v^{(m,\tau)}=\mu^{m-1}v^{(m,\tau)}$.
+  \item $E_{n;\tau,\sigma}$ is symmetric: $\ip{E_{n;\tau,\sigma}u}{v}=\ip u{E_{n;\tau,\sigma}v}$.
+  \item $E_{n;\tau,\sigma}$ is positive definite: $\ip{E_{n;\tau,\sigma}u}u>0$ for $u\ne0$.
+  \item A real number $\nu$ is an eigenvalue of $E_{n;\tau,\sigma}$ if and only if
+    $\nu=\mu^k$ for some $0\le k<n$. At $\sigma=\tau$ the spectrum is
+    $\{1,2^{-1/2},2^{-2/2},\dots,2^{-(n-1)/2}\}$.
+  \item If $u$ is orthogonal to the first $j$ modes, then
+    $\norm{E_{n;\tau,\sigma}u}^2\le\mu^{2j}\norm u^2$. In particular
+    $\norm{E_{n;\tau,\sigma}u}\le\mu\norm u$ for centered $u$, with equality at $u=h$; so for
+    $n\ge2$ the operator norm of $E_{n;\tau,\sigma}$ on $\one^\perp$ is $\sqrt{\tau/(\tau+\sigma)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Coupling.lean}
+theorem sum_hermiteCoupling_mul (hτ : 0 < τ) (hσ : 0 ≤ σ) (u v : Fin n → ℝ) :
+    ∑ i, hermiteCoupling n τ σ u i * v i = ∑ i, u i * hermiteCoupling n τ σ v i :=
+-- ⋯
+theorem sum_hermiteCoupling_mul_self_pos (hτ : 0 < τ) (hσ : 0 ≤ σ) {u : Fin n → ℝ} (hu : u ≠ 0) :
+    0 < ∑ i, hermiteCoupling n τ σ u i * u i :=
+-- ⋯
+theorem exists_ne_zero_hermiteCoupling_eq_smul_iff (hτ : 0 < τ) (hσ : 0 ≤ σ) (μ : ℝ) :
+    (∃ u : Fin n → ℝ, u ≠ 0 ∧ hermiteCoupling n τ σ u = μ • u) ↔
+      ∃ k : Fin n, μ = Real.sqrt (τ / (τ + σ)) ^ k.1 :=
+-- ⋯
+theorem sum_sq_hermiteCoupling_le_pow (hτ : 0 < τ) (hσ : 0 ≤ σ) {j : ℕ} {u : Fin n → ℝ}
+    (hu : ∀ m, 1 ≤ m → m ≤ j → ∑ i, u i * hermiteMode n m τ i = 0) :
+    ∑ i, hermiteCoupling n τ σ u i ^ 2 ≤ (τ / (τ + σ)) ^ j * ∑ i, u i ^ 2 :=
+\end{leanexcerpt}
+
+\begin{proof}
+(i) is the basis above and \cref{thm:outlook-eigen} (\decl{hermiteCoupling_hermiteModes} in the
+\lean{Fin n} indexing). For the rest write $u=\sum_kc_kv^{(k+1)}$, $v=\sum_kd_kv^{(k+1)}$ and
+$N_k=\norm{v^{(k+1)}}^2>0$.
+
+(ii) Both pairings equal $\sum_kc_kd_k\mu^kN_k$.
+
+(iii) $\ip{Eu}u=\sum_kc_k^2\mu^kN_k$, a sum of nonnegative terms, and positive because some
+$c_k\ne0$ and $\mu>0$.
+
+(iv) Each mode is an eigenvector with eigenvalue $\mu^k$. Conversely, if $Eu=\nu u$ with
+$u\ne0$, then $\sum_k(c_k\mu^k-\nu c_k)v^{(k+1)}=0$, so $(\mu^k-\nu)c_k=0$ for every $k$ by
+linear independence; choosing $k$ with $c_k\ne0$ gives $\nu=\mu^k$. At $\sigma=\tau$,
+$\mu=2^{-1/2}$.
+
+(v) Pairing $u$ with the $k$-th mode gives $c_kN_k$, so $c_k=0$ for the first $j$ modes, $k<j$.
+Then $\norm{Eu}^2=\sum_{k\ge j}c_k^2\mu^{2k}N_k\le\mu^{2j}\sum_kc_k^2N_k=\mu^{2j}\norm u^2$, because
+$0\le\mu\le1$. A centered vector is orthogonal to $v^{(1)}=-\one$, which is the case $j=1$
+(\decl{sum_sq_hermiteCoupling_le}); the configuration $h$ is centered and satisfies
+$Eh=\mu h$ by the second mode.
+\end{proof}
+
+Statement (iv) is the spectrum in elementary form: on a finite-dimensional space the spectrum is
+the set of eigenvalues, stated through $\exists\,u\ne0,\ Eu=\nu u$. The case $j=2$ of (v), for
+vectors orthogonal to both $\one$ and $h$, is \decl{sum_sq_hermiteCoupling_le_sq}; the next section
+needs it.
+
+\begin{departure}[label=dep:outlook-eigen]{The eigenvalue equation in two halves}
+The paper derives the eigenvalue equation (105) in one computation, differentiating the root
+velocity of the perturbed output polynomial at the dilated roots, eq.~(110). The library proves it
+in two independent halves: the parameter shift (\decl{hermiteCoupling_hermiteMode}), with no
+scalar and for every $m$, and the dilation law (\decl{pow_smul_hermiteMode}). Linear independence
+of the modes comes from their orthogonality rather than from the distinct degrees of the
+$H^{(m)}_{n,\tau}$. The statements are more general than the paper's: $\sigma\ge0$ instead of
+$\sigma>0$, no hypothesis $n\ge2$, and the norms of the modes are computed, not only their
+orthogonality. Conventions: the eigenvalue is the natural-number power
+$\sqrt{\tau/(\tau+\sigma)}^{\,m-1}$; the spectrum is the set of eigenvalues; the operator norm on
+$\one^\perp$ is an inequality between sums of squares; and the modes are indexed by \lean{Fin n}.
+\end{departure}
+
+\paragraph{The classical root spectrum.}
+The paper relates $E_{n;\tau,\sigma}$ to a classical object. Let $h=h^{(1)}$ and let
+$A_n=-Ds(h)$ be the negative Jacobian of the score at the Hermite roots (\paper{eq.~(113)}):
+\[
+  (A_n)_{ii}=\sum_{j\ne i}\frac1{(h_i-h_j)^2},\qquad(A_n)_{ij}=-\frac1{(h_i-h_j)^2}\quad(i\ne j).
+\]
+Under the heat flow each simple root moves with its score, $r'=s(r)$ (\cref{thm:hermite-flow-velocity}),
+and the Hermite solution is $r(t)=\sqrt{\tau+t}\,h$. The score is homogeneous of degree $-1$, so
+$Ds(r(t))=-(\tau+t)^{-1}A_n$, and the Jacobian $U(t)$ of the flow along this solution satisfies
+$U'=-(\tau+t)^{-1}A_nU$, $U(0)=I$.
+The flow for time $\sigma$ is convolution with $H_{n,\sigma}$, so $U(\sigma)=E_{n;\tau,\sigma}$, and
+therefore (\paper{eq.~(114)})
+\[
+  E_{n;\tau,\sigma}=\exp\Bigl(-A_n\log\frac{\tau+\sigma}\tau\Bigr).
+\]
+The matrix $2A_n$ is the classical matrix of perturbations around the zeros of the Hermite
+polynomials \cite[\S4.1]{Sas15}, with eigenvalues $0,1,\dots,n-1$ and eigenvectors the ratios
+\eqref{eq:outlook-appell}. Formula (114) thus identifies the finite free coupling spectrum
+$\{\mu^k\}$ as the exponential of the classical one. The spectrum of $E_n=E_{n;\tau,\tau}$ in
+\cref{thm:outlook-coupling}(iv) is the finite free statement conjectured in
+\cite[Conjecture~4.1]{Has26}.
+
+At a Hermite pair on the diagonal the full Jacobian is determined by $E_n=E_{n;1,1}$: by the
+symmetry of $\Omega$, $J(h,h)(u\oplus v)=E_n(u+v)$ (\decl{jacobian_swap}; the case $u=v$ is
+\decl{jacobian_diag}). So $J(h,h)$ has singular value $2^{(2-m)/2}$ on the unit vector
+$2^{-1/2}(e_m\oplus e_m)$, where $e_m$ is the normalized $m$-th mode, and kills $e_m\oplus(-e_m)$.
+
+\begin{departure}[label=dep:outlook-classical]{Not formalized: classical matrix, Example A.2}
+The identification (113)--(114) of $E_{n;\tau,\sigma}$ with $\exp(-A_n\log((\tau+\sigma)/\tau))$ is
+not formalized. It would need the matrix exponential and the uniqueness of solutions of a linear
+matrix differential equation, which nothing else in the library uses, and it proves nothing about
+$E_{n;\tau,\sigma}$ that the eigenbasis does not already give. Example~A.2, which lists the four
+modes in degree four (for instance $v^{(3,1)}=\sqrt6\,(-1,1,1,-1)$ at the roots
+$\pm\sqrt{3\pm\sqrt6}$ of $H_{4,1}$), is not stated; its content is the general theorem in degree
+four. Of the closing remark of the paper's Appendix~A, the library states the diagonal case
+$J(h,h)(u\oplus u)=2E_nu$ (\decl{jacobian_diag}), which is what Appendix~B uses, but not the
+singular values.
+\end{departure}

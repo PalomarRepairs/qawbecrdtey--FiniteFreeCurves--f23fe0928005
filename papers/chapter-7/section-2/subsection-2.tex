@@ -1,78 +1,133 @@
-\subsection{The Helton--Vinnikov-free route}\label{ssec:split-hvfree}
+\subsection{The gap discriminant, entropy and entropy power}\label{ssec:score-info-entropy}
 
-The paper's proof of Theorem~1.2 invokes Theorem~1.1 in one sentence: in the case where all
-$z_i$ are equal, hence $z=0$, ``the zero-defect identity then gives $\norm w^2=\norm{Jw}^2=0$''.
-This is the only use of the matrix defect in the proof, and it can be replaced by variance
-additivity, which makes the classification independent of the Helton--Vinnikov theorem.
+The entropy measures the spread of the roots through the logarithms of their gaps. All the gaps
+together are recorded in one number, the discriminant.
 
-\begin{lemma}[velocity variances add]\label{lem:velocity-variance}
-Let $\alpha,\beta,\gamma\in\R^n$ and $u,v,z\in\R^n$ satisfy \eqref{eq:affine-traj}. Then
+\begin{definition}[Gap discriminant, entropy, entropy power; \paper{eq.~(2)}]\label{def:score-entropy}
+For $\alpha\in\R^n$ the \term{gap discriminant} is the product of all the gaps over ordered
+pairs,
 \[
-  \Var(z)=\Var(u)+\Var(v) .
+  D(\alpha)=\prod_{i\ne j}\abs{\alpha_i-\alpha_j}=\prod_{i<j}(\alpha_i-\alpha_j)^2 ,
 \]
-In particular, if the coordinates of $z$ are all equal, then those of $u$ are all equal and so
-are those of $v$; and if moreover $w=u\oplus v\in\Vsp$, then $u=v=0$.
-\end{lemma}
-
-\begin{proof}
-By \eqref{eq:affine-traj} and variance additivity (\cref{prop:additivity}), for every $t$
+which is the discriminant of the monic polynomial $P_\alpha$ and vanishes exactly when $\alpha$
+has a repeated coordinate. For $n\ge2$ and $\alpha$ simple, the \term{finite free entropy} and
+the \term{entropy power} are
 \[
-  \Var(\gamma+tz)=\Var(\alpha+tu)+\Var(\beta+tv).
+  \Ent(\alpha)=\frac2{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j}
+  =\frac{\log D(\alpha)}{n(n-1)},\qquad
+  \Npow(\alpha)=e^{2\Ent(\alpha)} .
 \]
-Each of the three terms is a quadratic polynomial in $t$, and for any $\rho,\omega$
+At a vector with a repeated coordinate the paper sets $\Ent=-\infty$ and hence $\Npow=0$.
+\end{definition}
+
+In words, $\Ent(\alpha)$ is the average of $\log\abs{\alpha_i-\alpha_j}$ over the $\binom n2$
+pairs of roots. In the electrostatic picture it is minus the energy per pair,
+$\Ent=-\frac2{n(n-1)}E$, and differentiating gives the relation between entropy and score:
 \[
-  \Var(\rho+\omega)+\Var(\rho-\omega)-2\Var(\rho)=2\Var(\omega),
+  \nabla\Ent(\alpha)=\frac2{n(n-1)}\,s(\alpha).
 \]
-because centering is linear ($\cen{(\rho\pm\omega)}=\cen\rho\pm\cen\omega$) and
-$(s+r)^2+(s-r)^2=2s^2+2r^2$ coordinatewise. Evaluating the displayed identity at $t=0,1,-1$ and
-taking that combination gives $2\Var(z)=2\Var(u)+2\Var(v)$.
+This formula is behind the finite free de Bruijn identity of \cref{ch:equality}, which we
+preview in \cref{sec:hermite-flow}. (Voiculescu's free entropy of a measure $\mu$ contains
+the double integral $\iint\log\abs{x-y}\,d\mu(x)\,d\mu(y)$; for the empirical measure
+$\frac1n\sum_i\delta_{\alpha_i}$ with the diagonal removed, it is $\frac{n-1}n\Ent(\alpha)$.) The entropy power undoes the
+logarithm and the averaging:
+\begin{equation}\label{eq:score-npow-disc}
+  \Npow(\alpha)=\exp\Bigl(\frac{2\log D(\alpha)}{n(n-1)}\Bigr)=D(\alpha)^{2/(n(n-1))}.
+\end{equation}
+Like $1/\Fisher$ and the variance, it is homogeneous of degree $2$ in the roots
+(\cref{sec:score-invariance}).
 
-If $z$ is constant then $\Var(z)=0$, so $\Var(u)=\Var(v)=0$ --- both are nonnegative --- and a
-real vector of zero variance is constant. A constant vector with coordinate sum $0$ is $0$.
-\end{proof}
+The library writes the three definitions with the sum and product over ordered pairs $i\ne j$,
+the same double sum as in the score:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Information.lean}
+noncomputable def gapDisc (α : Fin n → ℝ) : ℝ :=
+  ∏ i, ∏ j ∈ univ.erase i, |α i - α j|
 
-The second difference at $t=0,\pm1$ is the same device as in \cref{ssec:defect-proof}: it
-extracts the coefficient of $t^2$ from a quadratic without presenting either side as a
-\lean{Polynomial} in $t$. Here it turns \emph{one} instance of variance additivity into the
-statement about velocities, which the paper obtains instead from the zero-defect identity.
+/-- Finite free entropy `χₙ(P_α) = (n(n-1))⁻¹ ∑_{i ≠ j} log |αᵢ - αⱼ|` (paper eq. (2)). -/
+noncomputable def entropy (α : Fin n → ℝ) : ℝ :=
+  (n * ((n : ℝ) - 1))⁻¹ * ∑ i, ∑ j ∈ univ.erase i, log |α i - α j|
 
-With this lemma in place of the defect identity, the proof of \cref{thm:split} uses only:
-the permutation formula and its covariance consequences, variance additivity, Fujie's theorem
-(through \cref{lem:collision-unique}), and elementary geometry of lines. In the dependency
-graph of \cref{fig:deps}, Theorem~1.2 therefore hangs directly below the ``curves'' node, next
-to the ``defect'' node and not below it. This is worth doing for two reasons: the split
-classification is a statement about finite free convolution in its own right (the paper calls it
-``the geometric rigidity''), and it can be proved --- and now is, with no assumption at all ---
-well before the Helton--Vinnikov subproject is complete. \lean{#print axioms} on every
-declaration of \file{FiniteFreeCurves/Curve/Split.lean} reports no \lean{sorryAx}.
+/-- Entropy power `𝒩ₙ(P_α) = exp (2 χₙ(P_α))`, extended by `0` to repeated roots. -/
+noncomputable def entropyPower (α : Fin n → ℝ) : ℝ :=
+  gapDisc α ^ (2 / (n * ((n : ℝ) - 1)))
+\end{leanexcerpt}
+The entropy is written as $\frac1{n(n-1)}\sum_{i\ne j}$ instead of the paper's
+$\frac2{n(n-1)}\sum_{i<j}$. The two agree because the summand is symmetric in $(i,j)$, and the
+ordered form needs no order on the index set. The entropy power is \emph{defined} by the right
+side of~\eqref{eq:score-npow-disc}, with Mathlib's real power \decl{Real.rpow}; the next box
+explains why.
 
-\begin{milestone}[label=ms:constant-output]{Velocity variances add along an affine trajectory}{FiniteFreeCurves/Curve/Rigidity.lean}
-\begin{lstlisting}
-/-- Paper eq. (41) differentiated twice. Replaces the use of Theorem 1.1 in the proof of
-Theorem 1.2: if `z` is constant, `u` and `v` are too. -/
-theorem variance_velocity_add
-    (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z)) :
-    variance z = variance u + variance v
-\end{lstlisting}
-\deps{Milestones~\ms{ms:statistics}, \ms{ms:conv-additivity}, \ms{ms:sortedroots}.}\\
-\statusdone{in \file{FiniteFreeCurves/Curve/Rigidity.lean}, next to \cref{lem:rigidity}, whose
-hypothesis it shares, together with the step both of them start from,
-\lean{variance_add_smul_of_affine}: variance additivity read along the trajectory at one time;
-unconditional}{records/20260919_154912}
-\end{milestone}
+\begin{departure}[label=dep:score-entropy-boundary]{Entropy and entropy power at repeated roots}
+The paper's $\Ent=-\infty$ has no counterpart in $\R$, and Mathlib's logarithm has
+$\log0=0$. The library's \decl{entropy} is the formula of \cref{def:score-entropy} for every
+vector; at a repeated vector the colliding pairs contribute $\log0=0$ and the value is a finite
+junk number, so its theorems assume \lean{Function.Injective α}. The entropy power, on the other
+hand, is correct everywhere with no case split. It is defined as
+$D(\alpha)^{2/(n(n-1))}$, and Mathlib's real power satisfies $0^c=0$ for $c\ne0$: at a repeated
+vector $D(\alpha)=0$ and the entropy power is $0$, the paper's convention, while at a simple
+vector it equals $e^{2\Ent(\alpha)}$ (\decl{entropyPower_eq_exp}).
 
-\begin{leannote}
-The planned statement was the special case, \lean{eq_zero_of_roots_curvePoly_const}: ``if the
-output root multiset is constant in $t$ and $w\in\Vsp$, then $u=v=0$''. What the proof actually
-establishes is the identity $\Var z=\Var u+\Var v$, which is shorter to state, needs no
-hypothesis at all, and is what \cref{ssec:split-proof} consumes --- there the conclusion wanted
-is not $u=v=0$ but ``$u$ and $v$ are constant'', which is exactly $\Var u=\Var v=0$ and
-supplies the two translation speeds $a$, $b$ of \eqref{eq:11} without any recentering. The
-specialisations in the second half of the lemma above are one line each and are not separate
-declarations.
+The discriminant is the gap product \decl{gapDisc}, not Mathlib's \decl{Polynomial.discr},
+which is defined for polynomials over any commutative ring as a signed determinant of the
+Sylvester matrix of the polynomial and its derivative. The identity
+$\operatorname{discr}(P_\alpha)=D(\alpha)$ is classical but is not stated in the library; it is
+not needed, because every statement of the book about discriminants is a statement about root
+vectors.
+\end{departure}
 
-The box moved from \file{Curve/Split.lean} to \file{Curve/Rigidity.lean}: the statement takes
-the trajectory hypothesis \eqref{eq:affine-traj}, exactly as \cref{lem:rigidity} does, and both
-are proved from variance additivity, so they belong together and neither mentions
-\lean{curvePoly}.
-\end{leannote}
+The facts relating the three quantities are
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Information.lean}
+theorem gapDisc_eq_zero_iff (α : Fin n → ℝ) : gapDisc α = 0 ↔ ¬ Function.Injective α := by
+-- ⋯
+theorem entropy_eq_log_gapDisc {α : Fin n → ℝ} (hα : Function.Injective α) :
+    entropy α = log (gapDisc α) / (n * ((n : ℝ) - 1)) := by
+-- ⋯
+theorem entropyPower_eq_exp {α : Fin n → ℝ} (hα : Function.Injective α) :
+    entropyPower α = exp (2 * entropy α) := by
+-- ⋯
+theorem entropyPower_eq_zero_iff {α : Fin n → ℝ} (hn : 2 ≤ n) :
+    entropyPower α = 0 ↔ ¬ Function.Injective α := by
+\end{leanexcerpt}
+together with the sign facts \decl{gapDisc_nonneg}, \decl{gapDisc_pos} (for simple $\alpha$),
+\decl{entropyPower_nonneg} and \decl{entropyPower_pos} (for simple $\alpha$ and $n\ge2$). The
+proofs are short. A product vanishes exactly when a factor does, which is a coincidence
+$\alpha_i=\alpha_j$ with $i\ne j$; this gives \decl{gapDisc_eq_zero_iff}. For simple $\alpha$ all
+gaps are positive, and the logarithm of a product of positive numbers is the sum of their
+logarithms (\decl{Real.log_prod}); this gives \decl{entropy_eq_log_gapDisc}. Then
+$D^{c}=e^{c\log D}$ for $D>0$ (\decl{Real.rpow_def_of_pos}) gives \decl{entropyPower_eq_exp}.
+Finally $D^c=0$ if and only if $D=0$ and $c\ne0$, and the exponent $c=2/(n(n-1))$ is nonzero
+exactly when $n\ge2$; this gives \decl{entropyPower_eq_zero_iff}.
+
+One analytic property of the entropy is recorded here for later use, its continuity at a simple
+vector, \decl{continuousAt_entropy}: near such a vector every gap stays away from zero, and each
+$\log\abs{\alpha_i-\alpha_j}$ is continuous there. (Its derivative along the heat flow, the
+de~Bruijn identity, is computed in \cref{ch:equality}.)
+
+\begin{example}\label{ex:score-entropy}
+\leavevmode
+\begin{enumerate}[leftmargin=2em]
+  \item For $n=2$ and a pair with gap $g>0$: $D=g^2$, $\Ent[2]=\log g$ and $\Npow[2]=g^2=4\Var$.
+  \item For $\alpha=(-1,0,1)$ the gaps are $1,2,1$, so $D=1\cdot4\cdot1=4$,
+    $\Ent[3]=\frac{\log4}{6}=\frac{\log2}3$ and $\Npow[3]=4^{1/3}=2^{2/3}$.
+  \item For $\alpha=(0,1,3)$ the gaps are $1,3,2$, so $D=36$, $\Ent[3]=\frac{\log6}3$ and
+    $\Npow[3]=36^{1/3}=6^{2/3}$.
+\end{enumerate}
+\end{example}
+
+\begin{departure}[label=dep:score-small-degree]{Degrees zero and one}
+The paper assumes $n\ge2$ throughout; with fewer than two roots there are no pairs, and its
+normalizing constants $\frac4{n(n-1)^2}$ and $\frac2{n(n-1)}$ divide by zero. The library's
+definitions make sense for every $n$, and Lean's $x/0=0$ decides their values. For $n\le1$ the
+score is an empty sum, hence $0$; the Fisher information is $\frac40\cdot0=0$
+(\decl{fisherInfo_of_le_one}) and so is its reciprocal (\decl{invFisher_of_le_one}); the entropy
+is $0^{-1}\cdot0=0$ (\decl{entropy_of_le_one}); the gap discriminant is an empty product, $1$;
+and the entropy power is $1^{2/0}=1^0=1$. These values are consequences of the conventions,
+not additional definitions, and they fit the theorems of the book. The finite free
+Stam inequality $1/\Fisher(f\ffc g)\ge1/\Fisher(f)+1/\Fisher(g)$ reads $0\ge0+0$ for $n\le1$,
+and the library states it with no hypothesis on $n$ (\cref{thm:stam}); likewise entropy
+concavity reads $0\ge0$. The entropy-power inequality, however, would read $1\ge1+1$, which is
+false, so the library's entropy-power inequality keeps the hypothesis $n\ge2$
+(\cref{thm:equality-epi}). In the same way \decl{entropy_eq_log_gapDisc} and
+\decl{entropyPower_eq_exp} need no hypothesis on $n$ (both sides are $0$, respectively $1$, for
+$n\le1$), while \decl{entropyPower_eq_zero_iff} and the positivity statements need $n\ge2$.
+\end{departure}

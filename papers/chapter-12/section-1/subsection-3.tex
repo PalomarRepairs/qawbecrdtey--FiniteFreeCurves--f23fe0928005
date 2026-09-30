@@ -1,23 +1,76 @@
-\subsection{What the project needs}\label{ssec:walsh-needs}
+\subsection{Rigidity of an affine trajectory}\label{ssec:split-rigidity}
 
-Exactly one thing: the implication ``$p,q$ real-rooted $\Rightarrow$ $p\ffc q$ real-rooted'' for
-monic inputs of a common degree $n$. Its consumers, with the form in which they use it, are:
-\begin{itemize}[leftmargin=2em]
-\item hyperbolicity of $h_w$ (\cref{prop:hw-hyperbolic}, Milestone~\ms{ms:hyperbolic}), applied
-  to the inputs $P_{y\alpha+tu}$ and $P_{y\beta+tv}$; this is the hypothesis under which the
-  Helton--Vinnikov interface (\cref{ssec:hv-interface}) is invoked;
-\item the root map: $\Omega(\alpha,\beta)$ is the sorted root vector of $P_{\alpha}\ffc P_{\beta}$
-  (\cref{ssec:rootmap-analytic}), and the sorting map of Milestone~\ms{ms:sortedroots} returns
-  the roots as a vector in $\R^n$ only for a real-rooted input; the same applies to the root vector
-  $\gamma$ whose variance appears in the additivity statement of Milestone~\ms{ms:conv-additivity};
-\item the interpolation of Theorem~4.3 (Milestone~\ms{ms:thm43}), where the convolution of two
-  scaled real-rooted inputs must be real-rooted for every $\lambda\in[0,1]$.
-\end{itemize}
-Not consumers: the algebra of \cref{ch:conv} (which is field-independent), the Hermite theory of
-\cref{sec:hermite} (real-rootedness of $H_{n,\tau}$ comes from the differential equation,
-Milestone~\ms{ms:hermite-ode}, not from Walsh), and the identity half of Theorem~6.1
-(Milestone~\ms{ms:thm61-identity}).
+We now combine the two tools. In \cref{fig:split-collapse} the three output lines, having
+different slopes, meet; by \cref{lem:split-collision} they can meet only at one time; and a little geometry of
+lines shows that they must then all meet in one point. Variance additivity transfers the
+collapse of the output to the inputs.
 
-Since only the implication is used, the interface declaration is a single theorem with no
-auxiliary structure, and none of the complex analysis of the proof leaks into the consumers. This
-is what makes the subproject independent.
+\begin{lemma}[Rigidity of an affine convolution trajectory; \paper{Lemma 3.4}]
+\label{lem:split-rigidity}
+Let $\alpha,\beta\in\R^n$ be simple and let $\gamma,u,v,z\in\R^n$ satisfy \eqref{eq:split-traj}.
+If the coordinates of $z$ are not all equal, then there is $t_0\ne0$ at which each of the three
+families collapses to a single point: $\alpha+t_0u$, $\beta+t_0v$ and $\gamma+t_0z$ are constant
+vectors.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Rigidity.lean}
+theorem exists_common_collapse (hα : Function.Injective α) (hβ : Function.Injective β)
+    (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z))
+    (hz : ∃ i j, z i ≠ z j) :
+    ∃ t₀ : ℝ, t₀ ≠ 0 ∧ (∀ i j, α i + t₀ * u i = α j + t₀ * u j) ∧
+      (∀ i j, β i + t₀ * v i = β j + t₀ * v j) ∧
+      (∀ i j, γ i + t₀ * z i = γ j + t₀ * z j) := by
+\end{leanexcerpt}
+
+``Constant'' is written out coordinatewise: any two coordinates of $\alpha+t_0u$ agree, and so
+on. The section variables are those of \cref{ssec:split-variance}.
+
+\begin{proof}
+We follow the Lean proof step by step. Call the lines $\ell_k\colon t\mapsto\gamma_k+tz_k$,
+$k=1,\dots,n$, the output lines.
+
+\emph{Step 1: $\gamma$ is simple.} At $t=0$, \eqref{eq:split-traj} reads
+$P_\alpha\ffc P_\beta=P_\gamma$. Since $\alpha$ is simple, the output is simple by Fujie's
+theorem (\cref{cor:fujie-simple}, \decl{SimpleRooted.conv_of_left}), so the coordinates of
+$\gamma$ are distinct.
+
+\emph{Step 2: lines with distinct slopes meet, and a meeting is a collision.} If $z_k\ne z_l$,
+the lines $\ell_k$ and $\ell_l$ meet at the time $s=(\gamma_l-\gamma_k)/(z_k-z_l)$. If two
+lines $\ell_k,\ell_l$ with $k\ne l$ meet at a time $s$, then $\gamma+sz$ has two equal
+coordinates, so the fiber $P_{\alpha+su}\ffc P_{\beta+sv}=P_{\gamma+sz}$ has a repeated root.
+
+\emph{Step 3: all meetings happen at one time $t_0\ne0$.} By hypothesis there are $i_0,j_0$ with
+$z_{i_0}\ne z_{j_0}$; by Step~2 the lines $\ell_{i_0},\ell_{j_0}$ meet at some time $t_0$, and
+that time is a collision time. By \cref{lem:split-collision} in the chart $y=1$ (\decl{collision_time_unique}),
+any meeting of two distinct output lines, being a collision, happens at $t_0$. And $t_0\ne0$,
+because at $t=0$ the two lines take the values $\gamma_{i_0}\ne\gamma_{j_0}$ (Step~1).
+
+\emph{Step 4: at $t_0$ all output lines pass through one point.} Let $c$ be the common value of
+$\ell_{i_0}$ and $\ell_{j_0}$ at $t_0$, and suppose some line $\ell_k$ has a different value at
+$t_0$. Then $k\ne i_0$, and $\ell_k$ never meets $\ell_{i_0}$: a meeting would have to happen at
+$t_0$ (Step~3), where their values differ. By Step~2 their slopes agree, $z_k=z_{i_0}$. The same
+argument with $j_0$ gives $z_k=z_{j_0}$, so $z_{i_0}=z_{j_0}$, a contradiction. Hence
+$\gamma+t_0z=c\one$.
+
+\emph{Step 5: the inputs collapse too.} The vector $\gamma+t_0z$ is constant, so its variance is
+$0$, and \cref{lem:split-trajectory}\,(i) at $t_0$ gives
+$0=\Var(\alpha+t_0u)+\Var(\beta+t_0v)$. Both terms are nonnegative, so both vanish, and the
+vectors $\alpha+t_0u$ and $\beta+t_0v$ are constant.
+\end{proof}
+
+In \cref{ex:split-affine} the slopes $z=(\frac72,1,-\frac32)$ are distinct, and the lemma
+produces $t_0=2$, where the three families take the values $2$, $0$ and $2$. In general the
+three collapse values are related: if the inputs collapse to $K$ and $L$, the output collapses
+to $K+L$, because means add.
+
+\begin{departure}[label=dep:split-rigidity]{Lemma 3.4: hypotheses}
+The paper assumes that all three vectors $\alpha$, $\beta$ and $\gamma$ are simple. The library
+assumes only $\alpha$ and $\beta$ simple: the simplicity of $\gamma$ follows from the hypothesis
+at $t=0$ and Fujie's theorem (Step~1), so it is derived rather than assumed. The lemma carries
+no hypothesis $n\ge2$ either; the hypothesis that $z$ is not constant already forces two
+distinct indices. Finally, the paper's hypothesis ``$\Omega(\alpha+tu,\beta+tv)=\gamma+tz$ as
+unordered root multisets'' is the polynomial identity \eqref{eq:split-traj}. The two are
+equivalent, since monic real-rooted polynomials of degree $n$ with the same root multiset are
+equal, and the polynomial form is the one in which a splitting of $h_w$ produces the hypothesis
+(\cref{ssec:split-proof}).
+\end{departure}

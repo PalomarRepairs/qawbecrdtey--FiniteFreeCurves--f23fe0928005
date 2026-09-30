@@ -1,0 +1,128 @@
+\subsection{Linear entries, and the proof of the Helton--Vinnikov theorem}\label{ssec:hv-reduction-linear}
+
+Over $\R[x]$ the Frobenius identity turns degree bounds on two coefficients into degree bounds on
+the entries, because a sum of squares of real polynomials cannot lose degree.
+
+\begin{lemma}[Degree of a sum of squares]\label{lem:hv-reduction-sumsq}
+Let $R$ be a linearly ordered commutative ring (for instance $\R$) and $f_1,\dots,f_k\in R[x]$.
+Then $\deg\sum_if_i^2=2\max_i\deg f_i$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/Algebra/Polynomial/BigOperators.lean}
+theorem natDegree_sum_sq (s : Finset ι) (f : ι → R[X]) :
+    (∑ i ∈ s, f i ^ 2).natDegree = 2 * s.sup fun i ↦ (f i).natDegree := by
+\end{leanexcerpt}
+
+Here $R$ and the index type $\iota$ are \lean{variable}s of the file, with $R$ a commutative
+ring carrying a linear order compatible with its operations.
+
+\begin{proof}
+Let $d=\max_i\deg f_i$. Each $f_i^2$ has degree at most $2d$, and its coefficient of $x^{2d}$ is
+the square of the coefficient of $x^d$ in $f_i$. These squares are $\ge0$, and $>0$ for the $f_i$
+of degree exactly $d$; so the coefficient of $x^{2d}$ in the sum is positive, and no cancellation
+occurs.
+\end{proof}
+
+This lemma is where the \emph{real} numbers enter the degree argument: over $\C$ one has
+$x^2+(ix)^2=0$. Hanselka phrases the same fact as ``a nonzero symmetric matrix over a formally
+real field is not nilpotent''; in coefficient form it says that leading terms of squares cannot
+cancel.
+
+\begin{theorem}[Hanselka {\cite[Corollary~6.2]{Han17}}]\label{thm:hv-degree}
+Let $M$ be a symmetric $n\times n$ matrix over $\R[x]$ with $\det(tI-M)=\sum_mc_m(x)t^m$. If
+$\deg c_{n-1}\le1$ and $\deg c_{n-2}\le2$, then every entry of $M$ has degree at most $1$.
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/Degree.lean}
+theorem natDegree_le_one_of_isSymm {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ[X]} (hM : M.IsSymm)
+    (h₁ : (M.charpoly.coeff (n - 1)).natDegree ≤ 1)
+    (h₂ : (M.charpoly.coeff (n - 2)).natDegree ≤ 2) (i j : Fin n) :
+    (M i j).natDegree ≤ 1 := by
+\end{leanexcerpt}
+
+\begin{proof}
+\emph{Small $n$.} For $n=0$ there is no entry. For $n=1$, $M=(m)$ and $\det(tI-M)=t-m$, so the
+only entry is $-c_0$, of degree at most $1$ by the first hypothesis (read with $n-1=0$). This is
+\decl{natDegree_le_one_of_lt_two}, which needs neither symmetry nor anything about $\R$.
+
+\emph{$n\ge2$.} First, the Frobenius identity holds in $\R[x]$:
+\[
+  \sum_{i,j}M_{ij}^2=c_{n-1}^2-2c_{n-2}.
+\]
+Both sides are polynomials in $x$, so it suffices that they agree at every real $a$. At $x=a$ the
+matrix $M(a)$ is real symmetric, its characteristic polynomial is the specialization of that of
+$M$ (\decl{Matrix.charpoly_map}), and \cref{thm:hv-reduction-frobenius} applies. The identity is
+thus proved where the spectral theorem is available, over $\R$, and transferred to $\R[x]$ because
+a polynomial vanishing at all real points is zero. Now the right-hand side has degree at most
+$2$ by the hypotheses, while by \cref{lem:hv-reduction-sumsq} the left-hand side has degree
+$2\max_{i,j}\deg M_{ij}$. Hence $\deg M_{ij}\le1$ for all $i,j$.
+\end{proof}
+
+Only two coefficients of the characteristic polynomial are involved. For the dehomogenization of
+a form they satisfy much more: $\deg c_m\le n-m$ for every $m$ (\cref{prop:hv-reduction-dehom}).
+
+\begin{lemma}[A matrix of linear polynomials is a pencil]\label{lem:hv-reduction-pencil}
+Let $R$ be a commutative ring and $M$ a symmetric matrix over $R[x]$ whose entries have degree at
+most $1$. Then $M=A_0+xA_1$ with $A_0$, $A_1$ symmetric over $R$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/Matrix/Polynomial.lean}
+theorem exists_isSymm_map_C_add_X_smul {M : Matrix n n R[X]} (hM : M.IsSymm)
+    (h : ∀ i j, (M i j).natDegree ≤ 1) :
+    ∃ A B : Matrix n n R, A.IsSymm ∧ B.IsSymm ∧
+      M = A.map C + (X : R[X]) • B.map C := by
+\end{leanexcerpt}
+
+\begin{proof}
+Take for $A_0$ and $A_1$ the matrices of constant and linear coefficients of the entries; each
+entry of degree at most one equals its constant coefficient plus $x$ times its linear one
+(\decl{Polynomial.eq_X_add_C_of_natDegree_le_one}), and the coefficient matrices of a symmetric
+matrix are symmetric.
+\end{proof}
+
+The lemma is a general statement about matrices and lives in \file{ToMathlib/}; its variant for
+matrices that are self-adjoint with respect to a ring endomorphism $\sigma$ of $R$
+(\decl{Matrix.exists_transpose_map_map_C_add_X_smul}) serves the Hermitian theorem, with $\sigma$
+the complex conjugation.
+
+\paragraph{The proof of the Helton--Vinnikov theorem.} We now have everything except Hanselka's
+theorem, and the proof of \cref{thm:hv} in \file{HeltonVinnikov/Statement.lean} is a short
+assembly. Its main lines are:
+\begin{leanexcerpt}{HeltonVinnikov/Statement.lean}
+  obtain ⟨f, hfm, hfn, hfdeg, hfmap⟩ := HeltonVinnikov.exists_bivariate hform
+  have hfr : HeltonVinnikov.RealRootedFamily f := fun a ↦ by rw [hfmap a]; exact hhyp a 1
+  obtain ⟨M, hMsymm, hMchar⟩ := HeltonVinnikov.hanselka hfm hfn hfr
+-- ⋯
+  obtain ⟨A, B, hA, hB, hM⟩ := Matrix.exists_isSymm_map_C_add_X_smul hMsymm
+    (HeltonVinnikov.natDegree_le_one_of_isSymm hMsymm h₁ h₂)
+  refine ⟨B, A, hB, hA, HeltonVinnikov.represents_of_forall_charpoly hform fun y ↦ ?_⟩
+\end{leanexcerpt}
+In words: dehomogenize $h$ to $f$ (\cref{prop:hv-reduction-dehom}); $f$ is a real-rooted family
+because its specializations are the fibers $h(\cdot\,,a,1)$; Hanselka's theorem gives a symmetric
+$M$ with $\det(tI-M)=f$; the elided lines check the two degree bounds $h_1$, $h_2$, which follow
+from $\deg c_m\le n-m$; \cref{thm:hv-degree} and \cref{lem:hv-reduction-pencil} write $M=A+xB$
+with $A$, $B$ symmetric; and \cref{thm:hv-reduction-rehom} turns the identity
+$\det(tI-A-yB)=h(t,y,1)$ into the representation of $h$ by the pair $(B,A)$ --- in this order, as
+explained in \cref{dep:hv-reduction-dehom}.
+
+For the running example, $M=\bigl(\begin{smallmatrix}x&1\\1&-x\end{smallmatrix}\bigr)
+=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)+x\bigl(\begin{smallmatrix}1&0\\0&-1
+\end{smallmatrix}\bigr)$, and the proof returns the representation
+$\det\bigl(xI-y\diag(1,-1)-t\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)\bigr)=
+x^2-y^2-t^2$ of \cref{ex:hv-reduction-lorentz}.
+
+The Hermitian theorem \cref{thm:hv-herm} is assembled in the same way, in the file
+\file{HeltonVinnikov/HermitianStatement.lean}, from the Hermitian form of Hanselka's theorem
+(\cref{thm:hv-hermitian}) and the Hermitian degree argument \decl{natDegree_le_one_of_transpose_map},
+which evaluates only at real points: at a non-real point the specialization of a Hermitian matrix
+over $\C[x]$ need not be Hermitian.
+
+\begin{departure}[label=dep:hv-reduction-degree]{The degree argument without valuations}
+Hanselka proves a more general Proposition~6.1 for an arbitrary real valuation $v$: after
+rescaling $M$ by an entry of minimal value, the reduction of $M$ is a nonzero symmetric matrix over
+a formally real residue field, hence not nilpotent, so some coefficient of its characteristic
+polynomial survives and the bound $v(c_i)\ge(n-i)\,v(M)$ is attained. His Corollary~6.2 is the case
+of the degree valuation on $\R(x)$. The library proves the corollary directly, through the
+Frobenius identity and \cref{lem:hv-reduction-sumsq}, and needs degree bounds on the two top
+coefficients only, not on all of them. Proposition~6.1 itself is not formalized.
+\end{departure}

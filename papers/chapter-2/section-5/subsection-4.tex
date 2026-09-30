@@ -1,0 +1,48 @@
+\subsection{What is not certified, and how this book checks itself}\label{ssec:lean-limits}
+
+\paragraph{The definitions.}
+Every check described so far certifies that certain Lean statements are proved from the three
+axioms. None of them certifies that those statements say what the paper says. A theorem about
+\decl{defect} is a theorem about whatever \decl{defect} is defined to be; if the definition of
+the defect, or of the convolution, or of real-rootedness, were wrong, the proofs would still go
+through --- they would prove true facts about the wrong objects. The same holds for the
+\emph{statements}: a statement that has the right definitions but the wrong quantifiers, or a
+superfluous hypothesis, is still a correct theorem, just not the paper's. The link between the
+formal objects and the mathematical ones can only be checked by reading, and it is the purpose
+of this book to make that reading possible. For each definition of the library, the book gives
+the paper's definition, the Lean definition, and the argument that they agree, with the
+conventions of \cref{sec:lean-junk} made explicit; for each numbered result it gives the paper's
+statement and the Lean statement side by side, and explains every difference. The statement map
+of Appendix~\ref{ch:map} lists all of them, and the notes of Appendix~\ref{ch:notes} collect the
+places where the formalization departs from the paper or corrects it.
+
+Definitions are also tested by their theorems. A wrong definition of the convolution would not
+satisfy the permutation formula, associativity and the Hermite semigroup law that the library
+proves about it (\cref{ch:conv,ch:hermite}); a wrong normalization of the Fisher information
+would not give the value $1/((n-1)\tau)$ that the library computes at the roots of $H_{n,\tau}$
+(\decl{fisherInfo_sortedRoots_heatPoly}), whose variance is $(n-1)\tau$
+(\decl{variance_sortedRoots_heatPoly}), so that the Hermite root vector of unit variance has
+Fisher information $1$, as the paper's normalization requires. Many such consistency checks are
+proved in the library, and the book points them out, but in the end the reader's judgment is
+the last link of the chain.
+
+\paragraph{The excerpts of this book.}
+The book itself is checked against the library, by the script
+\file{papers/tools/check-lean.py}. Every compilation of the book (\lean{make} in
+\file{papers/}) first runs it to verify that
+\begin{itemize}
+  \item every excerpt box (titled with a file name) occurs verbatim in that file, up to line
+    breaks and indentation, with the pieces separated by \lean{-- ⋯} in the order of the file;
+  \item every file path mentioned, like \file{FiniteFreeCurves/Score/RootMap.lean}, exists;
+\end{itemize}
+and refuses to typeset the book otherwise. Run against the built library (\lean{make check-lean}),
+the script also verifies that
+\begin{itemize}
+  \item every name that the running text cites as a declaration, like \decl{rootMap} (these
+    names are the entries of the index of Lean declarations), is the name of a declaration of
+    the library or of Mathlib;
+  \item every example box (titled \emph{Lean}) compiles.
+\end{itemize}
+So an excerpt in this book is the library's text, and a name in the text is a name of the
+library, as of the version against which the book was built. What remains for the reader to judge
+is the prose around them --- which is where the mathematics is.

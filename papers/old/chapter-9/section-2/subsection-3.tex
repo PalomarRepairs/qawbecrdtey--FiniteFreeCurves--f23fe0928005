@@ -1,0 +1,60 @@
+\subsection{Example 5.4: a repeated-root factor that mixes}\label{ssec:contr-example}
+
+Take $q=x^{n-1}(x-b)$ with $b\ne0$; for $n\ge3$ it has repeated roots but is not a point mass.
+Its frozen operator is $T_q=I-(b/n)\partial_x$ (only $b_0=1$ and $b_1=b$ are nonzero). If
+$f=P_{\alpha}$ is simple, no output root $\gamma_i$ equals an $\alpha_j$ since
+$T_qf(\alpha_j)=-(b/n)f'(\alpha_j)\ne0$, and $T_qf(\gamma_i)=0$ reads
+$\sum_j(\gamma_i-\alpha_j)^{-1}=n/b$. Implicit differentiation gives the explicit weights
+\[
+  E_{ij}=\frac{(\gamma_i-\alpha_j)^{-2}}{\sum_k(\gamma_i-\alpha_k)^{-2}},
+\]
+visibly positive. The concrete cubic $f=x^3-9x$, $q=x^2(x-4)$ has
+$T_qf=x^3-4x^2-9x+12=(x-1)(x^2-3x-12)$, middle output root $\gamma_2=1$, second row of $E$
+equal to $(1,16,4)/21$, and the average of the input score $(-\tfrac12,0,\tfrac12)$ with these
+weights is $\tfrac1{14}$, the score of the middle output root.
+
+\begin{milestone}[label=ms:ex54]{Example 5.4 as a test}{FiniteFreeCurves/Contraction/Mixing.lean}
+\begin{lstlisting}
+/-- Only two coefficients of `q` are nonzero, so `T_q = I - (b/(n+1)) ∂`. -/
+theorem frozen_X_pow_mul_X_sub_C (b : K) (f : K[X]) :
+    frozen (n + 1) (X ^ n * (X - C b)) f = f - (b / (n + 1)) • derivative f
+
+/-- No output root meets an input root. -/
+theorem rootMap_ne_of_eq_X_pow_mul (hα : Function.Injective α) {b : ℝ} (hb : b ≠ 0)
+    (hq : rootPoly β = X ^ n * (X - C b)) (i j : Fin (n + 1)) : rootMap α β i ≠ α j
+
+/-- Paper eq. (69). -/
+theorem jacobianLeft_eq_inv_sq_div (hα : Function.Injective α) {b : ℝ} (hb : b ≠ 0)
+    (hq : rootPoly β = X ^ n * (X - C b)) (i j : Fin (n + 1)) :
+    jacobianLeft α β i j =
+      (rootMap α β i - α j)⁻¹ ^ 2 / ∑ k, (rootMap α β i - α k)⁻¹ ^ 2
+
+/-- The concrete cubic. -/
+theorem conv_example :
+    rootPoly ![(-3 : ℝ), 0, 3] ⊞[3] rootPoly ![(0 : ℝ), 0, 4]
+      = (X - C 1) * (X ^ 2 - C 3 * X - C 12)
+theorem rootMap_example :
+    rootMap ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4]
+      = ![(3 - Real.sqrt 57) / 2, 1, (3 + Real.sqrt 57) / 2]
+theorem jacobianLeft_example (j : Fin 3) :
+    jacobianLeft ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4] 1 j = ![1 / 21, 16 / 21, 4 / 21] j
+theorem score_example :
+    ∑ j, (![1 / 21, 16 / 21, 4 / 21] : Fin 3 → ℝ) j * score ![(-3 : ℝ), 0, 3] j = 1 / 14
+theorem score_rootMap_example :
+    score (rootMap ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4]) 1 = 1 / 14
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-symbol}, \ms{ms:thm51}.}\\
+\statusdone{the eight theorems above in \file{FiniteFreeCurves/Contraction/Mixing.lean},
+unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_020638}
+\end{milestone}
+
+Two departures from the plan. The example gets its own module rather than sitting at the end of
+\file{Contraction/Jacobian.lean}, because eq.~(69) is a paper statement in its own right and the
+file rule of \cref{sec:tables-files} is one paper concept per file. And it is named theorems
+rather than anonymous \lean{example} blocks, as in \cref{ssec:defect-example}: the general
+formula (69) is what makes the concrete numbers worth checking, and the derivation of (69) is
+short once the row sum $\sum_jE_{ij}=1$ of \cref{ssec:contr-thm51} is available --- it is what
+identifies the common factor $(b/(n+1))P_{\alpha}(\gamma_i)$ of the $n+1$ values
+$T_qp_j(\gamma_i)$. The last theorem closes the loop the paper's numbers are meant to check: the
+weighted average of the input score really is the score of the output root, which is the
+one-sided transport $Es(\alpha)=s(\gamma)$ read off a single row.

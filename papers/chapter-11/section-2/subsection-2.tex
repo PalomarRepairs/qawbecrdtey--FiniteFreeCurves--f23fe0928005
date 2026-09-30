@@ -1,67 +1,73 @@
-\subsection{Theorem 7.4 and what is formalized}\label{ssec:geom-covering}
+\subsection{When the defect vanishes}\label{ssec:defect-zero}
 
-\begin{theorem}[Paper Theorem 7.4]\label{thm:covering}
-$C_w$ is geometrically reduced. The projection $\pi\colon\widetilde C_w\to\PP^1_{\R}$ from the
-normalization is finite of degree $n$, real-fibered, and unramified at real points. The monodromy
-of $\widetilde C_w(\R)\to\PP^1(\R)$ is conjugate to $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$;
-its cycles are the connected components of the real normalization and the cycle lengths are the
-covering degrees. If $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ is a single cycle, $C_w$ is
-absolutely irreducible.
+\begin{theorem}[\paper{Theorem~1.1}, last assertion]\label{thm:defect-zero}
+Suppose $P_\alpha\ffc P_\beta$ has simple roots. Then
+\[
+  \norm w^2-\norm{Jw}^2+2n\,\mean u\,\mean v=0
+  \iff h_w \text{ splits into $n$ real lines}.
+\]
+Moreover, for every representation $(A,B)$ of $h_w$ as in \cref{thm:defect}, real symmetric or
+Hermitian, and every ordered eigenbasis $U$ of $A$, the off-diagonal energy of $B$ in $U$ vanishes if
+and only if $h_w$ splits. In that case $h_w(x,y,t)=\prod_i\bigl(x-y\gamma_i-t(Jw)_i\bigr)$: every
+output root moves along its tangent line for all times.
 \end{theorem}
 
-The proof in the paper has two layers. The \emph{local} layer is the ordering statement of
-\cref{thm:tangent-branches} (within a colliding block, the order of the branches for $Y<0$ is the
-reverse of the order for $Y>0$) together with hyperbolicity (all points over real parameters are
-real) and the projective identification $[x:-y:-t]=[-x:y:t]$, which reverses the whole ordered
-list after a half-turn of the parameter circle. The \emph{global} layer identifies cycles of the
-resulting permutation with connected components of the normalization and derives absolute
-irreducibility from a single cycle.
+``Splits into $n$ real lines'' is \decl{SplitsIntoLines} (\cref{def:curve-split}), equivalently the
+paper's ``is a product of $n$ real linear forms'' (\cref{def:curve-split} and the proposition after it).
 
-Only the local layer is formalized, and it is formalized as two facts rather than as a single
-continuation statement. The book's first draft planned to follow the labelled roots along the
-half-circle $(y,t)=(\cos\theta,\sin\theta)$ and to conclude that the continuation induces
-$\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$. That is not available: continuing a root
-\emph{along a path through a singular fiber} needs a covering-space argument that Mathlib does
-not have, and the project's own root-continuation theorems
-(Milestones~\ms{ms:roots-smooth}, \ms{ms:thm61-branches}) are local. What the paper's proof
-actually uses at each of the two places is local, and that is what the milestone delivers:
-\begin{itemize}
-\item the half-turn negates the roots and therefore reverses the whole ordered fiber, which is
-  $\sigma_{\mathrm{rev}}$;
-\item through the collision the branches of one block exchange their order, which is
-  $\sigma_{\mathrm{blk}}$. Stated as an order: for small $\varepsilon>0$ the branches are
-  ordered lexicographically by $(\gamma_i,\lambda_i)$ and for small $\varepsilon<0$ by
-  $(\gamma_i,-\lambda_i)$, where $\gamma$ is the collision fiber and $\lambda$ the branch
-  velocities of \lean{IsBranchData}. Since $\gamma$ is sorted, that is exactly ``reverse each
-  block''.
-\end{itemize}
-The global layer (normalization, components, irreducibility) is out of scope
-(\cref{ssec:intro-scope}); its statement is recorded in the Lean file as a docstring, not as a
-theorem.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Defect.lean}
+theorem defect_eq_zero_of_splitsIntoLines (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hs : SplitsIntoLines n (curvePoly α β u v)) : defect α β u v = 0 := by
+-- ⋯
+theorem offDiagEnergy_eq_zero_iff_splitsIntoLines
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (hB : B.IsSymm)
+    (hrep : Represents A B (curvePoly α β u v)) (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal (rootMap α β)) :
+    offDiagEnergy U B = 0 ↔ SplitsIntoLines n (curvePoly α β u v) :=
+-- ⋯
+theorem defect_eq_zero_iff (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    defect α β u v = 0 ↔ SplitsIntoLines n (curvePoly α β u v) := by
+\end{leanexcerpt}
 
-\begin{milestone}[label=ms:thm74]{Theorem 7.4, local layer}{FiniteFreeCurves/Geometry/Covering.lean}
-\begin{lstlisting}
-/-- σ_rev: the half-turn of the parameter circle negates and reverses the fiber. -/
-theorem sortedRoots_curvePoly_neg (α β u v : Fin n → ℝ) (y t : ℝ) :
-    sortedRoots n (curvePoly α β u v (-y) (-t))
-      = fun i ↦ -sortedRoots n (curvePoly α β u v y t) i.rev
+The last statement mentions no matrix at all; it is the form in which \cref{ch:split,ch:equality}
+use the theorem. (The Hermitian form of the middle statement is
+\decl{offDiagEnergy_eq_zero_iff_splitsIntoLines_of_representsOver}.)
 
-/-- σ_blk: on the right of the collision the branches are ordered by their velocities … -/
-theorem IsBranchData.eventually_lt_iff_pos (hb : IsBranchData α β u v x lam) :
-    ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ i j : Fin n, x i ε < x j ε ↔
-      (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
-          < sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∨
-        (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
-            = sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∧ lam i < lam j))
-/-- … and on the left by the opposite order, so each block is reversed. -/
-theorem IsBranchData.eventually_lt_iff_neg (hb : IsBranchData α β u v x lam) :
-    ∀ᶠ ε in 𝓝[<] (0 : ℝ), ∀ i j : Fin n, x i ε < x j ε ↔
-      (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
-          < sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∨
-        (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
-            = sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∧ lam j < lam i))
-\end{lstlisting}
-\deps{Milestones~\ms{ms:lemma33}, \ms{ms:thm61-branches}, \ms{ms:thm71}, \ms{ms:reversal}.}\\
-\statusdone{the declarations above in \file{FiniteFreeCurves/Geometry/Covering.lean},
-unconditional; the global layer is out of scope}{records/20260921_043053}
-\end{milestone}
+\begin{proof}
+\emph{Energy zero $\Rightarrow$ split.} If the off-diagonal energy of $B$ in $U$ vanishes, then
+$B$ is diagonal in the basis $U$ and the represented form splits, with slopes the diagonal of
+$U^{\mathsf H}BU$ (the proposition after \cref{def:curve-offdiag}); by \cref{lem:defect-diag} that diagonal is $Jw$.
+
+\emph{Split $\Rightarrow$ defect zero.} Suppose $h_w$ splits. By the diagonal representation of a split form (\cref{sec:curve-pencil}) it has
+a representation by diagonal matrices $(\diag\gamma',\diag z)$ with $\gamma'$ nondecreasing. At
+$(y,t)=(1,0)$, $P_{\gamma'}=\det(xI-\diag\gamma')=P_\alpha\ffc P_\beta$, and a nondecreasing
+vector is the sorted root vector of its root polynomial, so $\gamma'=\Omega(\alpha,\beta)$. So
+$(\diag\gamma',\diag z)$ is a real symmetric representation of $h_w$ for which $U=I$ is an ordered
+eigenbasis of the first matrix. \Cref{thm:defect}\,(2) holds for \emph{every} representation;
+applied to this one, it says that the defect equals the off-diagonal energy of the diagonal matrix
+$\diag z$, which is $0$ (\decl{defect_eq_zero_of_splitsIntoLines}).
+
+\emph{The two equivalences.} For the given $(A,B,U)$ the defect equals the off-diagonal energy
+(\cref{thm:defect}), so the two implications combine into
+``energy zero $\iff$ split''. For the statement without matrices, apply this to the Hermitian
+representation and eigenbasis of \decl{exists_representsOver_and_eigenbasis}.
+\end{proof}
+
+In the example of \cref{ssec:defect-quadratic} the theorem is visible: the defect $2e^2$
+vanishes exactly when $as=br$, which is exactly when the conic splits
+(\cref{ex:curve-degree-two}). Note what the theorem does \emph{not} say: it does not describe which
+directions $w$ make $h_w$ split. That is a statement about the inputs, and the matrix argument does
+not see the inputs. The answer, for simple inputs --- the translations of each input and one common
+dilation of both, a three-dimensional space --- is Theorem~1.2 of the paper, proved in
+\cref{ch:split} (\cref{thm:split}) by an incidence argument with Fujie's theorem.
+
+\begin{departure}[label=dep:defect-split]{The splitting criterion}
+The paper proves ``split $\Rightarrow$ defect zero'' by matching the lines $x=y\gamma_i+tz_i$ with
+the distinct output roots at $t=0$, deducing $Jw=z$ by differentiation (which uses that $\gamma+tz$
+stays increasing for small $t$), and comparing coefficients of $t^2$ in
+$\tr(A+tB)^2=\sum_i(\gamma_i+tz_i)^2$. The library instead turns the splitting into a diagonal
+representation with increasing first diagonal (\decl{represents_diagonal_of_splitsIntoLines}) and
+applies the identity itself with $U=I$; no small-$t$ argument is needed. The paper's conclusion
+``product of $n$ real linear forms'' is stated in the normalized form \decl{SplitsIntoLines}, which
+is equivalent for forms monic in $x$ (\decl{splitsIntoLines_iff_isProductOfLinearForms}).
+\end{departure}

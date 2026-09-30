@@ -1,0 +1,68 @@
+\subsection{The radial score}\label{ssec:hermite-roots-score}
+
+The Gaussian of variance $v$ has score $-x/v$, a linear function of $x$. The roots of a Hermite
+polynomial have the finite free analogue of this property: their score is a multiple of the root
+vector itself. The proof is two lines, because the differential equation of $H_{n,\tau}$ is
+exactly what the ratio formula $s(\alpha)_i=P_\alpha''(\alpha_i)/2P_\alpha'(\alpha_i)$ of
+\cref{lem:score-ratio} needs.
+
+\begin{proposition}[Radial score and Fisher information; \paper{eq.~(27)}]\label{prop:hermite-score}
+Let $\tau>0$ and $h=h^{(\tau)}$ be the root vector of $H_{n,\tau}$. Then
+\[
+  s(h)=\frac1{2\tau}\,h,\qquad\text{that is,}\qquad
+  \sum_{j\ne i}\frac1{h_i-h_j}=\frac{h_i}{2\tau}\quad(i=1,\dots,n).
+\]
+If moreover $n\ge2$, then
+\[
+  \Fisher(h)=\frac1{(n-1)\tau},\qquad\text{so}\qquad \Var(h)\,\Fisher(h)=1 ;
+\]
+in particular the unit-variance Hermite polynomial $\check H_n$ has $\Var=\Fisher=1$.
+\end{proposition}
+
+\begin{proof}
+Write $H=H_{n,\tau}$. At a root $h_i$ the equation $\tau H''-xH'+nH=0$ of
+\cref{prop:hermite-identities}(d) loses its last term and reads $\tau H''(h_i)=h_iH'(h_i)$. Since
+$h$ is simple and $P_h=H$, the ratio formula (\cref{lem:score-ratio}) applies:
+\[
+  s(h)_i=\frac{H''(h_i)}{2H'(h_i)}=\frac{h_iH'(h_i)/\tau}{2H'(h_i)}=\frac{h_i}{2\tau}.
+\]
+For the Fisher information, $\norm{s(h)}^2=\frac1{4\tau^2}\sum_ih_i^2=\frac{n(n-1)}{4\tau}$ by
+\cref{prop:hermite-moments}, so
+$\Fisher(h)=\frac4{n(n-1)^2}\cdot\frac{n(n-1)}{4\tau}=\frac1{(n-1)\tau}$. Multiply by
+$\Var(h)=(n-1)\tau$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/HermiteRoots.lean}
+theorem score_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) :
+    score (sortedRoots n (heatPoly n τ)) = (2 * τ)⁻¹ • sortedRoots n (heatPoly n τ) := by
+-- ⋯
+theorem fisherInfo_sortedRoots_heatPoly {τ : ℝ} (hτ : 0 < τ) (hn : 2 ≤ n) :
+    fisherInfo (sortedRoots n (heatPoly n τ)) = 1 / (((n : ℝ) - 1) * τ) := by
+\end{leanexcerpt}
+
+\begin{example}\label{ex:hermite-score}
+For $n=3$ and $\tau=\frac13$, $h=(-1,0,1)$ and $s(h)=\frac32h=(-\frac32,0,\frac32)$, as computed
+directly in \cref{sec:score-def}; the Fisher information is $\frac1{2\cdot1/3}=\frac32$, as
+found in \cref{sec:score-info}. For $n=4$ and $\tau=1$ write $a=\sqrt{3+\sqrt6}$ and
+$b=\sqrt{3-\sqrt6}$, so that $h=(-a,-b,b,a)$ and $a^2-b^2=2\sqrt6$. The largest root feels the
+force
+\[
+  s(h)_4=\frac1{a-b}+\frac1{a+b}+\frac1{2a}=\frac{2a}{a^2-b^2}+\frac1{2a}=\frac a{\sqrt6}+\frac1{2a},
+\]
+and this is $a/2$, as the proposition predicts: after multiplication by $2a$ the claim reads
+$a^2(1-2/\sqrt6)=1$, and indeed $(3+\sqrt6)(1-2/\sqrt6)=3+\sqrt6-\sqrt6-2=1$.
+\end{example}
+
+Two remarks put the proposition in context. First, by the finite free Cram\'er--Rao
+inequality (\cref{ex:score-cramer-rao}) every simple root vector with $n\ge2$
+satisfies $\Var\cdot\Fisher\ge1$, with equality exactly when the score is a positive multiple of
+the centered vector; the proposition says that the Hermite root vectors attain it. Second, the
+converse is true and is the engine of \cref{ch:equality}: if $s(\alpha)=c\,\cen\alpha$ with $c>0$, then $\alpha$ is a translate of a Hermite root vector. The
+argument reverses the proof above. After translating $\alpha$ to mean zero, the ratio formula
+turns $s(\alpha)_i=c\,\alpha_i$ into $P''(\alpha_i)-2c\,\alpha_iP'(\alpha_i)=0$ at every root of
+$P=P_\alpha$, so the polynomial $P''-2c\,xP'+2cn\,P$, which has degree at most $n-1$ (the leading
+terms cancel) and vanishes at the $n$ distinct roots, is zero. Divided by $2c$, this is the
+Hermite equation with $\tau=1/2c$, and \cref{thm:hermite-unique} gives $P=H_{n,1/2c}$. In the
+library the two directions are \decl{IsHermiteRoots.score_eq_smul} and
+\decl{isHermiteRoots_of_score_eq_smul}, stated with the predicate \decl{IsHermiteRoots} of
+\cref{def:equality-hermite}.

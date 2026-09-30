@@ -10,32 +10,35 @@ public import ToMathlib.LinearAlgebra.Basis.Bilinear
 /-!
 # Assembly of Hanselka's theorem
 
-The book's Milestone `ms:hv-main`: the last step of Hanselka's proof of his Theorem 1
-(arXiv:1610.06634, §5), which puts the chain of milestones together. For `f ∈ ℝ[x][t]` monic,
-irreducible over `K = ℝ(x)` and real rooted, with `L = K[t]/(f)`, `B` the integral closure of
-`ℝ[x]` in `L` and `Δ` the codifferent of `B | ℝ[x]`:
+The last step of Hanselka's proof of his Theorem 1 (arXiv:1610.06634, §5; book, ch. 21), which puts
+the chain together. For `f ∈ ℝ[x][t]` monic, irreducible over `K = ℝ(x)` and real rooted, with
+`L = K[t]/(f)`, `B` the integral closure of `ℝ[x]` in `L` and `Δ` the codifferent of `B | ℝ[x]`:
 
-* Milestone `ms:hv-classgroup` writes `Δ = c I²` with `c ∈ L` a sum of squares and `I` a
+* `HeltonVinnikov/ClassGroup.lean` writes `Δ = c I²` with `c ∈ L` a sum of squares and `I` a
   nonzero fractional ideal of `B`;
 * the scaled trace form `β(a, b) = Tr_{L|K}(abc)` on `I` is then positive semidefinite at the
   real point `0` (`nonneg_eval_scaledTraceForm`) — this is where real rootedness enters, through
   `nonneg_toLex_trace_mul_self` (`HeltonVinnikov/Unramified.lean`) and behind it Sylvester's
-  theorem (Milestone `ms:hv-sylvester`);
-* so Milestone `ms:hv-harder` gives an `ℝ[x]`-basis of `I` orthonormal for `β`;
+  theorem (`HeltonVinnikov/Sylvester.lean`);
+* so Harder–Djoković (`HeltonVinnikov/Harder.lean`) gives an `ℝ[x]`-basis of `I` orthonormal
+  for `β`;
 * in that basis the matrix of multiplication by `t̄` is symmetric, because multiplication by an
   element of `B` is self-adjoint for `β`, and its characteristic polynomial is `f`, because an
   `ℝ[x]`-basis of `I` is a `K`-basis of `L` (`exists_isSymm_charpoly_eq_of_basis`);
-* Milestone `ms:hv-irreducible` removes the irreducibility.
+* `HeltonVinnikov/Irreducible.lean` removes the irreducibility.
 
-The positivity is the only step of the assembly that is not bookkeeping. Hanselka reads it off
-his Corollary 3.1 at every point of the real spectrum of `ℝ[x]`, generic points included; here
-it is needed at one real point only, but for every `x ∈ I`, and such an `x` is a quotient of
-elements of `B`, so denominators have to be cleared. They are cleared not by hand but by
-carrying the form to the ordered field `ℝ⸨x⸩`, where being a sum of squares is visible: the
-trace form of `ℝ⸨x⸩[t]/(f)` is positive semidefinite there
-(`AdjoinRoot.nonneg_toLex_trace_mul_self`, which Milestone `ms:hv-laurentsplit` proves from
-Sylvester by approximation), hence so is `Tr(c y y) = ∑ Tr((cᵢ y) (cᵢ y))`, and a polynomial
-that is nonnegative in `ℝ⸨x⸩` has a nonnegative constant coefficient.
+The positivity is the only step of the assembly that is not bookkeeping. Hanselka reads it off his
+Corollary 3.1 at every point of the real spectrum of `ℝ[x]`, generic points included; here it is
+needed at one real point only, but for every `y ∈ I`, and such a `y` lies in `L`, not in the ring
+`ℝ[x][t]/(f)` to which Sylvester's theorem applies. The library argues in the ordered field `ℝ⸨x⸩`:
+the trace form of `ℝ⸨x⸩[t]/(f)` is positive semidefinite there
+(`AdjoinRoot.nonneg_toLex_trace_mul_self`, from Sylvester by approximation), hence so is
+`Tr(c y y) = ∑ Tr((cᵢ y) (cᵢ y))` for a sum of squares `c = ∑ cᵢ²`, by induction over `IsSumSq`
+(`nonneg_toLex_trace_mul_mul_self`), and a polynomial that is nonnegative in `ℝ⸨x⸩` has a
+nonnegative constant coefficient. Clearing denominators and continuity would work as well: for
+`d ∈ ℝ[x]` with every `d cᵢ y` in `ℝ[x][t]/(f)`, `d² Tr(c y²) = ∑ Tr((d cᵢ y)²)` is nonnegative at
+every real point by Sylvester, so the polynomial `Tr(c y²)` is nonnegative off the zeros of `d`,
+hence everywhere.
 
 What is left over is Hanselka's Theorem 4.1, `IsClassGroupDivisible`: the `2`-divisibility of
 the class group of the complexified curve, the one input of the chain that needs the geometry
@@ -60,8 +63,7 @@ multiplication by `2` on the Jacobian of a smooth projective curve over `ℂ`, w
 no vocabulary for; it is stated here as a predicate and **proved** in
 `HeltonVinnikov/Hanselka.lean` (`HeltonVinnikov.classGroupDivisible`), from the divisibility of
 the Jacobian built in `ToMathlib/NumberTheory/FunctionField/` (`FunctionField.isPicZeroDivisible`).
-It was the one statement of this subproject that was assumed until G6 of
-`records/20260922_013530`. -/
+-/
 def IsClassGroupDivisible : Prop :=
   ∀ (f : ℝ[X][X]) [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
     [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]
@@ -87,8 +89,8 @@ theorem nonneg_toLex_trace_mul_mul_self (hf : f.Monic) (hr : RealRootedFamily f)
 
 /-- **Hanselka's positivity** (his §5): for `c I² = Δ` with `c` a sum of squares, the scaled
 trace form on `I` is positive semidefinite at the real point `0`, which is the hypothesis of
-Milestone `ms:hv-harder`. Its values are polynomials, and a polynomial that is nonnegative in
-`ℝ⸨x⸩` has a nonnegative constant coefficient. -/
+Harder–Djoković (`HeltonVinnikov/Harder.lean`). Its values are polynomials, and a polynomial that is
+nonnegative in `ℝ⸨x⸩` has a nonnegative constant coefficient. -/
 theorem nonneg_eval_scaledTraceForm (hf : f.Monic) (hr : RealRootedFamily f)
     {c : CurveField f} (hc : IsSumSq c)
     {I : FractionalIdeal (Normalization f)⁰ (CurveField f)}
@@ -182,7 +184,7 @@ theorem exists_isSymm_charpoly_eq_of_basis (hf : f.Monic) {c : CurveField f}
 end Matrix
 
 /-- **Hanselka's theorem for an irreducible `f`**, from the divisibility of the class group of
-the complexified curve: the milestones of the chain, assembled. -/
+the complexified curve: the steps of the chain, assembled. -/
 theorem hanselka_irreducible (hdiv : IsClassGroupDivisible) (hf : f.Monic)
     (hr : RealRootedFamily f) :
     ∃ M : Matrix (Fin f.natDegree) (Fin f.natDegree) ℝ[X], M.IsSymm ∧ M.charpoly = f := by

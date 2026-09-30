@@ -1,78 +1,134 @@
-\subsection{Translation and dilation covariance}\label{ssec:conv-covariance}
+\subsection{Mean, centering and variance}\label{ssec:poly-mean}
 
-The paper uses without comment that $\ffc$ ``commutes with translations'' and is covariant under
-dilation (in the proofs of Theorem~1.2 and Theorem~4.4). Both are immediate from the permutation
-formula, because each summand $\prod_r(x-\alpha_r-\beta_{\pi(r)})$ is.
+For $\rho\in\R^n$ the paper writes $\mean\rho=\frac1n\sum_i\rho_i$ for the mean and
+$\cen\rho=\rho-\mean\rho\,\one$ for the centered vector, where $\one=(1,\dots,1)$. Both already
+exist in Mathlib, for functions on any finite type with values in $\R$ (or in any module over the
+nonnegative rationals), and the library uses them as they are.
+\begin{itemize}
+\item The mean is \decl{Finset.expect}, written \texttt{𝔼 i, ρ i}. It is defined as
+  $(\#s)^{-1}\sum_{i\in s}\rho_i$ over a finite set $s$, here all of \lean{Fin n}, and
+  \decl{Fintype.expect_eq_sum_div_card} rewrites it as \lean{(∑ i, ρ i) / n}.
+\item The centered vector is \decl{Fintype.balance}, the function minus its own mean:
+  \texttt{Fintype.balance ρ i = ρ i - 𝔼 j, ρ j} (\decl{Fintype.balance_apply}), and
+  \decl{Fintype.sum_balance} is the identity $\sum_i\cen\rho_i=0$.
+\end{itemize}
+What Mathlib does not have is the variance of a finite configuration; the library adds it.
 
-\begin{proposition}\label{prop:covariance}
-For $\alpha,\beta\in\R^n$, $a,b\in\R$, and $c\ne0$,
+\begin{definition}[Mean, centered vector, variance]\label{def:poly-variance}
+For $\rho\in\R^n$, the \term{mean} is $\mean\rho=\frac1n\sum_{i=1}^n\rho_i$, the \term{centered
+vector} is $\cen\rho=\rho-\mean\rho\,\one$, and the \term{variance} is
 \[
-  P_{\alpha+a\one}\ffc P_{\beta+b\one}=\bigl(P_{\alpha}\ffc P_{\beta}\bigr)(x-a-b),\qquad
-  P_{c\alpha}\ffc P_{c\beta}=c*(P_{\alpha}\ffc P_{\beta}).
+  \Var(\rho)=\frac1n\sum_{i=1}^n\bigl(\rho_i-\mean\rho\bigr)^2=\frac1n\sum_{i=1}^n(\cen\rho_i)^2 .
 \]
-Equivalently, in terms of the ordered root map $\Omega$ of \cref{ssec:rootmap-def}:
-$\Omega(\alpha+a\one,\beta+b\one)=\Omega(\alpha,\beta)+(a+b)\one$ and, for $c>0$,
-$\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$.
+For $n=0$ all three are $0$. The variance of a real-rooted polynomial $p$ of degree $n$ is the
+variance of its root vector, $\Var(p)=\Var(\lambda(p))$; this is the paper's eq.~(21).
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/Statistics.lean}
+noncomputable def variance (ρ : Fin n → ℝ) : ℝ := 𝔼 i, Fintype.balance ρ i ^ 2
+
+/-- The variance written out as in the paper: `Var(P_ρ) = n⁻¹ ∑ᵢ (ρᵢ - ρ̄)²`. -/
+theorem variance_eq_sum_div_card (ρ : Fin n → ℝ) :
+    variance ρ = (∑ i, (ρ i - 𝔼 j, ρ j) ^ 2) / n := by
+\end{leanexcerpt}
+
+The library's variance is thus the mean of the squares of the centered vector, and the second
+statement is the paper's formula. The normalization is the paper's: the factor is $1/n$, not
+$1/(n-1)$. The library defines the variance on vectors, not on polynomials; since it is invariant
+under permutations (below), the variance of $p$ may be computed from any root vector $\rho$ with
+$P_\rho=p$, sorted or not.
+
+The value at $n=0$ comes from Mathlib's conventions: the mean over an empty index set is $0$, as
+is $x/0$ (\cref{sec:lean-junk}). With it every identity of this subsection holds for all $n$,
+including $n=0$, and none of them carries a hypothesis $n\ge1$; the only hypothesis on $n$ below,
+$n\ge2$ in \cref{prop:poly-variance-zero}(b), is genuine, since a vector with fewer than two
+coordinates is constant. For instance the characterization
+``$\Var(\rho)=0$ if and only if all coordinates of $\rho$ agree'' below is true for $n=0$ as it
+stands: both sides hold, the right one vacuously.
+
+\begin{proposition}[Identities for the variance]\label{prop:poly-variance}
+For $\rho,\omega\in\R^n$ and every permutation $\pi$ of the indices:
+\begin{enumerate}[label=(\alph*)]
+\item $\sum_i\cen\rho_i=0$;
+\item $\sum_i\rho_i^2=\sum_i(\cen\rho_i)^2+n\,\mean\rho^{\,2}$ \quad(Pythagoras);
+\item $\sum_i(\cen\rho_i)^2=n\Var(\rho)$, and $\Var(\rho)=\frac1n\sum_i\rho_i^2-\mean\rho^{\,2}$;
+\item $\Var(\rho\circ\pi)=\Var(\rho)$;
+\item $\Var(\rho+\omega)+\Var(\rho-\omega)=2\Var(\rho)+2\Var(\omega)$.
+\end{enumerate}
+(Library: \decl{Fintype.sum_balance}, \decl{sum_sq_eq_sum_sq_balance_add}, \decl{sum_sq_balance},
+\decl{variance_eq_sum_sq_div_sub_sq}, \decl{variance_comp_perm},
+\decl{variance_add_add_variance_sub}.)
 \end{proposition}
 
 \begin{proof}
-$\prod_r(x-(\alpha_r+a)-(\beta_{\pi(r)}+b))=\prod_r((x-a-b)-\alpha_r-\beta_{\pi(r)})$ for each
-$\pi$; average. For dilation, $\prod_r(x-c\alpha_r-c\beta_{\pi(r)})=c^n\prod_r(x/c-\alpha_r-
-\beta_{\pi(r)})$. The root-map form follows because $c>0$ preserves the increasing order.
+(a) $\sum_i(\rho_i-\mean\rho)=n\mean\rho-n\mean\rho=0$. (b) Expand
+$\rho_i^2=(\cen\rho_i+\mean\rho)^2=(\cen\rho_i)^2+2\mean\rho\,\cen\rho_i+\mean\rho^{\,2}$ and sum over
+$i$; the middle terms sum to $0$ by (a). (c) The first identity is the definition multiplied by
+$n$ (for $n=0$ both sides are $0$); the second follows from it and (b) after division by $n$.
+(d) The mean is invariant under permutations, and so is the average of the squares
+$(\rho_i-\mean\rho)^2$. (e) Centering is linear, $\cen{(\rho\pm\omega)}=\cen\rho\pm\cen\omega$
+(Mathlib's \lean{Fintype.balance_add}, \lean{Fintype.balance_sub}), and the identity is the
+parallelogram law $(a+b)^2+(a-b)^2=2a^2+2b^2$ applied to each coordinate and averaged.
 \end{proof}
 
-\begin{milestone}[label=ms:conv-covariance]{Covariance of $\ffc$}{FiniteFreeCurves/Convolution/Covariance.lean}
-\begin{lstlisting}
-/-- Convolution with the point mass `(X - a)ⁿ` is translation by `a`. -/
-theorem pow_X_sub_C_conv [CharZero K] (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
-    (X - C a) ^ n ⊞[n] q = taylor (-a) q
-theorem eval_pow_X_sub_C_conv [CharZero K] (a : K) {q : K[X]} (hq : q.natDegree ≤ n) (x : K) :
-    ((X - C a) ^ n ⊞[n] q).eval x = q.eval (x - a)
+Identity (e) is a device worth naming. The function $t\mapsto\Var(\rho+t\omega)$ is a quadratic
+polynomial in $t$ whose coefficient of $t^2$ is $\Var(\omega)$, and (e) recovers that coefficient
+from three values, as the second difference
+$\Var(\rho+\omega)+\Var(\rho-\omega)-2\Var(\rho)=2\Var(\omega)$, without ever treating the
+expression as a polynomial in $t$. The rigidity lemma of the split classification
+(\cref{lem:split-rigidity}) extracts a $t^2$-coefficient in exactly this way.
 
-/-- Paper eq. (22): translating the inputs by `a` and `b` translates `p ⊞[n] q` by `a + b`. -/
-theorem taylor_conv_taylor (a b : K) {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
-    taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q)
-theorem taylor_conv (s : K) {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
-    taylor s p ⊞[n] q = taylor s (p ⊞[n] q)
+The next statement is the one place in this chapter where the field being $\R$ matters: a sum of
+real squares vanishes only if every term does.
 
-/-- Dilation covariance, for polynomials of degree exactly `n`; no hypothesis on `c`. -/
-theorem scaleRoots_conv {p q : K[X]} (hp : p.natDegree = n) (hq : q.natDegree = n) (c : K) :
-    p.scaleRoots c ⊞[n] q.scaleRoots c = (p ⊞[n] q).scaleRoots c
-theorem rootPoly_smul_conv (c : K) (α β : Fin n → K) :
-    rootPoly (c • α) ⊞[n] rootPoly (c • β) = (rootPoly α ⊞[n] rootPoly β).scaleRoots c
-\end{lstlisting}
-\deps{Milestones~\ms{ms:affine}, \ms{ms:conv-def}.}\\
-\statusdone{all declarations listed. None of them uses the permutation formula, although the
-first draft planned them that way. The point-mass identity \lean{pow_X_sub_C_conv} and its
-evaluated form (\file{records/20260914_055709}) come from the differential-operator form of
-\cref{ssec:conv-symbol}: the coefficients $\binom nk(-a)^k$ of $(x-a)^n$ turn $T_{(x-a)^n}$ into
-$\sum_k\frac{(-a)^k}{k!}\partial^k$, the Taylor expansion, i.e.\ Mathlib's \lean{taylor (-a)}.
-Translation covariance proper, \lean{taylor_conv} and \lean{taylor_conv_taylor}
-(\file{records/20260914_150828}), again from the operator form: \lean{taylor s} is linear and
-commutes with \lean{derivative} (\lean{Polynomial.derivative_taylor}, proved here until
-\file{records/20260917_053415} and now in Milestone~\ms{ms:tomathlib}), so it
-commutes with $T_q$. Dilation covariance, \lean{scaleRoots_conv}, straight from the coefficient
-formula: \lean{Polynomial.coeff_scaleRoots} multiplies the coefficient of degree $n-i$ by $c^i$,
-and the weight of a term $(i,j)$ picks up $c^ic^j=c^k$; the root-vector form
-\lean{rootPoly_smul_conv} is then \lean{scaleRoots_rootPoly} (Milestone~\ms{ms:affine}) applied
-three times, over the same field $K$ as the rest of the file since
-\lean{scaleRoots_rootPoly} was generalized to a commutative ring in
-\file{records/20260915_145524}. The root-vector form of the translation statement follows by
-\lean{taylor_rootPoly} and is not stated separately. The file also carries
-\lean{monic_rootPoly_conv} and \lean{natDegree_rootPoly_conv}, the two facts a consumer needs
-before it can speak of the roots of $P_{\alpha}\ffc P_{\beta}$; the additivity statements that
-shared the file until \file{records/20260917_053415} are Milestone~\ms{ms:conv-additivity}, in
-\file{Convolution/Moments.lean}. \file{records/20260921_003521} added \lean{rootPoly_zero_conv},
-the root-vector form of the point mass at the origin ($P_0=X^n$ is the unit of $\ffc$), which is
-what makes $\Omega(0,\check h)=\check h$ and so lets the entropy defect of
-\cref{ssec:eq-concavity} be evaluated at infinite heat time.}{records/20260915_053916}
-\end{milestone}
+\begin{proposition}[Zero variance]\label{prop:poly-variance-zero}
+Let $\rho\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+\item $\Var(\rho)\ge0$, and $\Var(\rho)=0$ if and only if all coordinates of $\rho$ are equal, if
+  and only if $\rho=a\one$ for some $a\in\R$.
+\item If the coordinates of $\rho$ are pairwise distinct and $n\ge2$, then $\cen\rho\ne0$ and
+  $\sum_i(\cen\rho_i)^2>0$.
+\end{enumerate}
+(Library: \decl{variance_nonneg}, \decl{variance_eq_zero_iff},
+\decl{variance_eq_zero_iff_exists_smul_one}, \decl{balance_ne_zero_of_injective},
+\decl{sum_sq_balance_pos}.)
+\end{proposition}
 
-The dilation identity for $c<0$ is also true and also used: in the proof of Theorem~1.2 the paper
-notes that equation~(45) ``holds as an unordered root multiset when $1+ct<0$''. This is exactly
-why the polynomial form of the statement, with no ordering, is the primary one. In Lean it holds
-for every $c$ including $c=0$, where both sides are $X^n$ (times the leading coefficients, in the
-polynomial form), so neither \lean{scaleRoots_conv} nor \lean{rootPoly_smul_conv} carries a
-hypothesis on $c$ (\cref{ssec:poly-affine-ops}); the restriction $c\ne0$ in the proposition
-above is only needed to write the dilation as $c^nf(x/c)$. The polynomial form does need the
-degrees to be exactly $n$, because \lean{scaleRoots} reads the degree off the polynomial.
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/Statistics.lean}
+theorem variance_eq_zero_iff_exists_smul_one (ρ : Fin n → ℝ) :
+    variance ρ = 0 ↔ ∃ a : ℝ, ρ = a • 1 := by
+-- ⋯
+theorem sum_sq_balance_pos {ρ : Fin n → ℝ} (hρ : Function.Injective ρ) (hn : 2 ≤ n) :
+    0 < ∑ i, Fintype.balance ρ i ^ 2 :=
+\end{leanexcerpt}
+
+\begin{proof}
+(a) The variance is an average of squares, hence nonnegative, and it vanishes if and only if
+every square $(\rho_i-\mean\rho)^2$ does, that is, if every coordinate equals the mean. Then all
+coordinates are equal, and $\rho=a\one$ with $a=\mean\rho$ (for $n=0$, any $a$ will do).
+Conversely, if all coordinates equal $a$, the mean is $a$ and every deviation is $0$.
+(b) If $\cen\rho=0$, then $\Var(\rho)=0$, and by (a) $\rho_1=\rho_2$, which is impossible for an
+injective $\rho$ with at least two coordinates. A nonzero vector has a positive sum of squares.
+\end{proof}
+
+The vector $\one$ of the Lean statement is the constant function \lean{1 : Fin n → ℝ}, and
+\lean{a • 1} is $a\one$. Part (a) is how the split classification of \cref{ch:split} reads off the
+``translation part'' of a velocity, and (b) is why the centered root vector $\cen\alpha$ of a simple
+configuration is a genuinely new direction, independent of $\one$.
+
+\begin{example}\label{ex:poly-variance}
+For $\alpha=(2,-1,2)$: $\mean\alpha=1$, $\cen\alpha=(1,-2,1)$, $\sum_i\cen\alpha_i=0$, and
+$\Var(\alpha)=\frac13(1+4+1)=2$. Pythagoras reads $\sum_i\alpha_i^2=9=6+3\cdot1^2$, and
+$\frac13\sum_i\alpha_i^2-\mean\alpha^{\,2}=3-1=2$. So the real-rooted polynomial
+$x^3-3x^2+4=P_\alpha$ has variance $2$.
+\end{example}
+
+Permutation invariance and \cref{lem:poly-sort} combine as announced in \cref{ssec:poly-perm}: the
+variance of the sorted roots of $P_\rho$ is the variance of $\rho$, whatever the order of the
+coordinates of $\rho$. In Lean this is a two-step rewrite.
+
+\begin{leanexample}
+example {n : ℕ} (ρ : Fin n → ℝ) :
+    variance (sortedRoots n (rootPoly ρ)) = variance ρ := by
+  rw [sortedRoots_rootPoly_comp_sort, variance_comp_perm]
+\end{leanexample}

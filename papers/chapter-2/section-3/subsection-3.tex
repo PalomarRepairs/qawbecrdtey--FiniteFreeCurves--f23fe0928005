@@ -1,44 +1,62 @@
-\subsection{Multiplicities under differentiation}\label{ssec:poly-mult}
+\subsection{How statements stay honest}\label{ssec:lean-honest}
 
-Lemma~6.2 of the paper needs the refined statement behind Rolle: ``a multiple root of a derivative
-of a real-rooted polynomial must be inherited from a root of the original polynomial: each
-differentiation lowers an inherited multiplicity by one, and all roots newly occurring between
-distinct roots are simple.'' The first half is in Mathlib in characteristic zero,
-\begin{lstlisting}
-theorem Polynomial.derivative_rootMultiplicity_of_root [CharZero R] {p : R[X]} {t : R}
-    (hpt : p.IsRoot t) : (derivative p).rootMultiplicity t = p.rootMultiplicity t - 1
-\end{lstlisting}
-The second half is a counting consequence: for real-rooted $p$ of degree $n$ with distinct roots
-$c_1<\dots<c_k$ of multiplicities $m_1,\dots,m_k$, the inherited roots of $p'$ account for
-$\sum(m_{\ell}-1)=n-k$ roots, Rolle supplies $k-1$ further roots in the $k-1$ open gaps, and
-$(n-k)+(k-1)=n-1=\deg p'$ leaves no room for anything else, in particular no room for a gap root
-to be multiple. The Lean proof is exactly this count, with the multiset identity
-$\#\roots(p')=\sum_{a}\operatorname{count}_a$ (\lean{Multiset.toFinset_sum_count_eq}) split into
-the sum over the distinct roots of $p$ and the sum over the new roots, the inherited part evaluated
-by \lean{derivative_rootMultiplicity_of_root}, the new part bounded below by the count at $t$ plus
-one for each other new root, and Rolle supplying ``at least $k-1$ new roots'' in the form
-\lean{card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ}; \lean{lia} finishes.
+Since the junk values are part of the definitions, a statement of the library means what the
+paper means only if its hypotheses keep every function where it is meaningful, or if the junk
+value is the correct one. The library follows three principles, and the reader can check each
+statement against them.
 
-\begin{milestone}[label=ms:deriv-roots]{Roots of the derivative of a real-rooted polynomial}{FiniteFreeCurves/Polynomial/Rolle.lean}
-\begin{lstlisting}
-/-- A root of `derivative p` that is not a root of the real-rooted `p` is simple. -/
-theorem RealRooted.rootMultiplicity_derivative_le_one {p : ℝ[X]} (hp : RealRooted p)
-    {t : ℝ} (ht : ¬ p.IsRoot t) : (derivative p).rootMultiplicity t ≤ 1
+\paragraph{A hypothesis wherever the junk value would change the meaning.}
+Every statement whose meaning depends on the values of the score, of the Fisher information or
+of the entropy at a root vector assumes that the root vector has simple entries,
+\lean{Function.Injective α} (the exceptions are identities that hold for the junk values as
+well, of which more below); every statement that uses \decl{sortedRoots} as the roots assumes
+that the polynomial is real-rooted of the right degree; every statement that uses
+\decl{jacobian} as a derivative assumes, or derives from its hypotheses, that the output of the
+convolution is simple-rooted. A bound on the degree is added where the degenerate values at
+$n\le1$ would falsify the statement. The entropy-power inequality
+$\Npow(\alpha)+\Npow(\beta)\le\Npow(\Omega(\alpha,\beta))$ (\cref{thm:equality-epi}) is an example:
+at $n=1$ every entropy power is $1$ (\cref{ssec:lean-junk-library}), and the inequality would
+read $1+1\le1$. Accordingly the library states it with \lean{2 ≤ n}:
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/EntropyPower.lean}
+/-- Paper eq. (4)/(61): the finite free entropy-power inequality for simple inputs. Degree at
+least two is needed: in degree `n ≤ 1` every entropy power is `1`. -/
+theorem entropyPower_add_le (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    entropyPower α + entropyPower β ≤ entropyPower (rootMap α β) := by
+\end{leanexcerpt}
+Similarly the split locus has dimension $3$ only for $n\ge2$ (for $n=1$ the centered vector
+$\cen\alpha$ is $0$), and \decl{finrank_splitLocus} (\cref{ssec:lean-theorems}) assumes
+\lean{2 ≤ n}.
 
-/-- Iterated form: a root of multiplicity `ρ ≥ 2` of `derivative^[k] p` is a root of
-multiplicity `ρ + k` of `p`. -/
-theorem RealRooted.rootMultiplicity_iterate_derivative {p : ℝ[X]} (hp : RealRooted p) (k : ℕ)
-    {t : ℝ} (h : 2 ≤ (derivative^[k] p).rootMultiplicity t) :
-    p.rootMultiplicity t = (derivative^[k] p).rootMultiplicity t + k
-\end{lstlisting}
-\deps{Milestone~\ms{ms:realrooted}; Mathlib's \lean{card_roots_toFinset_le_card_roots_derivative_sdiff_roots_succ}.}\\
-\statusdone{\lean{RealRooted.rootMultiplicity_derivative_le_one},
-\lean{RealRooted.rootMultiplicity_iterate_derivative}. The first was planned as an equality
-$=1$ under the extra hypothesis ``$t$ is a root of $p'$''; that version is false for a nonzero
-constant $p$, where $p'=0$ has every $t$ as a root of multiplicity $0$. The inequality form needs
-no hypothesis on $t$ and is what the counting argument proves; equality follows from
-\lean{rootMultiplicity_pos} whenever $t$ really is a root of $p'$}{records/20260914_013701}
-\end{milestone}
+\paragraph{No hypothesis where the junk value is right.}
+Conversely, a hypothesis that the proof does not use is left out, even when the paper states
+it, because a statement with fewer hypotheses is a stronger theorem. Often the junk value is
+exactly the value that makes the statement true. The finite free Stam inequality
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Stam.lean}
+theorem stam (α β : Fin n → ℝ) : invFisher α + invFisher β ≤ invFisher (rootMap α β) := by
+\end{leanexcerpt}
+has no hypothesis at all. If $\alpha$ has a repeated entry, then $1/\Fisher(\alpha)=0$, which is
+the paper's convention, and the inequality is the paper's statement for repeated-root inputs;
+if $n\le1$, all three terms are $0$. The paper states the inequality for all real-rooted
+inputs, with the same convention at repeated roots \cite[Corollary~3.2]{HH26}, and the library's
+statement is the paper's, extended to $n\le1$. The scaling law of the score, $s(c\alpha)=c^{-1}s(\alpha)$, holds for every real
+$c$, because at $c=0$ both sides are $0$ ($c\alpha=0$ has every term $0^{-1}=0$, and
+$0^{-1}\cdot s(\alpha)=0$):
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Def.lean}
+/-- The score is homogeneous of degree `-1`. No hypothesis on `c`: at `c = 0` both sides are
+`0`. -/
+theorem score_smul (c : ℝ) (α : Fin n → ℝ) : score (c • α) = c⁻¹ • score α := by
+\end{leanexcerpt}
+Such a statement is true and harmless; its value at $c=0$ is simply never used as information
+about the score.
 
-This milestone is only needed in \cref{ch:collision}; it is placed here because it belongs with
-Rolle and has no dependence on the convolution.
+\paragraph{The reader's check.}
+These principles put a simple duty on the reader of an excerpt: for every function in the
+conclusion, find the hypothesis that keeps it in its domain, or convince oneself that the
+statement is intended to include the junk case. The six steps of \cref{ssec:lean-reading} end
+with this check, and the text of the book does it for every statement it quotes. The opposite
+danger --- hypotheses that can never be satisfied together, which would make a theorem vacuous
+--- is excluded in the same way, by reading: each chapter compares the hypotheses of the
+statements it quotes with the paper's, says in a blue box where the library assumes more or less,
+and gives examples (Hermite root vectors, polynomials of degree two and three) that satisfy
+them.

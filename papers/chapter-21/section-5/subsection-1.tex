@@ -1,0 +1,109 @@
+\subsection{Hermitian squares of fractional ideals}\label{ssec:hv-assembly-herm-square}
+
+Let $A$ be a Dedekind domain with fraction field $F$ and let $\sigma$ be a ring automorphism of $A$
+with $\sigma^2=1$. It acts on the fractional ideals ($I\mapsto\sigma(I)$, Mathlib's
+\lean{FractionalIdeal.ringEquivOfRingEquiv F F σ}) and on the primes. A nonzero fractional ideal
+$\Delta$ is a \term{Hermitian square} if $\Delta=\sigma(I)\,I$ for some fractional ideal $I$. Two
+conditions are clearly necessary: $\sigma(\Delta)=\Delta$, and at a prime $v$ fixed by $\sigma$
+the order of $\Delta$ is even, since there $\sigma(I)I$ has order $2v(I)$. They are also
+sufficient.
+
+\begin{theorem}[Hermitian squares]\label{thm:hv-assembly-herm-square}
+Let $\sigma$ be an involutive ring automorphism of the Dedekind domain $A$, and let $\Delta\neq0$
+be a fractional ideal with $\sigma(\Delta)=\Delta$ whose order is even at every prime fixed by
+$\sigma$. Then $\Delta=\sigma(I)\,I$ for a nonzero fractional ideal $I$.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/HermitianSquare.lean}
+theorem exists_ringEquivOfRingEquiv_mul_eq (hσ : Function.Involutive σ) (hΔ : Δ ≠ 0)
+    (hinv : ringEquivOfRingEquiv F F σ Δ = Δ)
+    (heven : ∀ v : HeightOneSpectrum A, v.map σ = v → Even (count F v Δ)) :
+    ∃ I : FractionalIdeal A⁰ F, I ≠ 0 ∧ ringEquivOfRingEquiv F F σ I * I = Δ := by
+\end{leanexcerpt}
+(\decl{FractionalIdeal.exists_ringEquivOfRingEquiv_mul_eq}; the converse is
+\decl{FractionalIdeal.exists_ringEquivOfRingEquiv_mul_eq_iff}.)
+\begin{proof}
+Let $e(v)$ be the order of $\Delta$ at $v$. The action of $\sigma$ on primes has orbits of one or
+two elements, and $e(\sigma v)=e(v)$ by invariance. Choose one element in each two-element orbit
+(a transversal; in Lean, the representative of the orbit relation's quotient). Define
+$g(v)=e(v)/2$ if $\sigma v=v$; $g(v)=e(v)$ if $v$ is the chosen element of its orbit; and
+$g(v)=0$ if it is the other one. Then $g(\sigma v)+g(v)=e(v)$ for every $v$, and $g$ vanishes
+where $e$ does, so $I=\prod_vv^{g(v)}$ is a fractional ideal with
+$\sigma(I)\,I=\prod_vv^{g(\sigma v)+g(v)}=\Delta$.
+\end{proof}
+
+When $\sigma$ is the identity, every prime is fixed and the condition says that $\Delta$ is a
+square in the group of fractional ideals --- far more than the real chain can hope for, where
+$\Delta$ may have odd order at nonreal primes. A nontrivial involution instead pairs a prime with
+its conjugate and lets the exponent be split between the two. This is the whole difference between
+the two chains.
+
+\paragraph{The conjugation of $B[i]$.} On $L(i)=L[X]/(X^2+1)$ the conjugation is the $L$-algebra
+automorphism sending the root $i$ to $-i$; it preserves integrality, so it restricts to an
+involution of $B[i]$ fixing $B$ pointwise:
+\begin{leanexcerpt}{HeltonVinnikov/HermitianSquare.lean}
+noncomputable def conjField :
+    ComplexCurveField f ≃ₐ[CurveField f] ComplexCurveField f :=
+\end{leanexcerpt}
+with restriction \decl{conj} \lean{f} to $B[i]$ and action \decl{conjIdeal} \lean{f} on fractional
+ideals. The conjugation is kept as a plain isomorphism rather than a \lean{Star} instance, for
+the reason of \cref{dep:hv-assembly-41-form}: installing further structure on a concrete ring that
+already carries an $\R$-algebra structure risks displacing that structure. The extended codifferent
+$\tilde\Delta=\Delta\cdot B[i]$ is \decl{complexCodifferent} \lean{f}. It is invariant under the
+conjugation, because it comes from $B$ (\decl{conjIdeal_complexCodifferent}).
+
+\begin{proposition}[Fixed primes lie over real points]\label{prop:hv-assembly-fixed}
+Let $V$ be a prime of $B[i]$ fixed by the conjugation, and $v=V\cap B$. Then $-1$ is not a square
+in $B/v$; hence $v$ lies over a real point $x=a$, and $\tilde\Delta$ has order $0$ at $V$.
+\end{proposition}
+\begin{proof}
+Suppose $-1\equiv c^2$ modulo $v$ with $c\in B$. Then $(i-c)(i+c)=-1-c^2\in V$, so one factor, say
+$z=i\mp c$, lies in $V$. As $V$ is fixed, $z^*=-i\mp c\in V$ too, and $z-z^*=2i\in V$. But $2i$ is
+a unit of $B[i]$ ($2$ is invertible and $i\cdot(-i)=1$), which is absurd. So $-1$ is not a square
+in $B/v$, and \cref{prop:hv-assembly-real-point} puts $v$ over a real point, where $B$ is
+unramified over $\R[x]$ (\cref{cor:hv-unramified}); then $V$ does not divide the extended
+different, and $\tilde\Delta$, its inverse, has order $0$ at $V$. In Lean these are
+\decl{not_isSquare_neg_one_of_map_conj_eq} and \decl{count_complexCodifferent_eq_zero}.
+\end{proof}
+
+\begin{corollary}\label{cor:hv-assembly-herm-codifferent}
+For $f$ monic, irreducible over $\R(x)$ and a real-rooted family, $\Delta\cdot B[i]=I^*I$ for a
+nonzero fractional ideal $I$ of $B[i]$.
+\end{corollary}
+\begin{leanexcerpt}{HeltonVinnikov/HermitianSquare.lean}
+theorem exists_conj_mul_eq_complexCodifferent (hf : f.Monic) (hr : RealRootedFamily f) :
+    ∃ I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f), I ≠ 0 ∧
+      conjIdeal f I * I = complexCodifferent f :=
+\end{leanexcerpt}
+\begin{proof}
+\Cref{thm:hv-assembly-herm-square} with $\sigma$ the conjugation: $\tilde\Delta$ is invariant, and
+its order at every fixed prime is $0$ by \cref{prop:hv-assembly-fixed}, which is even.
+\end{proof}
+
+No hypothesis on a class group appears. This is the Hermitian counterpart of
+\cref{thm:hv-assembly-codifferent}, and the one step at which the two chains differ.
+
+\begin{erratum}[label=err:hv-assembly-hermitian-square]{The Hermitian square in Hanselka's sketch}
+Section~7 of \cite{Han17}, announced as a sketch, asserts for the complexified curve
+$\tilde B=B\otimes\C$ with codifferent $\tilde\Delta$ over $\C[x]$: ``Namely $\tilde\Delta$ is
+already a Hermitian square, i.e., there exists a fractional $\tilde B$-ideal $I$ such that
+$I^*I=\tilde\Delta$.'' No proof is given there; the justification is the outline in the paper's
+introduction (the ramification points are nonreal and come in conjugate pairs) and the thesis
+\cite[Theorem~2.4]{Han15}, whose proof describes the case $k=\C$ as obvious. The
+section also uses without comment that $L$ is formally real, which is needed for
+$\tilde L=L\otimes_{\R}\C$ to be a field and $\tilde B$ a Dedekind domain. Both claims are true, and
+the complete argument is the following: $L$ is formally real because it embeds into the ordered
+field $\R((x))$ (\cref{prop:hv-assembly-formally-real}, \decl{not_isSquare_neg_one}); the primes of
+$\tilde B$ fixed by the conjugation lie over real points, where $\tilde\Delta$ has order $0$
+(\cref{prop:hv-assembly-fixed}); and an invariant fractional ideal whose order at the fixed primes
+is even is a Hermitian square (\cref{thm:hv-assembly-herm-square},
+\decl{FractionalIdeal.exists_ringEquivOfRingEquiv_mul_eq}). The resulting statement is
+\cref{cor:hv-assembly-herm-codifferent}.
+\end{erratum}
+
+\begin{departure}[label=dep:hv-assembly-herm-ideal]{Hermitian squares without divisors}
+Hanselka's Theorem~2.4 in the thesis is a statement about divisors on a real smooth curve and the
+map $1+{}^*$ on (narrow) divisor class groups \cite[Theorem~2.4]{Han15}. The library proves instead
+the ideal-theoretic \cref{thm:hv-assembly-herm-square}, for any Dedekind domain with an involution
+and with no curve or class group in it, together with the transport of primes, fractional ideals and
+orders along a ring isomorphism, which Mathlib does not provide.
+\end{departure}

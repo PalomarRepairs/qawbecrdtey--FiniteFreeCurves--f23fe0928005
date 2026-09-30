@@ -1,0 +1,47 @@
+\subsection{The Lean statement}\label{ssec:perm-lean}
+
+\begin{milestone}[label=ms:perm]{Permutation formula (Paper Lemma 2.1)}{FiniteFreeCurves/Convolution/Permutation.lean}
+\begin{lstlisting}
+variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
+
+/-- The permutation average `𝓕ₙ(x, α, β)` of paper eq. (23), as a polynomial in `x`. -/
+noncomputable def permAvg (α β : Fin n → K) : K[X] :=
+  (n.factorial : K)⁻¹ • ∑ π : Equiv.Perm (Fin n), ∏ i, (X - C (α i + β (π i)))
+
+/-- The root-splitting recursion. -/
+theorem X_sub_C_mul_conv_rootPoly (a : K) {P : K[X]} (hP : P.natDegree ≤ n)
+    (β : Fin (n + 1) → K) :
+    ((X - C a) * P) ⊞[n + 1] rootPoly β = ((n : K) + 1)⁻¹ •
+      ∑ j, (X - C (a + β j)) * (P ⊞[n] ∏ i ∈ univ.erase j, (X - C (β i)))
+
+/-- Paper Lemma 2.1: the permutation formula for finite free convolution. -/
+theorem permAvg_eq_conv (α β : Fin n → K) : permAvg α β = rootPoly α ⊞[n] rootPoly β
+\end{lstlisting}
+\deps{Milestones~\ms{ms:rootpoly}, \ms{ms:conv-def}, \ms{ms:conv-derivative} (paper eq.~(65)
+and \lean{X_mul_conv}).}\\
+\statusdone{\lean{permAvg}, \lean{X_sub_C_mul_conv_rootPoly} and \lean{permAvg_eq_conv}, over
+any field of characteristic zero, by the induction of \cref{ssec:perm-proof}. The auxiliary
+\lean{sum_perm_prod_eq} of the first draft (averaging a monomial over $S_n$) was not needed and
+was not written}{records/20260915_053916}
+\end{milestone}
+
+\begin{leannote}
+\lean{Equiv.Perm (Fin n)} is Mathlib's symmetric group, and it is a \lean{Fintype} of
+cardinality \lean{n.factorial} (\lean{Fintype.card_perm}), so the sum over $\pi$ is an
+ordinary finite sum. The average is written with the scalar action \lean{•} rather than
+\lean{C (n!)⁻¹ *} to keep it visibly a linear operation. The formula is stated for root vectors,
+not for arbitrary real-rooted polynomials, because the roots must be indexed to be permuted; the
+version for polynomials follows by \lean{rootPoly_sortedRoots} (Milestone~\ms{ms:sortedroots}).
+
+The decomposition of $S_{n+1}$ used in the induction is Mathlib's
+\lean{Equiv.Perm.decomposeFin : Perm (Fin (n+1)) ≃ Fin (n+1) × Perm (Fin n)}, whose inverse
+sends $(j,e)$ to the permutation $\pi$ with $\pi(0)=j$ and $\pi(r+1)=\mathrm{swap}(0,j)(e(r)+1)$
+(\lean{decomposeFin_symm_apply_zero}, \lean{decomposeFin_symm_apply_succ}). So ``$\beta$ with
+the entry $j$ removed'' arrives in Lean as $r\mapsto\beta(\mathrm{swap}(0,j)(r+1))$, an
+indexing of $\{\beta_i:i\ne j\}$ different from the cofactor's; the two are reconciled once, by
+cancelling the factor $x-\beta_j$ from
+$(x-\beta_j)P_{\beta^{(j)}}=P_{\beta\circ\mathrm{swap}(0,j)}=P_{\beta}=(x-\beta_j)Q_j$
+(\lean{rootPoly_comp_perm}, \lean{Finset.mul_prod_erase}, \lean{mul_left_cancel₀}). The
+cofactor sum $\sum_jQ_j=P_{\beta}'$ is \lean{derivative_rootPoly} (Milestone~\ms{ms:rootpoly}),
+from Mathlib's \lean{Polynomial.derivative_prod_finset}.
+\end{leannote}

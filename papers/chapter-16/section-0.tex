@@ -1,0 +1,67 @@
+% Chapter 16 overview: the real geometry of finite free curves (paper Section 7, Theorem 1.6).
+
+A plane curve of degree $n$ can be badly behaved in many ways: it may have singular points in
+many places, its singularities may be cusps or tacnodes or worse, and its real branches may be
+arranged almost arbitrarily. The finite free curves $C_w=\{h_w=0\}$ of \cref{ch:curve} are not
+like that. This chapter formalizes Section~7 of the paper \cite{HH26}, which shows how rigid
+their real geometry is:
+\begin{itemize}
+  \item all real singular points lie in a single fiber of the projection $[x:y:t]\mapsto[y:t]$,
+    each of them is an \emph{ordinary} multiple point, and its tangent lines are real and are
+    computed by the tangent convolution of \cref{ch:tangent} (\paper{Theorem 7.1});
+  \item the set $\Sigma_r$ of directions $w$ that produce a real fiber with a root of
+    multiplicity at least $r$ is a finite union of linear subspaces of the same dimension, whose
+    top stratum $\Sigma_n$ is the split locus of \cref{ch:split} (\paper{Theorem 7.2}); together
+    with the first item this is the paper's Theorem~1.6;
+  \item following the $n$ real roots once around the real projective line permutes them by an
+    explicit permutation, determined by the ordered multiplicities of the singular fiber alone
+    (\paper{Theorem 7.4} and \paper{Corollaries 7.5--7.6});
+  \item since so little of the discriminant can vanish over real parameters, a definite part of
+    it, at least $2n-2$ zeros, must be non-real (\paper{Corollary 7.7});
+  \item the proportion of output-root pairs that collide in a real fiber, which is the rate at
+    which the entropy diverges there, detects the equality case of the finite free Stam
+    inequality (\paper{Corollary 7.8}).
+\end{itemize}
+
+\paragraph{What the chapter needs.}
+From \cref{ch:curve}: the ternary form $h_w$, whose fiber over $(y,t)$ is
+$h_w(\cdot,y,t)=P_{y\alpha+tu}\ffc P_{y\beta+tv}$, the curve $C_w$, and the facts that every
+fiber is monic of degree $n$ and real-rooted (\cref{def:curve-hw,def:curve-Cw,def:curve-hyperbolic}). From \cref{ch:split}: the
+uniqueness of the real collision parameter (\paper{Lemma 3.3}, \cref{lem:split-collision}), the
+split locus $\Lsplit$ (\cref{def:split-locus}) and the split classification (\cref{thm:split}).
+From \cref{ch:tangent}: the tangent polynomial and the tangent constant
+(\cref{def:tangent-poly,thm:tangent-conv}), their simplicity (\cref{lem:tangent-simple}), the
+branch data at a collision (\cref{def:tangent-branch}), and the behavior of the discriminant
+and of the entropy at a collision (\cref{prop:tangent-disc,cor:tangent-info}). Fujie's theorem
+(\cref{thm:fujie}, with its part (i), \cref{thm:conv-mult-add}) is used throughout, and the last
+section uses the Stam equality theorem of \cref{ch:equality}.
+
+\paragraph{The one idea.}
+Almost nothing in this chapter is proved from scratch. Near a singular parameter $[-c:1]$ the
+fibers of $h_w$ are, in the coordinate $Y=y+c$, exactly an affine family of the kind studied in
+\cref{ch:tangent}: the inputs start at $u-c\alpha$ and $v-c\beta$ and move with velocities
+$\alpha$ and $\beta$. So the base root vectors $\alpha$, $\beta$ of the curve become the
+\emph{velocities} of the local family, and every local statement of this chapter is a statement
+of \cref{ch:tangent} read through this change of coordinates (\cref{lem:geometry-chart}). The
+library carries the whole chapter in the six modules of \file{FiniteFreeCurves/Geometry/}.
+
+\paragraph{Standing conventions.}
+Throughout, $\alpha,\beta\in\R^n$ are root vectors and $w=u\oplus v\in\R^{2n}$ is a direction;
+the curve polynomial $h_w$ is \decl{curvePoly} \lean{α β u v}, a function of $(y,t)$ with values
+in $\R[x]$. The paper assumes $n\ge2$ and $\alpha,\beta$ simple (pairwise distinct entries) for
+the whole section; the library states each theorem with the hypotheses its proof uses, which is
+often fewer (no bound on $n$ in \cref{thm:geometry-ordinary}, no hypothesis on $\beta$ in
+\cref{thm:geometry-arrangement}), and we point out each such case. A root vector is
+\emph{simple} when it is injective, \lean{Function.Injective α}. Indices run from $1$ to $n$ in
+the text and from $0$ to $n-1$ in Lean.
+
+A single cubic curve accompanies the chapter (\cref{ex:geometry-cubic}): with
+$\alpha=\beta=(-1,0,1)$, $u=\alpha$ and $v=(-1,0,2)$ it has one real node, and every theorem of
+the chapter can be checked on it by hand.
+
+\paragraph{The sections.}
+The four sections follow the paper's \S\S7.1--7.4 and the items above in order: singular points
+and the arrangement (\cref{sec:geometry-sing}, which first recalls the vocabulary of plane-curve
+singularities), the real branches (\cref{sec:geometry-covering}, of which the library formalizes
+the local layer), the discriminant (\cref{sec:geometry-disc}, its combinatorial core), and the
+entropy criterion (\cref{sec:geometry-entropy}).

@@ -8,7 +8,7 @@ public import FiniteFreeCurves.Convolution.Moments
 /-!
 # Lemma 3.4: rigidity of an affine convolution trajectory
 
-Book chapter 7 §1, paper Lemma 3.4 and eq. (41). Both theorems of this file take the same
+Paper Lemma 3.4 and eq. (41) (book, ch. 12). Both theorems of this file take the same
 hypothesis: the output roots move along straight lines,
 
   `P_{α + tu} ⊞[n] P_{β + tv} = P_{γ + tz}`   for every `t : ℝ`,
@@ -27,12 +27,12 @@ here mentions `curvePoly`: Lemma 3.4 is a statement about the convolution, and t
   `t²`-coefficient of the quadratic identity `Var(γ + tz) = Var(α + tu) + Var(β + tv)`,
   extracted as the second difference at `t = 0, ±1` (`variance_add_add_variance_sub`,
   `Polynomial/Statistics.lean`), so that neither side has to be seen as a polynomial in `t`.
-  It is what **replaces the paper's one use of Theorem 1.1** in the proof of Theorem 1.2 (book
-  §7.2.2): where the paper says "if all `zᵢ` are equal then `z = 0`, and the zero-defect
-  identity gives `‖w‖ = 0`", here a constant `z` has `Var z = 0`, hence `Var u = Var v = 0`,
-  hence `u` and `v` are constant. This is why the split classification needs no
-  Helton–Vinnikov theorem, and also why it needs no reduction to the separately centered
-  space: those two constants are exactly the `a` and `b` of paper eq. (11).
+  It is what **replaces the paper's one use of Theorem 1.1** in the proof of Theorem 1.2: where the
+  paper says "if all `zᵢ` are equal then `z = 0`, and the zero-defect identity gives `‖w‖ = 0`",
+  here a constant `z` has `Var z = 0`, hence `Var u = Var v = 0`, hence `u` and `v` are constant.
+  This is why the split classification needs no Helton–Vinnikov theorem, and also why it needs no
+  reduction to the separately centered space: those two constants are exactly the `a` and `b` of
+  paper eq. (11).
 * `exists_common_collapse`: Lemma 3.4 itself. If `z` is *not* constant, the three families
   collapse simultaneously at one nonzero time.
 
@@ -63,11 +63,10 @@ theorem variance_add_smul_of_affine
   have h := variance_sortedRoots_conv (α + t • u) (β + t • v) (realRooted_rootPoly_conv _ _)
   rwa [hΩ t, sortedRoots_rootPoly_comp_sort, variance_comp_perm] at h
 
-/-- Paper eq. (41) differentiated twice (book §7.2.2, Milestone `ms:constant-output`): along
-an affine output trajectory the velocity variances add. In particular a trajectory whose
-output lines are all parallel — `z` constant, so `Var z = 0` — has constant input velocities.
-This is the statement that replaces the use of the matrix defect in the proof of
-Theorem 1.2. -/
+/-- Paper eq. (41) differentiated twice: along an affine output trajectory the velocity variances
+add. In particular a trajectory whose output lines are all parallel — `z` constant, so `Var z = 0` —
+has constant input velocities. This is the statement that replaces the use of the matrix defect in
+the proof of Theorem 1.2. -/
 theorem variance_velocity_add
     (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z)) :
     variance z = variance u + variance v := by
@@ -80,9 +79,9 @@ theorem variance_velocity_add
   have vv := variance_add_add_variance_sub β v
   linarith
 
-/-- Paper Lemma 3.4, Milestone `ms:lemma34`: rigidity of an affine convolution trajectory. If
-the output roots of two affinely moving simple inputs travel along lines that are not all
-parallel, then at one nonzero time each of the three families collapses to a single point.
+/-- Paper Lemma 3.4: rigidity of an affine convolution trajectory. If the output roots of two
+affinely moving simple inputs travel along lines that are not all parallel, then at one nonzero time
+each of the three families collapses to a single point.
 
 No hypothesis on `n`: `hz` already forces `2 ≤ n`. -/
 theorem exists_common_collapse (hα : Function.Injective α) (hβ : Function.Injective β)

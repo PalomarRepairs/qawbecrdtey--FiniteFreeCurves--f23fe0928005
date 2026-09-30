@@ -13,7 +13,7 @@ public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 /-!
 # Paper §7.2: the real monodromy of the normalization covering
 
-Book chapter 11 §2. Following the `n` output roots of `h_w` once around the real parameter
+Book, ch. 16. Following the `n` output roots of `h_w` once around the real parameter
 circle permutes them, and paper Theorem 7.4 says that this permutation — the monodromy of
 `C̃_w(ℝ) → ℙ¹(ℝ)` — has the shape of paper eq. (90): list the distinct roots of the singular
 real fiber increasingly with their multiplicities `(r₁, …, r_κ)`, an *ordered composition* of
@@ -38,12 +38,12 @@ continuation — are what is formalized here.
   `sortedRoots_curvePoly_neg`, whose polynomial content is
   `sortedRoots_scaleRoots_neg_one`: dilating by `-1` negates and reverses the sorted root
   vector.
-* `σ_blk` comes from the behaviour of the analytic branches of chapter 10 through a collision.
-  `IsBranchData.eventually_lt_iff_pos` and `IsBranchData.eventually_lt_iff_neg` say that just
-  to the right of the collision the branches are ordered lexicographically by
-  `(γ i, lam i)` and just to the left by `(γ i, -lam i)`, where `γ` is the colliding fiber and
-  `lam` the branch velocities. Since `γ` is already sorted, the two orders differ exactly by a
-  reversal inside each block of equal `γ`.
+* `σ_blk` comes from the behaviour of the analytic branches of `Tangent/Branches.lean` through a
+  collision. `IsBranchData.eventually_lt_iff_pos` and `IsBranchData.eventually_lt_iff_neg` say that
+  just to the right of the collision the branches are ordered lexicographically by `(γ i, lam i)`
+  and just to the left by `(γ i, -lam i)`, where `γ` is the colliding fiber and `lam` the branch
+  velocities. Since `γ` is already sorted, the two orders differ exactly by a reversal inside each
+  block of equal `γ`.
 
 ## Corollaries 7.5 and 7.6
 
@@ -64,8 +64,11 @@ formalized: it is the cycle type of a power of a cycle, which Mathlib does not h
 * The **global layer** of Theorem 7.4 — that `C_w` is geometrically reduced, that the
   projection from the normalization is finite of degree `n` and real-fibered, that the cycles
   of `σ_rev σ_blk` are the connected components of `C̃_w(ℝ)`, and that a single cycle makes
-  `C_w` absolutely irreducible. Mathlib has no normalization of a curve and no components of a
-  real algebraic set, so none of this can be stated here.
+  `C_w` absolutely irreducible. Mathlib has the relative normalization of a scheme
+  (`AlgebraicGeometry.Scheme.Hom.normalization`) and the monodromy of a covering map
+  (`IsCoveringMap.monodromy`), but this library carries `h_w` as a family of fibers and `C_w` as
+  a set of points of `ℙ²(ℝ)`, and connecting them to schemes and to covering maps is a separate
+  development; none of this is stated here.
 * The **continuation itself**, i.e. a single theorem saying that transport along the parameter
   circle realizes `monodromy c`. Continuing a root along a path *through* a singular fiber is a
   covering-space argument; the project's root-continuation theorems
@@ -254,17 +257,16 @@ private theorem monodromy_oneTwoOne :
   simp only [val_index_oneTwoOne]
   fin_cases i <;> decide
 
-/-- Book chapter 11 §2.1: in degree four the composition `(2, 1, 1)` gives a single four-cycle,
-so the real normalization is connected and covers the parameter line with degree four. -/
+/-- In degree four the composition `(2, 1, 1)` gives a single four-cycle, so the real normalization
+is connected and covers the parameter line with degree four. -/
 theorem cycleType_monodromy_twoOneOne : (monodromy twoOneOne).cycleType = {4} := by
   have hnd : ([0, 2, 1, 3] : List (Fin 4)).Nodup := by decide
   rw [monodromy_twoOneOne, (List.isCycle_formPerm hnd (by decide)).cycleType,
     List.support_formPerm_of_nodup _ hnd (by decide)]
   decide
 
-/-- Book chapter 11 §2.1: moving the double block to the middle, `(1, 2, 1)`, turns that one
-component of degree four into a transposition and two fixed points, i.e. three components of
-degrees `2, 1, 1`. -/
+/-- Moving the double block to the middle, `(1, 2, 1)`, turns that one component of degree four into
+a transposition and two fixed points, i.e. three components of degrees `2, 1, 1`. -/
 theorem cycleType_monodromy_oneTwoOne : (monodromy oneTwoOne).cycleType = {2} := by
   have hnd : ([0, 3] : List (Fin 4)).Nodup := by decide
   rw [monodromy_oneTwoOne, (List.isCycle_formPerm hnd (by decide)).cycleType,

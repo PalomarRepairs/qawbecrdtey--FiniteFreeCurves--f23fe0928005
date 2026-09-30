@@ -1,0 +1,69 @@
+% Chapter 3 overview: real-rooted polynomials and root vectors.
+
+The paper works throughout with \emph{monic real-rooted polynomials of degree $n$}: polynomials
+\[
+  p(x)=x^n+c_{n-1}x^{n-1}+\dots+c_1x+c_0,\qquad c_0,\dots,c_{n-1}\in\R,
+\]
+all of whose $n$ roots, counted with multiplicity, are real. Such a polynomial is the same thing
+as a configuration of $n$ points on the real line, some of which may coincide: the points are the
+roots, and the polynomial is recovered from them as $\prod_i(x-\alpha_i)$. Finite free probability
+lives on both sides of this correspondence at once. The convolution $p\ffc q$ of \cref{ch:conv}
+is defined through the coefficients of $p$ and $q$; the score, the Fisher information and the
+entropy of \cref{ch:score} are functions of the roots; and the root map $\Omega(\alpha,\beta)$ of
+\cref{ch:rootmap}, whose derivative is the central object of the paper, goes from two root vectors
+to two polynomials, convolves them, and comes back by listing the roots of the result in
+increasing order. Every one of these steps crosses the dictionary between polynomials and root
+configurations, and this chapter sets the dictionary up, as the library states it.
+
+\paragraph{What the chapter does.}
+\Cref{sec:poly-realrooted} explains how Mathlib speaks about roots (a multiset, and a multiplicity
+for each point), defines real-rooted and simple-rooted polynomials through Mathlib's notion of a
+polynomial that \emph{splits}, and proves the few closure properties the book needs.
+\Cref{sec:poly-rootvectors} introduces the polynomial $P_\alpha$ of a root vector $\alpha\in\R^n$
+and its inverse, the sorted root vector $\lambda(p)$ of a polynomial, and proves that the two are
+mutually inverse bijections between nondecreasing vectors and monic real-rooted polynomials of
+degree $n$; it also explains how permutations of a root vector are handled.
+\Cref{sec:poly-statistics} defines the mean, the centered vector and the variance of a root
+vector, the Euclidean length, and the two affine changes of the roots, translation and dilation,
+which the library borrows from Mathlib. \Cref{sec:poly-rolle} is about derivatives: Rolle's
+theorem shows that differentiation preserves real-rootedness and simplicity, and a counting
+argument pins down the multiplicities of the roots of a derivative. \Cref{sec:poly-smooth}
+proves that the ordered roots of a family of polynomials depend smoothly (indeed analytically) on
+the parameters wherever the roots are simple, with an explicit formula for the velocity of each
+root; this is the analytic foundation of the Jacobian $J=D\Omega$ and of the heat flow.
+
+\paragraph{What it needs.}
+The chapter assumes the reading conventions of \cref{ch:lean}: vectors are functions
+\lean{Fin n → ℝ} with indices starting at $0$ in Lean (we write $\alpha_1,\dots,\alpha_n$ in the
+text), roots form a multiset, and Lean's functions are total, so that expressions such as $1/0$
+or ``the third root of a quadratic'' have values (\cref{sec:lean-objects,sec:lean-junk}). All of
+the Lean code quoted here is in \file{FiniteFreeCurves/Polynomial/}, apart from a few general
+lemmas about Mathlib's objects that live in \file{ToMathlib/} (\cref{sec:lean-layout}).
+
+\paragraph{The dictionary at a glance.}
+\Cref{tab:poly-dictionary} lists the objects of this chapter with the paper's notation and the
+library's names. The last column says where each is introduced.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{6.6cm}p{2.6cm}}
+\caption{The objects of this chapter in the paper and in the library.}\label{tab:poly-dictionary}\\
+\toprule
+In the paper & In the library & Here \\
+\midrule
+\endfirsthead
+\toprule
+In the paper & In the library & Here \\
+\midrule
+\endhead
+$p$ is real-rooted & \lean{RealRooted p}, that is \lean{p.Splits} & \cref{ssec:poly-splits} \\
+$p$ has simple real roots & \lean{SimpleRooted p} & \cref{ssec:poly-splits} \\
+$P_\alpha(x)=\prod_i(x-\alpha_i)$ & \lean{rootPoly α} & \cref{ssec:poly-rootpoly} \\
+$\alpha$ has simple coordinates & \lean{Function.Injective α} & \cref{ssec:poly-rootpoly} \\
+the increasingly ordered roots $\lambda(p)$ & \lean{sortedRoots n p} & \cref{ssec:poly-sorted} \\
+mean $\mean\alpha=\frac1n\sum_i\alpha_i$ & \texttt{𝔼 i, α i} & \cref{ssec:poly-mean} \\
+centered vector $\cen\alpha=\alpha-\mean\alpha\one$ & \lean{Fintype.balance α} & \cref{ssec:poly-mean} \\
+variance $\Var(\alpha)$, eq.~(21) & \lean{variance α} & \cref{ssec:poly-mean} \\
+Euclidean length $\norm{\alpha}$ & \lean{euclidNorm α} & \cref{ssec:poly-euclid} \\
+translation $p(x-a)$ & \lean{taylor (-a) p} & \cref{ssec:poly-affine} \\
+dilation $c*p=c^np(x/c)$ & \lean{p.scaleRoots c} & \cref{ssec:poly-affine} \\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,112 @@
+\subsection{The convolution as a polarization}\label{ssec:walsh-coincidence}
+
+Fix a polynomial $q\in\C[x]$ of degree at most $n$ and a point $x\in\C$, and regard
+$P\mapsto(P\ffc q)(x)$ as a function of $P$. It is linear, and it reads only the coefficients
+$P_0,\dots,P_n$. The key observation is that it is a polarization pairing
+$\langle g\,|\,P\rangle_n$ for a suitable $g$, namely the polynomial $\zeta\mapsto q(x-\zeta)$.
+To write that polynomial through its coefficients we need Taylor expansion.
+
+\begin{background}{Hasse derivatives and Taylor expansion}
+The $k$-th \term{Hasse derivative} of a polynomial $q=\sum_jq_jx^j$ is
+$D^{(k)}q=\sum_j\binom jk q_j\,x^{j-k}$; over a field of characteristic zero it is
+$q^{(k)}/k!$, but the definition divides by nothing (Mathlib's \decl{Polynomial.hasseDeriv};
+the relation $k!\,D^{(k)}q=q^{(k)}$ is \decl{Polynomial.factorial_smul_hasseDeriv}). Taylor's
+formula for polynomials is then an identity with no remainder:
+$q(x+h)=\sum_k(D^{(k)}q)(x)\,h^k$. In Mathlib it is the statement that the coefficients of the
+translate \lean{taylor x q} $=q(X+x)$ are the values $(D^{(k)}q)(x)$ (\decl{Polynomial.taylor_coeff}).
+\end{background}
+
+\begin{definition}\label{def:walsh-shift}
+For $q\in\C[x]$, $x\in\C$ and $n\in\N$, let
+\[
+  S_{n,q,x}(\zeta)=\sum_{k=0}^n(-1)^k\,(D^{(k)}q)(x)\,\zeta^k .
+\]
+\end{definition}
+
+\begin{leanexcerpt}{Walsh/Coincidence.lean}
+noncomputable def shiftPoly (n : ℕ) (q : ℂ[X]) (x : ℂ) : ℂ[X] :=
+  ∑ k ∈ range (n + 1), C ((-1) ^ k * (q.hasseDeriv k).eval x) * X ^ k
+\end{leanexcerpt}
+
+By Taylor's formula with $h=-\zeta$, $S_{n,q,x}(\zeta)=q(x-\zeta)$ as soon as $\deg q\le n$ (the
+truncation at $k=n$ loses nothing, since $D^{(k)}q=0$ for $k>\deg q$); this is
+\decl{Walsh.eval_shiftPoly}. The polynomial $S_{n,q,x}$ has degree at most $n$
+(\decl{Walsh.natDegree_shiftPoly_le}).
+
+\begin{lemma}[The convolution as a pairing]\label{lem:walsh-conv-pair}
+If $q$ has degree at most $n$, then for every $P\in\C[x]$ and $x\in\C$,
+\[
+  (P\ffc q)(x)=\bigl\langle S_{n,q,x}\,\big|\,P\bigr\rangle_n .
+\]
+\end{lemma}
+
+\begin{leanexcerpt}{Walsh/Coincidence.lean}
+theorem eval_conv_eq_pair {n : ℕ} (P : ℂ[X]) {q : ℂ[X]} (hq : q.natDegree ≤ n) (x : ℂ) :
+    (P ⊞[n] q).eval x = pair n (shiftPoly n q x) P := by
+\end{leanexcerpt}
+
+\begin{proof}
+By commutativity and the form of the convolution as a differential operator with constant
+coefficients (\decl{conv_eq_sum_iterate_derivative}, \cref{sec:conv-derivative}), applied with
+$q$ as the polynomial of degree at most $n$,
+\[
+  P\ffc q=q\ffc P=\sum_{k=0}^n\frac{(n-k)!}{n!}\,P_{n-k}\;q^{(k)} .
+\]
+Evaluate at $x$ and write $q^{(k)}(x)=k!\,(D^{(k)}q)(x)$:
+\[
+  (P\ffc q)(x)=\sum_{k=0}^n\frac{k!\,(n-k)!}{n!}\,P_{n-k}\,(D^{(k)}q)(x)
+  =\sum_{k=0}^n\frac{P_{n-k}\,(D^{(k)}q)(x)}{\binom nk}.
+\]
+The pairing of \cref{def:walsh-pair} with $g=S_{n,q,x}$, whose coefficients are
+$g_k=(-1)^k(D^{(k)}q)(x)$, is the same sum, because $(-1)^k(-1)^k=1$.
+\end{proof}
+
+In the language of polarizations, the lemma says that for $P=P_z$ the value $(P_z\ffc q)(x)$ is
+$F_g(z_1,\dots,z_n)$ with $g(\zeta)=q(x-\zeta)$: a symmetric multi-affine function of the roots
+$z_i$ of $P_z$. This is the one fact about the convolution that the proof needs. The permutation
+formula (\cref{thm:conv-perm}) exhibits the same symmetric multi-affine function as an average
+over pairings; the proof here does not need it.
+
+\begin{theorem}[Coincidence theorem for $\ffc$ on open half-planes]\label{thm:walsh-coincidence}
+Let $\mathcal H=\mathcal H_{u,c}$ with $u\ne0$, let $\alpha\in\C^n$ have all its coordinates in
+$\mathcal H$, and let $q\in\C[x]$ have degree at most $n$. If $x$ is a root of $P_\alpha\ffc q$,
+then $q(x-\zeta)=0$ for some $\zeta\in\mathcal H$.
+\end{theorem}
+
+\begin{leanexcerpt}{Walsh/Coincidence.lean}
+theorem exists_eval_sub_eq_zero {u : ℂ} (hu : u ≠ 0) {c : ℝ} {n : ℕ} {α : Fin n → ℂ}
+    (hα : ∀ i, c < (u * α i).im) {q : ℂ[X]} (hq : q.natDegree ≤ n) {x : ℂ}
+    (hx : (rootPoly α ⊞[n] q).eval x = 0) :
+    ∃ ζ : ℂ, c < (u * ζ).im ∧ q.eval (x - ζ) = 0 := by
+\end{leanexcerpt}
+
+\begin{proof}
+Apply the Grace--Walsh--Szeg\H o theorem (\cref{thm:walsh-gws}) to $g=S_{n,q,x}$, of degree at
+most $n$, and to the points $\alpha_1,\dots,\alpha_n\in\mathcal H$: there is $\zeta\in\mathcal H$ with
+$\langle g\,|\,P_\alpha\rangle_n=g(\zeta)=q(x-\zeta)$. By \cref{lem:walsh-conv-pair} the left side
+is $(P_\alpha\ffc q)(x)=0$.
+\end{proof}
+
+If $q\ne0$, the conclusion says that $x-\zeta$ is a root $b$ of $q$, so $x=\zeta+b$: \emph{every
+root of $P_\alpha\ffc q$ lies in the Minkowski sum of $\mathcal H$ and the set of roots of $q$.}
+Only the first polynomial is written through its roots; the second enters only through its
+values.
+
+\begin{example}\label{ex:walsh-coincidence}
+Let $n=2$, $\alpha=(i,3i)$ and $q=x^2-1$. Then $P_\alpha=x^2-4ix-3$ and, by
+\eqref{eq:conv-two} (which holds over $\C$ as well),
+\[
+  P_\alpha\ffc[2]q=x^2-4ix+(-3-1+0)=x^2-4ix-4=(x-2i)^2 .
+\]
+The only root is $x=2i$, a double root. Every open half-plane $\mathcal H$ containing $i$ and
+$3i$ must, by the theorem, contain $2i-1$ or $2i+1$. For the half-planes
+$\{\operatorname{Im}z>c\}$ with $c<1$ and $\{\operatorname{Im}z<c'\}$ with $c'>3$ this is clear,
+both points having imaginary part $2$.
+\end{example}
+
+The example shows a general pattern. When all roots of $q$ are real, adding one of them does not
+change the imaginary part, and applying the theorem to the half-planes
+$\{\operatorname{Im}z>m-\varepsilon\}$ and $\{\operatorname{Im}z<M+\varepsilon\}$, with $m$ and $M$
+the smallest and largest imaginary parts of the $\alpha_i$, shows that every root of
+$P_\alpha\ffc q$ has imaginary part in $[m,M]$. For real $\alpha$, $m=M=0$: this is Walsh's
+theorem.

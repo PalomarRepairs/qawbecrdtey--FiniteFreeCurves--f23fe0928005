@@ -1,0 +1,90 @@
+\subsection{The model at the good point}\label{ssec:ff-divisible-model-good}
+
+Keep the good point $(b_0,r_0,d_0)$, the section $f_0$ and the chart $D_+(t)$ containing all its
+places from \cref{ssec:ff-divisible-rigid}, and put $N=g+g+ng$. The model is built in four steps.
+
+\begin{enumerate}
+  \item \emph{The parameter ring.} The chart $D_+(t)^N$ of $X^N$ is $\Spec O^{\otimes N}$, a domain of
+    finite type over $k$ of dimension $N=2g+ng$ (\cref{def:ff-curve-power}), and the $N$ coordinate
+    inclusions $x_i\colon O\to O^{\otimes N}$ are the moving points. The good point is the $k$-point $w$
+    of $O^{\otimes N}$ whose coordinates are the $k$-points of the places of $(b_0,r_0,d_0)$.
+  \item \emph{Freeness.} The two universal divisors, for the multiplicities
+    $(n,\dots,n,1,\dots,1,0,\dots,0)$ and $(0,\dots,0,1,\dots,1,1,\dots,1)$ of the two conditions, are
+    finite projective of ranks $m_1=ng+g$ and $m_2=g+ng$ (\cref{thm:ff-divisible-universal}). Inverting
+    one element $f_1$ with $w(f_1)\ne0$, and then one more element $f_2$ (one for each universal
+    divisor) makes both free
+    (\decl{Algebra.TensorProduct.exists_notMem_and_nonempty_basis_localizationAway}), as the
+    section ideals of \cref{ssec:ff-divisible-model-ideal} require. The resulting
+    ring $S'=O^{\otimes N}[1/f_1][1/f_2]$ is a domain of finite type with the same dimension
+    $2g+ng$ --- a localization at a nonzero element does not change the fraction field
+    (\decl{ringKrullDim_localizationAway}) --- and $w$ extends to a $k$-point $w'$ of $S'$.
+  \item \emph{Sections and charts.} Take $V=L(A)$, of dimension $\ell(A)=ng+1$, read on the chart by
+    $\varphi(h)=h/t$, with a basis $\beta$, two sets of $ng+1$ variables for the two universal
+    sections, and two functionals with $\lambda_1(1)=1$ and $\lambda_2(f_0)=1$ (Mathlib's
+    \decl{Module.Projective.exists_dual_eq_one}), so that the sections $1$ and $f_0$ of the good
+    point satisfy the normalizations $\lambda(u)=1$ of the two chart ideals.
+  \item \emph{The good $k$-point.} Let $z_0$ be the $k$-point of $S'[X]$ that is $w'$ on $S'$ and sends
+    the two sets of variables to the coordinates of $1$ and of $f_0$ in the basis $\beta$. It kills the
+    incidence ideal: the sections $1$ and $f_0$ vanish on $nB_0+R_0$ and on $R_0+D_0$, and the
+    normalizations hold.
+\end{enumerate}
+
+\paragraph{The count.}
+By \cref{prop:ff-divisible-count}, some minimal prime $\mathfrak p$ of the incidence ideal inside
+$\ker z_0$ has
+\[
+  \dim S'[X]/\mathfrak p\ \ge\ \underbrace{(2g+ng)}_{\dim S'}+\underbrace{2(ng+1)}_{\text{variables}}
+  -\underbrace{\bigl((ng+g)+(g+ng)+2\bigr)}_{\text{generators}}\ =\ ng .
+\]
+The $k$-points of this model lie on the incidence: at a $k$-point $z$ killing the incidence ideal,
+the two sections $\sum_jz(X_j)\beta_j$ and $\sum_jz(X'_j)\beta_j$ are nonzero (by the normalizations)
+and vanish on the two divisors of the tuple of places of $z$, so that tuple is in the incidence locus
+(\decl{FunctionField.pointPlaces_mem_incidenceLocus_of_incidenceIdeal_le_ker}).
+
+\begin{example}[$g=1$, $n=2$]\label{ex:ff-divisible-count-numbers}
+  For the plane cubic of \cref{ex:ff-divisible-cubic}: $\dim S'=4$, there are $2\cdot3=6$ variables,
+  $m_1=m_2=3$, so the incidence ideal has at most $8$ generators and the component through the good
+  point has dimension at least $4+6-8=2$, the dimension of the chart of $X^2$ in which $(d_1,d_2)$
+  moves.
+\end{example}
+
+\paragraph{Rigidity of the model.}
+The rigidity theorem of \cref{sec:ff-divisible-rigidity} is now read on the model: a first-order
+point of the incidence at the good point that does not move the $d$-coordinates is constant.
+
+\begin{proposition}[The model is rigid at the good point]\label{prop:ff-divisible-model-rigid}
+  Let $\zeta\colon S'[X]\to k[\varepsilon]$ be a first-order point at $z_0$ killing the incidence
+  ideal, whose restrictions to the $ng$ coordinates of $d$ are constant. Then $\zeta$ is constant: on
+  every coordinate point and on every variable, $\zeta$ agrees with $z_0$ followed by
+  $k\subseteq k[\varepsilon]$.
+\end{proposition}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/LocalModel.lean}
+theorem local_model_rigidity {n g : ℕ} (hn : n ≠ 0)
+-- ⋯
+    (ζ : MvPolynomial (τ ⊕ τ) S' →ₐ[k] k[ε])
+    (hζI : incidenceIdeal x' (sectionToRegularAway t ht ht0) β (incidenceMult₁ n g)
+      (incidenceMult₂ n g) Sum.inl Sum.inr b₁ b₂ lam₁ lam₂ ≤ RingHom.ker ζ)
+    (hζfst : (TrivSqZeroExt.fstHom k k k).comp ζ = MvPolynomial.aevalTower w' c₀)
+    (hζd : ∀ l, ζ.comp (polyPoint x' (Fin.natAdd (g + g) l)) =
+      (Algebra.ofId k k[ε]).comp (w'.comp (x' (Fin.natAdd (g + g) l)))) :
+    (∀ i, ζ.comp (polyPoint x' i) = (Algebra.ofId k k[ε]).comp (w'.comp (x' i))) ∧
+      ∀ v, ζ (MvPolynomial.X v) = algebraMap k k[ε] (c₀ v) := by
+\end{leanexcerpt}
+The elided hypotheses are those of \cref{thm:ff-rigidity}, the data $x'$, $w'$, $\beta$,
+$\lambda_1,\lambda_2$, $b_1,b_2$ of the model over an arbitrary $k$-algebra $S'$, and the coordinates
+\lean{c₀} of the sections $1$ and $f_0$; \lean{MvPolynomial.aevalTower w' c₀} is $z_0$.
+\begin{proof}
+  Composing $\zeta$ with the coordinate points gives first-order points of $O$ at the places of the
+  good point; where two coordinates carry the same place --- only inside $d_0$, the places of
+  $b_0$ and $r_0$ being distinct from each other and from those of $d_0$ --- both first-order points
+  are constant by hypothesis, so they agree. The chart ring has projective differentials
+  (\cref{ch:ff-curve}), so \cref{prop:ff-divisible-derivation} provides one derivation $\delta$ of $O$
+  moving all the points. The two incidence conditions at $\zeta$, read by
+  \decl{Algebra.TensorProduct.sectionIdeal_le_ker_iff}, say that $1/t+\varepsilon\eta/t$ and
+  $f_0/t+\varepsilon\eta'/t$ vanish on the two moved divisors, where $\eta,\eta'\in L(A)$ are the
+  first-order variations of the two sections; by \cref{prop:ff-divisible-sigma} these are the
+  hypotheses of \cref{thm:ff-rigidity}, and the constancy on $d$ gives its third hypothesis. So the
+  tangent vectors vanish --- $\zeta$ is constant on the coordinate points --- and $\eta=c$,
+  $\eta'=c'f_0$. Finally the chart equation $\lambda_1(1+\varepsilon\eta)=1$ forces $\lambda_1(\eta)=0$,
+  i.e.\ $c\,\lambda_1(1)=c=0$, and likewise $c'=0$: $\zeta$ is constant on the variables.
+\end{proof}

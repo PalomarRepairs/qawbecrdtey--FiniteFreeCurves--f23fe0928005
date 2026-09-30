@@ -1,50 +1,124 @@
-\subsection{Rolle's theorem for real-rooted polynomials}\label{ssec:poly-rolle}
+\subsection{The library's conventions}\label{ssec:lean-junk-library}
 
-If $p$ is real-rooted of degree $n$, then $p'$ is real-rooted of degree $n-1$: between two
-consecutive distinct roots of $p$ there is a root of $p'$ by Rolle's theorem, and a root of
-multiplicity $m$ of $p$ is a root of multiplicity $m-1$ of $p'$; counting gives $n-1$ real roots of
-$p'$. The paper uses this in Section~5 (``$q'/n$ is monic and real-rooted by Rolle's theorem''),
-in Theorem~6.1 (the normalized derivatives $U^{(m-r)}$ are real-rooted), and in Lemma~6.2 in a
-refined form.
+The definitions of the library inherit Mathlib's junk values, and a few of them are total by
+design in a way that matters for the paper. \Cref{tab:lean-library-junk} collects them; each is
+discussed again where the definition is introduced.
 
-Mathlib has exactly the counting statement:
-\begin{lstlisting}
-theorem Polynomial.card_roots_le_derivative (p : ℝ[X]) :
-    Multiset.card p.roots ≤ Multiset.card (derivative p).roots + 1
-\end{lstlisting}
-Combined with \lean{card_roots'} for $p'$ and the degree formula for derivatives in
-characteristic zero, this gives real-rootedness of the derivative.
+\begin{longtable}{@{}p{3.1cm}p{5.0cm}p{6.8cm}@{}}
+\caption{The values of the library's definitions outside the paper's domain.}
+\label{tab:lean-library-junk}\\
+\toprule
+Declaration & Where the paper's formula fails & Value in the library \\
+\midrule
+\endfirsthead
+\toprule
+Declaration & Where the paper's formula fails & Value in the library \\
+\midrule
+\endhead
+\decl{score} & repeated entries ($\alpha_i=\alpha_j$ for some $i\ne j$) & each term
+  $(\alpha_i-\alpha_j)^{-1}$ with $\alpha_i=\alpha_j$ counts as $0$ \\
+\decl{fisherInfo} & repeated entries (the paper sets $\Fisher=+\infty$); $n\le1$ & the formula,
+  with the score above; $0$ if $n\le1$ \\
+\decl{invFisher} & repeated entries (the paper sets $1/\Fisher=0$); $n\le1$ & $0$, the paper's
+  value; $0$ if $n\le1$ \\
+\decl{entropy} & repeated entries (the paper sets $\Ent=-\infty$); $n\le1$ & the formula, with
+  $\log0=0$; $0$ if $n\le1$ \\
+\decl{entropyPower} & repeated entries (the paper sets $\Npow=0$); $n\le1$ & $0$, the paper's
+  value (for $n\ge2$); $1$ if $n\le1$ \\
+\decl{sortedRoots} & fewer than $n$ real roots & the real roots in increasing order, then
+  $0$'s; not sorted in general \\
+\decl{jacobian} & $\Omega$ not differentiable at $(\alpha,\beta)$ & the zero map \\
+\decl{RealRooted} & the zero polynomial & true \\
+\bottomrule
+\end{longtable}
 
-\begin{milestone}[label=ms:rolle]{Rolle for real-rooted polynomials}{FiniteFreeCurves/Polynomial/Rolle.lean}
-\begin{lstlisting}
-/-- The derivative of a real-rooted polynomial is real-rooted. -/
-theorem RealRooted.derivative {p : ℝ[X]} (hp : RealRooted p) : RealRooted (derivative p)
+\paragraph{Fisher information and entropy.}
+The paper defines the Fisher information $\Fisher(\alpha)$ and the entropy $\Ent(\alpha)$ for
+root vectors with simple entries, and extends them to repeated entries by $\Fisher=+\infty$
+and $\Ent=-\infty$, so that $1/\Fisher=0$ and $\Npow=e^{2\Ent}=0$ there
+(\cref{def:score-fisher,def:score-entropy}). The real numbers have no $\pm\infty$. The library
+therefore defines $\Fisher$ and $\Ent$ by their formulas for every $\alpha$, meaningful only
+for simple $\alpha$, and gives the two quantities that the paper extends, the reciprocal Fisher
+information and the entropy power, definitions whose values at repeated entries are the paper's:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Information.lean}
+noncomputable def fisherInfo (α : Fin n → ℝ) : ℝ :=
+  4 / (n * ((n : ℝ) - 1) ^ 2) * ∑ i, score α i ^ 2
 
-/-- Iterated derivatives of a real-rooted polynomial are real-rooted. -/
-theorem RealRooted.iterate_derivative {p : ℝ[X]} (hp : RealRooted p) (k : ℕ) :
-    RealRooted (derivative^[k] p)
+open Classical in
+/-- Reciprocal Fisher information `1 / Φₙ`, extended by `0` to repeated roots. -/
+noncomputable def invFisher (α : Fin n → ℝ) : ℝ :=
+  if Function.Injective α then (fisherInfo α)⁻¹ else 0
 
-/-- The derivative of a simple-rooted polynomial is simple-rooted. -/
-theorem SimpleRooted.derivative {p : ℝ[X]} (hp : SimpleRooted p) : SimpleRooted (derivative p)
-\end{lstlisting}
-\deps{Milestone~\ms{ms:realrooted}; the third statement uses Milestone~\ms{ms:deriv-roots}.}\\
-\statusdone{\lean{RealRooted.derivative}, \lean{RealRooted.iterate_derivative},
-\lean{SimpleRooted.derivative}}{records/20260914_013701}
-\end{milestone}
+/-- The product of the root gaps `∏_{i ≠ j} |αᵢ - αⱼ| = ∏_{i<j} (αᵢ - αⱼ)²`, the discriminant
+of `P_α`. -/
+noncomputable def gapDisc (α : Fin n → ℝ) : ℝ :=
+  ∏ i, ∏ j ∈ univ.erase i, |α i - α j|
+-- ⋯
+/-- Entropy power `𝒩ₙ(P_α) = exp (2 χₙ(P_α))`, extended by `0` to repeated roots. -/
+noncomputable def entropyPower (α : Fin n → ℝ) : ℝ :=
+  gapDisc α ^ (2 / (n * ((n : ℝ) - 1)))
+\end{leanexcerpt}
+The reciprocal Fisher information is defined by cases: $1/\Fisher(\alpha)$ if the entries of
+$\alpha$ are distinct, $0$ otherwise. (The line \lean{open Classical in} allows the definition to
+split cases on a proposition that Lean cannot decide by computation; see
+\cref{ssec:lean-kernel}.) The entropy power needs no case split: since
+$\Ent(\alpha)=\frac{1}{n(n-1)}\sum_{i\ne j}\log\abs{\alpha_i-\alpha_j}$, one has
+$e^{2\Ent(\alpha)}=D(\alpha)^{2/(n(n-1))}$ with $D(\alpha)=\prod_{i\ne j}\abs{\alpha_i-\alpha_j}$
+the discriminant of $P_\alpha$, and this formula is $0$ at repeated entries, where $D(\alpha)=0$,
+because $0^y=0$ for $y\ne0$. The library proves that the two descriptions agree
+(\decl{entropyPower_eq_exp} for simple $\alpha$, \decl{entropyPower_eq_zero_iff} for the
+boundary).
 
-The third statement is the case of the first with all multiplicities one: the $n-1$ roots of $p'$
-are then strictly between consecutive roots of $p$, hence distinct. The plan had been to prove it
-through the strict version of Rolle in Mathlib (\lean{exists_deriv_eq_zero} on each interval
-$(\alpha_i,\alpha_{i+1})$). In the end it is a two-line consequence of the multiplicity lemma of
-\cref{ssec:poly-mult}: a root $t$ of $p'$ is either a root of $p$, where its multiplicity in $p'$
-is $1-1=0$ (Mathlib's \lean{derivative_rootMultiplicity_of_root}), or not, where it is at most $1$
-by \lean{RealRooted.rootMultiplicity_derivative_le_one}. Both statements live in the same file,
-with the multiplicity lemma first.
+Below degree two the formulas degenerate differently. For $n\le1$ there is no pair of indices,
+so the score is $0$ and $D(\alpha)$ is an empty product, equal to $1$; the constants
+$4/(n(n-1)^2)$ and $2/(n(n-1))$ have denominator $0$ and are themselves $0$. Hence
+$\Fisher=0$, $1/\Fisher=0$, $\Ent=0$, and $\Npow=1^0=1$:
+\begin{leanexample}
+example (α : Fin 1 → ℝ) : fisherInfo α = 0 := fisherInfo_of_le_one le_rfl α
+example (α : Fin 1 → ℝ) : invFisher α = 0 := invFisher_of_le_one le_rfl α
+example (α : Fin 1 → ℝ) : entropyPower α = 1 := by simp [entropyPower, gapDisc]
+example : invFisher (fun _ : Fin 2 ↦ (0 : ℝ)) = 0 :=
+  invFisher_of_not_injective fun h ↦ absurd (h rfl : (0 : Fin 2) = 1) (by decide)
+\end{leanexample}
+The last line is the paper's convention at a repeated root: the vector $(0,0)$ has
+$1/\Fisher=0$.
 
-\begin{leannote}
-Inside a declaration named \lean{RealRooted.foo} the namespace \lean{RealRooted} is open, so once
-\lean{RealRooted.derivative} exists the bare name \lean{derivative} inside any later statement
-in the \lean{RealRooted} namespace refers to it, not to \lean{Polynomial.derivative}, and the
-statement fails to elaborate with a puzzling type error. The Lean file therefore writes
-\lean{Polynomial.derivative} in full; the listings above use the short name for readability.
-\end{leannote}
+\paragraph{Sorted roots.}
+The vector \lean{sortedRoots n p} lists the real roots of $p$ in increasing order and fills the
+remaining entries with $0$ (\cref{ssec:lean-sums}). For a real-rooted polynomial of degree $n$ it
+is the sorted root vector $\lambda(p)$; otherwise it need not even be sorted. The polynomial
+$(x-5)(x^2+1)$ has the single real root $5$:
+\begin{leanexample}
+open Polynomial in
+example : sortedRoots 3 ((X - C 5) * (X ^ 2 + 1)) = ![5, 0, 0] := by
+  have h : (X ^ 2 + 1 : ℝ[X]).roots = 0 :=
+    Multiset.eq_zero_of_forall_notMem fun x hx ↦ by
+      have := (mem_roots'.1 hx).2
+      simp at this
+      nlinarith
+  have hne : (X ^ 2 + 1 : ℝ[X]) ≠ 0 := fun h0 ↦ by simpa using congrArg (eval 0) h0
+  have hr : ((X - C 5) * (X ^ 2 + 1) : ℝ[X]).roots = {5} := by
+    rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero 5) hne), h, roots_X_sub_C, add_zero]
+  ext i
+  fin_cases i <;> simp [sortedRoots, hr]
+\end{leanexample}
+Every theorem of the library about \decl{sortedRoots} that uses the roots assumes, in one form
+or another, that the polynomial is real-rooted of degree $n$, like \decl{rootPoly_sortedRoots}
+in \cref{ssec:lean-theorems}. The root map $\Omega(\alpha,\beta)$ is the sorted root vector of
+$P_\alpha\ffc P_\beta$, which is real-rooted of degree $n$ for all $\alpha,\beta$ by Walsh's
+theorem, so the junk value of \decl{sortedRoots} never enters \decl{rootMap}.
+
+\paragraph{The Jacobian.}
+The Jacobian \decl{jacobian} is Mathlib's \lean{fderiv} of the root map, and is therefore the
+zero map at a point where the root map is not differentiable. Where the output
+$P_\alpha\ffc P_\beta$ has simple roots the root map is analytic, and \decl{jacobian} is its true
+derivative:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+/-- Paper eq. (22): at a pair with simple-rooted output, `J` is the derivative of `Ω`. -/
+theorem hasFDerivAt_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    HasFDerivAt (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (jacobian α β) (α, β) :=
+\end{leanexcerpt}
+The statements about $J$ carry this hypothesis, or a hypothesis implying it: by Fujie's
+theorem the output is simple as soon as one of the inputs is (\cref{cor:fujie-simple}), which
+is why \decl{jacobian_score} in \cref{ex:lean-reading} assumes only that $\alpha$ and $\beta$
+are simple.

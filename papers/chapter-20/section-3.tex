@@ -1,0 +1,53 @@
+\section{Newton--Puiseux without Puiseux series}\label{sec:hv-laurent-puiseux}
+
+The polynomial $Y^2-x$ has no root in $K[[x]]$, but after the substitution $x\mapsto x^2$ it
+becomes $Y^2-x^2=(Y-x)(Y+x)$. Newton's method of the polygon shows that this always happens:
+every monic polynomial with power series coefficients splits after a suitable substitution
+$x\mapsto x^e$, provided the coefficient field is algebraically closed of characteristic zero.
+Classically this is stated as the algebraic closedness of the field of Puiseux series
+\cite[Chapter~IV]{Wal50}; the library states it with the substitution $\iota_e$ of
+\cref{def:hv-laurent-expand}, on power series Mathlib's \lean{PowerSeries.expand}.
+
+\begin{theorem}[Newton--Puiseux]\label{thm:hv-puiseux}
+Let $K$ be an algebraically closed field of characteristic zero.
+\begin{enumerate}[label=(\alph*)]
+  \item A monic polynomial $f\in K[[x]][Y]$ of positive degree has a root in $K[[x]]$ after the
+    substitution $x\mapsto x^e$, for some $e\ge1$.
+  \item A monic polynomial $f\in K[[x]][Y]$ of degree $n$ satisfies
+    $f^{\iota_e}=\prod_{i=1}^n(Y-y_i)$ for some $e\ge1$ and $y_1,\dots,y_n\in K[[x]]$.
+  \item A monic polynomial $f\in K((x))[Y]$ splits into linear factors over $K((x))$ after the
+    substitution $x\mapsto x^e$, for some $e\ge1$.
+\end{enumerate}
+\end{theorem}
+
+Parts (a) and (b) are the following two statements, under the section variables
+$K$, \lean{[IsAlgClosed K]}, \lean{[CharZero K]} shown in the first line.
+\begin{leanexcerpt}{ToMathlib/RingTheory/PowerSeries/NewtonPuiseux.lean}
+variable {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
+-- ⋯
+theorem Monic.exists_isRoot_map_expand {f : K⟦X⟧[X]} (hf : f.Monic)
+    (hd : 0 < f.natDegree) :
+    ∃ (e : ℕ) (he : e ≠ 0) (y : K⟦X⟧),
+      (f.map (PowerSeries.expand (R := K) e he : K⟦X⟧ →+* K⟦X⟧)).IsRoot y :=
+-- ⋯
+theorem Monic.exists_map_expand_eq_prod {n : ℕ} {f : K⟦X⟧[X]} (hf : f.Monic)
+    (hfn : f.natDegree = n) :
+    ∃ (e : ℕ) (he : e ≠ 0) (y : Fin n → K⟦X⟧),
+      f.map (PowerSeries.expand (R := K) e he : K⟦X⟧ →+* K⟦X⟧)
+        = ∏ i, (X - C (y i)) := by
+\end{leanexcerpt}
+(the full names are \decl{Polynomial.Monic.exists_isRoot_map_expand} and
+\decl{Polynomial.Monic.exists_map_expand_eq_prod}). Part (c) is
+\decl{LaurentSeries.exists_splits_map_expand}; with the type of Laurent series spelled out, it
+reads:
+\begin{leanexample}
+open Polynomial in
+example {K : Type*} [Field K] [IsAlgClosed K] [CharZero K]
+    {f : (LaurentSeries K)[X]} (hf : f.Monic) :
+    ∃ (e : ℕ) (he : e ≠ 0), (f.map (LaurentSeries.expand K e he)).Splits :=
+  LaurentSeries.exists_splits_map_expand hf
+\end{leanexample}
+Its root form, \decl{LaurentSeries.exists_isRoot_map_expand}, follows from it at once.
+
+\input{chapter-20/section-3/subsection-1}
+\input{chapter-20/section-3/subsection-2}

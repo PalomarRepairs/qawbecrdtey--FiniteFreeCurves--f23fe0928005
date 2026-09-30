@@ -1,0 +1,73 @@
+\subsection{Divisors and fractional ideals}\label{ssec:ff-rr-ideals}
+
+\begin{background}{Fractional ideals and the class group}
+  Recall from \cref{ssec:hv-trace-dedekind}: for a Dedekind domain $B$ with fraction field $F$, a
+  \emph{fractional ideal} is a $B$-submodule of $F$ with a common denominator (for a Dedekind
+  domain, equivalently, a finitely generated one); for instance $xB$ for $x\in F^\times$, the
+  \emph{principal} fractional ideal $(x)$. Under multiplication the nonzero fractional ideals form
+  an abelian group, free on the nonzero primes: every one is uniquely
+  $\prod_{\mathfrak p}\mathfrak p^{n_{\mathfrak p}}$ with finitely many $n_{\mathfrak p}\neq0$; the
+  exponent $n_{\mathfrak p}$ is Mathlib's \decl{FractionalIdeal.count}. The \emph{class group}
+  $\Cl(B)$ is the quotient by the principal fractional ideals \cite[Chapter~I, §3]{Neu99}; in Lean
+  it is \decl{ClassGroup}, written multiplicatively, and \lean{ClassGroup.mk0} sends a nonzero
+  ideal to its class. It is trivial for a principal ideal domain, in particular for a field.
+\end{background}
+
+A divisor on $F/k$ and a fractional ideal of a chart are two ways of recording the same kind of
+data --- integer multiplicities at points --- and the dictionary between them is exact on the
+points of the chart. On the ideal side the library provides the inverse of the factorization.
+
+\begin{proposition}[Fractional ideals from exponents]\label{prop:ff-rr-ofDivisor}
+  For a finitely supported family $d$ of integers on the nonzero primes of $B$, put
+  $\mathcal I(d)=\prod_{\mathfrak p}\mathfrak p^{d(\mathfrak p)}$. Then $\mathcal I(d)$ has exponent
+  $d(\mathfrak p)$ at $\mathfrak p$, $\mathcal I(d+e)=\mathcal I(d)\mathcal I(e)$,
+  $\mathcal I(nd)=\mathcal I(d)^n$, and every nonzero fractional ideal is $\mathcal I(d)$ for exactly one
+  $d$.
+\end{proposition}
+
+In the library $\mathcal I$ is \decl{FractionalIdeal.ofDivisor}. All four statements reduce to Mathlib's computation of the exponents of a finite product
+(\decl{FractionalIdeal.count_ofDivisor}, \decl{FractionalIdeal.ofDivisor_add},
+\decl{FractionalIdeal.ofDivisor_nsmul}, \decl{FractionalIdeal.exists_ofDivisor_eq}, the last through
+\decl{FractionalIdeal.eq_of_forall_count_eq}: two nonzero fractional ideals with the same exponents
+are equal).
+
+Now let $B\subseteq F$ be a Dedekind $k$-subalgebra with fraction field $F$ --- a chart, for
+instance. Its nonzero primes are the places containing $B$ (\cref{thm:ff-rr-valuation-dedekind}), so
+a divisor $D$ of $F/k$ can be \emph{restricted} to $B$: $\operatorname{res}_B D$ keeps the
+coefficients $D(p)$ at the places $p\supseteq B$ and forgets the others
+(\decl{FunctionField.restrictDivisor}). The key identity is that orders and exponents agree.
+
+\begin{proposition}[Principal divisors restrict to principal ideals]\label{prop:ff-rr-restrict}
+  For $x\in F$ and a nonzero prime $\mathfrak p$ of $B$ with place $p$, the exponent of $\mathfrak
+  p$ in $(x)$ is $\ord_p(x)$. Consequently, for $x\neq0$,
+  $\mathcal I(\operatorname{res}_B\operatorname{div}x)=(x)$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/ClassGroup.lean}
+theorem count_spanSingleton (v : HeightOneSpectrum B) (x : F) :
+    count F v (spanSingleton (↥B)⁰ x) = (Place.ofHeightOneSpectrum (k := k) v).ord x := by
+-- ⋯
+theorem ofDivisor_restrictDivisor_divisor {x : F} (hx : x ≠ 0) :
+    ofDivisor F (restrictDivisor B (divisor k x)) = spanSingleton (↥B)⁰ x :=
+\end{leanexcerpt}
+
+\begin{proof}
+  Both sides are $0$ at $x=0$. Otherwise write $x=a/b$ with $a,b\in B$ nonzero. The exponent of
+  $\mathfrak p$ in $(x)=(a)(b)^{-1}$ is the difference of the multiplicities of $\mathfrak p$ in
+  $aB$ and $bB$ (Mathlib's \decl{FractionalIdeal.count_mul} and the library's
+  \decl{FractionalIdeal.count_coe_eq_multiplicity}), and so is $\ord_p(a)-\ord_p(b)=\ord_p(x)$ by
+  \cref{cor:ff-rr-ord-chart}. The second statement follows because both sides have the same
+  exponents everywhere.
+\end{proof}
+
+So restriction followed by $\mathcal I$ is a homomorphism $\Div(F)\to\{\text{fractional ideals of
+}B\}$ that is onto --- every prime of $B$ is a place --- and maps principal divisors to principal
+ideals; it therefore induces a surjection $\Pic(F/k)\to\Cl(B)$. The library does not package this
+surjection as a homomorphism; it uses the two propositions directly in the proof of
+\cref{thm:ff-rr-classgroup-chart}.
+
+Two facts about class groups finish the preparation. The classes of the nonzero primes generate
+$\Cl(B)$, and the $n$-th powers form a subgroup; so $\Cl(B)$ is $n$-divisible as soon as the class
+of every nonzero prime is an $n$-th power (\decl{ClassGroup.exists_pow_eq_of_forall_prime}). And a
+class $[I]$ is an $n$-th power as soon as $J^n=I\cdot(x)$ for some fractional ideal $J$ and some
+$x$ (\decl{ClassGroup.exists_pow_eq_mk0}).

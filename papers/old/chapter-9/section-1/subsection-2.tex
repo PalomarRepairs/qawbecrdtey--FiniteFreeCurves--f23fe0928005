@@ -1,0 +1,96 @@
+\subsection{Theorem 5.1: positivity of the one-sided Jacobian}\label{ssec:contr-thm51}
+
+\begin{theorem}[Paper Theorem 5.1]\label{thm:onesided-positive}
+Let $n\ge2$, $\alpha_1<\dots<\alpha_n$, and let $q=P_{\beta}$ be monic real-rooted of degree $n$
+and not a point mass. Then $\gamma=\Omega(\alpha,\beta)$ is simple, and the matrix
+$E=D_1\Omega(\alpha,\beta)$ is doubly stochastic with every entry strictly positive.
+\end{theorem}
+
+\begin{proof}
+Simplicity of $\gamma$ is \cref{cor:fujie-simple}. Row sums: moving all of $\alpha$ by $s\one$
+translates the output by $s\one$ (translation covariance), so $E\one=\one$. Column sums: the sum
+of the output roots is $\sum\alpha_i+\sum\beta_i$, so $\partial_{\alpha_j}\sum_i\gamma_i=1$.
+Nonnegativity of the entries is \cite[Lemma~3.4]{GVSS26} for simple $\beta$; the paper extends it
+to repeated $\beta$ by approximation. Strict positivity: if $E_{ij}=0$ then $b_j(\gamma_i)=0$, and
+since $r_{\alpha_j}(\gamma_i)=0$ also $a_j(\gamma_i)=0$; hence $\gamma_i$ is a root of every $r_t$.
+As $\gamma_i$ is a simple root of $b_j$, the choice $t=a_j'(\gamma_i)/b_j'(\gamma_i)$ makes
+$r_t'(\gamma_i)=0$, so $\gamma_i$ is a repeated root of $r_t$, contradicting simplicity of the
+pencil.
+\end{proof}
+
+\paragraph{On nonnegativity.} The one step of the proof that is not self-contained in the paper
+is $E_{ij}\ge0$. The book's first plan was to get it, together with the strict positivity,
+from interlacing: because $r_t=a_j-tb_j$ is real-rooted for \emph{every} real $t$ with
+$\deg a_j=n$ and $\deg b_j=n-1$, the roots of $a_j$ and $b_j$ interlace (one direction of the
+Hermite--Kakeya--Obreschkoff theorem), and the signs of $r'(\gamma_i)$ and of $b_j(\gamma_i)$ are
+then both $(-1)^{n-i}$. That plan was dropped: the classical proof of the interlacing statement
+follows the $n$ continuous, never-colliding root functions of the pencil as $t\to\pm\infty$, and
+it is elementary but not short.
+
+What is formalized instead is the \emph{Wronskian} criterion, which is the same classical fact in
+the form that needs no interlacing. Put
+\[
+  W=b_ja_j'-b_j'a_j .
+\]
+It is monic of degree $2n-2$, because in $b_ja_j'$ the leading coefficients contribute $n$ and in
+$b_j'a_j$ they contribute $n-1$. It has \emph{no real root}: at a point $x$ with $b_j(x)\ne0$ the
+member of the pencil through $x$, the one with $t=a_j(x)/b_j(x)$, satisfies $W(x)=b_j(x)r_t'(x)$
+and has a simple root at $x$; and at a root $x$ of $b_j$ one has $W(x)=-b_j'(x)a_j(x)$, where
+$b_j'(x)\ne0$ because $b_j$ is simple-rooted and $a_j(x)\ne0$ because otherwise the member with
+$t=a_j'(x)/b_j'(x)$ would have a double root at $x$. A monic real polynomial with no real root is
+positive everywhere, so $W>0$ on $\R$. Finally $a_j(\gamma_i)=\alpha_jb_j(\gamma_i)$, since
+$r_{\alpha_j}(\gamma_i)=0$, whence $W(\gamma_i)=b_j(\gamma_i)r'(\gamma_i)$ and
+\[
+  E_{ij}=\frac{b_j(\gamma_i)}{r'(\gamma_i)}=\frac{W(\gamma_i)}{r'(\gamma_i)^2}>0 .
+\]
+This makes nonnegativity and strict positivity a single statement, needs no limit and no
+approximation of $\beta$ by simple root vectors, and the whole of it lives in
+Milestone~\ms{ms:onerootpencil}.
+
+\begin{milestone}[label=ms:thm51]{Theorem 5.1}{FiniteFreeCurves/Contraction/Jacobian.lean}
+\begin{lstlisting}
+/-- The one-sided Jacobian `E = D₁Ω(α, β)` as a matrix. -/
+noncomputable def jacobianLeft (α β : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ jacobian α β (Pi.single j 1, 0) i
+
+/-- `E` is the matrix of the one-sided Jacobian, and it transports the score. -/
+theorem jacobianLeft_mulVec (α β u : Fin n → ℝ) :
+    jacobianLeft α β *ᵥ u = jacobian α β (u, 0)
+theorem jacobianLeft_mulVec_score (hα : Function.Injective α) (β : Fin n → ℝ) :
+    jacobianLeft α β *ᵥ score α = score (rootMap α β)
+
+/-- Row sums by translation covariance, column sums by Vieta. -/
+theorem sum_row_jacobianLeft (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (i : Fin n) :
+    ∑ j, jacobianLeft α β i j = 1
+theorem sum_col_jacobianLeft (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (j : Fin n) :
+    ∑ i, jacobianLeft α β i j = 1
+
+/-- Implicit differentiation along the one-root pencil. -/
+theorem jacobianLeft_eq_div (hα : Function.Injective α) (i j : Fin (n + 1)) :
+    jacobianLeft α β i j =
+      (pencilSlope (rootPoly β) α j).eval (rootMap α β i) /
+        (derivative (rootPoly α ⊞[n + 1] rootPoly β)).eval (rootMap α β i)
+
+/-- Paper Theorem 5.1. -/
+theorem jacobianLeft_pos (hα : Function.Injective α) (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b)
+    (i j : Fin n) : 0 < jacobianLeft α β i j
+theorem jacobianLeft_mem_doublyStochastic (hα : Function.Injective α)
+    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) : jacobianLeft α β ∈ doublyStochastic ℝ (Fin n)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:roots-smooth}, \ms{ms:transport}, \ms{ms:onerootpencil}.}\\
+\statusdone{\lean{jacobianLeft} and the seven theorems above in
+\file{FiniteFreeCurves/Contraction/Jacobian.lean}, unconditional (\lean{#print axioms} reports no
+\lean{sorryAx})}{records/20260921_020638}
+\end{milestone}
+
+Mathlib's \lean{doublyStochastic ℝ (Fin n)} is the submonoid of matrices with nonnegative entries
+and all row and column sums $1$ (\file{Analysis/Convex/DoublyStochasticMatrix.lean}); the
+membership statement packages exactly the paper's conclusion. ``Not a point mass'' is rendered as
+``$\beta$ is not constant'', \lean{¬ ∃ b, β = fun _ ↦ b}, which is what
+\lean{rootPoly_eq_pow_iff} turns into the form Milestone~\ms{ms:onerootpencil} uses. Two planned
+hypotheses are gone. \lean{StrictMono α} is only \lean{Function.Injective α}: the entries of $E$
+do not see the order of the input roots, and \lean{jacobianLeft_eq_div} is proved for a merely
+simple $\alpha$. And $n\ge2$ is not assumed: in degree $n\le1$ every root vector is constant, so
+the hypothesis on $\beta$ is already empty there, which is the new \file{ToMathlib/} lemma
+\lean{Fintype.two_le_card_of_not_const}. No statement of this chapter carries a hypothesis
+on $n$.

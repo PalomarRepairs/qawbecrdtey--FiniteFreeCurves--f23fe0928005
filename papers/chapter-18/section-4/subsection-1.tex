@@ -1,0 +1,62 @@
+\subsection{The Frobenius identity}\label{ssec:hv-reduction-frobenius}
+
+The control is an identity between the entries of a symmetric matrix and two coefficients of its
+characteristic polynomial.
+
+\begin{background}{Newton's identity in degree two}
+Let $\lambda_1,\dots,\lambda_n$ be the roots of a monic polynomial
+$\prod_i(t-\lambda_i)=t^n+c_{n-1}t^{n-1}+c_{n-2}t^{n-2}+\dots$. Expanding the product gives
+$c_{n-1}=-\sum_i\lambda_i$ and $c_{n-2}=\sum_{i<j}\lambda_i\lambda_j$ (Vieta). Since
+$(\sum_i\lambda_i)^2=\sum_i\lambda_i^2+2\sum_{i<j}\lambda_i\lambda_j$,
+\[
+  \sum_i\lambda_i^2=c_{n-1}^2-2c_{n-2}.
+\]
+This is the first of Newton's identities between power sums and elementary symmetric functions.
+In the library the two formulas for $c_{n-1}$ and $2c_{n-2}$ are \decl{coeff_rootPoly_succ} and
+\decl{two_mul_coeff_rootPoly}, about the polynomial $P_\lambda=\prod_i(x-\lambda_i)$ of
+\cref{def:poly-rootpoly}.
+\end{background}
+
+\begin{theorem}[Frobenius identity]\label{thm:hv-reduction-frobenius}
+Let $n\ge2$, and let $S$ be a Hermitian $n\times n$ matrix over $\R$ or $\C$ with characteristic
+polynomial $\sum_ic_it^i$. Then $\tr(S^2)=c_{n-1}^2-2c_{n-2}$. In particular, for a real symmetric
+$S$,
+\[
+  \sum_{i,j}S_{ij}^2=c_{n-1}^2-2c_{n-2}.
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/Degree.lean}
+theorem trace_mul_self_eq_charpoly_coeff {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} (hn : 2 ≤ n)
+    {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian) :
+    (S * S).trace = S.charpoly.coeff (n - 1) ^ 2 - 2 * S.charpoly.coeff (n - 2) := by
+-- ⋯
+theorem sum_sq_apply_eq_charpoly_coeff {n : ℕ} (hn : 2 ≤ n) {S : Matrix (Fin n) (Fin n) ℝ}
+    (hS : S.IsSymm) :
+    ∑ i, ∑ j, S i j ^ 2 = S.charpoly.coeff (n - 1) ^ 2 - 2 * S.charpoly.coeff (n - 2) := by
+\end{leanexcerpt}
+
+\decl{RCLike} is Mathlib's class of the two fields $\R$ and $\C$; the Hermitian form of the
+identity is stated once for both because the Hermitian chain of \cref{ch:hv-assembly} needs it
+over $\C$.
+
+\begin{proof}
+By the spectral theorem the eigenvalues $\lambda_i$ of $S$ are real and
+$\det(tI-S)=\prod_i(t-\lambda_i)$ (\decl{Matrix.IsHermitian.charpoly_eq}); the trace of $S^2$ is
+the sum of the eigenvalues of $S^2$, which are the $\lambda_i^2$
+(\decl{Matrix.IsHermitian.trace_pow_eq_sum_eigenvalues_pow}). Newton's identity finishes the
+first statement. For a real symmetric matrix,
+$\tr(S^2)=\sum_{i,j}S_{ij}S_{ji}=\sum_{i,j}S_{ij}^2$ (\decl{Matrix.IsSymm.trace_mul_self}).
+\end{proof}
+
+The left-hand side $\sum_{i,j}S_{ij}^2$ is the squared Frobenius norm of $S$, which explains the
+name. For the running example $M(x)=\bigl(\begin{smallmatrix}x&1\\1&-x\end{smallmatrix}\bigr)$,
+read at a real point $x=a$: the entries give $a^2+1+1+a^2=2a^2+2$, and the characteristic
+polynomial $t^2-a^2-1$ has $c_1=0$, $c_0=-a^2-1$, so $c_1^2-2c_0=2a^2+2$ as well.
+
+\paragraph{Why $n\ge2$.} In Lean the indices $n-1$ and $n-2$ are natural numbers, and natural
+subtraction truncates at $0$ (\cref{sec:lean-junk}). For $n=1$ both indices are $0$: with
+$S=(s)$ and $\mathrm{charpoly}\,S=t-s$ the right-hand side is $(-s)^2-2(-s)=s^2+2s$, while
+$\tr(S^2)=s^2$. For $n=0$ both indices are $0$ again, the characteristic polynomial is $1$, and
+the identity would read $0=1-2$. The hypothesis \lean{2 ≤ n} therefore cannot be dropped, and the
+small cases are handled separately below.

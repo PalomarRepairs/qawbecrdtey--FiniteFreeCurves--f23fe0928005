@@ -3,8 +3,8 @@
 - Each library root (`FiniteFreeCurves.lean`, `ToMathlib.lean`, each subproject's root) imports
   every module under it: a module not reachable from the root is not built. Do not recreate the
   template placeholder `FiniteFreeCurves/Basic.lean`.
-- `FiniteFreeCurves/` is organised by the paper's sections, following the book's file table
-  (Appendix A.1.3): `Polynomial/`, `Convolution/`, `Score/`, `Curve/`, `Equality/`,
+- `FiniteFreeCurves/` is organised by the paper's sections (the book's Appendix C lists the
+  modules): `Polynomial/`, `Convolution/`, `Score/`, `Curve/`, `Equality/`,
   `Contraction/`, `Tangent/`, `Geometry/`, `Outlook/`. One paper concept per file, small files.
 - Every declaration that is a numbered statement of the paper names it in its docstring
   (`/-- Paper Lemma 3.4: common collapse time. -/`).
@@ -23,8 +23,9 @@
 - **Search Mathlib before adding a lemma or definition**; if Mathlib has it, use it and do not
   restate (reviews have deleted several restatements).
 - **A rename or move of a `ToMathlib/` module** visits: `ToMathlib.lean`, every consumer's
-  import, the Appendix A.1.3 table, the chapter-2 census of the book, the census rule file, and the
-  `paths:` header of any `.claude/rules/` file naming the module (a stale one silently stops
-  loading), and the records that name the old path.
+  import, the book (rerun `papers/tools/gen-library-tables.py`; fix the `leanexcerpt`/`\file`
+  paths `make` reports), the census rule file, and the `paths:` header of any `.claude/rules/`
+  file naming the module (a stale one silently stops loading), and the records that name the
+  old path.
 - `sorry` only as an explicit, documented stub for a planned milestone; list every open `sorry` in
   the session record. There are none now.

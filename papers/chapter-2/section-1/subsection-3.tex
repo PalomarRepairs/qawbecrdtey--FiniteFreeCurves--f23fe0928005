@@ -1,67 +1,76 @@
-\subsection{Real-rooted and simple}\label{ssec:poly-realrooted}
+\subsection{The logical vocabulary}\label{ssec:lean-logic}
 
-A real polynomial of degree $n$ is real-rooted if it has $n$ real roots counted with multiplicity.
-Mathlib's word for ``is a product of linear factors over the ground field'' is \lean{Splits}; at
-the pinned version it is defined as membership in the multiplicative closure of the constants and
-the linear polynomials,
-\begin{lstlisting}
-def Polynomial.Splits (f : R[X]) : Prop :=
-  f ∈ Submonoid.closure ({C a | a : R} ∪ {X + C a | a : R})
-\end{lstlisting}
-and the characterization we actually use is
-\begin{lstlisting}
-theorem Polynomial.splits_iff_card_roots : f.Splits ↔ f.roots.card = f.natDegree
-\end{lstlisting}
+The logical connectives of Lean are the familiar ones, and \cref{tab:lean-logic} lists them with
+the few named predicates on functions that occur throughout the book.
 
-\begin{definition}[real-rooted, simple]\label{def:realrooted}
-A polynomial \lean{p : ℝ[X]} is \emph{real-rooted} if \lean{p.Splits}. It is
-\emph{simple-rooted} if in addition its multiset of roots has no repetition,
-\lean{p.roots.Nodup}.
-\end{definition}
+\begin{longtable}{@{}p{4.2cm}p{11.1cm}@{}}
+\caption{Logical notation in Lean statements.}\label{tab:lean-logic}\\
+\toprule
+Lean & Reading \\
+\midrule
+\endfirsthead
+\toprule
+Lean & Reading \\
+\midrule
+\endhead
+\lean{P → Q} & if $P$ then $Q$ \\
+\lean{P ↔ Q} & $P$ if and only if $Q$; for a proof \lean{h} of it, \lean{h.1} and \lean{h.2}
+  (also \lean{h.mp}, \lean{h.mpr}) are the two implications \\
+\lean{P ∧ Q}, \lean{P ∨ Q}, \lean{¬ P} & $P$ and $Q$; $P$ or $Q$; not $P$ \\
+\lean{∀ x, P x}, \lean{∀ x : A, P x} & for every $x$ (of type $A$), $P(x)$ \\
+\lean{∃ x, P x}, \lean{∃ a b c : ℝ, P} & there is an $x$ with $P(x)$; there are real $a,b,c$
+  with $P$ \\
+\lean{a = b}, \lean{a ≠ b} & equality and its negation; both sides have the same type \\
+\lean{x ∈ S} & $x$ is an element of the set (or subspace, finite set, multiset) $S$ \\
+\lean{Function.Injective f} & $f(x)=f(y)$ implies $x=y$; for a vector
+  \lean{α : Fin n → ℝ}: the entries of $\alpha$ are pairwise distinct \\
+\lean{Monotone f}, \lean{StrictMono f} & $x\le y\Rightarrow f(x)\le f(y)$; $x<y\Rightarrow
+  f(x)<f(y)$; for a vector: nondecreasing (also called increasing), strictly increasing
+  entries \\
+\bottomrule
+\end{longtable}
 
-\begin{milestone}[label=ms:realrooted]{Real-rooted and simple-rooted polynomials}{FiniteFreeCurves/Polynomial/RealRooted.lean}
-\begin{lstlisting}
-/-- A real polynomial is real-rooted when it splits over `ℝ`. -/
-abbrev RealRooted (p : ℝ[X]) : Prop := p.Splits
+The predicate \lean{Function.Injective α} deserves a comment, because the library uses it
+wherever the paper says that a root vector has \emph{simple} (pairwise distinct) entries. For a
+vector $\alpha\in\R^n$, injectivity of $i\mapsto\alpha_i$ says exactly that $\alpha_i=\alpha_j$ only
+for $i=j$. It is tied to the polynomial by
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+/-- `P_α` is simple-rooted iff the coordinates of `α` are pairwise distinct. -/
+theorem simpleRooted_rootPoly_iff (α : Fin n → ℝ) :
+    SimpleRooted (rootPoly α) ↔ Function.Injective α :=
+\end{leanexcerpt}
+and, for a sorted root vector, by
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem strictMono_sortedRoots_iff {p : ℝ[X]} (hn : p.natDegree = n) (hr : RealRooted p) :
+    StrictMono (sortedRoots n p) ↔ p.roots.Nodup := by
+\end{leanexcerpt}
+which reads: for a real-rooted $p$ of degree $n$, the sorted roots
+$\lambda_1(p)\le\dots\le\lambda_n(p)$ increase strictly if and only if $p$ has no repeated root.
 
-/-- Real-rooted with pairwise distinct roots. -/
-structure SimpleRooted (p : ℝ[X]) : Prop where
-  realRooted : RealRooted p
-  nodup : p.roots.Nodup
+An existential statement reads as it is written. Two root vectors with the same polynomial differ
+by a permutation of their entries:
+\begin{leanexcerpt}{FiniteFreeCurves/Polynomial/RootVector.lean}
+theorem exists_comp_perm_of_rootPoly_eq {ρ σ : Fin n → ℝ} (h : rootPoly ρ = rootPoly σ) :
+    ∃ π : Equiv.Perm (Fin n), ρ = σ ∘ π := by
+\end{leanexcerpt}
+Here \lean{Equiv.Perm (Fin n)} is the type of permutations of the index set and \lean{σ ∘ π} is
+the composite, the vector with entries $\sigma_{\pi(i)}$: if $P_\rho=P_\sigma$ then
+$\rho_i=\sigma_{\pi(i)}$ for some permutation $\pi$ and all $i$.
 
-theorem RealRooted.of_mul_left {p q : ℝ[X]} (h : RealRooted (p * q)) (hq : q ≠ 0) :
-    RealRooted p
-theorem RealRooted.of_mul_right {p q : ℝ[X]} (h : RealRooted (p * q)) (hp : p ≠ 0) :
-    RealRooted q
-theorem card_roots_toFinset_eq_natDegree {p : ℝ[X]} (hp : RealRooted p)
-    (h : ∀ β, p.rootMultiplicity β ≤ 1) : p.roots.toFinset.card = p.natDegree
-\end{lstlisting}
-\deps{Mathlib only.}\\
-\statusdone{\lean{RealRooted}, \lean{SimpleRooted}, \lean{RealRooted.of_mul_left},
-\lean{RealRooted.of_mul_right}. The root count, products and divisors are taken straight from
-Mathlib (\lean{Polynomial.splits_iff_card_roots}, \lean{Polynomial.Splits.natDegree_eq_card_roots},
-\lean{Polynomial.Splits.mul}, \lean{Polynomial.Splits.prod}, \lean{Polynomial.Splits.of_dvd}) and
-are not restated. \lean{card_roots_toFinset_eq_natDegree} --- a real-rooted polynomial with only
-simple roots has as many distinct roots as its degree --- was proved inside \file{Fujie/Span.lean}
-and moved here in \file{records/20260917_053415}, being a fact about real-rooted polynomials and
-not about Fujie's descent}{records/20260914_030224}
-\end{milestone}
-
-\begin{leannote}
-\lean{abbrev} rather than \lean{def} makes \lean{RealRooted p} unfold to \lean{p.Splits}
-automatically, so every Mathlib lemma about \lean{Splits} applies without a conversion step, and
-the project uses them directly instead of renaming them. The predicate is nonetheless named,
-because ``real-rooted'' is the word used on every page of the paper and the docstrings should read
-like the paper. The zero polynomial splits vacuously and has no roots; the project always pairs
-\lean{RealRooted} with \lean{Monic}, which excludes it.
-
-One caveat comes with the \lean{abbrev}. Unification sees through it, so \lean{exact},
-\lean{apply} and \lean{refine} accept a \lean{Splits} lemma where a \lean{RealRooted} goal is
-expected; but \lean{rw} matches syntactically and does \emph{not}, so
-\lean{rw [Polynomial.splits_iff_card_roots]} fails on a goal displayed as \lean{RealRooted p}.
-Write \lean{refine Polynomial.splits_iff_card_roots.2 ?_} instead. The two lemmas kept in the box
-are the ones Mathlib does not have in this form: Mathlib's \lean{Polynomial.splits_mul'} states
-the two-sided iff \lean{(p * q).Splits ↔ (p.Splits ∨ q = 0) ∧ (q.Splits ∨ p = 0)}, from which each
-of them is one \lean{Or.resolve_right}. Neither nonvanishing hypothesis can be dropped: \lean{p * 0}
-is the zero polynomial, which splits whatever \lean{p} is.
-\end{leannote}
+A last example combines everything. The Helton--Vinnikov theorem (\cref{thm:hv}) is stated in
+the library as
+\begin{leanexcerpt}{HeltonVinnikov/Statement.lean}
+theorem heltonVinnikov {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h := by
+\end{leanexcerpt}
+The objects are a degree \lean{n} and a family \lean{h} which assigns to each pair of reals
+$(y,t)$ a real polynomial \lean{h y t} in one variable $x$: this is how the library encodes a
+ternary form $h(x,y,t)$ (\cref{def:curve-ternary}). The hypotheses are that \lean{h} is a
+ternary form of degree $n$, monic in $x$ (\lean{hform}), and that for all $y,t$ the polynomial
+$x\mapsto h(x,y,t)$ is real-rooted (\lean{hhyp}), which is hyperbolicity in the direction
+$(1,0,0)$. The conclusion: there exist real $n\times n$ matrices $A$ and $B$, both symmetric,
+such that $h(x,y,t)=\det(xI-yA-tB)$ for all $x,y,t$ --- the last being the meaning of
+\lean{Represents A B h} (\cref{def:curve-represents}). This is the form in which the paper
+quotes the theorem from the literature \cite{HV07,LPR05}; the work of reading it lies in
+checking the three definitions it uses, which is what the later chapters do.

@@ -1,0 +1,140 @@
+\subsection{Adeles and the index of speciality}\label{ssec:ff-rr-speciality}
+
+An element of $L(D)$ is a single function satisfying local conditions at all places at once. An
+\emph{adele} is what one gets by dropping the requirement that the local data come from one
+function: an independent choice of a function at every place, subject only to being regular
+almost everywhere.
+
+\begin{definition}[Adeles]\label{def:ff-rr-adeles}
+  The \term{adele space} $\mathbb A_F$ is the set of families $\alpha=(\alpha_p)_p$ of elements
+  of $F$, indexed by the places, with $\alpha_p\in\mathcal O_p$ for all but finitely many $p$. It
+  is a ring under componentwise operations, and $F$ embeds in it diagonally: $x\mapsto(x)_p$ is an
+  adele by \cref{prop:ff-rr-finite-support}; these are the \term{principal adeles}. For a divisor
+  $D$,
+  \[
+    \mathbb A_F(D)=\{\alpha\in\mathbb A_F : \alpha_p=0\ \text{or}\ \ord_p(\alpha_p)\ge-D(p)\ \text{for every }p\},
+  \]
+  and the \term{index of speciality} of $D$ is
+  \[
+    i(D)=\dim_k\,\mathbb A_F\big/\bigl(\mathbb A_F(D)+F\bigr).
+  \]
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Adele.lean}
+def adeleSpace : Subalgebra F (∀ _ : Place k F, F) where
+  carrier := {α | ∀ᶠ p : Place k F in Filter.cofinite, α p ∈ p}
+-- ⋯
+def adeleSubspace (D : Divisor k F) : Submodule k ↥(adeleSpace k F) :=
+  ⨅ p : Place k F, (p.poleSpace (D p)).comap (coordMap p)
+\end{leanexcerpt}
+The adeles of \decl{FunctionField.adeleSpace} are a subalgebra of the product $\prod_pF$; ``for all
+but finitely many $p$'' is Mathlib's filter \lean{Filter.cofinite}. The subspace
+\decl{FunctionField.adeleSubspace} is the intersection over all places of the conditions
+``the $p$-component lies in \lean{p.poleSpace (D p)}'', where
+\decl{FunctionField.Place.poleSpace} is the space of functions with a pole of order at most
+$D(p)$ at $p$ (and $0$). The sum $\mathbb A_F(D)+F$ is \decl{FunctionField.adeleSubspaceSup} and
+$i(D)$ is \decl{FunctionField.speciality}; the latter is the \lean{finrank} of a quotient module,
+so like $\ell$ it reads $0$ until finiteness is proved.
+
+These are Weil's \emph{repartitions}, the adeles of \cite[Section~1.5]{Sti09}: no completion is
+taken and no topology is used. (Mathlib's adele ring of a Dedekind domain is a different object,
+built from completions at the primes of one ring, and is not used.) Three facts are immediate:
+a principal adele $x$ lies in $\mathbb A_F(D)$ exactly when $x\in L(D)$
+(\decl{FunctionField.diagMap_mem_adeleSubspace_iff}); every adele lies in some $\mathbb A_F(D)$,
+since it has finitely many poles (\decl{FunctionField.exists_mem_adeleSubspace}); and
+$\mathbb A_F(D)$ grows with $D$.
+
+The index of speciality is computed exactly as $\ell$ was: one place at a time, with the residue
+map. The linear algebra needed is a first isomorphism theorem for \emph{two} maps out of one
+module.
+
+\begin{lemma}[Comparing two maps]\label{lem:ff-rr-two-maps}
+  Let $f\colon M\to N$ and $h\colon M\to P$ be linear maps with $f$ surjective and
+  $\ker f\subseteq\ker h$. Then $\operatorname{im}h\cong N/f(\ker h)$.
+\end{lemma}
+
+\begin{proof}
+  Since $\ker f\subseteq\ker h$, the map $h$ factors as $h=\bar h\circ f$ for a linear
+  $\bar h\colon N\to P$, and $\operatorname{im}h=\operatorname{im}\bar h$ because $f$ is onto. Now
+  $\bar h(f(m))=0$ iff $m\in\ker h$, so $\ker\bar h=f(\ker h)$, and $\operatorname{im}\bar h\cong
+  N/\ker\bar h$.
+\end{proof}
+
+In the library this is \decl{LinearMap.rangeEquivQuotientMapKer}, in
+\file{ToMathlib/LinearAlgebra/Isomorphisms.lean}.
+
+\begin{proposition}[One step]\label{prop:ff-rr-adele-step}
+  For a divisor $D$ and a place $p$, the image of $\mathbb A_F(D+[p])$ in
+  $\mathbb A_F/(\mathbb A_F(D)+F)$ has dimension $\deg p-\bigl(\ell(D+[p])-\ell(D)\bigr)$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Adele.lean}
+theorem finrank_range_adeleStepMap (D : Divisor k F) (p : Place k F) :
+    FiniteDimensional k ↥(LinearMap.range (adeleStepMap D p)) ∧
+      (finrank k ↥(LinearMap.range (adeleStepMap D p)) : ℤ)
+        = p.degree - (riemannRochDim k (D + Finsupp.single p 1) - riemannRochDim k D) := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Consider two maps out of $M=\mathbb A_F(D+[p])$. The first, $f\colon M\to\kappa(p)$, is the residue
+  map of \cref{prop:ff-rr-add-place} applied to the $p$-component, $\alpha\mapsto u\alpha_p\bmod
+  \mathfrak m_p$ with $\ord_p(u)=D(p)+1$ (\decl{FunctionField.adeleResidueMap}). It is surjective ---
+  the $p$-component of an adele can be chosen freely --- and its kernel is $\mathbb A_F(D)$. The second,
+  $h$, is the passage to the quotient $\mathbb A_F/(\mathbb A_F(D)+F)$
+  (\decl{FunctionField.adeleStepMap}); its image is the space in question. Clearly $\ker f=\mathbb
+  A_F(D)\subseteq\ker h$.
+
+  The kernel of $h$ is $\mathbb A_F(D)$ plus the principal adeles of $L(D+[p])$: if $\alpha=\beta+x$
+  with $\beta\in\mathbb A_F(D)$ and $x\in F$, then $x=\alpha-\beta\in\mathbb A_F(D+[p])$, so $x\in
+  L(D+[p])$. Hence $f(\ker h)$ is the image of $L(D+[p])$ under the residue map, which has
+  dimension $\ell(D+[p])-\ell(D)$ by the proof of \cref{prop:ff-rr-add-place}
+  (\decl{FunctionField.map_adeleResidueMap_ker_adeleStepMap}). By \cref{lem:ff-rr-two-maps} the image
+  of $h$ is $\kappa(p)/f(\ker h)$, of dimension $\deg p-(\ell(D+[p])-\ell(D))$.
+\end{proof}
+
+Since $\mathbb A_F/(\mathbb A_F(D)+F)$ surjects onto $\mathbb A_F/(\mathbb A_F(D+[p])+F)$ with
+kernel the image just computed, the proposition says
+\[
+  i(D)=i(D+[p])+\deg p-\ell(D+[p])+\ell(D),
+\]
+that is, $i(D)+\deg D-\ell(D)=i(D+[p])+\deg(D+[p])-\ell(D+[p])$, whenever the dimensions are
+finite: the quantity $i+\deg-\ell$ does not change when a place is
+added. It remains to find divisors where $i$ is known.
+
+\begin{theorem}[The index of speciality]\label{thm:ff-rr-speciality}
+  Every $i(D)$ is finite, and
+  \[
+    i(D)=\ell(D)-\deg D-1+g .
+  \]
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Adele.lean}
+theorem speciality_eq (D : Divisor k F) :
+    (speciality k F D : ℤ) = riemannRochDim k D - Divisor.deg D - 1 + genus k F := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Let $D_0$ attain the genus, $\deg D_0-\ell(D_0)=g-1$. For every $E\ge D_0$, $\deg E-\ell(E)$ is
+  $\ge g-1$ by monotonicity and $\le g-1$ by the definition of $g$, so it equals $g-1$; hence each
+  step $E\to E+[p]$ above $D_0$ has $\ell(E+[p])-\ell(E)=\deg p$, and by \cref{prop:ff-rr-adele-step}
+  it does not enlarge $\mathbb A_F(E)+F$. Every adele lies in some $\mathbb A_F(E)$, and
+  $E\sqcup D_0\ge D_0$ is reached from $D_0$ one place at a time, so
+  $\mathbb A_F(D_0)+F=\mathbb A_F$ (\decl{FunctionField.adeleSubspaceSup_eq_top}), and the same holds for
+  every $D'\ge D_0$.
+
+  Given $D$, put $D'=D\sqcup D_0$. Then $i(D')=0$ and $\deg D'-\ell(D')=g-1$. Descending from $D'$
+  to $D$ one place at a time, the quotient stays finite-dimensional and $i+\deg-\ell$ stays
+  constant, so $i(D)+\deg D-\ell(D)=g-1$.
+\end{proof}
+
+In particular $i(D)\ge0$ is Riemann's inequality again, and $i(D)=0$ exactly when
+$\ell(D)=\deg D+1-g$. A divisor with $i(D)>0$ is called \term{special}.
+
+\begin{example}[Speciality on the projective line]\label{ex:ff-rr-speciality}
+  In $k(x)$, with $g=0$ and $\ell(D)=\deg D+1$ for $\deg D\ge-1$ (\cref{ex:ff-rr-genus}), the
+  theorem gives $i(D)=0$ for $\deg D\ge-1$, and $i(D)=-\deg D-1$ for $\deg D\le-2$; for instance
+  $i(-2[p_\infty])=1$. In classical language, $i(0)=0$, that is $\mathbb A_F(0)+F=\mathbb A_F$, is
+  the theorem on partial fractions: given finitely many places, $p_\infty$ allowed, and a principal
+  part at each (a polar part of a Laurent expansion there), some rational function has exactly
+  these principal parts and no other poles; it is unique up to $L(0)=k$.
+\end{example}

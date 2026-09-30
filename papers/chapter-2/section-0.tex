@@ -1,0 +1,45 @@
+% Chapter 2 overview: Reading Lean and Mathlib.
+
+Every chapter of this book quotes the Lean library: a definition before it is used, a theorem
+next to its mathematical statement, the hypotheses of a result where they differ from the
+paper's. This chapter teaches the reader to read those quotations. It assumes no knowledge of
+Lean and does not teach how to \emph{write} proofs; its aim is narrower and, for this book, more
+useful: after it, a reader should be able to take any statement quoted in the later chapters,
+say in words what it asserts, and judge whether it is the statement of the paper.
+
+Lean~4 \cite{Lean4} is a functional programming language whose type system is expressive enough
+to state mathematical theorems, together with a small program, the \emph{kernel}, that checks
+proofs of those statements. Mathlib \cite{mathlib20} is the community library of mathematics
+written in Lean: real numbers, polynomials, matrices, derivatives, limits and a great deal more,
+each with its definitions and the theorems about them. The formalization described in this book
+is a Lean library built on Mathlib; when we say that a theorem is \emph{formalized}, we mean that
+its statement is written in Lean in terms of definitions made from Mathlib's, and that Lean's
+kernel has accepted a proof of it.
+
+The chapter has five sections.
+\begin{itemize}
+  \item \Cref{sec:lean-statements} explains how a Lean statement is built: types and terms,
+    propositions as types, a theorem as a function from its hypotheses to its conclusion, the
+    three kinds of arguments, the logical symbols, and the naming conventions (namespaces, dot
+    notation, section variables) that let a quoted statement mention names bound elsewhere.
+  \item \Cref{sec:lean-objects} goes through the objects this book works with, as Mathlib and
+    the library write them: numbers and the coercions between them, root vectors
+    \lean{Fin n → ℝ}, finite sums and means, multisets of roots, polynomials, matrices,
+    derivatives, limits and filters, and the typeclass arguments such as \lean{[Field K]} that
+    make a statement hold over a general field.
+  \item \Cref{sec:lean-junk} is about a feature of Lean that surprises every newcomer: all
+    functions are total, so $1/0$, $\log 0$ and $2-3$ in $\N$ have values. We list the
+    conventions of Mathlib and those of the library (what \decl{invFisher},
+    \decl{entropyPower} and \decl{sortedRoots} do where the paper's formulas make no sense),
+    and explain how the statements of the library stay faithful in spite of them.
+  \item \Cref{sec:lean-layout} describes how the formalization is organized: the five Lean
+    libraries of the repository, the rules that govern them, and the files in which the three
+    external theorems of the paper are stated.
+  \item \Cref{sec:lean-trust} says what the formalization certifies and how a reader can check
+    it: the build, the absence of \lean{sorry}, the three axioms of Lean's logic, the Comparator
+    check of the sixteen headline theorems, the machine-readable self-report
+    \file{formalization.yaml}, and --- as important as all of these --- what no machine can
+    certify, namely that the definitions mean what the paper means.
+\end{itemize}
+The reader who wants to learn to write Lean should turn to \emph{Mathematics in Lean}
+\cite{MIL}; nothing in this book depends on it.

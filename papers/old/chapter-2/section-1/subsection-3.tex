@@ -1,0 +1,67 @@
+\subsection{Real-rooted and simple}\label{ssec:poly-realrooted}
+
+A real polynomial of degree $n$ is real-rooted if it has $n$ real roots counted with multiplicity.
+Mathlib's word for ``is a product of linear factors over the ground field'' is \lean{Splits}; at
+the pinned version it is defined as membership in the multiplicative closure of the constants and
+the linear polynomials,
+\begin{lstlisting}
+def Polynomial.Splits (f : R[X]) : Prop :=
+  f ∈ Submonoid.closure ({C a | a : R} ∪ {X + C a | a : R})
+\end{lstlisting}
+and the characterization we actually use is
+\begin{lstlisting}
+theorem Polynomial.splits_iff_card_roots : f.Splits ↔ f.roots.card = f.natDegree
+\end{lstlisting}
+
+\begin{definition}[real-rooted, simple]\label{def:realrooted}
+A polynomial \lean{p : ℝ[X]} is \emph{real-rooted} if \lean{p.Splits}. It is
+\emph{simple-rooted} if in addition its multiset of roots has no repetition,
+\lean{p.roots.Nodup}.
+\end{definition}
+
+\begin{milestone}[label=ms:realrooted]{Real-rooted and simple-rooted polynomials}{FiniteFreeCurves/Polynomial/RealRooted.lean}
+\begin{lstlisting}
+/-- A real polynomial is real-rooted when it splits over `ℝ`. -/
+abbrev RealRooted (p : ℝ[X]) : Prop := p.Splits
+
+/-- Real-rooted with pairwise distinct roots. -/
+structure SimpleRooted (p : ℝ[X]) : Prop where
+  realRooted : RealRooted p
+  nodup : p.roots.Nodup
+
+theorem RealRooted.of_mul_left {p q : ℝ[X]} (h : RealRooted (p * q)) (hq : q ≠ 0) :
+    RealRooted p
+theorem RealRooted.of_mul_right {p q : ℝ[X]} (h : RealRooted (p * q)) (hp : p ≠ 0) :
+    RealRooted q
+theorem card_roots_toFinset_eq_natDegree {p : ℝ[X]} (hp : RealRooted p)
+    (h : ∀ β, p.rootMultiplicity β ≤ 1) : p.roots.toFinset.card = p.natDegree
+\end{lstlisting}
+\deps{Mathlib only.}\\
+\statusdone{\lean{RealRooted}, \lean{SimpleRooted}, \lean{RealRooted.of_mul_left},
+\lean{RealRooted.of_mul_right}. The root count, products and divisors are taken straight from
+Mathlib (\lean{Polynomial.splits_iff_card_roots}, \lean{Polynomial.Splits.natDegree_eq_card_roots},
+\lean{Polynomial.Splits.mul}, \lean{Polynomial.Splits.prod}, \lean{Polynomial.Splits.of_dvd}) and
+are not restated. \lean{card_roots_toFinset_eq_natDegree} --- a real-rooted polynomial with only
+simple roots has as many distinct roots as its degree --- was proved inside \file{Fujie/Span.lean}
+and moved here in \file{records/20260917_053415}, being a fact about real-rooted polynomials and
+not about Fujie's descent}{records/20260914_030224}
+\end{milestone}
+
+\begin{leannote}
+\lean{abbrev} rather than \lean{def} makes \lean{RealRooted p} unfold to \lean{p.Splits}
+automatically, so every Mathlib lemma about \lean{Splits} applies without a conversion step, and
+the project uses them directly instead of renaming them. The predicate is nonetheless named,
+because ``real-rooted'' is the word used on every page of the paper and the docstrings should read
+like the paper. The zero polynomial splits vacuously and has no roots; the project always pairs
+\lean{RealRooted} with \lean{Monic}, which excludes it.
+
+One caveat comes with the \lean{abbrev}. Unification sees through it, so \lean{exact},
+\lean{apply} and \lean{refine} accept a \lean{Splits} lemma where a \lean{RealRooted} goal is
+expected; but \lean{rw} matches syntactically and does \emph{not}, so
+\lean{rw [Polynomial.splits_iff_card_roots]} fails on a goal displayed as \lean{RealRooted p}.
+Write \lean{refine Polynomial.splits_iff_card_roots.2 ?_} instead. The two lemmas kept in the box
+are the ones Mathlib does not have in this form: Mathlib's \lean{Polynomial.splits_mul'} states
+the two-sided iff \lean{(p * q).Splits ↔ (p.Splits ∨ q = 0) ∧ (q.Splits ∨ p = 0)}, from which each
+of them is one \lean{Or.resolve_right}. Neither nonvanishing hypothesis can be dropped: \lean{p * 0}
+is the zero polynomial, which splits whatever \lean{p} is.
+\end{leannote}

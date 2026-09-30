@@ -14,7 +14,7 @@ import Mathlib.Tactic.LinearCombination
 # The differential symbol, associativity, and the frozen operator
 
 To a polynomial `p` of degree `≤ n` the paper's Appendix A attaches the *differential symbol*
-(paper eq. (108), book §3.1.3)
+(paper eq. (108); book, ch. 4)
 
   `𝒟_p(z) = ∑ₖ p.coeff (n - k) / (n)ₖ · zᵏ`,  `(n)ₖ = n (n-1) ⋯ (n-k+1)`,
 

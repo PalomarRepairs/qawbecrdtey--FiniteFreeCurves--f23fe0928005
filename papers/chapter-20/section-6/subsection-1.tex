@@ -1,0 +1,87 @@
+\subsection{Positivity passes from the real points to \texorpdfstring{$\R((x))$}{R((x))}}\label{ssec:hv-laurent-positivity}
+
+Let $f\in\R[x][t]$ be monic of degree $n$ in $t$. The algebra $\R[x][t]/(f)$ is free over $\R[x]$
+with basis $1,\bar t,\dots,\bar t^{\,n-1}$, so it has a trace $\Tr\colon\R[x][t]/(f)\to\R[x]$ and a
+trace form $(g,h)\mapsto\Tr(gh)$ with values in $\R[x]$. Evaluating at a real point $a$ commutes
+with the trace (\decl{AdjoinRoot.map_trace_mk}), so the value at $a$ is the trace form of the
+fiber $\R[t]/(f(a,t))$. By \cref{thm:hv-sylvester} $f$ is a real-rooted family exactly when
+\begin{equation}\label{eq:hv-laurent-pos}
+  \Tr\bigl(\bar g^{\,2}\bigr)(a)\ge0\qquad\text{for all }a\in\R\text{ and all }g\in\R[x][t],
+\end{equation}
+which is \decl{realRootedFamily_iff_eval_trace_nonneg}. The same polynomial $f$ defines an algebra
+$\R((x))[t]/(f)$ over the field $\R((x))$, with trace form valued in $\R((x))$. We show that
+\eqref{eq:hv-laurent-pos} makes this form positive semidefinite for the lexicographic order.
+
+The first step is a statement about a single real polynomial, and it is where the order of
+$\R((x))$ meets the values of polynomials, as announced in \cref{ex:hv-laurent-infinitesimal}.
+
+\begin{lemma}\label{lem:hv-laurent-lowest}
+If $p\in\R[x]$ satisfies $p(a)\ge0$ for all $a\in\R$ and its coefficients below $x^k$ vanish, then
+its coefficient of $x^k$ is nonnegative.
+\end{lemma}
+\begin{leanexcerpt}{ToMathlib/Analysis/Polynomial/Order.lean}
+theorem coeff_nonneg_of_forall_eval_nonneg {p : ℝ[X]} (hp : ∀ a : ℝ, 0 ≤ p.eval a)
+    {k : ℕ} (hk : ∀ j < k, p.coeff j = 0) : 0 ≤ p.coeff k := by
+\end{leanexcerpt}
+\begin{proof}
+Write $p=x^kq$. For $a>0$ we have $q(a)=p(a)/a^k\ge0$, and $q(a)\to q(0)=p_k$ as $a\to0^+$ by
+continuity; so $p_k\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:hv-laurent-approx}
+Let $q\in\R[[x]]$. Suppose that for every $M$ there is a polynomial $p\in\R[x]$, nonnegative at
+every real point, with $q\equiv p$ modulo $x^M$. Then $q\ge0$ in $\R((x))$.
+\end{lemma}
+\begin{leanexcerpt}{ToMathlib/RingTheory/LaurentSeries/Positivity.lean}
+theorem nonneg_toLex_ofPowerSeries {q : ℝ⟦X⟧}
+    (h : ∀ M : ℕ, ∃ p : ℝ[X], (∀ a : ℝ, 0 ≤ p.eval a) ∧
+      PowerSeries.X ^ M ∣ q - (p : ℝ⟦X⟧)) :
+    0 ≤ toLex (HahnSeries.ofPowerSeries ℤ ℝ q) := by
+\end{leanexcerpt}
+\begin{proof}
+If $q=0$ there is nothing to prove. Otherwise let $k$ be the order of $q$ and take the
+approximation $p$ for $M=k+1$. It has the same coefficients as $q$ up to degree $k$: zero below
+$k$, and $q_k\neq0$ at $k$. By \cref{lem:hv-laurent-lowest}, $q_k=p_k\ge0$, hence $q_k>0$, and $q$
+is positive because its lowest coefficient is (\decl{HahnSeries.zero_lt_toLex_iff}).
+\end{proof}
+
+Only finitely many coefficients decide the sign of a Laurent series, and that is why a single
+approximation suffices. The lemma is the whole analytic content of the transfer; the rest is
+algebra.
+
+\begin{proposition}[Positivity over $\R((x))$]\label{prop:hv-laurent-positivity}
+Let $f\in\R[x][t]$ be monic and satisfy \eqref{eq:hv-laurent-pos}. Then $\Tr(z^2)\ge0$ in
+$\R((x))$ for every $z\in\R((x))[t]/(f)$.
+\end{proposition}
+
+In Lean this is \decl{AdjoinRoot.nonneg_toLex_trace_mul_self}, whose statement mentions the
+Laurent series field several times; with its type spelled out, and the hypothesis
+\eqref{eq:hv-laurent-pos} written as \lean{hpos}, it reads:
+\begin{leanexample}
+open Polynomial in
+example {f : ℝ[X][X]} (hf : f.Monic)
+    (hpos : ∀ (a : ℝ) (g : ℝ[X][X]), 0 ≤ (Algebra.trace ℝ[X] (AdjoinRoot f)
+      (AdjoinRoot.mk f g * AdjoinRoot.mk f g)).eval a)
+    (x : AdjoinRoot (f.map (algebraMap ℝ[X] (LaurentSeries ℝ)))) :
+    0 ≤ toLex (Algebra.trace (LaurentSeries ℝ)
+      (AdjoinRoot (f.map (algebraMap ℝ[X] (LaurentSeries ℝ)))) (x * x)) :=
+  AdjoinRoot.nonneg_toLex_trace_mul_self hf hpos x
+\end{leanexample}
+
+\begin{proof}
+Write $z$ as the class of $G\in\R((x))[t]$. Multiplying $G$ by a power $x^N$ with $N$ larger than
+the pole orders of its coefficients gives a polynomial $h$ with power series coefficients, and
+$\Tr(\bar h^2)=x^{2N}\Tr(z^2)$ with $x^{2N}>0$; so it suffices to treat $z=\bar h$ with
+$h\in\R[[x]][t]$. The trace commutes with the base change $\R[[x]]\to\R((x))$, so $\Tr(\bar h^2)$ is
+the image of the power series $q=\Tr(\bar h^2)$ computed in $\R[[x]][t]/(f)$, and we apply
+\cref{lem:hv-laurent-approx} to $q$. Given $M$, truncate the coefficients of $h$ at order $M$:
+this gives $P\in\R[x][t]$ with $P\equiv h$ modulo $x^M$, coefficientwise. The trace also commutes
+with the reductions $\R[[x]]\to\R[[x]]/(x^M)$ and $\R[x]\to\R[[x]]/(x^M)$, so
+$q\equiv p$ modulo $x^M$ with $p=\Tr(\bar P^2)\in\R[x]$; and $p(a)\ge0$ for every real $a$, by
+\eqref{eq:hv-laurent-pos}.
+\end{proof}
+
+The base changes in this proof are all instances of one fact, that the trace of $\bar g$ in
+$R[t]/(f)$ is computed from the coefficients of $f$ and $g$ by a universal formula, so that any
+ring homomorphism $\varphi$ carries the trace for $f$ to the trace for $f^\varphi$
+(\decl{AdjoinRoot.map_trace_mk}, from \cref{ch:hv-trace}).

@@ -1,88 +1,138 @@
-\subsection{Theorem 5.3: strict centered root transport}\label{ssec:contr-thm53}
+\subsection{Symmetries and sums of the Jacobian}\label{ssec:rootmap-jacobian-symmetries}
 
-For increasing root vectors write $d_2(r,\tilde r)=\norm{\cen r-\cen{\tilde r}}_2$; it is
-$\sqrt n$ times the quadratic Wasserstein distance between the centered empirical measures,
-because increasing matching is optimal on the line.
+Each symmetry of $\Omega$ in \cref{prop:rootmap-covariance} is invariance under a linear change
+of the inputs, and by the chain rule it passes to $J$. The library proves this once.
 
-\begin{theorem}[Paper Theorem 5.3]\label{thm:transport-strict}
-Let $q$ be monic real-rooted of degree $n\ge2$. Convolution by $q$ strictly contracts $d_2$
-between every pair of simple root configurations that are distinct modulo translation if and
-only if $q$ is not a point mass.
-\end{theorem}
+\begin{lemma}[Substitution]\label{lem:rootmap-substitution}
+Let $T\colon\R^n\oplus\R^n\to\R^n\oplus\R^n$ be linear with $\Omega\circ T=\Omega$, and suppose
+the output is simple-rooted at $(\alpha,\beta)$ and at $T(\alpha,\beta)$. Then
+\[
+  J_{T(\alpha,\beta)}(Tw)=J_{\alpha,\beta}(w)\qquad\text{for all }w\in\R^n\oplus\R^n .
+\]
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem jacobian_comp_of_rootMap_comp {α β : Fin n → ℝ}
+    (T : ((Fin n → ℝ) × (Fin n → ℝ)) →L[ℝ] (Fin n → ℝ) × (Fin n → ℝ))
+    (hT : ∀ w : (Fin n → ℝ) × (Fin n → ℝ), rootMap (T w).1 (T w).2 = rootMap w.1 w.2)
+    (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (h' : SimpleRooted (rootPoly (T (α, β)).1 ⊞[n] rootPoly (T (α, β)).2))
+    (w : (Fin n → ℝ) × (Fin n → ℝ)) :
+    jacobian (T (α, β)).1 (T (α, β)).2 (T w) = jacobian α β w := by
+\end{leanexcerpt}
 
 \begin{proof}
-Suppose $q=P_{\beta}$ is not a point mass and let $\alpha,\tilde\alpha$ be increasing and simple
-with $v=\cen{\tilde\alpha}-\cen\alpha\ne0$. The segment $\alpha_t=(1-t)\cen\alpha+t\cen{\tilde\alpha}$,
-$0\le t\le1$, stays in the convex ordered simple chamber. By \cref{thm:onesided-positive},
-$E_t=D_1\Omega(\alpha_t,\beta)$ is positive doubly stochastic, and the strict Jensen inequality for
-$x^2$ gives $\norm{E_tv}<\norm v$; by continuity on $[0,1]$ there is $\kappa<1$ with
-$\norm{E_tv}\le\kappa\norm v$ for all $t$. The mean of $\Omega(\alpha_t,\beta)$ is the constant
-$\mean\beta$, so centering the output path does not change its derivative $E_tv$, and the
-fundamental theorem of calculus gives
-\[
-  d_2\bigl(\Omega(\alpha,\beta),\Omega(\tilde\alpha,\beta)\bigr)\le\int_0^1\norm{E_tv}\,dt
-  \le\kappa\norm v<d_2(\alpha,\tilde\alpha).
-\]
-If $q=(x-b)^n$, convolution is a translation and $d_2$ is preserved.
+A linear map is its own derivative. By \cref{thm:rootmap-smooth} at $T(\alpha,\beta)$ and the
+chain rule, $\Omega\circ T$ is differentiable at $(\alpha,\beta)$ with derivative
+$J_{T(\alpha,\beta)}\circ T$. But $\Omega\circ T=\Omega$, which by \cref{thm:rootmap-smooth} at
+$(\alpha,\beta)$ has derivative $J_{\alpha,\beta}$ there. A derivative is unique
+(\decl{HasFDerivAt.unique}), so $J_{T(\alpha,\beta)}\circ T=J_{\alpha,\beta}$.
 \end{proof}
 
-\begin{milestone}[label=ms:thm53]{Theorem 5.3}{FiniteFreeCurves/Contraction/Transport.lean}
-\begin{lstlisting}
-/-- The centered root distance `d_2`. -/
-noncomputable def centeredDist (r r' : Fin n → ℝ) : ℝ :=
-  euclidNorm (Fintype.balance r - Fintype.balance r')
+\begin{proposition}[Symmetries of the Jacobian]\label{prop:rootmap-jacobian-symmetries}
+Suppose $P_\alpha\ffc P_\beta$ is simple-rooted, and let $u,v\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Swap:} $J_{\alpha,\beta}(u\oplus v)=J_{\beta,\alpha}(v\oplus u)$.
+  \item \emph{Diagonal:} if $\beta=\alpha$, then $J_{\alpha,\alpha}(u\oplus u)=2\,
+    J_{\alpha,\alpha}(u\oplus0)$.
+  \item \emph{Relabeling:} $J_{\alpha\circ\pi,\beta}(u\circ\pi\oplus v)=J_{\alpha,\beta}(u\oplus v)$
+    and $J_{\alpha,\beta\circ\pi}(u\oplus v\circ\pi)=J_{\alpha,\beta}(u\oplus v)$ for every
+    permutation $\pi$.
+\end{enumerate}
+\end{proposition}
 
-/-- Only the centerings matter, and the two centered outputs have the same mean. -/
-theorem centeredDist_rootMap_eq (α α' β : Fin n → ℝ) :
-    centeredDist (rootMap α β) (rootMap α' β) = Real.sqrt
-      (∑ i, (rootMap (Fintype.balance α) β i - rootMap (Fintype.balance α') β i) ^ 2)
--- the first step is `balance_rootMap_balance`, in `Score/RootMap.lean`
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem jacobian_swap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (u v : Fin n → ℝ) : jacobian α β (u, v) = jacobian β α (v, u) :=
+-- ⋯
+theorem jacobian_diag {α : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly α))
+    (u : Fin n → ℝ) : jacobian α α (u, u) = (2 : ℝ) • jacobian α α (u, 0) := by
+-- ⋯
+theorem jacobian_comp_perm_left {α β : Fin n → ℝ} (σ : Equiv.Perm (Fin n))
+    (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) :
+    jacobian (α ∘ σ) β (u ∘ σ, v) = jacobian α β (u, v) :=
+\end{leanexcerpt}
 
-/-- Paper Theorem 5.3, strict contraction. -/
-theorem centeredDist_rootMap_lt (hα : StrictMono α) (hα' : StrictMono α')
-    (hne : Fintype.balance α ≠ Fintype.balance α') (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) :
-    centeredDist (rootMap α β) (rootMap α' β) < centeredDist α α'
-/-- Paper Theorem 5.3, the point-mass case. -/
-theorem centeredDist_rootMap_const (hα : Monotone α) (hα' : Monotone α') (b : ℝ) :
-    centeredDist (rootMap α fun _ ↦ b) (rootMap α' fun _ ↦ b) = centeredDist α α'
-/-- Paper Theorem 5.3 as the paper states it, as an equivalence. -/
-theorem centeredDist_rootMap_lt_iff (hα : StrictMono α) (hα' : StrictMono α')
-    (hne : Fintype.balance α ≠ Fintype.balance α') :
-    centeredDist (rootMap α β) (rootMap α' β) < centeredDist α α'
-      ↔ ¬ ∃ b : ℝ, β = fun _ ↦ b
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-additivity}, \ms{ms:roots-smooth}, \ms{ms:thm51}.}\\
-\statusdone{\lean{centeredDist} and the four theorems above in
-\file{FiniteFreeCurves/Contraction/Transport.lean}, unconditional (\lean{#print axioms} reports
-no \lean{sorryAx}). \file{records/20260921_070719} rewrote the definition through the Euclidean
-length \lean{euclidNorm} of Milestone~\ms{ms:statistics}, which it had been spelling out; only
-\lean{centeredDist_eq_of_expect_eq} changed proof}{records/20260921_020638}
-\end{milestone}
+The right-hand relabeling is \decl{jacobian_comp_perm_right}.
 
-\begin{leannote}
-This box first planned Mathlib's mean value inequality
-\lean{Convex.norm_image_sub_le_of_norm_fderiv_le}, applied to $\alpha\mapsto\Omega(\alpha,\beta)$
-on the segment, with $\kappa$ obtained from compactness of $[0,1]$ and continuity of
-$t\mapsto\norm{E_tv}$. Neither ingredient is used. The norm Mathlib puts on
-\lean{Fin n → ℝ} is the \emph{supremum} norm, not the Euclidean one, so the mean value
-inequality would have to be transported through \lean{EuclideanSpace}; and the compactness step
-needs $t\mapsto E_t$ to be continuous, which is one more application of the smooth-roots theorem.
+\begin{proof}
+(a) Take for $T$ the swap $u\oplus v\mapsto v\oplus u$ (in Lean
+\decl{ContinuousLinearEquiv.prodComm}). Then $\Omega\circ T=\Omega$ by the symmetry of $\Omega$
+(\cref{prop:rootmap-covariance}(a)), and the output at $T(\alpha,\beta)=(\beta,\alpha)$ is simple
+because $P_\beta\ffc P_\alpha=P_\alpha\ffc P_\beta$. \Cref{lem:rootmap-substitution} gives
+$J_{\beta,\alpha}(v\oplus u)=J_{\alpha,\beta}(u\oplus v)$.
 
-Both disappear if the path is paired with the \emph{fixed} vector
-$e=\Omega(\tilde\alpha^{\circ},\beta)-\Omega(\alpha^{\circ},\beta)$. Then
-$\psi(t)=\langle\Omega(\alpha_t,\beta),e\rangle$ is a real function of a real variable with
+(b) By linearity, $J_{\alpha,\alpha}(u\oplus u)=J_{\alpha,\alpha}(u\oplus0)+J_{\alpha,\alpha}(0\oplus
+u)$, and by (a) with $\beta=\alpha$ the second term is $J_{\alpha,\alpha}(u\oplus0)$.
+
+(c) Take $T(u\oplus v)=u\circ\pi\oplus v$; in Lean it is the product of \decl{compPerm}, the map
+$u\mapsto u\circ\pi$ as a continuous linear map, with the identity. Relabeling invariance
+(\cref{prop:rootmap-covariance}(b)) gives $\Omega\circ T=\Omega$, and $P_{\alpha\circ\pi}=
+P_\alpha$ makes the output at $T(\alpha,\beta)$ simple. The right-hand version is the same
+with $T(u\oplus v)=u\oplus v\circ\pi$.
+\end{proof}
+
+In matrix terms, (c) says that relabeling the input roots permutes the columns of the
+corresponding block of $J$ in the same way; (a) exchanges the two blocks; and (b) says that on
+the diagonal the two blocks coincide. The diagonal identity is the chain rule behind the
+derivative of self-convolution $\alpha\mapsto\Omega(\alpha,\alpha)$ in Appendix~B of the paper
+(\cref{sec:outlook-convergence}), and the relabeling identity is what carries score transport
+from sorted to arbitrary inputs in \cref{ssec:rootmap-unsorted}. In degree two all three are
+visible in \eqref{eq:rootmap-jacobian-two}: swapping the inputs exchanges $\kappa_\alpha$ and
+$\kappa_\beta$; the diagonal $\beta=\alpha$ has $\kappa_\alpha=\kappa_\beta$; and swapping $\alpha_1,\alpha_2$ changes the sign of
+$\delta_\alpha$, hence of $\kappa_\alpha$, which exchanges the first two columns.
+
+\paragraph{Row and column sums.}
+Two more identities come from differentiating the additivity of the mean and translation
+covariance.
+
+\begin{proposition}[Sums of the Jacobian]\label{prop:rootmap-sums}
+Suppose $P_\alpha\ffc P_\beta$ is simple-rooted. Then for all $u,v\in\R^n$
 \[
-  \psi'(t)=\langle E_tv,e\rangle\le\norm{E_tv}_2\norm e_2<\norm v_2\norm e_2=:M
+  \sum_i J(u\oplus v)_i=\sum_iu_i+\sum_iv_i,\qquad J(\one\oplus0)=\one,\qquad J(0\oplus\one)=\one .
 \]
-by Cauchy--Schwarz and the strict Jensen inequality for $x\mapsto x^2$
-(Mathlib's \lean{Even.strictConvexOn_pow}), so $t\mapsto Mt-\psi(t)$ has positive derivative on
-$(0,1)$ and is continuous on $[0,1]$, hence is strictly increasing
-(\lean{strictMonoOn_of_deriv_pos}). That gives $\norm e_2^2=\psi(1)-\psi(0)<M$ and so
-$\norm e_2<\norm v_2$, which is the theorem. The case $e=0$ is separated out first, since the
-Cauchy--Schwarz step is strict only for $e\ne0$. No integral, no compactness, no continuity of
-the Jacobian. The square-root form of Cauchy--Schwarz for finsets is Mathlib's
-\lean{Real.sum_mul_le_sqrt_mul_sqrt}.
+\end{proposition}
 
-The Wasserstein reformulation is not formalized; it is a remark about optimal transport on the
-line and plays no role downstream.
-\end{leannote}
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem sum_jacobian {α β : Fin n → ℝ} (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (u v : Fin n → ℝ) : ∑ i, jacobian α β (u, v) i = ∑ i, u i + ∑ i, v i := by
+\end{leanexcerpt}
+
+\begin{proof}
+For every $t$, the additivity of the mean (\cref{prop:rootmap-covariance}(c)) gives
+$\sum_i\Omega(\alpha+tu,\beta+tv)_i=\sum_i\alpha_i+\sum_i\beta_i+t\bigl(\sum_iu_i+\sum_iv_i\bigr)$.
+The left side has derivative $\sum_iJ(u\oplus v)_i$ at $t=0$ by \cref{lem:rootmap-line}, the
+right side has derivative $\sum_iu_i+\sum_iv_i$, and derivatives are unique. Similarly, by
+translation covariance (\cref{prop:rootmap-covariance}(d)), $\Omega(\alpha+t\one,\beta)=
+\gamma+t\one$, whose derivative at $t=0$ is $\one$; by \cref{lem:rootmap-line} it is also
+$J(\one\oplus0)$. The last identity follows by the swap.
+\end{proof}
+
+The identity $J(\one\oplus0)=\one$ is \decl{jacobian_one_zero}; it is stated in
+\file{FiniteFreeCurves/Contraction/Jacobian.lean}, where it is used. In matrix terms,
+\cref{prop:rootmap-sums} says that every \emph{column} of $J$ sums to $1$ and that each of the
+two $n\times n$ blocks $D_1\Omega$, $D_2\Omega$ has all \emph{row} sums equal to $1$. In degree
+two this is visible in \eqref{eq:rootmap-jacobian-two}: each column is
+$\frac12(1\pm\kappa_\alpha,1\mp\kappa_\alpha)$ or $\frac12(1\pm\kappa_\beta,1\mp\kappa_\beta)$, and
+each row of a block is $\frac12(1\pm\kappa_\alpha,1\mp\kappa_\alpha)$ or
+$\frac12(1\pm\kappa_\beta,1\mp\kappa_\beta)$. If moreover the entries are nonnegative, each block is a doubly
+stochastic matrix. In degree two this holds because $\abs{\kappa_\alpha},\abs{\kappa_\beta}\le1$, and
+the entries $\frac12(1\pm\kappa_\alpha)$ of $D_1\Omega$ are strictly positive exactly when
+$\abs{\kappa_\alpha}<1$, that is, when $\kappa_\beta\ne0$, that is, when $\beta$ is not constant. In every degree,
+$D_1\Omega$ has strictly positive entries when $\alpha$ is simple and $\beta$ is not constant;
+this is the content of \cref{thm:contraction-positive}.
+
+\begin{exercise}\label{ex:rootmap-euler}
+Let $P_\alpha\ffc P_\beta$ be simple-rooted and $\gamma=\Omega(\alpha,\beta)$.
+\begin{enumerate}[label=(\alph*)]
+  \item Differentiate the dilation identity $\Omega(c\alpha,c\beta)=c\gamma$ of
+    \cref{prop:rootmap-covariance}(f) at $c=1$ to prove Euler's relation
+    $J(\alpha\oplus\beta)=\gamma$.
+  \item Deduce from (a) and \cref{prop:rootmap-sums} that $J(\cen\alpha\oplus\cen\beta)=\cen\gamma$.
+    (This is \decl{jacobian_balance}, proved in the library by a different route, in
+    \cref{sec:split-singular}.)
+  \item Show that the hypothesis at $T(\alpha,\beta)$ in \cref{lem:rootmap-substitution} follows
+    from the other hypotheses. \emph{Hint:} $P_{\Omega(\alpha',\beta')}=P_{\alpha'}\ffc
+    P_{\beta'}$ for all $\alpha',\beta'$.
+\end{enumerate}
+\end{exercise}

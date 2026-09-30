@@ -1,0 +1,223 @@
+\subsection{Nonlinear contraction and the dyadic rate}\label{ssec:outlook-nonlinear}
+
+\Cref{prop:outlook-linear} says that $T_n$ contracts tangent directions by $2^{-1/2}$
+\emph{infinitesimally}. To conclude that it contracts nearby configurations, two facts are needed:
+a quadratic bound on the error of the linear approximation, and a way around the radial mode $h$,
+on which the linearization does not contract at all. Everything then follows from one inequality,
+eq.~(125) of the paper.
+
+\paragraph{The quadratic Taylor bound.}
+A $C^1$ map has a first-order expansion $f(y)=f(x)+Df(x)(y-x)+o(\norm{y-x})$, which Mathlib provides
+in several forms. A contraction estimate needs more: an error that is $O(\norm{y-x}^2)$, so that it
+can be absorbed by shrinking the neighborhood.
+
+\begin{lemma}[Quadratic Taylor bound]\label{lem:outlook-taylor}
+Let $f$ be $C^2$ near $x$ (between normed spaces over $\R$ or $\C$). There are $C$ and $R>0$ with
+$\norm{f(y)-f(x)-Df(x)(y-x)}\le C\norm{y-x}^2$ for $\norm{y-x}<R$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/Analysis/Calculus/ContDiff/RCLike.lean}
+theorem ContDiffAt.exists_forall_norm_sub_sub_fderiv_le_sq {𝕂 E F : Type*} [RCLike 𝕂]
+    [NormedAddCommGroup E] [NormedSpace 𝕂 E] [NormedAddCommGroup F] [NormedSpace 𝕂 F]
+    {f : E → F} {x : E} (hf : ContDiffAt 𝕂 2 f x) :
+    ∃ C : ℝ, ∃ R > 0, ∀ y ∈ ball x R, ‖f y - f x - fderiv 𝕂 f x (y - x)‖ ≤ C * ‖y - x‖ ^ 2 :=
+\end{leanexcerpt}
+
+\begin{proof}
+The derivative $Df$ is $C^1$ near $x$, hence Lipschitz with some constant $C$ on a ball around
+$x$; shrink the ball so that $f$ is differentiable on it. For $y$ in the ball, every point $z$ of
+the segment from $x$ to $y$ satisfies $\norm{Df(z)-Df(x)}\le C\norm{z-x}\le C\norm{y-x}$. The mean
+value inequality, applied to $z\mapsto f(z)-Df(x)z$ on the segment, gives
+$\norm{f(y)-f(x)-Df(x)(y-x)}\le C\norm{y-x}\cdot\norm{y-x}$.
+\end{proof}
+
+\paragraph{The constraint.}
+The radial mode has multiplier $1$, but a displacement inside $\mathcal M_n$ can only have a
+\emph{quadratically} small radial component.
+
+\begin{lemma}[The constraint to second order]\label{lem:outlook-constraint}
+If $r\in\mathcal M_n$ and $d=r-h$, then $\ip d\one=0$ and $2\ip hd+\norm d^2=0$.
+\end{lemma}
+
+\begin{proof}
+Both $r$ and $h$ are centered. And $\norm h^2=\norm r^2=\norm{h+d}^2=\norm h^2+2\ip hd+\norm d^2$
+(\decl{sum_sub_mul_sortedRoots_heatPoly}).
+\end{proof}
+
+\paragraph{The one-step estimate.}
+
+\begin{proposition}[One step; \paper{eqs.~(124)--(125)}]\label{prop:outlook-onestep}
+There are $K>0$ and $R_0>0$ such that every $r\in\mathcal M_n$ with $\norm{r-h}<R_0$ satisfies
+\[
+  \norm{T_n(r)-h}\ \le\ 2^{-1/2}\norm{r-h}+K\norm{r-h}^2 .
+\]
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Convergence.lean}
+theorem exists_forall_euclidNorm_selfConvMap_sub_le (n : ℕ) :
+    ∃ K > 0, ∃ R₀ > 0, ∀ r : Fin n → ℝ, IsNormalizedRoots r →
+      euclidNorm (r - sortedRoots n (heatPoly n 1)) < R₀ →
+        euclidNorm (selfConvMap r - sortedRoots n (heatPoly n 1)) ≤
+          (Real.sqrt 2)⁻¹ * euclidNorm (r - sortedRoots n (heatPoly n 1)) +
+            K * euclidNorm (r - sortedRoots n (heatPoly n 1)) ^ 2 :=
+\end{leanexcerpt}
+
+\begin{proof}
+Put $q=2^{-1/2}$, $d=r-h$ and $e=\norm d$.
+
+\emph{Taylor.} $T_n$ is analytic near $h$ (\decl{contDiffAt_selfConvMap}), so
+\cref{lem:outlook-taylor} applies at $h$, where $T_n(h)=h$ and $DT_n(h)=\sqrt2E_n$. It holds in
+Mathlib's norm on \lean{Fin n → ℝ}, the supremum norm $\norm\cdot_\infty$: there are $C$, $R$ with
+$\norm{T_n(r)-h-DT_n(h)d}_\infty\le C\norm d_\infty^2$ for $\norm d_\infty<R$. Since
+$\norm\cdot_\infty\le\norm\cdot\le\sqrt n\,\norm\cdot_\infty$ (\decl{norm_le_euclidNorm},
+\decl{euclidNorm_le_sqrt_card_mul_norm}), this gives, for $e<R$,
+\[
+  \norm{T_n(r)-h-DT_n(h)d}\le\sqrt n\,(\abs C+1)\,e^2 .
+\]
+The change of norm costs a factor $\sqrt n$ in the constant of the quadratic term, which is
+existential anyway; the linear term, where the constant $2^{-1/2}$ is sharp, is never measured in
+the supremum norm.
+
+\emph{Radial part.} If $\norm h=0$, then $n\le1$, $\mathcal M_n=\{h\}$, and there is nothing to
+prove. Otherwise decompose $d=u+ah$ with
+\[
+  a=-\frac{e^2}{2\norm h^2}.
+\]
+By \cref{lem:outlook-constraint}, $\ip dh=-e^2/2=a\norm h^2$, so $\ip uh=0$; and $\ip u\one=0$. So
+$u\in T_h\mathcal M_n$, and $\norm u^2=e^2-a^2\norm h^2\le e^2$.
+
+\emph{Linear part.} By \cref{prop:outlook-linear}, $DT_n(h)d=DT_n(h)u+ah$ with
+$\norm{DT_n(h)u}\le q\norm u\le qe$ and $\norm{ah}=\abs a\norm h=e^2/(2\norm h)$.
+
+Adding the three estimates,
+$\norm{T_n(r)-h}\le qe+\frac{e^2}{2\norm h}+\sqrt n(\abs C+1)e^2$, which is the claim with
+$K=1/(2\norm h)+\sqrt n(\abs C+1)$ and $R_0=R$.
+\end{proof}
+
+\paragraph{Iteration.}
+Once the one-step estimate holds, a ball around $h$ in which $q+Ke<1$ is forward invariant, and the
+distance decays geometrically. The library proves this once, as a lemma shared by both results
+below.
+
+\begin{lemma}[Iteration]\label{lem:outlook-iterate}
+Suppose the conclusion of \cref{prop:outlook-onestep} holds with constants $K\ge0$ and $R_0$, and
+let $\delta\le R_0$ and $\rho\le1$ with $2^{-1/2}+K\delta\le\rho$. If $r\in\mathcal M_n$ and
+$\norm{r-h}<\delta$, then for every $k$: $T_n^k(r)\in\mathcal M_n$, $\norm{T_n^k(r)-h}<\delta$, and
+$\norm{T_n^k(r)-h}\le\rho^k\norm{r-h}$ (\decl{iterate_selfConvMap_of_forall}).
+\end{lemma}
+
+\begin{proof}
+Induction on $k$. If $e_k=\norm{T_n^k(r)-h}<\delta$ and $T_n^k(r)\in\mathcal M_n$, then
+$e_{k+1}\le(q+Ke_k)e_k\le(q+K\delta)e_k\le\rho e_k$, which is at most $e_k<\delta$ and at most
+$\rho^{k+1}e_0$; and $T_n^{k+1}(r)\in\mathcal M_n$ by \cref{prop:outlook-invariance}.
+\end{proof}
+
+\begin{theorem}[Nonlinear local contraction; \paper{Theorem~B.2}]\label{thm:outlook-contraction}
+For every $\varepsilon>0$ there is $\delta>0$ such that the set
+$\{r\in\mathcal M_n:\norm{r-h}<\delta\}$ is forward invariant under $T_n$, and on it
+\[
+  \norm{T_n(r)-h}\le\bigl(2^{-1/2}+\varepsilon\bigr)\norm{r-h},
+  \qquad
+  \norm{T_n^k(r)-h}\le\bigl(2^{-1/2}+\varepsilon\bigr)^k\norm{r-h}\quad(k\ge0).
+\]
+These are \paper{eqs.~(122)--(123)}.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Convergence.lean}
+theorem exists_forall_euclidNorm_selfConvMap_sub_le_mul (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ r : Fin n → ℝ, IsNormalizedRoots r →
+      euclidNorm (r - sortedRoots n (heatPoly n 1)) < δ →
+        euclidNorm (selfConvMap r - sortedRoots n (heatPoly n 1)) < δ ∧
+          euclidNorm (selfConvMap r - sortedRoots n (heatPoly n 1)) ≤
+            ((Real.sqrt 2)⁻¹ + ε) * euclidNorm (r - sortedRoots n (heatPoly n 1)) :=
+\end{leanexcerpt}
+The iterated bound (123) is \decl{exists_forall_euclidNorm_iterate_selfConvMap_sub_le}, with the
+same hypotheses and the conclusion
+\lean{euclidNorm (selfConvMap^[k] r - h) ≤ ((Real.sqrt 2)⁻¹ + ε) ^ k * euclidNorm (r - h)} for all
+\lean{k}, where \lean{h} abbreviates \lean{sortedRoots n (heatPoly n 1)}; \lean{f^[k]} is the
+$k$-th iterate of \lean{f}.
+
+\begin{proof}
+Take $K$, $R_0$ from \cref{prop:outlook-onestep}, put $q=2^{-1/2}$,
+$\rho=q+\min\{\varepsilon,(1-q)/2\}$, which lies in $(q,1)$, and $\delta=\min\{R_0,(\rho-q)/K\}$.
+Then $q+K\delta\le\rho$, and \cref{lem:outlook-iterate} gives forward invariance and
+$\norm{T_n^k(r)-h}\le\rho^k\norm{r-h}\le(q+\varepsilon)^k\norm{r-h}$
+(\decl{exists_forall_euclidNorm_iterate_selfConvMap_sub_le_pow} is the version for an arbitrary
+rate $\rho\in(q,1]$).
+\end{proof}
+
+The rate $(2^{-1/2}+\varepsilon)^k$ loses a little in every step. The quadratic remainder is small
+enough to lose only a bounded factor overall.
+
+\begin{corollary}[Exact dyadic rate; \paper{Corollary~B.3}]\label{cor:outlook-dyadic}
+There are $\delta>0$ and $B>0$ such that for every $r\in\mathcal M_n$ with $e_0=\norm{r-h}<\delta$
+and every $k\ge0$ (\paper{eq.~(126)}),
+\[
+  \norm{T_n^k(r)-h}\ \le\ e^{Be_0}\,2^{-k/2}\,e_0 .
+\]
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Convergence.lean}
+theorem exists_forall_euclidNorm_iterate_selfConvMap_sub_le_exp (n : ℕ) :
+    ∃ δ > 0, ∃ B > 0, ∀ r : Fin n → ℝ, IsNormalizedRoots r →
+      euclidNorm (r - sortedRoots n (heatPoly n 1)) < δ → ∀ k : ℕ,
+        euclidNorm (selfConvMap^[k] r - sortedRoots n (heatPoly n 1)) ≤
+          Real.exp (B * euclidNorm (r - sortedRoots n (heatPoly n 1))) *
+            ((Real.sqrt 2)⁻¹ ^ k * euclidNorm (r - sortedRoots n (heatPoly n 1))) :=
+\end{leanexcerpt}
+
+\begin{proof}
+Take $K$, $R_0$ from \cref{prop:outlook-onestep}, $q=2^{-1/2}$, the intermediate rate
+$\rho=(1+q)/2$, and $\delta=\min\{R_0,(\rho-q)/K\}$. By \cref{lem:outlook-iterate} the distances
+$e_j=\norm{T_n^j(r)-h}$ satisfy $e_j\le\rho^je_0$, and by the one-step estimate and
+$1+x\le e^x$,
+\[
+  e_{j+1}\le qe_j+Ke_j^2=qe_j\Bigl(1+\frac Kqe_j\Bigr)\le qe_j\exp\Bigl(\frac Kqe_j\Bigr).
+\]
+By induction, $e_k\le q^ke_0\exp\bigl(\frac Kq\sum_{j<k}e_j\bigr)$, and the geometric bound
+$\sum_{j<k}e_j\le e_0\sum_{j\ge0}\rho^j=e_0/(1-\rho)$ gives the claim with $B=K/(q(1-\rho))$.
+\end{proof}
+
+The prefactor $e^{Be_0}$ tends to $1$ as $r\to h$: near the fixed point the iteration converges at
+exactly the dyadic rate $2^{-k/2}$, the rate of the linear map on the third mode. In degree three
+\cref{ex:outlook-cubic} shows the same rate directly (\cref{ex:outlook-cubic-orbit}), so it cannot
+be improved.
+
+\begin{departure}[label=dep:outlook-onestep]{One inequality, in every degree}
+As in the paper, Theorem~B.2, eq.~(123) and Corollary~B.3 come from the single estimate (125)
+(\decl{exists_forall_euclidNorm_selfConvMap_sub_le}); the library runs the iteration once, as a
+shared induction (\decl{iterate_selfConvMap_of_forall}). The quadratic Taylor bound (124) is
+\cref{lem:outlook-taylor}: Mathlib has the first-order expansions but no statement turning $C^2$
+into a remainder $O(\norm{y-x}^2)$, and the library supplies it in \file{ToMathlib/}. The bound is
+applied in Mathlib's supremum norm and read in the Euclidean length at the cost of a factor
+$\sqrt n$ in the existential constant. The paper assumes $n\ge3$ from Proposition~B.1 on; the
+library's Theorem~B.2 and Corollary~B.3 carry no hypothesis on $n$ (for $n\le2$ the set
+$\mathcal M_n$ has at most one point), and only the attainment of the operator norm,
+\decl{isGreatest_euclidNorm_selfConvDeriv}, needs $n\ge3$.
+\end{departure}
+
+\paragraph{Cumulants.}
+The paper places these metric statements next to an exact description of the same dynamics. The
+finite free cumulants $\kappa_1(p),\dots,\kappa_n(p)$ of Arizmendi and Perales \cite{AP18} are, up to
+normalizing factors, the coefficients of the formal logarithm of the differential symbol of $p$
+(\cref{sec:conv-symbol});
+because $\ffc$ multiplies symbols and a dilation by $c$ rescales them, they satisfy
+$\kappa_m(p\ffc q)=\kappa_m(p)+\kappa_m(q)$ and $\kappa_m(c*p)=c^m\kappa_m(p)$. Consequently
+(\paper{eqs.~(118)--(119)})
+\[
+  \kappa_m\bigl(P_{T_n^k(r)}\bigr)=2^{k(1-m/2)}\,\kappa_m(P_r),\qquad1\le m\le n,\ k\ge0 :
+\]
+in cumulant coordinates $T_n$ is linear and diagonal. On $\mathcal M_n$, $\kappa_1=0$ and
+$\kappa_2=n$ are fixed, the Hermite polynomial has $\kappa_m=0$ for $m\ge3$, and the paper observes
+that $(\kappa_3,\dots,\kappa_n)$ are analytic local coordinates on $\mathcal M_n$ near $h$. The
+multiplier $2^{-1/2}$ of $\kappa_3$ is the largest shape multiplier of \cref{prop:outlook-linear}.
+
+\begin{departure}[label=dep:outlook-cumulants]{Not formalized: cumulant coordinates}
+Equations (118)--(119), the statement that $(\kappa_3,\dots,\kappa_n)$ are analytic local
+coordinates on $\mathcal M_n$ near $h$, and $\mathcal M_n$ as a manifold are not formalized. The
+cumulants need the formal logarithm of the differential symbol of \cref{sec:conv-symbol}, a
+development of its own, and local coordinates need $\mathcal M_n$ as an analytic manifold, which
+none of the metric statements uses. The Lyapunov exponents of the paper's last paragraph are
+formalized in their linear form, as the multipliers of the iterates of $DT_n(h)$ on the modes
+(\decl{iterate_selfConvDeriv_hermiteMode}).
+\end{departure}

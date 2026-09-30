@@ -9,14 +9,13 @@ public import ToMathlib.Algebra.Polynomial.RingDivision
 /-!
 # The derivative step: multiplicity `≥ 3` reduces to degree `n - 1`
 
-Book, chapter on Fujie's theorem, §"Induction through the derivative". If `c` is a root of
-`p ⊞[n+1] q` of multiplicity `r ≥ 3`, it is a root of multiplicity `r - 1 ≥ 2` of its
-derivative, which by the derivative formula (`FiniteFree.derivative_conv`) is
-`∂p ⊞[n] ∂q` up to the factor `n + 1`. The induction hypothesis in degree `n` gives roots `a`
-of `∂p` and `b` of `∂q` with `a + b = c` and multiplicities adding up to at least
-`n + (r - 1)`; each is then `≥ 2`, so by Rolle's refinement for real-rooted polynomials
-(`FiniteFree.RealRooted.rootMultiplicity_iterate_derivative`) `a` and `b` are roots of `p` and
-`q` of one higher multiplicity, and the total is at least `(n + 1) + r`.
+Book, ch. 6. If `c` is a root of `p ⊞[n+1] q` of multiplicity `r ≥ 3`, it is a root of multiplicity
+`r - 1 ≥ 2` of its derivative, which by the derivative formula (`FiniteFree.derivative_conv`) is
+`∂p ⊞[n] ∂q` up to the factor `n + 1`. The induction hypothesis in degree `n` gives roots `a` of
+`∂p` and `b` of `∂q` with `a + b = c` and multiplicities adding up to at least `n + (r - 1)`; each
+is then `≥ 2`, so by Rolle's refinement for real-rooted polynomials
+(`FiniteFree.RealRooted.rootMultiplicity_iterate_derivative`) `a` and `b` are roots of `p` and `q`
+of one higher multiplicity, and the total is at least `(n + 1) + r`.
 -/
 
 open Polynomial FiniteFree

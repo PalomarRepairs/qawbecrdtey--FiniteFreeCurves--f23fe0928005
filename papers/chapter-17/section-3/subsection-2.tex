@@ -1,0 +1,171 @@
+\subsection{Christoffel--Darboux and the quadrature rule}\label{ssec:outlook-quadrature}
+
+The weights of Gauss--Hermite quadrature come from the Christoffel--Darboux formula, which sums
+the orthogonal polynomials against each other. The library states it with the denominators
+cleared, so that it holds as a polynomial identity.
+
+\begin{definition}[Christoffel--Darboux kernel]\label{def:outlook-cd}
+For $n\in\N$ and $\tau,y\in K$ let
+\[
+  K_n(x,y)=\sum_{k=0}^n\frac{n!\,\tau^n}{k!\,\tau^k}\,H_{k,\tau}(y)\,H_{k,\tau}(x)\ \in K[x].
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+noncomputable def cdKernel (n : ℕ) (τ y : K) : K[X] :=
+  ∑ k ∈ range (n + 1),
+    ((n.factorial : K) * τ ^ n / ((k.factorial : K) * τ ^ k) * (heatPoly k τ).eval y) •
+      heatPoly k τ
+\end{leanexcerpt}
+
+Up to the factor $n!\,\tau^n$ this is the classical kernel $\sum_{k\le n}H_{k,\tau}(y)H_{k,\tau}(x)/(k!\tau^k)$,
+the sum of the orthogonal polynomials divided by their squared norms. For $\tau\ne0$ the kernels
+satisfy the recursion $K_{n+1}=(n+1)\tau\,K_n+H_{n+1,\tau}(y)\,H_{n+1,\tau}$ (\decl{cdKernel_succ}),
+because $(n+1)!\,\tau^{n+1}=(n+1)\tau\cdot n!\,\tau^n$.
+
+\begin{theorem}[Christoffel--Darboux]\label{thm:outlook-cd}
+For $\tau\ne0$, $n\in\N$ and $y\in K$,
+\[
+  (x-y)\,K_n(x,y)=H_{n,\tau}(y)\,H_{n+1,\tau}(x)-H_{n+1,\tau}(y)\,H_{n,\tau}(x).
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+theorem christoffelDarboux {τ : K} (hτ : τ ≠ 0) (n : ℕ) (y : K) :
+    (X - C y) * cdKernel n τ y = ((heatPoly n τ).eval y) • heatPoly (n + 1) τ -
+      ((heatPoly (n + 1) τ).eval y) • heatPoly n τ :=
+\end{leanexcerpt}
+
+\begin{proof}
+Induction on $n$. For $n=0$, $K_0=1$ and $H_{1,\tau}=x$, and both sides are $x-y$. For the step,
+the recursion $H_{n+2,\tau}=xH_{n+1,\tau}-\tau H_{n+1,\tau}'$ and the Appell property give the
+three-term recurrence $H_{n+2,\tau}=xH_{n+1,\tau}-(n+1)\tau H_{n,\tau}$. Write $H_k$ for $H_{k,\tau}$.
+Then
+\begin{align*}
+  &H_{n+1}(y)H_{n+2}(x)-H_{n+2}(y)H_{n+1}(x)\\
+  &\quad=H_{n+1}(y)\bigl(xH_{n+1}(x)-(n+1)\tau H_n(x)\bigr)
+    -\bigl(yH_{n+1}(y)-(n+1)\tau H_n(y)\bigr)H_{n+1}(x)\\
+  &\quad=(x-y)H_{n+1}(y)H_{n+1}(x)+(n+1)\tau\bigl(H_n(y)H_{n+1}(x)-H_{n+1}(y)H_n(x)\bigr),
+\end{align*}
+and by the induction hypothesis the last bracket is $(x-y)K_n(x,y)$. The recursion for $K_{n+1}$
+turns the right-hand side into $(x-y)K_{n+1}(x,y)$.
+\end{proof}
+
+Only the $k=0$ term of $K_n(\cdot,y)$ survives $\mathcal L_\tau$, by \cref{lem:outlook-gauss-hermite},
+so $\mathcal L_\tau(K_n(\cdot,y))=n!\,\tau^n$ (\decl{gaussExpect_cdKernel}). At a root of
+$H_{n+1,\tau}$ the right-hand side of Christoffel--Darboux loses its first term, and the kernel
+becomes a multiple of the cofactor of that root.
+
+\begin{lemma}[The mass of a cofactor]\label{lem:outlook-cofactor}
+Let $\tau\ne0$ and let $y$ be a root of $H_{n+1,\tau}$, with $H_{n+1,\tau}=(x-y)\,G$. Then
+$\mathcal L_\tau(G)\,H_{n,\tau}(y)=n!\,\tau^n$.
+\end{lemma}
+
+\begin{proof}
+Christoffel--Darboux at this $y$ reads $(x-y)K_n(x,y)=H_{n,\tau}(y)(x-y)G$. Cancel $x-y$ in the
+domain $K[x]$: $K_n(\cdot,y)=H_{n,\tau}(y)\,G$. Apply $\mathcal L_\tau$ (\decl{gaussExpect_cofactor}).
+\end{proof}
+
+\paragraph{The nodes and the rule.}
+From now on $K=\R$ and $\tau>0$. The polynomial $H_{n,\tau}$ has $n$ simple real roots
+(\cref{thm:hermite-roots}); write $h=h^{(\tau)}=\lambda(H_{n,\tau})$ for the increasing root vector
+and $H'=H_{n,\tau}'$. The cofactor of the root $h_i$ is the root polynomial of the other roots,
+$G_i=\prod_{j\ne i}(x-h_j)$, and it satisfies $G_i(h_j)=0$ for $j\ne i$ and $G_i(h_i)=H'(h_i)$
+(\decl{heatPoly_eq_X_sub_C_mul}, \decl{eval_rootPoly_succAbove}; the library writes $G_i$ as
+\lean{rootPoly (h ∘ i.succAbove)}, where \lean{i.succAbove} enumerates the indices other than $i$).
+Two facts follow for $n+1$ nodes, that is, for the roots of $H_{n+1,\tau}$:
+\begin{itemize}
+  \item \emph{Mass of the cofactors} (\decl{gaussExpect_rootPoly_succAbove}): by
+    \cref{lem:outlook-cofactor} and $H_{n+1,\tau}'=(n+1)H_{n,\tau}$,
+    $\mathcal L_\tau(G_i)=(n+1)!\,\tau^n/H_{n+1,\tau}'(h_i)$.
+  \item \emph{Lagrange interpolation} (\decl{eq_sum_smul_rootPoly_succAbove}): every $r$ of degree
+    $\le n$ satisfies $r=\sum_jr(h_j)\,G_j/H_{n+1,\tau}'(h_j)$, since the difference has degree
+    $\le n$ and vanishes at the $n+1$ distinct nodes, so it is zero
+    (\decl{Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero}).
+\end{itemize}
+
+\begin{definition}[Gauss--Hermite weights]\label{def:outlook-weights}
+For $\tau>0$ and $1\le i\le n$ let
+$\displaystyle\omega_i=\frac{n!\,\tau^{n-1}}{H_{n,\tau}'(h_i)^2}$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+noncomputable def gaussWeight (n : ℕ) (τ : ℝ) (i : Fin n) : ℝ :=
+  (n.factorial : ℝ) * τ ^ (n - 1) /
+    ((derivative (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i)) ^ 2
+\end{leanexcerpt}
+
+The weights are positive, since $H'(h_i)\ne0$ at a simple root (\decl{gaussWeight_pos}). With
+$H'=nH_{n-1,\tau}$ they are $\omega_i=(n-1)!\,\tau^{n-1}/\bigl(n\,H_{n-1,\tau}(h_i)^2\bigr)$, the paper's
+$C_{n,\tau}/H_{n-1,\tau}(h_i)^2$ with $C_{n,\tau}=(n-1)!\,\tau^{n-1}/n$; at $\tau=1$ these are the
+classical Gauss--Hermite weights for the standard Gaussian.
+
+\begin{theorem}[Gauss--Hermite quadrature]\label{thm:outlook-quadrature}
+Let $\tau>0$, $n\ge1$, and $p\in\R[x]$ with $\deg p<2n$. Then
+\[
+  \mathcal L_\tau(p)=\sum_{i=1}^n\omega_i\,p(h_i).
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+theorem gaussExpect_eq_sum_gaussWeight (hτ : 0 < τ) (hn : 1 ≤ n) {p : ℝ[X]}
+    (hp : p.natDegree < 2 * n) :
+    gaussExpect τ p = ∑ i, gaussWeight n τ i * p.eval (sortedRoots n (heatPoly n τ) i) :=
+\end{leanexcerpt}
+
+\begin{proof}
+Write $n=m+1$ and divide $p$ by the monic $H_{n,\tau}$: $p=H_{n,\tau}\,q+r$ with $\deg q\le m$ and
+$\deg r\le m$. By \cref{cor:outlook-lower}, $\mathcal L_\tau(H_{n,\tau}q)=0$, and at the nodes
+$p(h_i)=r(h_i)$. So it suffices to prove the rule for $r$. By Lagrange interpolation at the $n$
+nodes and the mass of the cofactors,
+\[
+  \mathcal L_\tau(r)=\sum_j\frac{r(h_j)}{H'(h_j)}\,\mathcal L_\tau(G_j)
+  =\sum_j\frac{r(h_j)}{H'(h_j)}\cdot\frac{n!\,\tau^{m}}{H'(h_j)}=\sum_j\omega_j\,r(h_j). \qedhere
+\]
+\end{proof}
+
+\begin{example}\label{ex:outlook-gauss3}
+For $n=3$, $\tau=1$: $H_{3,1}=x^3-3x$ has roots $h=(-\sqrt3,0,\sqrt3)$, and $H'=3x^2-3$ takes the
+values $6,-3,6$ there. The weights are $\omega=3!/H'(h_i)^2=(\tfrac16,\tfrac23,\tfrac16)$, which sum
+to $1=\mathcal L_1(1)$. The rule gives $\sum_i\omega_ih_i^2=\tfrac16\cdot3\cdot2=1=\mathcal L_1(x^2)$
+and $\sum_i\omega_ih_i^4=\tfrac16\cdot9\cdot2=3=\mathcal L_1(x^4)$, and every odd moment is $0$ on
+both sides. It fails in degree $6=2n$: $\sum_i\omega_ih_i^6=9$ while $\mathcal L_1(x^6)=15$.
+\end{example}
+
+The consumer of the quadrature rule is the orthogonality of the Hermite modes, and what it needs is
+the rule applied to a product of two Hermite polynomials of degree $<n$, whose degree is at most
+$2n-2$.
+
+\begin{corollary}[Discrete orthogonality; \paper{eq.~(112)}]\label{cor:outlook-discrete}
+Let $\tau>0$, $n\ge1$ and $a,b<n$. Then
+\[
+  n!\,\tau^{n-1}\sum_{i=1}^n\frac{H_{a,\tau}(h_i)\,H_{b,\tau}(h_i)}{H_{n,\tau}'(h_i)^2}
+  =\begin{cases}a!\,\tau^a,&a=b,\\0,&a\ne b.\end{cases}
+\]
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Quadrature.lean}
+theorem sum_eval_heatPoly_mul_div_sq (hτ : 0 < τ) (hn : 1 ≤ n) {a b : ℕ}
+    (ha : a < n) (hb : b < n) :
+    (n.factorial : ℝ) * τ ^ (n - 1) *
+        ∑ i, (heatPoly a τ).eval (sortedRoots n (heatPoly n τ) i) *
+          (heatPoly b τ).eval (sortedRoots n (heatPoly n τ) i) /
+            ((derivative (heatPoly n τ)).eval (sortedRoots n (heatPoly n τ) i)) ^ 2 =
+      if a = b then (a.factorial : ℝ) * τ ^ a else 0 :=
+\end{leanexcerpt}
+
+\begin{proof}
+The left-hand side is $\sum_i\omega_i(H_{a,\tau}H_{b,\tau})(h_i)$. Since $a+b\le2n-2<2n$, this is
+$\mathcal L_\tau(H_{a,\tau}H_{b,\tau})$ by \cref{thm:outlook-quadrature}, and
+\cref{thm:outlook-orth} evaluates it.
+\end{proof}
+
+\begin{departure}[label=dep:outlook-quadrature]{Gauss--Hermite quadrature without measure theory}
+The paper proves the orthogonality of the modes by citing Gauss--Hermite quadrature, with weights
+$C_{n,\tau}/H_{n-1,\tau}(h_i)^2$, $C_{n,\tau}>0$, and the orthogonality of the Hermite polynomials
+against the Gaussian measure \cite{Sze75}. Mathlib has neither. The library proves both without
+any integral: the Gaussian is replaced by the moment functional \decl{gaussExpect}, orthogonality
+follows from integration by parts, Christoffel--Darboux is proved with denominators cleared, and
+Lagrange interpolation is done by hand at the roots. The weights are explicit
+(\decl{gaussWeight}), and the paper's eq.~(112) is \decl{sum_eval_heatPoly_mul_div_sq}.
+\end{departure}

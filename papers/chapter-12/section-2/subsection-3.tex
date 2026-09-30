@@ -1,50 +1,53 @@
-\subsection{The discharged assumption, and the easy cases}\label{ssec:walsh-discharge}
+\subsection{Dimension three}\label{ssec:split-dimension}
 
-The subproject is complete: \lean{RealRooted.conv} carries a proof (\file{records/20260914_055709}),
-and, as planned, nothing else changed. The status lines of Milestones~\ms{ms:conv-realrooted}
-and \ms{ms:hyperbolic} no longer say ``assumed'', and every consumer of \cref{ch:defect} onward
-has one assumption fewer. Since the theorem was proved in the first session of the subproject,
-before any consumer existed, the mechanism of \cref{ssec:intro-subprojects} was exercised only in
-its first half (a subproject importing the foundational modules of the main library and being
-built by \texttt{lake build}); the second half, a \lean{sorry} being replaced under existing
-consumers, will be exercised by Fujie and Helton--Vinnikov.
+\begin{proposition}[The split locus is three-dimensional; \paper{Theorem 1.2}, eq.~(12)]
+\label{prop:split-dim}
+Let $n\ge2$ and let $\alpha\in\R^n$ be simple. Then $\dim\Lsplit=3$ for every $\beta\in\R^n$.
+\end{proposition}
 
-Two cases are elementary and were to be proved early to test the interface. They were
-\emph{postponed} by decision when the subproject started (\file{records/20260914_055709}): the full
-theorem turned out to be within reach of one session, so the easy cases are no longer needed as
-a test, and the box below stays planned only for the sake of the degree-two discriminant
-identity, which \cref{ssec:fujie-discharge} refers to. If $q=(X-b)^n$ is a
-point mass, then $p\ffc q=p(X-b)$ is a translate of $p$ (\cref{ssec:conv-covariance}), hence
-real-rooted. In degree two, write $p=X^2+a_1X+a_2$ and $q=X^2+b_1X+b_2$; the coefficient formula
-gives $p\ffc[2]q=X^2+(a_1+b_1)X+(a_2+b_2+\tfrac12a_1b_1)$, and a two-line computation shows that
-the discriminants \emph{add}:
-\begin{equation}\label{eq:disc-conv-two}
-  \Disc(p\ffc[2]q)=(a_1+b_1)^2-4\bigl(a_2+b_2+\tfrac12a_1b_1\bigr)=(a_1^2-4a_2)+(b_1^2-4b_2)
-  =\Disc(p)+\Disc(q).
-\end{equation}
-A monic real quadratic is real-rooted if and only if its discriminant is nonnegative, so
-\cref{thm:walsh} holds for $n=2$. Identity~\eqref{eq:disc-conv-two} is a statement about the
-coefficient formula alone and belongs to the main library (it is also the degree-two case of
-Fujie's theorem, \cref{ssec:fujie-discharge}); the real-rootedness conclusion is the subproject's.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Split.lean}
+theorem finrank_splitLocus (hn : 2 ≤ n) (hα : Function.Injective α) (β : Fin n → ℝ) :
+    Module.finrank ℝ (splitLocus α β) = 3 := by
+\end{leanexcerpt}
 
-\begin{milestone}[label=ms:walsh-easy]{Easy cases of Walsh's theorem}{Walsh/Easy.lean}
-\begin{lstlisting}
-/-- Convolution with a point mass is a translation, hence real-rooted. -/
-theorem RealRooted.conv_pow_X_sub_C {p : ℝ[X]} (hp : RealRooted p) (hpm : p.Monic)
-    (hpn : p.natDegree = n) (b : ℝ) : RealRooted (p ⊞[n] (X - C b) ^ n)
+\decl{Module.finrank} is Mathlib's dimension of a vector space over a field (here of the subspace
+\lean{splitLocus α β}, a finite-dimensional real vector space).
 
-/-- Discriminants add under `⊞[2]` (main library, `Convolution/Def.lean`). -/
-theorem discrim_conv_two {p q : ℝ[X]} (hpm : p.Monic) (hqm : q.Monic)
-    (hpn : p.natDegree = 2) (hqn : q.natDegree = 2) :
-    discrim 1 ((p ⊞[2] q).coeff 1) ((p ⊞[2] q).coeff 0)
-      = discrim 1 (p.coeff 1) (p.coeff 0) + discrim 1 (q.coeff 1) (q.coeff 0)
+\begin{proof}
+It suffices to show that the three generators are linearly independent. Suppose
+\[
+  g_0\,(\one\oplus0)+g_1\,(0\oplus\one)+g_2\,(\cen\alpha\oplus\cen\beta)=0,
+  \qquad\text{that is}\qquad g_0\one+g_2\cen\alpha=0,\quad g_1\one+g_2\cen\beta=0 .
+\]
+Summing the coordinates of the first equation gives $ng_0=0$, since the coordinates of
+$\cen\alpha$ sum to zero (\decl{sum_smul_one_add_smul_balance}); so $g_0=0$. Then
+$g_2\cen\alpha=0$. A simple vector with at least two coordinates is not constant, so
+$\cen\alpha\ne0$ (\decl{balance_ne_zero_of_injective}), and $g_2=0$. Finally the first
+coordinate of the second equation gives $g_1=0$. A family of three linearly independent vectors
+spans a space of dimension three (\decl{finrank_span_eq_card}).
+\end{proof}
 
-/-- Walsh's theorem in degree two. -/
-theorem RealRooted.conv_two {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q)
-    (hpm : p.Monic) (hqm : q.Monic) (hpn : p.natDegree = 2) (hqn : q.natDegree = 2) :
-    RealRooted (p ⊞[2] q)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-covariance}; Mathlib \lean{discrim},
-\lean{quadratic_eq_zero_iff}, \lean{exists_quadratic_eq_zero}.}\\
-\statusplanned
-\end{milestone}
+Combined with \cref{thm:split}: for simple inputs with $n\ge2$, the directions whose curve
+splits form a three-dimensional subspace of $\R^{2n}$, whatever the degree. Adding roots adds
+input velocities and creates many more ways for output lines to meet, yet no symmetry of the
+inputs, no rational relation among their gaps, and no near-collision produces an additional
+splitting direction.
+
+\begin{departure}[label=dep:split-dim]{Hypotheses of the dimension count}
+The paper assumes both inputs simple (``both input variances are positive''), with its standing
+assumption $n\ge2$. The dimension count needs only one of the two: $\cen\alpha\ne0$ already
+makes the three generators independent, so \decl{finrank_splitLocus} takes $\beta$ arbitrary.
+Simplicity of both inputs is what makes $\Lsplit$ \emph{the set of splitting directions}
+(\cref{thm:split}), not what makes it three-dimensional. The hypothesis $n\ge2$, on the other
+hand, cannot be dropped, and the library keeps it: for $n=1$ the centered vectors vanish and
+$\Lsplit=\R^1\oplus\R^1$ has dimension two, and for $n=0$ the space is $\{0\}$. The
+classification itself, \cref{thm:split}, holds for every $n$ and carries no such hypothesis.
+\end{departure}
+
+The paper compares the dimension three with a naive count. Products of $n$ linear forms have
+codimension $\binom n2$ in the projective space of ternary forms of degree $n$, so a family of
+forms depending on $2n$ parameters in general position would meet them in dimension
+$2n-\binom n2$, which is negative for $n\ge6$. The split locus exceeds this prediction by
+$3-2n+\binom n2=\binom{n-2}2$. The paper states this comparison as Proposition~C.1 in its
+Appendix~C, which the library does not formalize (\cref{sec:outlook-questions}); it plays no
+role in the proofs.

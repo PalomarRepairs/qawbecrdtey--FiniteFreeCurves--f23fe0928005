@@ -1,56 +1,69 @@
-\subsection{The coincidence theorem}\label{ssec:walsh-coincidence}
+\subsection{Variances along an affine trajectory}\label{ssec:split-variance}
 
-A \emph{circular region} is a closed or open disk, the complement of one, or a half-plane
-(the images of the closed or open unit disk under M\"obius transformations). Walsh's coincidence
-theorem for the convolution reads as follows.
+The second tool is variance additivity. Recall that the variance of a root vector is
+$\Var(\rho)=\frac1n\sum_i(\rho_i-\mean\rho)^2$ (\cref{def:poly-variance}, \decl{variance}). It
+does not depend on the order of the coordinates (\decl{variance_comp_perm}), it is nonnegative,
+and it vanishes exactly when all coordinates are equal, that is, when $\rho=a\one$ for some
+$a\in\R$ (\decl{variance_eq_zero_iff}, \decl{variance_eq_zero_iff_exists_smul_one}). Variances
+add under the convolution (\cref{thm:conv-moments}): the sorted roots of $P_\rho\ffc P_\sigma$
+have variance $\Var(\rho)+\Var(\sigma)$. Along an affine trajectory this gives two identities.
 
-\begin{theorem}[Walsh \cite{Wal22}]\label{thm:coincidence}
-Let $p,q$ be monic of degree $n$ over $\C$. If all roots of $p$ lie in a circular region $A$ and
-all roots of $q$ lie in a circular region $B$, then all roots of $p\ffc q$ lie in the Minkowski
-sum $A+B=\{a+b:a\in A,\ b\in B\}$.
-\end{theorem}
+\begin{lemma}[Variance along an affine trajectory]\label{lem:split-trajectory}
+Let $\alpha,\beta,\gamma,u,v,z\in\R^n$ satisfy \eqref{eq:split-traj}. Then
+\begin{enumerate}[label=(\roman*)]
+  \item $\Var(\gamma+tz)=\Var(\alpha+tu)+\Var(\beta+tv)$ for every $t\in\R$;
+  \item $\Var(z)=\Var(u)+\Var(v)$.
+\end{enumerate}
+In particular, if the coordinates of $z$ are all equal, then $u=a\one$ and $v=b\one$ for some
+$a,b\in\R$.
+\end{lemma}
 
-\Cref{thm:walsh} follows at once. Let $A=B$ be the closed upper half-plane; then $A+B=A$, so the
-roots of $p\ffc q$ lie in the closed upper half-plane. Let $A=B$ be the closed lower half-plane;
-the roots lie in the closed lower half-plane as well. Hence they are real. \qed
+No simplicity is assumed. Part (ii) says that the velocity variances add like the variances
+themselves: the output spreads out, or contracts, exactly as fast as the two inputs together.
 
-The proof of \cref{thm:coincidence} is a direct application of the permutation formula
-(\cref{lem:perm}) and of the following classical theorem. A polynomial in $z_1,\dots,z_n$ is
-\emph{multi-affine} if it has degree at most one in each variable, and \emph{symmetric} if it is
-invariant under permutations of the variables.
+\begin{proof}
+(i) Variance additivity for the inputs $\alpha+tu$ and $\beta+tv$ says that the sorted roots of
+$P_{\alpha+tu}\ffc P_{\beta+tv}$ have variance $\Var(\alpha+tu)+\Var(\beta+tv)$. By
+\eqref{eq:split-traj} this polynomial is $P_{\gamma+tz}$, whose sorted roots are the
+coordinates of $\gamma+tz$ in increasing order (\decl{sortedRoots_rootPoly_comp_sort}), and
+reordering does not change a variance.
 
-\begin{theorem}[Grace--Walsh--Szeg\H{o}]\label{thm:gws}
-Let $f(z_1,\dots,z_n)$ be symmetric and multi-affine, and let $A$ be a circular region
-containing $z_1,\dots,z_n$. Suppose either that $A$ is convex or that the coefficient of
-$z_1\cdots z_n$ in $f$ is nonzero. Then there is $\zeta\in A$ with
-$f(z_1,\dots,z_n)=f(\zeta,\dots,\zeta)$.
-\end{theorem}
+(ii) For fixed $\rho$ and $\omega$ the function $t\mapsto\Var(\rho+t\omega)$ is a quadratic
+polynomial in $t$ with leading coefficient $\Var(\omega)$, so (ii) is the comparison of the
+$t^2$-coefficients in (i). To read the coefficient off without treating either side as a
+polynomial, we use the second difference at $t=0,\pm1$. Centering is linear,
+$\cen{(\rho\pm\omega)}=\cen\rho\pm\cen\omega$, and $(s+r)^2+(s-r)^2=2s^2+2r^2$ coordinatewise,
+so
+\begin{equation}\label{eq:split-parallelogram}
+  \Var(\rho+\omega)+\Var(\rho-\omega)=2\Var(\rho)+2\Var(\omega)
+  \qquad\text{for all }\rho,\omega\in\R^n
+\end{equation}
+(\decl{variance_add_add_variance_sub}). Now take (i) at $t=1$ and at $t=-1$, add, and subtract
+twice (i) at $t=0$. By \eqref{eq:split-parallelogram}, applied to the three pairs
+$(\gamma,z)$, $(\alpha,u)$ and $(\beta,v)$, the result is $2\Var(z)=2\Var(u)+2\Var(v)$.
 
-\begin{proof}[Proof of \cref{thm:coincidence} from \cref{thm:gws}]
-Write $p=P_{\alpha}$, $q=P_{\beta}$ with $\alpha,\beta\in\C^n$. Fix $x\in\C$ and consider
-\[
-  f(z_1,\dots,z_n)=\Fn(x,z,\beta)=\frac1{n!}\sum_{\pi\in S_n}\prod_{r=1}^n\bigl(x-z_r-\beta_{\pi(r)}\bigr),
-\]
-which by \cref{lem:perm} equals $(P_z\ffc P_{\beta})(x)$. It is symmetric and multi-affine in $z$,
-and the coefficient of $z_1\cdots z_n$ is $(-1)^n\ne0$. By \cref{thm:gws} there is $\zeta\in A$
-with $f(\alpha)=f(\zeta,\dots,\zeta)$. But $P_{(\zeta,\dots,\zeta)}=(X-\zeta)^n$, and convolution
-with $(X-\zeta)^n$ is translation by $\zeta$ (\cref{ssec:conv-covariance}), so
-$f(\zeta,\dots,\zeta)=\prod_j(x-\zeta-\beta_j)$. If $x$ is a root of $p\ffc q$, this product
-vanishes, so $x=\zeta+\beta_j\in A+B$ for some $j$.
+Finally, if $z$ is constant then $\Var(z)=0$, so $\Var(u)+\Var(v)=0$; both terms are
+nonnegative, hence both vanish, and $u$ and $v$ are constant vectors.
 \end{proof}
 
-Three remarks on the proof, all of which shaped the formalization (\cref{sec:walsh-proofs}).
-First, only half-planes are ever needed for \cref{thm:walsh}, and \emph{open} ones suffice: the
-real line lies in $\{\operatorname{Im}z>-\varepsilon\}$ and in $\{\operatorname{Im}z<\varepsilon\}$ for every
-$\varepsilon>0$, so a root $x$ of $p\ffc q$ satisfies $\operatorname{Im}x>-\varepsilon$ and
-$\operatorname{Im}x<\varepsilon$ for every $\varepsilon$, hence is real. This avoids closed regions,
-whose version of \cref{thm:gws} needs a limiting argument. Half-planes are convex, so the side
-condition on the top coefficient is not needed either. Second, the permutation formula is not
-needed: by bilinearity of $\ffc$ and Vieta's formulas, $(P_z\ffc q)(x)$ is a linear function of the
-coefficients of $P_z$, i.e.\ of the elementary symmetric functions of $z$, which is exactly what
-``symmetric and multi-affine'' means; the formal proof works with this linear functional
-directly. Third, the proof of \cref{thm:gws} for half-planes is an induction on $n$ whose
-one-variable step is Laguerre's theorem on the polar derivative, itself a three-line computation
-with the logarithmic derivative; none of this was in Mathlib at the pinned version (Gauss--Lucas,
-Laguerre, the Grace apolarity theorem, and Grace--Walsh--Szeg\H{o} are all absent), and all of
-it is now in \file{Walsh/}.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Rigidity.lean}
+variable {n : ℕ} {α β u v γ z : Fin n → ℝ}
+-- ⋯
+theorem variance_add_smul_of_affine
+    (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z))
+    (t : ℝ) : variance (γ + t • z) = variance (α + t • u) + variance (β + t • v) := by
+-- ⋯
+theorem variance_velocity_add
+    (hΩ : ∀ t : ℝ, rootPoly (α + t • u) ⊞[n] rootPoly (β + t • v) = rootPoly (γ + t • z)) :
+    variance z = variance u + variance v := by
+\end{leanexcerpt}
+
+The hypothesis \lean{hΩ} is \eqref{eq:split-traj}; \lean{t • u} is the scalar multiple $tu$,
+and the sums of vectors are coordinatewise. The proof of \decl{variance_velocity_add} is
+literally the one above: three instances of \decl{variance_add_smul_of_affine}, three instances
+of \decl{variance_add_add_variance_sub}, and \lean{linarith}.
+
+The consequence stated last in the lemma is the reason for the lemma. In the proof of the
+classification it disposes of the case in which all output lines are parallel, and it hands
+over the two translation speeds $a$ and $b$ directly. The paper treats this case with the matrix
+defect instead; we return to the comparison in \cref{dep:split-route}.

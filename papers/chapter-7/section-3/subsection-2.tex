@@ -1,0 +1,59 @@
+\subsection{From root vectors to polynomials}\label{ssec:score-invariance-poly}
+
+The paper speaks of the Fisher information and the entropy \emph{of a polynomial}; the library
+defines them on root vectors. The permutation rules of \cref{prop:score-invariance} reconcile
+the two. If $f$ is monic, real-rooted and of degree $n$, the root vectors $\alpha$ with
+$P_\alpha=f$ are exactly the rearrangements of the sorted root vector $\lambda(f)$, because they
+all list the same multiset of roots. Hence
+\[
+  \Fisher(f):=\Fisher(\lambda(f)),\qquad \Ent(f):=\Ent(\lambda(f)),\qquad
+  \Npow(f):=\Npow(\lambda(f))
+\]
+equal $\Fisher(\alpha)$, $\Ent(\alpha)$, $\Npow(\alpha)$ for \emph{any} $\alpha$ with
+$P_\alpha=f$. The library never introduces these polynomial versions as separate definitions:
+its statements take root vectors, and a polynomial enters through $P_\alpha$ (\decl{rootPoly})
+or through its sorted roots (\decl{sortedRoots}), as in the root map
+$\Omega(\alpha,\beta)=\lambda(P_\alpha\ffc P_\beta)$ of \cref{def:rootmap}. The score is the one
+quantity that is covariant rather than invariant: it belongs to a labeled configuration, and
+relabeling the roots permutes its coordinates in the same way.
+
+The affine changes of root vectors correspond to operations on polynomials, all proved in
+\file{FiniteFreeCurves/Polynomial/} for root vectors over any commutative ring
+(\cref{sec:poly-statistics}):
+\begin{itemize}
+  \item translation, $P_{\alpha+a\one}(x)=P_\alpha(x-a)$, which is Mathlib's Taylor shift
+    \lean{taylor (-a)} applied to $P_\alpha$ (\decl{taylor_rootPoly});
+  \item dilation, $P_{c\alpha}=\operatorname{scaleRoots}(P_\alpha,c)$ for every $c$
+    (\decl{scaleRoots_rootPoly}), where Mathlib's \decl{Polynomial.scaleRoots} multiplies the
+    coefficient of $x^k$ by $c^{\,n-k}$; for $c\ne0$ this is $c^nP_\alpha(x/c)$, the paper's
+    $c*P_\alpha$, and for $c=0$ it is $x^n$;
+  \item rearrangement, $P_{\alpha\circ\pi}=P_\alpha$ (\decl{rootPoly_comp_perm}).
+\end{itemize}
+With these dictionaries \cref{prop:score-invariance} becomes, for $c>0$ and $f$ monic
+real-rooted with simple roots,
+\[
+  \Fisher(c*f)=c^{-2}\Fisher(f),\qquad \Ent(c*f)=\Ent(f)+\log c,\qquad
+  \Npow(c*f)=c^2\,\Npow(f),
+\]
+and all three quantities are unchanged by translating $f$. The last two identities are the
+paper's scaling law~(54); the first is the ``scaling degree $-2$'' of the Fisher information
+that the paper uses in its proof of entropy concavity.
+
+\begin{example}\label{ex:score-invariance}
+Dilate $\alpha=(0,1,3)$ by $2$ and translate by $-1$: $\beta=2\alpha-\one=(-1,1,5)$. Directly,
+\[
+  s(\beta)=\Bigl(-\tfrac12-\tfrac16,\ \tfrac12-\tfrac14,\ \tfrac16+\tfrac14\Bigr)
+  =\Bigl(-\tfrac23,\tfrac14,\tfrac5{12}\Bigr)=\tfrac12\,s(\alpha),
+\]
+as the proposition predicts. The gaps of $\beta$ are $2,6,4$, so
+$D(\beta)=4\cdot36\cdot16=2^6D(\alpha)$, $\Npow[3](\beta)=4\cdot6^{2/3}=2^2\Npow[3](\alpha)$,
+$\Ent[3](\beta)=\frac{\log6}3+\log2$, and $\Fisher[3](\beta)=\frac14\cdot\frac{49}{54}$. On the
+polynomial side, $P_\beta(x)=(x+1)(x-1)(x-5)$ is obtained from $P_\alpha=x^3-4x^2+3x$ by
+$\operatorname{scaleRoots}(P_\alpha,2)=x^3-8x^2+12x$ followed by the shift $x\mapsto x+1$.
+\end{example}
+
+The dilation rules have a consequence that \cref{ch:hermite} makes precise: the roots of the
+Hermite polynomials $H_{n,\tau}$ are $\sqrt\tau$ times the roots of $H_{n,1}$ (\decl{sortedRoots_heatPoly_eq_smul}), so every
+statistic of them is determined by its value at $\tau=1$ --- for instance
+$\Npow(H_{n,\tau})=\tau\,\Npow(H_{n,1})$, the linearity in $\tau$ used in
+\cref{ssec:score-info-inequalities}.

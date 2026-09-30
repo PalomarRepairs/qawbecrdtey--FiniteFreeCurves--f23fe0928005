@@ -1,0 +1,76 @@
+\subsection{One simple root}\label{ssec:poly-one-root}
+
+Throughout this section $E$ is a real Banach space, the space of parameters, and $P\colon E\to\R[x]$,
+$y\mapsto P_y$, is a family of real polynomials. (In the applications $E$ is $\R$, $\R^n$ or
+$\R^n\times\R^n$.) The implicit function theorem is applied to the evaluation map
+\[
+  f\colon E\times\R\to\R,\qquad f(y,x)=P_y(x).
+\]
+It needs $f$ to be $C^k$, and this is where a bound on the degrees enters.
+
+\begin{lemma}[Joint smoothness of evaluation]\label{lem:poly-eval-smooth}
+Suppose every coefficient $y\mapsto[x^m]P_y$ is $C^k$ at $y_0$ and $\deg P_y\le d$ for all $y$.
+Then $(y,x)\mapsto P_y(x)$ is $C^k$ at $(y_0,x_0)$ for every $x_0$.
+(\decl{Polynomial.contDiffAt_eval_of_coeff}, in
+\file{ToMathlib/Analysis/Calculus/ContDiff/Polynomial.lean}.)
+\end{lemma}
+
+\begin{proof}
+By the degree bound, $P_y(x)=\sum_{m=0}^d[x^m]P_y\cdot x^m$ is a \emph{finite} sum, with the same
+$d+1$ terms for every $y$, of products of $C^k$ functions of $(y,x)$.
+\end{proof}
+
+The degree bound is not a technicality. For $m\ge1$ let $f_m\colon\R\to[0,1]$ be smooth bump
+functions with $f_m(1/(m+\tfrac12))=1$ and support in $(1/(m+1),1/m)$, and let
+$P_y=\sum_{m\ge1}f_m(y)x^m$. For each $y$
+at most one term is nonzero, so $P_y$ is a polynomial, and each coefficient $f_m$ is smooth; but
+$P_y(2)$ takes the value $2^m$ at $y=1/(m+\tfrac12)$, arbitrarily close to $y=0$, while $P_0=0$. The
+evaluation map is not even continuous at $(0,2)$.
+
+\begin{proposition}[A simple root continues smoothly]\label{prop:poly-one-root}
+Let $k\ne0$ be a smoothness class, suppose every coefficient of $P$ is $C^k$ at $y_0$ and
+$\deg P_y\le d$ for all $y$, and let $x_0$ be a root of $P_{y_0}$ with $P_{y_0}'(x_0)\ne0$. Then there
+is a function $\psi\colon E\to\R$ such that
+\begin{enumerate}[label=(\alph*)]
+\item $\psi(y_0)=x_0$, and $\psi$ is $C^k$ at $y_0$;
+\item $P_y(\psi(y))=0$ for all $y$ in a neighborhood of $y_0$;
+\item $D\psi(y_0)=-P_{y_0}'(x_0)^{-1}\cdot D_y\bigl[P_y(x_0)\bigr](y_0)$, where the last factor is
+  the derivative at $y_0$ of the function $y\mapsto P_y(x_0)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean}
+theorem exists_contDiffAt_isRoot (hk : k ≠ 0)
+    (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀) (hdeg : ∀ y, (P y).natDegree ≤ d)
+    (hroot : (P y₀).IsRoot x₀) (hderiv : ¬ (derivative (P y₀)).IsRoot x₀) :
+    ∃ ψ : E → ℝ, ψ y₀ = x₀ ∧ ContDiffAt ℝ k ψ y₀ ∧
+      HasFDerivAt ψ (-((derivative (P y₀)).eval x₀)⁻¹ •
+        fderiv ℝ (fun y ↦ (P y).eval x₀) y₀) y₀ ∧
+      ∀ᶠ y in 𝓝 y₀, (P y).IsRoot (ψ y) := by
+\end{leanexcerpt}
+
+The variables of the statement are declared in the file: \lean{E} is a complete normed real
+vector space, \lean{P : E → ℝ[X]}, \lean{y₀ : E}, \lean{x₀ : ℝ}, \lean{d : ℕ} and \lean{k : ℕ∞ω}.
+\lean{ContDiffAt ℝ k g y₀} says that $g$ is $C^k$ at $y_0$, \lean{fderiv ℝ g y₀} is the
+(Fréchet) derivative of $g$ at $y_0$, a continuous linear map $E\to\R$, and
+\lean{HasFDerivAt ψ L y₀} says that $L$ is the derivative of $\psi$ at $y_0$. The last line reads
+``for all $y$ in some neighborhood of $y_0$, $\psi(y)$ is a root of $P_y$'' (\cref{sec:lean-objects}).
+
+\begin{proof}
+By \cref{lem:poly-eval-smooth}, $f(y,x)=P_y(x)$ is $C^k$ at $(y_0,x_0)$, and $f(y_0,x_0)=0$. Its
+partial derivatives at $(y_0,x_0)$ are $\partial_xf=P_{y_0}'(x_0)$, a nonzero number, hence
+multiplication by it is an invertible linear map $\R\to\R$, and $\partial_yf=D_y[P_y(x_0)](y_0)$.
+The implicit function theorem gives $\psi$ with (a) and (b), and its derivative formula is (c).
+In Lean, $\psi$ is \lean{hf.implicitFunction hk hinv} for the proof \lean{hf} of smoothness and the
+proof \lean{hinv} of invertibility, and the four conclusions are the four lemmas that Mathlib
+proves about \decl{ContDiffAt.implicitFunction}.
+\end{proof}
+
+Nothing in the proposition counts roots: it follows one root and says nothing about the others,
+which may even come in from infinity. For instance $P_y=yx^2+x-1$ has degree at most $2$,
+and at $y_0=0$ the root $x_0=1$ of $P_0=x-1$ is simple; the proposition continues it to
+$\psi(y)=\bigl(\sqrt{1+4y}-1\bigr)/(2y)=1-y+O(y^2)$. But for $y\ne0$ the polynomial $P_y$ has a
+second root $-\bigl(1+\sqrt{1+4y}\bigr)/(2y)\approx-1/y$, which comes in from infinity, from
+$-\infty$ for $y>0$ and from $+\infty$ for $y<0$. This one-root form is exactly what is needed where
+the degree of a family drops at the parameter value considered, which is the situation of the
+branches of roots through a collision in \cref{ch:tangent} (\cref{def:tangent-branch}).

@@ -13,7 +13,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Theorem 4.4: the entropy-power inequality and its equality case
 
-Book §8.2.4, paper Theorem 4.4 and eq. (61)–(63); together with `Equality/Stam.lean` this is
+Paper Theorem 4.4 and eq. (61)–(63) (book, ch. 13); together with `Equality/Stam.lean` this is
 paper Theorem 1.5. The inequality and its equality case are both obtained from entropy
 concavity by *normalising the two inputs separately*: with `A = 𝒩(α) > 0`, `B = 𝒩(β) > 0`,
 
@@ -36,15 +36,12 @@ to its parameter (`IsHermiteRoots.entropyPower_eq`), so `τ_α/A = τ_β/B`.
 `invFisher_eq_iff_entropyPower_eq` is paper Theorem 1.5 proper: the two equality cases have the
 same answer, so equality in the Stam inequality and equality in the entropy-power inequality
 hold for the same pairs of inputs. The three main statements go through entropy concavity and
-through Proposition 4.1, hence through a determinantal pencil; since
-`records/20260921_131407` (H6) that pencil is the **Hermitian** one, which is proved, so
-`#print axioms` reports no `sorryAx` for `entropyPower_add_le`, `entropyPower_eq_iff` or
-`invFisher_eq_iff_entropyPower_eq`. The six preparatory lemmas — the normalisation
-`entropy_inv_sqrt_entropyPower_smul`, eq. (63) itself `rootMap_sqrt_smul_inv_sqrt_smul`, the
-positivity `entropyPower_add_pos` of the scale factor `A + B` and the weights
-`entropyPower_div_add_div` built from it, and the two about the single dilation by
-`(A+B)^{-1/2}`, `entropyPower_inv_sqrt_smul_rootMap` and `injective_inv_sqrt_smul_rootMap` —
-are unconditional.
+through Proposition 4.1, hence through a determinantal pencil, the **Hermitian** one. The six
+preparatory lemmas — the normalisation `entropy_inv_sqrt_entropyPower_smul`, eq. (63) itself
+`rootMap_sqrt_smul_inv_sqrt_smul`, the positivity `entropyPower_add_pos` of the scale factor
+`A + B` and the weights `entropyPower_div_add_div` built from it, and the two about the single
+dilation by `(A+B)^{-1/2}`, `entropyPower_inv_sqrt_smul_rootMap` and
+`injective_inv_sqrt_smul_rootMap` — need no pencil.
 -/
 
 open Finset

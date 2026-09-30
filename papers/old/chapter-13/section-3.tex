@@ -1,0 +1,16 @@
+\section{Proof strategies}\label{sec:fujie-proofs}
+
+Fujie's proof of part~(ii) (\cite{Fuj26}, Appendix~A, ``Proof of Proposition~3.8'') was read
+when the subproject started, in session \file{records/20260914_150828}, and formalized in that
+session. It is an induction: differentiation reduces a root of multiplicity $r\ge3$ to one of
+multiplicity $r-1$ in degree $n-1$ (\cref{ssec:fujie-derivative}), and a double root is handled
+by perturbing one or two roots of $p$ so as to keep the double root while increasing the number
+of distinct roots of $p$, until either the perturbation is impossible, which exhibits the atom,
+or $p$ has only simple roots, which is contradictory (\cref{ssec:fujie-doubleroot}). Fujie sees
+that a double root cannot survive a perturbation of the output by a constant through the
+continuity of roots; the formalization replaces this by an algebraic inequality, and makes his
+two-root perturbation linear in its parameter. \Cref{ssec:fujie-plan} lists the files.
+
+\input{chapter-13/section-3/subsection-1}
+\input{chapter-13/section-3/subsection-2}
+\input{chapter-13/section-3/subsection-3}

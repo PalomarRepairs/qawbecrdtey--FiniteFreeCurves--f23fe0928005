@@ -1,0 +1,70 @@
+\section{Local convergence of normalized self-convolution}\label{sec:outlook-convergence}
+
+Convolving a configuration with itself and rescaling to keep the variance is the finite free
+analogue of averaging two independent copies of a random variable, $(X+X')/\sqrt2$: the central
+limit theorem says that iterating it drives every configuration to the Gaussian, here the roots of
+$\He_n$. The paper's Appendix~B studies this iteration near its fixed point, in the ordinary
+Euclidean distance between ordered root vectors. \Cref{ssec:outlook-manifold} sets up the
+configuration space and the map; \cref{ssec:outlook-linearization} computes the derivative at the
+fixed point from the coupling spectrum of \cref{sec:outlook-coupling}; and
+\cref{ssec:outlook-nonlinear} turns the linear contraction into a nonlinear one, with the exact
+dyadic rate $2^{-k/2}$.
+
+\input{chapter-17/section-4/subsection-1}
+\input{chapter-17/section-4/subsection-2}
+\input{chapter-17/section-4/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item The squared Euclidean distance from a velocity to the split locus is
+    \decl{sqDistSplitLocus}; on $\Vsp$ it is $\norm w^2-\ip w{\cen\alpha\oplus\cen\beta}^2/
+    \norm{\cen\alpha\oplus\cen\beta}^2$ (\decl{sqDistSplitLocus_eq}). The paper's Conjecture~8.1 is
+    \decl{StabilityConjecture}, with the inequality for one constant \decl{IsStabilityConstant}
+    (\file{FiniteFreeCurves/Outlook/Stability.lean}).
+  \item In degree three the output speed is determined by four numbers
+    (\decl{sum_sq_jacobian_three}), because the third central moment adds under $\ffc$ in every
+    degree (\decl{sum_cube_sortedRoots_conv}); $1/2$ is a stability constant and the largest one
+    (\decl{isStabilityConstant_three}, \decl{isGreatest_isStabilityConstant_three}).
+  \item Questions~8.2--8.5 and Appendix~C are not formalized (\cref{sec:outlook-questions}).
+  \item Gauss--Hermite quadrature holds algebraically for the moment functional
+    $\mathcal L_\tau(p)=(e^{(\tau/2)\partial^2}p)(0)$: Hermite orthogonality
+    (\decl{gaussExpect_heatPoly_mul_heatPoly}), Christoffel--Darboux
+    (\decl{christoffelDarboux}) and the quadrature rule (\decl{gaussExpect_eq_sum_gaussWeight})
+    (\file{FiniteFreeCurves/Score/Quadrature.lean}).
+  \item The Hermite modes are an orthogonal eigenbasis of the coupling operator with eigenvalues
+    $(\tau/(\tau+\sigma))^{(m-1)/2}$ (\decl{hermiteCoupling_hermiteMode_eq_smul},
+    \decl{sum_hermiteMode_mul_hermiteMode}); the operator is symmetric, positive definite, with the
+    spectrum of Theorem~A.1 (\decl{exists_ne_zero_hermiteCoupling_eq_smul_iff})
+    (\file{FiniteFreeCurves/Outlook/Coupling.lean}).
+  \item Normalized self-convolution fixes the Hermite vector, has derivative $\sqrt2E_n$ there,
+    contracts the tangent space by exactly $2^{-1/2}$ (\decl{isGreatest_euclidNorm_selfConvDeriv}),
+    and contracts nearby configurations with rate $2^{-1/2}+\varepsilon$ and with the exact dyadic
+    rate up to a prefactor $e^{Be_0}$ (\decl{exists_forall_euclidNorm_selfConvMap_sub_le_mul},
+    \decl{exists_forall_euclidNorm_iterate_selfConvMap_sub_le_exp})
+    (\file{FiniteFreeCurves/Outlook/Convergence.lean}).
+\end{itemize}
+
+\begin{exercise}[Degree two]\label{ex:outlook-degree-two}
+Let $n=2$, let $\alpha,\beta\in\R^2$ be simple with $\cen\alpha=(-d_1,d_1)$ and
+$\cen\beta=(-d_2,d_2)$, and let $u=(-s,s)$, $v=(-t,t)$. Using that means and variances add, show
+that $\cen{\Omega(\alpha,\beta)}=(-g,g)$ with $g^2=d_1^2+d_2^2$, that
+$\norm{Jw}^2=2(d_1s+d_2t)^2/(d_1^2+d_2^2)$, and that
+\[
+  \norm w^2-\norm{Jw}^2=\frac{2\,(d_2s-d_1t)^2}{d_1^2+d_2^2}=\dist(w,\Lsplit)^2 .
+\]
+Conclude that $1$ is the largest stability constant in degree two.
+\end{exercise}
+
+\begin{exercise}\label{ex:outlook-weights}
+Compute the Gauss--Hermite nodes and weights for $n=2$ and general $\tau>0$, check that the rule
+integrates $1,x,x^2,x^3$ exactly against $\mathcal L_\tau$, and find the error on $x^4$.
+\end{exercise}
+
+\begin{exercise}\label{ex:outlook-cubic-orbit}
+In degree three, use \cref{ex:outlook-cubic} to show that
+$\norm{T_3^k(r)-h}=2^{-k/2}\,\norm{r-h}\,(1+O(\norm{r-h}))$ as $r\to h$ in $\mathcal M_3$, so the
+rate of \cref{cor:outlook-dyadic} cannot be improved. (Hint: the velocity of the roots of
+$x^3-3x+c$ at $c=0$ is $\frac16(-1,2,-1)$.)
+\end{exercise}

@@ -1,0 +1,67 @@
+\subsection{Sections of a divisor, and graded rings}\label{ssec:ff-curve-graded}
+
+\paragraph{Sections of a divisor.} Recall from \cref{ch:ff-rr} that for a divisor $D$ of $F$ the
+Riemann--Roch space is
+\[
+  L(D)=\{c\in F: c=0\ \text{or}\ \ord_p c+D(p)\ge0\ \text{for every place } p\},
+\]
+a finite-dimensional $k$-vector space of dimension $\ell(D)$, and that $L(D)\,L(E)\subseteq
+L(D+E)$. It is convenient to think of an element $c\in L(D)$ as a \emph{section of $D$}: its
+\emph{divisor of zeros} is the effective divisor $\operatorname{div}c+D\ge0$, and $c$
+\emph{vanishes at} $p$ if this divisor is positive at $p$, that is, if $c\in L(D-[p])$. For
+$c\ne0$ this means $\ord_pc>-D(p)$; a section that does not vanish at $p$ has the full pole order
+$\ord_pc=-D(p)$ that $D$ allows there. For $F=k(x)$ and $D=m[\infty]$ the sections are the
+polynomials of degree at most $m$, a section vanishes at a finite place $a$ when it has a root at
+$a$, and it vanishes at $\infty$ when its degree is less than $m$: it is then a homogeneous
+polynomial of degree $m$ in two variables, one of whose roots is at infinity.
+
+Four facts from \cref{ch:ff-rr} are used below, $k$ being algebraically closed of characteristic
+zero, so that every place has degree one:
+\begin{enumerate}[label=(\alph*)]
+  \item $L(0)=k$, and $\ell(D)=\deg D+1-g$ whenever $\deg D\ge 2g-1$ (\cref{thm:ff-rr});
+  \item \emph{base-point-freeness}: if $\deg D\ge 2g$, then for every place $p$ some section of
+    $D$ does not vanish at $p$ (\decl{FunctionField.exists_ord_eq_neg_of_le_deg}), and even one
+    section vanishes at none of finitely many given places
+    (\decl{FunctionField.exists_forall_ord_eq_neg});
+  \item \emph{projective normality}: if $\deg A\ge 2g$ and $\deg D\ge\deg A+2g-1$, then
+    $L(A)\,L(D)=L(A+D)$ (\decl{FunctionField.riemannRochSpace_mul_eq_of_le_deg}), proved with a
+    base-point-free pencil and the pencil trick;
+  \item Riemann's inequality $\ell(D)\ge\deg D+1-g$ for every $D$ (\cref{thm:ff-riemann}).
+\end{enumerate}
+All of them are in \cref{sec:ff-consequences}.
+
+\paragraph{Why a graded ring.} The projective line is the set of lines through the origin in
+$k^2$, with homogeneous coordinates $[x_0:x_1]$. A polynomial $G(x_0,x_1)$ has no value at a
+point of $\PP^1$, but if $G$ is homogeneous of degree $m$ its vanishing does make sense, and the
+quotient of two homogeneous polynomials of the same degree is a function. So the projective line
+is recorded by the \emph{graded} ring $k[x_0,x_1]=\bigoplus_mk[x_0,x_1]_m$, and the passage to
+$F=k(x)$ is dehomogenization, $G\mapsto G(1,x)$, which identifies the forms of degree $m$ with the
+polynomials of degree at most $m$ --- that is, with $L(m[\infty])$. The section ring is this
+observation run backwards, for any function field and any divisor.
+
+\begin{background}{Graded rings and Proj}
+A \emph{graded ring} is a commutative ring $R=\bigoplus_{m\ge0}R_m$ with $R_iR_j\subseteq
+R_{i+j}$; the elements of $R_m$ are \emph{homogeneous of degree $m$}, and $R_0$ is a subring. An
+ideal is \emph{homogeneous} if it contains the homogeneous components of each of its elements.
+The \emph{irrelevant ideal} is $R_+=\bigoplus_{m>0}R_m$. As a set, $\Proj R$ is the set of
+homogeneous prime ideals that do not contain $R_+$ (the \emph{relevant} ones), with the topology
+whose closed sets are the $V_+(I)=\{\mathfrak x:\mathfrak x\supseteq I\}$; as in $\Spec$, the
+closure of a point $\mathfrak x$ is the set of relevant primes containing it. For a homogeneous
+$f$ of positive degree the open set $D_+(f)=\{\mathfrak x: f\notin\mathfrak x\}$ is identified with
+$\Spec R_{(f)}$, where $R_{(f)}=\{a/f^j: a\in R_{j\deg f}\}$ is the degree-zero part of $R[1/f]$ (the
+\emph{homogeneous localization}); these affine pieces glue to a scheme $\Proj R$ with a morphism
+$\Proj R\to\Spec R_0$ \cite[Section~II.2]{Har77}, \cite[Chapter~13]{GW20}.
+
+For $R=k[x_0,x_1]$, $R_+=(x_0,x_1)$ and the points of $\Proj R$ are the zero ideal (the generic
+point) and the principal primes $(a_1x_0-a_0x_1)$, one for each point $[a_0:a_1]$ of $\PP^1$ (a
+form in two variables over an algebraically closed field factors into linear forms). The two
+charts are $D_+(x_0)=\Spec k[x_1/x_0]$ and $D_+(x_1)=\Spec k[x_0/x_1]$, two affine lines glued
+along $\Spec k[t,t^{-1}]$.
+
+Mathlib writes a grading as a family $(\mathcal A_m)_{m\in\N}$ of submodules together with a
+\lean{GradedAlgebra} structure, the points of $\Proj$ as \decl{ProjectiveSpectrum}, the irrelevant ideal as
+\decl{HomogeneousIdeal.irrelevant}, the scheme as \decl{AlgebraicGeometry.Proj}, the ring $R_{(f)}$
+as \decl{HomogeneousLocalization.Away}, the chart $\Spec R_{(f)}\to\Proj R$ as
+\decl{AlgebraicGeometry.Proj.awayι} and the structure morphism as
+\decl{AlgebraicGeometry.Proj.toSpecZero}.
+\end{background}

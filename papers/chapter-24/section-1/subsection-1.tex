@@ -1,0 +1,81 @@
+\subsection{The theorem, and what it reduces to}\label{ssec:ff-divisible-statement}
+
+Throughout the chapter $k$ is an algebraically closed field of characteristic zero and $F$ a
+function field of one variable over $k$ in the sense of \cref{ch:ff-rr}: some transcendental
+$t\in F$ has $F$ finite and separable over $k(t)$ (the class \decl{Algebra.IsFunctionField}).
+We write $g$ for the genus, $[p]$ for the divisor of a place $p$, $\operatorname{div}x$ for the
+divisor of a function, $L(D)$ and $\ell(D)$ for the Riemann--Roch space of a divisor and its
+dimension, and $D\sim D'$ when $D-D'$ is principal. Since $k$ is algebraically closed, every place
+has degree one, so the degree of a divisor is the sum of its coefficients. For a tuple
+$b=(b_1,\dots,b_N)$ of places, not necessarily distinct, we write
+\[
+  B=[b_1]+\dots+[b_N]
+\]
+(in Lean \lean{sumPlaces b}), and we use the same convention for $r\mapsto R$, $d\mapsto D$ and the tuples $b_0$, $r_0$, $d_0$.
+
+The library states the divisibility of $\Pic^0$ as a proposition about the pair $(k,F)$,
+displayed with the Picard group in \cref{def:ff-pic}: the proposition
+\decl{FunctionField.IsPicZeroDivisible} says that for every $n\ne0$, every class $c$ of degree
+zero is \lean{n • b} for some class $b$ (the Picard group is written additively, and the degree of
+$b$ is automatically zero).
+
+\begin{theorem}[Divisibility of the Jacobian; geometric form of {\cite[Theorem~4.1]{Han17}}]\label{thm:ff-divisible}
+  Let $k$ be algebraically closed of characteristic zero and $F$ a function field of one
+  variable over $k$. For every $n\ge1$ and every divisor class $c$ of degree zero there is a
+  divisor class $b$ with $nb=c$.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisible.lean}
+theorem isPicZeroDivisible (k F : Type*) [Field k] [IsAlgClosed k] [CharZero k] [Field F]
+    [Algebra k F] [Algebra.IsFunctionField k F] : IsPicZeroDivisible k F :=
+\end{leanexcerpt}
+The proof is completed in \cref{ssec:ff-divisible-classes}. In Mathlib's vocabulary the
+theorem says that the additive group $\Pic^0(F/k)$ is \emph{divisible by} $\N$; the library
+records this as the instance \decl{FunctionField.Pic0.instDivisibleBy}.
+
+\begin{departure}[label=dep:ff-divisible-charzero]{Characteristic zero}
+  Hanselka states Theorem~4.1 for Dedekind domains of finite type over $\C$
+  \cite[Theorem~4.1]{Han17}, so characteristic zero is part of his statement, and the library's
+  theorem covers it. His thesis states the divisibility of $\Cl^0$ for an algebraically closed
+  field of any characteristic \cite[Theorem~2.3]{Han15}, as does Frey's theorem
+  \cite[Theorem~2]{Fre79}; the library does not prove the case of positive characteristic. Two
+  steps use characteristic zero. The class \decl{Algebra.IsFunctionField} asks for a separating
+  transcendental element, which is automatic in characteristic zero and is what the divisor
+  theory of \cref{ch:ff-rr} runs on; and the rigidity computation of
+  \cref{sec:ff-divisible-rigidity} divides by $n$ --- in characteristic $p$ it breaks down
+  exactly when $p$ divides $n$ (\cref{ex:ff-divisible-charp}).
+\end{departure}
+
+\paragraph{The reduction to effective divisors.}
+Three cases are disposed of at once, with the divisor theory of \cref{ch:ff-rr} alone.
+\begin{itemize}
+  \item If $n=1$ there is nothing to prove.
+  \item If $g=0$, every class of degree zero is trivial. Indeed, if $\deg D=0$, Riemann's
+    inequality (\cref{thm:ff-riemann}) gives $\ell(D)\ge\deg D+1-g=1$, so some $h\ne0$ has
+    $E=\operatorname{div}h+D\ge0$; then $E$ is effective of degree zero, hence $E=0$ and
+    $D=-\operatorname{div}h$ is principal.
+  \item In general, a class $c$ of degree at least $g$ contains an effective divisor, by the same
+    argument (\decl{FunctionField.Pic.exists_nonneg_mk_eq}). So let $n\ge2$, $g\ge1$ and
+    $c=[D]$ of degree zero; fix a place $p$. The divisor $D+ng[p]$ has degree $ng\ge g$, hence
+    is linearly equivalent to an effective divisor $E$ of degree $ng$. If $E\sim nB$ for some
+    effective $B$ of degree $g$, then
+    \[
+      c=[E]-ng[p]=n\bigl([B]-g[p]\bigr).
+    \]
+\end{itemize}
+Everything therefore rests on the following statement, which is the real content of the
+chapter.
+
+\begin{proposition}\label{prop:ff-divisible-effective}
+  Let $n\ge2$ and $g\ge1$. Every effective divisor $D$ of degree $ng$ is linearly equivalent to
+  $nB$ for some effective divisor $B$ of degree $g$, that is, to $n([b_1]+\dots+[b_g])$ for some
+  places $b_1,\dots,b_g$.
+\end{proposition}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisible.lean}
+theorem exists_nsmul_mk_sumPlaces_eq {n g : ℕ} (hn : 2 ≤ n) (hg : (g : ℤ) = genus k F)
+    (hg1 : 1 ≤ g) {D : Divisor k F} (hD : 0 ≤ D) (hdeg : Divisor.deg D = n * g) :
+    ∃ b : Fin g → Place k F, n • Pic.mk k F (sumPlaces b) = Pic.mk k F D := by
+\end{leanexcerpt}
+Here $k$ and $F$ are section variables of type \lean{Type u}, algebraically closed and of
+characteristic zero; the single universe is explained in \cref{ssec:ff-divisible-classes}. The
+genus is an integer in the library (\cref{def:ff-genus}), which is why $g$ enters as a natural
+number together with the hypothesis \lean{hg} identifying it with the genus.

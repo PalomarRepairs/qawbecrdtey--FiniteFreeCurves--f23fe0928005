@@ -1,0 +1,96 @@
+\subsection{Trace duals, the codifferent and the different}\label{ssec:hv-trace-different}
+
+The trace $\Tr=\Tr_{L/K}$ is a $K$-linear map $L\to K$, and the trace form $(a,b)\mapsto\Tr(ab)$
+is nondegenerate because $L/K$ is separable. Relative to the ring $A$ it defines a duality on
+$A$-submodules of $L$.
+
+\begin{definition}[Trace dual, codifferent]\label{def:hv-codifferent}
+The \term{trace dual} of an $A$-submodule $M\subseteq L$ is
+\[
+  M'=\{y\in L:\Tr(yz)\in A\text{ for all }z\in M\}.
+\]
+The \term{codifferent} of $B$ over $A$ is $\Delta=B'$, the trace dual of $B$ itself. It is a
+fractional ideal of $B$, and its inverse $\mathfrak d=\Delta^{-1}$ is an ideal of $B$, the
+\term{different}.
+\end{definition}
+
+\begin{leanexcerpt}{HeltonVinnikov/Codifferent.lean}
+noncomputable abbrev codifferent : FractionalIdeal (Normalization f)⁰ (CurveField f) :=
+  dual ℝ[X] (RatFunc ℝ) 1
+-- ⋯
+theorem codifferent_eq_inv_differentIdeal :
+    codifferent f = (differentIdeal ℝ[X] (Normalization f) : FractionalIdeal _ _)⁻¹ := by
+\end{leanexcerpt}
+
+In Mathlib the trace dual of a submodule is \decl{Submodule.traceDual} and that of a fractional
+ideal is \decl{FractionalIdeal.dual}, here applied to the fractional ideal $1=B$; the notation
+\lean{(Normalization f)⁰} is the set of nonzero elements of $B$, the allowed denominators. Mathlib
+defines \decl{differentIdeal} as an ideal of $B$, and \decl{codifferent_eq_inv_differentIdeal}
+checks that it is the inverse of $\Delta$. By a convention of Mathlib, \lean{dual} of the zero
+fractional ideal is $0$; it plays no role here.
+
+Why is $\mathfrak d$ an ideal of $B$, that is, why $B\subseteq\Delta$? For $b,z\in B$ the product
+$bz$ is integral over $A$, so its trace, a sum of conjugates of $bz$, is integral over $A$ and lies
+in $K$; since $A$ is integrally closed, $\Tr(bz)\in A$. Two facts about $\Delta$ will be used
+constantly.
+
+\begin{itemize}
+  \item \emph{Duals of fractional ideals.} For every nonzero fractional ideal $I$ of $B$,
+    \begin{equation}\label{eq:hv-trace-dual}
+      I'=\Delta\,I^{-1}
+    \end{equation}
+    (Mathlib's \decl{FractionalIdeal.dual_eq_mul_inv}). Indeed $y\in I'$ iff $\Tr(yI)\subseteq
+    A$ iff $\Tr(yIB)\subseteq A$ (as $I$ is a $B$-module) iff $yI\subseteq\Delta$ iff
+    $y\in\Delta I^{-1}$.
+  \item \emph{Ramification.} The primes dividing $\mathfrak d$ are the ramified ones. This is
+    Dedekind's theorem, recalled below; it connects the codifferent with the geometry of the
+    projection of the curve to the $x$-line.
+\end{itemize}
+
+\begin{background}{Ramification and Dedekind's different theorem}
+Let $\mathfrak p$ be a nonzero prime of $A$ and $\mathfrak pB=\prod_iP_i^{\,e_i}$ its
+factorization in $B$. The prime $P_i$ is \term{unramified} over $\mathfrak p$ if $e_i=1$ and the
+extension of residue fields $B/P_i\supseteq A/\mathfrak p$ is separable (automatic here, in
+characteristic zero). Geometrically, for $\mathfrak p=(x-a)$ the primes $P_i$ are the points of the
+normalized curve over $x=a$, and $e_i>1$ means that several roots of $f(x,t)$ come together at
+$P_i$ as $x\to a$, like the roots $\pm\sqrt{x}$ of $t^2-x$ at $x=0$. \emph{Dedekind's different
+theorem}: a prime $P$ of $B$ divides $\mathfrak d$ if and only if it is ramified over $A$
+\cite[Chapter~III, \S2]{Neu99}, \cite[Chapter~III]{Ser79}. In Mathlib this is
+\decl{not_dvd_differentIdeal_iff}, with ``unramified'' expressed by \decl{Algebra.IsUnramifiedAt};
+Hanselka's Lemma~2.3 is the direction ``unramified primes do not occur in $\Delta$'' of this
+theorem, and the library uses Mathlib's statement directly.
+\end{background}
+
+A useful special case is an extension that is unramified everywhere. For every $b\in B$ that
+generates $L$ over $K$, with minimal polynomial $p$ over $A$, the element $p'(b)$ lies in
+$\mathfrak d$ (Mathlib's \decl{aeval_derivative_mem_differentIdeal}). So if $p'(b)$ is a unit of
+$B$, then $\mathfrak d=B$ and $\Delta=B$
+(\decl{differentIdeal_eq_top_of_isUnit_aeval_derivative}). The library uses this for
+the extensions obtained by adjoining $i=\sqrt{-1}$, namely $\C[x]=A[i]$ over $A$ and $B[i]$ over
+$B$, where $p=t^2+1$ and $p'(i)=2i$ is a unit; they appear in the Hermitian chain of
+\cref{ch:hv-assembly}.
+
+\begin{example}\label{ex:hv-trace-lorentz-codifferent}
+Let $f=t^2-x^2-1$, so that $B=A\oplus A\bar t$ (\cref{ex:hv-trace-lorentz-ring}). For
+$y=p+q\bar t$ with $p,q\in K$ we have $\Tr(y)=2p$ and $\Tr(\bar ty)=2q(x^2+1)$ (by
+\cref{ex:hv-trace-complex}). So $y\in\Delta$ if and only if $p\in A$ and $q(x^2+1)\in A$:
+\[
+  \Delta=A\oplus A\,\frac{\bar t}{x^2+1}=\frac1{2\bar t}\,B ,
+\]
+the last equality because $\frac1{2\bar t}=\frac{\bar t}{2(x^2+1)}$ and
+$\frac1{2\bar t}(A\oplus A\bar t)=A\,\frac{\bar t}{2(x^2+1)}\oplus A\,\frac12$. This is an
+instance of Euler's formula: when $B=A[\bar t]$, the codifferent is $\frac1{f'(\bar t)}B$
+\cite[Chapter~III, \S6]{Ser79}. In terms of the parameter $u$, $2\bar t=u+u^{-1}=(u^2+1)/u$, and $u$
+is a unit, so
+\[
+  \Delta=\Bigl(\frac1{u^2+1}\Bigr),\qquad \mathfrak d=(u^2+1).
+\]
+The polynomial $u^2+1$ is irreducible over $\R$, so $\mathfrak d$ is a prime of $B$ with residue
+field $\C$. It lies over the prime $(x^2+1)$ of $A$: indeed $x^2+1=\bar t^{\,2}=(u^2+1)^2/(4u^2)$, so
+$(x^2+1)B=\mathfrak d^{\,2}$, and $\mathfrak d$ is ramified, with $e=2$, over the non-real points
+$x=\pm i$ where the two roots $\pm\sqrt{x^2+1}$ meet. Over every real point the curve is
+unramified. \Cref{ch:hv-laurent} shows that this is always so for a real-rooted family.
+\end{example}
+
+Euler's formula is not formalized; the library never needs to compute a codifferent explicitly,
+only to know which primes divide it.

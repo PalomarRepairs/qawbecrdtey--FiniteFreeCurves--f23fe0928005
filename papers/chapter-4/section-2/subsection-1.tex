@@ -1,108 +1,73 @@
-\subsection{Definitions and the conventions at repeated roots}\label{ssec:info-def}
+\subsection{The operator form}\label{ssec:conv-operator}
 
-\begin{definition}[paper eq.~(1)--(2)]\label{def:info}
-For a simple root vector $\alpha\in\R^n$, $n\ge2$,
+The $k$-th derivative of $x^m$ is $(m)_k\,x^{m-k}$, so differentiating $k$ times lowers every
+exponent by $k$ and multiplies the coefficient of $x^{m}$ by $(m)_k$. The coefficient formula
+also pairs the coefficient $p_{n-i}$ of $p$ with a coefficient of the output $i+j$ degrees lower
+than $x^n$, that is, $j$ degrees lower than $x^{n-i}$. This suggests reading
+\eqref{eq:conv-coeff} as ``differentiate $p$ exactly $j$ times, with a weight depending on
+$q_{n-j}$''.
+
+\begin{theorem}[Operator form; {\cite[eq.~(64)]{HH26}}]\label{thm:conv-operator}
+Let $K$ be a field of characteristic zero, $p,q\in K[x]$ and $\deg p\le n$. Then
+\begin{equation}\label{eq:conv-operator}
+  p\ffc q=\sum_{k=0}^n\frac{(n-k)!}{n!}\,q_{n-k}\;\partial^kp .
+\end{equation}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Def.lean}
+theorem conv_eq_sum_iterate_derivative [CharZero K] {p : K[X]} (hp : p.natDegree ≤ n)
+    (q : K[X]) :
+    p ⊞[n] q = ∑ k ∈ range (n + 1),
+      (((n - k).factorial : K) / n.factorial * q.coeff (n - k)) • derivative^[k] p := by
+\end{leanexcerpt}
+
+\noindent In Lean, \lean{derivative^[k]} is the $k$-fold iterate of Mathlib's derivative of
+polynomials.
+
+\begin{proof}
+Compare the coefficients of $x^{n-m}$ on both sides, for $0\le m\le n$ (above degree $n$ both
+sides vanish, the right one because $\deg p\le n$). The coefficient of $x^{n-m}$ in $\partial^kp$
+is $(n-m+k)_k\,p_{n-m+k}$, which is zero unless $k\le m$ (otherwise $n-m+k>n\ge\deg p$). So the
+right side contributes
 \[
-  \Fisher(P_{\alpha})=\frac{4}{n(n-1)^2}\norm{\score(\alpha)}_2^2,\qquad
-  \Ent[P_{\alpha}]=\frac{2}{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j},\qquad
-  \Npow(P_{\alpha})=e^{2\Ent[P_{\alpha}]} .
+  \sum_{k=0}^m\frac{(n-k)!}{n!}\,q_{n-k}\,\frac{(n-m+k)!}{(n-m)!}\,p_{n-m+k}.
 \]
-At a polynomial with a repeated root, $\Fisher=+\infty$ and $\Ent=-\infty$, so that
-$1/\Fisher=0$ and $\Npow=0$.
-\end{definition}
+Put $j=k$ and $i=m-k$, so that $i+j=m$, $n-m+k=n-i$ and $(n-m+k)!=(n-i)!$. The summand becomes
+\[
+  \frac{(n-i)!\,(n-j)!}{n!\,(n-m)!}\,p_{n-i}\,q_{n-j}=w_n(i,j)\,p_{n-i}\,q_{n-j},
+\]
+and the sum over $k$ is the sum over $i+j=m$ in \eqref{eq:conv-coeff}.
+\end{proof}
 
-The normalizations are chosen so that the unit-variance Hermite polynomial $\Hcheck$ has
-$\Fisher(\Hcheck)=1$ (\cref{ssec:hermite-props}); they play no role in the equality analysis, but
-they must be tracked because the de Bruijn identity~(55) is sensitive to them.
+We write
+\[
+  T_q=\sum_{k=0}^n\frac{(n-k)!}{n!}\,q_{n-k}\,\partial^k=\sum_{k=0}^n\frac{q_{n-k}}{(n)_k}\,\partial^k
+\]
+for the operator on the right; \cref{thm:conv-operator} says $p\ffc q=T_qp$ for $\deg p\le n$.
+The paper calls $T_q$ the \emph{frozen} convolution operator ($q$ is held fixed while $p$
+varies); \cref{ssec:conv-frozen} packages it as a linear map. Three remarks on the statement.
 
-The conventions at repeated roots are important for the statement of Stam and entropy-power
-inequalities ``for all real-rooted inputs'' (Corollary~3.2, Theorem~4.4), and they need care in
-Lean, where there is no $+\infty$ in $\R$ and where $\log0=0$. The project makes the following
-choices.
-
-\begin{leannote}
-\begin{itemize}[leftmargin=2em]
-\item \lean{fisherInfo α : ℝ} and \lean{entropy α : ℝ} are defined by the formulas above for all
-  root vectors and are meaningful only for injective $\alpha$; theorems carry that hypothesis.
-\item The quantities that the paper extends to repeated roots are the \emph{reciprocal} Fisher
-  information and the entropy power, and for those a formula exists that is automatically correct
-  at the boundary:
-  \[
-    \Npow(P_{\alpha})=\Bigl(\prod_{i<j}(\alpha_i-\alpha_j)^2\Bigr)^{2/(n(n-1))},
-  \]
-  because $e^{2\Ent}=\exp\bigl(\tfrac4{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j}\bigr)$, and
-  the real power $x^{c}$ with $c>0$ is $0$ at $x=0$ in Mathlib (\lean{Real.rpow}). This is the
-  Lean definition of \lean{entropyPower}, on root vectors, and it needs no case split.
-\item The reciprocal Fisher information is defined with a case split,
-  \lean{invFisher α := if Function.Injective α then (fisherInfo α)⁻¹ else 0}, because no closed
-  formula avoids it. The Stam inequality is stated with \lean{invFisher}.
-\item On polynomials, all four are defined by composing with \lean{sortedRoots}; the values do not
-  depend on the ordering by the permutation-invariance lemmas.
+\begin{itemize}[leftmargin=1.5em]
+\item The hypothesis $\deg p\le n$ is needed: the convolution ignores the coefficients of $p$
+  above degree $n$, while $T_qp$ does not. On the other hand no hypothesis on $q$ is needed.
+\item The coefficients of $T_q$ depend on $n$, not only on $q$. For monic $q$ of degree $n$ the
+  leading term is $\partial^0=\mathrm{id}$, and $T_q=\mathrm{id}+(\text{terms with }\partial)$.
+\item By symmetry (\cref{prop:conv-algebra}) also $p\ffc q=T_pq$ when $\deg q\le n$; the two
+  inputs play symmetric roles, but the formula singles one out.
 \end{itemize}
-\end{leannote}
 
-\begin{milestone}[label=ms:info]{Information quantities}{FiniteFreeCurves/Score/Information.lean}
-\begin{lstlisting}
-/-- Finite free Fisher information `Φₙ = 4 / (n (n-1)²) ‖s(α)‖²` (paper eq. (1)). -/
-noncomputable def fisherInfo (α : Fin n → ℝ) : ℝ :=
-  4 / (n * ((n : ℝ) - 1) ^ 2) * ∑ i, score α i ^ 2
-/-- Reciprocal Fisher information, extended by `0` to repeated roots. -/
-noncomputable def invFisher (α : Fin n → ℝ) : ℝ :=
-  if Function.Injective α then (fisherInfo α)⁻¹ else 0
-/-- The product of the root gaps `∏_{i ≠ j} |αᵢ - αⱼ| = ∏_{i<j} (αᵢ - αⱼ)²`. -/
-noncomputable def gapDisc (α : Fin n → ℝ) : ℝ :=
-  ∏ i, ∏ j ∈ univ.erase i, |α i - α j|
-/-- Finite free entropy `χₙ` (paper eq. (2)); meaningful for injective `α`. -/
-noncomputable def entropy (α : Fin n → ℝ) : ℝ :=
-  (n * ((n : ℝ) - 1))⁻¹ * ∑ i, ∑ j ∈ univ.erase i, Real.log |α i - α j|
-/-- Entropy power `𝒩ₙ = e^{2χₙ}`, extended by `0` to repeated roots. -/
-noncomputable def entropyPower (α : Fin n → ℝ) : ℝ :=
-  gapDisc α ^ (2 / (n * ((n : ℝ) - 1)))
+\begin{example}\label{ex:conv-operator}
+For $n=2$ and $q=x^2+q_1x+q_0$, $T_q=1+\tfrac{q_1}2\,\partial+\tfrac{q_0}2\,\partial^2$. Applied to
+$p=x^2+p_1x+p_0$ it gives
+\[
+  p+\tfrac{q_1}2(2x+p_1)+\tfrac{q_0}2\cdot2=x^2+(p_1+q_1)x+\bigl(p_0+q_0+\tfrac12p_1q_1\bigr),
+\]
+which is \eqref{eq:conv-two}. For the point mass $q=(x-a)^2=x^2-2ax+a^2$ the operator is
+$1-a\partial+\tfrac{a^2}2\partial^2$, the Taylor expansion of $p\mapsto p(x-a)$; this is the
+starting point of translation covariance (\cref{ssec:conv-translation}).
+\end{example}
 
-theorem gapDisc_eq_zero_iff (α : Fin n → ℝ) : gapDisc α = 0 ↔ ¬ Function.Injective α
-theorem entropy_eq_log_gapDisc (hα : Function.Injective α) :
-    entropy α = Real.log (gapDisc α) / (n * ((n : ℝ) - 1))
-theorem entropyPower_eq_exp (hα : Function.Injective α) :
-    entropyPower α = Real.exp (2 * entropy α)
-theorem entropyPower_eq_zero_iff (hn : 2 ≤ n) : entropyPower α = 0 ↔ ¬ Function.Injective α
-theorem fisherInfo_pos (hα : Function.Injective α) (hn : 2 ≤ n) : 0 < fisherInfo α
-theorem fisherInfo_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : fisherInfo α = 0
-theorem invFisher_of_injective (hα : Function.Injective α) : invFisher α = (fisherInfo α)⁻¹
-theorem invFisher_of_not_injective (hα : ¬ Function.Injective α) : invFisher α = 0
-theorem invFisher_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : invFisher α = 0
-/-- `1/Φₙ` is the fixed positive multiple `n(n-1)²/4` of `‖s(α)‖⁻²`. -/
-theorem invFisher_of_injective_eq_mul_inv (hα : Function.Injective α) :
-    invFisher α = (n : ℝ) * ((n : ℝ) - 1) ^ 2 / 4 * (∑ i, score α i ^ 2)⁻¹
-\end{lstlisting}
-\deps{Milestone~\ms{ms:score}.}\\
-\statusdone{all five definitions and the lemmas listed, plus the sign facts
-\lean{gapDisc_nonneg}, \lean{gapDisc_pos}, \lean{entropyPower_nonneg},
-\lean{entropyPower_pos}, \lean{fisherInfo_nonneg}, \lean{invFisher_nonneg}, in
-\file{FiniteFreeCurves/Score/Information.lean}. \file{records/20260921_003521} added the last
-of those and two facts about the entropy that \cref{ch:equality} needs:
-\lean{entropy_of_le_one}, the analogue of \lean{fisherInfo_of_le_one} that lets entropy
-concavity be stated with no hypothesis on $n$, and \lean{continuousAt_entropy}, the only
-analytic property of $\Ent$ the book uses. Its code review added
-\lean{fisherInfo_const_pos} and \lean{mul_fisherInfo_add_mul_fisherInfo}, which name the
-normalising constant $4/(n(n-1)^2)$ once and turn any linear relation between Fisher
-informations into the same relation between squared score norms --- the $\Fisher$ analogue of
-\lean{invFisher_of_injective_eq_mul_inv}, and what keeps \cref{ssec:eq-weighted} from spelling
-the constant out nine times. Two changes from the plan. The gap product and
-the entropy are written with the sum over \emph{ordered} pairs $i\ne j$ (the same
-\lean{∑ i, ∑ j ∈ univ.erase i} as the score) and the normalization $(n(n-1))^{-1}$, instead of
-the paper's $i<j$ with $2/(n(n-1))$: the two agree because the summand is symmetric, and the
-ordered form uses no order on the index set. And the two identities relating entropy, entropy
-power and the gap product need no hypothesis on $n$: for $n\le1$ the exponent $2/(n(n-1))$ is
-$0$ in Lean, so both sides of \lean{entropyPower_eq_exp} are $1$ and both sides of
-\lean{entropy_eq_log_gapDisc} are $0$. Only \lean{entropyPower_eq_zero_iff} and the positivity
-of the Fisher information keep $2\le n$. The degenerate end of that positivity,
-\lean{fisherInfo_of_le_one} and \lean{invFisher_of_le_one}, and the computation
-\lean{invFisher_of_injective_eq_mul_inv} were added in \file{records/20260919_091713}: the
-first two let \cref{cor:stam} be stated with no hypothesis on $n$, and the third is how its
-proof compares reciprocal Fisher informations without ever naming the normalising
-constant}{records/20260917_064020}
-\end{milestone}
-
-The last lemma is the paper's remark ``for a monic degree-$n$ polynomial with simple real roots,
-$\Ent=(n(n-1))^{-1}\log\Disc$'' (proof of Corollary~6.4), with $\Disc$ meaning the product of
-squared gaps; see \cref{ssec:intro-scope} on the relation with Mathlib's \lean{discr}.
+The most useful consequence is immediate. The operator $T_q$ is a polynomial in $\partial$, so it
+commutes with $\partial$ and with every linear map that commutes with $\partial$: translations
+$p(x)\mapsto p(x+s)$ (\cref{ssec:conv-translation}), and the heat operator of
+\cref{ch:hermite}.

@@ -1,0 +1,102 @@
+\subsection{Statement and proof}\label{ssec:split-proof}
+
+\begin{theorem}[Paper Theorem 1.2]\label{thm:split}
+For simple $\alpha,\beta\in\R^n$, the form $h_{u\oplus v}$ splits into $n$ real linear factors if
+and only if there are $a,b,c\in\R$ with
+\begin{equation}\label{eq:11}
+  u=a\one_n+c\,\cen\alpha,\qquad v=b\one_n+c\,\cen\beta .
+\end{equation}
+\end{theorem}
+
+In words: the output roots move along straight lines exactly when each input is translated at its
+own speed and both are dilated at a common rate.
+
+\begin{proof}
+\emph{Reduction to $\Vsp$.} Write $a=\mean u$, $b=\mean v$, $\cen u=u-a\one$, $\cen v=v-b\one$.
+Translation covariance (\cref{prop:covariance}) gives
+\begin{equation}\label{eq:42}
+  h_w(x,y,t)=h_{\cen u\oplus\cen v}\bigl(x-t(a+b),\,y,\,t\bigr),
+\end{equation}
+an invertible linear change of coordinates on $\R^3$, which preserves complete splitting into real
+linear forms; and \eqref{eq:11} for $w$ is \eqref{eq:11} for $\cen u\oplus\cen v$ with $a=b=0$.
+So assume $w\in\Vsp$.
+
+\emph{Splitting implies \eqref{eq:11}.} If $h_w$ splits, then as in the proof of \cref{thm:defect}
+it has the form $\prod_i(x-y\gamma_i-tz_i)$ with $\gamma=\Omega(\alpha,\beta)$, so
+\eqref{eq:affine-traj} holds. If all $z_i$ are equal, their sum is $0$ (the sum of the roots at
+time $t$ is $\sum\alpha_i+\sum\beta_i+t(\sum u_i+\sum v_i)=\sum\gamma_i$ because $w\in\Vsp$), so
+$z=0$, and \cref{lem:velocity-variance} shows that then $w=0$, which is \eqref{eq:11} with
+$a=b=c=0$. Otherwise \cref{lem:rigidity} gives $t_0\ne0$ with $\alpha+t_0u$ and $\beta+t_0v$
+constant. Since $\mean u=0$, the constant is $\mean\alpha$, so $u=-t_0^{-1}\cen\alpha$, and
+likewise $v=-t_0^{-1}\cen\beta$: this is \eqref{eq:11} with $c=-1/t_0$.
+
+\emph{\eqref{eq:11} implies splitting.} With $u=a\one+c\cen\alpha$,
+$\alpha+tu=(\mean\alpha+ta)\one+(1+ct)\cen\alpha$, and similarly for $\beta$. Translation and
+dilation covariance give, for every $t$ with $1+ct\ne0$ (and trivially when $1+ct=0$),
+\[
+  P_{\alpha+tu}\ffc P_{\beta+tv}=\prod_i\bigl(x-\mean\gamma-t(a+b)-(1+ct)\cen\gamma_i\bigr),
+\]
+where we used $P_{\cen\alpha}\ffc P_{\cen\beta}=P_{\cen\gamma}$ (translation covariance once
+more) and $\mean\gamma=\mean\alpha+\mean\beta$. Homogenizing,
+\begin{equation}\label{eq:46}
+  h_w(x,y,t)=\prod_i\bigl(x-y\gamma_i-t(a+b+c\,\cen\gamma_i)\bigr) .
+\end{equation}
+\end{proof}
+
+\begin{milestone}[label=ms:split]{Theorem 1.2}{FiniteFreeCurves/Curve/Split.lean}
+\begin{lstlisting}
+/-- Paper eq. (46): the explicit factorization on the split locus. -/
+theorem curvePoly_smul_one_add_smul_balance (α β : Fin n → ℝ) (a b c y t : ℝ) :
+    curvePoly α β (a • 1 + c • Fintype.balance α) (b • 1 + c • Fintype.balance β) y t =
+      rootPoly (y • rootMap α β +
+        t • fun i ↦ a + b + c * Fintype.balance (rootMap α β) i)
+
+theorem splitsIntoLines_curvePoly_of_mem_splitLocus {u v : Fin n → ℝ}
+    (h : (u, v) ∈ splitLocus α β) : SplitsIntoLines n (curvePoly α β u v)
+
+/-- Paper Theorem 1.2: classification of split finite free curves. -/
+theorem splitsIntoLines_curvePoly_iff (hα : Function.Injective α)
+    (hβ : Function.Injective β) (u v : Fin n → ℝ) :
+    SplitsIntoLines n (curvePoly α β u v) ↔
+      ∃ a b c : ℝ, u = a • 1 + c • Fintype.balance α ∧ v = b • 1 + c • Fintype.balance β
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:conv-additivity}, \ms{ms:curvepoly},
+\ms{ms:roots-smooth} (for \lean{rootMap_balance}), \ms{ms:lemma34}, \ms{ms:constant-output}.}\\
+\statusdone{all three, in \file{FiniteFreeCurves/Curve/Split.lean}; \emph{unconditional} ---
+\lean{#print axioms} reports no \lean{sorryAx} for any declaration of the file, so the split
+classification rests on no assumption at all}{records/20260919_154912}
+\end{milestone}
+
+\begin{leannote}
+Three places where the formal proof departs from the one above, all recorded in
+\file{records/20260919_154912}.
+
+\emph{No hypothesis on the degree.} The planned statement carried $n\ge2$, as
+\cref{lem:rigidity} did. Neither needs it. For $n\le1$ every curve splits and every velocity
+has the form \eqref{eq:11} with $c=0$, so the equivalence holds as it stands; and in
+\cref{lem:rigidity} the hypothesis ``$z$ is not constant'' already forces $n\ge2$. The
+classification is therefore stated for every $n$, as everything in \cref{ch:defect} is.
+
+\emph{No reduction to $\Vsp$, hence no \eqref{eq:42} in the library.} The shear is there to
+make $\mean u=\mean v=0$, so that the two translation speeds can be recovered at the end as
+$a=\mean u$ and $b=\mean v$. The formal proof does not need it, because both branches of the
+case analysis produce $a$ and $b$ directly: in the parallel branch they are the two constant
+velocities that \cref{lem:velocity-variance} supplies, and in the other branch they are
+$(K-\mean\alpha)/t_0$ and $(L-\mean\beta)/t_0$, where $K$ and $L$ are the two collapse values of
+\cref{lem:rigidity}. So \eqref{eq:42} was dropped rather than formalized: a lemma that nothing
+uses is dead code, and the project's rule is to check what the chain needs before building a
+planned step (\cref{ssec:intro-rules}). Translation covariance still does the work --- inside
+eq.~\eqref{eq:46}, where \lean{taylor_conv_taylor} moves both input means out of the
+convolution.
+
+\emph{Eq.~\eqref{eq:46} needs no hypothesis and is proved at once.} The displayed computation in
+the third part of the proof splits into cases $1+ct\ne0$ and $1+ct=0$ because it thinks of
+dilation as division. In Lean dilation is \lean{Polynomial.scaleRoots}, which is correct at the
+scale factor $0$ as well (Milestone~\ms{ms:affine}), so \lean{rootPoly_smul_conv} applies for
+every $y$, $t$, $c$ and the identity is one \lean{rw} chain: translation covariance out,
+dilation covariance out, \lean{rootMap_balance} to identify
+$P_{\cen\alpha}\ffc P_{\cen\beta}$ with $P_{\cen\gamma}$, then the two covariances back in. The
+statement also needs no simplicity of $\alpha$ or $\beta$, which is why the easy half of the
+classification is available to the defect chapter and to \cref{ssec:split-locus} without
+hypotheses.
+\end{leannote}

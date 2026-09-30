@@ -1,42 +1,89 @@
-\subsection{The radial pairing}\label{ssec:score-radial}
+\subsection{Bilinearity, symmetry, the unit and the degree}\label{ssec:conv-algebra}
 
-\begin{lemma}[Paper eq.~(51)]\label{lem:radial}
-For every simple root vector $r\in\R^n$,
-\[
-  \ip{\cen r}{\score(r)}=\ip{r}{\score(r)}=\sum_{i<j}\frac{r_i-r_j}{r_i-r_j}=\binom n2 .
-\]
-\end{lemma}
+The properties that can be read directly off \eqref{eq:conv-coeff} are collected in one
+proposition.
+
+\begin{proposition}[Elementary algebra of $\ffc$]\label{prop:conv-algebra}
+Let $K$ be a field, $n\in\N$, and $p,q,r\in K[x]$, $c\in K$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Bilinearity:} $(p+r)\ffc q=p\ffc q+r\ffc q$ and $(cp)\ffc q=c\,(p\ffc q)$, and
+  likewise in the second argument.
+\item \emph{Symmetry:} $p\ffc q=q\ffc p$.
+\item \emph{Degree:} $\deg(p\ffc q)\le n$.
+\end{enumerate}
+If moreover $K$ has characteristic zero:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,resume]
+\item \emph{Top coefficient:} $(p\ffc q)_n=p_n\,q_n$; hence $p\ffc q$ has degree exactly $n$ when
+  $p_n\ne0\ne q_n$, and it is monic of degree $n$ when $p$ and $q$ are.
+\item \emph{Unit:} $x^n\ffc q=q$ for every $q$ of degree $\le n$.
+\end{enumerate}
+Finally, for every ring homomorphism $f\colon K\to L$ between fields, \emph{convolution commutes
+with $f$}: $(p\ffc q)^f=p^f\ffc q^f$, where $p^f$ applies $f$ to the coefficients.
+\end{proposition}
 
 \begin{proof}
-$\sum_i\score(r)_i=0$ gives the first equality. For the second,
-$\sum_ir_i\score(r)_i=\sum_i\sum_{j\ne i}\frac{r_i}{r_i-r_j}$; pair the term $(i,j)$ with $(j,i)$
-to get $\sum_{i<j}\frac{r_i-r_j}{r_i-r_j}$.
+(a) Each coefficient $(p\ffc q)_{n-k}$ is a sum of products $w_n(i,j)\,p_{n-i}\,q_{n-j}$, linear
+in the coefficients of $p$ for fixed $q$ and linear in those of $q$ for fixed $p$.
+
+(b) The substitution $(i,j)\mapsto(j,i)$ maps the pairs with $i+j=k$ to themselves, and
+$w_n(i,j)=w_n(j,i)$.
+
+(c) The definition is a combination of $x^{n-k}$ with $0\le k\le n$.
+
+(d) For $k=0$ the only pair is $(0,0)$ and $w_n(0,0)=n!\,n!/(n!\,n!)=1$; this uses $n!\ne0$ in
+$K$. Monic of degree $n$ means $p_n=q_n=1$ and no higher coefficients, so $(p\ffc q)_n=1$
+and, by (c), nothing above.
+
+(e) The coefficients of $x^n$ are $1$ in degree $n$ and $0$ below. In
+$(x^n\ffc q)_{n-k}=\sum_{i+j=k}w_n(i,j)\,(x^n)_{n-i}\,q_{n-j}$ only $i=0$ survives, and
+$w_n(0,k)=1$, so the coefficient is $q_{n-k}$. Coefficients above degree $n$ vanish on both
+sides, because $\deg q\le n$.
+
+The last statement holds because $f(w_n(i,j))=w_n(i,j)$: the weight is built from natural
+numbers by multiplication and division, which $f$ respects.
 \end{proof}
 
-This innocent identity does real work in the paper. It shows that the score is never zero
-(so $I_{\alpha}=\norm{\score(\alpha)}^2>0$ and the direction $w_*$ of equation~(6) is defined); it
-shows the constant $\rho$ in the proof of Proposition~4.1 is positive; it gives the inequality
-$\Var(p)\,\Fisher(p)\ge1$ via Cauchy--Schwarz in Section~8; and it shows the score of a cluster is
-nonzero in Corollary~6.4. The proof of \cref{lem:radial} in Lean is a sum-swapping argument; the
-pairing of $(i,j)$ with $(j,i)$ is \lean{Finset.sum_comm'} on the off-diagonal double sum;
-no split into $i<j$ and $i>j$ is needed.
+In the library, (a) is \decl{conv_add_left}, \decl{conv_smul_left} and their right-hand versions,
+assembled into a bilinear map \decl{convBilin}, from which subtraction (\decl{conv_sub_left}) and
+finite sums (\decl{sum_conv}, \decl{conv_sum}) come for free; (b) to (e) and the last statement
+read:
 
-\begin{milestone}[label=ms:radial]{Radial pairing (paper eq.~(51))}{FiniteFreeCurves/Score/Def.lean}
-\begin{lstlisting}
-theorem inner_score_self (hα : Function.Injective α) :
-    ∑ i, α i * score α i = (n.choose 2 : ℝ)
-theorem inner_balance_score (hα : Function.Injective α) :
-    ∑ i, Fintype.balance α i * score α i = (n.choose 2 : ℝ)
-theorem score_ne_zero (hα : Function.Injective α) (hn : 2 ≤ n) : score α ≠ 0
-theorem sum_sq_score_pos (hα : Function.Injective α) (hn : 2 ≤ n) :
-    0 < ∑ i, score α i ^ 2
-\end{lstlisting}
-\deps{Milestones~\ms{ms:statistics}, \ms{ms:score}.}\\
-\statusdone{all four, in \file{FiniteFreeCurves/Score/Def.lean}. The pairing identity is
-proved as $2\ip{\alpha}{\score(\alpha)}=\sum_{i\ne j}1$ by adding the double sum to its
-swap (\lean{Finset.sum_comm'} again) and simplifying each pair with \lean{field_simp}; the count
-$n(n-1)$ of ordered pairs is \lean{Finset.card_erase_of_mem}, and \lean{Nat.cast_choose_two}
-turns it into $\binom n2$. The fourth, $I_{\alpha}=\norm{\score(\alpha)}^2>0$, is the form in
-which the third is used; it was extracted from the proof of \lean{fisherInfo_pos} when
-\cref{cor:stam} needed it as well (\file{records/20260919_091713})}{records/20260917_064020}
-\end{milestone}
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Def.lean}
+theorem natDegree_conv_le (p q : K[X]) : (p ⊞[n] q).natDegree ≤ n :=
+-- ⋯
+theorem coeff_conv_self [CharZero K] (p q : K[X]) :
+    (p ⊞[n] q).coeff n = p.coeff n * q.coeff n := by
+-- ⋯
+theorem conv_monic [CharZero K] {p q : K[X]} (hp : p.Monic) (hq : q.Monic)
+    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : (p ⊞[n] q).Monic :=
+-- ⋯
+theorem conv_comm (p q : K[X]) : p ⊞[n] q = q ⊞[n] p := by
+-- ⋯
+theorem X_pow_conv [CharZero K] {q : K[X]} (hq : q.natDegree ≤ n) : (X ^ n) ⊞[n] q = q := by
+-- ⋯
+theorem map_conv {L : Type*} [Field L] (f : K →+* L) (p q : K[X]) :
+    (p ⊞[n] q).map f = p.map f ⊞[n] q.map f := by
+\end{leanexcerpt}
+
+\noindent Here \lean{K} is a field and \lean{n} a natural number, both implicit variables of
+the file; \lean{natDegree} is Mathlib's degree (with the value $0$ for the zero polynomial), and
+\lean{p.map f} applies \lean{f} to the coefficients. The degree statement (d) is
+\decl{natDegree_conv}, with hypotheses \lean{p.coeff n ≠ 0} and \lean{q.coeff n ≠ 0}.
+
+\paragraph{The hypothesis of the unit.} The hypothesis $\deg q\le n$ in (e) is necessary,
+because the definition does not look at coefficients above degree $n$. For example $x^3$ has no
+nonzero coefficient in degrees $\le2$, so $x^2\ffc[2]x^3=0$ rather than $x^3$; and
+$x^2\ffc[2](x^3+x^2)=x^2$. The unit $x^n$ is the root polynomial $P_0$ of the zero vector: a
+single point of mass $n$ at the origin. In \cref{ssec:conv-translation} we shall see that
+convolving with a point mass at $a$ translates by $a$; the unit is the case $a=0$.
+
+\paragraph{Commuting with homomorphisms.} The last statement, \decl{map_conv}, is what lets a
+real convolution be read over the complex numbers: for $f\colon\R\to\C$ the inclusion, a real
+polynomial $p\ffc q$ has the same complex roots as $p\ffc q$ computed over $\C$. Walsh's theorem
+is proved by locating the complex roots of a convolution (\cref{ch:walsh}), and this is the
+bridge.
+
+\paragraph{What is not yet visible.} Associativity, $(p\ffc q)\ffc r=p\ffc(q\ffc r)$, is true
+but not evident from \eqref{eq:conv-coeff}: expanding both sides produces two triple sums with
+different products of weights. It is proved in \cref{sec:conv-symbol} by a change of variables
+that turns $\ffc$ into multiplication.

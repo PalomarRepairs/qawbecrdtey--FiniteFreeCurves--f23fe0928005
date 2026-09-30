@@ -9,23 +9,23 @@ public import ToMathlib.LinearAlgebra.SesquilinearForm.Harder
 /-!
 # Harder–Djoković for the scaled trace form
 
-The book's Milestone `ms:hv-harder`: Hanselka's Theorem 1.2 (arXiv:1610.06634, Harder–Djoković)
-applied where his proof of Theorem 1 uses it (his §5). The theorem itself — a unimodular
-symmetric bilinear form on a free `k[x]`-module of finite rank has an orthogonal basis, and the
-diagonal entries of any such basis are nonzero constants — is a fact about Mathlib's objects and
-lives in `ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean`
-(`LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit`, the `σ = RingHom.id` case of the
-sesquilinear `LinearMap.exists_basis_isOrthoᵢ_isUnit`), proved along Djoković's reduction
-(`ToMathlib/LinearAlgebra/SesquilinearForm/{DominantDiagonal,Reduction}.lean`); the Hermitian
-case of the same theorem is what `HeltonVinnikov/HermitianHarder.lean` uses.
+Hanselka's Theorem 1.2 (arXiv:1610.06634, Harder–Djoković) applied where his proof of Theorem 1 uses
+it (his §5; book, ch. 19). The theorem itself — a unimodular symmetric bilinear form on a free
+`k[x]`-module of finite rank has an orthogonal basis, and the diagonal entries of any such basis are
+nonzero constants — is a fact about Mathlib's objects and lives in
+`ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean`
+(`LinearMap.BilinForm.exists_basis_iIsOrtho_isUnit`, the `σ = RingHom.id` case of the sesquilinear
+`LinearMap.exists_basis_isOrthoᵢ_isUnit`), proved along Djoković's reduction
+(`ToMathlib/LinearAlgebra/SesquilinearForm/{DominantDiagonal,Reduction}.lean`); the Hermitian case
+of the same theorem is what `HeltonVinnikov/HermitianHarder.lean` uses.
 
 * `exists_basis_scaledTraceForm_eq_ite_C`: for `c I² = Δ`, the free `ℝ[x]`-module `I` has a
   basis of size `deg_t f` that is orthogonal for the scaled trace form `β(a, b) = Tr(abc)`, with
   nonzero real constants on the diagonal.
-* `exists_basis_scaledTraceForm_eq_ite_one`: if moreover `β` is nonnegative at one real point
-  — Milestone `ms:hv-main` derives that at `0` from Sylvester's theorem (`ms:hv-sylvester`)
-  when `c` is a sum of squares, in `nonneg_eval_scaledTraceForm` — those constants are positive
-  and the basis can be rescaled to an orthonormal one, Hanselka's basis `𝓑`.
+* `exists_basis_scaledTraceForm_eq_ite_one`: if moreover `β` is nonnegative at one real point —
+  `HeltonVinnikov/Main.lean` derives that at `0` from Sylvester's theorem when `c` is a sum of
+  squares, in `nonneg_eval_scaledTraceForm` — those constants are positive and the basis can be
+  rescaled to an orthonormal one, Hanselka's basis `𝓑`.
 -/
 
 namespace HeltonVinnikov

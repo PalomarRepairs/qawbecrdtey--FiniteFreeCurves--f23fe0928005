@@ -1,0 +1,103 @@
+\subsection{The dimension count, in words}\label{ssec:ff-divisible-count}
+
+The incidences form a subset of the set of triples of tuples of places, and by
+\cref{thm:ff-closed-points} and \cref{def:ff-curve-power} tuples of places are the closed points
+of the fiber powers of the curve $X=\Proj R(A)$. So the incidences are a set of closed points of
+\[
+  X^{g}\times X^{g}\times X^{ng}=X^{2g+ng},
+\]
+a proper scheme whose affine charts have dimension $2g+ng$ (\cref{def:ff-curve-power}), and
+\cref{thm:ff-incidence} says that its projection
+$\mathrm{pr}$ to the last factor $X^{ng}$ reaches every closed point. The proof has four parts.
+
+\begin{enumerate}
+  \item \emph{The incidence is closed} (\cref{sec:ff-divisible-points,sec:ff-divisible-closed}).
+    Each condition says that the evaluation of the fixed space $L(A)$ on a moving divisor of
+    degree $\deg A$ is not injective. On an affine chart the moving divisor is a module of
+    constant rank $\deg A$ over the parameter space --- the \emph{universal divisor} --- and the
+    points where a map between modules of constant fiber dimension fails to be injective form a
+    closed set. Since $X^{2g}$ is proper, the projection $\mathrm{pr}$ is a closed map.
+  \item \emph{A good point and a lower bound on dimension} (\cref{sec:ff-divisible-model}).
+    Choose a section $f_0\in L(A)$ with poles of order exactly $n$ at the $b_{0,i}$ and no zero or
+    pole at the $r_{0,j}$ (\decl{FunctionField.exists_good_section}, \cref{sec:ff-consequences}),
+    and let $d_0$ be the tuple of places of $D_0=nB_0+\operatorname{div}f_0$. Then
+    $(b_0,r_0,d_0)$ is an incidence, realized by the two sections $1$ and $f_0$ of $A$:
+    $\operatorname{div}1+A=nB_0+R_0$ and $\operatorname{div}f_0+A=R_0+D_0$. Near this
+    \emph{good point} the incidence is cut out, in the parameter space of the triple and of the
+    coordinates of two sections of $L(A)$, by explicit equations, and Krull's height theorem
+    provides a component through the point whose dimension is at least
+    \[
+      \underbrace{(2g+ng)}_{\text{triples}}\;+\;\underbrace{2(ng+1)}_{\text{two sections}}
+      \;-\;\underbrace{\bigl(2(ng+g)+2\bigr)}_{\text{equations}}\;=\;ng .
+    \]
+    Each section contributes $\ell(A)=ng+1$ coordinates; each condition ``the section vanishes on a
+    divisor of degree $ng+g$'' is $ng+g$ equations, and one more equation per section fixes its
+    scale.
+  \item \emph{Rigidity at the good point} (\cref{sec:ff-divisible-flow,sec:ff-divisible-rigidity}).
+    A first-order deformation of the good point along the incidence that leaves $d$ fixed moves
+    nothing. This is the one computation specific to the curve, and it is where $\ell(B_0)=
+    \ell(R_0)=1$ and characteristic zero are used.
+  \item \emph{Dominance and assembly} (\cref{sec:ff-divisible-dominance,sec:ff-divisible-assembly}).
+    A component of dimension at least $ng$ whose relative cotangent space over the
+    $ng$-dimensional target vanishes at one point dominates the target. So the closed set
+    $\mathrm{pr}(\text{closure of the incidence})$ contains the generic point of an affine chart of
+    $X^{ng}$ --- the point given by the zero ideal of its coordinate ring, a domain, whose closure is
+    the whole chart --- hence the whole chart. The chart is chosen to contain the given $d$, so
+    $d$ lies in the projection of the closure of the incidence; since the incidence is closed
+    among closed points (part~1), some closed point of the incidence lies above $d$.
+\end{enumerate}
+
+\paragraph{The rigidity in a nutshell.}
+Here is the computation of part~3 at the level of intuition; \cref{sec:ff-divisible-rigidity}
+does it rigorously. Let the places $b_{0,i}$ move with velocities $\alpha_i$ and the $r_{0,j}$ with
+velocities $\beta_j$ while $d_0$ stays put, and let the two sections move as $1+\varepsilon\eta$
+and $f_0+\varepsilon\eta'$ with $\eta,\eta'\in L(A)$, to first order in $\varepsilon$. Near
+$b_{0,i}$, in a local coordinate $z$ centered there, the section $1$ of $A$ vanishes to order $n$,
+like $z^n$; the moved section must vanish on the moved divisor, like
+\[
+  (z-\varepsilon\alpha_i)^n=z^n-\varepsilon\,n\alpha_iz^{n-1}+O(\varepsilon^2).
+\]
+So $\eta$ has at most a simple pole at $b_{0,i}$, with principal part $-n\alpha_i/z$: \emph{the
+multiplicity $n$ comes out as a factor, not as a pole order}. In the same way $\eta$ has at most a
+simple pole at $r_{0,j}$ with principal part $-\beta_j/z$, and $\eta'/f_0$ has at most a simple
+pole at $r_{0,j}$ with principal part $-\beta_j/z$ and none at the fixed places of $d_0$. Now the
+two Riemann--Roch conditions do the work. The function $\eta'/f_0$ lies in $L(R_0)$, which is the
+constants, so it has no poles and every $\beta_j=0$; then $\eta$ has poles only at the $b_{0,i}$,
+all simple, so $\eta\in L(B_0)$, again the constants, so it has no principal parts and
+$n\alpha_i=0$. In characteristic zero, $\alpha_i=0$. Both $B_0$ and $R_0$ must be sums of
+\emph{distinct} places: if $b_{0,1}=b_{0,2}$, the two copies could move with different velocities
+while the divisor $nB$ only sees their combined effect, and the principal part would only force
+$n(\alpha_1+\alpha_2)=0$.
+
+\begin{example}[The count for an elliptic curve]\label{ex:ff-divisible-count-elliptic}
+  For $g=1$ and $n=2$ (\cref{ex:ff-divisible-cubic}) the triples $(b,r,d_1,d_2)$ form the
+  four-dimensional $X^4$; two sections of the three-dimensional $L(A)$ add $6$ coordinates; each
+  condition ``a line meets the cubic in a given divisor of degree $3$'' is $3$ equations plus a
+  normalization, $8$ in all. So some component of the incidence through the good point has
+  dimension at least $4+6-8=2$, the dimension of the space $X^2$ of pairs $(d_1,d_2)$. The
+  rigidity says that near the good point the pair $(d_1,d_2)$ determines $b$ and $r$ even to first
+  order: $r$ is the third point of the chord, and $b$ is one of four distinct points of tangency,
+  none of which can move while the chord stays fixed.
+\end{example}
+
+\begin{departure}[label=dep:ff-divisible-route]{Divisibility without a Jacobian}
+  Hanselka's paper takes Theorem~4.1 from the literature: its proof consists of the sentence
+  that $\Cl(A)$ is a quotient of $\Cl^0$ of the function field, and citations to Frey, to
+  Griffiths--Harris and to Mumford \cite[Theorem~4.1]{Han17}. The classical proofs identify
+  $\Pic^0$ with the points of the Jacobian --- a complex torus over $\C$, Weil's abelian variety in
+  general, on which multiplication by $n$ is an isogeny --- and Frey's proof, which avoids the
+  Jacobian, goes through the arithmetic of function fields over finite fields and class field
+  theory; \cref{sec:hv-why-classgroup} describes these routes.
+
+  The library follows none of these routes. It proves the theorem by the dimension count of this
+  chapter, on \emph{ordered} tuples of places in fiber powers of one explicit projective model
+  $\Proj R(A)$; \cref{dep:ff-curve-route} lists the classical objects --- Jacobian, symmetric
+  powers, projective space --- that are not built. Three inputs of the classical dimension count are replaced: the finiteness
+  of $\Pic^0[n]$, which classically needs the theory of abelian varieties, by first-order rigidity
+  at one point (\cref{sec:ff-divisible-rigidity}); the semicontinuity of $h^0$ of a family of
+  line bundles by the constant rank of the universal divisor inside the fixed space $L(A)$
+  (\cref{sec:ff-divisible-closed}); and the theorem on the dimension of fibers by Krull's bound
+  and a Kähler-differential criterion for dominance (\cref{sec:ff-divisible-model,sec:ff-divisible-dominance}).
+  The irreducibility of $X^{ng}$, which a classical argument would use, is not needed
+  (\cref{ssec:ff-divisible-onto}).
+\end{departure}

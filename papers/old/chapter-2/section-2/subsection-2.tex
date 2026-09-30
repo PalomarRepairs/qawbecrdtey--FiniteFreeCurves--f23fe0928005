@@ -1,0 +1,71 @@
+\subsection{Ordered roots and the sorting map}\label{ssec:poly-sorted}
+
+The paper uses ``the increasingly ordered vector of roots'' as coordinates whenever roots are
+differentiated. The inverse of $\alpha\mapsto P_{\alpha}$ on real-rooted monic polynomials of degree
+$n$ is therefore needed as an honest function.
+
+\begin{definition}\label{def:sortedroots}
+For a polynomial $p$ and $n\in\N$, $\roots^{\uparrow}_n(p)\in\R^n$ is the vector whose entries are
+the roots of $p$, with multiplicity, listed increasingly, padded with zeros if there are fewer than
+$n$ roots and truncated if there are more.
+\end{definition}
+
+The padding and truncation are never used; they only make the definition total, which Lean
+requires. Under the hypotheses ``monic, degree $n$, real-rooted'' the map is a genuine inverse.
+The padding does have one visible consequence: with fewer than $n$ roots the vector ends in
+zeros and need not be monotone (roots $\{1,2\}$ and $n=3$ give $(1,2,0)$), so monotonicity is
+stated under the hypothesis $n\le\#\roots(p)$, which the standard triple of hypotheses implies.
+
+\begin{milestone}[label=ms:sortedroots]{Sorted roots}{FiniteFreeCurves/Polynomial/RootVector.lean}
+\begin{lstlisting}
+/-- The increasingly ordered roots of `p`, as a vector of length `n`. -/
+noncomputable def sortedRoots (n : ℕ) (p : ℝ[X]) : Fin n → ℝ :=
+  fun i => (p.roots.sort (· ≤ ·)).getD i 0
+
+theorem sortedRoots_monotone {p : ℝ[X]} (hn : n ≤ p.roots.card) : Monotone (sortedRoots n p)
+/-- With exactly `n` roots, the coordinates of the sorted vector form the multiset of roots. -/
+theorem univ_val_map_sortedRoots {p : ℝ[X]} (hn : p.roots.card = n) :
+    Finset.univ.val.map (sortedRoots n p) = p.roots
+/-- A real-rooted polynomial of degree `n` is its leading coefficient times `P_α`. -/
+theorem leadingCoeff_smul_rootPoly_sortedRoots {p : ℝ[X]} (hn : p.natDegree = n)
+    (hr : RealRooted p) : p.leadingCoeff • rootPoly (sortedRoots n p) = p
+theorem rootPoly_sortedRoots {p : ℝ[X]} (hm : p.Monic) (hn : p.natDegree = n)
+    (hr : RealRooted p) : rootPoly (sortedRoots n p) = p
+theorem sortedRoots_rootPoly {α : Fin n → ℝ} (hα : Monotone α) :
+    sortedRoots n (rootPoly α) = α
+/-- With no hypothesis on `ρ`: sorting the roots of `P_ρ` sorts the coordinates of `ρ`. -/
+theorem sortedRoots_rootPoly_comp_sort (ρ : Fin n → ℝ) :
+    sortedRoots n (rootPoly ρ) = ρ ∘ Tuple.sort ρ
+theorem strictMono_sortedRoots_iff {p : ℝ[X]} (hn : p.natDegree = n) (hr : RealRooted p) :
+    StrictMono (sortedRoots n p) ↔ p.roots.Nodup
+\end{lstlisting}
+\deps{Milestone~\ms{ms:rootpoly}.}\\
+\statusdone{\lean{sortedRoots} and the lemmas listed. Monotonicity needs $n\le\#\roots(p)$
+(see above); the strict-monotonicity criterion does not need \lean{Monic}, only the root count,
+so that hypothesis was dropped (\file{records/20260914_013701}). The factorization
+\lean{leadingCoeff_smul_rootPoly_sortedRoots}, which needs no \lean{Monic} either, was added in
+\file{records/20260914_055709}, where it reduces Walsh's theorem for arbitrary real-rooted inputs to root
+vectors; \lean{rootPoly_sortedRoots} is now its special case.
+\lean{sortedRoots_rootPoly_comp_sort} --- the unconditional form, with Mathlib's
+\lean{Tuple.sort} in place of the hypothesis \lean{Monotone α} --- was added in
+\file{records/20260919_154912}: it is how a statistic of the output of a convolution is read
+off an unsorted root vector (\cref{ssec:split-lemma34}). \file{records/20260921_003521} added
+\lean{exists_comp_perm_of_rootPoly_eq}: two root vectors with the same root polynomial differ by
+a permutation, which is how a statistic proved for the sorted root vector of $H_{n,\tau}$ reaches
+every Hermite root vector (\cref{ssec:eq-hermite})}{records/20260914_013701}
+\end{milestone}
+
+\begin{leannote}
+\lean{Multiset.sort} returns a \lean{List}, and \lean{List.getD i 0} reads its $i$-th entry with
+default $0$. This is the simplest total definition. (At the pinned Mathlib the order relation of
+\lean{Multiset.sort} is an optional argument defaulting to \lean{(· ≤ ·)}, and ``sorted list'' is
+\lean{List.SortedLE}, defined as monotonicity of \lean{List.get}; the older \lean{List.Sorted} no
+longer exists. The bridge between the list and the vector is \lean{Fin.univ_val_map}, which
+identifies \lean{Finset.univ.val.map f} with the multiset of \lean{List.ofFn f}.) Its drawback is that nothing about it is
+differentiable in any obvious way: sorting is a discontinuous operation on all of $\R^n$. The
+resolution, in \cref{ssec:rootmap-analytic}, is that on the open set where the roots are simple
+the sorted root vector agrees locally with the analytic branches given by the implicit function
+theorem, so differentiability is proved there and only there. This matches the paper exactly:
+``Wherever the output is simple, the implicit-function theorem makes its roots analytic functions
+of the input coefficients.''
+\end{leannote}

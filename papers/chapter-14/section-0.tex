@@ -1,0 +1,64 @@
+% Chapter 14 overview: strict contraction (paper Section 5).
+
+The root map $\Omega(\alpha,\beta)$ of \cref{ch:rootmap} takes two root vectors to the sorted
+roots of $P_\alpha\ffc P_\beta$. In this chapter we hold the second input fixed, write
+$q=P_\beta$, and ask how the output responds when the first input moves. The answer is a
+dichotomy with nothing in between. If $q=(x-b)^n$ is a \term{point mass}, convolution with $q$
+is the translation by $b$ (\cref{prop:conv-translation}): every output root follows exactly one
+input root and nothing is mixed. If $q$ is any other monic real-rooted polynomial of degree $n$
+and the first input is simple, then \emph{every} output root responds to \emph{every} input root, with a strictly positive
+weight, and these weights form a doubly stochastic matrix. No hypothesis on the multiplicities of
+$q$ is needed: $q$ may have repeated roots, as long as they are not all equal.
+
+The object of study is the \term{one-sided Jacobian}
+\[
+  E=D_1\Omega(\alpha,\beta),\qquad E_{ij}=\frac{\partial\,\Omega(\alpha,\beta)_i}{\partial\alpha_j},
+\]
+the matrix of partial derivatives of the output roots in the input roots of the first argument.
+Its row $i$ says how the velocity of the $i$-th output root is assembled from the velocities of
+the input roots. The chapter proves three theorems of Section~5 of the paper, and works out its
+example.
+\begin{itemize}
+  \item \Cref{sec:contraction-jacobian} proves \paper{Theorem 5.1}: for a simple $\alpha$ and a
+    $q$ that is not a point mass, $E$ is doubly stochastic and every entry is strictly positive
+    (\cref{thm:contraction-positive}). The tool is the \emph{one-root pencil}: moving a single
+    input root changes the output polynomial affinely, and the Wronskian of that affine family
+    is a polynomial with no real root. The Wronskian argument is the library's; the paper
+    instead imports nonnegativity from \cite{GVSS26} through an approximation of $\beta$
+    (\cref{dep:contraction-positivity}).
+  \item \Cref{sec:contraction-score} derives the two consequences. Averaging with strictly
+    positive weights strictly decreases every strictly convex functional of a non-constant
+    vector (strict Jensen). Applied to the score, this is \paper{Theorem 5.2}: every $\ell^p$
+    norm of the score, $p>1$, strictly decreases under convolution with $q$
+    (\cref{thm:contraction-score}). Applied to the velocity of a path of inputs, it is
+    \paper{Theorem 5.3}: convolution with $q$ strictly contracts the distance between centered
+    root configurations (\cref{thm:contraction-transport}).
+  \item \Cref{sec:contraction-example} computes $E$ in closed form for the factor
+    $q=x^n(x-b)$, which has a root of high multiplicity and still mixes every velocity into
+    every other (\paper{Example 5.4}, \cref{ex:contraction-mixing}).
+\end{itemize}
+
+\paragraph{What the chapter uses.} From \cref{ch:conv}: the coefficient formula
+(\cref{def:conv}), the frozen operator $T_q$ (\cref{def:conv-frozen}) and the fact that it lowers
+the degree of a convolution (\cref{sec:conv-derivative}), translation covariance
+(\cref{prop:conv-translation}). From \cref{ch:poly}: root vectors, sorted roots, Rolle's theorem
+(\cref{thm:poly-rolle}) and the smooth dependence of simple roots on coefficients
+(\cref{thm:poly-smooth-roots}). From \cref{ch:fujie}: Fujie's atom theorem (\cref{thm:fujie})
+and its consequence that a simple input makes the output simple (\cref{cor:fujie-simple}).
+From \cref{ch:score,ch:rootmap}: the score and its sum rules (\cref{prop:score-sum-rules}), the
+root map, its Jacobian (\cref{def:rootmap-jacobian}) and one-sided score transport
+(\cref{thm:rootmap-transport}). Nothing in this chapter uses the curve of Part~IV or the
+Helton--Vinnikov theorem, and no later chapter builds on its results; it can be read
+directly after \cref{ch:rootmap}.
+
+\paragraph{Where it lives.} The five modules of \file{FiniteFreeCurves/Contraction/}:
+\file{FiniteFreeCurves/Contraction/Frozen.lean} (the one-root pencil and its Wronskian),
+\file{FiniteFreeCurves/Contraction/Jacobian.lean} (\paper{Theorem 5.1}),
+\file{FiniteFreeCurves/Contraction/Score.lean} (\paper{Theorem 5.2}),
+\file{FiniteFreeCurves/Contraction/Transport.lean} (\paper{Theorem 5.3}) and
+\file{FiniteFreeCurves/Contraction/Mixing.lean} (\paper{Example 5.4}); and general lemmas in
+\file{ToMathlib/}, chiefly the Wronskian of a monic pencil
+(\file{ToMathlib/RingTheory/Polynomial/Wronskian.lean},
+\file{ToMathlib/Analysis/Polynomial/Wronskian.lean}), strict Jensen for doubly stochastic
+matrices (\file{ToMathlib/Analysis/Convex/DoublyStochasticMatrix.lean}) and strict convexity of
+$\abs{x}^p$ (\file{ToMathlib/Analysis/Convex/SpecificFunctions/Basic.lean}).

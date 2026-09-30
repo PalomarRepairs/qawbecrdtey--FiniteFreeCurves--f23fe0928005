@@ -18,7 +18,8 @@ python3 tools/check-formalization-yaml.py --lean   # also resolves every declara
   strings stripped, `comparator/Challenge.lean` exempt); each main result against its `file`, its
   `comparator_theorem` against `comparator/config.json` and `Solution.lean`, and every config
   theorem against the main results; each alignment declaration against its `module`; and every
-  `\lean{…}` of Appendix A.1.1 against `alignment`.
+  `\decl{…}`/`\lean{…}` of the book's statement map (the two tables of Appendix A, generated
+  from `alignment` by `papers/tools/gen-statement-map.py`) against `alignment`.
 - `--lean` runs `lake env lean` on a generated file importing the five libraries (seconds; it reads
   whatever is built, so **build first**): every named declaration exists in its stated file, each
   main result's axioms are exactly the stated ones, and `status.axioms` covers them all.
@@ -29,8 +30,8 @@ python3 tools/check-formalization-yaml.py --lean   # also resolves every declara
 **Rules**
 - A change to anything the file states updates it in the same session: renaming, moving, adding
   or removing a declaration named in `status.main_results` or `alignment`; `comparator/config.json`;
-  the `sorry` count or axioms; the statement map A.1.1; newly formalizing something marked
-  `partial`/`not-formalized`; the license; the models or tools used (`automation`). The checker
+  the `sorry` count or axioms; the book's statement map (regenerate it); newly formalizing
+  something marked `partial`/`not-formalized`; the license; the models or tools used (`automation`). The checker
   cannot see `automation`, `fidelity`, `sources`, `description`, `scope`: read them when a change
   touches them.
 - The checker passes before a session ends, with `--lean` whenever Lean code changed; every code

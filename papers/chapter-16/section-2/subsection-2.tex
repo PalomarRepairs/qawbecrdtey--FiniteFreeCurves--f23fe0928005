@@ -1,0 +1,194 @@
+\subsection{The covering theorem and its local layer}\label{ssec:geometry-cover-thm}
+
+\begin{background}{Normalization, coverings and monodromy}
+The \emph{normalization} of a projective curve $C$ is a smooth projective curve $\widetilde C$
+with a finite birational morphism $\nu\colon\widetilde C\to C$; it separates the branches of $C$
+at its singular points, so that over an ordinary $m$-fold point lie $m$ points of
+$\widetilde C$, one on each branch, while $\nu$ is an isomorphism over the smooth points
+\cite[Chapter~I]{Har77}, \cite[Chapter~7]{Ful69}. A continuous map $p\colon E\to B$ is a
+\emph{covering} if every point of $B$ has a neighborhood $U$ whose preimage is a disjoint union
+of open sets each mapped homeomorphically onto $U$. A finite covering of a circle $B$ is a
+disjoint union of circles, each wrapped around $B$ some number $d$ of times, its \emph{degree}.
+Walking once around $B$ and following each of the finitely many points over the starting point
+permutes them (the \emph{monodromy}); the cycles of this permutation correspond to the
+components of $E$, and the length of a cycle is the degree of its component \cite[\S 1.3]{Hat02}.
+A morphism of real curves is \emph{real-fibered} if every point mapping to a real point is itself
+real \cite{KS20a}.
+\end{background}
+
+The real projective line $\PP^1(\R)$ is a circle, and the projection $[x:y:t]\mapsto[y:t]$
+restricted to the real points of $C_w$ is, away from the singular fiber, a covering of degree
+$n$: over each non-singular real parameter lie $n$ distinct real points. The paper's theorem
+says that after normalization it is a covering everywhere, and computes its monodromy.
+
+\begin{theorem}[The real normalization covering; \paper{Theorem 7.4}]\label{thm:geometry-covering}
+Let $\alpha,\beta$ be simple. The curve $C_w$ is geometrically reduced. Let
+$\nu\colon\widetilde C_w\to C_w$ be its normalization. The morphism
+$\pi=([x:y:t]\mapsto[y:t])\circ\nu\colon\widetilde C_w\to\PP^1_{\R}$ is finite of degree $n$,
+real-fibered, and unramified at its real points. The monodromy of the covering
+$\widetilde C_w(\R)\to\PP^1(\R)$ is conjugate to $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$,
+for the ordered composition of the singular real fiber ($\sigma_{\mathrm{blk}}$ being the
+identity if there is none). Consequently the connected components
+of $\widetilde C_w(\R)$ correspond to the cycles of $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$
+and their covering degrees are the cycle lengths. If $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$
+is a single cycle, $C_w$ is absolutely irreducible.
+\end{theorem}
+
+The library formalizes the two local facts on which the computation of the monodromy rests, and
+not the theorem itself; \cref{dep:geometry-covering} below says precisely what is left out. We
+first explain the computation, following the paper.
+
+\paragraph{The circuit.}
+Parametrize $\PP^1(\R)$ by $(y,t)=(\cos\theta,\sin\theta)$. Since $(y,t)$ and $(-y,-t)$ are the
+same projective point, $\theta\in[0,\pi]$ runs once around the circle, starting and ending at
+the base parameter $[1:0]$, whose fiber is simple. On an interval of $\theta$ without the singular fiber the $n$ roots of the
+fiber are distinct and depend continuously on $\theta$, so they keep their order. At the
+singular fiber the branches through each multiple point cross, and within each block the order
+of the branches after the crossing is the reverse of the order before it; this contributes
+$\sigma_{\mathrm{blk}}$. At $\theta=\pi$ the parameter $(-1,0)$ is the starting point
+again, but its fiber is the \emph{negated} starting fiber, because $[x:-y:-t]=[-x:y:t]$: the
+roots at $\theta=\pi$, listed increasingly, are the negatives of the starting roots listed
+decreasingly. Identifying them contributes $\sigma_{\mathrm{rev}}$. Following a root once around
+therefore moves it from position $i$ to position $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}(i)$
+(\cref{fig:geometry-monodromy}). The normalization enters because it turns the crossing branches
+into separate smooth arcs, over which the projection is a local homeomorphism: that is what
+makes the whole real normalization a covering of the circle.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.75cm, y=0.95cm, every node/.style={font=\small}]
+  \draw[->, gray!60] (0,-2.25)--(3.3,-2.25) node[right, black] {$\theta$};
+  \foreach \t/\l in {0/0, 1.5708/{\pi/2}, 2.3562/{3\pi/4}, 3.1416/{\pi}}
+    \draw[gray!60] (\t,-2.3)--(\t,-2.2) node[below=4pt, black] {$\l$};
+  \draw[dotted, gray] (2.3562,-2.2)--(2.3562,2.8);
+  \draw[gray!60] (0,-2.2)--(0,2.8); \draw[gray!60] (3.1416,-2.2)--(3.1416,2.8);
+  \draw[thick, blue!70!black] plot[smooth] coordinates {(0.000,-1.414) (0.074,-1.511) (0.149,-1.599) (0.223,-1.679) (0.297,-1.750) (0.372,-1.811) (0.446,-1.862) (0.520,-1.903) (0.595,-1.933) (0.669,-1.953) (0.744,-1.962) (0.818,-1.961) (0.892,-1.948) (0.967,-1.925) (1.041,-1.891) (1.115,-1.847) (1.190,-1.793) (1.264,-1.729) (1.338,-1.655) (1.413,-1.573) (1.487,-1.482) (1.561,-1.382) (1.636,-1.275) (1.710,-1.161) (1.784,-1.041) (1.859,-0.916) (1.933,-0.785) (2.007,-0.651) (2.082,-0.513) (2.156,-0.373) (2.166,-0.355) (2.176,-0.336) (2.186,-0.317) (2.196,-0.298) (2.206,-0.279) (2.216,-0.260) (2.226,-0.241) (2.236,-0.222) (2.246,-0.203) (2.256,-0.185) (2.266,-0.166) (2.276,-0.147) (2.286,-0.128) (2.296,-0.110) (2.306,-0.091) (2.316,-0.073) (2.326,-0.054) (2.336,-0.036) (2.346,-0.018) (2.356,-0.000) (2.366,0.018) (2.376,0.035) (2.386,0.053) (2.396,0.070) (2.406,0.086) (2.416,0.102) (2.426,0.118) (2.436,0.133) (2.446,0.147) (2.456,0.160) (2.466,0.172) (2.476,0.183) (2.486,0.192) (2.496,0.199) (2.506,0.204) (2.516,0.207) (2.526,0.207) (2.536,0.206) (2.546,0.203) (2.556,0.199) (2.587,0.181) (2.618,0.160) (2.649,0.141) (2.679,0.123) (2.710,0.108) (2.741,0.095) (2.772,0.084) (2.803,0.074) (2.833,0.064) (2.864,0.056) (2.895,0.048) (2.926,0.041) (2.957,0.034) (2.988,0.028) (3.018,0.022) (3.049,0.016) (3.080,0.011) (3.111,0.005) (3.142,0.000)};
+  \draw[thick, red!70!black] plot[smooth] coordinates {(0.000,0.000) (0.074,0.012) (0.149,0.023) (0.223,0.034) (0.297,0.044) (0.372,0.053) (0.446,0.062) (0.520,0.070) (0.595,0.077) (0.669,0.084) (0.744,0.090) (0.818,0.096) (0.892,0.100) (0.967,0.104) (1.041,0.108) (1.115,0.110) (1.190,0.112) (1.264,0.113) (1.338,0.113) (1.413,0.112) (1.487,0.110) (1.561,0.108) (1.636,0.105) (1.710,0.100) (1.784,0.095) (1.859,0.089) (1.933,0.082) (2.007,0.073) (2.082,0.063) (2.156,0.051) (2.166,0.049) (2.176,0.047) (2.186,0.045) (2.196,0.043) (2.206,0.041) (2.216,0.039) (2.226,0.037) (2.236,0.035) (2.246,0.032) (2.256,0.030) (2.266,0.028) (2.276,0.025) (2.286,0.022) (2.296,0.019) (2.306,0.017) (2.316,0.014) (2.326,0.010) (2.336,0.007) (2.346,0.004) (2.356,0.000) (2.366,-0.004) (2.376,-0.008) (2.386,-0.012) (2.396,-0.017) (2.406,-0.021) (2.416,-0.026) (2.426,-0.032) (2.436,-0.038) (2.446,-0.044) (2.456,-0.050) (2.466,-0.057) (2.476,-0.065) (2.486,-0.073) (2.496,-0.081) (2.506,-0.090) (2.516,-0.100) (2.526,-0.111) (2.536,-0.122) (2.546,-0.134) (2.556,-0.146) (2.587,-0.190) (2.618,-0.240) (2.649,-0.296) (2.679,-0.357) (2.710,-0.422) (2.741,-0.490) (2.772,-0.560) (2.803,-0.631) (2.833,-0.703) (2.864,-0.776) (2.895,-0.848) (2.926,-0.921) (2.957,-0.994) (2.988,-1.066) (3.018,-1.137) (3.049,-1.208) (3.080,-1.277) (3.111,-1.346) (3.142,-1.414)};
+  \draw[thick, green!45!black] plot[smooth] coordinates {(0.000,1.414) (0.074,1.573) (0.149,1.724) (0.223,1.867) (0.297,1.999) (0.372,2.121) (0.446,2.232) (0.520,2.330) (0.595,2.417) (0.669,2.490) (0.744,2.549) (0.818,2.595) (0.892,2.626) (0.967,2.644) (1.041,2.647) (1.115,2.635) (1.190,2.610) (1.264,2.570) (1.338,2.516) (1.413,2.448) (1.487,2.368) (1.561,2.274) (1.636,2.169) (1.710,2.051) (1.784,1.923) (1.859,1.786) (1.933,1.639) (2.007,1.484) (2.082,1.323) (2.156,1.156) (2.166,1.134) (2.176,1.111) (2.186,1.088) (2.196,1.065) (2.206,1.043) (2.216,1.020) (2.226,0.997) (2.236,0.974) (2.246,0.952) (2.256,0.929) (2.266,0.906) (2.276,0.884) (2.286,0.861) (2.296,0.839) (2.306,0.816) (2.316,0.794) (2.326,0.772) (2.336,0.750) (2.346,0.728) (2.356,0.707) (2.366,0.686) (2.376,0.665) (2.386,0.645) (2.396,0.625) (2.406,0.606) (2.416,0.588) (2.426,0.570) (2.436,0.553) (2.446,0.537) (2.456,0.523) (2.466,0.510) (2.476,0.499) (2.486,0.490) (2.496,0.484) (2.506,0.480) (2.516,0.479) (2.526,0.480) (2.536,0.485) (2.546,0.491) (2.556,0.500) (2.587,0.535) (2.618,0.580) (2.649,0.629) (2.679,0.680) (2.710,0.732) (2.741,0.785) (2.772,0.838) (2.803,0.890) (2.833,0.942) (2.864,0.993) (2.895,1.044) (2.926,1.094) (2.957,1.143) (2.988,1.191) (3.018,1.238) (3.049,1.284) (3.080,1.328) (3.111,1.372) (3.142,1.414)};
+  \node[left] at (0,-1.414) {$1$}; \node[left] at (0,0) {$2$}; \node[left] at (0,1.414) {$3$};
+  \node[right] at (3.1416,-1.414) {$1\equiv3$};
+  \node[right] at (3.1416,0) {$2\equiv2$};
+  \node[right] at (3.1416,1.414) {$3\equiv1$};
+  \node[above] at (2.3562,2.8) {$[-1:1]$};
+\end{tikzpicture}
+\caption{The three real roots of the fiber of the cubic of \cref{ex:geometry-cubic} over
+$(y,t)=(\cos\theta,\sin\theta)$, $0\le\theta\le\pi$, colored by analytic branch. At
+$\theta=3\pi/4$, the parameter $[-1:1]$, the two lower branches cross at the node. At
+$\theta=\pi$ the fiber is the negated fiber at $\theta=0$, so position $k$ there is position
+$4-k$ at the start. Following the colors: $1\mapsto2$, $2\mapsto3$, $3\mapsto1$, the
+three-cycle $\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ of the composition $(2,1)$. The curves
+are computed from~\eqref{eq:geometry-cubic}.}
+\label{fig:geometry-monodromy}
+\end{figure}
+
+\paragraph{The factor $\sigma_{\mathrm{rev}}$.}
+The first local fact is homogeneity. Mathlib's \decl{Polynomial.scaleRoots} \lean{p c} is, for $p$
+monic of degree $n$ and $c\ne0$, the polynomial $c^np(x/c)$, whose roots are $c$ times those of $p$
+(\cref{sec:poly-statistics}).
+
+\begin{proposition}[The half-turn reverses the fiber]\label{prop:geometry-rev}
+For all $(y,t)$ and all $i$,
+$\lambda_i\bigl(h_w(\cdot,-y,-t)\bigr)=-\lambda_{n+1-i}\bigl(h_w(\cdot,y,t)\bigr)$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Covering.lean}
+theorem sortedRoots_scaleRoots_neg_one {p : ℝ[X]} (hm : p.Monic) (hd : p.natDegree = n)
+    (hr : RealRooted p) :
+    sortedRoots n (p.scaleRoots (-1)) = fun i ↦ -sortedRoots n p i.rev := by
+-- ⋯
+theorem sortedRoots_curvePoly_neg (α β u v : Fin n → ℝ) (y t : ℝ) :
+    sortedRoots n (curvePoly α β u v (-y) (-t))
+      = fun i ↦ -sortedRoots n (curvePoly α β u v y t) i.rev := by
+\end{leanexcerpt}
+Here \lean{i.rev} is the position $n-1-i$ (counting from $0$).
+
+\begin{proof}
+By homogeneity (\decl{curvePoly_smul} with $c=-1$) the fiber at $(-y,-t)$ is
+$h_w(\cdot,y,t)$ dilated by $-1$, whose roots are the negated roots. If
+$\lambda_1\le\dots\le\lambda_n$ are the roots of a monic real-rooted $p$, then
+$-\lambda_n\le\dots\le-\lambda_1$ are the roots of $p$ dilated by $-1$, listed increasingly
+(\decl{sortedRoots_scaleRoots_neg_one}).
+\end{proof}
+
+\paragraph{The factor $\sigma_{\mathrm{blk}}$.}
+The second local fact is about the branch data of \cref{def:tangent-branch}. Recall the setting:
+for base configurations $\gamma,\delta$ and velocities $\mu,\nu$, branch data for the family
+$g_\varepsilon=P_{\gamma+\varepsilon\mu}\ffc P_{\delta+\varepsilon\nu}$ are $n$ functions
+$x_1,\dots,x_n$ of $\varepsilon$, analytic at $0$, such that $x_i(0)=\lambda_i(g_0)$ is the
+$i$-th root of the collision fiber, the velocities $\eta_i=x_i'(0)$ are pairwise distinct within
+each cluster of equal roots, and for small $\varepsilon\ne0$ the numbers $x_i(\varepsilon)$ are
+all the roots of $g_\varepsilon$ (\cref{def:tangent-branch}, \decl{IsBranchData}, where Lean
+names the velocities \lean{lam}). They exist as soon as one fiber $g_{\varepsilon_0}$ is simple
+(\decl{exists_isBranchData_of_simpleRooted}).
+
+\begin{proposition}[The branches change order through the collision]\label{prop:geometry-blk}
+Let $x$ be branch data with velocities $\eta$, and write $\gamma_i=\lambda_i(g_0)$. For all
+small $\varepsilon>0$ and all $i,j$,
+\[
+  x_i(\varepsilon)<x_j(\varepsilon)\iff\gamma_i<\gamma_j\ \text{ or }\ (\gamma_i=\gamma_j\text{
+  and }\eta_i<\eta_j),
+\]
+and for all small $\varepsilon<0$ the same holds with $\eta_i<\eta_j$ replaced by
+$\eta_j<\eta_i$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Covering.lean}
+theorem IsBranchData.eventually_lt_iff_pos (hb : IsBranchData α β u v x lam) :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ i j : Fin n, x i ε < x j ε ↔
+      (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+          < sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∨
+        (sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+            = sortedRoots n (rootPoly α ⊞[n] rootPoly β) j ∧ lam i < lam j)) := by
+\end{leanexcerpt}
+In this statement \lean{α β u v} are the base configurations and velocities of the family
+($\gamma,\delta,\mu,\nu$ above), and ``for all small $\varepsilon>0$'' is expressed by an
+\emph{eventually} statement along the right-sided neighborhood filter of $0$
+(\cref{sec:lean-objects}). The companion \decl{IsBranchData.eventually_lt_iff_neg} is the same
+statement along the left-sided filter, with \lean{lam j < lam i} in the last conjunct.
+
+\begin{proof}
+Two facts hold for all small $\varepsilon\ne0$ and all $i\ne j$. If $\gamma_i<\gamma_j$, then
+$x_i(\varepsilon)<x_j(\varepsilon)$, because $x_i(\varepsilon)-x_j(\varepsilon)$ tends to
+$\gamma_i-\gamma_j<0$ (\decl{IsBranchData.tendsto_sub}). If $\gamma_i=\gamma_j$, then
+$(x_i(\varepsilon)-x_j(\varepsilon))/\varepsilon$ tends to $\eta_i-\eta_j\ne0$
+(\decl{IsBranchData.tendsto_sub_div}), so
+$\frac{x_i(\varepsilon)-x_j(\varepsilon)}{\varepsilon}(\eta_i-\eta_j)>0$. For $\varepsilon>0$
+the second fact says that $x_i(\varepsilon)-x_j(\varepsilon)$ has the sign of $\eta_i-\eta_j$,
+and for $\varepsilon<0$ the opposite sign. Both equivalences follow by distinguishing the three
+cases $\gamma_i<\gamma_j$, $\gamma_i=\gamma_j$, $\gamma_i>\gamma_j$.
+\end{proof}
+
+Since $\gamma$ is sorted, the indices with equal $\gamma_i$ form consecutive blocks, and these
+are the blocks of the composition of the collision fiber. \Cref{prop:geometry-blk} says that the
+order of the branches across different blocks is the same on both sides, while within a block
+it is the order of the velocities on one side and the reverse order on the other. So the
+permutation that takes the rank of a branch just before the collision to its rank just after is
+$\sigma_{\mathrm{blk}}$. For the curve, the family is the one of \cref{lem:geometry-chart} at the
+singular parameter $[-c:1]$, with $\varepsilon=Y$, and branch data exist because its fiber at
+$Y=1$ is simple (\cref{lem:geometry-simple}).
+
+\begin{departure}[label=dep:geometry-covering]{Theorem 7.4: only the local layer}
+\emph{What is formalized.} The two local facts the paper's proof uses,
+\decl{sortedRoots_curvePoly_neg} (the factor $\sigma_{\mathrm{rev}}$) and
+\decl{IsBranchData.eventually_lt_iff_pos}, \decl{IsBranchData.eventually_lt_iff_neg} (the factor
+$\sigma_{\mathrm{blk}}$), and the permutations \decl{blockReversal} and \decl{monodromy} of
+eq.~(90).
+
+\emph{What is not.} The global statement of \cref{thm:geometry-covering}: that $C_w$ is
+geometrically reduced; that $\pi$ is finite of degree $n$, real-fibered and unramified at real
+points; that $\widetilde C_w(\R)\to\PP^1(\R)$ is a covering whose monodromy is conjugate to
+$\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$; that its components correspond to the cycles; and
+that a single cycle makes $C_w$ absolutely irreducible. Not even the continuation statement
+``following the roots once around the circle realizes \lean{monodromy c}'' is stated, and no map
+sends a fiber to the \decl{Composition} of its multiplicities, so ``the rank of a branch after
+the collision is \lean{blockReversal c} of its rank before'' stays in words.
+
+\emph{Why.} Continuing the roots along a path \emph{through} the singular fiber is a global
+covering-space argument, while the library's root-continuation theorems are local
+(\cref{thm:poly-smooth-roots,def:tangent-branch}). The global layer needs the curve as a scheme,
+its normalization, and the projection as a covering map. Mathlib has general pieces, such as the
+normalization of a morphism of schemes (\decl{AlgebraicGeometry.Scheme.Hom.normalization}) and
+monodromy for covering maps (\decl{IsCoveringMap.monodromy}), but the library carries $h_w$ as a
+family of fibers and $C_w$ as a set of points of the projective plane, and does not connect
+them to schemes and covering maps.
+\end{departure}

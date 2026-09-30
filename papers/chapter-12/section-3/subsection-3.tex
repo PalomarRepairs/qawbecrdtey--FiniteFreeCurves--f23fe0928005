@@ -1,106 +1,33 @@
-\subsection{The files}\label{ssec:walsh-plan}
+\subsection{Two examples}\label{ssec:split-remark}
 
-The subproject was written in one session along the Grace--Walsh--Szeg\H{o} route of
-\cref{ssec:walsh-gws}; the session record is \file{records/20260914_055709}. The file plan of the first draft (Gauss--Lucas, a predicate for
-symmetric multi-affine polynomials on \lean{MvPolynomial}, the permutation formula over $\C$)
-was replaced by the leaner one below: Laguerre's theorem plays the role of Gauss--Lucas,
-the pairing $\langle g,P\rangle_n$ replaces multi-affine polynomials, and the differential-operator
-form of $\ffc$ replaces the permutation formula, which the subproject does not use. All internal
-declarations live in the namespace \lean{Walsh}; only \lean{RealRooted.conv} is in \lean{FiniteFree}.
+\begin{example}[Degree two]\label{ex:split-singular-quadratic}
+Take $n=2$ and centered inputs $\alpha=(-a,a)$, $\beta=(-b,b)$ with $a,b>0$, as in the paper's
+Example~3.1 (\cref{ex:defect-quadratic}). A direction of $\Vsp$ has the form $u=(-r,r)$,
+$v=(-s,s)$, and that example computes $Jw=\frac{ar+bs}c\,(-1,1)$ with $c=\sqrt{a^2+b^2}$ and
+\[
+  \norm w^2-\norm{Jw}^2=\frac{2(as-br)^2}{a^2+b^2}
+\]
+(the paper's eq.~(37)). The right-hand side is nonnegative ($J$ is a contraction on $\Vsp$) and
+vanishes exactly when $(r,s)$ is proportional to $(a,b)$, that is, when $w$ is a multiple of
+$\cen\alpha\oplus\cen\beta=(-a,a)\oplus(-b,b)$. At the radial direction itself, $r=a$ and $s=b$
+give $Jw=c\,(-1,1)=\cen\gamma$, as \cref{prop:split-radial} says. In degree two the whole of
+\cref{cor:split-singular} is the Cauchy--Schwarz inequality $(ar+bs)^2\le(a^2+b^2)(r^2+s^2)$ with
+its equality case.
+\end{example}
 
-\begin{milestone}[label=ms:walsh-laguerre]{Laguerre's theorem for half-planes}{Walsh/Laguerre.lean}
-\begin{lstlisting}
-/-- `g ≠ 0` and `g` has no root in the open half-plane `{z | c < im (u z)}`. -/
-structure HalfPlaneStable (u : ℂ) (c : ℝ) (g : ℂ[X]) : Prop where
-  ne_zero : g ≠ 0
-  eval_ne_zero : ∀ z : ℂ, c < (u * z).im → g.eval z ≠ 0
+The second example completes the paper's Remark~1.4, which is about the corollary.
 
-/-- The polar derivative `n g - (X - w) g'` of `g`, of formal degree `n`, at `w`. -/
-noncomputable def polar {R : Type*} [CommRing R] (n : ℕ) (w : R) (g : R[X]) : R[X] :=
-  (n : R) • g - (X - C w) * derivative g
-
-theorem coeff_polar {R : Type*} [CommRing R] (n : ℕ) (w : R) (g : R[X]) (k : ℕ) :
-    (polar n w g).coeff k = ((n : R) - k) * g.coeff k + w * ((k + 1) * g.coeff (k + 1))
-theorem natDegree_polar_le {R : Type*} [CommRing R] {n : ℕ} {g : R[X]} (hg : g.natDegree ≤ n)
-    (w : R) : (polar n w g).natDegree ≤ n - 1
-
-/-- Convexity of the disk `{s | d |s|² + im s ≤ 0}`, as an inequality about sums. -/
-theorem normSq_sum_add_card_mul_im_sum_le {d : ℝ} (hd : 0 < d) (T : Multiset ℂ)
-    (hT : ∀ s ∈ T, d * Complex.normSq s + s.im ≤ 0) :
-    d * Complex.normSq T.sum + T.card * T.sum.im ≤ 0
-/-- The core inequality: `t · ∑ vᵢ⁻¹ ≠ n` when `im (u vᵢ) ≥ d > im (u t)` and `card ≤ n`. -/
-theorem natCast_ne_mul_sum_inv {u : ℂ} {d : ℝ} (hd : 0 < d) {S : Multiset ℂ}
-    (hS : ∀ v ∈ S, d ≤ (u * v).im) {t : ℂ} (ht : (u * t).im < d) {n : ℕ} (hn : 1 ≤ n)
-    (hcard : S.card ≤ n) : (n : ℂ) ≠ t * (S.map (·⁻¹)).sum
-
-/-- Laguerre's theorem for half-planes. -/
-theorem HalfPlaneStable.polar {u : ℂ} {c : ℝ} {g : ℂ[X]} (hg : HalfPlaneStable u c g) {n : ℕ}
-    (hn : 1 ≤ n) (hdeg : g.natDegree ≤ n) {w : ℂ} (hw : c < (u * w).im) :
-    HalfPlaneStable u c (Walsh.polar n w g)
-\end{lstlisting}
-\deps{Mathlib only (\lean{Polynomial.Splits.eval_derivative} for the logarithmic derivative,
-\lean{IsAlgClosed.splits} for $\C$).}\\
-\statusdone{all declarations listed}{records/20260914_055709}
-\end{milestone}
-
-\begin{milestone}[label=ms:walsh-gws]{Polarization and Grace--Walsh--Szeg\H{o}}{Walsh/Polarization.lean}
-\begin{lstlisting}
-/-- The polarization pairing `⟨g, P⟩ₙ = ∑ₖ g.coeff k · (-1)ᵏ · P.coeff (n-k) / C(n,k)`. -/
-noncomputable def pair (n : ℕ) (g P : ℂ[X]) : ℂ :=
-  ∑ k ∈ range (n + 1), g.coeff k * (-1) ^ k * P.coeff (n - k) / (n.choose k : ℂ)
-
-theorem pair_X_sub_C_pow {n : ℕ} {g : ℂ[X]} (hg : g.natDegree ≤ n) (ζ : ℂ) :
-    pair n g ((X - C ζ) ^ n) = g.eval ζ
-theorem pair_X_sub_C_mul {n : ℕ} (g : ℂ[X]) {P : ℂ[X]} (hP : P.natDegree ≤ n) (w : ℂ) :
-    pair (n + 1) g ((X - C w) * P) = pair n (polar (n + 1) w g) P / (n + 1)
-
-theorem pair_ne_zero {u : ℂ} {c : ℝ} :
-    ∀ (n : ℕ) (g : ℂ[X]), HalfPlaneStable u c g → g.natDegree ≤ n →
-      ∀ z : Fin n → ℂ, (∀ i, c < (u * z i).im) → pair n g (∏ i, (X - C (z i))) ≠ 0
-/-- Grace–Walsh–Szegő for open half-planes. -/
-theorem exists_pair_eq_eval {u : ℂ} (hu : u ≠ 0) {c : ℝ} {n : ℕ} {g : ℂ[X]}
-    (hg : g.natDegree ≤ n) {z : Fin n → ℂ} (hz : ∀ i, c < (u * z i).im) :
-    ∃ ζ : ℂ, c < (u * ζ).im ∧ pair n g (∏ i, (X - C (z i))) = g.eval ζ
-\end{lstlisting}
-\deps{Milestone~\ms{ms:walsh-laguerre}.}\\
-\statusdone{all declarations listed}{records/20260914_055709}
-\end{milestone}
-
-\begin{milestone}[label=ms:walsh-coincidence]{The coincidence theorem for $\ffc$}{Walsh/Coincidence.lean}
-\begin{lstlisting}
-/-- The polynomial `ζ ↦ q(x - ζ)`, through its Taylor coefficients at `x`. -/
-noncomputable def shiftPoly (n : ℕ) (q : ℂ[X]) (x : ℂ) : ℂ[X] :=
-  ∑ k ∈ range (n + 1), C ((-1) ^ k * (hasseDeriv k q).eval x) * X ^ k
-
-theorem eval_shiftPoly {n : ℕ} {q : ℂ[X]} (hq : q.natDegree ≤ n) (x ζ : ℂ) :
-    (shiftPoly n q x).eval ζ = q.eval (x - ζ)
-/-- `(P ⊞[n] q)(x) = ⟨shiftPoly n q x, P⟩ₙ`. -/
-theorem eval_conv_eq_pair {n : ℕ} (P : ℂ[X]) {q : ℂ[X]} (hq : q.natDegree ≤ n) (x : ℂ) :
-    (P ⊞[n] q).eval x = pair n (shiftPoly n q x) P
-
-/-- Walsh's coincidence theorem for an open half-plane. -/
-theorem exists_eval_sub_eq_zero {u : ℂ} (hu : u ≠ 0) {c : ℝ} {n : ℕ} {α : Fin n → ℂ}
-    (hα : ∀ i, c < (u * α i).im) {q : ℂ[X]} (hq : q.natDegree ≤ n) {x : ℂ}
-    (hx : (rootPoly α ⊞[n] q).eval x = 0) :
-    ∃ ζ : ℂ, c < (u * ζ).im ∧ q.eval (x - ζ) = 0
-\end{lstlisting}
-\deps{Milestones~\ms{ms:walsh-gws}, \ms{ms:conv-def}, \ms{ms:conv-algebra} (the
-differential-operator form \lean{conv_eq_sum_iterate_derivative} of \cref{ssec:conv-symbol}),
-\ms{ms:rootpoly}.}\\
-\statusdone{all declarations listed}{records/20260914_055709}
-\end{milestone}
-
-The assembly, \file{Walsh/Statement.lean}, is Milestone~\ms{ms:walsh-thm}. The easy cases,
-\file{Walsh/Easy.lean} (Milestone~\ms{ms:walsh-easy}), were postponed (\cref{ssec:walsh-discharge}).
-The root module \file{Walsh.lean} imports the four files; \file{lakefile.toml} declares the
-library and lists it among the default targets.
-
-A word on size, in hindsight. This was the smallest of the three subprojects: about 600 lines
-of Lean, of which the two inequalities behind Laguerre's theorem and the index bookkeeping of
-\eqref{eq:pair-step} are the bulk. Its only interactions with the main library are the
-definition of $\ffc$ with its bilinearity and \lean{map_conv}, the differential-operator form,
-and \lean{rootPoly} with \lean{map_rootPoly} and the factorization
-\lean{leadingCoeff_smul_rootPoly_sortedRoots}. It was the natural one to complete first, both
-because its consumers come first in the order of milestones (\cref{ssec:intro-order}) and because
-it exercised the subproject mechanism (\cref{ssec:intro-subprojects}) on a small case before Fujie
-and Helton--Vinnikov.
+\begin{example}[A repeated input, again]\label{ex:split-singular-repeated}
+Let $\alpha\in\R^n$ be simple and increasing, and $\beta=0$. The output $P_\alpha\ffc x^n=P_\alpha$
+is simple, so $J$ is the derivative of a smooth map and \cref{prop:split-radial} applies. For a
+direction $u\oplus0$ the output is $P_{\alpha+tu}$ (\cref{ex:split-repeated}), whose ordered roots
+are $\alpha+tu$ for small $|t|$, because the coordinates of $\alpha$ are strictly increasing. So
+$J(u\oplus0)=u$ and $\norm{J(u\oplus0)}=\norm{u\oplus0}$ for every $u$. The norm-preserving
+directions of $\Vsp$ therefore include all $u\oplus0$ with $\sum_iu_i=0$, a subspace of dimension
+$n-1$. For $n\ge3$ this is more than a line, and the conclusion of \cref{cor:split-singular} fails;
+the hypothesis \lean{hβ : Function.Injective β} of \decl{sum_sq_jacobian_eq_iff} is exactly what
+excludes this example. For $n=2$ the subspace is the line spanned by $\cen\alpha\oplus0=
+\cen\alpha\oplus\cen\beta$, and the formula of \cref{ex:split-singular-quadratic}, which holds
+for $b=0$ as well, confirms that the radial line is still the only norm-preserving direction: in degree two the example does not
+distinguish the hypotheses, as the paper remarks.
+\end{example}

@@ -1,0 +1,163 @@
+\subsection{The velocity of a simple eigenvalue}\label{ssec:curve-velocity}
+
+Fix a pencil and restrict it to the chart $y=1$: the fiber at $(1,t)$ is the characteristic
+polynomial of $A+tB$, and its ordered roots $\lambda_1(A+tB)\le\dots\le\lambda_n(A+tB)$ move with
+$t$. How fast do they move at $t=0$? The classical answer for symmetric matrices with distinct
+eigenvalues is: if $u_i$ is a unit eigenvector of $A$ for its $i$-th eigenvalue, then
+\[
+  \frac{d}{dt}\Big|_{t=0}\lambda_i(A+tB)=\ip{u_i}{Bu_i} ,
+\]
+the \emph{Hellmann--Feynman formula} of quantum mechanics and the first step of eigenvalue
+perturbation theory \cite{Kat}. In an orthonormal eigenbasis of $A$, collected as the columns of
+an orthogonal $U$, the right-hand side is the $i$-th diagonal entry of $U^{\mathsf T}BU$. The
+library proves the formula by reducing it to the theorem on smooth roots, through one lemma on
+determinants.
+
+\begin{lemma}\label{lem:curve-det-linear}
+Let $d\in R^n$ and let $N$ be an $n\times n$ matrix over a commutative ring $R$. The coefficient of
+$X$ in $\det\bigl(\diag(d)+X\,N\bigr)\in R[X]$ is $\sum_jN_{jj}\prod_{k\ne j}d_k$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean}
+theorem coeff_one_det_diagonal_add_X_smul (d : n → R) (N : Matrix n n R) :
+    (det (diagonal (fun i ↦ C (d i)) + (X : R[X]) • N.map C)).coeff 1 =
+      ∑ j, N j j * ∏ k ∈ univ.erase j, d k := by
+\end{leanexcerpt}
+
+\begin{proof}
+Expand by the Leibniz formula, $\det M=\sum_\sigma\sgn(\sigma)\prod_jM_{\sigma(j)j}$. A permutation
+$\sigma\ne\mathrm{id}$ moves at least two indices, so its term contains at least two off-diagonal
+factors $XN_{\sigma(j)j}$ and is divisible by $X^2$. The identity contributes
+$\prod_j(d_j+XN_{jj})$, whose coefficient of $X$ is $\sum_jN_{jj}\prod_{k\ne j}d_k$.
+\end{proof}
+
+Here \lean{N.map C} is $N$ with its entries viewed as constant polynomials, and \lean{univ.erase j}
+is the set of indices $k\ne j$. Mathlib has the special case $d=(1,\dots,1)$, with value
+$\operatorname{tr}N$; the general form is needed because in the application one $d_k$ is $0$.
+
+\begin{theorem}[Eigenvalue velocity]\label{thm:curve-velocity}
+Let $A,B,U$ be real $n\times n$ matrices with $U^{\mathsf T}U=I$ and
+$U^{\mathsf T}AU=\diag(\gamma)$ for a \emph{strictly increasing} $\gamma\in\R^n$. Then for every
+$i$ the $i$-th smallest root of $\det(xI-A-tB)$ is differentiable in $t$ at $t=0$, with derivative
+$(U^{\mathsf T}BU)_{ii}$. More generally, over $\Bbbk=\R$ or $\C$: if $U^{\mathsf H}U=I$,
+$U^{\mathsf H}AU=\diag(\gamma)$ with $\gamma$ real and strictly increasing, and $P(t)$ is a real
+polynomial whose image in $\Bbbk[x]$ is $\det(xI-A-tB)$ for every real $t$, then the $i$-th root
+of $P(t)$ has derivative $\operatorname{Re}(U^{\mathsf H}BU)_{ii}$ at $t=0$.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Pencil.lean}
+variable {A B U : Matrix (Fin n) (Fin n) ℝ} {γ : Fin n → ℝ}
+-- ⋯
+theorem hasDerivAt_sortedRoots_charpoly_add_smul (hU : Uᵀ * U = 1)
+    (hdiag : Uᵀ * A * U = diagonal γ) (hγ : StrictMono γ) (i : Fin n) :
+    HasDerivAt (fun t : ℝ ↦ sortedRoots n (A + t • B).charpoly i) ((Uᵀ * B * U) i i) 0 := by
+\end{leanexcerpt}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Pencil.lean}
+variable {𝕜 : Type*} [RCLike 𝕜] {A B U : Matrix (Fin n) (Fin n) 𝕜} {γ : Fin n → ℝ}
+-- ⋯
+theorem hasDerivAt_sortedRoots_of_map_eq_charpoly {P : ℝ → ℝ[X]}
+    (hP : ∀ t : ℝ, (P t).map (algebraMap ℝ 𝕜) = (A + t • B).charpoly) (hU : Uᴴ * U = 1)
+    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) (hγ : StrictMono γ) (i : Fin n) :
+    HasDerivAt (fun t : ℝ ↦ sortedRoots n (P t) i) (RCLike.re ((Uᴴ * B * U) i i)) 0 := by
+\end{leanexcerpt}
+
+The first statement is the case $\Bbbk=\R$ of the second, with $P(t)=\det(xI-A-tB)$ itself. In
+the second, the family whose roots are sorted is a \emph{real} family $P$, and only its image in
+$\Bbbk[x]$ is a characteristic polynomial; this is what lets one statement serve a real symmetric
+and a complex Hermitian pencil alike. \lean{sortedRoots n p i} is the $i$-th smallest root
+(\cref{def:poly-sortedroots}), and \lean{HasDerivAt f a 0} says that $f$ has derivative $a$ at
+$0$.
+
+\begin{proof}
+We prove the second statement. \emph{The roots at $t=0$.} From $U^{\mathsf H}U=I$ we get
+$UU^{\mathsf H}=I$ (a one-sided inverse of a square matrix is two-sided), so
+$A=U\diag(\gamma)U^{\mathsf H}$ and $\det(xI-A)=\det(xI-\diag\gamma)=P_\gamma$. Hence $P(0)=P_\gamma$,
+which has the simple roots $\gamma_1<\dots<\gamma_n$, and $\lambda(P(0))=\gamma$.
+
+\emph{Smoothness.} The coefficients of $\det(xI-A-tB)$ are polynomials in $t$
+(\decl{Matrix.contDiff_coeff_charpoly_add_smul}), hence smooth, and the coefficients of $P(t)$
+are their real parts. Each $P(t)$ has degree $n$ and $P(0)$ has simple real roots, so the theorem
+on smooth roots (\cref{thm:poly-smooth-roots}, in its one-parameter form
+\decl{hasDerivAt_sortedRoots}) says that $t\mapsto\lambda_i(P(t))$ is differentiable at $0$ with
+\[
+  \frac{d}{dt}\Big|_{t=0}\lambda_i(P(t))
+  =-\frac{\partial_tP(0)(\gamma_i)}{P(0)'(\gamma_i)} ,
+\]
+the implicit-function formula for a simple root; here $\partial_tP(0)(\gamma_i)$ is the derivative
+at $t=0$ of $t\mapsto P(t)(\gamma_i)$ at the \emph{fixed} point $\gamma_i$.
+
+\emph{The denominator} is $P_\gamma'(\gamma_i)=\prod_{k\ne i}(\gamma_i-\gamma_k)=:D\ne0$
+(\decl{eval_derivative_rootPoly}).
+
+\emph{The numerator.} Conjugating by $U$ does not change determinants, so, writing
+$\tilde B=U^{\mathsf H}BU$,
+\[
+  \det(\gamma_iI-A-tB)=\det\bigl(\diag(\gamma_i-\gamma_1,\dots,\gamma_i-\gamma_n)-t\tilde B\bigr)
+\]
+(\decl{eval_charpoly_add_smul}). This is a polynomial in $t$ whose coefficient of $t$ is, by
+\cref{lem:curve-det-linear} with $d_k=\gamma_i-\gamma_k$ and $N=-\tilde B$,
+$\sum_j(-\tilde B_{jj})\prod_{k\ne j}(\gamma_i-\gamma_k)$. Every term with $j\ne i$ contains the
+factor $d_i=0$, so only $j=i$ survives: the coefficient is $-\tilde B_{ii}D$. Taking real parts,
+$\partial_tP(0)(\gamma_i)=-\operatorname{Re}(\tilde B_{ii})\,D$, and the velocity is
+$-(-\operatorname{Re}(\tilde B_{ii})D)/D=\operatorname{Re}\tilde B_{ii}$.
+\end{proof}
+
+Nowhere was $A$ or $B$ assumed symmetric or Hermitian: $A$ is Hermitian because of the hypotheses on
+$U$, and $B$ enters only through the linear term of a determinant. (If $B$ is not symmetric, the
+roots of $P(t)$ need not be real for large $t$, but near $t=0$ the $n$ simple real roots persist,
+and that is all the smooth-roots theorem uses.) For Hermitian $B$ the diagonal entries of
+$\tilde B$ are real, so the real part is the entry itself. The hypothesis on $\gamma$, by contrast,
+cannot be weakened to ``nondecreasing'':
+
+\begin{example}[Why the eigenvalues must be distinct]\label{ex:curve-crossing}
+Take $n=2$, $A=0$, $U=I$, $\gamma=(0,0)$ and $B=\diag(1,-1)$. The ordered eigenvalues of $tB$ are
+$(-\abs t,\abs t)$, which are not differentiable at $t=0$, although $(U^{\mathsf T}BU)_{11}=1$ and
+$(U^{\mathsf T}BU)_{22}=-1$ exist. Two eigenvalue curves cross at $t=0$, and sorting exchanges
+them.
+\end{example}
+
+\begin{example}[Two by two]\label{ex:curve-velocity-two}
+Let $A=\diag(-1,1)$, $U=I$, and
+$B=\left(\begin{smallmatrix}p&q\\q&r\end{smallmatrix}\right)$. The eigenvalues of $A+tB$ are
+$m(t)\mp\sqrt{\delta(t)^2+q^2t^2}$ with $m(t)=\tfrac{p+r}2t$ and $\delta(t)=1+\tfrac{r-p}2t$.
+Expanding the square root at $t=0$,
+\[
+  \lambda_1(A+tB)=-1+pt-\tfrac{q^2}2t^2+O(t^3),\qquad
+  \lambda_2(A+tB)=1+rt+\tfrac{q^2}2t^2+O(t^3).
+\]
+The velocities are the diagonal entries $p$ and $r$, as the theorem says. The off-diagonal entry
+$q$ does not affect the velocities; it bends the two eigenvalue curves away from each other at
+second order. This ``hidden'' part of $B$ is what the next subsection measures.
+\end{example}
+
+To apply the theorem one needs an orthonormal eigenbasis of $A$ in \emph{increasing} order.
+Mathlib's spectral theorem provides an orthonormal eigenbasis in no particular order; the
+library sorts it.
+
+\begin{leanexcerpt}{ToMathlib/Analysis/Matrix/Spectrum.lean}
+theorem IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone {n : ℕ}
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) :
+    ∃ (U : Matrix (Fin n) (Fin n) ℝ) (γ : Fin n → ℝ),
+      Uᵀ * U = 1 ∧ Uᵀ * A * U = diagonal γ ∧ Monotone γ := by
+\end{leanexcerpt}
+
+The proof permutes the columns of Mathlib's eigenvector matrix by the permutation that sorts the
+eigenvalues. The Hermitian version is
+\decl{Matrix.IsHermitian.exists_conjTranspose_mul_eq_one_and_diagonal_monotone}. The conclusion is
+only \lean{Monotone γ}; $\gamma$ is strictly increasing exactly when $A$ has $n$ distinct
+eigenvalues, that is, when its characteristic polynomial has simple roots. In Theorem~1.1 that is
+the hypothesis that the output $P_\alpha\ffc P_\beta$ is simple.
+
+\begin{departure}[label=dep:curve-velocity]{The velocity formula and its hypotheses}
+The paper invokes ``first-order perturbation of a simple eigenvalue'' in an orthonormal
+eigenbasis of the real symmetric $A$, whose eigenvalues are the distinct output roots, with $B$
+real symmetric. The library proves the formula as a theorem of its own
+(\cref{thm:curve-velocity}), from the smooth-roots theorem and the linear term of a determinant,
+over $\R$ or $\C$, with no symmetry hypothesis on $A$ (it follows from the diagonalization) or
+on $B$. The two conditions that the paper's setting supplies become explicit hypotheses: the
+eigenbasis is ordered, so that its diagonal is the \emph{ordered} root vector (in the paper this
+is implicit in indexing the eigenvalues as $\gamma_1<\dots<\gamma_n$), and the eigenvalues are
+distinct
+(\lean{StrictMono γ}); \cref{ex:curve-crossing} shows that the second cannot be dropped.
+\end{departure}

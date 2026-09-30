@@ -1,0 +1,130 @@
+\subsection{Every composition occurs; two blocks}\label{ssec:geometry-realize}
+
+Which ordered compositions occur as the multiplicities of a real fiber? All of them, through
+every base pair.
+
+\begin{corollary}[Realization of the covering types; \paper{Corollary 7.5}]\label{cor:geometry-realize}
+Let $\alpha\in\R^n$ be simple, $\beta\in\R^n$ arbitrary, $(r_1,\dots,r_\kappa)$ an ordered
+composition of $n$, and $b_1<b_2<\dots<b_\kappa$ real numbers. There is a direction $w=u\oplus v$
+such that
+\begin{enumerate}[label=(\alph*)]
+  \item the fiber of $h_w$ over $[-1:1]$ is $\prod_j(x-b_j)^{r_j}$, and its increasingly sorted
+    roots are $b_1$ repeated $r_1$ times, then $b_2$ repeated $r_2$ times, and so on;
+  \item every fiber over a parameter $(y,t)$ with $y+t\ne0$ has simple roots.
+\end{enumerate}
+In particular, if some $r_j\ge2$, the fiber over $[-1:1]$ is the unique singular real fiber of
+$C_w$, and its ordered composition is $(r_1,\dots,r_\kappa)$; for the composition
+$(1,\dots,1)$ the curve has no singular real fiber.
+\end{corollary}
+
+In Lean the composition is \lean{c : Composition n}, the values are a strictly increasing
+\lean{b : Fin c.length → ℝ}, and the position \lean{i} of the fiber carries the value
+\lean{b (c.index i)}:
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Covering.lean}
+theorem exists_velocity_fiber_eq {α : Fin n → ℝ} (hα : Function.Injective α) (β : Fin n → ℝ)
+    (c : Composition n) (b : Fin c.length → ℝ) (hb : StrictMono b) :
+    ∃ u v : Fin n → ℝ,
+      curvePoly α β u v (-1) 1 = rootPoly (fun i ↦ b (c.index i)) ∧
+      sortedRoots n (curvePoly α β u v (-1) 1) = (fun i ↦ b (c.index i)) ∧
+      (∀ y t : ℝ, y + t ≠ 0 → SimpleRooted (curvePoly α β u v y t)) ∧
+      ∀ j : Fin c.length,
+        (curvePoly α β u v (-1) 1).rootMultiplicity (b j) = c.blocksFun j := by
+\end{leanexcerpt}
+
+\begin{proof}
+Write $\iota(i)$ for the block of the position $i$ (\lean{c.index i}). Take $u=\alpha$ and
+$v_i=\beta_i+b_{\iota(i)}$, that is, $v=\beta+b\circ\iota$. At $(y,t)=(-1,1)$ the moving
+inputs are $-\alpha+u=0$ and $-\beta+v=b\circ\iota$. The first root polynomial is $x^n$, the
+unit of $\ffc$ (\decl{rootPoly_zero_conv}), so the fiber is
+$P_{b\circ\iota}=\prod_j(x-b_j)^{r_j}$. Its multiplicity at $b_j$ is the number of positions in
+the $j$-th block, which is $r_j$ (\decl{Composition.card_index_eq},
+\decl{rootMultiplicity_rootPoly_index}); this uses only that $b$ is injective. That the vector
+$b\circ\iota$ is the \emph{sorted} root vector uses that it is monotone, as a composite of the
+strictly increasing $b$ and the monotone $\iota$
+(\decl{Composition.monotone_index}, \decl{sortedRoots_rootPoly}). At a parameter with $y+t\ne0$
+the first input is $y\alpha+t\alpha=(y+t)\alpha$, which is simple, so the fiber is simple by
+Fujie's theorem (\decl{SimpleRooted.conv_of_left}).
+
+For the last sentence: the parameters with $y+t=0$ are exactly the nonzero multiples of
+$(-1,1)$, so every other real parameter carries a simple fiber.
+\end{proof}
+
+The hypothesis that $b$ is strictly increasing is what makes the \emph{order} of the parts the
+prescribed one: with $b_1>b_2$, say, the fiber would have the same multiplicities in the reverse
+order, and by \cref{ex:geometry-compositions} the order changes the monodromy.
+
+\begin{example}
+The cubic of \cref{ex:geometry-cubic} is this construction for $n=3$, $\alpha=\beta=(-1,0,1)$,
+the composition $(2,1)$ and $b=(0,1)$: the blocks are $\{1,2\}$ and $\{3\}$, so
+$v=\beta+(0,0,1)=(-1,0,2)$, and the singular fiber is $x^2(x-1)$. Its monodromy is the
+three-cycle of \cref{ex:geometry-compositions}(a), a single cycle, so by
+\cref{thm:geometry-covering} the real normalization is one circle covering $\PP^1(\R)$ three
+times and the cubic is absolutely irreducible.
+\end{example}
+
+The case of two blocks has a closed form.
+
+\begin{corollary}[Two collision blocks; \paper{Corollary 7.6}]\label{cor:geometry-two-blocks}
+Let $r,s\ge1$ and $n=r+s$. For the composition $(r,s)$, the permutation
+$\sigma_{\mathrm{rev}}\sigma_{\mathrm{blk}}$ is the rotation $i\mapsto i+s\pmod n$ of the $n$
+positions; its order is $n/\gcd(r,s)$, and it has $\gcd(r,s)$ cycles, each of length
+$n/\gcd(r,s)$. Consequently (by \cref{thm:geometry-covering}), if $n\ge3$ and a real fiber of
+$C_w$ has exactly two distinct roots of multiplicities $r$ and $s$, the real normalization has
+$\gcd(r,s)$ connected components, each covering $\PP^1(\R)$ with degree $n/\gcd(r,s)$; if $r$ and
+$s$ are coprime, $C_w$ is absolutely irreducible.
+\end{corollary}
+
+The library proves the rotation and its order. The composition $(r,s)$ is
+\decl{twoBlocks} \lean{r s hr hs}, the concatenation of the one-block compositions $(r)$ and
+$(s)$ (Mathlib's \lean{Composition.append} of two \lean{Composition.single}), and the rotation by
+one step is Mathlib's \decl{finRotate}:
+\begin{leanexcerpt}{FiniteFreeCurves/Geometry/Covering.lean}
+variable (r s : ℕ) (hr : 0 < r) (hs : 0 < s)
+-- ⋯
+theorem monodromy_twoBlocks : monodromy (twoBlocks r s hr hs) = finRotate (r + s) ^ s := by
+-- ⋯
+theorem orderOf_monodromy_twoBlocks :
+    orderOf (monodromy (twoBlocks r s hr hs)) = (r + s) / Nat.gcd r s := by
+\end{leanexcerpt}
+
+\begin{proof}
+Count positions from $0$, so that the blocks are $\{0,\dots,r-1\}$ and $\{r,\dots,n-1\}$. For
+$i<r$, $\sigma_{\mathrm{blk}}(i)=r-1-i$ and then $\sigma_{\mathrm{rev}}$ gives
+$n-1-(r-1-i)=i+s$, which is less than $n$. For $r\le i<n$, $\sigma_{\mathrm{blk}}(i)=r+n-1-i$ and
+$\sigma_{\mathrm{rev}}$ gives $n-1-(r+n-1-i)=i-r=i+s-n$. In both cases the result is
+$i+s\bmod n$ (\decl{val_monodromy_twoBlocks}), which is the $s$-th power of the rotation by one
+(\decl{coe_finRotate_pow}). The rotation by one has order $n$ (it is an $n$-cycle,
+\decl{cycleType_finRotate_of_le}), so its $s$-th power has order $n/\gcd(n,s)$, and
+$\gcd(n,s)=\gcd(r+s,s)=\gcd(r,s)$.
+
+The cycle count is elementary: the orbit of $i$ under $i\mapsto i+s$ in $\Z/n$ is the coset
+$i+\langle s\rangle$ of the subgroup generated by $s$, which has $n/\gcd(n,s)$ elements, so there
+are $\gcd(n,s)$ orbits, all of the same length. The consequences for $C_w$ are
+\cref{thm:geometry-covering} applied to this permutation; the hypothesis $n\ge3$ makes a fiber
+with two distinct roots singular, since one of $r,s$ is then at least $2$.
+\end{proof}
+
+For example, a quintic finite free curve with a triple and a double root in one real fiber has
+monodromy the rotation by $2$ (or by $3$) of five positions, a five-cycle: its real normalization
+is a single circle covering $\PP^1(\R)$ five times, and the curve is absolutely irreducible.
+\Cref{cor:geometry-realize} constructs such a curve through every simple base pair. In Lean the
+order is computed by the theorem above:
+\begin{leanexample}
+example : orderOf (monodromy (twoBlocks 3 2 (by norm_num) (by norm_num))) = 5 :=
+  (orderOf_monodromy_twoBlocks 3 2 _ _).trans (by norm_num)
+\end{leanexample}
+
+\begin{departure}[label=dep:geometry-cor7576]{Corollaries 7.5 and 7.6 in part}
+\emph{Corollary 7.5.} \decl{exists_velocity_fiber_eq} is the whole construction, for $\alpha$
+simple and any $\beta$ (the paper assumes both simple). The paper's last sentence, ``thus the
+possible covering types in Theorem~7.4 are independent of the fixed base pair and are exactly
+the cycle types obtained from these block reversals'', depends on the global
+\cref{thm:geometry-covering} and is not formalized.
+
+\emph{Corollary 7.6.} Formalized are the rotation (\decl{monodromy_twoBlocks}) and its order
+(\decl{orderOf_monodromy_twoBlocks}), for all $r,s\ge1$; the hypothesis $n\ge3$ of the paper
+concerns only the geometric reading. The number $\gcd(r,s)$ of cycles is not formalized: it is
+the cycle type of a power of a cycle, and Mathlib has the cycle type of \decl{finRotate}
+itself but nothing for its powers. The connected components and the absolute irreducibility
+depend on \cref{thm:geometry-covering} and are not formalized.
+\end{departure}

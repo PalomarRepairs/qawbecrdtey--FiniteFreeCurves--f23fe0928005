@@ -1,0 +1,54 @@
+\section{Discriminant and information at the boundary}\label{sec:tangent-info}
+
+With branch data in hand, every quantity built from the root gaps of $h_\varepsilon$ can be expanded
+at $\varepsilon=0$. A gap between two branches of the same cluster is of order $\varepsilon$, with
+coefficient the difference of their velocities; a gap between different clusters tends to the
+distance of the clusters. This section turns that observation into the order of vanishing of the
+discriminant (\paper{Proposition 6.3}) and the singular terms of entropy, entropy power and Fisher
+information (\paper{Corollary 6.4}), and works out the paper's example (\paper{Example 6.5}).
+
+Throughout, $(x,\eta)$ are branch data for the affine family $h_\varepsilon$
+(\cref{def:tangent-branch}) and $\gamma$ is the sorted root vector of $h_0$. We write the clusters
+of $\gamma$ as values $c_1<\dots<c_\kappa$ with sizes $r_1,\dots,r_\kappa$, $\sum_\ell r_\ell=n$.
+
+\input{chapter-15/section-3/subsection-1}
+\input{chapter-15/section-3/subsection-2}
+\input{chapter-15/section-3/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item At a collision $a+b$ of multiplicity $r=m+k-n$, the output rescaled by $\varepsilon$ is a
+    polynomial family $F_\varepsilon$ with $h_\varepsilon(a+b+\varepsilon z)=\varepsilon^rF_\varepsilon(z)$
+    and $F_0=c_{\mathrm{tan}}Q$, where $Q$ is the degree-$r$ tangent convolution
+    (\paper{Theorem 6.1}: \decl{eval_conv_eq}, \decl{isRoot_conv_iff}, \decl{rescaledPoly_zero}),
+    proved from degree reduction (\decl{conv_eq_smul_normIterDeriv_conv}) and the substitution
+    $x\mapsto\varepsilon x$ (\decl{comp_C_mul_X_conv}).
+  \item A repeated root of $Q$ forces a repeated root of $h_\varepsilon$ at every $\varepsilon$; so
+    one simple fiber makes every tangent polynomial simple (\paper{Lemma 6.2}:
+    \decl{simpleRooted_tangentPoly}).
+  \item Then the roots of $h_\varepsilon$ are $n$ analytic branches through the roots of $h_0$, with
+    distinct velocities inside each cluster, continued one at a time
+    (\decl{IsBranchData}, \decl{exists_isBranchData_of_simpleRooted}).
+  \item The discriminant vanishes to order exactly $M=\sum_\ell r_\ell(r_\ell-1)$ with leading
+    coefficient $D_*$ (\paper{Proposition 6.3}: \decl{tendsto_gapDisc_div},
+    \decl{tendsto_gapDisc_div_pow}).
+  \item Entropy diverges like $\theta\log\abs\varepsilon$, entropy power vanishes like
+    $\abs\varepsilon^{2\theta}$, and Fisher information blows up like $K\varepsilon^{-2}$ with $K>0$
+    (\paper{Corollary 6.4}: \decl{tendsto_entropy_sub}, \decl{tendsto_entropyPower_mul},
+    \decl{tendsto_fisherInfo_mul}, \decl{collisionFisher_pos}); entropy sees all distances, Fisher
+    information only the clusters.
+  \item \paper{Example 6.5} is checked in \file{FiniteFreeCurves/Tangent/Example.lean}.
+\end{itemize}
+
+\begin{exercise}
+Let $n=2$, $\alpha=\beta=(0,0)$, $u=(-1,1)$ and $v=(0,0)$. Compute $Q$, $c_{\mathrm{tan}}$ and
+$h_\varepsilon$, and check \cref{thm:tangent-conv} and \cref{cor:tangent-info} directly. What
+changes if $v=(-1,1)$ as well (\cref{ex:tangent-two-double})?
+\end{exercise}
+
+\begin{exercise}
+In \cref{ex:tangent-double}, replace $\alpha_3=2$ by $\alpha_3=s\ne0$. Show that $Q$ and $K$ do not
+depend on $s$, that $c_{\mathrm{tan}}=-s$, and that $D_*=\frac{28}3s^4$.
+\end{exercise}

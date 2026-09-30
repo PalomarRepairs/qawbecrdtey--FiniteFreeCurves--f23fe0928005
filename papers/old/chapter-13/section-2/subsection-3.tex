@@ -1,0 +1,46 @@
+\subsection{The assumption discharged, and the easy cases}\label{ssec:fujie-discharge}
+
+The assumption was discharged in session \file{records/20260914_150828}: the \lean{sorry} of
+\lean{exists_atom_of_two_le_rootMultiplicity_conv} was replaced by a proof, the statement lost its
+two \lean{Monic} hypotheses (recorded there and in \cref{ssec:fujie-interface}), and nothing else
+changed, because the consumer \file{FiniteFreeCurves/Convolution/Atoms.lean}
+(Milestone~\ms{ms:conv-atoms}) had not been written yet; it was written in the following session
+(\file{records/20260915_053916}). Its consumers in
+\cref{ch:split,ch:contraction,ch:collision,ch:geometry} are therefore no longer ``assumed'' but
+simply planned; in particular the split classification (\cref{ch:split}), which needs Fujie but
+not Helton--Vinnikov (\cref{ssec:split-hvfree}), could then be proved in the main library with
+no assumption at all (Walsh's theorem being proved too, \cref{ch:walsh}), and it was, in
+\file{records/20260919_154912}: \lean{#print axioms} reports no \lean{sorryAx} for
+Lemmas~3.3--3.4, Theorem~1.2 or the split locus. The Helton--Vinnikov theorem was the last
+assumption standing (\cref{ch:hv}) --- inside \cref{ch:split} it reached only the forward
+direction of Corollary~1.3 --- until \file{records/20260922_013530} proved it too.
+
+Two cases are elementary. If $q=(X-b)^n$ is a point mass, then $p\ffc q=p(X-b)$, so the
+multiplicity of $a+b$ in the output is the multiplicity $m$ of $a$ in $p$; this agrees with (i),
+since $k=n$ gives $m+k-n=m$, and with (ii), since every root of the output is of this form. In
+degree two, the discriminant identity~\eqref{eq:disc-conv-two} shows that $p\ffc[2]q$ has a
+repeated root if and only if $\Disc(p)=\Disc(q)=0$, that is, if and only if $p=(X-a)^2$ and
+$q=(X-b)^2$; and then the output is $(X-a-b)^2$, the atom with $m=k=2$ and multiplicity
+$2+2-2=2$. As for Walsh's theorem (\cref{ssec:walsh-discharge}), the easy cases were
+\emph{postponed} by decision when the subproject started (\file{records/20260914_150828}): with
+the general theorem proved they are corollaries rather than tests, and the box stays planned only
+as a record of the two examples.
+
+\begin{milestone}[label=ms:fujie-easy]{Easy cases of Fujie's theorem}{Fujie/Easy.lean}
+\begin{lstlisting}
+/-- Multiplicities are preserved by convolution with a point mass. -/
+theorem rootMultiplicity_conv_pow_X_sub_C {p : ℝ[X]} (hpn : p.natDegree = n)
+    (a b : ℝ) : (p ⊞[n] (X - C b) ^ n).rootMultiplicity (a + b) = p.rootMultiplicity a
+
+/-- Part (ii) in degree two: a repeated output root forces two double roots. -/
+theorem exists_atom_of_two_le_rootMultiplicity_conv_two {p q : ℝ[X]} (hp : RealRooted p)
+    (hq : RealRooted q) (hpm : p.Monic) (hqm : q.Monic) (hpn : p.natDegree = 2)
+    (hqn : q.natDegree = 2) {c : ℝ} (hc : 2 ≤ (p ⊞[2] q).rootMultiplicity c) :
+    ∃ a b, a + b = c ∧ p = (X - C a) ^ 2 ∧ q = (X - C b) ^ 2
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-covariance}, \ms{ms:walsh-easy} (for the discriminant identity,
+which lives in the main library).}\\
+\statusplanned{} (postponed by decision, \file{records/20260914_150828}; the first statement is
+now immediate from \lean{pow_X_sub_C_conv} and \lean{rootMultiplicity_taylor}, the second from
+\ms{ms:fujie-thm})
+\end{milestone}

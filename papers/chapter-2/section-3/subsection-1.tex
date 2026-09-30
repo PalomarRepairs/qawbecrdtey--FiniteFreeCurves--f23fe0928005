@@ -1,76 +1,66 @@
-\subsection{Affine changes of the roots}\label{ssec:poly-affine-ops}
+\subsection{Total functions and junk values}\label{ssec:lean-total}
 
-Two operations on polynomials correspond to the two operations on root vectors that the split
-locus is made of. \emph{Translation} by $a\in\R$ sends $P_{\alpha}$ to $P_{\alpha+a\one}$, that is
-$p(x)\mapsto p(x-a)$. \emph{Dilation} by $c>0$ is the paper's $c*f$,
-\[
-  (c*f)(x)=c^n f(x/c),\qquad\text{so that } c*P_{\alpha}=P_{c\alpha}.
-\]
-The normalizing factor $c^n$ keeps the polynomial monic. The paper uses both for the Hermite
-polynomials, $H_{n,\tau}=\sqrt\tau*\He_n$, and for the entropy-power normalization
-$A^{-1/2}*p$ in Theorem~4.4.
+The alternative to junk values would be to give division the type ``pairs $(x,y)$ with $y\ne0$'',
+so that every quotient carries a proof that its denominator is nonzero. This is possible, but it
+makes every formula with a quotient in it heavy, and Mathlib has chosen totality instead. The
+junk values are chosen so that as many algebraic identities as possible hold without side
+conditions. With $x/0=0$, for instance, $(a+b)/c=a/c+b/c$ holds for all real $a,b,c$, and with
+$0^{-1}=0$ the identity $(ab)^{-1}=a^{-1}b^{-1}$ holds in every field without exception.
+\Cref{tab:lean-mathlib-junk} lists the conventions that appear in this book.
 
-Both operations are already in Mathlib, so the project uses them rather than defining its own.
-Translation is \lean{Polynomial.taylor r}, the map $p\mapsto p(X+r)$, which is bundled as a linear
-map \lean{ℝ[X] →ₗ[ℝ] ℝ[X]}; the paper's translation by $a$ is \lean{taylor (-a)}. Dilation is
-\lean{Polynomial.scaleRoots p c}, defined by its coefficients,
-\begin{lstlisting}
-theorem Polynomial.coeff_scaleRoots (p : R[X]) (s : R) (i : ℕ) :
-    (scaleRoots p s).coeff i = p.coeff i * s ^ (p.natDegree - i)
-\end{lstlisting}
-which is $c^n p(x/c)$ written so that it does not divide by $c$. What this project has to add is
-only the interaction of the two with $P_{\alpha}$; what they do to the mean and the variance of a
-root vector is a statement about vectors and not about polynomials, and is in
-Milestone~\ms{ms:statistics}.
+\begin{longtable}{@{}p{4.3cm}p{3cm}p{7.6cm}@{}}
+\caption{Junk values of Mathlib.}\label{tab:lean-mathlib-junk}\\
+\toprule
+Expression & Value & Remark \\
+\midrule
+\endfirsthead
+\toprule
+Expression & Value & Remark \\
+\midrule
+\endhead
+\lean{x / 0}, \lean{(0 : ℝ)⁻¹} & $0$ & in every field \\
+\lean{a - b} in \lean{ℕ}, $a\le b$ & $0$ & truncated subtraction: \lean{2 - 3 = 0} \\
+\lean{a / b} in \lean{ℕ} & $\lfloor a/b\rfloor$ & \lean{7 / 2 = 3}, and \lean{a / 0 = 0} \\
+\lean{Real.log x} & $\log\abs{x}$, and $0$ at $0$ & \lean{Real.log 0 = 0},
+  \lean{Real.log (-x) = Real.log x} \\
+\lean{Real.sqrt x}, $x<0$ & $0$ & \\
+\lean{x ^ y} (real exponent) & & \lean{x ^ 0 = 1} for all $x$, including $0^0=1$; \lean{0 ^ y = 0}
+  for $y\ne0$ \\
+\lean{sInf ∅} in \lean{ℝ} & $0$ & likewise the infimum of a set that is not bounded below \\
+\lean{(0 : ℝ[X]).roots} & the empty multiset & and \lean{(0 : ℝ[X]).natDegree = 0} \\
+\lean{Splits 0} & true & the zero polynomial ``splits'' \\
+\lean{deriv f x}, \lean{fderiv ℝ f x} & $0$ & if $f$ is not differentiable at $x$ \\
+\lean{(2 : Fin 3) + 1} & \lean{0} & arithmetic on \lean{Fin n} is modulo $n$ \\
+\bottomrule
+\end{longtable}
 
-\begin{milestone}[label=ms:affine]{Translation and dilation}{FiniteFreeCurves/Polynomial/Affine.lean}
-\begin{lstlisting}
-variable {R : Type*} [CommRing R]
+A few of them, checked by compilation:
+\begin{leanexample}
+example : (1 : ℝ) / 0 = 0 := by simp
+example : (2 : ℕ) - 3 = 0 := by decide
+example : Real.log 0 = 0 := Real.log_zero
+example : Real.sqrt (-4) = 0 := by norm_num
+example : RealRooted (0 : Polynomial ℝ) := Polynomial.Splits.zero
+example : deriv (fun x : ℝ ↦ |x|) 0 = 0 := deriv_abs_zero
+\end{leanexample}
 
-theorem taylor_rootPoly (r : R) (α : Fin n → R) :
-    taylor r (rootPoly α) = rootPoly (fun i => α i - r)
+The essential point is that a junk value never makes a false statement provable. It makes some
+expressions meaningful that are meaningless on paper, and it makes some statements true that
+would otherwise need a hypothesis. A theorem about \lean{x / y} that does not assume
+\lean{y ≠ 0} is a true theorem about Lean's division, and it says something about the division of
+the textbook only when $y\ne0$. The reader must therefore keep the conventions in mind in one
+situation: when a statement applies a function at a point where the textbook function is
+undefined, the statement is \emph{about the junk value} there. Whether it is then the intended
+statement is a question about the statement, and \cref{ssec:lean-honest} explains how the
+library answers it.
 
-variable [NoZeroDivisors R]
-
-theorem scaleRoots_prod_X_sub_C {ι : Type*} (s : Finset ι) (f : ι → R) (c : R) :
-    (∏ i ∈ s, (X - C (f i))).scaleRoots c = ∏ i ∈ s, (X - C (f i * c))
-theorem scaleRoots_rootPoly (c : R) (α : Fin n → R) :
-    (rootPoly α).scaleRoots c = rootPoly (c • α)
-\end{lstlisting}
-\deps{Milestone~\ms{ms:rootpoly}.}\\
-\statusdone{The three lemmas listed. The operations themselves are Mathlib's
-\lean{Polynomial.taylor} and \lean{Polynomial.scaleRoots}; the earlier \lean{translate} and
-\lean{dilate} and their four purely algebraic lemmas were removed in favour of
-\lean{taylor_zero}, \lean{taylor_taylor}, \lean{scaleRoots_one} and \lean{scaleRoots_mul}, and
-\lean{mean_smul} and \lean{mean_add_const} in favour of \lean{Finset.smul_expect} and
-\lean{Finset.expect_add_distrib} (\file{records/20260914_030224}). The four lemmas about the
-centering and the variance of a scaled or translated vector were part of this box until
-\file{records/20260917_053415}; they are in Milestone~\ms{ms:statistics}, with the rest of the
-statistics. All three lemmas that are left were generalized from $\R$ to a commutative ring, as
-\lean{rootPoly} itself already was: \lean{taylor_rootPoly} needs nothing beyond \lean{CommRing R}, and the two
-\lean{scaleRoots} lemmas only \lean{NoZeroDivisors R}, which is the hypothesis of Mathlib's
-\lean{mul_scaleRoots_of_noZeroDivisors}. This is what lets \lean{rootPoly_smul_conv}
-(Milestone~\ms{ms:conv-covariance}) be stated over the same field $K$ as $\ffc$ itself, and it is
-why the file does not mention $\R$ at all}{records/20260915_145524}
-\end{milestone}
-
-\begin{leannote}
-The earlier \lean{dilate n c p = C (c ^ n) * p.comp (C c⁻¹ * X)} took the degree $n$ as an explicit
-argument, so as not to read it off \lean{p.natDegree} and need a degree side condition on every
-lemma, and it carried \lean{c ≠ 0} wherever roots were read off a dilation, because of the $c^{-1}$.
-Mathlib's \lean{scaleRoots} needs neither. It reads the degree off \lean{p.natDegree} but never
-divides, so it behaves correctly at $c=0$, where it returns \lean{p.leadingCoeff • X ^ p.natDegree};
-since $P_{0\cdot\alpha}=X^n$, the identity \lean{scaleRoots_rootPoly} then holds for
-\emph{every} $c$, with no hypothesis at all. It is also better supplied: \lean{natDegree_scaleRoots},
-\lean{monic_scaleRoots_iff}, \lean{roots_scaleRoots}, \lean{rootMultiplicity_scaleRoots} and
-\lean{Polynomial.Splits.scaleRoots} all come for free, and \lean{scaleRoots_mul} is the composition
-law $b*(c*p)=(bc)*p$.
-
-Likewise \lean{taylor} is already the linear map on \lean{ℝ[X]} that the bilinearity arguments in
-\cref{ch:conv,ch:collision} need, and it brings \lean{natDegree_taylor}, \lean{leadingCoeff_taylor},
-\lean{taylor_mul} and \lean{taylor_taylor}. Only the direction has to be watched: \lean{taylor r}
-is $p\mapsto p(X+r)$, which moves each root \emph{down} by $r$, hence the \lean{α i - r} in
-\lean{taylor_rootPoly} where the old \lean{translate_rootPoly} had \lean{α i + a}.
-
-No lemma in this file needs \lean{[NeZero n]}.
-\end{leannote}
+The truncated subtraction of natural numbers deserves a second look, because natural numbers
+are the most common index type. In the coefficient formula of \decl{conv}
+(\cref{ssec:lean-polys}) the expressions \lean{n - ij.1} and \lean{n - k} are subtractions
+in $\N$, and they are the textbook subtractions because they only occur with $i\le k\le n$. In the
+definition of a ternary form the coefficient of $x^m$ is required to be homogeneous of degree
+\lean{n - m} \emph{for every} $m$ (\decl{IsMonicTernaryForm}); for $m>n$ this is degree $0$, which
+is right, since the coefficient then vanishes and $0$ is homogeneous of every degree, and it
+spares the definition a case distinction. Where a subtraction must not be truncated, the library
+casts first, as in the factor \lean{((n : ℝ) - 1)} of the Fisher information
+(\cref{ssec:lean-vectors}).

@@ -1,0 +1,190 @@
+\section{No real ramification}\label{sec:hv-laurent-unramified}
+
+We come to the statement that the next chapter consumes. Let $f\in\R[x][t]$ be monic, irreducible
+over $K=\R(x)$ and a real-rooted family, let $L=K[t]/(f)$ and let $B$ be the integral closure of
+$A=\R[x]$ in $L$. Geometrically, $\operatorname{Spec}B$ is the normalization of the plane curve
+$f=0$ and $A\subseteq B$ is its projection to the $x$-line; the primes of $B$ containing $x-a$
+are the points of the normalized curve over $x=a$. The projection is \emph{ramified} at such a
+point if two branches of the curve come together there, like the two branches $t=\pm\sqrt x$ of
+$t^2=x$ over $x=0$. For a real-rooted family this never happens over a real point.
+
+\begin{background}{The discriminant of a basis}
+Recall from \cref{ssec:hv-trace-different} the ramification of a prime of $B$ over $A$, the
+different $\mathfrak d(B|A)$, inverse to the codifferent $\Delta$ of \cref{def:hv-codifferent},
+and Dedekind's theorem: a prime $\mathfrak P$ of $B$ is ramified over $A$ if and only if it
+divides $\mathfrak d(B|A)$ (\decl{not_dvd_differentIdeal_iff}). One more notion is needed. If $B$
+is free over $A$ with basis $b_1,\dots,b_n$, the \term{discriminant} of the basis is
+$\operatorname{disc}=\det\bigl(\Tr(b_ib_j)\bigr)\in A$, the Gram determinant of the trace form,
+and it lies in the different \cite[Chapter~III, \S2]{Neu99}. Mathlib proves this last fact only
+over $\Z$; the library proves it in general (\decl{algebraMap_discr_mem_differentIdeal}).
+\end{background}
+
+\begin{corollary}[Hanselka's Corollary~3.5]\label{cor:hv-unramified}
+Let $f\in\R[x][t]$ be monic, irreducible over $\R(x)$ and a real-rooted family, and let $a\in\R$.
+No prime $\mathfrak P$ of $B$ containing $x-a$ divides the different $\mathfrak d(B|\R[x])$;
+equivalently, every such prime is unramified over $\R[x]$.
+\end{corollary}
+
+\begin{leanexcerpt}{HeltonVinnikov/Unramified.lean}
+theorem not_dvd_differentIdeal (hf : f.Monic) (hr : RealRootedFamily f) (a : ℝ)
+    (P : Ideal (Normalization f)) [P.IsPrime]
+    (hP : algebraMap ℝ[X] (Normalization f) (Polynomial.X - Polynomial.C a) ∈ P) :
+    ¬ P ∣ differentIdeal ℝ[X] (Normalization f) := by
+\end{leanexcerpt}
+This is \decl{RealRootedFamily.not_dvd_differentIdeal}; the irreducibility of $f$ over $\R(x)$ is
+the section variable \lean{[Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]} of
+\cref{ch:hv-trace}. Read through Dedekind's theorem (Hanselka's Lemma~2.3, which is Mathlib's
+\decl{not_dvd_differentIdeal_iff}) it becomes
+\decl{RealRootedFamily.isUnramifiedAt}, with conclusion \lean{Algebra.IsUnramifiedAt ℝ[X] P}. In
+terms of the codifferent $\Delta=\mathfrak d^{-1}$: \emph{$\Delta$ has order $0$ at every prime of
+$B$ over a real point}, which is how \cref{ch:hv-assembly} uses it.
+
+\subsection*{Splitting implies unramified}
+
+The corollary is an instance of a general statement about Dedekind extensions, which has no
+Laurent series in it. Its idea is that a prime over $\pi$ is unramified as soon as the extension
+splits completely over a ``completion of $A$ at $\pi$'', and it replaces the completion by the
+elementary properties (i)--(iii) below (four hypotheses in Lean, (i) being two).
+
+\begin{theorem}\label{thm:hv-laurent-split-unramified}
+Let $A$ be a principal ideal domain with fraction field $K$, let $L/K$ be finite and separable, and
+let $B$ be the integral closure of $A$ in $L$. Let $\pi\in A$ generate a maximal ideal, and let
+$O$ be an integrally closed domain with fraction field $F$, with compatible maps
+$A\to O$, $K\to F$, such that
+\begin{enumerate}[label=(\roman*)]
+  \item $\pi$ is prime in $O$ and $\pi O$ is maximal;
+  \item every $z\in O$ is congruent modulo $\pi$ to an element of $A$;
+  \item for $c\in A$, if $\pi^i$ divides $c$ in $O$ then $\pi^i$ divides $c$ in $A$.
+\end{enumerate}
+If the minimal polynomial over $K$ of every element of $L$ splits over $F$, then no prime of $B$
+containing $\pi$ divides the different $\mathfrak d(B|A)$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/SplitUnramified.lean}
+theorem not_dvd_differentIdeal_of_splits [IsIntegrallyClosed A] [IsPrincipalIdealRing A]
+    [IsIntegrallyClosed O] [FiniteDimensional K L] [Algebra.IsSeparable K L]
+    [IsDedekindDomain B] [IsTorsionFree A B] [Module.Finite A B] [IsFractionRing B L]
+    (hsplit : ∀ x : L, ((minpoly K x).map (algebraMap K F)).Splits)
+    {π : A} (hπ0 : π ≠ 0) (hπmax : (Ideal.span {π} : Ideal A).IsMaximal)
+    (hπprime : Prime (algebraMap A O π))
+    (hπmax' : (Ideal.span {algebraMap A O π} : Ideal O).IsMaximal)
+    (hπres : ∀ z : O, ∃ c : A, algebraMap A O π ∣ z - algebraMap A O c)
+    (hπdvd : ∀ (c : A) (i : ℕ), (algebraMap A O π) ^ i ∣ algebraMap A O c → π ^ i ∣ c)
+    (P : Ideal B) [P.IsPrime] (hP : algebraMap A B π ∈ P) :
+    ¬ P ∣ differentIdeal A B := by
+\end{leanexcerpt}
+The rings $A,K,L,B,O,F$ and their algebra structures are section variables; $B$ is the integral
+closure (\lean{IsIntegralClosure B A L}). The model case is $A=\R[x]$, $\pi=x-a$, $O=\R[[x-a]]$
+and $F=\R((x-a))$.
+
+The heart of the proof is a divisibility criterion, and it is the one place where $B$ must be the
+\emph{whole} integral closure of $A$ and not merely some order in $L$.
+
+\begin{lemma}\label{lem:hv-laurent-conjugates}
+In the situation of \cref{thm:hv-laurent-split-unramified}, let $b\in B$. If
+$\sigma(b)\in\pi O$ for every $K$-embedding $\sigma\colon L\to F$, then $\pi$ divides $b$ in $B$.
+\end{lemma}
+\begin{proof}
+Let $m\in A[Y]$ be the minimal polynomial of $b$ over $A$ (monic, since $A$ is integrally closed
+and $b$ is integral), of degree $d$. It splits over $F$, and each of its roots is $\sigma(b)$ for
+some embedding $\sigma$, because a root determines an embedding of $K(b)$ which, by the splitting
+hypothesis, extends to $L$. So all roots lie in $\pi O$, and since $m$ is the product of the
+$Y-\sigma(b)$, its coefficient of $Y^i$ is a symmetric function of degree $d-i$ in the roots and
+lies in $\pi^{d-i}O$ (\decl{Polynomial.coeff_prod_X_sub_C_mem_pow}). By (iii) it lies in
+$\pi^{d-i}A$. Then the polynomial $m(\pi Y)/\pi^d$ has coefficients in $A$, is monic, and has
+the root $b/\pi$; so $b/\pi$ is integral over $A$ and lies in $B$. This is
+\decl{IsIntegralClosure.dvd_of_forall_algHom_dvd}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:hv-laurent-split-unramified}]
+Since $A$ is a principal ideal domain and $B$ is finite and torsion free over it, $B$ is free with
+a basis $b_1,\dots,b_n$, which is also a $K$-basis of $L$. Let $D\in A$ be its discriminant; it
+lies in the different. The splitting hypothesis gives exactly $n$ embeddings
+$\sigma_1,\dots,\sigma_n\colon L\to F$ over $K$, and their values on the $b_j$ lie in $O$,
+because $O$ is integrally closed. Let $M=(\sigma_k(b_j))_{k,j}$, a matrix over $O$. The trace of
+$L/K$ is the sum of the embeddings (\decl{Algebra.trace_eq_sum_algHom}), so
+$\Tr(b_ib_j)=\sum_k\sigma_k(b_i)\sigma_k(b_j)$, that is, the trace matrix is $M^{\mathsf T}M$, and
+\[
+  D=\det(M)^2\quad\text{in }O .
+\]
+Suppose $\pi\mid D$ in $A$. Then $\pi\mid\det M$ in $O$, because $\pi$ is prime there, so $M$ is
+singular modulo the maximal ideal $\pi O$: there is a nonzero vector $v$ over $O/\pi O$ with
+$Mv\equiv0$. By (ii) its entries are the classes of elements $c_j\in A$, not all divisible by
+$\pi$. Put $b=\sum_jc_jb_j\in B$. Then $\sigma_k(b)=(Mc)_k\in\pi O$ for every $k$, so
+$\pi\mid b$ in $B$ by \cref{lem:hv-laurent-conjugates}, and since the $b_j$ are a basis, $\pi$
+divides every $c_j$ --- a contradiction. Hence $\pi\nmid D$.
+
+Finally, let $\mathfrak P$ be a prime of $B$ containing $\pi$. Its contraction to $A$ contains
+the maximal ideal $(\pi)$ and so equals it. If $\mathfrak P$ divided the different, it would
+contain $D$, so $D\in\mathfrak P\cap A=(\pi)$, which we just excluded.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:hv-unramified}]
+Apply \cref{thm:hv-laurent-split-unramified} with $A=\R[x]$, $\pi=x-a$, $O=\R[[x]]$ and
+$F=\R((x))$, where $\R[x]$ maps to $\R[[x]]$ by $p\mapsto p(x+a)$; this is $\R[[x-a]]$ with $x-a$
+renamed $x$, and the embedding $\R(x)\to\R((x))$ is the one it induces on fractions. The element
+$\pi$ becomes $x$, which is prime in $\R[[x]]$ and generates its maximal ideal; every power series
+is congruent modulo $x$ to its constant term; and if $x^i$ divides $p(x+a)$ then $(x-a)^i$
+divides $p$. The splitting hypothesis holds by \cref{thm:hv-laurent-splitting}: $f(x+a,t)$ splits
+over $\R((x))$, and since $L=K(\bar t)$ is generated by a root of $f$, the minimal polynomial of
+every element of $L$ splits as well (\decl{splits_map_minpoly_of_adjoin_simple_eq_top}).
+\end{proof}
+
+\begin{example}\label{ex:hv-laurent-running-unramified}
+For $f=t^2-x^2-1$ the ring $B$ is $\R[x][\bar t]$, with basis $1,\bar t$ (\cref{ch:hv-trace}). At
+$a=0$ the two embeddings send $\bar t$ to $\pm\sqrt{1+x^2}$, so
+\[
+  M=\begin{pmatrix}1&\sqrt{1+x^2}\\[1pt]1&-\sqrt{1+x^2}\end{pmatrix},\qquad
+  \det M=-2\sqrt{1+x^2},\qquad D=\det(M)^2=4(1+x^2),
+\]
+in agreement with the discriminant $\det\begin{pmatrix}2&0\\0&2(x^2+1)\end{pmatrix}$ of the trace
+matrix. The constant term of $\det M$ is $-2\neq0$, so $M$ is invertible modulo $x$, and indeed
+$D=4(x^2+1)$ vanishes only at the nonreal points $x=\pm i$. For $t^2-x$, which is not a
+real-rooted family, the ring $B=\R[\bar t]$ has different $(2\bar t)$, divisible by the prime
+$(\bar t)$ over $x=0$: the curve $t^2=x$ is ramified over the real point $0$, and there are no
+embeddings into $\R((x))$ to begin with.
+\end{example}
+
+\begin{departure}[label=dep:hv-laurent-unramified]{Cor 3.5 without completions of L}
+Hanselka proves Corollary~3.5 locally: for a valuation $w$ of $L$ over the $x$-adic valuation
+$v$ of $K$, the completion $L_w$ is a factor of $L\otimes_K\R((x))$, which by the splitting is a
+product of copies of $\R((x))$; so $L_w=\R((x))$ and $w|v$ is unramified
+\cite[Corollary~3.5]{Han17}. Mathlib has neither completions of $L$ nor the decomposition
+$L\otimes_KK_v\cong\prod_wL_w$, and the library uses neither. It derives unramifiedness from the
+$n$ embeddings $L\to\R((x))$ that the splitting provides, through the discriminant, in the general
+form of \cref{thm:hv-laurent-split-unramified}, where the completion $\R[[x]]$ enters only through
+the hypotheses (i)--(iii). As with Lemma~3.3, the hypothesis is real-rootedness at every real
+point rather than in a neighborhood of $a$; the local version is not formalized.
+\end{departure}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item The ordered field $\R((x))$ is \lean{Lex (LaurentSeries ℝ)}; the substitutions
+    $x\mapsto x^e$ and $x\mapsto ux$ are \decl{LaurentSeries.expand} and
+    \decl{LaurentSeries.rescale}, and they replace Puiseux series and Galois groups throughout
+    (\cref{sec:hv-laurent-series}).
+  \item Hensel's factorization lemma over a complete local ring is Weierstrass preparation read
+    in the polynomial ring (\cref{thm:hv-hensel},
+    \decl{Polynomial.Monic.exists_monic_mul_of_notMem_maximalIdeal}).
+  \item Newton--Puiseux: over an algebraically closed field of characteristic zero a monic
+    polynomial with power series or Laurent series coefficients splits after $x\mapsto x^e$
+    (\cref{thm:hv-puiseux}, \decl{Polynomial.Monic.exists_map_expand_eq_prod},
+    \decl{LaurentSeries.exists_splits_map_expand}); every finite extension of $K((x))$ is a
+    ramified one (\cref{thm:hv-laurent-extensions}, off the main path).
+  \item Hanselka's Lemma~3.4: a polynomial over $\R((x))$ that splits after $x\mapsto x^e$ for
+    both orderings splits over $\R((x))$ (\cref{lem:hv-realsplit},
+    \decl{LaurentSeries.splits_of_splits_map_expand_rescale_neg_one}), proved by rescalings; the
+    classification quoted in Hanselka's proof is imprecise for even $e$
+    (\cref{err:hv-laurent-extensions}).
+  \item Hanselka's Lemma~3.3: a real-rooted family splits over $\R((x))$ after $x\mapsto x^e$
+    (\cref{lem:hv-laurentsplit}, \decl{RealRootedFamily.exists_splits_map_expand}), by the two
+    halves of Sylvester's theorem; hence it splits over $\R((x-a))$ for every real $a$
+    (\cref{thm:hv-laurent-splitting}), and the trace form of $L$ is positive semidefinite over
+    $\R((x))$ (\decl{nonneg_toLex_trace_mul_self}).
+  \item Hanselka's Corollary~3.5: the normalized curve is unramified over every real point, so
+    the codifferent has order $0$ at the primes over real points (\cref{cor:hv-unramified},
+    \decl{RealRootedFamily.not_dvd_differentIdeal}), from the general
+    \decl{not_dvd_differentIdeal_of_splits}.
+\end{itemize}

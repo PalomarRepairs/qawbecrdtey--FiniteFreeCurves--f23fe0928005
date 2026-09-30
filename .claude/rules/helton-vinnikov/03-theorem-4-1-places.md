@@ -11,8 +11,9 @@ paths:
   - "ToMathlib/FieldTheory/IntermediateField/Adjoin/Defs.lean"
   - "ToMathlib/FieldTheory/SeparableDegree.lean"
   - "HeltonVinnikov/Hanselka.lean"
-  - "papers/chapter-14/section-3/subsection-4.tex"
-  - "papers/chapter-15/section-1/subsection-3.tex"
+  - "papers/chapter-22/**"
+  - "papers/chapter-23/**"
+  - "papers/chapter-24/**"
 ---
 # The Helton–Vinnikov subproject, 3: proving Theorem 4.1 — the plan and the places (M2)
 

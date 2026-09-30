@@ -1,47 +1,148 @@
-\subsection{Part (i) is proved in the main library}\label{ssec:fujie-part-i}
+\subsection{Statistics, dilation, convolution and the heat flow}\label{ssec:equality-stability}
 
-Part~(i) of \cref{thm:fujie} is a statement about the lowest nonvanishing coefficient of
-$p\ffc q$, and it is proved in the main library directly from the coefficient formula, with no
-real-rootedness, in \file{FiniteFreeCurves/Convolution/Multiplicity.lean}. Translate $a$ and $b$
-to the origin (translation covariance, Milestone~\ms{ms:conv-covariance}). The multiplicity of
-the root $0$ of a polynomial is its trailing degree, so $p=x^{m}\tilde p$ and $q=x^{k}\tilde q$
-with $\tilde p(0),\tilde q(0)\ne0$, and the coefficient of $x^{n-j}$ in $p\ffc q$ is a sum over
-$i+l=j$ of $w_{il}\,[x^{n-i}]p\,[x^{n-l}]q$. The factor $[x^{n-i}]p$ vanishes unless
-$n-i\ge m$, and $[x^{n-l}]q$ unless $n-l\ge k$; so every coefficient of degree below $m+k-n$
-vanishes, and in degree exactly $m+k-n$ the single term $i=n-m$, $l=n-k$ survives, with the
-nonzero weight $w_{n-m,n-k}=m!\,k!/(n!\,(m+k-n)!)$ and the nonzero trailing coefficients. This is
-also Fujie's own proof of his Proposition~3.6.
+The radial score determines every statistic of a Hermite root vector in terms of its
+parameter, and the explicit form reduces the two logarithmic ones to the single vector $h$.
 
-\begin{milestone}[label=ms:conv-multiplicity]{Fujie's theorem, part (i)}{FiniteFreeCurves/Convolution/Multiplicity.lean}
-\begin{lstlisting}
-/-- Fujie's theorem, part (i), at the origin: the trailing degree of `p ⊞[n] q` is
-`natTrailingDegree p + natTrailingDegree q - n` when that sum is `≥ n`. -/
-theorem natTrailingDegree_conv [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0 : q ≠ 0)
-    (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
-    (h : n ≤ p.natTrailingDegree + q.natTrailingDegree) :
-    (p ⊞[n] q).natTrailingDegree = p.natTrailingDegree + q.natTrailingDegree - n
+\begin{lemma}[Statistics of a Hermite root vector]\label{lem:equality-statistics}
+Let $\alpha$ be a Hermite root vector of parameter $\tau$ with pairwise distinct coordinates.
+\begin{enumerate}
+  \item If $\tau\ne0$, then $\norm{\cen\alpha}^2=n(n-1)\,\tau$, and $\Var(\alpha)=(n-1)\tau$
+    when moreover $n\ge1$.
+  \item If $n\ge2$, then $\tau>0$.
+  \item $\norm{s(\alpha)}^2=n(n-1)/(4\tau)$; if $\tau>0$ and $n\ge2$, then
+    $\Fisher(\alpha)=1/((n-1)\tau)$.
+  \item If $\tau>0$ and $n\ge2$, then $\Ent(\alpha)=\Ent(h)+\frac12\log\tau$ and
+    $\Npow(\alpha)=\tau\,\Npow(h)$.
+\end{enumerate}
+\end{lemma}
 
-/-- Fujie's theorem, part (i): if `a` is a root of `p` of multiplicity `m` and `b` a root of `q`
-of multiplicity `k` with `m + k ≥ n`, then `a + b` is a root of `p ⊞[n] q` of multiplicity
-exactly `m + k - n` (which may be `0`: then `a + b` is not a root). -/
-theorem rootMultiplicity_conv_add [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0 : q ≠ 0)
-    (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) {a b : K}
-    (h : n ≤ p.rootMultiplicity a + q.rootMultiplicity b) :
-    (p ⊞[n] q).rootMultiplicity (a + b) = p.rootMultiplicity a + q.rootMultiplicity b - n
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-covariance} (translation).}\\
-\statusdone{both declarations, over any field of characteristic zero, with
-\lean{Polynomial.rootMultiplicity_taylor} as the bridge between multiplicities at $a+b$ and
-trailing degrees --- proved in this file until \file{records/20260917_053415}, and now in
-Milestone~\ms{ms:tomathlib}, being a fact about \lean{taylor} and nothing
-else}{records/20260914_150828}
-\end{milestone}
+\begin{proof}
+(1) Pair the radial score of \cref{prop:equality-radial} with $\cen\alpha$ and use the sum rule:
+$\binom n2=\ip{\cen\alpha}{s(\alpha)}=(2\tau)^{-1}\norm{\cen\alpha}^2$, so
+$\norm{\cen\alpha}^2=2\tau\binom n2=n(n-1)\tau$; dividing by $n$ gives the variance.
+(2) If $\tau=0$, \cref{prop:equality-radial} (with $0^{-1}=0$) makes $s(\alpha)=0$, and the sum
+rule gives $\binom n2=0$, impossible for $n\ge2$. If $\tau\ne0$, (1) gives
+$n(n-1)\tau=\norm{\cen\alpha}^2>0$, since a simple vector with at least two coordinates is not
+constant (\decl{sum_sq_balance_pos}). (3) $\norm{s(\alpha)}^2=(2\tau)^{-2}\norm{\cen\alpha}^2
+=n(n-1)\tau/(4\tau^2)$, and $\Fisher(\alpha)=\frac4{n(n-1)^2}\norm{s(\alpha)}^2$. (For $\tau=0$
+both sides of the first formula are $0$ under Lean's conventions.) (4) By
+\cref{lem:equality-explicit}, $\alpha$ is a translate of a permutation of $\sqrt\tau\,h$. The
+entropy and the entropy power do not see translations or permutations, and under a dilation by
+$c\ne0$ they satisfy $\Ent(c\rho)=\Ent(\rho)+\log|c|$ and $\Npow(c\rho)=c^2\Npow(\rho)$
+(\cref{prop:score-invariance}); take $c=\sqrt\tau$.
+\end{proof}
 
-The first draft planned to obtain part~(i) from the paper's own Theorem~6.1: with zero
-velocities $u=v=0$ the expansion~(72) reads $h_0(a+b+y)=\ctan\,y^{r}+O(y^{r+1})$ with
-$\ctan\ne0$ and $r=m+k-n$ (\cref{ssec:tangent-identity}). That derivation is still correct and
-is a consistency check for Milestone~\ms{ms:thm61-identity}, but it is no longer on the critical
-path: the direct proof above is a few dozen lines, and the subproject uses part~(i) at the very
-end of its proof of part~(ii) (\cref{ssec:fujie-doubleroot}), which is why part~(i) was proved
-first, and in the main library rather than under \file{Fujie/}, so that it is available to both.
-The interface of \cref{ssec:fujie-interface} is part~(ii) only.
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/Hermite.lean}
+theorem IsHermiteRoots.pos (h : IsHermiteRoots α τ) (hα : Function.Injective α) (hn : 2 ≤ n) :
+    0 < τ := by
+-- ⋯
+theorem IsHermiteRoots.variance_eq (h : IsHermiteRoots α τ) (hα : Function.Injective α)
+    (hτ : τ ≠ 0) (hn : 1 ≤ n) : variance α = ((n : ℝ) - 1) * τ := by
+-- ⋯
+theorem IsHermiteRoots.fisherInfo_eq (h : IsHermiteRoots α τ) (hα : Function.Injective α)
+    (hτ : 0 < τ) (hn : 2 ≤ n) : fisherInfo α = 1 / (((n : ℝ) - 1) * τ) := by
+-- ⋯
+theorem IsHermiteRoots.entropy_eq (h : IsHermiteRoots α τ) (hτ : 0 < τ) (hn : 2 ≤ n) :
+    entropy α = entropy (sortedRoots n (heatPoly n 1)) + Real.log τ / 2 := by
+-- ⋯
+theorem IsHermiteRoots.entropyPower_eq (h : IsHermiteRoots α τ) (hτ : 0 ≤ τ) (hn : 2 ≤ n) :
+    entropyPower α = τ * entropyPower (sortedRoots n (heatPoly n 1)) := by
+\end{leanexcerpt}
+
+\noindent The first two items are \decl{IsHermiteRoots.sum_sq_balance_eq} and
+\decl{IsHermiteRoots.pos}, the third is \decl{IsHermiteRoots.sum_sq_score_eq} and
+\decl{IsHermiteRoots.fisherInfo_eq}. The two statements of item (4) carry no simplicity
+hypothesis in Lean: for $\tau>0$ simplicity follows from \cref{lem:equality-explicit}, and at
+$\tau=0$ the entropy power of the constant vector is $0$, as is $\tau\,\Npow(h)$. Items (1) and (3) show that for a Hermite
+root vector $1/\Fisher(\alpha)=\Var(\alpha)$: the equality case of
+\cref{rem:equality-cramer-rao}. They also make the heat parameter an invariant of $\alpha$: for
+$n\ge2$, a simple vector is Hermite for at most one parameter, namely $\Var(\alpha)/(n-1)$.
+
+\paragraph{Hypotheses.} The predicate is useless for $\tau<0$, where $H_{n,\tau}$ has no real
+roots and \lean{IsHermiteRoots α τ} is false in degree $n\ge2$. Rather than assume $\tau>0$ in
+every statement, the library assumes that $\alpha$ is simple --- the paper's standing
+assumption for the equality cases --- and \emph{derives} $\tau>0$ from it
+(\decl{IsHermiteRoots.pos}). Only statements that mention the root vector $\sqrt\tau\,h$ of
+$H_{n,\tau}$ itself, which is meaningless for $\tau<0$, carry $0\le\tau$ or $0<\tau$.
+
+\paragraph{Stability.} The class of Hermite root vectors is preserved by the three operations
+of this book --- dilation, convolution, heat flow --- and, remarkably, a heat-flow step can be
+cancelled.
+
+\begin{lemma}[Dilation, convolution, heat flow]\label{lem:equality-stability}
+Let $\tau,\sigma\in\R$ and $\alpha,\beta,r\in\R^n$.
+\begin{enumerate}
+  \item \emph{Dilation.} If $\alpha$ is Hermite of parameter $\tau\ge0$ and $c\ge0$, then
+    $c\alpha$ is Hermite of parameter $c^2\tau$. For $c>0$ and $\tau\ge0$: $c\alpha$ is Hermite
+    of parameter $\tau$ if and only if $\alpha$ is Hermite of parameter $\tau/c^2$.
+  \item \emph{Convolution} (\paper{eq.~(26)}). If $\alpha$ is Hermite of parameter $\tau$ and
+    $\beta$ is Hermite of parameter $\sigma$, then $\Omega(\alpha,\beta)$ is Hermite of parameter
+    $\tau+\sigma$.
+  \item \emph{Heat flow.} If $\alpha$ is Hermite of parameter $\tau$ and $\sigma\ge0$, then
+    $L_\sigma\alpha$ is Hermite of parameter $\tau+\sigma$.
+  \item \emph{Cancellation.} If $\sigma\ge0$ and $L_\sigma r$ is Hermite of parameter $\tau$,
+    then $r$ is Hermite of parameter $\tau-\sigma$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) In the explicit form, $c\alpha_i=\sqrt{c^2\tau}\,h_{\pi(i)}+cm$ because
+$\sqrt{c^2\tau}=c\sqrt\tau$ for $c\ge0$. The equivalence follows by applying this with $c$ and
+with $1/c$.
+
+(2) By Walsh's theorem the output is real-rooted, so
+$P_{\Omega(\alpha,\beta)}=P_\alpha\ffc P_\beta$ (\decl{rootPoly_rootMap}). If
+$P_\alpha(x)=H_{n,\tau}(x+m_1)$ and $P_\beta(x)=H_{n,\sigma}(x+m_2)$, translation covariance of
+the convolution (\cref{prop:conv-translation}; \decl{taylor_conv_taylor}) and the semigroup law
+give
+\[
+  P_\alpha\ffc P_\beta=\bigl(H_{n,\tau}\ffc H_{n,\sigma}\bigr)(x+m_1+m_2)
+  =H_{n,\tau+\sigma}(x+m_1+m_2).
+\]
+
+(3) For $\sigma\ge0$ the heat flow $L_\sigma\alpha$ is the root vector of the real-rooted
+polynomial $e^{-(\sigma/2)\partial^2}P_\alpha$ (\cref{def:hermite-flow}), so
+$P_{L_\sigma\alpha}=e^{-(\sigma/2)\partial^2}P_\alpha$. The heat operator commutes with every
+Taylor shift, both being power series in $\partial$ (\decl{heatOp_taylor}), and it satisfies
+the exponential law $e^{-(\sigma/2)\partial^2}e^{-(\tau/2)\partial^2}=e^{-((\sigma+\tau)/2)\partial^2}$
+on polynomials of degree at most $2n+1$ (\decl{heatOp_heatOp}). Hence
+$e^{-(\sigma/2)\partial^2}\bigl(H_{n,\tau}(x+m)\bigr)=H_{n,\tau+\sigma}(x+m)$.
+
+(4) Now start from $e^{-(\sigma/2)\partial^2}P_r(x)=H_{n,\tau}(x+m)$ and apply the operator
+$e^{+(\sigma/2)\partial^2}$ --- the heat operator with the negative parameter $-\sigma$, which
+the library defines like any other (\cref{def:hermite-heatop}). By the exponential law it
+inverts $e^{-(\sigma/2)\partial^2}$ on polynomials of degree at most $2n+1$, so
+$P_r(x)=e^{(\sigma/2)\partial^2}\bigl(H_{n,\tau}(x+m)\bigr)=H_{n,\tau-\sigma}(x+m)$ by the
+computation of (3) with $-\sigma$ in place of $\sigma$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/Hermite.lean}
+theorem isHermiteRoots_smul_iff {c : ℝ} (hc : 0 < c) (hτ : 0 ≤ τ) (α : Fin n → ℝ) :
+    IsHermiteRoots (c • α) τ ↔ IsHermiteRoots α (τ / c ^ 2) := by
+-- ⋯
+theorem isHermiteRoots_rootMap (hα : IsHermiteRoots α τ) (hβ : IsHermiteRoots β σ) :
+    IsHermiteRoots (rootMap α β) (τ + σ) := by
+-- ⋯
+theorem isHermiteRoots_heatFlow (h : IsHermiteRoots α τ) (hσ : 0 ≤ σ) :
+    IsHermiteRoots (heatFlow α σ) (τ + σ) := by
+-- ⋯
+theorem IsHermiteRoots.of_heatFlow {r : Fin n → ℝ} (h : IsHermiteRoots (heatFlow r σ) τ)
+    (hσ : 0 ≤ σ) : IsHermiteRoots r (τ - σ) := by
+\end{leanexcerpt}
+
+The cancellation (4) deserves a comment, because it has no counterpart for probability
+densities. The backward heat equation is ill-posed on densities, and even for polynomials the
+backward flow $e^{+(\sigma/2)\partial^2}$ does not preserve real-rootedness in general (it sends
+$H_{n,\tau}$ to $H_{n,\tau-\sigma}$, which for $n\ge2$ has non-real roots once $\sigma>\tau$). But on
+polynomials of bounded degree it is a perfectly good linear map, a finite sum of derivatives,
+and (4) applies it to an identity of polynomials, not to roots. In
+\cref{ssec:equality-concavity} this lets the equality case of entropy concavity be read off the
+heat flow at the single time $\sigma=1$ and then transported back to time $0$, with no limit.
+
+\begin{example}\label{ex:equality-stability}
+In degree three, $(-1,0,1)$ is Hermite of parameter $\frac13$ and $(-2,0,2)$ of parameter
+$\frac43$. By (2) their convolution is Hermite of parameter $\frac53$: indeed
+$(x^3-x)\ffc[3](x^3-4x)=H_{3,1/3}\ffc[3]H_{3,4/3}=H_{3,5/3}=x^3-5x$, with root vector
+$(-\sqrt5,0,\sqrt5)$. By (1), $\sqrt5\,(-1,0,1)$ is Hermite of parameter $5\cdot\frac13=\frac53$
+as well --- the same vector.
+\end{example}

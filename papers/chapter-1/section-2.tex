@@ -1,6 +1,121 @@
-\section{What it means to formalize this paper}\label{sec:intro-formal}
+\section{The paper's idea and its results}\label{sec:intro-results}
 
-\input{chapter-1/section-2/subsection-1}
-\input{chapter-1/section-2/subsection-2}
-\input{chapter-1/section-2/subsection-3}
-\input{chapter-1/section-2/subsection-4}
+\subsection{Moving the roots along straight lines}\label{ssec:intro-idea}
+
+Earlier work had already located where an equality proof must look. Garza-Vargas, Srivastava
+and Stier~\cite{GVSS26} showed that $J$ does not increase the norm of vectors in the
+\emph{separately centered space} $\Vsp=\{u\oplus v\in\R^n\oplus\R^n:\sum_iu_i=0=\sum_iv_i\}$, and
+score transport (\cref{thm:rootmap-transport}) turns this contraction into the Stam inequality;
+Stam equality then holds exactly when $J$ preserves the norm of one particular vector of $\Vsp$
+built from the two scores. The radial direction $\cen\alpha\oplus\cen\beta$ (the centered root
+vectors, $\cen\alpha=\alpha-\mean\alpha\one$) was known to keep its norm; what had to be shown is
+that no other direction of $\Vsp$ does.
+
+The paper finds the missing direction by letting the roots \emph{move}. Fix simple input root
+vectors $\alpha,\beta$ and velocity vectors $u,v\in\R^n$, and move the inputs along straight
+lines: at time $t$ the inputs are $\alpha+tu$ and $\beta+tv$. At each time, convolve. The output
+roots trace curves in the $(t,x)$-plane, and their initial velocity is $Jw$, where $w=u\oplus v$.
+The paper asks: \emph{when are the output curves straight lines too?} Homogenizing, the whole
+motion is recorded by the polynomial
+\[
+  h_w(x,y,t)=\bigl(P_{y\alpha+tu}\ffc P_{y\beta+tv}\bigr)(x),
+\]
+homogeneous of degree $n$ in $(x,y,t)$, and by the real projective plane curve
+$C_w=\{h_w=0\}\subset\PP^2$, the \emph{finite free curve} of the direction $w$
+(\cref{def:curve-hw,def:curve-Cw}). In the chart $y=1$ its points are exactly the pairs
+$(t,x)$ with $x$ an output root at time $t$.
+
+Because the inputs are real-rooted for every real $(y,t)$, Walsh's theorem makes every line
+through the point $[1:0:0]$ meet $C_w$ in $n$ real points, counted with multiplicity: the form
+$h_w$ is \emph{hyperbolic}. In three variables, hyperbolic forms have a remarkable description,
+the \emph{Helton--Vinnikov theorem} (\cref{thm:hv}): there are real symmetric $n\times n$
+matrices $A$, $B$ with
+\[
+  h_w(x,y,t)=\det(xI-yA-tB).
+\]
+At $(y,t)=(1,0)$ this says that the eigenvalues of $A$ are the output roots; the velocity of the
+eigenvalues of $A+tB$ at $t=0$ is the diagonal of $B$ in an eigenbasis of $A$, so it equals
+$Jw$. On the other hand, the additivity of means and variances determines the whole Frobenius
+norm of $B$. Comparing the two gives the paper's first theorem.
+
+\subsection{The curve splits: Theorems 1.1 and 1.2}\label{ssec:intro-split}
+
+\begin{description}
+\item[The matrix defect (paper Theorem 1.1; \cref{thm:defect}).] If $P_\alpha\ffc P_\beta$ has
+  simple roots, then for every $w=u\oplus v$ and every such pair of matrices,
+  \[
+    \norm{w}^2-\norm{Jw}^2+2n\,\mean u\,\mean v=\norm{\off_A(B)}_F^2 ,
+  \]
+  where $\off_A(B)$ is the off-diagonal part of $B$ in an orthonormal eigenbasis of $A$. The
+  right side vanishes exactly when $h_w$ is a product of $n$ real linear forms, that is, when
+  $C_w$ \emph{splits} into $n$ lines --- when the output roots move along straight lines for all
+  time. On $\Vsp$ the identity shows at once that $J$ is a contraction, and with score
+  transport it gives a matrix proof of the Stam inequality (\cref{cor:defect-stam}).
+\item[The split classification (paper Theorem 1.2; \cref{thm:split}).] For simple $\alpha$,
+  $\beta$, the curve $C_{u\oplus v}$ splits into lines if and only if
+  \[
+    u=a\one+c\,\cen\alpha,\qquad v=b\one+c\,\cen\beta\qquad\text{for some }a,b,c\in\R.
+  \]
+  In words: straight output lines arise only from translating each input separately and
+  dilating both by the same factor. The \emph{split locus} $\Lsplit$ of these directions is
+  three-dimensional in every degree $n\ge2$ (\cref{prop:split-dim}).
+\item[The unit singular direction (paper Corollary 1.3; \cref{cor:split-singular}).] For simple
+  $\alpha$, $\beta$ and $n\ge2$, the restriction of $J$ to $\Vsp$ has norm $1$, and the vectors
+  whose norm it preserves form the single line spanned by $\cen\alpha\oplus\cen\beta$.
+\end{description}
+The proof of the classification is an incidence argument about the straight output lines,
+using Fujie's theorem to limit where they can meet (\cref{ch:split}).
+
+\subsection{Hermite equality: Theorem 1.5}\label{ssec:intro-equality}
+
+Now take $w$ to be the direction built from the scores. Stam equality says that $J$ preserves
+its norm, so by the corollary it is proportional to $\cen\alpha\oplus\cen\beta$: each score is a
+multiple of its own centered root vector. That identity is a second-order differential equation
+for $P_\alpha$, and its monic solutions are the translated and scaled Hermite polynomials.
+The entropy-power case is reduced to the Stam case along the heat flow.
+\begin{description}
+\item[Hermite equality (paper Theorem 1.5; \cref{thm:equality-main}).] Let $p$, $q$ be monic of
+  degree $n\ge2$ with simple real roots. Equality holds in the finite free Stam inequality if
+  and only if $p$ and $q$ are independently translated and positively scaled copies of
+  $\He_n$; the same holds for the entropy-power inequality.
+\end{description}
+\Cref{ch:equality} proves it, together with the equality cases of the intermediate
+inequalities (weighted scores, weighted Fisher information, concavity of the entropy along
+dilated convolutions).
+
+\subsection{Beyond equality}\label{ssec:intro-beyond}
+
+The curves $C_w$ carry much more information than their splitting. The paper's remaining
+sections study them further; the library formalizes them, except for the parts listed in
+\cref{sec:intro-scope}.
+\begin{itemize}
+\item \emph{Strict contraction} (paper §5; \cref{ch:contraction}). Holding the second input
+  fixed, the derivative of the output roots with respect to the roots of a simple first input,
+  the \emph{one-sided Jacobian}, is a doubly stochastic matrix with strictly positive entries, as soon as the fixed input is
+  not a point mass $(x-b)^n$ (\cref{thm:contraction-positive}). Consequently every $\ell^p$
+  norm of the score, $1<p<\infty$, strictly decreases under convolution, and convolution
+  strictly contracts centered distances between root configurations
+  (\cref{thm:contraction-score,thm:contraction-transport}).
+\item \emph{The convolution at a collision} (paper §6; \cref{ch:tangent}). When a root of
+  multiplicity $m$ of one input and a root of multiplicity $k$ of the other produce an output
+  root of multiplicity $r=m+k-n>0$, the colliding output roots separate, to first order, like
+  the roots of a finite free convolution of \emph{lower} degree $r$ of the normalized
+  derivatives of the two velocity polynomials (\cref{thm:tangent-conv}). This tangent
+  convolution determines the leading behavior of the discriminant, the Fisher information and
+  the entropy near the collision (\cref{prop:tangent-disc,cor:tangent-info}).
+\item \emph{The real geometry of $C_w$} (paper §7 and Theorem 1.6; \cref{ch:geometry}). For
+  simple $\alpha,\beta$, all real singular points of $C_w$ lie in at most one fiber of the
+  projection $[x:y:t]\mapsto[y:t]$, and each is an ordinary multiple point with distinct real
+  tangent lines (\cref{thm:geometry-ordinary}); the directions $w$ producing a point of
+  multiplicity $\ge r$ form an explicit union of linear subspaces
+  (\cref{thm:geometry-arrangement}). The same analysis describes how the real branches pass
+  through a collision, bounds from below the number of non-real zeros of the discriminant, and
+  shows that Stam equality can be read off an entropy singularity elsewhere on the curve
+  (\cref{thm:geometry-covering,cor:geometry-disc,cor:geometry-entropy}); of the first two the
+  library proves the local layer and the combinatorial core (\cref{sec:intro-scope}).
+\item \emph{Outlook} (paper §8 and Appendices A--C; \cref{ch:outlook}). A conjectured
+  quantitative form of the split classification, proved in degree three with its optimal
+  constant (\cref{conj:outlook-stability,thm:outlook-three}); the spectrum of the one-sided
+  Jacobian at a pair of Hermite inputs (\cref{thm:outlook-coupling}); and the local convergence of repeated
+  normalized self-convolution to the Hermite roots (\cref{thm:outlook-contraction}).
+\end{itemize}

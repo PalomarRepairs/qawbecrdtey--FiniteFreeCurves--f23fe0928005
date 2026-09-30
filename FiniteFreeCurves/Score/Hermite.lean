@@ -21,7 +21,7 @@ The paper's equation (5) defines, for `τ > 0`, the Hermite polynomial
   `H_{n,τ} = exp(-(τ/2) ∂²) Xⁿ = τ^{n/2} Heₙ(x / √τ)`,
 
 where `Heₙ` is the monic probabilists' Hermite polynomial. This file takes the *heat operator*
-expression as the definition (book §4.3.2): `heatOp n σ` is the finite sum
+expression as the definition (book, ch. 8): `heatOp n σ` is the finite sum
 `∑_{k ≤ n} (-σ/2)ᵏ/k! · ∂²ᵏ`, a linear endomorphism of `K[X]` over any field `K` of
 characteristic zero, and `heatPoly n τ = heatOp n τ Xⁿ`. The reasons: no square root is
 involved, so `H_{n,τ}` is a polynomial in `τ` and makes sense for every `τ` (only `τ ≥ 0`

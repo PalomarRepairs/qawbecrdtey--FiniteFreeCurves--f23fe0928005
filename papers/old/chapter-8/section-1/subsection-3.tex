@@ -1,0 +1,56 @@
+\subsection{Stam equality (Theorem 1.5, first half)}\label{ssec:eq-stam}
+
+\begin{theorem}[Paper Theorem 1.5, Stam part]\label{thm:stam-eq}
+Let $f,g$ be monic of degree $n$ with simple real roots. Equality holds in the finite free Stam
+inequality if and only if $f$ and $g$ are independently translated and positively scaled copies
+of $\He_n$.
+\end{theorem}
+
+\begin{proof}
+Put $I_{\alpha}=\norm{\score(\alpha)}^2$, $I_{\beta}=\norm{\score(\beta)}^2$ and choose
+$a=I_{\alpha}^{-1}$, $b=I_{\beta}^{-1}$ in \eqref{eq:38}. At those weights
+$a^2I_{\alpha}=a$ and $b^2I_{\beta}=b$, so \eqref{eq:38} reads $(a+b)^2I_{\gamma}\le a+b$, which
+after cancelling the positive factor $a+b$ is $a+b\le I_{\gamma}^{-1}$: equality in Stam is
+exactly equality in that instance of \eqref{eq:38}. \Cref{prop:weighted-eq} makes both inputs
+translated Hermite polynomials of some positive scales.
+
+The proportionality constraint $\tau_{\alpha}/a=\tau_{\beta}/b$ imposes nothing at these
+particular weights. A Hermite root vector of parameter $\tau$ has $\norm{\score}^2=n(n-1)/(4\tau)$,
+so $a=4\tau_{\alpha}/(n(n-1))$ and $\tau_{\alpha}/a=n(n-1)/4$, the same number on both sides.
+Conversely, for $H_{n,\tau}$ and $H_{n,\sigma}$ the semigroup law gives $H_{n,\tau+\sigma}$, and
+$1/\Fisher(H_{n,\tau})=(n-1)\tau$ is additive; translations change neither the convolution (up to
+translation) nor the Fisher information.
+\end{proof}
+
+``Positively scaled copies of $\He_n$'' means $c*\He_n$ with $c>0$, that is $H_{n,c^2}$;
+the Lean statement uses \lean{IsHermiteRoots} with a positive heat parameter, which is the same
+thing by \cref{ssec:eq-hermite}. That the two scales may be chosen \emph{independently} is
+exactly the vacuity of the constraint just observed; it is the one place where Theorem~1.5 and
+\cref{cor:weighted-fisher-eq}, which forces equal variances, part company.
+
+\begin{milestone}[label=ms:stam-eq]{Stam equality}{FiniteFreeCurves/Equality/Stam.lean}
+\begin{lstlisting}
+/-- Paper Theorem 1.5, Stam part. -/
+theorem stam_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    invFisher (rootMap α β) = invFisher α + invFisher β ↔
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb
+\end{lstlisting}
+\deps{Milestones~\ms{ms:stam}, \ms{ms:hermite-vector}, \ms{ms:prop41}.}\\
+\statusdone{all of it, and unconditional since \file{records/20260921_131407} (H6), which
+discharged the assumption inherited from \ms{ms:prop41}}{records/20260921_003521}
+\end{milestone}
+
+\begin{leannote}
+Two steps of the paper's one-line proof have to be spelled out, and both are pure arithmetic,
+so both are isolated from the mathematics. The first is \lean{inv_add_inv_eq_iff}: the
+equivalence between the Stam equality and equality in \eqref{eq:38} at the optimal weights,
+which is the cancellation of $a+b>0$ and is stated for three abstract positive reals. It lives
+in \file{FiniteFreeCurves/Curve/Stam.lean} beside the $\le$ form that \lean{stam} itself uses
+(Milestone~\ms{ms:stam}), so that the optimal-weight algebra is written once. The second is that
+$1/\Fisher$ and $\norm{\score}^{-2}$ differ by the fixed positive factor $n(n-1)^2/4$
+(\lean{invFisher_of_injective_eq_mul_inv}), so that the two equalities are equivalent; that
+factor is where $n\ge2$ is needed a second time.
+
+The vacuity of the constraint is \lean{IsHermiteRoots.sum_sq_score_eq} and a \lean{field_simp}.
+\end{leannote}

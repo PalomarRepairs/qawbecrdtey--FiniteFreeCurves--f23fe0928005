@@ -9,7 +9,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # A repeated-root factor that strictly mixes velocities
 
-Paper Example 5.4, book §9.2.3. In the degree `n + 1` this file works in, the factor
+Paper Example 5.4 (book, ch. 14). In the degree `n + 1` this file works in, the factor
 `q = xⁿ(x - b)` with `b ≠ 0` has a root of multiplicity `n` — repeated as soon as `n ≥ 2` —
 and is not a point mass as soon as `n ≥ 1`, so paper Theorem 5.1 applies to it; here its
 one-sided Jacobian is computed in closed form.

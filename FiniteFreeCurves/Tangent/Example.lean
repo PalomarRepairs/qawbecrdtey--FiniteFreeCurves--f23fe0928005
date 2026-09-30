@@ -10,14 +10,14 @@ import Mathlib.Tactic.FinCases
 /-!
 # Paper Example 6.5: a double collision with a surviving root
 
-Book chapter 10 §2.3. In degree `n = 3`, take `p_ε = (x² - ε²)(x - 2)` and `q_ε = x³ - 4ε²x`,
+Book, ch. 15. In degree `n = 3`, take `p_ε = (x² - ε²)(x - 2)` and `q_ε = x³ - 4ε²x`,
 that is the root vectors
 
   `α = (0, 0, 2)`,  `u = (-1, 1, 0)`,  `β = (0, 0, 0)`,  `v = (-2, 0, 2)`.
 
 At `ε = 0` the first input has a double root at `0` with velocities `-1, 1` and the second a
 triple root at `0` with velocities `-2, 0, 2`, so `m = 2`, `k = 3` and `r = 2`. The example
-checks the definitions of the chapter against the paper's computation:
+checks the definitions of `Tangent/` against the paper's computation:
 
 * the tangent polynomial is `Q = (z² - 1) ⊞[2] (z² - 4/3) = z² - 7/3`
   (`tangentPoly_doubleCollision`);

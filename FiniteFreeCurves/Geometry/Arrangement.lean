@@ -9,7 +9,7 @@ public import ToMathlib.Data.Fintype.Card
 /-!
 # Paper Theorem 7.2: the real collision arrangement, and paper Example 7.3
 
-Book chapter 11 §1.2 and §1.3. For simple inputs `α`, `β` and `2 ≤ r ≤ n`, the set `Σ_r` of
+Book, ch. 16. For simple inputs `α`, `β` and `2 ≤ r ≤ n`, the set `Σ_r` of
 velocities `w = u ⊕ v` some real fiber of whose curve carries a root of multiplicity at least
 `r` is a finite union of linear subspaces,
 

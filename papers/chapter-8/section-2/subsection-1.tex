@@ -1,59 +1,125 @@
-\subsection{The weighted Fisher inequality and Corollary 4.2}\label{ssec:eq-weighted}
+\subsection{Convolution with a Hermite polynomial}\label{ssec:hermite-semigroup-law}
 
-For $0<\lambda<1$, applying \eqref{eq:38} to the scaled root vectors $\sqrt\lambda\alpha$ and
-$\sqrt{1-\lambda}\beta$ with $a=\lambda$, $b=1-\lambda$, and using that the score is homogeneous
-of degree $-1$, gives the paper's~(53):
-\begin{equation}\label{eq:53}
-  \Fisher\bigl(\sqrt\lambda*f\ffc\sqrt{1-\lambda}*g\bigr)\le\lambda\Fisher(f)+(1-\lambda)\Fisher(g).
-\end{equation}
+Recall the frozen operator of \cref{def:conv-frozen}: for $q\in K[x]$,
+\[
+  T_q=\sum_{k=0}^{n}\frac{q_{n-k}}{(n)_k}\,\partial^k ,
+\]
+where $q_{n-k}$ is the coefficient of $x^{n-k}$ in $q$. It computes the convolution with $q$ as a
+differential operator, $T_q\,p=p\ffc q$ for $\deg p\le n$ (\decl{frozen_apply}), and it
+reconstructs $q$ from $x^n$, $T_q\,x^n=q$ for $\deg q\le n$ (\decl{frozen_X_pow}). Being a
+polynomial in $\partial$, it commutes with the heat operator
+(\cref{lem:hermite-heatop-props}(b)).
 
-\begin{corollary}[Paper Corollary 4.2]\label{cor:weighted-fisher-eq}
-Let $0<\lambda<1$. Equality in \eqref{eq:53} holds for simple-rooted $p,q$ if and only if they
-are independently translated Hermite polynomials with the same variance.
+\begin{proposition}[Convolution with $H_{n,\sigma}$ is the heat operator; \paper{eq.~(109)}]\label{prop:hermite-conv}
+Let $p\in K[x]$ have degree at most $n$, and let $\sigma\in K$. Then
+\[
+  p\ffc H_{n,\sigma}=e^{-(\sigma/2)\partial^2}p .
+\]
+\end{proposition}
+
+\begin{proof}
+The convolution is commutative and $H_{n,\sigma}$ has degree $n$, so
+$p\ffc H_{n,\sigma}=H_{n,\sigma}\ffc p=T_p\,H_{n,\sigma}$. Now $H_{n,\sigma}=e^{-(\sigma/2)\partial^2}x^n$,
+and $T_p$ commutes with $e^{-(\sigma/2)\partial^2}$, so
+$T_p\,H_{n,\sigma}=e^{-(\sigma/2)\partial^2}(T_p\,x^n)=e^{-(\sigma/2)\partial^2}p$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+theorem conv_heatPoly {p : K[X]} (hp : p.natDegree ≤ n) (σ : K) :
+    p ⊞[n] heatPoly n σ = heatOp n σ p := by
+\end{leanexcerpt}
+
+This is the finite free version of Gaussian smoothing: convolving with the finite free Gaussian
+$H_{n,\sigma}$ runs the heat operator for time $\sigma$. It holds for every polynomial of degree
+at most $n$, real-rooted or not, and for every $\sigma$. The semigroup law is now a statement
+about the heat operator applied to a Hermite polynomial.
+
+\begin{theorem}[Semigroup law; \paper{eq.~(26)}]\label{thm:hermite-semigroup}
+For all $n\in\N$ and $\tau,\sigma\in K$,
+\[
+  H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}.
+\]
+\end{theorem}
+
+\begin{proof}
+By \cref{prop:hermite-conv}, $G:=H_{n,\tau}\ffc H_{n,\sigma}=e^{-(\sigma/2)\partial^2}H$ with
+$H=H_{n,\tau}$. It is monic of degree $n$ (\cref{lem:hermite-heatop-props}(c)), so by
+\cref{thm:hermite-unique} it suffices to show $(\tau+\sigma)G''-xG'+nG=0$. Apply the linear
+map $e^{-(\sigma/2)\partial^2}$ to the equation $\tau H''-xH'+nH=0$ of
+\cref{prop:hermite-identities}(d):
+\[
+  \tau\,e^{-(\sigma/2)\partial^2}(H'')-e^{-(\sigma/2)\partial^2}(x\,H')+n\,e^{-(\sigma/2)\partial^2}H=0 .
+\]
+The heat operator commutes with $\partial$, so $e^{-(\sigma/2)\partial^2}(H'')=G''$, and the
+commutator \cref{lem:hermite-heatop-props}(d), applied to $H'$ (of degree $n-1\le2n$), gives
+$e^{-(\sigma/2)\partial^2}(x\,H')=x\,e^{-(\sigma/2)\partial^2}(H')-\sigma\,\partial\,e^{-(\sigma/2)\partial^2}(H')
+=x\,G'-\sigma\,G''$. Substituting,
+$\tau G''-xG'+\sigma G''+nG=0$, which is the equation with parameter $\tau+\sigma$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+theorem heatPoly_conv_heatPoly (n : ℕ) (τ σ : K) :
+    heatPoly n τ ⊞[n] heatPoly n σ = heatPoly n (τ + σ) := by
+\end{leanexcerpt}
+
+\begin{example}[Degree four]\label{ex:hermite-semigroup-four}
+The theorem can be checked against the coefficient formula of \cref{def:conv}. In the paper's
+normalization $p=\sum_k(-1)^ka_kx^{n-k}$, the polynomial $H_{4,\tau}=x^4-6\tau x^2+3\tau^2$ has
+$a_2=-6\tau$, $a_4=3\tau^2$ and $a_1=a_3=0$; write $b_k$ for the coefficients of $H_{4,\sigma}$.
+The coefficients of the convolution are $c_k=\sum_{i+j=k}\frac{(4-i)!\,(4-j)!}{4!\,(4-k)!}a_ib_j$.
+Terms with an odd index vanish, so $c_1=c_3=0$, $c_2=a_2+b_2=-6(\tau+\sigma)$, and
+\[
+  c_4=a_4+b_4+\frac{2!\,2!}{4!\,0!}\,a_2b_2=3\tau^2+3\sigma^2+\frac16\cdot36\,\tau\sigma
+  =3(\tau+\sigma)^2 .
+\]
+So $H_{4,\tau}\ffc[4]H_{4,\sigma}=x^4-6(\tau+\sigma)x^2+3(\tau+\sigma)^2=H_{4,\tau+\sigma}$. The cross
+term $\frac16a_2b_2$ is exactly what turns $3\tau^2+3\sigma^2$ into a perfect square.
+\end{example}
+
+\begin{departure}[label=dep:hermite-semigroup-route]{The semigroup law by uniqueness}
+The paper states the semigroup law in its Section~2 and derives it in Appendix~A through the
+differential symbol $\mathcal D_p$ of \cref{sec:conv-symbol}: the symbol of $H_{n,\sigma}$ is the
+truncation of $e^{-\sigma z^2/2}$ at degree $n$, symbols multiply under $\ffc$, and truncated
+exponentials multiply to the truncated exponential of the sum. The library proves
+\cref{prop:hermite-conv} through the frozen operator, as above, and the semigroup law by
+uniqueness for the Hermite equation, so no product of exponential series is ever expanded. Both
+hold for all $\tau,\sigma$ in any field of characteristic zero. The exponential law of the
+operator itself (\cref{cor:hermite-exp-law}) is then deduced from the semigroup law, instead of
+the other way round.
+\end{departure}
+
+\begin{corollary}[Exponential law]\label{cor:hermite-exp-law}
+If $\deg p\le2n+1$, then
+$e^{-(\sigma/2)\partial^2}e^{-(\tau/2)\partial^2}p=e^{-((\sigma+\tau)/2)\partial^2}p$ for all
+$\sigma,\tau\in K$, the three operators having index $n$.
 \end{corollary}
 
 \begin{proof}
-\Cref{prop:weighted-eq} applied to $\sqrt\lambda\alpha$, $\sqrt{1-\lambda}\beta$, $a=\lambda$,
-$b=1-\lambda$: the scaled vectors are Hermite with heat parameters $\lambda\tau_{\alpha}$ and
-$(1-\lambda)\tau_{\beta}$ (dilation by $c$ multiplies $\tau$ by $c^2$), and the constraint reads
-$\lambda\tau_{\alpha}/\lambda=(1-\lambda)\tau_{\beta}/(1-\lambda)$, i.e.\ $\tau_{\alpha}=\tau_{\beta}$,
-i.e.\ equal variances $(n-1)\tau$.
+Put $m=2n+1$. On polynomials of degree at most $m$ the heat operators of indices $n$ and $m$
+agree (\decl{heatOp_eq_of_le}), and $e^{-(\tau/2)\partial^2}p$ has the degree of $p$; so we may
+use the operators of index $m$ throughout, together with the convolution $\ffc[m]$ of degree
+$m$. By \cref{prop:hermite-conv}, associativity (\cref{thm:conv-assoc}) and
+\cref{thm:hermite-semigroup},
+\[
+  \begin{aligned}
+  e^{-(\sigma/2)\partial^2}e^{-(\tau/2)\partial^2}p&=(p\ffc[m]H_{m,\tau})\ffc[m]H_{m,\sigma}
+  =p\ffc[m](H_{m,\tau}\ffc[m]H_{m,\sigma})\\
+  &=p\ffc[m]H_{m,\tau+\sigma}=e^{-((\tau+\sigma)/2)\partial^2}p .
+  \end{aligned}
+  \qedhere
+\]
 \end{proof}
 
-\begin{leannote}
-The paper's $\lambda$ and $1-\lambda$ are written $a$ and $b$ with $a+b=1$ in Lean, for two
-reasons: $\lambda$ is not a legal Lean identifier (it is \lean{fun}), and the symmetric pair is
-Mathlib's idiom for a convex combination, which removes every $1-\lambda$ from the statements
-and from the algebra. The same convention is used in \cref{ssec:eq-concavity,ssec:eq-epi}.
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+theorem heatOp_heatOp {p : K[X]} (hp : p.natDegree ≤ 2 * n + 1) (σ τ : K) :
+    heatOp n σ (heatOp n τ p) = heatOp n (σ + τ) p := by
+\end{leanexcerpt}
 
-Both statements come in two versions, one about squared score norms and one about $\Fisher$;
-they differ by the positive factor $4/(n(n-1)^2)$, and only the second needs $n\ge2$. The first
-is what \cref{ssec:eq-concavity} uses, and the second is paper eq.~(53) as printed. Undoing the
-scaling in the equality case is \lean{isHermiteRoots_smul_iff}: for $c>0$, $c\alpha$ is Hermite
-of parameter $\tau$ exactly when $\alpha$ is Hermite of parameter $\tau/c^2$.
-\end{leannote}
-
-\begin{milestone}[label=ms:weighted-fisher]{Weighted Fisher inequality and its equality case}{FiniteFreeCurves/Equality/WeightedFisher.lean}
-\begin{lstlisting}
-/-- The score is homogeneous of degree `-1`. -/
-theorem sum_sq_score_sqrt_smul (ha : 0 < a) (α : Fin n → ℝ) :
-    ∑ i, score (Real.sqrt a • α) i ^ 2 = (∑ i, score α i ^ 2) / a
-
-/-- Paper eq. (53). -/
-theorem fisherInfo_rootMap_sqrt_smul_le (hα : Function.Injective α)
-    (hβ : Function.Injective β) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
-    fisherInfo (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) ≤
-      a * fisherInfo α + b * fisherInfo β
-
-/-- Paper Corollary 4.2. -/
-theorem fisherInfo_rootMap_sqrt_smul_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
-    (hβ : Function.Injective β) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
-    fisherInfo (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) =
-        a * fisherInfo α + b * fisherInfo β ↔
-      ∃ τ : ℝ, 0 < τ ∧ IsHermiteRoots α τ ∧ IsHermiteRoots β τ
-\end{lstlisting}
-\deps{Milestones~\ms{ms:score}, \ms{ms:info-scaling}, \ms{ms:hermite-vector}, \ms{ms:stam}, \ms{ms:prop41}.}\\
-\statusdone{all of it, and unconditional since \file{records/20260921_131407} (H6), which
-discharged the assumption inherited from \ms{ms:stam} and
-\ms{ms:prop41}}{records/20260921_003521}
-\end{milestone}
+Two consequences are worth stating in words. First, the heat operators form a group on the
+polynomials of degree at most $n$: $e^{(\sigma/2)\partial^2}$, the heat operator with parameter
+$-\sigma$, undoes $e^{-(\sigma/2)\partial^2}$, so the heat operator is invertible. (\Cref{ch:equality} uses this to
+recover a polynomial from its image under the heat flow.) Second, the Hermite polynomials are the
+equality cases of the finite free Stam and entropy-power inequalities announced in
+\cref{sec:score-info}: their reciprocal Fisher information $(n-1)\tau$
+(\cref{prop:hermite-score}) and their entropy power, a constant times $\tau$, are additive
+under $\ffc$ because the parameters add.

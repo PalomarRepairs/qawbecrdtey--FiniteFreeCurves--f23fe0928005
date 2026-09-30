@@ -11,7 +11,7 @@ public import ToMathlib.Analysis.Polynomial.Wronskian
 /-!
 # The one-root pencil
 
-Paper Section 5, eq. (66), book §9.1.1. Hold the fixed factor `q` and all but one root of
+Paper Section 5, eq. (66) (book, ch. 14). Hold the fixed factor `q` and all but one root of
 `P_α`, and let the `j`-th root travel: `f_t = (x - t) pⱼ` with `pⱼ = ∏_{k ≠ j} (x - α_k)`.
 Because the frozen operator `T_q` of `Convolution/Symbol.lean` is linear, the output is an
 *affine* function of the position `t`,
@@ -33,10 +33,10 @@ Three facts about the pencil are what paper Theorem 5.1 needs.
   repeated output root would need them to add up to at least `n + 3` (Fujie again).
 * Hence the **Wronskian** `W(bⱼ, aⱼ) = bⱼ aⱼ' - bⱼ' aⱼ` is strictly positive on `ℝ`
   (`eval_wronskian_pencil_pos`), by `Polynomial.eval_wronskian_pos` in
-  `ToMathlib/Analysis/Polynomial/Wronskian.lean`. This replaces the book's planned
-  Hermite–Kakeya–Obreschkoff milestone: `W` is monic of degree `2n` and, by the two previous
-  points, has no real root at all, so it never changes sign. The one-sided Jacobian entry is
-  `Eᵢⱼ = bⱼ(γᵢ)/r'(γᵢ) = W(γᵢ)/r'(γᵢ)²` (`Contraction/Jacobian.lean`), whence its positivity.
+  `ToMathlib/Analysis/Polynomial/Wronskian.lean`. No Hermite–Kakeya–Obreschkoff theorem is needed:
+  `W` is monic of degree `2n` and, by the two previous points, has no real root at all, so it never
+  changes sign. The one-sided Jacobian entry is `Eᵢⱼ = bⱼ(γᵢ)/r'(γᵢ) = W(γᵢ)/r'(γᵢ)²`
+  (`Contraction/Jacobian.lean`), whence its positivity.
 
 "`q` is not a point mass" is carried here as `∀ b, q ≠ (X - C b) ^ (n + 1)`; on root vectors it
 is "`β` is not constant", and `rootPoly_eq_pow_iff` connects the two.

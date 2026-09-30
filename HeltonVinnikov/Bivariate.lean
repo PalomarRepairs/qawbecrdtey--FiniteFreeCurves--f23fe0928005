@@ -9,12 +9,11 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 /-!
 # Real-rooted bivariate polynomials
 
-Hanselka's theorem (arXiv:1610.06634, Theorem 1; book, the chapter on the Helton–Vinnikov
-theorem, §"Proof strategies") is a statement about polynomials in two variables, one of which
-is distinguished: `f ∈ ℝ[x][t]`, monic in `t`, such that every specialisation `x ↦ a` of the
-coefficients gives a real-rooted polynomial in `t`. This file fixes that predicate and its
-closure properties; the theorem itself is in `HeltonVinnikov/Hanselka.lean`, and the reduction
-of the Helton–Vinnikov theorem to it is in `HeltonVinnikov/Reduction.lean`.
+Hanselka's theorem (arXiv:1610.06634, Theorem 1; book, ch. 18) is a statement about polynomials in
+two variables, one of which is distinguished: `f ∈ ℝ[x][t]`, monic in `t`, such that every
+specialisation `x ↦ a` of the coefficients gives a real-rooted polynomial in `t`. This file fixes
+that predicate and its closure properties; the theorem itself is in `HeltonVinnikov/Hanselka.lean`,
+and the reduction of the Helton–Vinnikov theorem to it is in `HeltonVinnikov/Reduction.lean`.
 
 The type is `ℝ[X][X]`, i.e. `Polynomial (Polynomial ℝ)`: the *outer* variable is Hanselka's
 `t`, the eigenvalue variable, and the inner one is his `x`, the parameter. `Monic` and

@@ -1,0 +1,88 @@
+\subsection{The universal divisor}\label{ssec:ff-divisible-universal}
+
+Let $x_1,\dots,x_N\colon O\to R$ be $R$-points and $e_1,\dots,e_N\in\N$ multiplicities. The
+effective divisor $\sum_ie_i[x_i]$, moving with the parameters, is the closed subscheme of
+$\Spec(R\otimes_kO)$ cut out by $\prod_iI_{x_i}^{e_i}$; its ring of functions is
+\[
+  Q=(R\otimes_kO)\Big/\prod_iI_{x_i}^{e_i},
+\]
+an $R$-algebra. We call it the \term{universal divisor} of the family. In \cref{ex:ff-divisible-line-point}
+it was free of rank $\sum e_i$ over $R$, even where points collide. That is the general
+behavior.
+
+\begin{theorem}[The universal divisor]\label{thm:ff-divisible-universal}
+  In the situation of \cref{thm:ff-divisible-invertible}, $Q$ is a finitely generated projective
+  $R$-module of rank $\sum_ie_i$ at every prime $\mathfrak p$ of $R$: its fiber
+  $\kappa(\mathfrak p)\otimes_RQ$ has dimension $\sum_ie_i$ over $\kappa(\mathfrak p)$. In
+  particular, for $k$-points $w_i$ of $O$ with maximal ideals $\mathfrak m_i$,
+  $\dim_kO/\prod_i\mathfrak m_i^{e_i}=\sum_ie_i$.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/PointIdeal.lean}
+theorem rankAtStalk_quotient_prod_pow_pointIdeal (hO : ¬ IsField O) (x : ι → (O →ₐ[k] R))
+    (e : ι → ℕ) (p : PrimeSpectrum R) :
+-- ⋯
+\end{leanexcerpt}
+The elided conclusion reads \lean{Module.rankAtStalk Q p = ∑ i, e i}, with $Q$ spelled out as
+the quotient above; its companions are
+\decl{Algebra.TensorProduct.finite_quotient_prod_pow_pointIdeal},
+\decl{Algebra.TensorProduct.projective_quotient_prod_pow_pointIdeal},
+\decl{Algebra.TensorProduct.finrank_residueField_tensorProduct_quotient_prod_pow_pointIdeal}
+(the fibers) and \decl{Algebra.TensorProduct.finrank_quotient_prod_pow_ker} (the case of
+$k$-points).
+
+The proof is again about sections with invertible kernels
+(\decl{AlgHom.finite_and_projective_quotient_prod_pow_ker},
+\decl{AlgHom.rankAtStalk_quotient_prod_pow_ker}), and the one extra input is the following
+statement about invertible modules.
+
+\begin{lemma}\label{lem:ff-divisible-artinian}
+  Let $T$ be a finite-dimensional commutative algebra over a field $\kappa$ and $L$ an invertible
+  $T$-module. Then $\dim_\kappa L=\dim_\kappa T$.
+\end{lemma}
+\begin{leanexcerpt}{ToMathlib/RingTheory/PicardGroup.lean}
+theorem finrank_eq_finrank (κ T L : Type*) [Field κ] [CommRing T] [Algebra κ T]
+    [FiniteDimensional κ T] [AddCommGroup L] [Module κ L] [Module T L] [IsScalarTower κ T L]
+    [Module.Invertible T L] : Module.finrank κ L = Module.finrank κ T := by
+\end{leanexcerpt}
+\begin{proof}
+  $T$ is Artinian, hence has finitely many maximal ideals, and the Picard group of a semilocal
+  ring is trivial (Mathlib). So $L\cong T$ as a $T$-module.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:ff-divisible-universal}]
+  Write $I_i=I_{x_i}$, each invertible by \cref{thm:ff-divisible-invertible}, and peel off one
+  factor at a time: with $J$ the product of the remaining factors, \eqref{eq:ff-divisible-quotientmul}
+  gives
+  \[
+    S/I_iJ\;\cong\;\bigl((S/J)\otimes_SI_i\bigr)\times R\qquad(S=R\otimes_kO),
+  \]
+  and $(S/J)\otimes_SI_i$ is an invertible $S/J$-module. \emph{Finiteness and projectivity}: by
+  induction $S/J$ is finite projective over $R$; an invertible module over $S/J$ is finite
+  projective over $S/J$, hence over $R$; so $S/I_iJ$ is finite projective over $R$.
+  \emph{Rank over a field}: if $R=\kappa$ is a field, \cref{lem:ff-divisible-artinian} gives
+  $\dim_\kappa(S/J)\otimes_SI_i=\dim_\kappa S/J$, so
+  $\dim_\kappa S/I_iJ=\dim_\kappa S/J+1$ (\decl{AlgHom.finrank_quotient_ker_mul}), and the
+  dimension of $Q$ is $\sum e_i$ by induction, starting from $S/S=0$. \emph{Rank at a prime}: the
+  fiber $\kappa(\mathfrak p)\otimes_RQ$ is the same construction over $\kappa(\mathfrak p)$, for
+  the base-changed sections (\decl{AlgHom.quotientProdPowKerBaseChangeEquiv}), whose kernels are
+  still invertible (\decl{AlgHom.invertible_ker_baseChange}); so its dimension is $\sum e_i$ by the
+  field case, and for a finite projective module the rank at $\mathfrak p$ is the dimension of the
+  fiber.
+\end{proof}
+
+The theorem is used in two ways. \Cref{sec:ff-divisible-closed} uses only that every fiber of $Q$
+has the same dimension $\sum e_i$. \Cref{sec:ff-divisible-model} needs $Q$ to be free, which a
+finite projective module is on a neighborhood of each point: for every prime $\mathfrak p$ of $R$
+there is $f\notin\mathfrak p$ such that the universal divisor of the points $O\to R\to R[1/f]$ has a
+basis of $\sum e_i$ elements over $R[1/f]$
+(\decl{Algebra.TensorProduct.exists_notMem_and_nonempty_basis_localizationAway}, from
+\decl{Module.exists_notMem_and_free_localizationAway_tensorProduct}).
+
+\begin{remark}
+  When the points $x_i$ are distinct $k$-points, $O/\prod\mathfrak m_i^{e_i}\cong\prod_iO/\mathfrak
+  m_i^{e_i}$ by the Chinese remainder theorem, and $\dim O/\mathfrak m^e=e$ because each quotient
+  $\mathfrak m^j/\mathfrak m^{j+1}$ is a line; the content of the theorem is that the dimension stays
+  $\sum e_i$ when points coincide, and that it is the same for points with values in any
+  $R$ --- which is what makes the evaluation of \cref{sec:ff-divisible-closed} a map between modules
+  of \emph{constant} fiber dimension.
+\end{remark}

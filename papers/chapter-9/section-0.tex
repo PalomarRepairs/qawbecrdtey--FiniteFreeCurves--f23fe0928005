@@ -1,0 +1,74 @@
+% Chapter 9 overview: the root map and score transport.
+
+The finite free convolution is an operation on polynomials, but almost everything the paper
+proves about it is a statement about roots: a Fisher information is a function of the roots,
+a matrix defect compares velocities of roots, a split curve is one whose roots move along
+straight lines. This chapter turns $\ffc$ into a map between root vectors. For
+$\alpha,\beta\in\R^n$ the \term{root map}
+\[
+  \Omega(\alpha,\beta)=\lambda\bigl(P_\alpha\ffc P_\beta\bigr)\in\R^n
+\]
+lists the roots of $P_\alpha\ffc P_\beta$ in increasing order, and its derivative
+$J=D\Omega(\alpha,\beta)$ is a linear map from $\R^n\oplus\R^n$ to $\R^n$ that tells how the
+output roots move when the input roots move. Every later chapter of the book that is about the
+paper's Sections~3--8 works with $\Omega$ and $J$: the matrix defect of \cref{ch:defect}
+compares $\norm{w}$ with $\norm{Jw}$, the split classification of \cref{ch:split} finds the
+directions where the two are equal, \cref{ch:equality} and \cref{ch:contraction} read the
+information inequalities off $J$, and \cref{ch:outlook} linearizes self-convolution through it.
+
+The chapter has three parts.
+\begin{itemize}
+  \item \Cref{sec:rootmap-def} defines $\Omega$ and proves its elementary properties: it is
+    symmetric, blind to the order of the input coordinates, covariant under translations and
+    nonnegative dilations, it adds means and the second and third central moments, and it is
+    strictly increasing, with pairwise distinct coordinates, as soon as one input has distinct
+    coordinates. Each of these facts is a property of $\ffc$ on polynomials that becomes a
+    property of vectors once we know how to compare sorted root vectors. Walsh's theorem is
+    what makes $\Omega$ meaningful at all, and Fujie's theorem is what makes its output simple.
+  \item \Cref{sec:rootmap-jacobian} proves that $\Omega$ is analytic near every pair whose
+    output has simple roots (the one place of the chapter where the implicit function theorem
+    enters), defines the Jacobian $J$, and derives its structural identities: how it behaves
+    when the inputs are swapped or relabeled, what its row and column sums are, and a family
+    of \emph{moment identities} obtained by differentiating the additivity of central moments.
+  \item \Cref{sec:rootmap-transport} introduces the separately centered space $\Vsp$ and proves
+    \emph{score transport}, the identity $J\bigl(a\,s(\alpha)\oplus b\,s(\beta)\bigr)=(a+b)\,
+    s(\Omega(\alpha,\beta))$ of \paper{eq.~(25)}, which converts norm estimates for $J$ into
+    inequalities between Fisher informations. The proof follows the heat flow: roots move with
+    their scores as velocities, and the heat flow commutes with $\ffc$.
+\end{itemize}
+A running example accompanies all three parts: in degree $n=2$ the root map, its Jacobian and
+score transport can be written down in closed form, and every identity of the chapter can be
+checked by hand.
+
+\paragraph{What the chapter uses.}
+From \cref{ch:poly}: the root polynomial $P_\alpha$ (\cref{def:poly-rootpoly}), the sorted root
+vector $\lambda(p)$ (\cref{def:poly-sortedroots}), centering $\cen{\alpha}=\alpha-\mean{\alpha}
+\one$, and the smooth dependence of simple roots on coefficients
+(\cref{thm:poly-smooth-roots}). From \cref{ch:conv}: the convolution (\cref{def:conv}), its
+commutativity and associativity (\cref{thm:conv-assoc}), translation and dilation covariance
+(\cref{prop:conv-translation,prop:conv-dilation}) and the additivity of the mean and of the
+second and third central moments (\cref{thm:conv-moments}). From \cref{ch:walsh,ch:fujie}:
+Walsh's theorem (\cref{thm:walsh}), in its root-vector form (\cref{cor:walsh-rootpoly}), and
+the consequence of Fujie's theorem that a simple-rooted input gives a simple-rooted output
+(\cref{cor:fujie-simple}). From \cref{ch:score}: the score $s(\alpha)$ (\cref{def:score}) and its
+sum rule $\sum_i s(\alpha)_i=0$ (\cref{prop:score-sum-rules}). From \cref{ch:hermite}: the heat
+operator, the fact that $p\ffc H_{n,\sigma}=e^{-(\sigma/2)\partial^2}p$
+(\cref{sec:hermite-semigroup}), the heat flow $L_\sigma\alpha$ of a root vector
+(\cref{def:hermite-flow}) and the fact that its roots move with the score as velocity
+(\cref{thm:hermite-flow-velocity}).
+
+\paragraph{Where it lives.}
+The root map, its smoothness, the Jacobian and the identities of \cref{sec:rootmap-jacobian} are
+in \file{FiniteFreeCurves/Score/RootMap.lean}; the separately centered space and score transport
+are the second half of \file{FiniteFreeCurves/Score/Transport.lean}, whose first half is the heat
+flow of \cref{ch:hermite}.
+
+\paragraph{Standing notation.}
+Throughout, $n\ge0$ is the degree, $\alpha,\beta\in\R^n$ are root vectors (in Lean,
+\lean{α β : Fin n → ℝ}, with no ordering or distinctness assumed), $\gamma=\Omega(\alpha,\beta)$
+is the output, and a velocity of the inputs is a pair $w=u\oplus v\in\R^n\oplus\R^n$ (in Lean, a
+pair \lean{(u, v)} of the product type \lean{(Fin n → ℝ) × (Fin n → ℝ)}). A root vector is
+\term{simple} if its coordinates are pairwise distinct (\lean{Function.Injective α}), and a
+polynomial is simple-rooted if it is real-rooted with pairwise distinct roots. A vector
+$\gamma$ is \emph{increasing} if $\gamma_1\le\dots\le\gamma_n$ (\lean{Monotone γ}) and
+\emph{strictly increasing} if $\gamma_1<\dots<\gamma_n$ (\lean{StrictMono γ}).

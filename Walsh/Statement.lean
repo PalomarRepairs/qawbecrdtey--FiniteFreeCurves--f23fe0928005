@@ -10,10 +10,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Walsh's theorem: `⊞[n]` preserves real-rootedness
 
-The single statement of the Walsh subproject (book, chapter on Walsh's theorem, §"The
-interface"): if `p` and `q` are real-rooted of degree `n`, then so is `p ⊞[n] q`. It is stated
-once, here, in the namespace `FiniteFree` and in the main library's vocabulary; the consumers in
-`FiniteFreeCurves/` refer to this declaration and to nothing else in `Walsh/`.
+The single statement of the Walsh subproject (book, ch. 5): if `p` and `q` are real-rooted of degree
+`n`, then so is `p ⊞[n] q`. It is stated once, here, in the namespace `FiniteFree` and in the main
+library's vocabulary; the consumers in `FiniteFreeCurves/` refer to this declaration and to nothing
+else in `Walsh/`.
 
 The proof is Walsh's own (1922), through the coincidence theorem of `Walsh/Coincidence.lean`.
 Over `ℂ`, a root `x` of `P_α ⊞[n] P_β` with `α, β` real satisfies, for every `ε > 0`, the two
@@ -23,9 +23,8 @@ complex root of `P_α ⊞[n] P_β` is real, and the polynomial splits over `ℝ`
 (`Polynomial.Splits.of_splits_map_of_injective`). The general statement reduces to root
 vectors by writing `p = C a · P_α` and `q = C b · P_β` and using bilinearity.
 
-No hypothesis `Monic` is needed (the book's planned statement carried one): only the degrees
-enter, because scaling a polynomial by a nonzero constant changes neither its roots nor the
-convolution up to the same constant.
+No hypothesis `Monic` is needed: only the degrees enter, because scaling a polynomial by a nonzero
+constant changes neither its roots nor the convolution up to the same constant.
 -/
 
 open Polynomial FiniteFree

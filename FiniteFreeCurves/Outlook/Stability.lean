@@ -16,7 +16,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Paper Conjecture 8.1: stability of finite free contraction
 
-Book chapter 15 §1.1, paper Section 8, equations (100) and (102). The conjecture is that the
+Paper Section 8, equations (100) and (102) (book, ch. 17). The conjecture is that the
 Jacobian defect controls the squared distance of the velocity from the split locus, with a
 constant depending only on the degree:
 
@@ -35,9 +35,8 @@ rest — Cauchy--Schwarz on the complement of the radial line, and the arithmeti
 helper `defect_ge_of_sum_sq_jacobian` — turns that into the inequality. The same closed formula is
 what makes the paper's sharp example computable.
 
-Everything here is **unconditional**: the Helton--Vinnikov assumption is not used, only Walsh's
-theorem and Fujie's (through `rootMap` and `jacobian`), the moment identities, and the
-definition `defect` from `Curve/Defect.lean`.
+No Helton--Vinnikov theorem is used here, only Walsh's theorem and Fujie's (through `rootMap`
+and `jacobian`), the moment identities, and the definition `defect` from `Curve/Defect.lean`.
 -/
 
 open Finset
@@ -55,7 +54,7 @@ side of paper eq. (100).
 It is written out as an infimum of explicit sums of squares rather than as
 `Metric.infDist w (splitLocus α β)`. Mathlib does have the Euclidean structure — it is
 `EuclideanSpace ℝ (Fin n)` and `WithLp 2 (· × ·)` — but this project's root vectors are bare
-functions `Fin n → ℝ` by design (book §2.2.1), and on the *bare* product the metric is the sup
+functions `Fin n → ℝ` by design (book, ch. 3), and on the *bare* product the metric is the sup
 one: the sup norm on each factor, the maximum of the two. Using `Metric.infDist` here would
 therefore state a different, strictly weaker inequality, and stating it correctly would mean
 carrying the equivalence with `WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))`
@@ -71,8 +70,7 @@ distance to the radial line `span{α° ⊕ β°}`, so the infimum is attained at
 projection there and equals `‖w‖² - ⟨w, α°⊕β°⟩²/‖α°⊕β°‖²`. That reduction is
 `splitLocus_inf_separatelyCentered` (`Curve/SingularDirection.lean`), which this module does not
 import; it is re-proved here from `mem_splitLocus_iff` alone, in the two lines `hval` and
-`hquad`, because importing that file would drag Corollary 1.3 — the one conditional statement of
-chapter 7 — under an otherwise unconditional module.
+`hquad`, since nothing else of that file is needed.
 
 No hypothesis is needed beyond the centering: when `α` and `β` are both constant the radial
 line is `{0}`, the split locus meets `𝒱` in `{0}` and the distance is `‖w‖²`, which is what the
@@ -216,10 +214,10 @@ theorem six_mul_sq_lt_cube_three {α β : Fin 3 → ℝ} (hα : Function.Injecti
   have hpos : 0 < ((g 0 - g 1) * (g 0 - g 2) * (g 1 - g 2)) ^ 2 := sq_pos_of_ne_zero hne
   linarith
 
-/-- Milestone `ms:conj81`, the geometric half of paper eq. (102): in degree three the squared
-output speed of a separately centered velocity is determined by four numbers — the second and
-third central moments `R`, `T` of the inputs and the two pairings `S`, `P` of the velocity with
-the centered inputs and with their coordinatewise squares.
+/-- The geometric half of paper eq. (102): in degree three the squared output speed of a separately
+centered velocity is determined by four numbers — the second and third central moments `R`, `T` of
+the inputs and the two pairings `S`, `P` of the velocity with the centered inputs and with their
+coordinatewise squares.
 
 Centered vectors of `ℝ³` form a *plane*. In it the centered output `g = Ω(α,β)°` and the
 component `Q = 3Rg² - 3Tg - R²` of `g²` orthogonal to `1` and to `g` are orthogonal, so the Gram
@@ -292,7 +290,7 @@ def IsStabilityConstant (n : ℕ) (c : ℝ) : Prop :=
       c * (4 * variance α * variance β / (variance α + variance β) ^ 2) *
         sqDistSplitLocus α β (u, v) ≤ defect α β u v
 
-/-- Paper Conjecture 8.1, Milestone `ms:conj81`: in degree `n` there is a constant `cₙ > 0`,
+/-- Paper Conjecture 8.1: in degree `n` there is a constant `cₙ > 0`,
 independent of the input root gaps, with
 
   `‖w‖² - ‖Jw‖² ≥ cₙ · 4 V_p V_q / (V_p + V_q)² · dist(w, L_{α,β})²`.
@@ -342,7 +340,7 @@ private theorem defect_ge_of_sum_sq_jacobian {A B T W S P Z : ℝ} (hA : 0 < A) 
   rw [hgoal, div_le_iff₀ (by positivity)]
   nlinarith [h3]
 
-/-- Paper eq. (102), Milestone `ms:conj81`: `1/2` is a stability constant in degree three.
+/-- Paper eq. (102): `1/2` is a stability constant in degree three.
 
 The paper's proof. Write `a = α°`, `b = β°`, `R = ‖a‖² + ‖b‖²` and `T = ∑aᵢ³ + ∑bᵢ³`. The
 squared output speed is `sum_sq_jacobian_three`; what is left is the *input* side, where the
@@ -475,10 +473,10 @@ theorem isStabilityConstant_three : IsStabilityConstant 3 (1 / 2) := by
     linarith [h1]
   exact defect_ge_of_sum_sq_jacobian hApos hBpos hM hZ hcs hD
 
-/-- Paper eq. (102), Milestone `ms:conj81`: the stability conjecture holds in degree three.
+/-- Paper eq. (102): the stability conjecture holds in degree three.
 
-It is **unconditional**: the Helton--Vinnikov assumption is not used, only Walsh's theorem and
-Fujie's (through `rootMap` and `jacobian`) and the moment identities. -/
+No Helton--Vinnikov theorem is used, only Walsh's theorem and Fujie's (through `rootMap` and
+`jacobian`) and the moment identities. -/
 theorem stabilityConjecture_three : StabilityConjecture 3 :=
   ⟨1 / 2, by norm_num, isStabilityConstant_three⟩
 

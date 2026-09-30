@@ -13,7 +13,7 @@ public import ToMathlib.Basic.Nontrivial.Basic
 /-!
 # Paper eq. (93)–(97) and Corollary 7.8: the entropy criterion for Stam equality
 
-Book chapter 11 §3.2. The collision proportion of a velocity `w = u ⊕ v` is
+Book, ch. 16. The collision proportion of a velocity `w = u ⊕ v` is
 
   `ϑ(w) = (1 / n(n-1)) ∑_{ξ ∈ ℙ¹(ℝ)} ord_ξ Disc_x h_w`,
 
@@ -68,11 +68,9 @@ inputs are translated, positively scaled Hermite polynomials".
 All of (95)–(97) hold from `2 ≤ n`, not the paper's `n ≥ 3`; at `n = 2` they are degenerate
 but true, `(n-2)/n` being `0` and `Σ_{n-1} = Σ_1` everything.
 
-**Everything here is unconditional.** Corollary 1.3 and Theorem 1.5, on which the four
-theorems about `optimalDirection` rest, went through the Helton–Vinnikov assumption until
-`records/20260921_131407` (H6) routed the matrix defect through the *Hermitian* pencil, which
-is proved; everything about `ϑ` itself — paper eq. (93)–(97) — and the definition of
-`optimalDirection` never depended on a pencil at all.
+Corollary 1.3 and Theorem 1.5, on which the four theorems about `optimalDirection` rest, go
+through the matrix defect and so through the *Hermitian* pencil; everything about `ϑ` itself —
+paper eq. (93)–(97) — and the definition of `optimalDirection` need no pencil at all.
 -/
 
 open Polynomial Finset

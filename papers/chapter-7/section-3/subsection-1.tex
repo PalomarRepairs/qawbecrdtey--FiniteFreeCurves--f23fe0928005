@@ -1,0 +1,88 @@
+\subsection{Translation, dilation and permutation}\label{ssec:score-invariance-laws}
+
+We write $\alpha+a\one$ for the translate of $\alpha$ by $a\in\R$ (in Lean
+\lean{(α · + a)}, the vector $i\mapsto\alpha_i+a$), $c\alpha$ for its dilation by $c\in\R$
+(\lean{c • α}), and $\alpha\circ\pi$ for its rearrangement by a permutation $\pi$ of the indices.
+
+\begin{proposition}[Invariances]\label{prop:score-invariance}
+Let $\alpha\in\R^n$, $a,c\in\R$ and let $\pi$ be a permutation of $\{1,\dots,n\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Translation.} $s(\alpha+a\one)=s(\alpha)$, and $\Fisher$, $D$, $\Ent$ and $\Npow$ take
+    the same values at $\alpha+a\one$ as at $\alpha$.
+  \item \emph{Dilation.} $s(c\alpha)=c^{-1}s(\alpha)$, $\Fisher(c\alpha)=c^{-2}\Fisher(\alpha)$
+    and $D(c\alpha)=\abs c^{\,n(n-1)}D(\alpha)$, with the convention $0^{-1}=0$ at $c=0$; if
+    $n\ge2$, then $\Npow(c\alpha)=c^2\Npow(\alpha)$; if moreover $\alpha$ is simple and $c\ne0$,
+    then $\Ent(c\alpha)=\Ent(\alpha)+\log\abs c$.
+  \item \emph{Permutation.} $s(\alpha\circ\pi)=s(\alpha)\circ\pi$, and $\Fisher$, $D$, $\Ent$
+    and $\Npow$ take the same values at $\alpha\circ\pi$ as at $\alpha$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every quantity is built from the differences $\alpha_i-\alpha_j$ over the pairs $i\ne j$.
+
+(a) Translation does not change any difference.
+
+(b) Dilation multiplies every difference by $c$. For the score,
+$(c\alpha_i-c\alpha_j)^{-1}=c^{-1}(\alpha_i-\alpha_j)^{-1}$; this also holds when $c=0$ or
+$\alpha_i=\alpha_j$, both sides then being $0$, so the rule holds for every $c$ and every
+$\alpha$. Squaring gives the rule for $\Fisher$, and taking absolute values in the $n(n-1)$
+factors of $D$ gives the rule for $D$. For the entropy power, $\Npow(c\alpha)=
+(\abs c^{\,n(n-1)}D(\alpha))^{2/(n(n-1))}=c^2\Npow(\alpha)$, because the power of a product of
+nonnegative numbers is the product of the powers and $n(n-1)\cdot\frac2{n(n-1)}=2$ when $n\ge2$;
+at $c=0$ both sides are $0$, since $0\cdot\alpha$ has repeated coordinates. For the entropy,
+$\log\abs{c(\alpha_i-\alpha_j)}=\log\abs c+\log\abs{\alpha_i-\alpha_j}$ when both factors are
+nonzero, and averaging over the $n(n-1)$ ordered pairs adds $\log\abs c$.
+
+(c) A permutation of the indices permutes the pairs $(i,j)$; the sums and products over all
+pairs are unchanged, and the sum defining $s(\alpha\circ\pi)_i$ is the sum defining
+$s(\alpha)_{\pi(i)}$.
+\end{proof}
+
+The library states each rule separately, with exactly the hypotheses in the proposition. The
+score:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Def.lean}
+theorem score_add_const (a : ℝ) (α : Fin n → ℝ) : score (α · + a) = score α := by
+-- ⋯
+theorem score_smul (c : ℝ) (α : Fin n → ℝ) : score (c • α) = c⁻¹ • score α := by
+-- ⋯
+theorem score_comp_perm (α : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
+    score (α ∘ σ) = score α ∘ σ := by
+\end{leanexcerpt}
+and the dilation rules for the other quantities:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Information.lean}
+theorem fisherInfo_smul (c : ℝ) (α : Fin n → ℝ) : fisherInfo (c • α) = c⁻¹ ^ 2 * fisherInfo α := by
+-- ⋯
+theorem gapDisc_smul (c : ℝ) (α : Fin n → ℝ) :
+    gapDisc (c • α) = |c| ^ (n * (n - 1)) * gapDisc α := by
+-- ⋯
+theorem entropy_smul {c : ℝ} (hc : c ≠ 0) {α : Fin n → ℝ} (hα : Function.Injective α)
+    (hn : 2 ≤ n) : entropy (c • α) = entropy α + log c := by
+-- ⋯
+theorem entropyPower_smul (hn : 2 ≤ n) (c : ℝ) (α : Fin n → ℝ) :
+    entropyPower (c • α) = c ^ 2 * entropyPower α := by
+\end{leanexcerpt}
+The translation and permutation rules are \decl{fisherInfo_add_const},
+\decl{gapDisc_add_const}, \decl{entropy_add_const}, \decl{entropyPower_add_const} and
+\decl{fisherInfo_comp_perm}, \decl{gapDisc_comp_perm}, \decl{entropy_comp_perm},
+\decl{entropyPower_comp_perm}. In \decl{entropy_smul} the logarithm is Mathlib's
+\decl{Real.log}, which is even ($\log(-c)=\log c$), so \lean{log c} is our $\log\abs c$. In
+\decl{gapDisc_smul} the exponent \lean{n * (n - 1)} is computed in $\N$, where $0-1=0$; this is
+harmless since for $n=0$ both sides are $1$.
+The reciprocal Fisher information inherits the same rules, since translation, permutation and
+dilation by $c\ne0$ preserve simplicity: $1/\Fisher$ is invariant under translation and
+permutation, and $1/\Fisher(c\alpha)=c^2/\Fisher(\alpha)$ for every $c$ (at $c=0$ both sides
+are $0$). The library does not state these separately; its proofs about
+\decl{invFisher} go through \decl{invFisher_of_injective} and the rules for \decl{fisherInfo}.
+
+\begin{departure}[label=dep:score-dilation]{Dilation by every real number}
+The paper dilates a polynomial only by a positive factor, $c*f(x)=c^nf(x/c)$ for $c>0$, and
+states the scaling laws $\Ent(c*p)=\Ent(p)+\log c$ and $\Npow(c*p)=c^2\Npow(p)$ for $c>0$ (its
+equation~(54)). The library dilates root vectors by every $c\in\R$, and polynomials through
+Mathlib's \decl{Polynomial.scaleRoots}, also defined for every $c$
+(\cref{ssec:score-invariance-poly}). Each law is stated with the weakest hypothesis under which
+it is true: none for the score, $\Fisher$ and $D$ (at $c=0$ the two sides agree); $n\ge2$ for
+$\Npow$, including $c=0$; $c\ne0$, simplicity and $n\ge2$ for $\Ent$, the only law that must
+exclude $c=0$, because $\log0$ is not $-\infty$. A negative $c$ reverses the order of the roots,
+which the permutation rules absorb.
+\end{departure}

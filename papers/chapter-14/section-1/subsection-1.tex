@@ -1,20 +1,144 @@
-\subsection{Hyperbolic polynomials and the Lax conjecture}\label{ssec:hv-hyperbolic}
+\subsection{Moving one root: the one-root pencil}\label{ssec:contraction-pencil}
 
-Let $h\in\R[x,y,t]$ be homogeneous of degree $n$ and $e=(1,0,0)$. Recall
-(\cref{def:hyperbolic}) that $h$ is hyperbolic with respect to $e$ if $h(e)\ne0$ and
-$s\mapsto h(p-se)$ has only real roots for every $p\in\R^3$; the roots are the \emph{eigenvalues}
-of $p$, a name explained by the basic example
+\paragraph{The frozen operator.} Recall from \cref{def:conv-frozen} that a polynomial $q$ of
+degree at most $N$ defines a differential operator with constant coefficients,
+\begin{equation}\label{eq:contraction-frozen}
+  T_q=\sum_{k=0}^{N}\frac{q_{N-k}}{(N)_k}\,\partial^k,\qquad (N)_k=\frac{N!}{(N-k)!},
+\end{equation}
+where $q_m$ is the coefficient of $x^m$ in $q$ and $\partial=d/dx$. It is the frozen operator of
+\paper{eq.~(64)}, written in the library's normalization (the paper writes
+$q=\sum_k(-1)^kb_kx^{N-k}$, so that $q_{N-k}=(-1)^kb_k$). Its defining property is that it
+computes the convolution with $q$ on every polynomial of degree at most $N$:
 \[
-  h(x,y,t)=\det(xI-yA-tB),\qquad A,B\ \text{real symmetric},
+  T_q\,p=p\ffc[N]q\qquad(\deg p\le N).
 \]
-for which the eigenvalues of $p=(x,y,t)$ in direction $e$ are $x-\mu_i$ where $\mu_i$ are the
-eigenvalues of the symmetric matrix $yA+tB$. In 1958 Lax \cite{Lax58} conjectured that in three
-variables this example is the only one: every hyperbolic ternary form with $h(e)=1$ has such a
-determinantal representation. The conjecture was proved by Helton and Vinnikov in 2007
-\cite{HV07}; Lewis, Parrilo, and Ramana \cite{LPR05} observed that it is equivalent to a theorem
-on determinantal representations of real plane curves that Vinnikov had proved in 1993
-\cite{Vin93}. In more than three variables the analogous statement is false.
+Two features of $T_q$ drive this chapter. It is \emph{linear}, and it is defined on all
+polynomials, including those of degree less than $N$, where it is again a convolution, one
+degree down: for $\deg u\le N-1$,
+\begin{equation}\label{eq:contraction-lower}
+  T_q\,u=u\ffc[N]q=u\ffc[N-1]\frac{q'}{N}
+\end{equation}
+(\paper{eq.~(65)}, proved in \cref{sec:conv-derivative} as \decl{conv_succ}). The polynomial
+$q'/N$ is the normalized derivative \decl{normDeriv}; it is monic of degree $N-1$ when $q$ is
+monic of degree $N$.
 
-Hyperbolic polynomials have a rich theory (G\aa rding's convexity of the hyperbolicity cone
-\cite{Gar59}, the convexity of ordered root sums \cite{BGLS01} used by \cite{GVSS26}); none of it
-is needed here beyond the definition.
+\paragraph{Degree $n+1$.} Moving one root of an input of degree $N$ leaves a cofactor of degree
+$N-1$. The paper writes $N=n$; the library follows the book-wide convention of
+\cref{sec:poly-rootvectors} and writes $N=n+1$, so that the cofactor is a root vector indexed by
+\lean{Fin n} and no truncated subtraction appears. \emph{In this subsection and the next the fixed
+degree is $n+1$}, and \eqref{eq:contraction-lower} reads $T_qu=u\ffc[n]\,q'/(n+1)$ for
+$\deg u\le n$. The theorems of \cref{ssec:contraction-thm51} and \cref{sec:contraction-score} are
+stated for an arbitrary degree $n$; their proofs apply the pencil with the degree written as
+$m+1$.
+
+\paragraph{The pencil.} Let $\alpha\in\R^{n+1}$ and fix an index $j$. Recall from
+\cref{sec:poly-rootvectors} the \emph{cofactor} of $\alpha_j$ in $P_\alpha$,
+\[
+  p_j(x)=\prod_{k\ne j}(x-\alpha_k),
+\]
+the root polynomial \lean{rootPoly (α ∘ j.succAbove)} of $\alpha$ with its $j$-th coordinate
+deleted. Now let the $j$-th root travel to a position $t\in\R$ while the others stay put:
+\[
+  f_t=(x-t)\,p_j=P_{\alpha[j\mapsto t]},
+\]
+where $\alpha[j\mapsto t]$ is $\alpha$ with its $j$-th coordinate replaced by $t$
+(\lean{Function.update α j t}; the identity is \decl{rootPoly_update}). At $t=\alpha_j$ we
+recover $f_{\alpha_j}=P_\alpha$. Since $f_t=x\,p_j-t\,p_j$ and $T_q$ is linear,
+\[
+  T_qf_t=T_q(x\,p_j)-t\,T_qp_j .
+\]
+The output polynomial is an \emph{affine} function of the position of the moving root.
+
+\begin{definition}[The one-root pencil; \paper{eq.~(66)}]\label{def:contraction-pencil}
+Let $q$ be a polynomial, $\alpha\in K^{n+1}$ and $j$ an index. The \term{one-root pencil} of
+$(q,\alpha,j)$ is the family $r_t=a_j-t\,b_j$, $t\in K$, with
+\[
+  a_j=T_q(x\,p_j)=(x\,p_j)\ffc[n+1]q,\qquad b_j=T_q\,p_j=p_j\ffc[n+1]q .
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Frozen.lean}
+noncomputable def pencilConst (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) : K[X] :=
+  (X * rootPoly (α ∘ j.succAbove)) ⊞[n + 1] q
+-- ⋯
+noncomputable def pencilSlope (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) : K[X] :=
+  rootPoly (α ∘ j.succAbove) ⊞[n + 1] q
+\end{leanexcerpt}
+
+The coefficient field $K$ is arbitrary here (a section variable of the file: any field of
+characteristic zero); only the positivity statements below need $K=\R$. The two basic facts
+about the pencil are its defining property and the degree-lowering identity for the slope.
+
+\begin{lemma}[\paper{eqs.~(65)--(66)}]\label{lem:contraction-pencil}
+For every $t$,
+\[
+  P_{\alpha[j\mapsto t]}\ffc[n+1]q=a_j-t\,b_j,\qquad\text{in particular}\qquad
+  P_\alpha\ffc[n+1]q=a_j-\alpha_j\,b_j,
+\]
+and $b_j=p_j\ffc[n]\,q'/(n+1)$. If $q$ is monic of degree $n+1$, then $a_j$ is monic of degree
+$n+1$ and $b_j$ is monic of degree $n$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Frozen.lean}
+variable (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1))
+-- ⋯
+theorem conv_rootPoly_update (t : K) :
+    rootPoly (Function.update α j t) ⊞[n + 1] q = pencilConst q α j - t • pencilSlope q α j := by
+-- ⋯
+theorem pencilSlope_eq_conv_normDeriv :
+    pencilSlope q α j = rootPoly (α ∘ j.succAbove) ⊞[n] normDeriv (n + 1) q :=
+\end{leanexcerpt}
+
+\begin{proof}
+The first identity is $f_t=x\,p_j-t\,p_j$ and the linearity of $p\mapsto p\ffc[n+1]q$
+(\cref{def:conv}: the coefficient formula is linear in each argument); the Lean proof is
+\decl{rootPoly_update} followed by \decl{conv_sub_left} and \decl{conv_smul_left}. The second is
+the first at $t=\alpha_j$ (\decl{conv_rootPoly_eq_pencil}). The formula for $b_j$ is
+\eqref{eq:contraction-lower} with $u=p_j$, which has degree $n$. For the degrees: $x\,p_j$ is
+monic of degree $n+1$ and the convolution of two monic polynomials of degree $n+1$ is monic of
+degree $n+1$ (\decl{conv_monic}); likewise $p_j$ and $q'/(n+1)$ are monic of degree $n$
+(\decl{monic_normDeriv}), so $b_j$ is monic of degree $n$ (\decl{monic_pencilSlope},
+\decl{natDegree_pencilSlope}, \decl{monic_pencilConst}, \decl{natDegree_pencilConst}).
+\end{proof}
+
+So moving the $j$-th root sweeps the output along the line through $P_\alpha\ffc q$ in the
+direction $-b_j$, and the direction $b_j$ is itself a convolution of lower degree. Two examples
+will accompany us through the chapter.
+
+\begin{example}[Degree two]\label{ex:contraction-deg2}
+Take $n+1=2$ and write the fixed factor as $q=(x-\mean\beta)^2-c^2$ with $c\ge0$, that is
+$\beta=(\mean\beta-c,\mean\beta+c)$. It is a point mass exactly when $c=0$. By
+\eqref{eq:contraction-frozen}, with $(2)_1=(2)_2=2$,
+\[
+  T_q=I-\mean\beta\,\partial+\tfrac12(\mean\beta^2-c^2)\,\partial^2 .
+\]
+Move the first root of $\alpha=(\alpha_1,\alpha_2)$, so $j=1$ and $p_1=x-\alpha_2$. Then
+\[
+  b_1=T_q(x-\alpha_2)=x-\alpha_2-\mean\beta,\qquad
+  a_1=T_q(x^2-\alpha_2x)=x^2-(\alpha_2+2\mean\beta)\,x+\mean\beta(\alpha_2+\mean\beta)-c^2 .
+\]
+As \cref{lem:contraction-pencil} predicts, $b_1=(x-\alpha_2)\ffc[1](x-\mean\beta)$ (in degree
+one, convolution adds the roots), and
+$a_1-\alpha_1b_1=x^2-(\alpha_1+\alpha_2+2\mean\beta)x+(\alpha_1+\mean\beta)(\alpha_2+\mean\beta)-c^2$.
+Writing $\mu=\frac{\alpha_1+\alpha_2}2+\mean\beta$ and $\delta=\frac{\alpha_2-\alpha_1}2$ this is
+$(x-\mu)^2-(\delta^2+c^2)$: the output has mean $\mean\alpha+\mean\beta$ and variance
+$\delta^2+c^2=\Var(\alpha)+\Var(\beta)$, as it must (\cref{thm:conv-moments}). Its roots are
+$\mu\mp R$ with $R=\sqrt{\delta^2+c^2}$.
+\end{example}
+
+\begin{example}[A cubic]\label{ex:contraction-cubic}
+Take $n+1=3$, $\alpha=(-3,0,3)$, so $P_\alpha=x^3-9x$, and $q=x^2(x-4)=P_\beta$ with
+$\beta=(0,0,4)$; this $q$ has a double root but is not a point mass. Here $q_3=1$, $q_2=-4$ and
+$q_1=q_0=0$, so $T_q=I-\frac43\partial$. Move the middle root, $j=2$: $p_2=x^2-9$ and
+\[
+  b_2=T_q(x^2-9)=x^2-\tfrac83x-9,\qquad
+  a_2=T_q(x^3-9x)=x^3-4x^2-9x+12 .
+\]
+Since $\alpha_2=0$, the member of the pencil at $t=\alpha_2$ is $a_2$ itself, and indeed
+$P_\alpha\ffc[3]q=x^3-4x^2-9x+12=(x-1)(x^2-3x-12)$. Its roots are
+$\gamma=\bigl(\frac{3-\sqrt{57}}2,1,\frac{3+\sqrt{57}}2\bigr)\approx(-2.275,\,1,\,5.275)$. The
+formula $b_2=p_2\ffc[2]\,q'/3=(x^2-9)\ffc[2](x^2-\frac83x)$ is confirmed by the coefficient
+formula: the roots of the output add up to $0+\frac83$, and its constant term is
+$u_0w_2+u_2w_0+\frac12u_1w_1=-9+0+\frac12\cdot0\cdot(-\frac83)=-9$ for $u=x^2-9$ and
+$w=x^2-\frac83x$.
+\end{example}

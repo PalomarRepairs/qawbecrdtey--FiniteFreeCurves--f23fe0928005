@@ -1,0 +1,91 @@
+\subsection{The linearization at the Hermite point}\label{ssec:outlook-linearization}
+
+The directions in which a normalized configuration can move away from $h$ are those that keep both
+constraints to first order (\paper{eq.~(120)}):
+\[
+  T_h\mathcal M_n=\{u\in\R^n:\ \ip u\one=0,\ \ip uh=0\}.
+\]
+The first two Hermite modes at $\tau=1$ are $v^{(1)}=-\one$ and $v^{(2)}=-h$
+(\cref{ssec:outlook-modes}), and the modes are orthogonal, so $T_h\mathcal M_n$ is spanned by
+$v^{(3)},\dots,v^{(n)}$: each of these is centered and orthogonal to $h$
+(\decl{sum_hermiteMode}, \decl{sum_hermiteMode_mul_sortedRoots_heatPoly}), and they are $n-2$
+independent vectors in a space of dimension $n-2$. These are the \emph{shape} directions; for
+$n=2$ there are none, and $\mathcal M_2=\{(-1,1)\}$ is a point.
+
+Write $E_n=E_{n;1,1}$ for the coupling operator at the pair $(h,h)$.
+
+\begin{proposition}[Linearized normalized self-convolution; \paper{Proposition~B.1}]\label{prop:outlook-linear}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item $T_n$ is differentiable at $h$ with $DT_n(h)=\sqrt2\,E_n$.
+  \item $DT_n(h)\,v^{(m)}=2^{(2-m)/2}\,v^{(m)}$ for $m\ge2$. In particular $DT_n(h)\,h=h$, and on
+    $T_h\mathcal M_n$ the eigenvalues are $2^{-1/2},2^{-2/2},\dots,2^{-(n-2)/2}$
+    (\paper{eq.~(121)}).
+  \item $\norm{DT_n(h)u}\le2^{-1/2}\norm u$ for $u\in T_h\mathcal M_n$.
+  \item For $n\ge3$ the bound is attained, at the third mode: $2^{-1/2}$ is the Euclidean operator
+    norm of $DT_n(h)$ on $T_h\mathcal M_n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Convergence.lean}
+noncomputable def selfConvDeriv (n : ℕ) : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
+  Real.sqrt 2 • hermiteCoupling n 1 1
+-- ⋯
+theorem hasFDerivAt_selfConvMap (n : ℕ) :
+    HasFDerivAt (selfConvMap (n := n)) (selfConvDeriv n) (sortedRoots n (heatPoly n 1)) :=
+-- ⋯
+theorem selfConvDeriv_hermiteMode (hm : 2 ≤ m) (n : ℕ) :
+    selfConvDeriv n (hermiteMode n m 1) = (Real.sqrt 2)⁻¹ ^ (m - 2) • hermiteMode n m 1 :=
+-- ⋯
+theorem isGreatest_euclidNorm_selfConvDeriv (hn : 3 ≤ n) :
+    IsGreatest {c : ℝ | ∃ u : Fin n → ℝ, u ≠ 0 ∧ ∑ i, u i = 0 ∧
+        ∑ i, u i * sortedRoots n (heatPoly n 1) i = 0 ∧
+        c = euclidNorm (selfConvDeriv n u) / euclidNorm u} (Real.sqrt 2)⁻¹ :=
+\end{leanexcerpt}
+
+The last statement expresses ``operator norm on $T_h\mathcal M_n$'' directly: $2^{-1/2}$ is the
+largest value of the ratio $\norm{DT_n(h)u}/\norm u$ over nonzero $u$ in the tangent space.
+
+\begin{proof}
+(i) The map $r\mapsto(r,r)$ has derivative $u\mapsto u\oplus u$, and the root map is differentiable
+at $(h,h)$ with derivative $J(h,h)$, because $H_{n,1}\ffc H_{n,1}=H_{n,2}$ has simple roots
+(\decl{hasFDerivAt_rootMap}). By the chain rule, $DT_n(h)u=2^{-1/2}J(h,h)(u\oplus u)$. The two
+inputs are the same, and $\Omega$ is symmetric, so they contribute the same partial derivative:
+$J(h,h)(u\oplus u)=2\,J(h,h)(u\oplus0)=2E_nu$ (\decl{jacobian_diag}). Hence
+$DT_n(h)=2^{-1/2}\cdot2\,E_n=\sqrt2\,E_n$ (\decl{hasFDerivAt_selfConvMap}).
+
+(ii) By \cref{thm:outlook-eigen} at $\tau=\sigma=1$, $E_nv^{(m)}=2^{-(m-1)/2}v^{(m)}$, so
+$DT_n(h)v^{(m)}=\sqrt2\cdot2^{-(m-1)/2}v^{(m)}=2^{(2-m)/2}v^{(m)}$. For $m=2$ the multiplier is $1$
+and $v^{(2)}=-h$ (\decl{selfConvDeriv_sortedRoots_heatPoly}).
+
+(iii) A vector of $T_h\mathcal M_n$ is orthogonal to the first two modes, so by
+\cref{thm:outlook-coupling}(v) with $j=2$ and $\mu^2=\frac12$,
+$\norm{E_nu}^2\le\frac14\norm u^2$ (\decl{sum_sq_hermiteCoupling_le_sq}). Hence
+$\norm{DT_n(h)u}^2=2\norm{E_nu}^2\le\frac12\norm u^2$ (\decl{euclidNorm_selfConvDeriv_le}).
+
+(iv) For $n\ge3$ the third mode $v^{(3)}$ is nonzero and lies in $T_h\mathcal M_n$, and by (ii)
+$\norm{DT_n(h)v^{(3)}}=2^{-1/2}\norm{v^{(3)}}$.
+\end{proof}
+
+\begin{remark}\label{rem:outlook-multipliers}
+The two constraints defining $\mathcal M_n$ remove exactly the two modes on which $DT_n(h)$ does
+not contract. On the translation mode $v^{(1)}=-\one$ the multiplier is $\sqrt2\cdot1=\sqrt2>1$:
+self-convolution doubles the mean and the dilation only divides it by $\sqrt2$
+(\decl{sum_selfConvMap}), which is why $\mathcal M_n$ fixes the mean at $0$. On the radial mode $h$
+the multiplier is $1$: dilating $r$ dilates $T_n(r)$ by the same factor, which is why $\mathcal M_n$
+fixes the variance. The largest multiplier on shapes, $2^{-1/2}$, belongs to the third mode, the
+direction of the third cumulant.
+\end{remark}
+
+At the fixed point the derivative of the $k$-th iterate is $DT_n(h)^k$, whose multiplier on the
+mode $v^{(m)}$, $m\ge2$, is $2^{-k(m-2)/2}=\exp(k\Lambda_{m-2})$ with
+\[
+  \Lambda_j=-\frac j2\log2,\qquad1\le j\le n-2 ,
+\]
+the Lyapunov exponents of $T_n$ at $h$ on $T_h\mathcal M_n$. The library states the iterate in this
+exponential form:
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Convergence.lean}
+theorem iterate_selfConvDeriv_hermiteMode (hm : 2 ≤ m) (n : ℕ) (k : ℕ) :
+    (selfConvDeriv n)^[k] (hermiteMode n m 1) =
+      Real.exp (k * (-(((m : ℝ) - 2) / 2) * Real.log 2)) • hermiteMode n m 1 :=
+\end{leanexcerpt}

@@ -1,0 +1,72 @@
+\subsection{Points of a finitely generated algebra}\label{ssec:ff-curve-points-of-algebras}
+
+\begin{background}{Jacobson rings}
+Recall Zariski's lemma (\cref{ssec:ff-rr-place-degree}): a field finitely generated as an algebra
+over a field $k$ is a finite extension of $k$ (\decl{finite_of_finite_type_of_isJacobsonRing}).
+Its most important consequence: a finitely generated $k$-algebra is a \term{Jacobson ring}, in
+which every prime ideal is the intersection of the maximal ideals containing it
+\cite[Chapter~4]{Eis95} (\decl{isJacobsonRing_of_finiteType}).
+\end{background}
+
+Let $k$ be algebraically closed and $A$ a finitely generated $k$-algebra. A \emph{$k$-point} of
+$A$ is a $k$-algebra homomorphism $\varphi\colon A\to k$; for $A=k[x_1,\dots,x_n]/I$ it is
+evaluation at a point $a\in k^n$ where all of $I$ vanishes. Its kernel is a maximal ideal, since
+$\varphi$ is onto a field, that is, a closed point of $\Spec A$ (\cref{ssec:ff-curve-integral}).
+The Nullstellensatz says that there are no other closed points and that, in a reduced algebra, a
+function is determined by its values at them.
+
+\begin{theorem}[The Nullstellensatz for finitely generated algebras]\label{thm:ff-nullstellensatz}
+Let $k$ be algebraically closed and $A$ a finitely generated $k$-algebra.
+\begin{enumerate}[label=(\roman*)]
+  \item \textup{(Weak form.)} Every maximal ideal of $A$ is the kernel of a $k$-point.
+  \item \textup{(Functions are determined by their values.)} If $A$ is reduced, an ideal
+    contained in the kernel of every $k$-point is zero.
+  \item \textup{(Closed points.)} The closed points of $\Spec A$ are exactly the kernels of the
+    $k$-points.
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Nullstellensatz.lean}
+variable (k : Type*) {A : Type*} [Field k] [IsAlgClosed k] [CommRing A] [Algebra k A]
+  [Algebra.FiniteType k A]
+-- ⋯
+theorem exists_algHom_ker_eq_of_isMaximal (m : Ideal A) [m.IsMaximal] :
+    ∃ φ : A →ₐ[k] k, RingHom.ker φ = m := by
+-- ⋯
+theorem eq_bot_of_forall_le_ker [IsReduced A] (I : Ideal A)
+    (h : ∀ φ : A →ₐ[k] k, I ≤ RingHom.ker φ) : I = ⊥ := by
+\end{leanexcerpt}
+
+The two theorems live in the namespace \lean{Ideal}
+(\decl{Ideal.exists_algHom_ker_eq_of_isMaximal}, \decl{Ideal.eq_bot_of_forall_le_ker}); the third
+form is \decl{PrimeSpectrum.exists_algHom_ker_eq_of_isClosed_singleton}.
+
+\begin{proof}
+(i) The quotient $A/\mathfrak m$ is a field, finitely generated as a $k$-algebra, hence finite over
+$k$ by Zariski's lemma; a finite extension of an algebraically closed field is the field itself
+(\decl{IsAlgClosed.algebraMap_bijective_of_isIntegral}). So $k\to A/\mathfrak m$ is an
+isomorphism, and $A\to A/\mathfrak m\cong k$ is a $k$-point with kernel $\mathfrak m$.
+
+(ii) In a Jacobson ring the nilradical, being the intersection of all primes, is the intersection
+of all maximal ideals. By (i) every maximal ideal is the kernel of a $k$-point, so an ideal $I$
+contained in all these kernels lies in the nilradical, which is $0$ when $A$ is reduced.
+
+(iii) A point of $\Spec A$ is closed exactly when it is a maximal ideal; apply (i).
+\end{proof}
+
+\begin{example}\label{ex:ff-curve-nullstellensatz}
+Both hypotheses matter. Over $\R$, the maximal ideal $(x^2+1)$ of $\R[x]$ is not the kernel of an
+$\R$-point, since $\R[x]/(x^2+1)\cong\C\ne\R$: (i) fails for a field that is not algebraically
+closed. And in $A=k[x]/(x^2)$ the only $k$-point sends $x$ to $0$, so the nonzero ideal $(x)$ lies
+in the kernel of every $k$-point: (ii) fails for a ring that is not reduced. On the elliptic curve
+$A=k[x,y]/(y^2-x^3-ax-b)$, (i) says that every maximal ideal is $(x-\alpha,y-\beta)$ for a point
+$(\alpha,\beta)\in k^2$ of the curve, and (ii) says that a function vanishing at every point of the
+curve is zero.
+\end{example}
+
+Form (ii) is the one used most: in \cref{ssec:ff-curve-products} it proves that tensor products
+of domains are domains, and in \cref{sec:ff-curve-charts} it proves that the
+K\"ahler differentials of a smooth affine curve are not torsion. Form (iii), together with its
+counterpart for schemes in Mathlib (\decl{AlgebraicGeometry.pointEquivClosedPoint}: the closed
+points of a $k$-scheme locally of finite type are its $k$-points), is how closed points become
+tuples of places in \cref{sec:ff-curve-powers}.

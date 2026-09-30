@@ -1,0 +1,97 @@
+\subsection{The theorem}\label{ssec:curve-hv-thm}
+
+In 1958 Lax conjectured that every hyperbolic form in three variables is, after normalization, the
+determinant of a symmetric pencil \cite{Lax58}. Helton and Vinnikov proved a representation
+theorem for real plane curves \cite{HV07}, building on Vinnikov's theory of self-adjoint
+determinantal representations \cite{Vin93}, and Lewis, Parrilo and Ramana observed that it is
+equivalent to Lax's conjecture \cite{LPR05}. The paper uses the statement in the following form.
+
+\begin{theorem}[Helton--Vinnikov; Lax conjecture in three variables]\label{thm:hv}
+Let $h$ be a monic ternary form of degree $n$ that is hyperbolic in the $x$-direction. Then there
+are real symmetric $n\times n$ matrices $A,B$ with
+\[
+  h(x,y,t)=\det(xI-yA-tB).
+\]
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/Statement.lean}
+theorem heltonVinnikov {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
+    (hhyp : ∀ y t, RealRooted (h y t)) :
+    ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B h := by
+\end{leanexcerpt}
+
+The declaration lives in the namespace \lean{FiniteFree} of the main library, although its file
+belongs to the Helton--Vinnikov library, because it is the interface through which the main
+library uses the theorem (\cref{sec:lean-layout}). Together with
+\cref{prop:curve-pencil-hyperbolic} it characterizes hyperbolicity: a monic ternary form of
+degree $n$ is hyperbolic in the $x$-direction if and only if it is the determinant of a real
+symmetric pencil $xI-yA-tB$. Three features of the statement matter below.
+\begin{itemize}
+  \item \emph{No smoothness is assumed.} The curve may have singular points, and may even be a
+    union of lines. This is essential: the curves the paper cares most about, those of the split
+    locus (\cref{thm:split}), are unions of lines, and Theorem~1.1 must apply to them.
+  \item \emph{Nothing is said about uniqueness.} If $(A,B)$ represents $h$, so does
+    $(Q^{\mathsf T}AQ,Q^{\mathsf T}BQ)$ for every orthogonal $Q$, and for curves of higher degree
+    there are in general inequivalent representations as well \cite{Vin93}. Theorem~1.1 is therefore stated for \emph{every}
+    representation, and its left-hand side does not depend on the choice.
+  \item \emph{The matrices are real symmetric}, not only Hermitian. The Hermitian statement is
+    weaker (\cref{ssec:curve-hv-herm}).
+\end{itemize}
+
+\begin{example}[Degree two]\label{ex:curve-hv-two}
+For $n=1$ the theorem is trivial: $h=x-ay-bt$ is $\det(x-ya-tb)$. For $n=2$ it can be proved by
+hand. Complete the square: $h=(x-\ell)^2-Q$ with $\ell=ay+bt$ a linear form and $Q$ a quadratic
+form in $(y,t)$. The fiber has real roots $\ell\pm\sqrt Q$ for all $(y,t)$ exactly when $Q\ge0$,
+and a positive semidefinite binary quadratic form is a sum of two squares of linear forms,
+$Q=(py+qt)^2+(ry+st)^2$ (write its Gram matrix as $LL^{\mathsf T}$). Then
+\[
+  A=\begin{pmatrix}a+p&r\\r&a-p\end{pmatrix},\qquad
+  B=\begin{pmatrix}b+q&s\\s&b-q\end{pmatrix}
+\]
+represent $h$: the matrix $yA+tB$ is $\ell I$ plus a traceless symmetric matrix with determinant
+$-(py+qt)^2-(ry+st)^2$, so $\det(xI-yA-tB)=(x-\ell)^2-Q$.
+\end{example}
+
+\paragraph{How the library proves it.}
+The proof of Helton and Vinnikov \cite{HV07} rests on Vinnikov's theory of determinantal
+representations of real plane curves \cite{Vin93}, which works with theta functions on the
+Jacobian of the complexified curve. The library follows instead Hanselka's algebraic proof
+\cite{Han17}, which derives the theorem from a statement about polynomials with coefficients in
+$\R[y]$. The proof of \decl{FiniteFree.heltonVinnikov} is short given its three inputs:
+\begin{enumerate}
+  \item \emph{Dehomogenize} at $t=1$: $f(y,x)=h(x,y,1)$ is a monic polynomial of degree $n$ in $x$
+    with coefficients in $\R[y]$, the coefficient of $x^m$ having degree at most $n-m$, and every
+    specialization $f(y_0,\cdot)$, $y_0\in\R$, is real-rooted
+    (\decl{HeltonVinnikov.exists_bivariate}).
+  \item \emph{Hanselka's theorem} \cite[Theorem~1]{Han17}: such an $f$ is $\det(xI-M)$ for a
+    symmetric matrix $M$ with entries in $\R[y]$ (\decl{HeltonVinnikov.hanselka}). The degree
+    bounds on the two top coefficients force the entries of $M$ to be of degree at most one
+    \cite[Corollary~6.2]{Han17} (\decl{HeltonVinnikov.natDegree_le_one_of_isSymm}), so
+    $M=B'+yA$ with $A,B'$ real symmetric (\decl{Matrix.exists_isSymm_map_C_add_X_smul}), and
+    $h(x,y,1)=\det(xI-yA-B')$.
+  \item \emph{Rehomogenize}: for $t\ne0$,
+    $h(x,y,t)=t^nh(x/t,y/t,1)=\det(xI-yA-tB')$ by homogeneity; at $t=0$ both sides are polynomials
+    in $t$ that agree for all $t\ne0$, hence also at $t=0$
+    (\decl{HeltonVinnikov.represents_of_forall_charpoly}).
+\end{enumerate}
+The depth is all in step 2. Hanselka's proof of his Theorem~1 builds the matrix $M$ from a trace
+form on the coordinate ring of the curve $f=0$ over $\R[y]$, and at one point it needs that the
+ideal class group of a smooth affine curve over $\C$ is a divisible group
+\cite[Theorem~4.1]{Han17} (divisibility by two is the case used). The library proves this too, in
+the form ``the degree-zero Picard group of a function field of one variable over an
+algebraically closed field of characteristic zero is divisible''
+(\decl{FunctionField.isPicZeroDivisible}), with a theory of function fields, divisors and the
+Riemann--Roch theorem developed for the purpose. Part~VII tells the whole story.
+
+\begin{departure}[label=dep:curve-hv-statement]{The form of the Helton--Vinnikov theorem}
+In the literature the theorem is stated for a form hyperbolic in an arbitrary direction $e$ with
+$h(e)>0$, and its conclusion is $h=\det(xA_0+yA_1+tA_2)$ with real symmetric $A_i$ and
+$e_0A_0+e_1A_1+e_2A_2$ positive definite \cite{HV07,LPR05,Han17}. The library states only the
+normalized case that the paper uses, $e=(1,0,0)$, $h(e)=1$ and $A_0=I$, to which the general
+case reduces by a linear change of coordinates; the form is a family of fibers
+(\cref{dep:curve-families}) and the conclusion is \decl{Represents}. The paper cites
+\cite{HV07,LPR05} for the theorem; the library proves it by Hanselka's route \cite{Han17}, over
+$\R$, dehomogenizing at $t=1$ where Hanselka sets the other variable to $1$, and treating the one
+point that scaling does not reach from the line $t=1$, the direction $(y,t)=(1,0)$, by the
+polynomial identity in $t$ described in step 3.
+\end{departure}

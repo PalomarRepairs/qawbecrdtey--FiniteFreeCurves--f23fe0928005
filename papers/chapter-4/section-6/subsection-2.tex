@@ -1,0 +1,54 @@
+\subsection{The coefficients depend analytically on the roots}\label{ssec:conv-smooth}
+
+The root map $\Omega(\alpha,\beta)=\lambda(P_\alpha\ffc P_\beta)$ of \cref{ch:rootmap} is
+differentiated throughout the book. The smooth-roots theorem of \cref{ch:poly}
+(\cref{thm:poly-smooth-roots}) says that near a parameter where the polynomial is simple-rooted,
+the sorted roots of a family of polynomials of constant degree are as smooth as its
+coefficients. For the family $(\alpha,\beta)\mapsto P_\alpha\ffc P_\beta$ the degree is always $n$
+(\decl{natDegree_rootPoly_conv}), and the hypothesis on the coefficients is supplied here: each
+coefficient is a polynomial in the $2n$ real variables $\alpha_i,\beta_j$, hence an analytic
+function.
+
+\begin{proposition}[Analytic coefficients]\label{prop:conv-smooth}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For every $m$, the coefficient $(P_\alpha)_m$ is an analytic function of $\alpha\in\R^n$.
+\item Let $E$ be a real normed space and $P,Q\colon E\to\R[x]$ families of polynomials whose
+  coefficients are $C^k$ functions on $E$ (for some $k\in\N\cup\{\infty,\omega\}$). Then every
+  coefficient of $P(y)\ffc Q(y)$ is a $C^k$ function of $y\in E$.
+\item Every coefficient of $P_\alpha\ffc P_\beta$ is an analytic function of
+  $(\alpha,\beta)\in\R^n\times\R^n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Smooth.lean}
+theorem contDiff_coeff_conv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {k : ℕ∞ω}
+    {P Q : E → ℝ[X]} (hP : ∀ m, ContDiff ℝ k fun y ↦ (P y).coeff m)
+    (hQ : ∀ m, ContDiff ℝ k fun y ↦ (Q y).coeff m) (m : ℕ) :
+    ContDiff ℝ k fun y ↦ (P y ⊞[n] Q y).coeff m := by
+-- ⋯
+theorem contDiff_coeff_rootPoly_conv (m : ℕ) :
+    ContDiff ℝ ω
+      (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ (rootPoly w.1 ⊞[n] rootPoly w.2).coeff m) :=
+\end{leanexcerpt}
+
+\noindent Mathlib's \lean{ContDiff ℝ k f} says that $f$ is $k$ times continuously differentiable;
+the smoothness index $k$ ranges over $\N\cup\{\infty\}$ together with a top element $\omega$, and
+\lean{ContDiff ℝ ω f} means that $f$ is analytic (\cref{sec:lean-objects}).
+
+\begin{proof}
+(a) By induction on $n$, using $P_\alpha=(x-\alpha_1)P_{\alpha'}$: each coefficient of $P_\alpha$ is
+a coefficient of $P_{\alpha'}$ minus $\alpha_1$ times another, and sums and products of analytic
+functions are analytic (\decl{contDiff_coeff_rootPoly}). (b) By the coefficient formula, each
+coefficient of $P(y)\ffc Q(y)$ is a finite sum of constants times products of a coefficient of
+$P(y)$ and one of $Q(y)$. (c) is (b) with $E=\R^n\times\R^n$, $P(\alpha,\beta)=P_\alpha$ and
+$Q(\alpha,\beta)=P_\beta$, whose coefficients are analytic by (a).
+\end{proof}
+
+Part (b) is stated for arbitrary families because \cref{ch:tangent} applies it to families that
+are not root polynomials: near a collision, the inputs are products of a fixed polynomial with a
+moving factor. Part (c) is what the root map needs. Combined with a consequence of Fujie's
+theorem (\cref{ssec:conv-external}), that the output is simple-rooted as soon as one input is,
+it makes the output roots analytic functions of $(\alpha,\beta)$ near every such pair, so the
+Jacobian $J=D\Omega$ exists there \emph{even if the other input has repeated roots}
+(\cref{thm:rootmap-smooth}); the paper points this out after its Lemma~2.1.

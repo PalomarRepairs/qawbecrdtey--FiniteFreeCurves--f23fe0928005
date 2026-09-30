@@ -1,0 +1,59 @@
+\section{The model case and the plan}\label{sec:hv-plan}
+
+This section explains the idea of Hanselka's proof of \cref{thm:hv-hanselka} and the order in
+which the next six chapters carry it out. The idea is best seen when the coefficients of $f$ are
+constants; over $\R[x]$ two obstructions appear, and the proof is the removal of both. The first
+obstruction is removed by a clever choice of bilinear form, the second by a theorem on forms over
+$\R[x]$, and the choice of form depends on a fact about class groups of algebraic curves --- the
+one ingredient that needs the geometry of Chapters~\ref{ch:ff-rr}--\ref{ch:ff-divisible}.
+
+\input{chapter-18/section-6/subsection-1}
+\input{chapter-18/section-6/subsection-2}
+\input{chapter-18/section-6/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item The Helton--Vinnikov theorem (\cref{thm:hv}, \decl{heltonVinnikov}) is proved from
+    Hanselka's theorem (\cref{thm:hv-hanselka}, \decl{hanselka}) in
+    \file{HeltonVinnikov/Statement.lean}, with no smoothness hypothesis on the curve and for the
+    normalized direction $e=(1,0,0)$ that the paper uses.
+  \item Dehomogenization at $t=1$ (\cref{prop:hv-reduction-dehom}, \decl{exists_bivariate}) and
+    rehomogenization by scaling and density (\cref{thm:hv-reduction-rehom},
+    \decl{representsOver_of_forall_charpoly}) are in \file{HeltonVinnikov/Reduction.lean}; the
+    point $(1,0)$ is the one place where scaling does not suffice.
+  \item Real-rooted families (\cref{def:hv-family}, \decl{RealRootedFamily}) and the easy
+    direction of Hanselka's theorem (\decl{realRootedFamily_charpoly}) are in
+    \file{HeltonVinnikov/Bivariate.lean}.
+  \item The degree argument (\cref{thm:hv-degree}, \decl{natDegree_le_one_of_isSymm}) is proved
+    in \file{HeltonVinnikov/Degree.lean} through the Frobenius identity
+    $\sum_{i,j}S_{ij}^2=c_{n-1}^2-2c_{n-2}$ and the fact that squares of real polynomials cannot
+    cancel; the passage from linear entries to a pencil is
+    \decl{Matrix.exists_isSymm_map_C_add_X_smul}.
+  \item The reduction to irreducible $f$ (\cref{thm:hv-irreducible},
+    \decl{reduction_to_irreducible}) is in \file{HeltonVinnikov/Irreducible.lean}, by block sums
+    (\decl{Matrix.exists_isSymm_charpoly_eq_mul}) and Gauss's lemma.
+  \item For irreducible $f$, Hanselka's proof finds $c$, a sum of squares, and a fractional ideal
+    $I$ with $cI^2=\Delta$, and takes the matrix of multiplication by $\bar t$ in an orthonormal
+    basis of $I$ for the form $\Tr(abc)$. The linear algebra is \cref{ch:hv-trace}; the absence
+    of real ramification is \cref{ch:hv-laurent}; the factorization of $\Delta$ and the assembly
+    are \cref{ch:hv-assembly}; the divisibility of the class group behind the factorization is
+    \cref{ch:ff-rr,ch:ff-curve,ch:ff-divisible}.
+  \item The Hermitian theorem (\cref{thm:hv-herm}) shares everything except the factorization
+    of $\Delta$, which in the Hermitian case follows from unique factorization of ideals and
+    needs no class group.
+\end{itemize}
+
+\begin{exercise}\label{ex:hv-reduction-exercise-degree}
+Let $M$ be a real symmetric $3\times3$ matrix with entries in $\R[x]$ and $\det(tI-M)=t^3-3(x^2+1)t$.
+Without computing $M$, show that every entry of $M$ has degree at most $1$ and that
+$\sum_{i,j}M_{ij}^2=6(x^2+1)$. (Use \cref{thm:hv-reduction-frobenius}.)
+\end{exercise}
+
+\begin{exercise}\label{ex:hv-reduction-exercise-model}
+Carry out the model case of \cref{ssec:hv-reduction-model} for $f=t^2-t$. Show that the trace form
+of $\R[t]/(f)$ has Gram matrix $\bigl(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\bigr)$ in the
+basis $1,\bar t$, find an orthonormal basis, and check that the matrix of multiplication by $\bar t$
+in it is symmetric with characteristic polynomial $t^2-t$.
+\end{exercise}

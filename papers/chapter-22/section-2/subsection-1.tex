@@ -1,0 +1,78 @@
+\subsection{The order of a function at a place}\label{ssec:ff-rr-ord}
+
+\begin{background}{Valuations written multiplicatively}
+  Mathlib writes valuations multiplicatively. The value group is $\Z$ written as powers
+  $\exp(n)$, $n\in\Z$, with $\exp(a)\exp(b)=\exp(a+b)$, and a zero element added below all of
+  them; this ordered monoid $\Gamma_0$ is written \lean{ℤᵐ⁰} in Lean. A \term{valuation} $v\colon K\to\Gamma_0$ on a
+  field satisfies $v(0)=0$, $v(1)=1$, $v(xy)=v(x)v(y)$ and $v(x+y)\le\max(v(x),v(y))$; its
+  \term{valuation ring} is $\{x: v(x)\le1\}$. For a nonzero prime $\mathfrak p$ of a Dedekind
+  domain $R$, the $\mathfrak p$-adic valuation sends $x\neq0$ to $\exp(-n)$, where $n$ is the
+  exponent of $\mathfrak p$ in the factorization of the fractional ideal $(x)$; so elements of
+  $\mathfrak p$ are \emph{small}. \lean{WithZero.log} turns a nonzero value back into an integer.
+\end{background}
+
+In a discrete valuation ring $\mathcal O$ with uniformizer $\pi$, every nonzero $x$ of the fraction
+field is uniquely $u\pi^n$ with $u$ a unit; the exponent $n$ is the order of vanishing of $x$.
+Mathlib defines it without choosing $\pi$: for $x\in\mathcal O$, \decl{Ring.ord} is the length of
+the $\mathcal O$-module $\mathcal O/(x)$ --- for $x=u\pi^n$ this is $n$, the chain
+$\mathcal O\supsetneq(\pi)\supsetneq\dots\supsetneq(\pi^n)$ being a composition series --- and
+\decl{Ring.ordFrac} extends it multiplicatively to the fraction field, with values in
+$\Gamma_0$. The library reads that value as an integer.
+
+\begin{definition}[Order]\label{def:ff-rr-ord}
+  The \term{order} of $x\in F$ at a place $p$ is $\ord_p(x)=n$ if $x=u\pi^n$ with
+  $u\in\mathcal O_p^\times$ and $\pi$ a uniformizer of $\mathcal O_p$, and $\ord_p(0)=0$. If
+  $\ord_p(x)=n>0$, $x$ has a \term{zero} of order $n$ at $p$; if $\ord_p(x)=-n<0$, a \term{pole}
+  of order $n$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Place.lean}
+noncomputable def ord (p : Place k F) (x : F) : ℤ :=
+  Ring.ordFracInt (↥p.asValuationSubring) x
+\end{leanexcerpt}
+The general \decl{Ring.ordFracInt} is defined for any discrete valuation ring $R$ with fraction
+field $K$ as the integer logarithm of \lean{Ring.ordFrac R x}; \decl{FunctionField.Place.ord}
+specializes it to $\mathcal O_p$, which is a DVR by the instance of \cref{prop:ff-rr-two-charts}.
+
+\begin{proposition}[Arithmetic of the order]\label{prop:ff-rr-ord}
+  Let $p$ be a place and $x,y\in F$.
+  \begin{enumerate}
+    \item If $x,y\neq0$ then $\ord_p(xy)=\ord_p(x)+\ord_p(y)$; always $\ord_p(x^{-1})=-\ord_p(x)$
+      and $\ord_p(-x)=\ord_p(x)$.
+    \item (Ultrametric inequality) If $x$, $y$ and $x+y$ are nonzero, then the order
+      $\ord_p(x+y)$ is at least $\min(\ord_p(x),\ord_p(y))$, with equality when the two orders differ.
+    \item $\ord_p(x)\ge0$ if and only if $x\in\mathcal O_p$; $\ord_p(x)<0$ if and only if
+      $x\notin\mathcal O_p$; and $\ord_p(x)>0$ if and only if $x^{-1}\notin\mathcal O_p$.
+    \item For every $n\in\Z$ there is a nonzero $x$ with $\ord_p(x)=n$.
+    \item Every element of $F$ algebraic over $k$ --- in particular every constant --- has order
+      $0$ at every place.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  Write nonzero elements as $u\pi^n$. (1) and (3) are immediate, and $\ord_p(x^{-1})=-\ord_p(x)$
+  holds also at $x=0$ because $0^{-1}=0$ in Lean (\cref{sec:lean-junk}). For (2), if
+  $\ord_p(x)=m\le n=\ord_p(y)$ then $x+y=\pi^m(u+u'\pi^{n-m})$ with $u+u'\pi^{n-m}\in\mathcal O_p$,
+  and it is a unit when $m<n$. For (4) take $\pi^n$. For (5), an element algebraic over $k$ is
+  integral over $k\subseteq\mathcal O_p$, and so is its inverse (also algebraic); a valuation ring
+  is integrally closed, so both lie in $\mathcal O_p$ and the order is $0$
+  (\decl{FunctionField.Place.ord_eq_zero_of_isAlgebraic}).
+\end{proof}
+
+Part (3) is the form in which the library uses the order most
+(\decl{FunctionField.Place.ord_nonneg_iff}, \decl{FunctionField.Place.ord_neg_iff},
+\decl{FunctionField.Place.ord_pos_iff}): ``$x$ has a pole at $p$'' is \lean{x ∉ p}, and ``$x$ has a
+zero at $p$'' is \lean{x⁻¹ ∉ p}. The other parts are \decl{FunctionField.Place.ord_mul},
+\decl{FunctionField.Place.ord_inv}, \decl{FunctionField.Place.ord_add} (which assumes $x$, $y$,
+$x+y$ nonzero), \decl{FunctionField.Place.ord_add_eq_of_lt} and \decl{FunctionField.Place.exists_ord_eq}.
+
+\begin{departure}[label=dep:ff-rr-junk]{The order of zero, and its consequences}
+  Stichtenoth sets $v_P(0)=\infty$ \cite[Section~1.1]{Sti09}. The library's order is an integer,
+  and $\ord_p(0)=0$, the value \lean{WithZero.log 0 = 0}. The convention is harmless but
+  visible in three places. The ultrametric inequality needs $x+y\neq0$ (with $\ord_p(0)=\infty$ it
+  would hold trivially). The divisor of $0$ is $0$ (\cref{def:ff-divisor}). And the Riemann--Roch
+  space of \cref{def:ff-rrspace} is defined by a disjunction ``$x=0$ or $\operatorname{div}x+D\ge0$'',
+  because with $\ord_p(0)=0$ the second condition fails for $x=0$ wherever $D(p)<0$ --- Stichtenoth
+  also adds $0$ separately. Conditions that would fail at $x=0$ when written with orders are
+  written with subspaces such as $L(D)$, which contain $0$ by definition.
+\end{departure}

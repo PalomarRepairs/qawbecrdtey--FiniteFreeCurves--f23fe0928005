@@ -1,0 +1,68 @@
+\subsection{The score from the polynomial}\label{ssec:score-def-poly}
+
+The paper works with polynomials, the score with their roots. The bridge between the two is a
+formula that computes $s(\alpha)_i$ from the first two derivatives of $P_\alpha$ at the single
+point $\alpha_i$. It rests on the value of $P_\alpha'$ at a root: differentiating the product
+$P_\alpha=\prod_j(x-\alpha_j)$ by the product rule, every term but one contains the factor
+$x-\alpha_i$, so
+\begin{equation}\label{eq:score-derivative-at-root}
+  P_\alpha'(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j).
+\end{equation}
+This holds for every $\alpha$ (it is \decl{eval_derivative_rootPoly}, over any commutative ring),
+and it is nonzero exactly when $\alpha_i$ differs from all the other coordinates.
+
+\begin{lemma}[The score as a ratio of derivatives]\label{lem:score-ratio}
+Let $\alpha\in\R^n$ be simple and $P=P_\alpha$. Then $P'(\alpha_i)\ne0$ and
+\[
+  s(\alpha)_i=\frac{P''(\alpha_i)}{2P'(\alpha_i)}\qquad(i=1,\dots,n).
+\]
+\end{lemma}
+
+\begin{proof}
+Split off the factor belonging to $\alpha_i$: $P=(x-\alpha_i)Q$ with
+$Q=\prod_{j\ne i}(x-\alpha_j)$. Then $P'=Q+(x-\alpha_i)Q'$ and $P''=2Q'+(x-\alpha_i)Q''$, so at
+$x=\alpha_i$
+\[
+  P'(\alpha_i)=Q(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j)\ne0,\qquad P''(\alpha_i)=2Q'(\alpha_i).
+\]
+Finally $Q'/Q$ is the logarithmic derivative of a product of linear factors, so
+\[
+  \frac{Q'(\alpha_i)}{Q(\alpha_i)}=\sum_{j\ne i}\frac1{\alpha_i-\alpha_j}=s(\alpha)_i ,
+\]
+and $P''(\alpha_i)/2P'(\alpha_i)=Q'(\alpha_i)/Q(\alpha_i)=s(\alpha)_i$.
+\end{proof}
+
+The library's proof follows these lines exactly: the factorization is
+\decl{Finset.mul_prod_erase}, the derivative of the product \decl{Polynomial.derivative_prod_finset},
+and the final division \lean{field_simp}, using the nonvanishing proved first:
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Def.lean}
+theorem eval_derivative_rootPoly_ne_zero {α : Fin n → ℝ} (hα : Function.Injective α)
+    (i : Fin n) : (derivative (rootPoly α)).eval (α i) ≠ 0 := by
+-- ⋯
+theorem score_eq_derivative_ratio {α : Fin n → ℝ} (hα : Function.Injective α) (i : Fin n) :
+    score α i = (derivative (derivative (rootPoly α))).eval (α i) /
+      (2 * (derivative (rootPoly α)).eval (α i)) := by
+\end{leanexcerpt}
+Here \lean{derivative} is Mathlib's formal derivative of polynomials and \lean{p.eval x} the value
+$p(x)$ (\cref{sec:lean-objects}).
+
+\begin{example}\label{ex:score-ratio}
+For $\alpha=(0,1,3)$ we have $P=x(x-1)(x-3)=x^3-4x^2+3x$, $P'=3x^2-8x+3$ and $P''=6x-8$. The
+lemma gives
+\[
+  s(\alpha)_1=\frac{-8}{2\cdot3}=-\frac43,\qquad
+  s(\alpha)_2=\frac{-2}{2\cdot(-2)}=\frac12,\qquad
+  s(\alpha)_3=\frac{10}{2\cdot6}=\frac56,
+\]
+in agreement with \cref{ex:score-small}.
+\end{example}
+
+\Cref{lem:score-ratio} is the most frequently used fact about the score after the sum rules,
+because it turns statements about the score into statements about polynomials, where the
+algebra of the convolution and of differential operators is available. It is used three times
+in this book. In \cref{prop:hermite-score} it turns the differential equation of the Hermite
+polynomials into the formula for their score (the paper's equation~(27)). In
+\cref{thm:hermite-flow-velocity} it identifies the velocity of a root under the heat flow with
+the score. And in \cref{ch:equality} it turns the condition ``the score is a multiple of the
+centered root vector'' back into a differential equation for $P_\alpha$ (the paper's
+equation~(52)), whose only solutions are Hermite polynomials.

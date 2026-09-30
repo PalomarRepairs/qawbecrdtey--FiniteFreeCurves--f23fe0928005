@@ -1,45 +1,37 @@
 # Build the book.  `make` produces main.pdf; `make clean` removes everything `make` generated.
-# Requires LuaLaTeX (Unicode in the Lean listings), biber, and latexmk.
+# Requires LuaLaTeX (Unicode in the Lean listings), biber, makeindex, and latexmk.
+# `make check-lean` checks the book against the built Lean library (run `lake build` first).
+# `make old` builds the previous edition of the book, kept in old/ (old/main_old.pdf).
 
 LATEXMK := latexmk
 MAIN    := main
-SOURCES := $(MAIN).tex preamble.tex refs.bib $(wildcard chapter-*/*.tex chapter-*/*/*.tex)
+SOURCES := $(MAIN).tex preamble.tex refs.bib $(wildcard frontmatter/*.tex chapter-*/*.tex chapter-*/*/*.tex)
 
-.PHONY: all clean check-listings check-glyphs check-overflow check-hbox
+.PHONY: all clean old check-static check-generated check-lean check-listings check-voice \
+	check-glyphs check-overflow check-hbox
 
-all: $(MAIN).pdf
+# check-static and check-generated also read the Lean library and formalization.yaml, which are
+# not prerequisites of main.pdf: they run on every `make`, even when main.pdf is up to date.
+all: check-static check-generated $(MAIN).pdf
 
-# Three guards run on every build, because all three failures they catch are silent.
+# Guards, all of them for failures that are otherwise silent (../.claude/rules/book-guards.md):
 #
-# check-listings runs first: a Unicode character `listings` cannot place is typeset out of order
-# with no warning of any kind.  See the comment above \lstuniRange in preamble.tex.
-#
-# check-glyphs runs after the build: a character with no glyph in the mono font is *dropped*
-# from the PDF.
-# LuaTeX does report it, as "Missing character" in main.log, but only as a warning, so the build
-# would otherwise succeed with the character simply absent.  This bites inside \lean{} and
-# \file{} in particular: they are \path, and \path does not go through luaotfload's font
-# fallback, so a character DejaVu Sans Mono lacks vanishes there even though the same character
-# typesets correctly inside an lstlisting.
-#
-# check-overflow runs after the build too: a box that does not fit is clipped silently.  An overfull
-# \vbox -- a `tabular` longer than a page, say -- runs off the bottom of the page, and the rows
-# below the fold are simply absent from the PDF.  That is how the file tables of Appendix A.1.3
-# lost their last rows for several sessions (found in records/20260917_180012).  Any table that
-# can grow should be a `longtable`, which breaks across pages.
-#
-# check-hbox is the same check across the page: an overfull \hbox runs into the right margin.
-# That is usually only ugly, but not always -- a tcolorbox title bar *clips* what does not fit,
-# and Milestone 3.8's header had been losing the last characters of its file name (found in
-# records/20260921_043053).  The four shapes that cause it, and their fixes:
-#   * prose holding a long unbreakable \lean{}/\file{}: \emergencystretch, already in the
-#     preamble, re-breaks the paragraph; nothing to do by hand.
-#   * a milestone header: its path is \path, so it wraps; only a very long title still needs
-#     shortening.
-#   * a tabular: give it `p{}` columns adding up to at most 15.8cm minus the \tabcolsep pairs.
-#   * a display: narrow the \qquad separators, or split it with `gather*`.
+# before LuaLaTeX
+#   check-listings  a Unicode character `listings` cannot place is typeset out of order.
+#   check-static    a Lean excerpt that is not verbatim from the file it names, a \file{} that
+#                   does not exist, a bare lstlisting, a \decl{}/\lean{}/\file{} inside math.
+#   check-voice     prose narrating how the formalization was made instead of what it is.
+#   check-generated Appendix A or C out of date with formalization.yaml or the module docstrings.
+# after LuaLaTeX (they read main.log)
+#   check-glyphs    a character with no glyph is dropped (inside \decl/\lean/\file above all:
+#                   they are \path, which does not reach the font fallback).
+#   check-overflow  an overfull \vbox runs off the bottom of the page (a tabular longer than a
+#                   page loses its last rows; use longtable).
+#   check-hbox      an overfull \hbox runs into the margin (a tcolorbox title bar clips it).
 $(MAIN).pdf: $(SOURCES)
 	python3 tools/check-listings.py
+	python3 tools/check-lean.py
+	python3 tools/check-voice.py
 	$(LATEXMK) -pdf -lualatex -interaction=nonstopmode -bibtex $(MAIN).tex
 	@$(MAKE) --no-print-directory check-glyphs
 	@$(MAKE) --no-print-directory check-overflow
@@ -48,19 +40,31 @@ $(MAIN).pdf: $(SOURCES)
 check-listings:
 	python3 tools/check-listings.py
 
-# Fail on any character LuaTeX had to drop.  Reads the log of the last build.
+check-static:
+	python3 tools/check-lean.py
+
+check-voice:
+	python3 tools/check-voice.py
+
+check-generated:
+	python3 tools/gen-statement-map.py --check
+	python3 tools/gen-library-tables.py --check
+
+# Resolves every \decl{} and compiles every leanexample against the built library.
+check-lean:
+	python3 tools/check-lean.py --lean
+
 check-glyphs:
 	@if [ ! -f $(MAIN).log ]; then \
 	  echo "check-glyphs: no $(MAIN).log; run make first" >&2; exit 2; fi
 	@if grep -q "^Missing character:" $(MAIN).log; then \
 	  echo "check-glyphs: characters dropped from $(MAIN).pdf (no glyph in the font):" >&2; \
 	  grep "^Missing character:" $(MAIN).log | sort -u >&2; \
-	  echo "Inside \\lean{} or \\file{} use a character DejaVu Sans Mono has, or show the code" >&2; \
-	  echo "in an lstlisting, which does reach the latinmodern-math fallback." >&2; \
+	  echo "Inside \\decl{}, \\lean{} or \\file{} use a character DejaVu Sans Mono has, or show" >&2; \
+	  echo "the code in a listing, which does reach the latinmodern-math fallback." >&2; \
 	  exit 1; fi
 	@echo "check-glyphs: every character reached the PDF."
 
-# Fail on any page whose content ran off the bottom.  Reads the log of the last build.
 check-overflow:
 	@if [ ! -f $(MAIN).log ]; then \
 	  echo "check-overflow: no $(MAIN).log; run make first" >&2; exit 2; fi
@@ -71,7 +75,6 @@ check-overflow:
 	  exit 1; fi
 	@echo "check-overflow: no page overflowed."
 
-# Fail on any line that ran into the right margin.  Reads the log of the last build.
 check-hbox:
 	@if [ ! -f $(MAIN).log ]; then \
 	  echo "check-hbox: no $(MAIN).log; run make first" >&2; exit 2; fi
@@ -79,10 +82,18 @@ check-hbox:
 	  echo "check-hbox: content ran into the right margin (overfull hbox):" >&2; \
 	  grep -n -A2 "^Overfull .hbox" $(MAIN).log >&2; \
 	  echo "A tcolorbox title bar clips what does not fit, so this can drop characters." >&2; \
-	  echo "See the comment above the main.pdf rule for the four shapes and their fixes." >&2; \
+	  echo "Fixes: shorten a box title; give a tabular p{} columns fitting 15.8cm; narrow a" >&2; \
+	  echo "display's \\qquad or split it with gather*." >&2; \
 	  exit 1; fi
 	@echo "check-hbox: nothing ran into the margin."
 
+# The previous edition, frozen in old/: built where it lives, with its own preamble and sources.
+old:
+	cd old && $(LATEXMK) -pdf -lualatex -interaction=nonstopmode -bibtex main_old.tex
+
 clean:
 	$(LATEXMK) -C $(MAIN).tex
-	rm -f $(MAIN).bbl $(MAIN).run.xml $(MAIN).bcf $(MAIN).blg build.log biber.log make.log
+	rm -f $(MAIN).bbl $(MAIN).run.xml $(MAIN).bcf $(MAIN).blg $(MAIN).departures $(MAIN).errata \
+	  $(MAIN).listing decls.idx decls.ilg decls.ind terms.idx terms.ilg terms.ind \
+	  build.log biber.log make.log
+	cd old && $(LATEXMK) -C main_old.tex && rm -f main_old.bbl main_old.run.xml main_old.bcf main_old.blg

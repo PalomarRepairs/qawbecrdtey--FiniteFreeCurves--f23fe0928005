@@ -1,0 +1,46 @@
+% Chapter 17 overview: Stability, the Hermite coupling spectrum and convergence.
+
+The equality theorems of the previous parts are \emph{rigidity} statements. For a simple pair
+$(\alpha,\beta)$ the Jacobian $J=D\Omega(\alpha,\beta)$ of the root map lengthens no separately
+centered velocity $w=u\oplus v$, and it preserves the length of $w$ exactly when $w$ lies in the
+split locus $\Lsplit$, the three-dimensional space of independent translations and common
+dilations (\cref{thm:split,cor:split-singular}). Stam equality, and with it Hermite equality
+(\cref{thm:equality-main}), is the statement that the weighted score direction $w_*$
+(\cref{cor:geometry-entropy}) lies in $\Lsplit$. The paper closes with two directions in which this
+picture can be made quantitative, and this chapter follows both.
+
+The first is a \emph{stability} question: if $w$ is far from $\Lsplit$, is $\norm{Jw}$ far below
+$\norm w$, with a constant that does not degenerate as root gaps shrink? The paper formulates this
+as Conjecture~8.1 and proves it in degree three with the constant $1/2$, which is optimal. The
+library states the conjecture in every degree and proves the degree-three case together with its
+optimality (\cref{sec:outlook-stability}); the proof is plane geometry in the two-dimensional space
+of centered vectors of $\R^3$, and it rests on a fact of \cref{ch:conv}: the third central moment
+adds under $\ffc$. The paper's four further questions, and its Appendix~C on the algebraic geometry
+of the classified loci, are not formalized; \cref{sec:outlook-questions} states them and says what a
+formalization would require.
+
+The second direction studies the neighborhood of the extremizers themselves. At a pair of
+Hermite configurations the one-sided Jacobian $E_{n;\tau,\sigma}$ of the root map
+(\cref{ch:contraction}) can be diagonalized completely: its eigenvectors are the \emph{Hermite modes}, ratios of derivatives of $H_{n,\tau}$ at
+its roots, and its eigenvalues are the powers $(\tau/(\tau+\sigma))^{k/2}$, $0\le k<n$ (the paper's
+Theorem~A.1, \cref{sec:outlook-coupling}). The paper proves orthogonality of the modes with
+Gauss--Hermite quadrature; the library builds that quadrature from scratch, purely algebraically,
+with the Gaussian integral replaced by the inverse heat operator read at the origin. Appendix~B
+of the paper then uses the spectrum at $\sigma=\tau$ to show that normalized self-convolution
+$r\mapsto 2^{-1/2}\Omega(r,r)$ contracts the Euclidean distance to the Hermite configuration by
+$2^{-1/2}$ per step, first infinitesimally, then locally, and finally with the exact dyadic rate
+$2^{-k/2}$ (\cref{sec:outlook-convergence}).
+
+The chapter uses, from earlier chapters: the root map and its Jacobian, the separately centered
+space $\Vsp$ and the moment identities (\cref{ch:rootmap}); the addition of means, variances and
+third central moments (\cref{thm:conv-moments}); the defect (\cref{def:defect}) and the split locus
+(\cref{def:split-locus}); the heat operator, the Hermite polynomials $H_{n,\tau}$, their semigroup
+law and their simple real roots (\cref{ch:hermite}); the smooth dependence of simple roots on
+coefficients (\cref{thm:poly-smooth-roots}); and Walsh's and Fujie's theorems, which make every
+output real-rooted and simple (\cref{thm:walsh,thm:fujie}). None of the proofs uses Theorem~1.1 or
+the Helton--Vinnikov theorem: only the \emph{definition} of the defect enters.
+
+A word on norms, since every statement of this chapter measures a length. Mathlib gives
+\lean{Fin n → ℝ} the supremum norm (\cref{sec:lean-objects}), so the library writes every
+Euclidean quantity out: as sums of squares $\sum_i u_i^2$, or through its Euclidean length
+\decl{euclidNorm} (\cref{sec:poly-statistics}). We write $\norm{\cdot}$ for the Euclidean norm throughout, as the paper does.

@@ -10,8 +10,8 @@ public import Mathlib.Tactic.Positivity
 # The degree of a sum of squares of polynomials
 
 Destined for `Mathlib/Algebra/Polynomial/BigOperators.lean`, whose
-`Polynomial.natDegree_sum_le_of_forall_le` both proofs use (so `Degree/Lemmas.lean`, the
-first draft's destination, is out: `BigOperators.lean` sits above it). The merge costs no
+`Polynomial.natDegree_sum_le_of_forall_le` both proofs use (so not `Degree/Lemmas.lean`, which
+`BigOperators.lean` sits above). The merge costs no
 import: `Mathlib/Algebra/Order/Ring/Defs.lean`, which the order hypotheses need, is already a
 transitive import of that file, through `Algebra/Polynomial/Monic.lean`
 (`Mathlib/Algebra/Polynomial/RuleOfSigns.lean` is the precedent for polynomial degree

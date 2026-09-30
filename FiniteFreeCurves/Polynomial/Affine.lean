@@ -11,7 +11,7 @@ import Mathlib.Tactic.Ring
 # Affine changes of the roots
 
 Two operations on polynomials correspond to the two operations on root vectors that the split
-locus is made of (book, §2.3.1). *Translation* by `a` sends `P_α` to `P_{α + a 1}`, that is
+locus is made of (book, ch. 3). *Translation* by `a` sends `P_α` to `P_{α + a 1}`, that is
 `p(x) ↦ p(x - a)`. *Dilation* by `c` is the paper's `c ∗ p = cⁿ p(x / c)`, so that
 `c ∗ P_α = P_{c α}`; the factor `cⁿ` keeps the polynomial monic.
 

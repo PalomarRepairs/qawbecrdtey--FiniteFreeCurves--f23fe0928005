@@ -1,0 +1,190 @@
+\subsection{The conjecture}\label{ssec:outlook-conjecture}
+
+\paragraph{What is already known.}
+Let $\alpha,\beta\in\R^n$ with $\alpha$ simple. By Fujie's theorem the output
+$P_\alpha\ffc P_\beta$ has simple roots (\cref{cor:fujie-simple}), so the root map is smooth at
+$(\alpha,\beta)$ and has a Jacobian $J=D\Omega(\alpha,\beta)\colon\R^n\times\R^n\to\R^n$
+(\cref{def:rootmap-jacobian}). On the separately centered space
+$\Vsp=\{u\oplus v:\sum_iu_i=\sum_iv_i=0\}$ (\cref{def:rootmap-V}) two facts are proved in
+\cref{ch:defect,ch:split}:
+\begin{itemize}
+  \item $J$ does not increase length: $\norm{Jw}^2\le\norm{w}^2$ for $w\in\Vsp$
+    (\decl{sum_sq_jacobian_le}, the matrix proof of Stam's inequality, \cref{cor:defect-stam});
+  \item if $\beta$ is simple too, $\norm{Jw}=\norm w$ holds only on the radial line: for
+    $w\in\Vsp$, $\norm{Jw}^2=\norm w^2$ if and only if $w=c\,(\cen\alpha\oplus\cen\beta)$ for some
+    $c\in\R$ (\decl{sum_sq_jacobian_eq_iff}, \cref{cor:split-singular}).
+\end{itemize}
+The radial line is exactly the part of the split locus
+$\Lsplit=\operatorname{span}\{\one\oplus0,\ 0\oplus\one,\ \cen\alpha\oplus\cen\beta\}$
+(\cref{def:split-locus}) that lies in $\Vsp$ (\decl{splitLocus_inf_separatelyCentered}). The
+defect of \cref{def:defect},
+\[
+  \delta(w)=\norm w^2-\norm{Jw}^2+2n\,\bar u\,\bar v ,
+\]
+equals $\norm w^2-\norm{Jw}^2$ on $\Vsp$, where $\bar u=\bar v=0$. So for simple $\alpha$ and
+$\beta$ the defect is, on $\Vsp$, a positive semidefinite quadratic form whose zero set is
+$\Lsplit\cap\Vsp$. A stability statement
+bounds it from below by a multiple of the squared distance to that zero set.
+
+\paragraph{The distance to the split locus.}
+The distance is the Euclidean one on $\R^n\times\R^n=\R^{2n}$.
+
+\begin{definition}[Squared distance to the split locus; \paper{eq.~(100)}]\label{def:outlook-distance}
+For $\alpha,\beta\in\R^n$ and $w=(w_1,w_2)\in\R^n\times\R^n$,
+\[
+  \dist(w,\Lsplit)^2=\inf_{z\in\Lsplit}\Bigl(\sum_i(w_{1,i}-z_{1,i})^2+\sum_i(w_{2,i}-z_{2,i})^2\Bigr).
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Stability.lean}
+noncomputable def sqDistSplitLocus (α β : Fin n → ℝ) (w : (Fin n → ℝ) × (Fin n → ℝ)) : ℝ :=
+-- ⋯
+    ∑ i, (w.1 i - (z : (Fin n → ℝ) × (Fin n → ℝ)).1 i) ^ 2 +
+      ∑ i, (w.2 i - (z : (Fin n → ℝ) × (Fin n → ℝ)).2 i) ^ 2
+\end{leanexcerpt}
+
+The elided line opens the infimum (Mathlib's \lean{iInf}, written with a large $\sqcap$) over
+the elements \lean{z} of the subspace \decl{splitLocus}, viewed as a type; the summand is the
+squared Euclidean distance from $w$ to $z$, written as two sums of squares.
+
+\begin{departure}[label=dep:outlook-distance]{The distance to the split locus is written out}
+The paper's $\dist(w,\Lsplit)$ is Euclidean. Mathlib's distance from a point to a set,
+\lean{Metric.infDist}, would use the metric Mathlib puts on \lean{(Fin n → ℝ) × (Fin n → ℝ)}: the
+supremum norm on each factor and the maximum of the two (\cref{sec:lean-objects}). So the library
+defines the squared Euclidean distance itself, \decl{sqDistSplitLocus}, as an infimum of explicit
+sums of squares. With the supremum metric the existence of \emph{some} constant would be unaffected
+(the two distances differ by at most a factor $\sqrt{2n}$), but the inequality for a given constant
+would be weaker, and the optimal constant $1/2$ of \cref{thm:outlook-three} would change: in the
+extremal example of \cref{ssec:outlook-optimal} the squared supremum distance to $\Lsplit$ is
+$9/4$, not $12$. The centered root distance of \cref{ch:contraction} is written out for the same
+reason.
+\end{departure}
+
+On $\Vsp$ the infimum is computed by an orthogonal projection onto the radial line.
+
+\begin{lemma}[The distance on $\Vsp$; \paper{eq.~(100)}]\label{lem:outlook-distance}
+Let $\alpha,\beta\in\R^n$ and $w=u\oplus v\in\Vsp$. Then
+\[
+  \dist(w,\Lsplit)^2=\norm u^2+\norm v^2-
+  \frac{\bigl(\ip{\cen\alpha}{u}+\ip{\cen\beta}{v}\bigr)^2}{\norm{\cen\alpha}^2+\norm{\cen\beta}^2},
+\]
+with the convention $x/0=0$ of \cref{sec:lean-junk}. No hypothesis on $\alpha$, $\beta$ is needed.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Stability.lean}
+theorem sqDistSplitLocus_eq {u v : Fin n → ℝ} (hw : (u, v) ∈ separatelyCentered n) :
+    sqDistSplitLocus α β (u, v) = ∑ i, u i ^ 2 + ∑ i, v i ^ 2 -
+      (∑ i, Fintype.balance α i * u i + ∑ i, Fintype.balance β i * v i) ^ 2 /
+        (∑ i, Fintype.balance α i ^ 2 + ∑ i, Fintype.balance β i ^ 2) :=
+\end{leanexcerpt}
+
+\begin{proof}
+Write $a=\cen\alpha$, $b=\cen\beta$, $R=\norm a^2+\norm b^2$, $S=\ip au+\ip bv$ and
+$W=\norm u^2+\norm v^2$. By \decl{mem_splitLocus_iff} the points of $\Lsplit$ are
+$z=(s\one+ca,\ t\one+cb)$ with $s,t,c\in\R$. Since $u$, $v$, $a$ and $b$ all have coordinate
+sum $0$, expanding the squares gives
+\[
+  \norm{u-s\one-ca}^2+\norm{v-t\one-cb}^2=W-2cS+c^2R+n(s^2+t^2).
+\]
+The term $n(s^2+t^2)$ is minimized at $s=t=0$. If $R>0$ the quadratic $c\mapsto c^2R-2cS$ has
+minimum $-S^2/R$, attained at $c=S/R$, so the infimum is $W-S^2/R$, attained. If $R=0$, then
+$S^2\le RW=0$ by the Cauchy--Schwarz inequality, so $S=0$, every $c$ gives the value $W$, and the
+formula gives $W-0/0=W$ as well.
+\end{proof}
+
+\begin{example}\label{ex:outlook-distance}
+Take $n=3$, $\alpha=\beta=(-1,0,1)$, so that $a=b=(-1,0,1)$ and $R=4$. For
+$u=v=(1,-2,1)$ we get $S=0$, so $\dist(w,\Lsplit)^2=\norm w^2=12$: the velocity is orthogonal to
+the radial line, and the closest point of $\Lsplit$ is $0$. For $u=v=(-1,0,1)$, the radial
+direction itself, $S=4$ and $\dist(w,\Lsplit)^2=4-16/4=0$.
+\end{example}
+
+\paragraph{The conjecture.}
+The conjecture compares the defect with the squared distance, with a factor that depends only on
+the degree and on the relative size of the input variances $V_p=\Var(\alpha)$ and
+$V_q=\Var(\beta)$ (\cref{def:poly-variance}).
+
+\begin{definition}[Stability constant]\label{def:outlook-constant}
+A real number $c$ is a \term{stability constant} in degree $n$ if for all simple
+$\alpha,\beta\in\R^n$ and all $w=u\oplus v\in\Vsp$,
+\[
+  c\cdot\frac{4V_pV_q}{(V_p+V_q)^2}\cdot\dist(w,\Lsplit)^2\ \le\ \delta(w)=\norm w^2-\norm{Jw}^2 .
+\]
+\end{definition}
+
+\begin{conjecture}[Stability of finite free contraction; \paper{Conjecture~8.1}]\label{conj:outlook-stability}
+For every $n\ge3$ there is a stability constant $c_n>0$ in degree $n$.
+\end{conjecture}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Outlook/Stability.lean}
+def IsStabilityConstant (n : ℕ) (c : ℝ) : Prop :=
+  ∀ α β : Fin n → ℝ, Function.Injective α → Function.Injective β →
+    ∀ u v : Fin n → ℝ, (u, v) ∈ separatelyCentered n →
+      c * (4 * variance α * variance β / (variance α + variance β) ^ 2) *
+        sqDistSplitLocus α β (u, v) ≤ defect α β u v
+-- ⋯
+def StabilityConjecture (n : ℕ) : Prop := ∃ c : ℝ, 0 < c ∧ IsStabilityConstant n c
+\end{leanexcerpt}
+
+A \lean{def} whose type is \lean{Prop} names a statement without asserting it: the library states
+the conjecture, and proves it only for $n=3$ (\cref{thm:outlook-three}). ``Simple'' is
+\lean{Function.Injective}, as everywhere in the library, and the left-hand side is
+\decl{defect}, which on $\Vsp$ is $\norm w^2-\norm{Jw}^2$.
+
+\paragraph{What the conjecture says.}
+Three features of the inequality deserve a comment.
+\begin{itemize}
+  \item \emph{For one pair it is easy.} Fix simple $\alpha$, $\beta$. On $\Vsp$ the defect is a
+    positive semidefinite quadratic form vanishing exactly on the radial line $\ell$, so $\ell$ is
+    its radical (by the Cauchy--Schwarz inequality for the associated bilinear form). Writing
+    $w=w_\ell+w_\perp$ with $w_\perp\perp\ell$ inside $\Vsp$, we get $\delta(w)=\delta(w_\perp)$
+    and, by the lemma, $\dist(w,\Lsplit)^2=\norm{w_\perp}^2$. By compactness $\delta$ has a positive
+    minimum $\mu(\alpha,\beta)$ on the unit sphere of $\ell^\perp\cap\Vsp$, and
+    $\delta(w)\ge\mu(\alpha,\beta)\dist(w,\Lsplit)^2$. The content of the conjecture is that
+    $\mu(\alpha,\beta)\ge c_n\cdot4V_pV_q/(V_p+V_q)^2$ \emph{uniformly}, in particular as root gaps
+    of the inputs tend to zero while their variances stay comparable.
+  \item \emph{The variance factor.} By the inequality of arithmetic and geometric means,
+    $0<4V_pV_q/(V_p+V_q)^2\le1$, with equality when $V_p=V_q$. The factor tends to $0$ when one
+    input collapses relative to the other. It must: if $\beta$ is a point mass, $\beta=b\one$, then
+    $P_\alpha\ffc(x-b)^n$ is the translate of $P_\alpha$ by $b$, so $\Omega(\alpha',b\one)=\alpha'+b\one$
+    for every increasing $\alpha'$, and every centered motion $u\oplus0$ of the first input
+    preserves length; by continuity, it nearly does so when $\beta$ is close to a point mass.
+  \item \emph{The degree.} The constant $c_n$ may depend on $n$, and the paper asks for it only for
+    $n\ge3$: in degree three the best constant is $1/2$ (\cref{thm:outlook-three}); in degree two
+    the defect equals the squared distance (\cref{ex:outlook-degree-two}).
+\end{itemize}
+
+\begin{departure}[label=dep:outlook-statement]{How the conjecture is stated}
+The library's \decl{StabilityConjecture} carries no hypothesis on $n$. The statement makes sense
+in every degree, and it is degenerate in degree at most one: there $\Vsp=\{0\}$ and both sides
+vanish. The paper states the conjecture for $n\ge3$, where it is open. The library proves it for
+$n=3$ with the optimal constant (\cref{thm:outlook-three}) and nothing for $n\ge4$.
+\end{departure}
+
+\paragraph{What the conjecture would give.}
+Applied to one particular velocity, the conjecture would sharpen Stam's inequality. Let
+$\alpha$ and $\beta$ be simple, $p=P_\alpha$, $q=P_\beta$, and let
+$w_*=s(\alpha)/\norm{s(\alpha)}^2\oplus s(\beta)/\norm{s(\beta)}^2$ be the weighted score
+direction of \cref{cor:geometry-entropy}. Score transport (\cref{thm:rootmap-transport})
+gives $Jw_*=\norm{w_*}^2\,s(\Omega(\alpha,\beta))$, so
+$\norm{Jw_*}^2/\norm{w_*}^2=\Fisher(p\ffc q)\bigl(\Fisher(p)^{-1}+\Fisher(q)^{-1}\bigr)$, since
+$\Fisher$ is the same multiple of the squared score norm for the three polynomials. The radial
+pairing $\ip{\cen\alpha}{s(\alpha)}=\binom n2$ (\cref{prop:score-sum-rules}) and
+\cref{lem:outlook-distance} give
+$\dist(w_*,\Lsplit)^2/\norm{w_*}^2=1-(\Fisher(p)^{-1}+\Fisher(q)^{-1})/(V_p+V_q)$. The
+conjecture would therefore imply the quantitative Stam inequality
+\[
+  1-\Fisher(p\ffc q)\Bigl(\frac1{\Fisher(p)}+\frac1{\Fisher(q)}\Bigr)\ \ge\
+  c_n\,\frac{4V_pV_q}{(V_p+V_q)^2}\Bigl(1-\frac{\Fisher(p)^{-1}+\Fisher(q)^{-1}}{V_p+V_q}\Bigr)
+\]
+(\paper{eq.~(101)}). The last factor is nonnegative: Cauchy--Schwarz applied to the same radial
+pairing gives $V_p\Fisher(p)\ge1$, with equality exactly for Hermite inputs: this is the finite
+Cramér--Rao bound of \cref{sec:equality-hermite}. So the right-hand side measures the combined departure of the two
+inputs from the Hermite family.
+
+\begin{departure}[label=dep:outlook-stam]{Not formalized: the quantitative Stam inequality}
+The library states neither eq.~(101) of the paper nor the two facts behind it, the inequality
+$V_p\Fisher(p)\ge1$ and the formula for $\dist(w_*,\Lsplit)^2/\norm{w_*}^2$. Those two follow from
+results it has and the Cauchy--Schwarz inequality; eq.~(101) would follow from them and the
+conjecture.
+\end{departure}

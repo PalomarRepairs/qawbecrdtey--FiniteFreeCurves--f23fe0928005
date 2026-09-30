@@ -1,0 +1,70 @@
+\subsection{Corollary 7.7: the non-real discriminant gap}\label{ssec:geom-cor77}
+
+Let $D_w(y,t)=\Disc_x h_w(x,y,t)$, a nonzero binary form of degree $n(n-1)$ (nonzero because the
+base fiber is simple).
+
+\begin{corollary}[Paper Corollary 7.7]\label{cor:disc-gap}
+Let $n\ge3$ and $w\notin\Lsplit$. Then $D_w$ has at least $2n-2$ non-real projective zeros
+counted with multiplicity, with equality if and only if $w\in\Sigma_{n-1}\setminus\Lsplit$.
+In the equality case $C_w$ is absolutely irreducible and rational, with an ordinary
+$(n-1)$-fold point as its only complex singularity.
+\end{corollary}
+
+\begin{proof}[Proof of the bound]
+By \cref{lem:collision-unique} there is at most one real zero of $D_w$, and by
+\cref{prop:disc-collision} its order is $\sum_jr_j(r_j-1)$ for the composition $(r_j)$ of the
+singular fiber (zero if none). Since $w\notin\Sigma_n$, the composition has at least two parts,
+and among such compositions the maximum of $\sum r_j(r_j-1)$ is $(n-1)(n-2)$, attained only at
+$(n-1,1)$ and $(1,n-1)$ (merging two parts increases the sum by twice their product; with two
+parts, moving a unit to the larger part increases it). Subtracting from $n(n-1)$ gives $2n-2$.
+\end{proof}
+
+The rationality statement uses the genus formula for plane curves and is out of scope, and so is
+the count of non-real zeros itself: it needs the discriminant as a binary form, that is, the
+bridge between \lean{Polynomial.discr} of $h_w(\cdot,y,t)$ and the product of squared gaps, and
+a factorization of binary forms over $\C$. What is formalizable now --- and what (95)--(97) of
+the next subsection actually consume --- is the combinatorial maximization, and it needs no
+composition: \cref{ch:collision} already writes $\sum_jr_j(r_j-1)$ as a sum over the
+\emph{coordinates} of the output root vector,
+\[
+  \text{\lean{collisionPairs}}\ \gamma=\#\{(i,j):i\ne j,\ \gamma_i=\gamma_j\},
+\]
+the number of ordered pairs of output roots that meet. So the corollary's core is a statement
+about a real configuration $\gamma$, and its two ends are the two ends of the stratification:
+all $n(n-1)$ pairs meet exactly when the fiber is one $n$-fold root, and otherwise at most
+$(n-1)(n-2)$ do, with equality exactly when one value is taken $n-1$ times.
+
+\begin{milestone}[label=ms:cor77]{Corollary 7.7, the core}{FiniteFreeCurves/Geometry/Discriminant.lean}
+\begin{lstlisting}
+theorem collisionPairs_le (γ : Fin n → ℝ) : collisionPairs γ ≤ n * (n - 1)
+theorem collisionPairs_eq_iff_const (γ : Fin n → ℝ) :
+    collisionPairs γ = n * (n - 1) ↔ ∃ c : ℝ, ∀ i, γ i = c
+/-- Paper eq. (92), maximised. -/
+theorem collisionPairs_le_of_not_const (hγ : ¬ ∃ c : ℝ, ∀ i, γ i = c) :
+    collisionPairs γ ≤ (n - 1) * (n - 2)
+/-- Equality holds exactly for the composition `(n-1, 1)`. -/
+theorem collisionPairs_eq_iff (hγ : ¬ ∃ c : ℝ, ∀ i, γ i = c) :
+    collisionPairs γ = (n - 1) * (n - 2) ↔ ∃ a : ℝ, #{i | γ i = a} = n - 1
+/-- Paper Corollary 7.7, the count, as arithmetic on the pairs that do meet. -/
+theorem two_mul_sub_two_le (hγ : ¬ ∃ c : ℝ, ∀ i, γ i = c) :
+    2 * n - 2 ≤ n * (n - 1) - collisionPairs γ
+\end{lstlisting}
+\deps{Milestone~\ms{ms:prop63} for \lean{collisionPairs}; Mathlib's
+\lean{Finset.sum_sq_le_sq_sum_of_nonneg}.}\\
+\statusdone{the declarations above in \file{FiniteFreeCurves/Geometry/Discriminant.lean},
+unconditional}{records/20260921_043053}
+\end{milestone}
+
+\begin{leannote}
+Written on the coordinates, the maximization is the discrete convexity
+$\sum_x m_x^2\le(n-1)^2+1$ for multiplicities $m_x\ge1$ summing to $n$ over at least two values:
+peel off the largest, bound the rest by the square of its sum, and use
+$a^2+b^2\le(a+b-1)^2+1$, which is $2(a-1)(b-1)\ge0$. Neither statement needs $n\ge3$: the
+hypothesis ``not constant'' already forces $n\ge2$, and in degree two the pattern $(1,1)$
+\emph{is} the pattern $(n-1,1)$, so the equality case holds there as well --- and so, for the
+same reason, does the equality case of the inequality below, at total two, where the all-ones
+weights are the extreme configuration. That inequality and its equality case are
+about finsets of naturals and nothing else, so they live in
+\file{ToMathlib/Algebra/Order/BigOperators/Ring/Finset.lean} beside Mathlib's
+\lean{Finset.sum_sq_le_sq_sum_of_nonneg}, which the proof uses.
+\end{leannote}

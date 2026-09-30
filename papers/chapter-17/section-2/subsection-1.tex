@@ -1,0 +1,80 @@
+\subsection{Questions 8.2--8.5}\label{ssec:outlook-open}
+
+\begin{question}[Successive collision scales; \paper{Question~8.2}]\label{q:outlook-scales}
+Let $\alpha(\varepsilon),\beta(\varepsilon)\in\R^n$ be real analytic families of root vectors
+that are simple for $\varepsilon\ne0$, and suppose neither limit $\alpha(0)$, $\beta(0)$ is a point
+mass. Can the tangent convolution theorem be extended to successive rescalings of the colliding
+clusters, so as to identify the leading convolution at each separation scale? Can such
+descriptions prove the stability inequality of \cref{conj:outlook-stability} along the
+degeneration, with a constant depending only on $n$?
+\end{question}
+
+The motivation is the collision analysis of \cref{ch:tangent}. When roots collide the conjecture
+is most at risk, since the constant must survive shrinking gaps. The tangent convolution
+(\cref{thm:tangent-conv}) describes the output near a collision as a finite free convolution of
+normalized derivatives of the colliding clusters, and normalized differentiation from degree $m$
+to degree $r<m$ multiplies the centered sum of squared roots by $r(r-1)/(m(m-1))<1$: a possible
+source of strict contraction inside a cluster. Two difficulties remain. The motion of a cluster's
+center interacts with the contraction inside it; and in an analytic family roots may separate at
+several scales at once --- the roots $a\pm\varepsilon^2$ have the same first-order velocity and
+separate only at scale $\varepsilon^2$ --- whereas the tangent convolution theorem sees one
+scale. The roots outside a cluster must be kept as well: their gaps enter even the leading
+entropy constant of \cref{cor:tangent-info}.
+
+\begin{question}[Complex factors and singularities; \paper{Question~8.3}]\label{q:outlook-complex}
+Fix simple $\alpha,\beta\in\R^n$. Can the irreducible factors of $h_w$ over $\C$ and the non-real
+singular points of the curve $C_w$ be characterized directly in terms of the velocity
+$w=u\oplus v$?
+\end{question}
+
+\Cref{ch:geometry} describes the \emph{real} geometry of $C_w$ completely: its real singularities,
+the real collision arrangement, the real branches. The complex geometry is not visible there.
+Example~7.3 of the paper (\cref{ex:geometry-reducible}) is a curve with no real singular point at
+all which is nevertheless the union of a line and a conic; the two meet in two non-real points,
+which the real analysis cannot see. In the other direction, a single cycle of the monodromy of
+real branches forces absolute irreducibility, while several real components may belong to one
+complex irreducible curve. The rational stratum of Corollary~7.7 (\cref{cor:geometry-disc}) is the one case settled completely.
+
+\begin{question}[Other separating morphisms; \paper{Question~8.4}]\label{q:outlook-separating}
+Which vectors of covering degrees occur for separating morphisms from the normalization of an
+irreducible component of $C_w$ to $\PP^1_{\R}$? Can the resulting separating semigroup be described
+in terms of the velocity $w$?
+\end{question}
+
+A morphism from a real curve to $\PP^1_{\R}$ is \emph{separating} when the preimage of the real
+points consists of real points only; the degrees on the real components form a vector, and the
+set of such vectors is the separating semigroup of the curve \cite{KS20b}. The projection of
+$C_w$ from the point $[1:0:0]$, which is real-fibered because $h_w$ is hyperbolic in $x$, supplies
+one element of it on each component; this is the covering of real branches studied in
+\cref{thm:geometry-covering}. Real-fibered morphisms of this kind are studied in \cite{KS20a}.
+
+\begin{question}[Hermite neighborhood; \paper{Question~8.5}]\label{q:outlook-hermite}
+For $n\ge3$, what are the sharp bounds, in terms of $n$ and $\delta>0$, for the number of
+self-convolutions, each followed by dilation by $1/\sqrt2$, needed to bring every increasingly
+ordered simple root configuration of mean zero and variance $n-1$ within Euclidean distance
+$\delta$ of the increasing root vector of $\He_n$? How do these bounds depend on $n$ when $\delta$
+is chosen so that the local contraction theorem applies?
+\end{question}
+
+\Cref{sec:outlook-convergence} shows that the normalized self-convolution $T_n$ contracts the
+distance to the Hermite vector by essentially $2^{-1/2}$ per step once the configuration is close
+enough (\cref{thm:outlook-contraction}). That every orbit eventually comes close is the finite
+free central limit theorem: in the cumulant coordinates of \cite{AP18} the map $T_n$ is diagonal
+and multiplies the $m$-th cumulant by $2^{1-m/2}$ (\cref{dep:outlook-cumulants}), so all cumulants
+of order $m\ge3$ tend to zero. The question asks how many steps this takes, uniformly over the
+starting configurations; a global rate in Lévy distance is due to Arizmendi and Perales
+\cite{AP20}.
+
+\begin{departure}[label=dep:outlook-questions]{Questions 8.2 to 8.5 are not formalized}
+None of the four questions is stated in the library. They are open questions, not claims, and
+each would need material the library does not contain. Question~8.2 needs the separation scales
+of an analytic family (orders of vanishing of root differences) and a tangent convolution at each
+scale; the library's collision results concern affine families $\alpha+\varepsilon u$ and one
+scale. Question~8.3 needs the form as a homogeneous polynomial over $\C$, its factorization and its
+complex singular points; the library encodes a ternary form as a family $\R\to\R\to\R[X]$ and the
+curve as a subset of the real projective plane (\cref{def:curve-hw,def:curve-Cw}). Question~8.4
+needs normalizations of real curves and real-fibered morphisms; the library's covering of real
+branches is the local layer of the paper's Theorem~7.4. Question~8.5 needs explicit constants:
+the radius and constants of \cref{thm:outlook-contraction,cor:outlook-dyadic} come from a Taylor
+bound whose constant is not computed.
+\end{departure}

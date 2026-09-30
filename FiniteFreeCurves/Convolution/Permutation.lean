@@ -9,7 +9,7 @@ public import Mathlib.GroupTheory.Perm.Fin
 /-!
 # The permutation formula (paper Lemma 2.1)
 
-The coefficient formula hides the roots. Paper Lemma 2.1 (book §3.2) exhibits
+The coefficient formula hides the roots. Paper Lemma 2.1 (book, ch. 4) exhibits
 `P_α ⊞[n] P_β` as an average of polynomials whose roots are visible:
 
   `P_α ⊞[n] P_β = (n!)⁻¹ ∑_{π ∈ Sₙ} ∏ᵢ (X - αᵢ - β_{π(i)})`   (`permAvg_eq_conv`).

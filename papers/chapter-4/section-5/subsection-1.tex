@@ -1,0 +1,76 @@
+\subsection{Translation}\label{ssec:conv-translation}
+
+Translation of the roots is Mathlib's \decl{Polynomial.taylor}: \lean{taylor s p} is the
+polynomial $p(x+s)$, whose roots are those of $p$ shifted by $-s$ (\cref{sec:poly-statistics}).
+The simplest translation statement is that convolving with a point mass translates.
+
+\begin{lemma}[Point masses]\label{lem:conv-point-mass}
+Let $K$ be a field of characteristic zero, $a\in K$ and $\deg q\le n$. Then
+\[
+  (x-a)^n\ffc q=q(x-a).
+\]
+In root-vector form, $P_\rho\ffc P_{b\one}=P_{\rho+b\one}$ for $\rho\in K^n$ and $b\in K$; in
+particular $P_0=x^n$ is the unit.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Covariance.lean}
+theorem pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
+    (X - C a) ^ n ⊞[n] q = taylor (-a) q := by
+-- ⋯
+theorem conv_rootPoly_const (ρ : Fin n → K) (b : K) :
+    rootPoly ρ ⊞[n] rootPoly (fun _ : Fin n ↦ b) = rootPoly (fun i ↦ ρ i + b) := by
+\end{leanexcerpt}
+
+\begin{proof}
+By symmetry and the operator form, $(x-a)^n\ffc q=T_{(x-a)^n}\,q$. The coefficient of $x^{n-k}$
+in $(x-a)^n$ is $\binom nk(-a)^k$, so
+\[
+  T_{(x-a)^n}=\sum_{k=0}^n\frac{(n-k)!}{n!}\binom nk(-a)^k\,\partial^k=\sum_{k=0}^n\frac{(-a)^k}{k!}\,\partial^k .
+\]
+By Taylor's formula for polynomials, $q(x-a)=\sum_k\frac{(-a)^k}{k!}\,\partial^kq(x)$, and the terms
+with $k>n$ vanish because $\deg q\le n$. For the root-vector form, $P_{b\one}=(x-b)^n$
+(\decl{rootPoly_const}) and $P_\rho(x-b)=\prod_i(x-b-\rho_i)=P_{\rho+b\one}$
+(\decl{taylor_rootPoly}).
+\end{proof}
+
+In the library the last step uses Mathlib's expression of $q(x+s)$ through Hasse derivatives
+(\decl{Polynomial.taylor_coeff}), which is Taylor's formula with the factorials already divided
+out. For example, $(x-1)^2\ffc[2](x^2-1)=(x-1)^2-1=x^2-2x$: the roots $\pm1$ move to $0$ and $2$.
+
+The general statement, with both inputs translated, follows from the same principle: $T_q$
+commutes with every operator that commutes with $\partial$, and translation is one.
+
+\begin{proposition}[Translation covariance]\label{prop:conv-translation}
+Let $K$ be a field of characteristic zero, $a,b\in K$, and $p,q\in K[x]$ of degree $\le n$. Then
+\[
+  p(x+a)\ffc q(x+b)=(p\ffc q)(x+a+b).
+\]
+For root vectors: $P_{\alpha+a\one}\ffc P_{\beta+b\one}=(P_\alpha\ffc P_\beta)(x-a-b)$, so the roots
+of the output are shifted by $a+b$.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Covariance.lean}
+theorem taylor_conv (s : K) {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
+    taylor s p ⊞[n] q = taylor s (p ⊞[n] q) := by
+-- ⋯
+theorem taylor_conv_taylor (a b : K) {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
+    taylor a p ⊞[n] taylor b q = taylor (a + b) (p ⊞[n] q) := by
+\end{leanexcerpt}
+
+\begin{proof}
+The map $\tau_s\colon p\mapsto p(x+s)$ is linear, preserves degrees, and commutes with $\partial$
+(chain rule; \decl{Polynomial.iterate_derivative_taylor}). Hence, by the operator form,
+\[
+  \tau_sp\ffc q=\sum_k\frac{(n-k)!}{n!}\,q_{n-k}\,\partial^k\tau_sp
+  =\tau_s\sum_k\frac{(n-k)!}{n!}\,q_{n-k}\,\partial^kp=\tau_s(p\ffc q),
+\]
+which is \decl{taylor_conv}. By symmetry also $p\ffc\tau_bq=\tau_b(p\ffc q)$, and
+$\tau_a\tau_b=\tau_{a+b}$. For the root-vector form take $a$, $b$ replaced by $-a$, $-b$ and use
+$\tau_{-a}P_\alpha=P_{\alpha+a\one}$.
+\end{proof}
+
+For root vectors, translation covariance says that the root map
+$\Omega(\alpha,\beta)=\lambda(P_\alpha\ffc P_\beta)$ of \cref{ch:rootmap} satisfies
+$\Omega(\alpha+a\one,\beta+b\one)=\Omega(\alpha,\beta)+(a+b)\one$. It is used constantly: to move
+a pair of roots to the origin (\cref{ssec:conv-fujie-i}), to center the inputs before a
+computation, and in the rigidity arguments of \cref{ch:split}.

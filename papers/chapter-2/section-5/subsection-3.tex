@@ -1,0 +1,40 @@
+\subsection{The self-report \texorpdfstring{\texttt{formalization.yaml}}{formalization.yaml}}\label{ssec:lean-yaml}
+
+The file \file{formalization.yaml} at the root of the repository describes the formalization in a
+machine-readable form, following version~0.4 of the \texttt{formalization.yaml} standard of the
+Mathlib Initiative. It is written for a reader, human or program, who wants to know what the
+repository claims without reading the code. Its main parts are:
+\begin{itemize}
+  \item \lean{project} and \lean{sources}: what is formalized (the paper, and the works of Walsh,
+    Fujie, Helton--Vinnikov, Hanselka and others on which it rests), with the relation of the
+    formalization to each source;
+  \item \lean{status}: the number of \lean{sorry}s (zero), the axioms used (the three of
+    \cref{ssec:lean-kernel}), and the \emph{main results}, each with its Lean declaration, its file,
+    its axioms and its Comparator theorem;
+  \item \lean{fidelity}: a summary, in prose, of the places where the formalization departs from
+    the paper, which this book develops in its blue boxes;
+  \item \lean{alignment}: the statement map, one entry for each numbered statement or equation of
+    the paper and for each external theorem, with the Lean declarations that formalize it and a
+    status such as \emph{defined}, \emph{proved}, \emph{partial} or \emph{not formalized}. The
+    statement map of Appendix~\ref{ch:map} is generated from it.
+\end{itemize}
+Much of this can be checked against the repository, and a script in \file{tools/} does so.
+Run as
+\begin{center}
+  \lean{python3 tools/check-formalization-yaml.py}
+\end{center}
+it validates the file against the standard's schema and checks, reading the sources, that the
+stated \lean{sorry} count is the number of \lean{sorry}s in the Lean files (outside
+\file{comparator/Challenge.lean}); that every main result is declared in the file named for it,
+and that its Comparator theorem is listed in \file{comparator/config.json} and proved in
+\file{comparator/Solution.lean} by that declaration; that every Comparator theorem is some
+main result; that every declaration of the statement map is declared in the stated module; and
+that every Lean name in the statement map of Appendix~\ref{ch:map} appears in the
+\lean{alignment} section. With the option \lean{--lean}, run after a build, it also asks Lean
+itself to resolve every declaration named in the file, to confirm the file it lives in, and to
+compute its axioms, which must be among those stated for the whole project and, for a main
+result, exactly those stated for it.
+
+The parts of the file that are prose --- the descriptions, the scope, the list of departures ---
+cannot be checked by a program. They summarize what this book explains in detail, and they are
+only as reliable as that explanation.

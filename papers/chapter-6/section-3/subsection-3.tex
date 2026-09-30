@@ -1,0 +1,175 @@
+\subsection{The double-root case}\label{ssec:fujie-descent}
+
+Keep $n$, the real-rooted $q$ of degree $n$, the point $c$ and the functionals $\varphi,\psi$ of
+\cref{ssec:fujie-functionals} fixed, and let $p$ be real-rooted of degree $n$ with
+$\mult_c(p\ffc q)\ge2$. We look for roots $a$ of $p$ and $b$ of $q$ with $a+b=c$ and
+$\mult_a(p)+\mult_b(q)\ge n+2$. The case $\mult_c(p\ffc q)\ge3$ is supplied from outside --- in
+the induction of \cref{prop:fujie-inductive} it is the derivative step --- so we assume the
+conclusion for all such $p$ as a hypothesis.
+
+\begin{proposition}[The double-root case]\label{prop:fujie-double}
+Assume that for every real-rooted $p$ of degree $n$ with $\mult_c(p\ffc q)\ge3$ there are $a+b=c$
+with $\mult_a(p)+\mult_b(q)\ge n+2$. Then the same holds for every real-rooted $p$ of degree $n$
+with $\mult_c(p\ffc q)\ge2$.
+\end{proposition}
+
+\begin{leanexcerpt}{Fujie/DoubleRoot.lean}
+theorem exists_atom_of_two_le_of_three {q : ℝ[X]} (hq : RealRooted q) (hqn : q.natDegree = n)
+    (c : ℝ)
+    (H3 : ∀ p : ℝ[X], RealRooted p → p.natDegree = n → 3 ≤ (p ⊞[n] q).rootMultiplicity c →
+      ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b) (e : ℕ) :
+    ∀ p : ℝ[X], RealRooted p → p.natDegree = n → n - p.roots.toFinset.card = e →
+      2 ≤ (p ⊞[n] q).rootMultiplicity c →
+      ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b := by
+\end{leanexcerpt}
+
+The hypothesis \lean{H3} is the assumption about multiplicity at least three. The proof is a
+strong induction on the \term{excess} of $p$, the number $e$ of the excerpt:
+\[
+  e(p)=n-\#\{\text{distinct roots of }p\},
+\]
+which is $0$ exactly when all roots of $p$ are simple (\lean{p.roots.toFinset} is the set of
+distinct roots). The induction hypothesis says that the conclusion holds for every real-rooted
+$p'$ of degree $n$ with $\mult_c(p'\ffc q)\ge2$ and \emph{more distinct roots than $p$}. Each step
+of the descent constructs such a $p'$ from $p$ and carries its conclusion back to $p$. The
+construction always keeps $c$ a double root, by staying in the kernel of $(\varphi,\psi)$
+(\cref{lem:fujie-double}).
+
+\paragraph{Carrying the conclusion back.} The polynomials $p'$ are obtained by replacing a factor
+of $p$: $p=R\,P$ and $p'=Q\,P$, where the roots of $Q$ are simple and are not roots of $P$.
+
+\begin{lemma}[Transfer]\label{lem:fujie-transfer}
+In this situation, if $a+b=c$ with $\mult_a(p')+\mult_b(q)\ge n+2$, then
+$\mult_a(p)+\mult_b(q)\ge n+2$.
+\end{lemma}
+
+\begin{proof}
+Since $\mult_b(q)\le n$, $\mult_a(p')\ge2$. If $a$ were a root of $Q$, it would be a simple root of
+$Q$ and not a root of $P$, so $\mult_a(p')=1$; hence $a$ is not a root of $Q$, and
+$\mult_a(p')=\mult_a(P)\le\mult_a(R)+\mult_a(P)=\mult_a(p)$.
+\end{proof}
+
+This is \decl{Fujie.exists_atom_of_factor}. In words: the new roots introduced by the descent are
+simple, so they cannot produce an atom, and every other multiplicity can only have decreased.
+
+\paragraph{Good and bad roots.} Assume from now on that $c$ has multiplicity exactly two (the
+other case is the hypothesis). Then $\varphi(p)=\psi(p)=0$ by \cref{lem:fujie-double}, and
+$\varphi(p_{\setminus\gamma})=0$ for every root $\gamma$ of $p$ by the cofactor lemma
+(\cref{lem:fujie-cofactor}). Call a root $\gamma$ of $p$ \term{good} if also $\psi(p_{\setminus\gamma})=0$, so
+that the cofactor $p_{\setminus\gamma}$ lies in the kernel of $(\varphi,\psi)$, and \emph{bad} if
+$\psi(p_{\setminus\gamma})\ne0$. The proof distinguishes four cases, in this order.
+
+\medskip\noindent\textbf{Case A: $p$ has a repeated good root $\alpha$.} (Fujie's case 2b;
+\decl{Fujie.descent_one}.) For $t\in\R$ let
+\[
+  p_t=(x-\alpha-t)\,p_{\setminus\alpha}=p-t\,p_{\setminus\alpha} .
+\]
+It is real-rooted of degree $n$ (the root $\alpha$ of $p$ moved to $\alpha+t$), and since both $p$
+and $p_{\setminus\alpha}$ are in the kernel of $(\varphi,\psi)$, so is $p_t$: $c$ is still a double root of
+$p_t\ffc q$. Choose $t$ such that $\alpha+t$ is not a root of $p$; all but finitely many $t$ qualify.
+Because $\alpha$ is a repeated root, it is still a root of $p_{\setminus\alpha}$, hence of $p_t$; so $p_t$ has
+all the distinct roots of $p$ and the new root $\alpha+t$, one more than $p$. The induction
+hypothesis applies to $p_t$, and the transfer lemma (with $P=p_{\setminus\alpha}$, $R=x-\alpha$,
+$Q=x-\alpha-t$) carries its conclusion back to $p$.
+
+\medskip\noindent\textbf{Case B: all roots of $p$ are simple.} (Fujie's case 1;
+\decl{Fujie.false_of_forall_rootMultiplicity_le_one}.) This case is impossible. The polynomial $p$
+is $\operatorname{lc}(p)\,\mathrm{nd}_s$, with $s$ its $n$ distinct roots, and its cofactors are
+$\operatorname{lc}(p)\,\mathrm{nd}_{s\setminus\{\gamma\}}$ \eqref{eq:fujie-shape}. The functional
+$\varphi$ vanishes on $p$ and on all cofactors, so by the span lemma with $g=1$ it vanishes on
+every polynomial of degree at most $n$, in particular on $(x-a)^n$ for every $a\in\R$. But
+convolution with a point mass is a translation (\cref{prop:conv-translation};
+\decl{eval_pow_X_sub_C_conv}), so
+\[
+  \varphi\bigl((x-a)^n\bigr)=\bigl((x-a)^n\ffc q\bigr)(c)=q(c-a),
+\]
+which is not zero as soon as $c-a$ is not one of the finitely many
+roots of $q$. Contradiction.
+
+\medskip\noindent\textbf{Case C: $p$ has a repeated root $\alpha$ and a second bad root
+$\beta\ne\alpha$.} (Fujie's case 2c; \decl{Fujie.descent_two}.) Since case~A does not apply, the
+repeated root $\alpha$ is bad too. Write $p=(x-\alpha)(x-\beta)R$; then $R(\alpha)=0$, and the
+cofactors are
+\[
+  P=p_{\setminus\alpha}=(x-\beta)R,\qquad Q=p_{\setminus\beta}=(x-\alpha)R,
+\]
+with $\varphi(P)=\varphi(Q)=0$ and $A=\psi(P)\ne0$, $B=\psi(Q)\ne0$. Neither cofactor is in the
+kernel of $(\varphi,\psi)$, but the combination $h=B\,P-A\,Q$ is: $\varphi(h)=0$ and
+$\psi(h)=BA-AB=0$. So $p_t=p-t\,h$ keeps $c$ a double root for every $t$, and
+\[
+  p_t=R\cdot Q_t,\qquad Q_t=(x-\alpha)(x-\beta)-t\bigl(B(x-\beta)-A(x-\alpha)\bigr).
+\]
+The monic quadratic $Q_t=x^2-Sx+\Pi$, with $S=\alpha+\beta+t(B-A)$ and
+$\Pi=\alpha\beta+t(B\beta-A\alpha)$, has discriminant
+\[
+  S^2-4\Pi=(\alpha-\beta)^2+2t(\alpha-\beta)(A+B)+t^2(B-A)^2,
+\]
+which is positive for all small $t>0$, because $(\alpha-\beta)^2>0$; explicitly, for
+$0<t<(\alpha-\beta)^2/(M+1)$ with $M=\abs{2(\alpha-\beta)(A+B)}+(B-A)^2$. For such $t$, $Q_t$ has
+two distinct real roots $r_1\ne r_2$. It remains to keep them away from the roots of $R$. For a
+root $\gamma$ of $R$, the equation $Q_t(\gamma)=0$ reads
+\[
+  (\gamma-\alpha)(\gamma-\beta)=t\,\bigl(B(\gamma-\beta)-A(\gamma-\alpha)\bigr),
+\]
+which is linear in $t$. If its coefficient $B(\gamma-\beta)-A(\gamma-\alpha)$ is not zero, it has
+exactly one solution $t$. If the coefficient is zero, it has none: a solution would force
+$\gamma=\alpha$ or $\gamma=\beta$, where the coefficient is $B(\alpha-\beta)\ne0$ or
+$A(\alpha-\beta)\ne0$. Either way each root $\gamma$ of $R$ excludes at most one value of $t$. An
+interval contains infinitely many numbers: choose $t$ in the interval above and outside this
+finite set. Then $p_t=(x-r_1)(x-r_2)R$ is real-rooted of degree $n$, its
+distinct roots are those of $R$ together with $r_1$ and $r_2$, while those of $p$ are the roots of
+$R$ (among them $\alpha$) together with $\beta$: $p_t$ has at least one more distinct root. The
+induction hypothesis applies to $p_t$, and the transfer lemma, with the common factor $R$ in the
+role of $P$ and with $(x-\alpha)(x-\beta)$ and $(x-r_1)(x-r_2)$ in the roles of $R$ and $Q$,
+carries the conclusion back.
+
+\medskip\noindent\textbf{Case D: none of the above.} (Fujie's case 3;
+\decl{Fujie.exists_atom_of_unique_bad}.) Then $p$ has a repeated root $\alpha$, of multiplicity
+$m\ge2$, which is bad (case~A fails), and every other root $\beta$ is good (case~C fails). Every
+other root is also simple, since a repeated good root would be case~A. So $p$ has the shape
+\eqref{eq:fujie-shape} with $\#s=n-m$, and the pair $(\varphi,\psi)$ vanishes on $p$ and on the
+cofactors $p_{\setminus\beta}$, $\beta\in s$. By the span lemma with $g=(x-\alpha)^m$ and $L=(\varphi,\psi)$,
+\begin{equation}\label{eq:fujie-caseD}
+  \varphi\bigl((x-\alpha)^m h\bigr)=\psi\bigl((x-\alpha)^m h\bigr)=0
+  \qquad\text{for every $h$ of degree at most $n-m$.}
+\end{equation}
+Three consequences finish the proof.
+\begin{enumerate}[leftmargin=2em]
+\item \emph{$b=c-\alpha$ is a repeated root of $q$.} Take $h=(x-\alpha)^{n-m}$. By
+  \eqref{eq:fujie-caseD} and \cref{lem:fujie-double}, $c$ is a double root of
+  $(x-\alpha)^n\ffc q=q(x-\alpha)$, so $b=c-\alpha$ is a root of $q$ of multiplicity $k\ge2$.
+\item \emph{If $m+k\ge n+2$}, the pair $a=\alpha$, $b=c-\alpha$ is the atom we are looking for.
+\item \emph{The other values of $m+k$ are impossible.} If $m+k=n+1$, part~(i) says that $c=\alpha+b$
+  is a root of $p\ffc q$ of multiplicity exactly $m+k-n=1$, contradicting the double root. If
+  $m+k\le n$, consider
+  \[
+    \tilde p=(x-\alpha)^{n-k}(x-\alpha-1)^k ,
+  \]
+  a polynomial of degree $n$. Since $n-k\ge m$, it has the form $(x-\alpha)^m h$ with $h$ of degree
+  $n-m$, so $\varphi(\tilde p)=0$ by \eqref{eq:fujie-caseD}: $c$ is a root of $\tilde p\ffc q$. But
+  $\alpha$ is a root of $\tilde p$ of multiplicity exactly $n-k$, and $b$ a root of $q$ of
+  multiplicity $k$; the sum is $n$, so part~(i) says that $\alpha+b=c$ is \emph{not} a root of
+  $\tilde p\ffc q$. Contradiction.
+\end{enumerate}
+
+In each case the conclusion holds or the case is impossible, which completes the induction on the
+excess and proves \cref{prop:fujie-double}. Note where the hypotheses were used: real-rootedness of
+$p$ and $q$ above all in the cofactor lemma (through Walsh's theorem and Laguerre's inequality),
+and part~(i) twice in case~D.
+
+\begin{departure}[label=dep:fujie-descent]{The two-root descent is linear in one parameter}
+In the case with two bad roots, Fujie perturbs the two roots by independent amounts and, to keep
+$c$ a double root, solves for one amount as a rational function of the other. The library chooses the
+direction of the perturbation in the kernel of $\psi$ once and for all, $h=B\,P-A\,Q$, so the
+family $p_t=p-t\,h$ is linear in a single parameter $t$. The statement that all but finitely many
+parameters are admissible then becomes the statement that each root of $R$ excludes at most one
+value of $t$, which is immediate from linearity.
+\end{departure}
+
+\begin{example}\label{ex:fujie-trace}
+Trace the proof on the degree-four example (\cref{ex:fujie-deg4,ex:fujie-cofactor}):
+$p=x^3(x-2)$, $q=x^3(x+2)$, $c=0$, a root of multiplicity exactly two. The repeated root $0$ of
+$p$ is bad ($\psi(p_{\setminus 0})=-2$) and the simple root $2$ is good ($\psi(p_{\setminus 2})=0$). Cases~A, B and C do
+not apply, and we are in case~D with $\alpha=0$, $m=3$. Step~1 finds $b=c-\alpha=0$, a root of $q$
+of multiplicity $k=3\ge2$, and $m+k=6=n+2$: the atom is $0=0+0$, as found by hand.
+\end{example}

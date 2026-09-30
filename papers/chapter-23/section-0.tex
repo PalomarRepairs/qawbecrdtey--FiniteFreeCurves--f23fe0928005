@@ -1,0 +1,84 @@
+% Chapter 23 overview: the curve and its powers.
+
+\Cref{ch:ff-rr} built the arithmetic of a function field of one variable: places, divisors, the
+Riemann--Roch spaces $L(D)$, the genus and the Riemann--Roch theorem. Everything there is a
+statement about the field $F$ and its valuation rings; nothing is a space. The proof of
+Hanselka's Theorem~4.1 in \cref{ch:ff-divisible} (\cref{thm:ff-divisible}) is, at its heart, a
+count of dimensions: a certain set of tuples of places turns out to be closed, and a family of
+varieties of the right dimension forces its projection to be onto. Such an argument needs
+spaces in which ``closed'', ``dimension'' and ``projection'' mean something. This chapter builds
+them, from the Riemann--Roch spaces of \cref{ch:ff-rr} and from what Mathlib knows about schemes,
+and nothing more.
+
+Throughout, $k$ is an algebraically closed field of characteristic zero and $F$ is a function
+field of one variable over $k$ in the sense of \cref{ch:ff-rr} (the class
+\decl{Algebra.IsFunctionField}), of genus $g$. We fix a divisor $A$ of $F$ with
+$\deg A\ge 2g+1$. The objects of the chapter are:
+\begin{itemize}
+  \item the \emph{section ring} $R(A)=\bigoplus_{m\ge0}L(mA)$, a graded $k$-algebra, and the
+    \emph{curve} $X=\Proj R(A)$, a scheme over $k$ which is \emph{proper}, the algebraic
+    counterpart of compactness;
+  \item the identification of the \emph{closed points} of $X$ with the places of $F$;
+  \item the \emph{affine charts} $D_+(s)$ of $X$, one for each nonzero $s\in L(A)$, whose
+    coordinate rings are Dedekind domains of dimension one with projective (``smooth'')
+    K\"ahler differentials;
+  \item the \emph{fiber powers} $X^N=X\times_k\dots\times_kX$, whose closed points are the
+    $N$-tuples of places and which are covered, as far as closed points go, by the charts
+    $D_+(s)^N=\Spec\bigl(O_s\otimes_k\dots\otimes_kO_s\bigr)$, domains of dimension $N$.
+\end{itemize}
+The dimension statements rest on a piece of commutative algebra that has nothing to do with
+curves --- the Krull dimension of a finitely generated domain over a field is its transcendence
+degree, every maximal ideal has full height, and Krull's height theorem bounds the dimension of
+a component through a point --- and on the Nullstellensatz for finitely generated algebras. These
+come first, as general theorems, and are then specialized.
+
+\paragraph{Plan.}
+\Cref{sec:ff-curve-dimension} proves the dimension theorem and its consequences
+(\cref{thm:ff-dimension}). \Cref{sec:ff-curve-nullstellensatz} proves the Nullstellensatz in the
+form the rest of the chapter uses (\cref{thm:ff-nullstellensatz}), and deduces that a tensor
+product of domains over $k$ is a domain whose dimension is the sum of the dimensions.
+\Cref{sec:ff-curve-proj} constructs the section ring (\cref{def:ff-section-ring}) and the curve,
+and proves that the curve is proper (\cref{thm:ff-proper}). \Cref{sec:ff-curve-points} proves
+that its closed points are the places (\cref{thm:ff-closed-points}). \Cref{sec:ff-curve-charts}
+identifies the charts with rings of functions and proves they are smooth affine curves.
+\Cref{sec:ff-curve-powers} forms the fiber powers and their charts (\cref{def:ff-curve-power}).
+A summary closes the chapter.
+
+\paragraph{What the reader needs.} From \cref{ch:ff-rr}: places (\cref{def:ff-place}), the order
+$\ord_p$ and divisors (\cref{def:ff-divisor}), the spaces $L(D)$ and their dimensions $\ell(D)$
+(\cref{def:ff-rrspace}), the genus (\cref{def:ff-genus}), the sharp Riemann--Roch theorem
+$\ell(D)=\deg D+1-g$ for $\deg D\ge 2g-1$ (\cref{thm:ff-rr}), and the first consequences of
+\cref{sec:ff-consequences}: base-point-freeness, the pencil trick, and the holomorphy rings.
+From commutative algebra: prime and maximal ideals, localization, integral extensions and
+Noetherian rings at the level of \cite{AM69}; everything beyond is recalled in background boxes.
+No scheme theory is assumed. The boxes explain the few notions that are used --- the prime
+spectrum, $\Proj$, properness, fiber products --- at the level at which they are used, and the
+library's arguments are arranged so that most of the work happens in rings.
+
+\paragraph{Two running examples.} They are those of \cref{ch:ff-rr}, with a lighter notation for
+places. The rational function field $F=k(x)$, of genus $0$, whose places we write $a\in k$ and
+$\infty$ (the $p_a$ and $p_\infty$ of \cref{ex:ff-rr-places-rational}), with $A=d\cdot[\infty]$:
+its section ring is the $d$-th Veronese ring of $k[x_0,x_1]$ and the curve is the projective line.
+And an elliptic curve $y^2=x^3+ax+b$, of genus $1$ --- the curve of \cref{ch:ff-rr} is the case
+$a=-1$, $b=0$ --- with its place at infinity again written $\infty$ (the $p_\infty$ of
+\cref{ex:ff-rr-places-elliptic}) and $A=3[\infty]$: the curve is the plane cubic. Both are
+computed by hand in \cref{sec:ff-curve-proj} and followed through the rest of the chapter.
+
+\begin{departure}[label=dep:ff-curve-route]{No Jacobian, no symmetric powers}
+The classical proofs of the divisibility of $\Pic^0$ (the statement of \cref{ch:ff-divisible};
+\cref{sec:hv-why-classgroup} surveys them) work on the \emph{Jacobian} $J$ of the curve, an abelian variety of dimension $g$ on which
+multiplication by $n$ is surjective \cite[p.~42]{Mum70}, reached from the curve through its
+symmetric powers $\operatorname{Sym}^gX\to J$. None of these objects exists in
+Mathlib, and none is built here: there is no Jacobian, no Picard scheme, no symmetric power (a
+quotient by the symmetric group), no Grassmannian and no projective space. What replaces them is
+more modest. The curve itself is $\Proj$ of a ring made of Riemann--Roch spaces, so it needs no
+gluing and no embedding (\cref{sec:ff-curve-proj}). Effective divisors of degree $N$ are replaced
+by \emph{ordered} $N$-tuples of places, which are exactly the closed points of the ordinary fiber
+power $X^N$ (\cref{sec:ff-curve-powers}); fiber powers are iterated fiber products, which Mathlib
+has, and on affine charts they are tensor powers of rings, whose dimension is computable. And the
+geometry of the Jacobian --- that multiplication by $n$ is onto --- is replaced in
+\cref{ch:ff-divisible} by a dimension count in $X^{g+g+ng}$, carried out with the ring-level
+dimension theory of \cref{sec:ff-curve-dimension}: a closed subset of the right dimension whose
+projection is dominant, hence onto. Ordered tuples cost nothing, because the count never needs to
+forget the order of the points.
+\end{departure}

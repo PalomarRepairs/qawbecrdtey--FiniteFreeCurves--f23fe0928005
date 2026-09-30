@@ -1,0 +1,108 @@
+\subsection{Definitions and the conventions at repeated roots}\label{ssec:info-def}
+
+\begin{definition}[paper eq.~(1)--(2)]\label{def:info}
+For a simple root vector $\alpha\in\R^n$, $n\ge2$,
+\[
+  \Fisher(P_{\alpha})=\frac{4}{n(n-1)^2}\norm{\score(\alpha)}_2^2,\qquad
+  \Ent[P_{\alpha}]=\frac{2}{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j},\qquad
+  \Npow(P_{\alpha})=e^{2\Ent[P_{\alpha}]} .
+\]
+At a polynomial with a repeated root, $\Fisher=+\infty$ and $\Ent=-\infty$, so that
+$1/\Fisher=0$ and $\Npow=0$.
+\end{definition}
+
+The normalizations are chosen so that the unit-variance Hermite polynomial $\Hcheck$ has
+$\Fisher(\Hcheck)=1$ (\cref{ssec:hermite-props}); they play no role in the equality analysis, but
+they must be tracked because the de Bruijn identity~(55) is sensitive to them.
+
+The conventions at repeated roots are important for the statement of Stam and entropy-power
+inequalities ``for all real-rooted inputs'' (Corollary~3.2, Theorem~4.4), and they need care in
+Lean, where there is no $+\infty$ in $\R$ and where $\log0=0$. The project makes the following
+choices.
+
+\begin{leannote}
+\begin{itemize}[leftmargin=2em]
+\item \lean{fisherInfo α : ℝ} and \lean{entropy α : ℝ} are defined by the formulas above for all
+  root vectors and are meaningful only for injective $\alpha$; theorems carry that hypothesis.
+\item The quantities that the paper extends to repeated roots are the \emph{reciprocal} Fisher
+  information and the entropy power, and for those a formula exists that is automatically correct
+  at the boundary:
+  \[
+    \Npow(P_{\alpha})=\Bigl(\prod_{i<j}(\alpha_i-\alpha_j)^2\Bigr)^{2/(n(n-1))},
+  \]
+  because $e^{2\Ent}=\exp\bigl(\tfrac4{n(n-1)}\sum_{i<j}\log\abs{\alpha_i-\alpha_j}\bigr)$, and
+  the real power $x^{c}$ with $c>0$ is $0$ at $x=0$ in Mathlib (\lean{Real.rpow}). This is the
+  Lean definition of \lean{entropyPower}, on root vectors, and it needs no case split.
+\item The reciprocal Fisher information is defined with a case split,
+  \lean{invFisher α := if Function.Injective α then (fisherInfo α)⁻¹ else 0}, because no closed
+  formula avoids it. The Stam inequality is stated with \lean{invFisher}.
+\item On polynomials, all four are defined by composing with \lean{sortedRoots}; the values do not
+  depend on the ordering by the permutation-invariance lemmas.
+\end{itemize}
+\end{leannote}
+
+\begin{milestone}[label=ms:info]{Information quantities}{FiniteFreeCurves/Score/Information.lean}
+\begin{lstlisting}
+/-- Finite free Fisher information `Φₙ = 4 / (n (n-1)²) ‖s(α)‖²` (paper eq. (1)). -/
+noncomputable def fisherInfo (α : Fin n → ℝ) : ℝ :=
+  4 / (n * ((n : ℝ) - 1) ^ 2) * ∑ i, score α i ^ 2
+/-- Reciprocal Fisher information, extended by `0` to repeated roots. -/
+noncomputable def invFisher (α : Fin n → ℝ) : ℝ :=
+  if Function.Injective α then (fisherInfo α)⁻¹ else 0
+/-- The product of the root gaps `∏_{i ≠ j} |αᵢ - αⱼ| = ∏_{i<j} (αᵢ - αⱼ)²`. -/
+noncomputable def gapDisc (α : Fin n → ℝ) : ℝ :=
+  ∏ i, ∏ j ∈ univ.erase i, |α i - α j|
+/-- Finite free entropy `χₙ` (paper eq. (2)); meaningful for injective `α`. -/
+noncomputable def entropy (α : Fin n → ℝ) : ℝ :=
+  (n * ((n : ℝ) - 1))⁻¹ * ∑ i, ∑ j ∈ univ.erase i, Real.log |α i - α j|
+/-- Entropy power `𝒩ₙ = e^{2χₙ}`, extended by `0` to repeated roots. -/
+noncomputable def entropyPower (α : Fin n → ℝ) : ℝ :=
+  gapDisc α ^ (2 / (n * ((n : ℝ) - 1)))
+
+theorem gapDisc_eq_zero_iff (α : Fin n → ℝ) : gapDisc α = 0 ↔ ¬ Function.Injective α
+theorem entropy_eq_log_gapDisc (hα : Function.Injective α) :
+    entropy α = Real.log (gapDisc α) / (n * ((n : ℝ) - 1))
+theorem entropyPower_eq_exp (hα : Function.Injective α) :
+    entropyPower α = Real.exp (2 * entropy α)
+theorem entropyPower_eq_zero_iff (hn : 2 ≤ n) : entropyPower α = 0 ↔ ¬ Function.Injective α
+theorem fisherInfo_pos (hα : Function.Injective α) (hn : 2 ≤ n) : 0 < fisherInfo α
+theorem fisherInfo_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : fisherInfo α = 0
+theorem invFisher_of_injective (hα : Function.Injective α) : invFisher α = (fisherInfo α)⁻¹
+theorem invFisher_of_not_injective (hα : ¬ Function.Injective α) : invFisher α = 0
+theorem invFisher_of_le_one (hn : n ≤ 1) (α : Fin n → ℝ) : invFisher α = 0
+/-- `1/Φₙ` is the fixed positive multiple `n(n-1)²/4` of `‖s(α)‖⁻²`. -/
+theorem invFisher_of_injective_eq_mul_inv (hα : Function.Injective α) :
+    invFisher α = (n : ℝ) * ((n : ℝ) - 1) ^ 2 / 4 * (∑ i, score α i ^ 2)⁻¹
+\end{lstlisting}
+\deps{Milestone~\ms{ms:score}.}\\
+\statusdone{all five definitions and the lemmas listed, plus the sign facts
+\lean{gapDisc_nonneg}, \lean{gapDisc_pos}, \lean{entropyPower_nonneg},
+\lean{entropyPower_pos}, \lean{fisherInfo_nonneg}, \lean{invFisher_nonneg}, in
+\file{FiniteFreeCurves/Score/Information.lean}. \file{records/20260921_003521} added the last
+of those and two facts about the entropy that \cref{ch:equality} needs:
+\lean{entropy_of_le_one}, the analogue of \lean{fisherInfo_of_le_one} that lets entropy
+concavity be stated with no hypothesis on $n$, and \lean{continuousAt_entropy}, the only
+analytic property of $\Ent$ the book uses. Its code review added
+\lean{fisherInfo_const_pos} and \lean{mul_fisherInfo_add_mul_fisherInfo}, which name the
+normalising constant $4/(n(n-1)^2)$ once and turn any linear relation between Fisher
+informations into the same relation between squared score norms --- the $\Fisher$ analogue of
+\lean{invFisher_of_injective_eq_mul_inv}, and what keeps \cref{ssec:eq-weighted} from spelling
+the constant out nine times. Two changes from the plan. The gap product and
+the entropy are written with the sum over \emph{ordered} pairs $i\ne j$ (the same
+\lean{∑ i, ∑ j ∈ univ.erase i} as the score) and the normalization $(n(n-1))^{-1}$, instead of
+the paper's $i<j$ with $2/(n(n-1))$: the two agree because the summand is symmetric, and the
+ordered form uses no order on the index set. And the two identities relating entropy, entropy
+power and the gap product need no hypothesis on $n$: for $n\le1$ the exponent $2/(n(n-1))$ is
+$0$ in Lean, so both sides of \lean{entropyPower_eq_exp} are $1$ and both sides of
+\lean{entropy_eq_log_gapDisc} are $0$. Only \lean{entropyPower_eq_zero_iff} and the positivity
+of the Fisher information keep $2\le n$. The degenerate end of that positivity,
+\lean{fisherInfo_of_le_one} and \lean{invFisher_of_le_one}, and the computation
+\lean{invFisher_of_injective_eq_mul_inv} were added in \file{records/20260919_091713}: the
+first two let \cref{cor:stam} be stated with no hypothesis on $n$, and the third is how its
+proof compares reciprocal Fisher informations without ever naming the normalising
+constant}{records/20260917_064020}
+\end{milestone}
+
+The last lemma is the paper's remark ``for a monic degree-$n$ polynomial with simple real roots,
+$\Ent=(n(n-1))^{-1}\log\Disc$'' (proof of Corollary~6.4), with $\Disc$ meaning the product of
+squared gaps; see \cref{ssec:intro-scope} on the relation with Mathlib's \lean{discr}.

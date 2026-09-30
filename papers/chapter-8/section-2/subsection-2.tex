@@ -1,75 +1,79 @@
-\subsection{The de Bruijn identity}\label{ssec:eq-debruijn}
+\subsection{Dilation}\label{ssec:hermite-semigroup-dilation}
 
-Let $\Hcheck=H_{n,1/(n-1)}$, so $\Var(\Hcheck)=\Fisher(\Hcheck)=1$. The finite free de Bruijn
-identity of \cite{GVSS26} (paper eq.~(55)) is
-\begin{equation}\label{eq:55}
-  \frac{d}{dt}\,\Ent\bigl[p\ffc\sqrt t*\Hcheck\bigr]=\frac12\Fisher\bigl(p\ffc\sqrt t*\Hcheck\bigr)
-  \qquad(t>0).
-\end{equation}
+Multiplying a Gaussian random variable by $c$ multiplies its variance by $c^2$. The finite free
+counterpart is dilation of the roots, which on polynomials is Mathlib's
+\decl{Polynomial.scaleRoots}: for $p$ of degree $n$, $\operatorname{scaleRoots}(p,c)$ multiplies
+the coefficient of $x^k$ by $c^{\,n-k}$. For $c\ne0$ it equals $c^np(x/c)$, whose roots are $c$
+times those of $p$; for $c=0$ and $p$ monic it is $x^n$ (\cref{sec:score-invariance}).
+
+\begin{proposition}[Dilation of Hermite polynomials]\label{prop:hermite-dilation}
+For all $n\in\N$ and $\tau,c\in K$,
+\[
+  \operatorname{scaleRoots}(H_{n,\tau},c)=H_{n,c^2\tau},\qquad\text{equivalently}\qquad
+  H_{n,c^2\tau}(cx)=c^n\,H_{n,\tau}(x).
+\]
+\end{proposition}
 
 \begin{proof}
-$\sqrt t*\Hcheck=H_{n,t/(n-1)}$, so $p\ffc\sqrt t*\Hcheck=L_{\sigma}p$ is the heat flow of $p$ at
-time $\sigma=t/(n-1)$. By \cref{prop:heat-velocity} its root vector $r(\sigma)$ satisfies
-$r'(\sigma)=\score(r(\sigma))$. Differentiating the entropy,
+If $c=0$, both sides are $x^n$: the left because $H_{n,\tau}$ is monic of degree $n$, the right
+by \cref{prop:hermite-identities}(a). If $c\ne0$, put $q(x)=c^nH(x/c)$ with $H=H_{n,\tau}$. It is
+monic of degree $n$, with $q'(x)=c^{n-1}H'(x/c)$ and $q''(x)=c^{n-2}H''(x/c)$, so
 \[
-  \frac{d}{d\sigma}\Ent[r(\sigma)]=\frac1{n(n-1)}\sum_{i\ne j}\frac{r_i'-r_j'}{r_i-r_j}
-  =\frac{2\norm{\score(r(\sigma))}^2}{n(n-1)}=\frac{n-1}2\Fisher(r(\sigma)),
+  c^2\tau\,q''(x)-x\,q'(x)+n\,q(x)
+  =c^n\Bigl(\tau H''(x/c)-\frac xc\,H'(x/c)+n\,H(x/c)\Bigr)=0
 \]
-where the middle step is the identity
-$\sum_{i\ne j}\frac{\score_i-\score_j}{r_i-r_j}
- =\sum_i\score_i\sum_{j\ne i}\frac1{r_i-r_j}-\sum_j\score_j\sum_{i\ne j}\frac1{r_i-r_j}
- =\norm{\score}^2+\norm{\score}^2$. The chain rule $d\sigma/dt=1/(n-1)$ turns this into
-\eqref{eq:55}.
+by the Hermite equation for $H$ at the point $x/c$. By \cref{thm:hermite-unique},
+$q=H_{n,c^2\tau}$. The second form is the first evaluated at $cx$, since
+$\operatorname{scaleRoots}(p,c)(cx)=c^np(x)$ for $\deg p=n$.
 \end{proof}
 
-\begin{leannote}
-The Lean statement is the middle identity, in heat time, and the passage to the paper's $t$ is
-not formalized: nothing downstream uses it, and carrying the factor $n-1$ through the
-interpolation of \cref{ssec:eq-concavity} would only obscure it. The two parametrisations differ
-by $t=(n-1)\sigma$, so the rate is $(n-1)/2$ times $\Fisher$ rather than $\Fisher/2$.
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Hermite.lean}
+theorem scaleRoots_heatPoly (n : ℕ) (τ c : K) :
+    (heatPoly n τ).scaleRoots c = heatPoly n (c ^ 2 * τ) := by
+-- ⋯
+theorem eval_heatPoly_mul (n : ℕ) (τ c x : K) :
+    (heatPoly n (c ^ 2 * τ)).eval (c * x) = c ^ n * (heatPoly n τ).eval x := by
+\end{leanexcerpt}
 
-The hypothesis is that the flowed polynomial is simple, which holds at \emph{every} positive
-time and for every initial vector (\lean{simpleRooted_heatOp_rootPoly}, the smoothing property
-of the heat flow: $H_{n,\sigma}$ has simple roots, so Fujie's theorem makes
-$P_r\ffc H_{n,\sigma}$ simple whatever $r$ is), and at $\sigma=0$ when the initial vector is
-simple. The two cases are needed at the two ends of the interval in \cref{ssec:eq-concavity},
-which is why the statement is phrased by the conclusion rather than by $\sigma>0$.
+Over $\R$, taking $\tau=1$ and $c=\sqrt\tau$ recovers the second expression in the paper's
+definition~(5).
 
-The velocity statement itself has to be extended from time $0$, where
-\cref{prop:heat-velocity} leaves it, to an arbitrary time: that is the flow property
-$L_t\circ L_{\sigma}=L_{t+\sigma}$ (\lean{heatFlow_heatFlow}), which is the exponential law of
-the heat operator read on root vectors, and it needs no ordering hypothesis because
-$L_{\sigma}r$ is a \lean{sortedRoots} by construction.
+\begin{corollary}[\paper{eq.~(5)}]\label{cor:hermite-sqrt}
+For real $\tau\ge0$, $H_{n,\tau}=\operatorname{scaleRoots}(\He_n,\sqrt\tau)$; for $\tau>0$ this is
+$H_{n,\tau}(x)=\tau^{n/2}\He_n(x/\sqrt\tau)$.
+\end{corollary}
 
-The sum identity needs no hypothesis on $r$ at all, like \lean{sum_score}: both sides are the
-same sum, and a collision contributes $0$ to each, Lean's $x/0$ being $0$.
-\end{leannote}
+\begin{proof}
+$H_{n,\tau}=H_{n,(\sqrt\tau)^2\cdot1}=\operatorname{scaleRoots}(H_{n,1},\sqrt\tau)$ by
+\cref{prop:hermite-dilation}, and $H_{n,1}=\He_n$ by \cref{cor:hermite-mathlib}.
+\end{proof}
 
-\begin{milestone}[label=ms:debruijn]{de Bruijn identity (paper eq.~(55))}{FiniteFreeCurves/Equality/DeBruijn.lean}
-\begin{lstlisting}
-/-- `∑_{i ≠ j} (sᵢ - sⱼ)/(rᵢ - rⱼ) = 2‖s‖²` for the score `s` of `r`. -/
-theorem sum_score_sub_div_sub (r : Fin n → ℝ) :
-    ∑ i, ∑ j ∈ univ.erase i, (score r i - score r j) / (r i - r j)
-      = 2 * ∑ i, score r i ^ 2
+\begin{leanexcerpt}{FiniteFreeCurves/Score/HermiteRoots.lean}
+theorem heatPoly_eq_scaleRoots_sqrt {τ : ℝ} (hτ : 0 ≤ τ) :
+    heatPoly n τ = ((hermite n).map (Int.castRingHom ℝ)).scaleRoots (Real.sqrt τ) := by
+\end{leanexcerpt}
 
-/-- The entropy along the heat flow is continuous at time `0` at a simple start. -/
-theorem continuousAt_entropy_heatFlow {r : Fin n → ℝ} (hr : Function.Injective r) :
-    ContinuousAt (fun s ↦ entropy (heatFlow r s)) 0
+\begin{departure}[label=dep:hermite-dilation]{Dilation with the parameter squared}
+The paper writes the dilation law of the Hermite family with a square root,
+$H_{n,\tau}=\tau^{n/2}\He_n(x/\sqrt\tau)$ for $\tau>0$. The library states it as
+$\operatorname{scaleRoots}(H_{n,\tau},c)=H_{n,c^2\tau}$: no square root appears, the identity is
+polynomial in $c$, and it holds for every $c$ in every field of characteristic zero, including
+$c=0$ (where both sides are $x^n$) and negative or non-real $c$. The paper's form is the
+corollary above, for $\tau\ge0$.
+\end{departure}
 
-/-- Paper eq. (55), in heat time. -/
-theorem hasDerivAt_entropy_heatFlow {r : Fin n → ℝ} {σ : ℝ}
-    (hσ : SimpleRooted (heatOp n σ (rootPoly r))) :
-    HasDerivAt (fun s ↦ entropy (heatFlow r s))
-      (((n : ℝ) - 1) * fisherInfo (heatFlow r σ) / 2) σ
-\end{lstlisting}
-\deps{Milestones~\ms{ms:info}, \ms{ms:roots-smooth}, \ms{ms:heat-velocity}, \ms{ms:conv-atoms}.}\\
-\statusdone{\lean{sum_score_sub_div_sub}, \lean{continuousAt_entropy_heatFlow} and
-\lean{hasDerivAt_entropy_heatFlow} in \file{FiniteFreeCurves/Equality/DeBruijn.lean},
-unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_003521}
-\end{milestone}
+\begin{example}[Negative parameters]\label{ex:hermite-negative}
+Take $K=\C$ and $c=i$. \Cref{prop:hermite-dilation} gives
+$\operatorname{scaleRoots}(H_{n,\tau},i)=H_{n,-\tau}$: the roots of $H_{n,-\tau}$ are $i$ times the
+roots of $H_{n,\tau}$. For $\tau>0$ the roots of $H_{n,\tau}$ are real
+(\cref{thm:hermite-roots}), so those of $H_{n,-\tau}$ lie on the imaginary axis, and only $0$ (when
+$n$ is odd) is real: $H_{2,-1}=x^2+1$ and $H_{3,-1}=x^3+3x=x(x^2+3)$. Negative parameters are
+perfectly good algebra --- \cref{thm:hermite-semigroup} with $\sigma=-\tau$ says
+$H_{n,\tau}\ffc H_{n,-\tau}=x^n$ --- but they are not real-rooted, which is why the heat flow
+of \cref{sec:hermite-flow} is run forward in time.
+\end{example}
 
-This is the only ingredient of \cite{GVSS26} used in Section~4 of the paper besides the
-inequalities themselves, and it is fully proved in-project, from Walsh and Fujie --- both
-proved --- and the implicit function theorem. It does \emph{not} use Helton--Vinnikov:
-\lean{#print axioms} reports no \lean{sorryAx} for any of its three declarations, and it is
-the analytic half of \cref{ssec:eq-concavity} that inherits that.
+Combining dilation with the semigroup law and the translation covariance of the convolution
+(\cref{prop:conv-translation}) shows that the set of Hermite polynomials
+$\{H_{n,\tau}:\tau\ge0\}$ and their translates is closed under convolution and under dilation,
+exactly as the Gaussian laws are closed under independent sums and scaling.

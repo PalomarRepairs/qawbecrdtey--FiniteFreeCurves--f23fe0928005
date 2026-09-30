@@ -1,0 +1,56 @@
+\subsection{What the heat flow is used for}\label{ssec:hermite-flow-uses}
+
+The velocity theorem converts statements about the score into statements about derivatives
+along a curve, where the chain rule is available. Three later arguments work this way; we
+sketch them here so that the reader sees the pattern, and refer to the chapters where they are
+carried out.
+
+\paragraph{Score transport.}
+Let $\alpha,\beta\in\R^n$, and write $\Omega(\alpha,\beta)=\lambda(P_\alpha\ffc P_\beta)$ for the
+root map of \cref{def:rootmap}. Running the heat flow on the first input runs it on the output:
+by commutativity and associativity of $\ffc$ (\cref{thm:conv-assoc}),
+\[
+  (P_\alpha\ffc H_{n,\sigma})\ffc P_\beta=(P_\alpha\ffc P_\beta)\ffc H_{n,\sigma},
+  \qquad\text{hence}\qquad
+  \Omega(L_\sigma\alpha,\beta)=L_\sigma\,\Omega(\alpha,\beta)
+\]
+as long as the flowed input stays simple (\decl{rootMap_heatFlow_left}). Differentiate at
+$\sigma=0$, with $\alpha$ sorted and the output simple. On the left, the chain rule gives the
+Jacobian $J$ of $\Omega$ applied to the velocity $(s(\alpha),0)$ of the curve
+$\sigma\mapsto(L_\sigma\alpha,\beta)$; on the right, \cref{thm:hermite-flow-velocity}(a) gives
+$s(\Omega(\alpha,\beta))$. Hence $J\bigl(s(\alpha)\oplus0\bigr)=s(\Omega(\alpha,\beta))$, which is
+the one-sided form of the score-transport identity~(25) of the paper, proved in
+\cref{thm:rootmap-transport}. Only the input $\alpha$ and the output need to be simple; $\beta$ is
+arbitrary.
+
+\paragraph{The de Bruijn identity.}
+Along the flow the entropy grows. If $r(\sigma)=L_\sigma r$ is simple, then by the chain rule and
+\cref{thm:hermite-flow-velocity}(b), with $s=s(r(\sigma))$,
+\[
+  \frac{d}{d\sigma}\Ent\bigl(r(\sigma)\bigr)
+  =\frac1{n(n-1)}\sum_{i\ne j}\frac{r_i'-r_j'}{r_i-r_j}
+  =\frac1{n(n-1)}\sum_{i\ne j}\frac{s_i-s_j}{r_i-r_j}.
+\]
+Split the numerator. The part with $s_i$ is $\sum_is_i\sum_{j\ne i}\frac1{r_i-r_j}=\sum_is_i^2$,
+and, after exchanging $i$ and $j$, so is the part with $-s_j$. Hence
+\[
+  \frac{d}{d\sigma}\Ent\bigl(L_\sigma r\bigr)=\frac{2\,\norm{s}^2}{n(n-1)}
+  =\frac{n-1}2\,\Fisher\bigl(L_\sigma r\bigr).
+\]
+This is the finite free de~Bruijn identity in heat time; in the paper's time $t=(n-1)\sigma$
+(\cref{dep:hermite-heat-time}) the rate is $\frac12\Fisher$, the paper's equation~(55), exactly as
+in the classical identity $\frac{d}{dt}h(X+\sqrt tZ)=\frac12J$. The library's statement and proof
+are \cref{prop:equality-debruijn}. By \cref{prop:hermite-flow-basic}(b) the hypothesis ``$L_\sigma
+r$ simple'' holds at every $\sigma>0$ for every starting vector, so the identity can be used along
+the whole forward flow.
+
+\paragraph{Entropy concavity and the equality cases.}
+The entropy-power inequality is derived in \cref{ch:equality} from the concavity of the entropy
+under a weighted convolution (\cref{thm:equality-concavity}), and the library proves that
+concavity by following the difference of the two sides along the heat flow of all three root
+vectors involved: the de~Bruijn identity and the weighted Fisher inequality give its derivative
+a sign, and as $\sigma\to\infty$ the three flowed configurations, suitably rescaled, approach the
+same Hermite configuration, so that the difference tends to $0$. The equality case is then read off at a
+positive time and transported back to $\sigma=0$, which is possible because the heat operator is
+invertible (\cref{cor:hermite-exp-law}) and maps translated Hermite polynomials to translated
+Hermite polynomials (\decl{isHermiteRoots_heatFlow}, \decl{IsHermiteRoots.of_heatFlow}).

@@ -1,0 +1,69 @@
+\section{Assembly: the Jacobian is divisible}\label{sec:ff-divisible-assembly}
+
+All the pieces are in place. This section proves \cref{thm:ff-incidence} (\cref{ssec:ff-divisible-onto}),
+deduces \cref{prop:ff-divisible-effective} and \cref{thm:ff-divisible} (\cref{ssec:ff-divisible-classes}),
+passes to the class group of a smooth affine curve and to the chain of \cref{ch:hv-assembly}
+(\cref{ssec:ff-divisible-classgroup}). A summary of the chapter follows.
+
+\input{chapter-24/section-8/subsection-1}
+\input{chapter-24/section-8/subsection-2}
+\input{chapter-24/section-8/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item \textbf{The theorem.} For a function field $F$ of one variable over an algebraically closed
+    field $k$ of characteristic zero, $\Pic^0(F/k)$ is divisible:
+    \decl{FunctionField.isPicZeroDivisible}, in Mathlib's vocabulary
+    \decl{FunctionField.Pic0.instDivisibleBy} (\cref{thm:ff-divisible}). Ring form: the class group
+    of a Dedekind domain of finite type over $k$ is divisible,
+    \decl{ClassGroup.exists_pow_eq_of_isAlgClosed} (\cref{cor:ff-divisible-classgroup}); over $\R$
+    with $-1$ a square, \decl{ClassGroup.exists_pow_eq_of_isSquare_neg_one}. All in
+    \file{ToMathlib/NumberTheory/FunctionField/Divisible.lean} and its subdirectory.
+  \item \textbf{The reduction.} Every effective divisor of degree $ng$ is linearly equivalent to $n$
+    times an effective divisor of degree $g$ (\decl{FunctionField.exists_nsmul_mk_sumPlaces_eq}); the
+    rest is Riemann's inequality.
+  \item \textbf{The incidence.} $nB+R\sim A\sim R+D$ for $A=nB_0+R_0$ (\decl{FunctionField.IsIncidence},
+    \cref{def:ff-incidence}); every $d$ is reached (\decl{FunctionField.exists_isIncidence},
+    \cref{thm:ff-incidence}, in \file{ToMathlib/NumberTheory/FunctionField/Dominance.lean}).
+  \item \textbf{Moving points} (\file{ToMathlib/RingTheory/TensorProduct/PointIdeal.lean},
+    \file{ToMathlib/RingTheory/Ideal/Section.lean},
+    \file{ToMathlib/RingTheory/DedekindDomain/PointIdeal.lean}): the ideal of a moving point of a
+    smooth affine curve is invertible (\decl{Algebra.TensorProduct.invertible_pointIdeal}), and the
+    universal divisor is finite projective of rank the total multiplicity.
+  \item \textbf{Closedness} (\file{ToMathlib/RingTheory/Spectrum/Prime/Semicontinuity.lean},
+    \file{ToMathlib/Topology/JacobsonSpace.lean},
+    \file{ToMathlib/NumberTheory/FunctionField/Incidence.lean}): semicontinuity of the fiber dimension,
+    degeneracy loci of maps between modules of constant fiber dimension, gluing over the charts, and
+    the closed projection.
+  \item \textbf{First order} (\file{ToMathlib/RingTheory/Derivation/Flow.lean},
+    \file{ToMathlib/RingTheory/Kaehler/DualNumber.lean}): first-order points are derivations, the flow
+    of a derivation moves ideals of points, and vanishing on a moving divisor is read off
+    coordinatewise (\decl{Algebra.TensorProduct.one_tmul_add_eps_tmul_mem_prod_pow_pointIdeal_iff}).
+  \item \textbf{Rigidity} (\file{ToMathlib/NumberTheory/FunctionField/Rigidity.lean}): the local lemma
+    \decl{FunctionField.le_ord_and_iff_of_le_ord}, in which the multiplicity appears as a factor, and
+    \decl{FunctionField.rigidity} (\cref{thm:ff-rigidity}), which uses $\ell(B_0)=\ell(R_0)=1$ and
+    characteristic zero.
+  \item \textbf{Counting and dominance}
+    (\file{ToMathlib/RingTheory/KrullDimension/Maximal.lean},
+    \file{ToMathlib/RingTheory/TensorProduct/UniversalSection.lean},
+    \file{ToMathlib/RingTheory/KrullDimension/Unramified.lean}): full height and Krull's bound give a
+    component of dimension at least $(2g+ng)+2(ng+1)-(2(ng+g)+2)=ng$; a vanishing relative cotangent
+    space at one point and the dimension inequality make it dominant.
+\end{itemize}
+
+\begin{exercise}\label{ex:ff-divisible-ex1}
+  Let $O=k[x]$ and $R=k[a_1,a_2]$ with the two points $x\mapsto a_1$, $x\mapsto a_2$, and let $V$ be
+  spanned by $1$ and $x^2$. Show that the universal divisor of multiplicities $(1,1)$ is free over $R$
+  with basis $1,x$, that in these bases the evaluation of $V$ is the matrix
+  $\bigl(\begin{smallmatrix}1&-a_1a_2\\0&a_1+a_2\end{smallmatrix}\bigr)$, and that its degeneracy
+  locus is the line $a_1+a_2=0$. Interpret the point $a_1=a_2=0$ of that line: which element of $V$
+  vanishes there, and to what order?
+\end{exercise}
+
+\begin{exercise}\label{ex:ff-divisible-ex2}
+  In the local lemma take $O=k[x]$, $\pi=x$, $y=x^2(1+x)$ and $\delta=\frac{d}{dx}$. Find all
+  $z\in k(x)$ of the form $c/x+c_0$ such that $zy+\delta y$ vanishes to order $2$ at $0$, and check
+  that $c=-2$: the proof of \cref{lem:ff-divisible-local} shows that the residue is $-e\,x(\delta\pi)$.
+\end{exercise}

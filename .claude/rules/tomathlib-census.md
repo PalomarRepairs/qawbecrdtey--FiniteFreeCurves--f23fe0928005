@@ -3,13 +3,14 @@ paths:
   - "ToMathlib/**"
   - "ToMathlib.lean"
   - "papers/chapter-2/**"
-  - "papers/chapter-A/**"
+  - "papers/chapter-C/**"
 ---
 # The `ToMathlib/` census
 
-**164 modules, 949 lemmas, 148 definitions** (recounted 2026-09-28). The book's chapter-2 census
-and Appendix A.2.1 state the same figures. **Recompute, never add to the previous figure** (hand
-additions have drifted twice):
+**164 modules, 949 lemmas, 148 definitions** (recounted 2026-09-28). The book states the same
+figures in chapter 2 (`papers/chapter-2/section-4/`); its Appendix C lists the modules
+(generated). **Recompute, never add to the previous figure** (hand additions have drifted
+twice):
 
 ```bash
 find ToMathlib -name '*.lean' | wc -l                            # modules

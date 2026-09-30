@@ -1,0 +1,82 @@
+\subsection{The Hermitian trace form}\label{ssec:hv-assembly-herm-form}
+
+\paragraph{The complex line.} The Hermitian form takes values in $\C[x]$, so $\C[x]$ and $\C(x)$
+have to enter the picture. Mathlib has neither $\R[x]\subseteq\C[x]$ nor $\R(x)\subseteq\C(x)$ as
+algebra structures (a general structure $R[X]\to S[X]$ would, for $S=R$, compete with the
+identity), so the library provides these two inclusions, the coefficientwise conjugations
+\decl{Polynomial.complexConj} and \decl{RatFunc.complexConj}, and the facts that $1,i$ is a basis
+of $\C[x]$ over $\R[x]$ and that $\C[x]$ is unramified over $\R[x]$
+(\decl{Polynomial.differentIdeal_real_complex_eq_top}), all in
+\file{ToMathlib/FieldTheory/RatFunc/Complex.lean}. Every complex polynomial is $a+ib$ with $a,b$
+real, and everything there follows from that decomposition. Sending $\mathrm i\in\C$ to the root
+$i$ of $X^2+1$ (\decl{complexEmbedding}, through Mathlib's \decl{Complex.liftAux}) makes $L(i)$ a
+$\C[x]$-algebra and a $\C(x)$-algebra, of degree $[L(i):\C(x)]=\deg_tf$
+(\decl{finrank_complexCurveField_complex}), and $B[i]$ is the integral closure of $\C[x]$ in it.
+
+\paragraph{The codifferent over $\C[x]$.} The ideal $\tilde\Delta=\Delta\cdot B[i]$ was defined by
+extending the codifferent of $B$ over $\R[x]$. The Hermitian form is dual for the codifferent of
+$B[i]$ over $\C[x]$, and the two agree.
+
+\begin{proposition}\label{prop:hv-assembly-complex-codifferent}
+$\Delta\cdot B[i]$ is the codifferent of $B[i]$ over $\C[x]$.
+\end{proposition}
+\begin{leanexcerpt}{HeltonVinnikov/ComplexCodifferent.lean}
+theorem complexCodifferent_eq_dual : complexCodifferent f = dual ℂ[X] (RatFunc ℂ)
+    (1 : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)) := by
+\end{leanexcerpt}
+\begin{proof}
+The codifferent is transitive in towers: for $A\subseteq A'\subseteq A''$, the codifferent of
+$A''$ over $A$ is the product of the codifferent of $A''$ over $A'$ and the extension of that of
+$A'$ over $A$ (Mathlib's \decl{FractionalIdeal.dual_eq_dual_mul_dual}). Compute the codifferent of
+$B[i]$ over $\R[x]$ along the two towers $\R[x]\subseteq B\subseteq B[i]$ and
+$\R[x]\subseteq\C[x]\subseteq B[i]$. In both, the intermediate extension is unramified, with
+trivial codifferent: $L(i)$ is generated over $L$ by $i$, whose minimal polynomial $X^2+1$ has
+the derivative $2i$, a unit of $B[i]$ (\decl{differentIdeal_complexNormalization_eq_top}), and
+likewise for $\C[x]$ over $\R[x]$. So the first tower gives $\Delta\cdot B[i]$ and the second gives the
+codifferent of $B[i]$ over $\C[x]$.
+\end{proof}
+
+\paragraph{Hermitian Bender.} Let $I$ be a fractional ideal of $B[i]$ with $I^*I=\tilde\Delta$,
+viewed as a $\C[x]$-lattice in $L(i)$ (\decl{complexLattice} \lean{I}). Its trace dual is
+$\tilde\Delta I^{-1}=I^*$ (\decl{dual_eq_conjIdeal}): the ideal is its own Hermitian dual. The
+Hermitian trace form on $I$ has values in $\C[x]$, and is characterized by its image in $\C(x)$:
+\begin{leanexcerpt}{HeltonVinnikov/HermitianCodifferent.lean}
+theorem algebraMap_hermTraceForm
+    {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
+    (h : conjIdeal f I * I = complexCodifferent f)
+    (a b : complexLattice I) :
+    algebraMap ℂ[X] (RatFunc ℂ) (hermTraceForm h a b)
+      = Algebra.trace (RatFunc ℂ) (ComplexCurveField f)
+        (conjField f (a : ComplexCurveField f) * b) := by
+\end{leanexcerpt}
+It is Hermitian, conjugating its value swaps the arguments (\decl{complexConj_hermTraceForm}),
+because the trace commutes with the conjugation; it is conjugate-linear in the first argument and
+$\C[x]$-linear in the second; multiplication by an element of $B[i]$ fixed by the conjugation ---
+an element of $B$, such as $\bar t$ --- is self-adjoint for it
+(\decl{hermTraceForm_smul_conj_eq}); it is unimodular on $I$ (\decl{bijective_hermTraceFormToDual}),
+because it is the perfect pairing between the lattice $I$ and its dual $I^*$ composed with the
+conjugation; and $I$ is a free $\C[x]$-module of rank $\deg_tf$
+(\decl{finrank_complexLattice}). This is the Hermitian form of Bender's lemma (\cref{lem:hv-bender}).
+
+\paragraph{Hermitian Harder--Djokovi\'c.} Harder--Djokovi\'c (\cref{thm:hv-harder}) is proved in the
+library for sesquilinear forms from the start: for a ring endomorphism $\sigma$ of $k[x]$ that
+preserves degrees, a unimodular form $B$ with $\sigma(B(y,z))=B(z,y)$ on a free $k[x]$-module of
+finite rank has an orthogonal basis with unit diagonal
+(\decl{LinearMap.exists_basis_isOrthoᵢ_isUnit}). With $\sigma$ the conjugation of $\C[x]$ the
+condition is Hermitian symmetry, and the theorem applies to the Hermitian trace form, bundled as
+\decl{hermForm} \lean{h}. The diagonal entries are units of $\C[x]$, that is nonzero constants, and
+they are real because a diagonal value of a Hermitian form is fixed by the conjugation
+(\decl{exists_basis_hermTraceForm_eq_ite_C}). Rescaling a basis vector by a complex constant $u$
+multiplies its diagonal entry by $\bar uu=\lvert u\rvert^2$, which runs over all positive reals;
+so the diagonal can be made $\pm1$ (\decl{exists_basis_hermTraceForm_eq_ite_sign}), and $+1$
+throughout if the form is nonnegative at one real point:
+\begin{leanexcerpt}{HeltonVinnikov/HermitianHarder.lean}
+theorem exists_basis_hermTraceForm_eq_ite_one
+    {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
+    (h : conjIdeal f I * I = complexCodifferent f) {a : ℝ}
+    (hpos : ∀ x, 0 ≤ ((hermTraceForm h x x).eval ((a : ℂ))).re) :
+    ∃ b : Basis (Fin f.natDegree) ℂ[X] (complexLattice I),
+      ∀ i j, hermTraceForm h (b i) (b j) = if i = j then 1 else 0 := by
+\end{leanexcerpt}
+Over $\R[x]$ the same rescaling argument works with $u$ real, where $u^2$ also runs over all
+positive reals; in both chains only the sign of a diagonal entry is an invariant.

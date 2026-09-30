@@ -1,185 +1,137 @@
-\subsection{The files}\label{ssec:fujie-plan}
+\subsection{The entropy-power inequality and its equality case}\label{ssec:equality-epi}
 
-The subproject was written in one session, \file{records/20260914_150828}, in the order below,
-which is also the import order. The file plan of the first draft (\file{Easy.lean},
-\file{Derivative.lean}, \file{DoubleRoot.lean}, \file{Statement.lean}) survives in the last three
-names; the easy cases were postponed (\cref{ssec:fujie-discharge}), and the base case grew
-three supporting modules. All internal declarations live in the namespace \lean{Fujie}; only
-\lean{exists_atom_of_two_le_rootMultiplicity_conv} is in \lean{FiniteFree}. The three main-library
-modules the subproject needed and did not find (\file{Convolution/Derivative.lean},
-\file{Convolution/Multiplicity.lean}, and the translation covariance in
-\file{Convolution/Covariance.lean}) were written in the same session, in the main library, since
-they are statements about $\ffc$ with no real-rootedness in them.
+Entropy concavity compares the entropy of a \emph{dilated} convolution with a convex combination
+of entropies. The entropy-power inequality compares the plain convolution with a sum, and the
+passage from one to the other is a normalization: dilate each input separately to unit entropy
+power, and choose the weights to undo the dilations.
 
-\begin{milestone}[label=ms:fujie-laguerre]{Laguerre's inequality and the pencil lemma}{Fujie/Laguerre.lean}
-\begin{lstlisting}
-/-- Laguerre's inequality: `F(x) F''(x) ≤ F'(x)²` for a real-rooted `F` and every real `x`. -/
-theorem laguerre {F : ℝ[X]} (hF : RealRooted F) (x : ℝ) :
-    F.eval x * (derivative (derivative F)).eval x ≤ (derivative F).eval x ^ 2
+\begin{theorem}[Entropy-power inequality and its equality case; \paper{Theorem~4.4}]
+\label{thm:equality-epi}
+Let $n\ge2$ and let $\alpha,\beta\in\R^n$ have pairwise distinct coordinates. Then
+\begin{equation}\label{eq:equality-61}
+  \Npow(\alpha)+\Npow(\beta)\ \le\ \Npow\bigl(\Omega(\alpha,\beta)\bigr),
+\end{equation}
+and equality holds if and only if there are $\tau_\alpha,\tau_\beta>0$ such that $\alpha$ is a
+Hermite root vector of parameter $\tau_\alpha$ and $\beta$ one of parameter $\tau_\beta$.
+\end{theorem}
 
-/-- The pencil lemma: if `F + t G` is real-rooted for every real `t` and `c` is a root of `F`
-of multiplicity exactly two, then `G(c) = 0`. -/
-theorem eval_eq_zero_of_pencil {F G : ℝ[X]} (h : ∀ t : ℝ, RealRooted (F + t • G)) {c : ℝ}
-    (h0 : F.eval c = 0) (h1 : (derivative F).eval c = 0)
-    (h2 : (derivative (derivative F)).eval c ≠ 0) : G.eval c = 0
-\end{lstlisting}
-\deps{Milestone~\ms{ms:realrooted}; Mathlib's
-\lean{C_leadingCoeff_mul_prod_multiset_X_sub_C} for the factorization over the roots.}\\
-\statusdone{both declarations}{records/20260914_150828}
-\end{milestone}
+\begin{proof}
+Put $A=\Npow(\alpha)$ and $B=\Npow(\beta)$; both are positive because the inputs are simple and
+$n\ge2$. Following the paper's eq.~(62), put
+\[
+  P=A^{-1/2}\alpha,\qquad Q=B^{-1/2}\beta,\qquad a=\frac A{A+B},\qquad b=\frac B{A+B}.
+\]
+By \eqref{eq:equality-54}, $\Npow(P)=A^{-1}\Npow(\alpha)=1$, and since $\Npow=e^{2\Ent}$ for
+simple vectors, $\Ent(P)=0$; likewise $\Ent(Q)=0$ (\decl{entropy_inv_sqrt_entropyPower_smul}).
+The two normalizations combine into a single dilation of the output, the paper's eq.~(63):
+\begin{equation}\label{eq:equality-63}
+  \Omega\bigl(\sqrt a\,P,\ \sqrt b\,Q\bigr)=(A+B)^{-1/2}\,\Omega(\alpha,\beta),
+\end{equation}
+because $\sqrt a\,A^{-1/2}=(A+B)^{-1/2}=\sqrt b\,B^{-1/2}$ and the root map commutes with a
+common dilation by a nonnegative factor, $\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$ for
+$c\ge0$ (\decl{rootMap_smul}; a negative $c$ would reverse the order of the output).
 
-\begin{milestone}[label=ms:fujie-span]{The span lemma (Fujie's Lemma A.1)}{Fujie/Span.lean}
-\begin{lstlisting}
-/-- A linear map killing `g · nodal s` and every `g · nodal (s.erase γ)` kills `g · h` for every
-`h` of degree `≤ #s`. -/
-theorem map_mul_eq_zero_of_natDegree_le {M : Type*} [AddCommGroup M] [Module ℝ M]
-    (L : ℝ[X] →ₗ[ℝ] M) (g : ℝ[X]) (s : Finset ℝ) (h0 : L (g * Lagrange.nodal s id) = 0)
-    (h1 : ∀ γ ∈ s, L (g * Lagrange.nodal (s.erase γ) id) = 0) {h : ℝ[X]}
-    (hh : h.natDegree ≤ s.card) : L (g * h) = 0
+Now apply entropy concavity (\cref{thm:equality-concavity}) to $P$, $Q$ and the weights $a,b$,
+which are positive with $a+b=1$:
+\[
+  0=a\,\Ent(P)+b\,\Ent(Q)\ \le\ \Ent\bigl((A+B)^{-1/2}\,\Omega(\alpha,\beta)\bigr).
+\]
+The vector on the right is simple (Fujie), so its entropy power is $e^{2\Ent}\ge1$; by
+\eqref{eq:equality-54} that entropy power is $\Npow(\Omega(\alpha,\beta))/(A+B)$. Hence
+$\Npow(\Omega(\alpha,\beta))\ge A+B$, which is \eqref{eq:equality-61}.
 
-/-- A real-rooted polynomial all of whose roots other than `α` are simple, through its
-distinct roots: `p = c · (X - α)^m · ∏_{γ ≠ α} (X - γ)`, `m` the multiplicity of `α`. -/
-theorem eq_smul_pow_mul_nodal {p : ℝ[X]} (hp : RealRooted p) (α : ℝ)
-    (hs : ∀ β, β ≠ α → p.rootMultiplicity β ≤ 1) :
-    p = p.leadingCoeff • ((X - C α) ^ p.rootMultiplicity α *
-      Lagrange.nodal (p.roots.toFinset.erase α) id)
-\end{lstlisting}
-\deps{Mathlib's \lean{Lagrange.interpolate}, \lean{Lagrange.eq_interpolate},
-\lean{Lagrange.basis_eq_prod_sub_inv_mul_nodal_div}.}\\
-\statusdone{both declarations, with the degree count
-\lean{natDegree_eq_rootMultiplicity_add_card} and \lean{rootMultiplicity_le_natDegree}. Two
-lemmas of this file were general enough to be worth moving out in
-\file{records/20260917_053415}: \lean{rootMultiplicity_le_natDegree}, a fact about any
-polynomial over a domain, is in Milestone~\ms{ms:tomathlib}, and
-\lean{card_roots_toFinset_eq_natDegree}, a fact about real-rooted polynomials with simple roots,
-is in Milestone~\ms{ms:realrooted}. What is left carries the hypothesis ``every root other than
-$\alpha$ is simple'', which is the shape of Fujie's descent and of nothing
-else}{records/20260914_150828}
-\end{milestone}
+The same chain of equivalences shows that equality in \eqref{eq:equality-61} holds exactly when
+$\Ent((A+B)^{-1/2}\Omega(\alpha,\beta))=0$, that is, exactly when equality holds in the
+concavity inequality for $P,Q$. By \cref{thm:equality-concavity} this means that $P$ and $Q$ are
+Hermite of a common parameter $\tau>0$. By \cref{lem:equality-stability}(1), $P=A^{-1/2}\alpha$ is
+Hermite of parameter $\tau$ exactly when $\alpha$ is Hermite of parameter $A\tau$, and likewise
+for $\beta$ with $B\tau$; this gives the Hermite condition with $\tau_\alpha=A\tau$ and
+$\tau_\beta=B\tau$. Conversely, if $\alpha,\beta$ are Hermite of arbitrary parameters
+$\tau_\alpha,\tau_\beta>0$, then $A=\tau_\alpha\Npow(h)$ and $B=\tau_\beta\Npow(h)$ by
+\cref{lem:equality-statistics}(4), so $\tau_\alpha/A=\tau_\beta/B$, and $P,Q$ are Hermite of this
+common parameter: the concavity equality holds, hence the entropy-power equality.
+\end{proof}
 
-\begin{milestone}[label=ms:fujie-pencil]{The functionals $\Phi$, $\Psi$ and the cofactor lemma}{Fujie/Pencil.lean}
-\begin{lstlisting}
-/-- The linear functional `Φ : P ↦ (P ⊞[n] q)(c)`. -/
-noncomputable def evalConv (n : ℕ) (q : ℝ[X]) (c : ℝ) : ℝ[X] →ₗ[ℝ] ℝ :=
-  (leval c).comp ((convBilin n).flip q)
-/-- The pair of functionals `(Φ, Ψ) = (Φ, Φ ∘ ∂)`. -/
-noncomputable def evalConvPair (n : ℕ) (q : ℝ[X]) (c : ℝ) : ℝ[X] →ₗ[ℝ] ℝ × ℝ :=
-  (evalConv n q c).prod ((evalConv n q c).comp derivative)
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/EntropyPower.lean}
+theorem rootMap_sqrt_smul_inv_sqrt_smul (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    rootMap (Real.sqrt (entropyPower α / (entropyPower α + entropyPower β)) •
+          (Real.sqrt (entropyPower α))⁻¹ • α)
+        (Real.sqrt (entropyPower β / (entropyPower α + entropyPower β)) •
+          (Real.sqrt (entropyPower β))⁻¹ • β)
+      = (Real.sqrt (entropyPower α + entropyPower β))⁻¹ • rootMap α β := by
+-- ⋯
+theorem entropyPower_add_le (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    entropyPower α + entropyPower β ≤ entropyPower (rootMap α β) := by
+-- ⋯
+theorem entropyPower_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) :
+    entropyPower (rootMap α β) = entropyPower α + entropyPower β ↔
+      ∃ τa τb : ℝ, 0 < τa ∧ 0 < τb ∧ IsHermiteRoots α τa ∧ IsHermiteRoots β τb := by
+\end{leanexcerpt}
 
-theorem two_le_rootMultiplicity_iff_evalConvPair {P q : ℝ[X]} (hP : P.natDegree ≤ n)
-    (hne : P ⊞[n] q ≠ 0) (c : ℝ) :
-    2 ≤ (P ⊞[n] q).rootMultiplicity c ↔ evalConvPair n q c P = 0
+\noindent The asymmetry between \cref{thm:equality-concavity}, which forces a common
+parameter, and \cref{thm:equality-epi}, which allows independent ones, is exactly the two
+separate normalizations. Concavity is applied to $P$ and $Q$, which are Hermite of a common
+parameter exactly when $\alpha$ and $\beta$ are Hermite of parameters in the ratio $A:B$; and
+for Hermite inputs this ratio is automatic, because the entropy power of a Hermite root vector
+is proportional to its parameter.
 
-/-- Laguerre's consequence for cofactors: if `c` is a root of `p ⊞[n] q` of multiplicity exactly
-two and `p = (X - γ) P`, then `Φ(P) = (P ⊞[n] q)(c) = 0`. -/
-theorem evalConv_cofactor_eq_zero {q : ℝ[X]} (hq : RealRooted q) (hqn : q.natDegree = n)
-    {p : ℝ[X]} (hp : RealRooted p) (hpn : p.natDegree = n) {c : ℝ}
-    (h2 : 2 ≤ (p ⊞[n] q).rootMultiplicity c) (h3 : ¬ 3 ≤ (p ⊞[n] q).rootMultiplicity c)
-    {γ : ℝ} {P : ℝ[X]} (hP : p = (X - C γ) * P) : (P ⊞[n] q).eval c = 0
+\paragraph{The hypothesis on the degree.} Unlike the Stam inequality (\cref{thm:stam}) and entropy
+concavity, which hold in every degree, \decl{entropyPower_add_le} genuinely needs $n\ge2$. The
+library's entropy power is $\Npow(\alpha)=\bigl(\prod_{i\ne j}\abs{\alpha_i-\alpha_j}\bigr)^{2/(n(n-1))}$
+(\decl{entropyPower}), which is $e^{2\Ent(\alpha)}$ at simple vectors and $0$ at vectors with a
+repeated coordinate, with no case distinction. For $n\le1$ the product is empty and the exponent
+is $2/0=0$ under Lean's conventions, so every entropy power equals $1$, and \eqref{eq:equality-61}
+would read $2\le1$. The paper's standing assumption $n\ge2$ excludes this degenerate case, and
+the library states it.
 
-/-- Transfer of the conclusion from `p' = Q · P` back to `p = R · P`, when the roots of `Q`
-are simple and are not roots of `P`. -/
-theorem exists_atom_of_factor {q : ℝ[X]} (hq0 : q ≠ 0) (hqn : q.natDegree = n) {c : ℝ}
-    {p p' P Q R : ℝ[X]} (hp : p = R * P) (hp' : p' = Q * P) (hR0 : R ≠ 0) (hP0 : P ≠ 0)
-    (hQ : ∀ a, Q.IsRoot a → ¬ P.IsRoot a) (hQ1 : ∀ a, Q.rootMultiplicity a ≤ 1)
-    (h : ∃ a b, a + b = c ∧ n + 2 ≤ p'.rootMultiplicity a + q.rootMultiplicity b) :
-    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
-\end{lstlisting}
-\deps{Milestones~\ms{ms:fujie-laguerre}, \ms{ms:fujie-span}, \ms{ms:walsh-thm},
-\ms{ms:conv-derivative} (for $\partial(P\ffc q)=\partial P\ffc q$), \ms{ms:conv-multiplicity}.}\\
-\statusdone{all declarations listed}{records/20260914_150828}
-\end{milestone}
+\begin{departure}[label=dep:equality-epi-derived]{The information inequalities are proved, not cited}
+The paper attributes the Stam inequality (3), the entropy-power inequality (4) and entropy
+concavity (56) to \cite{GVSS26}, whose proof of (3) and (4) relates scores to the Jacobian of the
+root map and uses the convexity of roots of hyperbolic polynomials \cite{BGLS01}. The paper
+re-proves Stam by its matrix argument (Corollary~3.2) and gives the interpolation for (56)
+because its derivative identifies equality, but for the inequality (61) of Theorem~4.4 it refers
+to \cite{GVSS26}. The
+library imports none of these. The weighted Fisher inequality (53) and entropy concavity (56)
+are proved along the paper's own arguments (\cref{cor:equality-fisher,thm:equality-concavity}),
+and the entropy-power inequality (61) is \emph{derived} from (56) by the normalization (62)--(63),
+which the paper uses only for the equality case. Consequently all four inequalities of the
+library rest on the matrix contraction of \cref{cor:defect-stam}, hence on a determinantal
+representation of the finite free curve, rather than on the convexity route of
+\cite{GVSS26}.
+\end{departure}
 
-\begin{milestone}[label=ms:fujie-descent]{The two descents}{Fujie/Descent.lean}
-\begin{lstlisting}
-/-- The one-root descent: from a repeated root `α` of `p = (X - α) P` whose cofactor satisfies
-`(Φ, Ψ)(P) = 0`. -/
-theorem descent_one {q : ℝ[X]} (hq0 : q ≠ 0) (hqn : q.natDegree = n) {c : ℝ} {p : ℝ[X]}
-    (hp : RealRooted p) (hpn : p.natDegree = n) (hp0 : p ≠ 0)
-    (hK : evalConvPair n q c p = 0) {α : ℝ} {P : ℝ[X]} (hP : p = (X - C α) * P)
-    (hPα : P.IsRoot α) (hgood : evalConvPair n q c P = 0)
-    (IH : ∀ p' : ℝ[X], RealRooted p' → p'.natDegree = n →
-      p.roots.toFinset.card < p'.roots.toFinset.card → evalConvPair n q c p' = 0 →
-      ∃ a b, a + b = c ∧ n + 2 ≤ p'.rootMultiplicity a + q.rootMultiplicity b) :
-    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
+\begin{erratum}[label=err:equality-epi-scope]{The entropy-power inequality at repeated roots}
+\cite[§1.1, eq.~(4)]{HH26} displays the finite free entropy-power inequality
+$\Npow(f\ffc g)\ge\Npow(f)+\Npow(g)$ with no hypothesis on $f,g$, attributing it to
+\cite{GVSS26}, a few lines after the convention that $\Npow=0$ at polynomials with repeated
+roots. Read with that convention, (4) is a claim about all monic real-rooted $f,g$ of degree
+$n\ge2$. The
+paper's only statement of the inequality with explicit hypotheses is Theorem~4.4, for $f$ and
+$g$ with \emph{simple} real roots, and its proof refers to \cite{GVSS26} for the inequality; the
+extension to repeated roots is neither proved nor pinned to a precise statement of the cited
+work. The extended inequality is true, so (4) is under-specified rather than wrong: if both
+inputs have repeated roots it says $\Npow(f\ffc g)\ge0$; if only $f$ has, it says
+$\Npow(f\ffc g)\ge\Npow(g)$, which follows from the simple case by moving the roots of $f$ apart
+and passing to the limit, since the ordered roots of $f\ffc g$ depend continuously on those of
+$f$ and $\Npow$ is continuous. The library proves the simple case with $n\ge2$
+(\cref{thm:equality-epi}; \decl{entropyPower_add_le}); the extension by zero to repeated roots is
+not formalized. The Stam inequality (3) has no such gap: the paper proves it for all real-rooted
+inputs, and so does the library (\cref{thm:stam}).
+\end{erratum}
 
-/-- The two-root descent: `p = (X - α)((X - β) R)` with `α` a repeated root, `α ≠ β`, and both
-cofactors `(X - β) R`, `(X - α) R` killed by `Φ` but not by `Ψ`. -/
-theorem descent_two {q : ℝ[X]} (hq0 : q ≠ 0) (hqn : q.natDegree = n) {c : ℝ} {p : ℝ[X]}
-    (hp : RealRooted p) (hpn : p.natDegree = n) (hp0 : p ≠ 0)
-    (hK : evalConvPair n q c p = 0) {α β : ℝ} {R : ℝ[X]}
-    (hpR : p = (X - C α) * ((X - C β) * R)) (hRα : R.IsRoot α) (hαβ : α ≠ β)
-    (hΦP : (((X - C β) * R) ⊞[n] q).eval c = 0) (hΦQ : (((X - C α) * R) ⊞[n] q).eval c = 0)
-    (hA : (derivative ((X - C β) * R) ⊞[n] q).eval c ≠ 0)
-    (hB : (derivative ((X - C α) * R) ⊞[n] q).eval c ≠ 0)
-    (IH : ∀ p' : ℝ[X], RealRooted p' → p'.natDegree = n →
-      p.roots.toFinset.card < p'.roots.toFinset.card → evalConvPair n q c p' = 0 →
-      ∃ a b, a + b = c ∧ n + 2 ≤ p'.rootMultiplicity a + q.rootMultiplicity b) :
-    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
-\end{lstlisting}
-\deps{Milestone~\ms{ms:fujie-pencil}; Mathlib's \lean{Set.Ioo_infinite} and
-\lean{Set.Infinite.exists_notMem_finset} for the choice of $t$, \lean{Real.sqrt} for the roots
-of $Q_t$.}\\
-\statusdone{both declarations}{records/20260914_150828}
-\end{milestone}
-
-\begin{milestone}[label=ms:fujie-doubleroot]{The base case}{Fujie/DoubleRoot.lean}
-\begin{lstlisting}
-/-- Case "1" of `Fuj26`: `p` with only simple roots cannot give a double root of exact
-multiplicity two. -/
-theorem false_of_forall_rootMultiplicity_le_one {q : ℝ[X]} (hq : RealRooted q)
-    (hqn : q.natDegree = n) {p : ℝ[X]} (hp : RealRooted p) (hpn : p.natDegree = n) {c : ℝ}
-    (h2 : 2 ≤ (p ⊞[n] q).rootMultiplicity c) (h3 : ¬ 3 ≤ (p ⊞[n] q).rootMultiplicity c)
-    (hs : ∀ β, p.rootMultiplicity β ≤ 1) : False
-
-/-- Case "3" of `Fuj26`: a unique repeated root `α`, every other root simple with `(Φ, Ψ)`
-vanishing on its cofactor. Then `α + (c - α)` is the atom. -/
-theorem exists_atom_of_unique_bad {q : ℝ[X]} (hqn : q.natDegree = n)
-    {p : ℝ[X]} (hp : RealRooted p) (hpn : p.natDegree = n) {c : ℝ}
-    (h2 : 2 ≤ (p ⊞[n] q).rootMultiplicity c) {α : ℝ} (hα : 2 ≤ p.rootMultiplicity α)
-    (hs : ∀ β, β ≠ α → p.rootMultiplicity β ≤ 1)
-    (hgood : ∀ β, β ≠ α → ∀ Q, p = (X - C β) * Q → evalConvPair n q c Q = 0) :
-    ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
-
-/-- The base case, by induction on the excess multiplicity `n - #{distinct roots of p}`. -/
-theorem exists_atom_of_two_le_of_three {q : ℝ[X]} (hq : RealRooted q) (hqn : q.natDegree = n)
-    (c : ℝ)
-    (H3 : ∀ p : ℝ[X], RealRooted p → p.natDegree = n → 3 ≤ (p ⊞[n] q).rootMultiplicity c →
-      ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b) (e : ℕ) :
-    ∀ p : ℝ[X], RealRooted p → p.natDegree = n → n - p.roots.toFinset.card = e →
-      2 ≤ (p ⊞[n] q).rootMultiplicity c →
-      ∃ a b, a + b = c ∧ n + 2 ≤ p.rootMultiplicity a + q.rootMultiplicity b
-\end{lstlisting}
-\deps{Milestones~\ms{ms:fujie-descent}, \ms{ms:conv-multiplicity},
-\ms{ms:conv-covariance}.}\\
-\statusdone{all declarations listed}{records/20260914_150828}
-\end{milestone}
-
-\begin{milestone}[label=ms:fujie-derivative-step]{The derivative step}{Fujie/Derivative.lean}
-\begin{lstlisting}
-/-- The derivative step. `IH` is the atom statement in degree `n`. -/
-theorem exists_atom_of_three_le {n : ℕ}
-    (IH : ∀ p q : ℝ[X], RealRooted p → RealRooted q → p.natDegree = n → q.natDegree = n →
-      ∀ c : ℝ, 2 ≤ (p ⊞[n] q).rootMultiplicity c → ∃ a b, a + b = c ∧
-        n + (p ⊞[n] q).rootMultiplicity c ≤ p.rootMultiplicity a + q.rootMultiplicity b)
-    {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q) (hpn : p.natDegree = n + 1)
-    (hqn : q.natDegree = n + 1) {c : ℝ} (h3 : 3 ≤ (p ⊞[n + 1] q).rootMultiplicity c) :
-    ∃ a b, a + b = c ∧ (n + 1) + (p ⊞[n + 1] q).rootMultiplicity c ≤
-      p.rootMultiplicity a + q.rootMultiplicity b
-\end{lstlisting}
-\deps{Milestones~\ms{ms:conv-derivative}, \ms{ms:rolle}, \ms{ms:deriv-roots}.}\\
-\statusdone{the declaration listed}{records/20260914_150828}
-\end{milestone}
-
-The assembly in \file{Fujie/Statement.lean} (Milestone~\ms{ms:fujie-thm}) is an induction on
-$n$ whose step is \lean{exists_atom_of_three_le} for multiplicity $\ge3$ and
-\lean{exists_atom_of_two_le_of_three} for multiplicity two, followed by part~(i). The subproject
-is about a thousand lines of Lean, twice the size of \file{Walsh/}; the double-root case is two
-thirds of it.
-
-A word on order. Fujie's theorem is needed earlier than Helton--Vinnikov: its first consumer is
-the root map at non-simple pairs (\cref{ch:score}) and its first geometric consumer is Lemma~3.3
-(\cref{ch:split}), whereas Helton--Vinnikov is first needed for Theorem~1.1. With Walsh and Fujie
-both proved, the main library can now reach the whole of \cref{ch:conv}, the Hermite theory, the
-curve polynomial, the split classification and Theorem~6.1 with no assumption; the
-Helton--Vinnikov subproject is the last one and the largest.
+\begin{example}[Entropy powers in degree three]\label{ex:equality-epi-cubic}
+For $n=3$, $\Npow[3](\alpha)=D^{1/3}$ with $D=\prod_{i<j}(\alpha_i-\alpha_j)^2$ the
+discriminant. For the non-Hermite example of \cref{ex:equality-stam-cubic}, $\alpha=(0,1,3)$ and
+$\beta=(-1,0,1)$ have $D=36$ and $D=4$, and their convolution has $D=\frac{400}3$, so
+\[
+  \Npow[3](\alpha)+\Npow[3](\beta)=36^{1/3}+4^{1/3}\approx3.302+1.587=4.889
+  \ <\ \Bigl(\frac{400}3\Bigr)^{1/3}\approx5.109 .
+\]
+For the Hermite pair $(-1,0,1)$ and $(-2,0,2)$, with convolution $(-\sqrt5,0,\sqrt5)$
+(\cref{ex:equality-stability}), the discriminants are $4$, $256$ and $500$, and indeed
+$4^{1/3}+256^{1/3}=4^{1/3}(1+4)=500^{1/3}$: equality, with the two parameters $\frac13$ and
+$\frac43$ different.
+\end{example}

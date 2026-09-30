@@ -1,0 +1,47 @@
+% Chapter 7 overview: Score, Fisher information and entropy.
+
+Classical information theory attaches to a probability density three numbers that measure how
+spread out it is: the Fisher information, the entropy and the entropy power. Two inequalities
+govern how they behave when independent random variables are added, the Stam inequality and the
+entropy-power inequality, and in both of them equality holds exactly for Gaussians. The paper
+\cite{HH26} is about the finite free analogues of these inequalities, due to Garza-Vargas,
+Srivastava and Stier \cite{GVSS26}, in which a density is replaced by the $n$ real roots of a
+polynomial, the sum of independent random variables by the finite free convolution $\ffc$ of
+\cref{ch:conv}, and the Gaussians by the Hermite polynomials of \cref{ch:hermite}. This chapter
+defines the four finite free quantities --- the score vector, the Fisher information, the entropy
+and the entropy power --- and proves the elementary facts about them on which everything later
+rests.
+
+All four are functions of a \emph{root vector} $\alpha\in\R^n$ (\cref{sec:poly-rootvectors}),
+and all four come from one physical picture: $n$ unit charges placed at the points
+$\alpha_1,\dots,\alpha_n$ of the real line, repelling each other with the logarithmic potential.
+The score $s(\alpha)$ is the vector of forces on the charges, the Fisher information is the mean
+square of the (normalized) force, and the entropy is the mean logarithmic distance between two
+charges, that is, up to a factor, minus the energy of the configuration. None of them is defined
+when two charges coincide, and much of the care of this chapter goes into what the library does
+there.
+
+\begin{itemize}
+  \item \Cref{sec:score-def} defines the score, proves its \emph{sum rules} --- the forces add
+    up to zero, and their moment $\sum_i\alpha_is(\alpha)_i$ is the number $\binom n2$ of pairs
+    of charges --- and shows that the score can be read off the polynomial
+    $P_\alpha=\prod_i(x-\alpha_i)$ alone: $s(\alpha)_i=P_\alpha''(\alpha_i)/2P_\alpha'(\alpha_i)$.
+  \item \Cref{sec:score-info} defines the Fisher information $\Fisher$, its reciprocal, the
+    discriminant as a product of gaps, the entropy $\Ent$ and the entropy power $\Npow$ (the
+    paper's equations~(1) and~(2)), explains how the library extends them to repeated roots and
+    to degrees $n\le1$, where the paper's formulas have no value, and states the finite free
+    Stam and entropy-power inequalities that the rest of the book is about.
+  \item \Cref{sec:score-invariance} records how all of these quantities change under
+    translation, dilation and permutation of the roots, and why this makes them functions of the
+    polynomial rather than of an ordered list of its roots.
+\end{itemize}
+
+The chapter needs from earlier chapters only the vocabulary of root vectors: $P_\alpha$
+(\cref{def:poly-rootpoly}), the sorted roots $\lambda(p)$ of a real-rooted polynomial
+(\cref{def:poly-sortedroots}), the mean $\mean\alpha$, the centered vector $\cen\alpha$ and the
+variance $\Var(\alpha)$ (\cref{def:poly-variance}). The convolution appears only in the
+statement of the two inequalities. The Lean definitions and theorems are in two files,
+\file{FiniteFreeCurves/Score/Def.lean} (the score) and
+\file{FiniteFreeCurves/Score/Information.lean} (everything else); both work with root vectors
+\lean{α : Fin n → ℝ} and use only finite sums, so this is the most elementary chapter of the
+book's middle part.

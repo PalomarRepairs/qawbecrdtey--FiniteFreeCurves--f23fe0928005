@@ -1,0 +1,48 @@
+\section{Entropy detects the equality direction}\label{sec:geometry-entropy}
+
+The chapter ends where the paper began, with the equality case of the finite free Stam
+inequality. The discriminant counts the colliding pairs of roots in the singular fiber, and the
+entropy, a logarithm of the discriminant, diverges at a rate proportional to that count
+(\cref{cor:tangent-info}). We turn the count into an invariant $\vartheta(w)$ of the direction,
+prove the paper's eqs.~(95)--(97), and evaluate $\vartheta$ on the weighted score direction to
+obtain an entropy criterion for Stam equality (\paper{Corollary 7.8}).
+
+\input{chapter-16/section-4/subsection-1}
+\input{chapter-16/section-4/subsection-2}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+For simple $\alpha,\beta$ and a direction $w$, the chapter proves the following; everything is in
+\file{FiniteFreeCurves/Geometry/}.
+\begin{itemize}
+  \item \emph{Local equations} (\cref{ssec:geometry-local}): a monic ternary form has a unique
+    local equation at each point of the chart $t=1$, whose homogeneous components are read off
+    rescaled limits of fibers (\decl{IsLocalEquation},
+    \decl{IsLocalEquation.homogeneousComponent_eq_of_tendsto}).
+  \item \emph{Theorem 7.1} (\cref{thm:geometry-ordinary}): a root of multiplicity $r\ge2$ of a
+    real fiber is an ordinary, totally real $r$-fold point with the roots of the tangent
+    polynomial as slopes; there are no other real singular points, and all lie over one
+    parameter (\decl{homogeneousComponent_localEq},
+    \decl{two_le_rootMultiplicity_of_homogeneousComponent},
+    \decl{eq_of_two_le_rootMultiplicity}).
+  \item \emph{Theorems 7.2 and 1.6, Example 7.3}
+    (\cref{thm:geometry-arrangement,thm:geometry-main,ex:geometry-reducible}):
+    $\Sigma_r=\bigcup_{\abs S=n-r}(\Lsplit+\R^S)$, a union of distinct subspaces of dimension
+    $n-r+3$, with $\Sigma_n=\Lsplit$ (\decl{collisionLocus_eq}); a reducible curve can lie
+    outside $\Sigma_2$.
+  \item \emph{Theorem 7.4, Corollaries 7.5--7.6} (\cref{sec:geometry-covering}): the reversals of
+    eq.~(90) (\decl{monodromy}); the two local facts behind the covering theorem
+    (\decl{sortedRoots_curvePoly_neg}, \decl{IsBranchData.eventually_lt_iff_pos}); every ordered
+    composition occurs (\decl{exists_velocity_fiber_eq}); two blocks give a rotation of order
+    $n/\gcd(r,s)$ (\decl{monodromy_twoBlocks}). The global covering statement and the cycle
+    count are not formalized.
+  \item \emph{Corollary 7.7} (\cref{prop:geometry-core}): a non-constant configuration has at
+    most $(n-1)(n-2)$ colliding ordered pairs, with equality exactly for the pattern $(n-1,1)$
+    (\decl{collisionPairs_eq_iff}); the zero count of $D_w$ and the rationality are not
+    formalized.
+  \item \emph{Eqs.~(93)--(97), Corollary 7.8} (\cref{thm:geometry-strata,cor:geometry-entropy}):
+    $\vartheta=1$ exactly on $\Lsplit$, $\vartheta\le(n-2)/n$ elsewhere with equality exactly on
+    $\Sigma_{n-1}$, and along the weighted score direction $\vartheta=1$ exactly for Hermite
+    inputs (\decl{collisionProportion_optimalDirection_eq_one_iff_isHermiteRoots}).
+\end{itemize}

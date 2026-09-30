@@ -1,0 +1,93 @@
+\subsection{Corollary 6.4: localization of information}\label{ssec:tangent-info}
+
+\begin{corollary}[Paper Corollary 6.4]\label{cor:info-localization}
+Under the hypotheses of \cref{prop:disc-collision}, with $\theta=M/(n(n-1))$, as
+$\varepsilon\to0$ with $\varepsilon\ne0$,
+\begin{align*}
+  \Ent[h_{\varepsilon}]-\theta\log\abs\varepsilon&\longrightarrow\frac{\log D_*}{n(n-1)},\\
+  \abs\varepsilon^{-2\theta}\Npow(h_{\varepsilon})&\longrightarrow D_*^{2/(n(n-1))},\\
+  \varepsilon^2\Fisher(h_{\varepsilon})&\longrightarrow
+  K=\frac4{n(n-1)^2}\sum_{\ell}\norm{\score(\lambda_{\ell})}^2
+   =\sum_{r_{\ell}\ge2}\frac{r_{\ell}(r_{\ell}-1)^2}{n(n-1)^2}\Fisher[r_{\ell}](Q_{\ell}).
+\end{align*}
+If some root of $h_0$ is repeated then $K>0$.
+\end{corollary}
+
+\begin{proof}
+The entropy and entropy-power statements are the logarithm and the exponential of
+\cref{prop:disc-collision}, using $\Ent=(n(n-1))^{-1}\log\Disc$ and
+$\Npow=\exp(2\Ent)$. For Fisher information, multiply the score of a colliding root
+$x_{\ell a}$ by $\varepsilon$: the terms from its own cluster become
+$\varepsilon/(\varepsilon(\lambda_{\ell a}-\lambda_{\ell b})+o(\varepsilon))\to
+(\lambda_{\ell a}-\lambda_{\ell b})^{-1}$, and the terms from other clusters are bounded before
+multiplication and vanish after it. So $\varepsilon\,\score(x(\varepsilon))_{\ell a}$ converges
+to the score of $\lambda_{\ell}$ inside its own cluster; square, sum, and normalize. For $K>0$,
+pairing $(i,j)$ with $(j,i)$ inside the clusters gives $\sum_i\lambda_i\,s_{\mathrm{loc}}(\lambda)_i=M/2$,
+so the local score cannot vanish identically once $M>0$.
+\end{proof}
+
+The two normalizations differ, and the paper insists on the difference. It is visible in the two
+Lean definitions: \lean{collisionConst} runs over \emph{all} pairs of roots, so a cluster that
+does not collide still shifts the entropy through its distances to the others, while
+\lean{collisionScore} keeps only the pairs inside one cluster, so such a cluster contributes
+nothing to $K$.
+
+The radial identity for the local score is the one of paper eq.~(51) with the off-cluster pairs
+discarded. It is not a corollary of \lean{inner_score_self} (\cref{ssec:score-radial}), because a
+cluster is a subset of \lean{Fin n} and not a \lean{Fin r}; the proof is the same three-line
+pairing.
+
+The paper's ``extends real analytically through zero'' is stated here as the limit, which is what
+\cref{prop:disc-collision} supplies and what every consumer uses; and $\abs\varepsilon^{-2\theta}$
+is a real power, so the evenness of $M$ is not used in this subsection.
+
+\begin{milestone}[label=ms:cor64]{Corollary 6.4}{FiniteFreeCurves/Tangent/Information.lean}
+\begin{lstlisting}
+/-- Paper Corollary 6.4: the divergence rate `θ = M/(n(n-1))`. -/
+noncomputable def collisionRate (γ : Fin n → ℝ) : ℝ :=
+  (collisionPairs γ : ℝ) / ((n : ℝ) * ((n : ℝ) - 1))
+/-- Paper eq. (80): the score of a branch velocity inside its own cluster. -/
+noncomputable def collisionScore (γ lam : Fin n → ℝ) (i : Fin n) : ℝ :=
+  ∑ j ∈ univ.erase i, if γ i = γ j then (lam i - lam j)⁻¹ else 0
+/-- Paper eq. (80): `K`. -/
+noncomputable def collisionFisher (γ lam : Fin n → ℝ) : ℝ :=
+  4 / ((n : ℝ) * ((n : ℝ) - 1) ^ 2) * ∑ i, collisionScore γ lam i ^ 2
+
+/-- Paper eq. (77). -/
+theorem tendsto_entropy_sub (hb : IsBranchData α β u v x lam) :
+    Tendsto (fun ε ↦ entropy (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))) -
+        collisionRate (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) * Real.log |ε|)
+      (𝓝[≠] (0 : ℝ))
+      (𝓝 (Real.log (collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam) /
+        ((n : ℝ) * ((n : ℝ) - 1))))
+/-- Paper eq. (78). -/
+theorem tendsto_entropyPower_mul (hb : IsBranchData α β u v x lam) : ...
+/-- Paper eq. (80). -/
+theorem tendsto_fisherInfo_mul (hb : IsBranchData α β u v x lam) :
+    Tendsto (fun ε ↦ ε ^ 2 *
+        fisherInfo (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))))
+      (𝓝[≠] (0 : ℝ))
+      (𝓝 (collisionFisher (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam))
+/-- Paper eq. (51) inside the clusters. -/
+theorem sum_mul_collisionScore (hb : IsBranchData α β u v x lam) :
+    ∑ i, lam i * collisionScore (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam i =
+      (collisionPairs (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) : ℝ) / 2
+theorem collisionFisher_pos (hb : IsBranchData α β u v x lam)
+    (h : ¬ Function.Injective (sortedRoots n (rootPoly α ⊞[n] rootPoly β))) :
+    0 < collisionFisher (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam
+\end{lstlisting}
+\deps{Milestones~\ms{ms:radial}, \ms{ms:info}, \ms{ms:prop63}.}\\
+\statusdone{the nine declarations above, with \lean{tendsto_mul_score} and
+\lean{collisionPairs_pos_iff}, in \file{FiniteFreeCurves/Tangent/Information.lean},
+unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_033602}
+\end{milestone}
+
+\begin{leannote}
+The second expression for $K$ in the corollary, the one weighted by
+$r_{\ell}(r_{\ell}-1)^2/(n(n-1)^2)$, is the first one rewritten cluster by cluster. It is not a
+separate Lean statement: \lean{collisionFisher} \emph{is} the first expression, and the second
+would need the clusters enumerated and each of them reindexed by a \lean{Fin r}, which is the
+bookkeeping \cref{ssec:tangent-disc} avoids. What the second expression says about the
+mathematics --- that a non-colliding cluster contributes nothing --- is visible in the definition
+of \lean{collisionScore}, whose summand vanishes off the cluster.
+\end{leannote}

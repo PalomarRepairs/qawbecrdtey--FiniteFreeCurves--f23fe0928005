@@ -1,0 +1,30 @@
+\subsection{Laurent coefficients}\label{ssec:hv-laurent-puiseux-laurent}
+
+Part (c) of \cref{thm:hv-puiseux} is part (b) after clearing denominators, and it is the form
+that the rest of the chapter uses: over the field $K((x))$ the conclusion can be Mathlib's
+\lean{Polynomial.Splits}, which part (b) could not use because $K[[x]]$ is not a field.
+
+\begin{proof}[Proof of \cref{thm:hv-puiseux}(c)]
+Let $f=Y^n+\sum_{j<n}a_jY^j$ with $a_j\in K((x))$. Scaling the roots by $x^N$ replaces $f$ by
+$x^{nN}f(Y/x^N)=Y^n+\sum_{j<n}x^{(n-j)N}a_jY^j$ (Mathlib's \lean{Polynomial.scaleRoots}), and for
+$N$ larger than every pole order $-\ord a_j$ all the coefficients are power series, because
+$n-j\ge1$; the result is still monic
+(\decl{LaurentSeries.exists_scaleRoots_single_mem_lifts}). So it is the image of a monic
+$F\in K[[x]][Y]$, and part (b) gives $F^{\iota_e}=\prod_i(Y-y_i)$. Mapping to $K((x))$, where
+$\iota_e$ on Laurent series extends $\iota_e$ on power series
+(\decl{LaurentSeries.expand_ofPowerSeries}), shows that $f^{\iota_e}$ with its roots scaled by
+$x^{eN}$ splits; scaling back by the unit $x^{-eN}$ preserves splitting
+(Mathlib's \lean{Polynomial.Splits.scaleRoots}).
+\end{proof}
+
+\begin{departure}[label=dep:hv-laurent-puiseux-route]{Newton--Puiseux by substitutions}
+The classical proof of the Newton--Puiseux theorem \cite[Chapter~IV]{Wal50} constructs the field of
+Puiseux series $\bigcup_eK((x^{1/e}))$, defines the Newton polygon of a polynomial through the
+valuation of its coefficients, and shows that the field is algebraically closed. The library
+builds none of these objects. The ramified extension is the substitution $\iota_e$; the only
+valuation-theoretic notion used is the order of a power series
+(\lean{PowerSeries.order}); the polygon enters through one minimizing vertex; and the
+factorization step is Hensel's lemma in the form of \cref{thm:hv-hensel}, derived from
+Mathlib's Weierstrass preparation. The theorem is proved only for algebraically closed fields of
+characteristic zero, which is the case the Helton--Vinnikov chain uses (with $K=\C$).
+\end{departure}

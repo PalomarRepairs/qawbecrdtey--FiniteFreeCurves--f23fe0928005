@@ -1,0 +1,75 @@
+\subsection{Semicontinuity of the fiber dimension}\label{ssec:ff-divisible-semicontinuity}
+
+For a prime $\mathfrak p$ of a commutative ring $R$ and an $R$-module $M$, the \term{fiber} of $M$
+at $\mathfrak p$ is the vector space $\kappa(\mathfrak p)\otimes_RM$ over the residue field
+$\kappa(\mathfrak p)=\operatorname{Frac}(R/\mathfrak p)$. A function $\phi$ on a topological space
+is \term{upper semicontinuous} if $\{\phi<c\}$ is open for every $c$: it can only jump up when a
+point specializes.
+
+\begin{background}{Semicontinuity}
+  For a coherent sheaf $\mathcal F$ on a noetherian scheme --- locally, a finitely generated
+  module over the ring of an affine piece --- the dimension of the fiber
+  $\mathcal F_x\otimes\kappa(x)$ is an upper semicontinuous function of $x$
+  \cite[Exercise~II.5.8]{Har77}. For example, the $k[t]$-module $k[t]/(t)$ has fiber of dimension
+  $1$ at the origin and $0$ elsewhere; the dimension jumps up at a special point, never down.
+\end{background}
+
+\begin{theorem}[Upper semicontinuity of the fiber dimension]\label{thm:ff-divisible-semicontinuity}
+  Let $M$ be a finitely generated module over a commutative ring $R$. Then
+  $\mathfrak p\mapsto\dim_{\kappa(\mathfrak p)}\kappa(\mathfrak p)\otimes_RM$ is upper
+  semicontinuous on $\Spec R$.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/RingTheory/Spectrum/Prime/Semicontinuity.lean}
+theorem upperSemicontinuous_finrank_residueField_tensorProduct :
+    UpperSemicontinuous fun p : PrimeSpectrum R ↦
+      Module.finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] M) := by
+\end{leanexcerpt}
+\begin{proof}
+  Fix $\mathfrak p$ and choose $a_1,\dots,a_d\in M$, $d$ the fiber dimension at $\mathfrak p$, whose
+  images $1\otimes a_i$ span the fiber at $\mathfrak p$. Let $N$ be the submodule they generate.
+  Tensoring the exact sequence $N\to M\to M/N\to0$ with $\kappa(\mathfrak p)$ shows that the fiber
+  of $M/N$ at $\mathfrak p$ is zero, so $\mathfrak p$ lies outside the support of the finitely
+  generated module $M/N$. That support is closed --- it is the zero set of the annihilator ---
+  so it misses a neighborhood $U$ of $\mathfrak p$. For $\mathfrak q\in U$ the fiber of $M/N$ is
+  zero, so the $1\otimes a_i$ span the fiber of $M$ at $\mathfrak q$, whose dimension is therefore
+  at most $d$.
+\end{proof}
+
+This is Nakayama's lemma in geometric form: generators of one fiber generate nearby. What the
+incidence needs is its consequence for maps.
+
+\begin{corollary}[Degeneracy loci are closed]\label{cor:ff-divisible-degeneracy}
+  Let $f\colon P\to Q$ be a linear map of finitely generated $R$-modules whose fibers have constant
+  dimensions $l$ and $m$. Then the set of primes $\mathfrak p$ at which
+  $\kappa(\mathfrak p)\otimes f$ is not injective is closed in $\Spec R$.
+\end{corollary}
+\begin{leanexcerpt}{ToMathlib/RingTheory/Spectrum/Prime/Semicontinuity.lean}
+theorem isClosed_setOf_not_injective_baseChange_residueField [Module.Finite R P]
+    [Module.Finite R Q] {l m : ℕ}
+    (hP : ∀ p : PrimeSpectrum R,
+      Module.finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] P) = l)
+    (hQ : ∀ p : PrimeSpectrum R,
+      Module.finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] Q) = m) :
+    IsClosed
+      {p : PrimeSpectrum R | ¬ Function.Injective (f.baseChange p.asIdeal.ResidueField)} := by
+\end{leanexcerpt}
+\begin{proof}
+  Tensor product is right exact, so the fiber of $\operatorname{coker}f$ at $\mathfrak p$ is the
+  cokernel of the linear map $\kappa(\mathfrak p)\otimes f$ from a space of dimension $l$ to one of
+  dimension $m$. That map fails to be injective exactly when its rank is at most $l-1$, that is,
+  when its cokernel has dimension at least $m+1-l$. So the set in question is
+  $\{\mathfrak p:\dim\kappa(\mathfrak p)\otimes\operatorname{coker}f\ge m+1-l\}$, closed by
+  \cref{thm:ff-divisible-semicontinuity}.
+\end{proof}
+
+\begin{example}\label{ex:ff-divisible-degeneracy}
+  Over $R=k[t]$ let $f\colon R^2\to R^2$ be given by the matrix $\bigl(\begin{smallmatrix}t&0\\0&1
+  \end{smallmatrix}\bigr)$. Both modules are free of rank $2$, and $\kappa(\mathfrak p)\otimes f$ is
+  the matrix evaluated at the point: it fails to be injective exactly at $t=0$, a closed set. The
+  hypothesis of constant fiber dimension is not decoration. For the inclusion
+  $f\colon tk[t]\hookrightarrow k[t]$ composed with the projection $k[t]\to k[t]/(t-1)$, a map
+  from a module of constant fiber dimension $1$ to one whose fiber dimension is $1$ at $t=1$ and
+  $0$ elsewhere, the fiber map is non-injective at every point except $t=1$ --- an open set.
+\end{example}
+In the application only the constant fiber dimension of the universal divisor is used, not its
+projectivity: \cref{thm:ff-divisible-universal} gives it at every prime of the parameter ring.

@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 # Variance of a root vector
 
 For a root vector `ρ : Fin n → ℝ` the paper writes `ρ̄ = n⁻¹ ∑ᵢ ρᵢ` for the mean and
-`ρ° = ρ - ρ̄ 1` for the centered vector (book, §2.2.3). Both are already in Mathlib:
+`ρ° = ρ - ρ̄ 1` for the centered vector (book, ch. 3). Both are already in Mathlib:
 
 * the mean is `Finset.expect`, written `𝔼 i, ρ i`, with `Fintype.expect_eq_sum_div_card`
   identifying it with `(∑ i, ρ i) / n` and `Fintype.card_mul_expect` giving `n ρ̄ = ∑ᵢ ρᵢ`;
@@ -30,19 +30,17 @@ field being `ℝ` (a sum of squares vanishes only if every term does) enters the
 classification.
 
 The last two sections are the behaviour of the centered vector and the variance under the two
-affine
-changes of a root vector, `ρ ↦ c ρ` and `ρ ↦ ρ + a 1`: `Var(cρ) = c² Var(ρ)` and
-`Var(ρ + a 1) = Var(ρ)`. These are statements about vectors, not about polynomials, so they live
-here and not in `Polynomial/Affine.lean`, which is what keeps that file — and with it every
-module of `Convolution/` that is an identity of polynomials over an arbitrary field — free of
-the real-valued statistics.
+affine changes of a root vector, `ρ ↦ c ρ` and `ρ ↦ ρ + a 1` (`Var(cρ) = c² Var(ρ)` and
+`Var(ρ + a 1) = Var(ρ)`), and the Euclidean length `‖ρ‖₂ = √(∑ᵢ ρᵢ²)`. The affine statements are
+about vectors, not about polynomials, so they live here and not in `Polynomial/Affine.lean`,
+which is what keeps that file — and with it every module of `Convolution/` that is an identity of
+polynomials over an arbitrary field — free of the real-valued statistics.
 
-changes of a root vector, and the Euclidean length `‖ρ‖₂ = √(∑ᵢ ρᵢ²)`. The length is written
-out because a root vector is a bare `Fin n → ℝ`, which carries the *sup* norm: `‖ρ‖` in Mathlib
-is `maxᵢ |ρᵢ|`, not the length the paper measures with. The two comparisons
-`norm_le_euclidNorm` and `euclidNorm_le_sqrt_card_mul_norm` are what lets an analytic estimate
-that Mathlib proves in its own norm be read as one in this one, with a constant that the
-estimate does not care about (`Outlook/Convergence.lean`).
+The length is written out because a root vector is a bare `Fin n → ℝ`, which carries the *sup*
+norm: `‖ρ‖` in Mathlib is `maxᵢ |ρᵢ|`, not the length the paper measures with. The two
+comparisons `norm_le_euclidNorm` and `euclidNorm_le_sqrt_card_mul_norm` are what lets an
+analytic estimate that Mathlib proves in its own norm be read as one in this one, with a
+constant that the estimate does not care about (`Outlook/Convergence.lean`).
 
 Every statement below holds for `n = 0` as well, so none of them carries a `[NeZero n]`.
 -/

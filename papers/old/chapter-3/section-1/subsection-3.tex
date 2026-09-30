@@ -1,0 +1,96 @@
+\subsection{The differential symbol and associativity}\label{ssec:conv-symbol}
+
+Associativity is not obvious from the coefficient formula. The paper proves it, in Appendix~A,
+by a device that also explains the formula: to a polynomial $p=\sum_k(-1)^ka_kx^{n-k}$ attach
+the \emph{differential symbol} (paper eq.~(108))
+\[
+  \mathcal D_p(z)=\sum_{k=0}^n\frac{(-1)^ka_k}{(n)_k}\,z^k,\qquad
+  (n)_k=n(n-1)\cdots(n-k+1),
+\]
+so that $p=\mathcal D_p(\partial_x)\,x^n$ because $\partial_x^kx^n=(n)_kx^{n-k}$. Then
+\begin{equation}\label{eq:symbol-mult}
+  \mathcal D_{p\ffc q}\equiv\mathcal D_p\,\mathcal D_q\pmod{z^{n+1}},
+\end{equation}
+which is a one-line check: the coefficient of $z^k$ in $\mathcal D_p\mathcal D_q$ is
+$\sum_{i+j=k}(-1)^ka_ib_j/((n)_i(n)_j)$, and $(n)_k/((n)_i(n)_j)=\frac{(n-i)!(n-j)!}{n!(n-k)!}$
+is exactly the weight of \cref{def:conv}. In other words: \emph{$p\mapsto\mathcal D_p$ is a
+linear bijection from polynomials of degree $\le n$ to polynomials of degree $\le n$ in $z$, and it
+turns $\ffc$ into multiplication truncated at degree $n$.} Multiplication of polynomials is
+associative and commutative, so $\ffc$ is too.
+
+Two further consequences fall out at once.
+\begin{itemize}[leftmargin=2em]
+\item Writing $p\ffc q=\mathcal D_q(\partial_x)\,p$ shows that convolution with a fixed $q$ is the
+  constant-coefficient differential operator $T_q=\mathcal D_q(\partial_x)$; this is the paper's
+  equation~(64), $T_q=\sum_k(-1)^kb_k\frac{(n-k)!}{n!}\partial_x^k$, because $(n-k)!/n!=1/(n)_k$.
+\item Constant-coefficient differential operators commute with $\partial_x$; hence
+  \emph{convolution commutes with differentiation}, in the precise form
+  $\partial_x(p\ffc q)=T_q(\partial_xp)$. \Cref{ssec:conv-frozen} identifies the right-hand side
+  as a convolution of degree $n-1$.
+\end{itemize}
+
+\begin{milestone}[label=ms:conv-symbol]{Differential symbol, associativity, frozen operator}{FiniteFreeCurves/Convolution/Symbol.lean}
+\begin{lstlisting}
+variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
+
+/-- The differential symbol `𝒟_p(z) = ∑ₖ p.coeff (n-k) / (n)ₖ · zᵏ` (paper eq. (108)). -/
+noncomputable def symbol (n : ℕ) (p : K[X]) : K[X] :=
+  ∑ k ∈ range (n + 1), (p.coeff (n - k) / (n.descFactorial k : K)) • X ^ k
+
+theorem coeff_symbol_of_le (p : K[X]) {k : ℕ} (hk : k ≤ n) :
+    (symbol n p).coeff k = p.coeff (n - k) / (n.descFactorial k : K)
+theorem coeff_symbol_eq_zero_of_lt (p : K[X]) {k : ℕ} (hk : n < k) :
+    (symbol n p).coeff k = 0
+theorem eq_of_symbol_eq {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
+    (h : symbol n p = symbol n q) : p = q
+
+/-- Paper Appendix A: `𝒟_{p ⊞[n] q} ≡ 𝒟_p 𝒟_q (mod z^{n+1})`. -/
+theorem coeff_symbol_conv (p q : K[X]) {k : ℕ} (hk : k ≤ n) :
+    (symbol n (p ⊞[n] q)).coeff k = (symbol n p * symbol n q).coeff k
+
+theorem conv_assoc (p q r : K[X]) : (p ⊞[n] q) ⊞[n] r = p ⊞[n] (q ⊞[n] r)
+
+/-- The frozen operator `T_q = 𝒟_q(∂)` (paper eq. (64)). -/
+noncomputable def frozen (n : ℕ) (q : K[X]) : K[X] →ₗ[K] K[X] :=
+  ∑ k ∈ range (n + 1), (q.coeff (n - k) / (n.descFactorial k : K)) • (derivative ^ k)
+
+theorem frozen_eq_sum_coeff_symbol (n : ℕ) (q : K[X]) :
+    frozen n q = ∑ k ∈ range (n + 1), (symbol n q).coeff k • (derivative ^ k)
+theorem frozen_apply {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) : frozen n q p = p ⊞[n] q
+/-- `p = 𝒟_p(∂) Xⁿ`. -/
+theorem frozen_X_pow {p : K[X]} (hp : p.natDegree ≤ n) : frozen n p (X ^ n) = p
+theorem derivative_frozen (q p : K[X]) :
+    derivative (frozen n q p) = frozen n q (derivative p)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:conv-def}, \ms{ms:conv-algebra}, \ms{ms:conv-derivative} (for
+\lean{frozen_succ_apply}, listed there).}\\
+\statusdone{all declarations listed, over any field of characteristic zero. The identity behind
+\lean{frozen_apply}, the differential-operator form of paper eq.~(64), had been proved earlier in
+\file{FiniteFreeCurves/Convolution/Def.lean} as \lean{conv_eq_sum_iterate_derivative}
+(\file{records/20260914_055709}); it is what the point-mass identity of
+Milestone~\ms{ms:conv-covariance} and the Walsh subproject (\cref{ssec:walsh-gws}) use, and
+\lean{frozen_apply} is that identity with the factorials rewritten as $1/(n)_k$. The
+injectivity lemma was called \lean{symbol_injOn} until \file{records/20260917_053415}; it is an
+implication under degree bounds, not a \lean{Set.InjOn}, so it is now \lean{eq_of_symbol_eq},
+and the companion \lean{coeff_symbol_of_lt} is \lean{coeff_symbol_eq_zero_of_lt} after
+Mathlib's \lean{coeff_eq_zero_of_natDegree_lt}}{records/20260915_053916}
+\end{milestone}
+
+\begin{leannote}
+Mathlib's \lean{derivative} is a linear map \lean{K[X] →ₗ[K] K[X]}, so its powers
+\lean{derivative ^ k} and linear combinations of them are linear maps too, and
+\lean{frozen n q} is defined directly as an element of \lean{Module.End K K[X]}; applying it is
+\lean{Module.End.pow_apply} (\lean{(f ^ k) m = f^[k] m}) plus the sum and scalar lemmas of
+\lean{LinearMap}. The lemma \lean{derivative_frozen} is then the statement that two elements of a
+commutative subalgebra of \lean{Module.End} commute, and \lean{conv_assoc} is associativity of
+polynomial multiplication transported through \lean{symbol}: the symbol of either triple product
+agrees in degree $\le n$ with $\mathcal D_p\mathcal D_q\mathcal D_r$, because a product's
+coefficient of $z^k$ only sees the factors' coefficients of degree $\le k$
+(\lean{coeff_mul_eq_of_coeff_eq}, Milestone~\ms{ms:tomathlib}), and \lean{eq_of_symbol_eq}
+finishes. This is why the symbol
+comes before associativity in the order of milestones: proving associativity from the
+coefficient formula directly would be a painful triple sum. The identity
+$(n)_k/((n)_i(n)_j)=\frac{(n-i)!(n-j)!}{n!(n-k)!}$ behind \lean{coeff_symbol_conv} is three
+instances of Mathlib's \lean{Nat.factorial_mul_descFactorial}, $(n-k)!\,(n)_k=n!$, assembled by
+\lean{field_simp} and \lean{linear_combination}.
+\end{leannote}

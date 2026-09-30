@@ -1,0 +1,76 @@
+\subsection{Orders computed in a chart}\label{ssec:ff-rr-ord-chart}
+
+To compute an order one works in a chart. If $p$ is the place of a nonzero prime $\mathfrak p$ of
+a chart $B$ and $b\in B$, one expects $\ord_p(b)$ to be the exponent of $\mathfrak p$ in the
+factorization of the ideal $bB$: the multiplicity of the point in the zero set of $b$. That
+``localization does not change a multiplicity'' is intuitively obvious, and the library derives
+it from a statement about valuations.
+
+\begin{proposition}[A normalized valuation is determined by its ring]\label{prop:ff-rr-valuation-ring}
+  Let $w_1,w_2$ be valuations of a field $K$ with values in $\Gamma_0$, both surjective, and with
+  the same valuation ring. Then $w_1=w_2$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Valuation/Discrete/Basic.lean}
+theorem eq_of_valuationSubring_eq {w₁ w₂ : Valuation K ℤᵐ⁰} (h₁ : Function.Surjective w₁)
+    (h₂ : Function.Surjective w₂) (h : w₁.valuationSubring = w₂.valuationSubring) : w₁ = w₂ :=
+\end{leanexcerpt}
+
+\begin{proof}
+  Write both valuations additively, as surjective homomorphisms $n_1,n_2\colon K^\times\to\Z$
+  (with $w_i=\exp(-n_i)$). The hypothesis says that $n_1(x)\ge0\iff n_2(x)\ge0$, hence also
+  $n_1(x)=0\iff n_2(x)=0$. Choose $\pi$ with $n_1(\pi)=1$ and put $c=n_2(\pi)$, which is $\ge0$.
+  For any $x\neq0$ with $n_1(x)=m$ we have $n_1(x\pi^{-m})=0$, hence $n_2(x\pi^{-m})=0$ and
+  $n_2(x)=cm$. So $n_2=c\,n_1$, and since $n_2$ is onto $\Z$, $c=1$.
+\end{proof}
+
+Mathlib has the weaker statement that two valuations with the same valuation ring are
+\emph{equivalent} (\decl{Valuation.isEquiv_iff_valuationSubring}); the proposition adds that a
+normalization pins the equivalence down. Its application is the following.
+
+\begin{corollary}[Orders in a chart]\label{cor:ff-rr-ord-chart}
+  Let $B\subseteq F$ be a Dedekind $k$-subalgebra with fraction field $F$, $\mathfrak p$ a nonzero
+  prime of $B$ and $p$ its place. Then $\ord_p(x)=-\log v_{\mathfrak p}(x)$ for all $x\in F$,
+  where $v_{\mathfrak p}$ is the $\mathfrak p$-adic valuation. In particular, for $b\in B$
+  nonzero, $\ord_p(b)$ is the multiplicity of $\mathfrak p$ in $bB$, and $b\in\mathfrak p^n$ if and
+  only if $\ord_p(b)\ge n$.
+\end{corollary}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Place.lean}
+theorem ord_ofHeightOneSpectrum_algebraMap (v : HeightOneSpectrum B) {b : B} (hb : b ≠ 0) :
+    (ofHeightOneSpectrum (k := k) v).ord (algebraMap B F b)
+      = multiplicity v.asIdeal (Ideal.span {b}) := by
+\end{leanexcerpt}
+
+\begin{proof}
+  The order at $p$ is minus the logarithm of the adic valuation of the DVR $\mathcal O_p=B_{\mathfrak p}$
+  (\decl{Ring.ordFracInt_eq_neg_log_valuation}). That valuation and $v_{\mathfrak p}$ both have
+  valuation ring $B_{\mathfrak p}$, and both are surjective; by \cref{prop:ff-rr-valuation-ring} they
+  are equal
+  (\decl{IsDedekindDomain.HeightOneSpectrum.valuation_maximalIdeal_valuationSubringAtPrime}). For
+  $b\in B$ the $\mathfrak p$-adic valuation is $\exp(-\text{multiplicity})$ by definition
+  (\decl{FunctionField.Place.ord_ofHeightOneSpectrum}, \decl{FunctionField.Place.mem_asIdeal_pow_iff}).
+\end{proof}
+
+Charts also give the finiteness that makes divisors possible.
+
+\begin{proposition}[Finitely many zeros and poles]\label{prop:ff-rr-finite-support}
+  Every $x\in F$ has $\ord_p(x)\neq0$ at only finitely many places $p$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Divisor.lean}
+theorem finite_setOf_ord_ne_zero (x : F) : {p : Place k F | p.ord x ≠ 0}.Finite := by
+\end{leanexcerpt}
+
+\begin{proof}
+  We may assume $x\neq0$. Let $t$ be a separating element; by \cref{prop:ff-rr-two-charts} every
+  place contains $B=R_t$ or $B=R_{t^{-1}}$, so it suffices to treat the places containing one
+  Dedekind chart $B$ (\decl{FunctionField.Place.finite_setOf_le_and_ord_ne_zero}). Write $x=a/b$
+  with $a,b\in B$ nonzero. If $\ord_p(x)<0$ then $b\in\mathfrak p$: otherwise $b$ is a unit of
+  $B_{\mathfrak p}$ and $x=ab^{-1}\in\mathcal O_p$. If $\ord_p(x)>0$ then $x^{-1}=b/a\notin\mathcal O_p$,
+  and by the same argument $a\in\mathfrak p$. So $\mathfrak p$ divides $aB$ or $bB$, and a nonzero
+  ideal of a Dedekind domain has finitely many prime factors (Mathlib's \decl{Ideal.finite_factors}).
+\end{proof}
+
+No comparison of orders with multiplicities is needed here --- only the membership
+characterization of \cref{prop:ff-rr-ord}(3).

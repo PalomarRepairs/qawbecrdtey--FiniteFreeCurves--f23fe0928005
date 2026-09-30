@@ -1,17 +1,171 @@
-\section{Proof strategies}\label{sec:hv-proofs}
+\section{A repeated-root factor that mixes velocities}\label{sec:contraction-example}
 
-Three proofs of \cref{thm:hv} are known. This section describes them at the level needed to
-choose one, records the choice --- Hanselka's --- and then splits it into the milestones of the
-subproject. The descriptions of the first draft were from memory of the literature; the session
-\file{records/20260917_160239} read Hanselka \cite{Han17} in full and rewrote
-\cref{ssec:hv-algebraic,ssec:hv-reduction,ssec:hv-chain} accordingly, so what follows is checked
-against the source. A last subsection, \cref{ssec:hv-herm-chain}, splits the \emph{second} theorem
-of the subproject --- the Hermitian one of \cref{ssec:hv-hermitian} --- into its own five
-milestones; it reuses all but one of the milestones of the first chain, and the one it replaces
-is the one that cannot be proved.
+\Cref{thm:contraction-positive} asks nothing of the multiplicities of the fixed factor. The
+paper's \paper{Example 5.4} makes the point concrete: a factor with a root of multiplicity $n$,
+for which the whole matrix $E$ has a closed form, visibly positive. In the library's indexing the
+degree is $n+1$ and the factor is $q=x^n(x-b)$ with $b\ne0$ (the paper's $x^{n-1}(x-b)$ in degree
+$n$). It has a repeated root as soon as $n\ge2$, and it is not a point mass as soon as $n\ge1$.
 
-\input{chapter-14/section-3/subsection-1}
-\input{chapter-14/section-3/subsection-2}
-\input{chapter-14/section-3/subsection-3}
-\input{chapter-14/section-3/subsection-4}
-\input{chapter-14/section-3/subsection-5}
+\paragraph{The frozen operator of $q$.} Only the two top coefficients of $q$ are nonzero:
+$q_{n+1}=1$ and $q_n=-b$. By \eqref{eq:contraction-frozen} its frozen operator in degree $n+1$ is
+therefore of first order,
+\[
+  T_q=I-\frac{b}{n+1}\,\partial ,
+\]
+and convolution with $q$ is $f\mapsto f-\frac b{n+1}f'$ on polynomials of degree at most $n+1$.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Mixing.lean}
+theorem frozen_X_pow_mul_X_sub_C (b : K) (f : K[X]) :
+    frozen (n + 1) (X ^ n * (X - C b)) f = f - (b / (n + 1)) • derivative f := by
+-- ⋯
+theorem conv_eq_sub_smul_derivative {b : ℝ} (hq : rootPoly β = X ^ n * (X - C b)) {f : ℝ[X]}
+    (hf : f.natDegree ≤ n + 1) :
+    f ⊞[n + 1] rootPoly β = f - (b / ((n : ℝ) + 1)) • derivative f := by
+\end{leanexcerpt}
+
+\begin{proposition}[\paper{Example 5.4}, eq.~(69)]\label{prop:contraction-closed-form}
+Let $\alpha,\beta\in\R^{n+1}$ with $\alpha$ simple and $P_\beta=x^n(x-b)$, $b\ne0$, and let
+$\gamma=\Omega(\alpha,\beta)$. Then no output root equals an input root, and
+\[
+  E_{ij}=\frac{(\gamma_i-\alpha_j)^{-2}}{\sum_k(\gamma_i-\alpha_k)^{-2}}\qquad\text{for all }i,j.
+\]
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Mixing.lean}
+theorem rootMap_ne_of_eq_X_pow_mul (hα : Function.Injective α) {b : ℝ} (hb : b ≠ 0)
+    (hq : rootPoly β = X ^ n * (X - C b)) (i j : Fin (n + 1)) : rootMap α β i ≠ α j := by
+-- ⋯
+theorem jacobianLeft_eq_inv_sq_div (hα : Function.Injective α) {b : ℝ} (hb : b ≠ 0)
+    (hq : rootPoly β = X ^ n * (X - C b)) (i j : Fin (n + 1)) :
+    jacobianLeft α β i j =
+      (rootMap α β i - α j)⁻¹ ^ 2 / ∑ k, (rootMap α β i - α k)⁻¹ ^ 2 := by
+\end{leanexcerpt}
+
+\begin{proof}
+Write $P=P_\alpha$ and $c=\frac b{n+1}\ne0$, so that $r=P\ffc q=P-cP'$.
+
+\emph{No output root is an input root.} At $x=\alpha_j$ we have
+$r(\alpha_j)=-c\,P'(\alpha_j)\ne0$, because $\alpha_j$ is a simple root of $P$.
+
+\emph{The slope at an output root.} Fix $i$, put $\gamma=\gamma_i$, and for an index $k$ put
+$d_k=\gamma-\alpha_k\ne0$. From $P=(x-\alpha_k)\,p_k$ we get $P(\gamma)=d_k\,p_k(\gamma)$ and
+$P'(\gamma)=p_k(\gamma)+d_k\,p_k'(\gamma)$, and $r(\gamma)=0$ says $P(\gamma)=c\,P'(\gamma)$.
+Eliminating $P'(\gamma)$ gives $c\,d_k\,p_k'(\gamma)=(d_k-c)\,p_k(\gamma)$, and hence for the slope
+of the one-root pencil, $b_k=T_qp_k=p_k-c\,p_k'$,
+\[
+  b_k(\gamma)=p_k(\gamma)-\frac{d_k-c}{d_k}\,p_k(\gamma)=\frac{c\,p_k(\gamma)}{d_k}
+  =\frac{c\,P(\gamma)}{d_k^{\,2}} .
+\]
+\emph{Normalization.} By \cref{lem:contraction-entries},
+$E_{ik}=b_k(\gamma)/r'(\gamma)=c\,P(\gamma)\,d_k^{-2}/r'(\gamma)$. The common factor
+$c\,P(\gamma)/r'(\gamma)$ is fixed by the row sum $\sum_kE_{ik}=1$ (\cref{lem:contraction-sums}):
+it equals $\bigl(\sum_kd_k^{-2}\bigr)^{-1}$. Note $P(\gamma)\ne0$, since $\gamma$ is not an input
+root.
+\end{proof}
+
+The paper derives the same formula by writing $r(\gamma_i)=0$ as
+$\sum_j(\gamma_i-\alpha_j)^{-1}=\frac{n+1}b$ (divide $P=cP'$ by $cP$) and differentiating this
+equation implicitly; the library instead lets the row sum of \cref{lem:contraction-sums} identify
+the common factor, which avoids computing $r'(\gamma_i)$. Either way the entries are visibly
+positive: each output velocity is the average of the input velocities weighted by the inverse
+squared distances, so nearby input roots count most, and none counts zero.
+
+\begin{example}[The concrete cubic; \paper{Example 5.4}]\label{ex:contraction-mixing}
+Take $n+1=3$, $\alpha=(-3,0,3)$ and $\beta=(0,0,4)$, so $P_\alpha=x^3-9x$ and $q=x^2(x-4)$ has a
+double root. Then $T_q=I-\frac43\partial$ and
+\[
+  P_\alpha\ffc[3]q=x^3-9x-\tfrac43(3x^2-9)=x^3-4x^2-9x+12=(x-1)(x^2-3x-12),
+\]
+with roots $\gamma=\bigl(\frac{3-\sqrt{57}}2,\,1,\,\frac{3+\sqrt{57}}2\bigr)$. For the middle
+root $\gamma_2=1$ the squared inverse distances to the input roots $-3,0,3$ are
+$\frac1{16},1,\frac14$, with sum $\frac{21}{16}$, so the second row of $E$ is
+\[
+  (E_{21},E_{22},E_{23})=\bigl(\tfrac1{21},\tfrac{16}{21},\tfrac4{21}\bigr).
+\]
+The input score is $s(\alpha)=(-\frac12,0,\frac12)$: for instance
+$s(\alpha)_1=\frac1{-3-0}+\frac1{-3-3}=-\frac12$. Its average with these weights is
+\[
+  \tfrac1{21}\cdot(-\tfrac12)+\tfrac{16}{21}\cdot0+\tfrac4{21}\cdot\tfrac12=\tfrac1{14}.
+\]
+And the score of the middle output root, computed directly, is
+\[
+  s(\gamma)_2=\frac1{1-\frac{3-\sqrt{57}}2}+\frac1{1-\frac{3+\sqrt{57}}2}
+  =\frac2{\sqrt{57}-1}-\frac2{\sqrt{57}+1}=\frac4{56}=\frac1{14},
+\]
+as one-sided score transport $E\,s(\alpha)=s(\gamma)$ demands. Even a factor with a double root
+produces a strict average of the non-constant input score: every input root contributes.
+\end{example}
+
+The library checks every number of the example.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Contraction/Mixing.lean}
+theorem conv_example :
+    rootPoly ![(-3 : ℝ), 0, 3] ⊞[3] rootPoly ![(0 : ℝ), 0, 4]
+      = (X - C 1) * (X ^ 2 - C 3 * X - C 12) := by
+-- ⋯
+theorem rootMap_example :
+    rootMap ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4]
+      = ![(3 - Real.sqrt 57) / 2, 1, (3 + Real.sqrt 57) / 2] := by
+-- ⋯
+theorem jacobianLeft_example (j : Fin 3) :
+    jacobianLeft ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4] 1 j = ![1 / 21, 16 / 21, 4 / 21] j := by
+-- ⋯
+theorem score_rootMap_example :
+    score (rootMap ![(-3 : ℝ), 0, 3] ![(0 : ℝ), 0, 4]) 1 = 1 / 14 := by
+-- ⋯
+theorem score_example :
+    ∑ j, (![1 / 21, 16 / 21, 4 / 21] : Fin 3 → ℝ) j * score ![(-3 : ℝ), 0, 3] j = 1 / 14 := by
+\end{leanexcerpt}
+
+Here \lean{![a, b, c]} is the vector $(a,b,c)$, and indices start at $0$ in Lean, so the middle
+row is row \lean{1}. The proofs are computations: \decl{conv_example} expands
+$T_q=I-\frac43\partial$, \decl{rootMap_example} identifies the sorted roots using
+$\sqrt{57}^2=57$, and \decl{jacobianLeft_example} evaluates the closed form of
+\cref{prop:contraction-closed-form}.
+
+\begin{departure}[label=dep:contraction-degree]{Example 5.4 in degree n+1}
+The paper states \paper{Example 5.4} for $q=x^{n-1}(x-b)$ in degree $n$, with
+$T_q=I-(b/n)\partial$. The library states it for $q=x^n(x-b)$ in degree $n+1$, with
+$T_q=I-\frac b{n+1}\partial$, following the book-wide convention of degree $n+1$
+(\cref{sec:poly-rootvectors}), under which \paper{eqs.~(65)--(66)} are also stated in degree
+$n+1$ (\cref{sec:conv-derivative}, \cref{def:contraction-pencil}). The two formulations are the
+same statement after renaming $n$.
+\end{departure}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item Moving one input root changes the output polynomial along the one-root pencil
+    $a_j-t\,b_j$ (\cref{def:contraction-pencil}, \decl{conv_rootPoly_update}), whose slope is a
+    convolution one degree lower (\decl{pencilSlope_eq_conv_normDeriv}).
+  \item If $\alpha$ is simple and $q$ is not a point mass, every member of the pencil is simple
+    (\decl{simpleRooted_conv_rootPoly_update}, by Fujie's theorem), and the Wronskian
+    $W(b_j,a_j)$ is positive on $\R$ (\decl{eval_wronskian_pencil_pos}, from the general
+    \decl{Polynomial.eval_wronskian_pos}).
+  \item \paper{Theorem 5.1}: $E_{ij}=W(b_j,a_j)(\gamma_i)/r'(\gamma_i)^2>0$ and $E$ is doubly
+    stochastic (\decl{jacobianLeft_pos}, \decl{jacobianLeft_mem_doublyStochastic}), for any
+    simple $\alpha$ and non-constant $\beta$, in any degree.
+  \item \paper{Theorem 5.2}: every $\ell^p$ norm of the score, $p>1$, strictly decreases unless
+    $\beta$ is constant (\decl{sum_abs_score_rootMap_rpow_eq_iff}, \decl{score_rootMap_lpNorm_lt}),
+    by strict Jensen for positive doubly stochastic matrices
+    (\decl{sum_lt_sum_of_mem_doublyStochastic}).
+  \item \paper{Theorem 5.3}: the centered root distance strictly contracts exactly when $\beta$ is
+    not constant (\decl{centeredDist_rootMap_lt_iff}), by pairing the output path with a fixed
+    vector.
+  \item \paper{Example 5.4}: for $q=x^n(x-b)$, $E_{ij}\propto(\gamma_i-\alpha_j)^{-2}$
+    (\decl{jacobianLeft_eq_inv_sq_div}); the concrete cubic is checked number by number in
+    \file{FiniteFreeCurves/Contraction/Mixing.lean}.
+\end{itemize}
+
+\begin{exercise}
+Using \cref{prop:contraction-closed-form} and the output roots
+$\gamma\approx(-2.2749,\,1,\,5.2749)$, compute the first and third rows of $E$ in
+\cref{ex:contraction-mixing}, and check that every column sums to $1$ (compare
+\cref{ex:contraction-cubic-E}). Then check $E\,s(\alpha)=s(\gamma)$ in the first coordinate.
+\end{exercise}
+
+\begin{exercise}
+Let $n+1=2$ and $q=x(x-b)$, $b\ne0$. Compute $E$ from \cref{prop:contraction-closed-form} and
+compare it with \cref{ex:contraction-deg2-E} for $\mean\beta=b/2$ and $c=\abs b/2$.
+\end{exercise}

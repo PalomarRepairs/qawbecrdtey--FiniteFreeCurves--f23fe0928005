@@ -1,0 +1,111 @@
+\subsection{The separately centered space}\label{ssec:rootmap-V}
+
+By \cref{prop:rootmap-sums}, translating an input moves every output root by the same amount:
+$J(\one\oplus0)=J(0\oplus\one)=\one$. These directions carry no information about the shape of
+the root configurations, and the interesting part of $J$ is what it does to velocities that
+keep both input means fixed.
+
+\begin{definition}[Separately centered space; \paper{eq.~(24)}]\label{def:rootmap-V}
+The \term{separately centered space} is the subspace
+\[
+  \Vsp=\Bigl\{u\oplus v\in\R^n\oplus\R^n:\ \sum_iu_i=0,\ \sum_iv_i=0\Bigr\}
+  =\bigl\{u\oplus v:\ \ip u\one=0,\ \ip v\one=0\bigr\}.
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+def separatelyCentered (n : ℕ) : Submodule ℝ ((Fin n → ℝ) × (Fin n → ℝ)) where
+  carrier := {w | ∑ i, w.1 i = 0 ∧ ∑ i, w.2 i = 0}
+-- ⋯
+theorem mem_separatelyCentered {w : (Fin n → ℝ) × (Fin n → ℝ)} :
+    w ∈ separatelyCentered n ↔ ∑ i, w.1 i = 0 ∧ ∑ i, w.2 i = 0 :=
+\end{leanexcerpt}
+
+A \lean{Submodule ℝ V} is a linear subspace of the real vector space \lean{V}; the definition
+gives its underlying set (\lean{carrier}) and, in the elided lines, proves that the set contains
+$0$ and is closed under addition and scalar multiplication. The components of a pair
+\lean{w} are \lean{w.1} and \lean{w.2}. For $n\ge1$, $\Vsp$ has dimension $2n-2$: it is the
+product of two copies of the hyperplane orthogonal to $\one$. It is the tangent space of the
+set of pairs $(\alpha,\beta)$ with prescribed means.
+
+\begin{lemma}[What lies in $\Vsp$]\label{lem:rootmap-V}
+Let $\alpha,\beta\in\R^n$ and $a,b\in\R$.
+\begin{enumerate}[label=(\roman*)]
+  \item $a\,s(\alpha)\oplus b\,s(\beta)\in\Vsp$.
+  \item $\cen\alpha\oplus\cen\beta\in\Vsp$.
+  \item If $P_\alpha\ffc P_\beta$ is simple-rooted and $w\in\Vsp$, then $\sum_i(Jw)_i=0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The coordinates of a score add up to zero, $\sum_is(\alpha)_i=0$, because the summands
+$(\alpha_i-\alpha_j)^{-1}$ of $\sum_i s(\alpha)_i$ cancel in pairs (\cref{prop:score-sum-rules};
+the identity holds for every $\alpha$, also with repeated coordinates, where the library's
+convention $0^{-1}=0$ applies). This is \decl{score_mem_separatelyCentered}. (ii) A centered
+vector has coordinate sum zero (\decl{balance_mem_separatelyCentered}). (iii) By
+\cref{prop:rootmap-sums}, $\sum_i(Jw)_i=\sum_iu_i+\sum_iv_i=0$.
+\end{proof}
+
+So $J$ maps $\Vsp$ into the centered vectors of $\R^n$, and score vectors are among the
+velocities in $\Vsp$. The paper states the central identity of this section for two simple
+inputs, citing \cite[Lemma~3.2]{GVSS26}; the library proves it, and proves more: the one-sided
+version needs no assumption at all on the other input.
+
+\begin{theorem}[Score transport; \paper{eq.~(25)}]\label{thm:rootmap-transport}
+Let $\alpha,\beta\in\R^n$ and $\gamma=\Omega(\alpha,\beta)$.
+\begin{enumerate}[label=(\roman*)]
+  \item If $\alpha$ is simple, then $J\bigl(s(\alpha)\oplus0\bigr)=s(\gamma)$, whatever $\beta$
+    is. Likewise, if $\beta$ is simple, then $J\bigl(0\oplus s(\beta)\bigr)=s(\gamma)$, whatever
+    $\alpha$ is.
+  \item If $\alpha$ and $\beta$ are both simple, then for all $a,b\in\R$
+    \[
+      J\bigl(a\,s(\alpha)\oplus b\,s(\beta)\bigr)=(a+b)\,s(\gamma).
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/Transport.lean}
+theorem jacobian_score_left {α β : Fin n → ℝ} (hα : Function.Injective α)
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    jacobian α β (score α, 0) = score (rootMap α β) := by
+-- ⋯
+theorem jacobian_score {α β : Fin n → ℝ} (hα : Function.Injective α) (hβ : Function.Injective β)
+    (a b : ℝ) : jacobian α β (a • score α, b • score β) = (a + b) • score (rootMap α β) := by
+\end{leanexcerpt}
+
+The right-hand half of (i) is \decl{jacobian_score_right}. The hypothesis \lean{hout} of
+\decl{jacobian_score_left} is not an extra assumption: a simple $\alpha$ makes the output
+simple-rooted for every $\beta$ (\cref{prop:rootmap-simple}), which is how every user of the
+theorem supplies it (\decl{simpleRooted_conv_of_injective_left}). What matters is that nothing
+is assumed about $\beta$, which may have repeated coordinates or be a constant vector. Before the
+proof, two checks.
+
+\begin{example}[Score transport in degree two]\label{ex:rootmap-transport-two}
+For $n=2$ and a simple $\alpha$, the score is $s(\alpha)=\bigl(\tfrac1{\alpha_1-\alpha_2},
+\tfrac1{\alpha_2-\alpha_1}\bigr)=\tfrac1{\delta_\alpha}(-1,1)$. If $\beta$ is simple too,
+\eqref{eq:rootmap-two-centered} with $x=a/\delta_\alpha$ and $y=b/\delta_\beta$ gives
+\[
+  J\bigl(a\,s(\alpha)\oplus b\,s(\beta)\bigr)=\Bigl(\frac{\kappa_\alpha a}{\delta_\alpha}+
+  \frac{\kappa_\beta b}{\delta_\beta}\Bigr)(-1,1)=\frac{a+b}D\,(-1,1)=(a+b)\,s(\gamma),
+\]
+because $\kappa_\alpha/\delta_\alpha=\kappa_\beta/\delta_\beta=1/D$ and the output gap is $\gamma_2-\gamma_1=D$. With
+$\alpha=(0,3)$, $\beta=(0,4)$ and $\gamma=(1,6)$: $s(\alpha)=\frac13(-1,1)$, and the matrix of
+\cref{ex:rootmap-jacobian-two} gives $J(s(\alpha)\oplus0)=\frac1{10}\bigl(\frac{-8+2}3,
+\frac{-2+8}3\bigr)=\frac15(-1,1)=s(\gamma)$. If $\beta=\beta_1\one$ is constant, then $D=\abs{\delta_\alpha}$
+and $\kappa_\alpha=\pm1$, and the one-sided identity still holds: $J(s(\alpha)\oplus0)=\frac1{\abs{\delta_\alpha}}
+(-1,1)=s(\gamma)$, where $\gamma$ is $\alpha+\beta_1\one$ sorted.
+\end{example}
+
+\begin{example}[Hermite inputs]\label{ex:rootmap-transport-hermite}
+Let $\tau,\sigma>0$ and let $h^{(\tau)}=\lambda(H_{n,\tau})$ be the Hermite root vector, which is
+simple (\cref{thm:hermite-roots}). By the semigroup law (\cref{thm:hermite-semigroup})
+$\Omega(h^{(\tau)},h^{(\sigma)})=\lambda(H_{n,\tau}\ffc H_{n,\sigma})=h^{(\tau+\sigma)}$, and the
+score of a Hermite root vector is radial, $s(h^{(\tau)})=h^{(\tau)}/(2\tau)$
+(\cref{prop:hermite-score}). Score transport with $a=2\tau$ and $b=2\sigma$ becomes
+\[
+  J\bigl(h^{(\tau)}\oplus h^{(\sigma)}\bigr)=2(\tau+\sigma)\,s\bigl(h^{(\tau+\sigma)}\bigr)
+  =h^{(\tau+\sigma)},
+\]
+which is Euler's relation $J(\alpha\oplus\beta)=\Omega(\alpha,\beta)$ of \cref{ex:rootmap-euler}
+for these inputs: for Hermite inputs, scores and root vectors point in the same direction.
+\end{example}

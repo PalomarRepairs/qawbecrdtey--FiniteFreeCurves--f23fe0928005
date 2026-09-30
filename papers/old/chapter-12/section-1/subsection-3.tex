@@ -1,0 +1,23 @@
+\subsection{What the project needs}\label{ssec:walsh-needs}
+
+Exactly one thing: the implication ``$p,q$ real-rooted $\Rightarrow$ $p\ffc q$ real-rooted'' for
+monic inputs of a common degree $n$. Its consumers, with the form in which they use it, are:
+\begin{itemize}[leftmargin=2em]
+\item hyperbolicity of $h_w$ (\cref{prop:hw-hyperbolic}, Milestone~\ms{ms:hyperbolic}), applied
+  to the inputs $P_{y\alpha+tu}$ and $P_{y\beta+tv}$; this is the hypothesis under which the
+  Helton--Vinnikov interface (\cref{ssec:hv-interface}) is invoked;
+\item the root map: $\Omega(\alpha,\beta)$ is the sorted root vector of $P_{\alpha}\ffc P_{\beta}$
+  (\cref{ssec:rootmap-analytic}), and the sorting map of Milestone~\ms{ms:sortedroots} returns
+  the roots as a vector in $\R^n$ only for a real-rooted input; the same applies to the root vector
+  $\gamma$ whose variance appears in the additivity statement of Milestone~\ms{ms:conv-additivity};
+\item the interpolation of Theorem~4.3 (Milestone~\ms{ms:thm43}), where the convolution of two
+  scaled real-rooted inputs must be real-rooted for every $\lambda\in[0,1]$.
+\end{itemize}
+Not consumers: the algebra of \cref{ch:conv} (which is field-independent), the Hermite theory of
+\cref{sec:hermite} (real-rootedness of $H_{n,\tau}$ comes from the differential equation,
+Milestone~\ms{ms:hermite-ode}, not from Walsh), and the identity half of Theorem~6.1
+(Milestone~\ms{ms:thm61-identity}).
+
+Since only the implication is used, the interface declaration is a single theorem with no
+auxiliary structure, and none of the complex analysis of the proof leaks into the consumers. This
+is what makes the subproject independent.

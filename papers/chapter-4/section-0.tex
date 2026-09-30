@@ -1,0 +1,72 @@
+% Chapter 4 overview: the finite free additive convolution.
+
+The central operation of the book is a way of ``adding'' two polynomials of degree $n$ so that
+the result is again a polynomial of degree $n$, and so that, when the inputs have only real
+roots, so does the output. It is the \term{finite free additive convolution} $p\ffc q$ of
+Marcus, Spielman and Srivastava \cite{MSS22}. Thinking of a monic real-rooted polynomial as a
+configuration of $n$ points on the line (its roots, \cref{ch:poly}), the convolution combines two
+configurations into a third one whose mean is the sum of the two means and whose variance is the
+sum of the two variances, exactly as for the sum of two independent random variables. Everything
+in the paper --- the root map, score transport, the curves $h_w$, the defect --- is built on this
+operation, and this chapter develops it.
+
+The operation has several descriptions, and each of them makes different properties visible.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Description & What it makes visible & Where\\
+\midrule
+coefficient formula & the definition; bilinearity, symmetry, degree, the top coefficients
+  & \cref{sec:conv-def}\\
+differential operator $T_q$ & derivatives, lowering the degree, translation
+  & \cref{sec:conv-derivative,sec:conv-symbol}\\
+permutation average & the roots of the inputs & \cref{sec:conv-perm}\\
+differential symbol & associativity; convolution becomes multiplication
+  & \cref{sec:conv-symbol}\\
+expected characteristic polynomial & the name; motivation only (not formalized)
+  & \cref{ssec:conv-motivation}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The library takes the first as the definition and derives the others from it; the
+random-matrix description is the reason for the name and is explained, but not formalized.
+
+\paragraph{Plan of the chapter.} \Cref{sec:conv-def} states the coefficient formula over an
+arbitrary field, computes the cases $n=1,2$, explains where the operation comes from, and proves
+its elementary algebra. \Cref{sec:conv-derivative} shows that convolution with a fixed $q$ is a
+differential operator with constant coefficients and draws the consequences: differentiation
+commutes with convolution, and convolving a polynomial of low degree is a convolution of lower
+degree with a normalized derivative. \Cref{sec:conv-perm} proves the permutation formula of
+\paper{Lemma 2.1}, which exhibits $P_\alpha\ffc P_\beta$ as an average over all ways of pairing
+the roots of $P_\alpha$ with those of $P_\beta$. \Cref{sec:conv-symbol} introduces the
+differential symbol, under which $\ffc$ becomes multiplication of polynomials; associativity
+follows at once, and the constant-coefficient operator is packaged as the \emph{frozen
+operator} used in later chapters. \Cref{sec:conv-covariance} proves covariance under
+translations and dilations and the additivity of the mean, the variance and the third central
+moment, and shows by an example that the fourth central moment is not additive.
+\Cref{sec:conv-mult} proves the first half of Fujie's atom theorem (the multiplicity of $a+b$
+when the multiplicities of $a$ and $b$ are large), shows that the coefficients of
+$P_\alpha\ffc P_\beta$ depend analytically on $(\alpha,\beta)$, and states the two external
+theorems on which the rest of the book relies: Walsh's theorem that $\ffc$ preserves
+real-rootedness (\cref{ch:walsh}) and Fujie's theorem on repeated roots of the output
+(\cref{ch:fujie}).
+
+\paragraph{What the chapter needs.} From \cref{ch:poly}: the root polynomial
+$P_\alpha=\prod_i(x-\alpha_i)$ of a root vector (\cref{def:poly-rootpoly}), real-rooted and
+simple-rooted polynomials (\cref{def:poly-realrooted}), the sorted root vector $\lambda(p)$
+(\cref{def:poly-sortedroots}), the variance (\cref{def:poly-variance}), and Mathlib's translation
+\decl{Polynomial.taylor} and dilation \decl{Polynomial.scaleRoots}
+(\cref{sec:poly-statistics}). From \cref{ch:lean}: how to read a Lean statement
+(\cref{sec:lean-statements}) and the conventions for division by zero (\cref{sec:lean-junk}).
+Everything in \cref{sec:conv-def,sec:conv-derivative,sec:conv-perm,sec:conv-symbol} and most of
+\cref{sec:conv-covariance,sec:conv-mult} is algebra over an arbitrary field of characteristic
+zero; only the statements about real roots are specific to $\R$.
+
+\paragraph{Coefficients.} Throughout the chapter we write $p_k$ for the coefficient of $x^k$ in
+a polynomial $p$, so that $p=\sum_kp_kx^k$; Lean writes \lean{p.coeff k}. When $p$ is a root
+polynomial we write $(P_\alpha)_k$. The symbol $\partial$ denotes differentiation with respect
+to $x$, Mathlib's \decl{Polynomial.derivative}, and $(n)_k=n(n-1)\cdots(n-k+1)$ is the falling
+factorial, Mathlib's \lean{n.descFactorial k}, with $(n)_0=1$.

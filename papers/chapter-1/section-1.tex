@@ -1,9 +1,126 @@
-\section{What the paper proves}\label{sec:intro-paper}
+\section{Finite free probability in a few pages}\label{sec:intro-ffp}
 
-This section gives the mathematical story in a few pages. Everything here is repeated more
-carefully in later chapters; the purpose is that the reader sees the whole shape before the
-details.
+\subsection{Polynomials as configurations of points}\label{ssec:intro-configurations}
 
-\input{chapter-1/section-1/subsection-1}
-\input{chapter-1/section-1/subsection-2}
-\input{chapter-1/section-1/subsection-3}
+A monic polynomial of degree $n$ with real coefficients whose roots are all real can be written
+\[
+  P_\alpha(x)=\prod_{i=1}^n (x-\alpha_i),\qquad \alpha=(\alpha_1,\dots,\alpha_n)\in\R^n .
+\]
+The vector $\alpha$ is determined by the polynomial up to the order of its entries, and it is
+convenient to list the roots in increasing order, $\alpha_1\le\dots\le\alpha_n$. We shall think
+of $P_\alpha$ as a configuration of $n$ points on the real line --- or, better, as the
+probability distribution that puts mass $1/n$ at each root. Its \emph{mean} and \emph{variance}
+are those of that distribution,
+\[
+  \mean\alpha=\frac1n\sum_{i=1}^n\alpha_i,\qquad
+  \Var(\alpha)=\frac1n\sum_{i=1}^n(\alpha_i-\mean\alpha)^2 .
+\]
+Two operations on configurations will appear constantly. \emph{Translation} by $a$ moves every
+root by $a$, replacing $P_\alpha(x)$ by $P_\alpha(x-a)$; \emph{dilation} by $c>0$ multiplies
+every root by $c$, replacing $P_\alpha(x)$ by $c^nP_\alpha(x/c)$. The polynomial is called
+\emph{simple} when its roots are pairwise distinct. \Cref{ch:poly} develops this dictionary
+between polynomials and root vectors and the facts about real roots that the book needs.
+
+\subsection{Adding independent configurations}\label{ssec:intro-convolution}
+
+In probability, the distribution of a sum $X+Y$ of independent random variables is the
+convolution of their distributions. There is a matrix version of the same idea. If $A$ and $B$
+are real symmetric $n\times n$ matrices with eigenvalues $\alpha$ and $\beta$, the eigenvalues
+of $A+B$ are not determined by $\alpha$ and $\beta$ alone: they depend on how the eigenvectors of
+$A$ and $B$ sit relative to each other. Averaging over all relative positions --- replacing $B$
+by $QBQ^{\mathsf T}$ for a uniformly random orthogonal matrix $Q$ and averaging the
+characteristic polynomial --- produces a polynomial that depends only on $\alpha$ and $\beta$:
+\[
+  \mathbb E_Q\,\det\bigl(xI-A-QBQ^{\mathsf T}\bigr)=P_\alpha\ffc P_\beta .
+\]
+This polynomial is the \emph{finite free additive convolution} of Marcus, Spielman and
+Srivastava~\cite{MSS22}. It has an explicit formula in terms of coefficients: writing
+$p(x)=\sum_i p_ix^{n-i}$ and $q(x)=\sum_j q_jx^{n-j}$,
+\begin{equation}\label{eq:intro-coeff}
+  p\ffc q=\sum_{k=0}^n\Biggl(\;\sum_{i+j=k}\frac{(n-i)!\,(n-j)!}{n!\,(n-k)!}\,p_i\,q_j\Biggr)x^{n-k}.
+\end{equation}
+The formula makes sense for any two polynomials, real-rooted or not, and it is the definition
+the formalization uses (\cref{def:conv}).
+
+For example, take $n=2$, $p=x^2-a^2$ and $q=x^2-b^2$, configurations symmetric about $0$.
+Then $p_1=q_1=0$, and \eqref{eq:intro-coeff} gives $p\ffc[2]q=x^2-(a^2+b^2)$: the roots of the
+convolution are $\pm\sqrt{a^2+b^2}$. The variances $a^2$ and $b^2$ of the inputs have added up,
+exactly as variances of independent random variables do. This is general: the finite free
+convolution adds means and adds variances (\cref{thm:conv-moments}). Two deeper facts are
+essential for everything that follows. The first is \emph{Walsh's theorem}: if $p$ and $q$ have
+only real roots, so does $p\ffc q$ (\cref{thm:walsh}). The second is \emph{Fujie's atom
+theorem}, which says when the convolution of two real-rooted polynomials of degree $n$ can have
+a repeated root: only when a root $a$ of $p$ and a root $b$ of $q$ have multiplicities adding up
+to at least $n+2$; then $a+b$ is the repeated root, and its multiplicity is the excess of that
+sum over $n$ (\cref{thm:fujie}). In particular, if one of the two inputs is simple, so is the
+output. For two real-rooted inputs we write
+\[
+  \Omega(\alpha,\beta)=\text{the increasingly ordered roots of }P_\alpha\ffc P_\beta,
+\]
+the \emph{root map}; its Jacobian matrix $J=D\Omega(\alpha,\beta)$, which records how the output
+roots move when the input roots move, is the central analytic object of the paper
+(\cref{ch:rootmap}).
+
+\subsection{Hermite polynomials: the Gaussians of the theory}\label{ssec:intro-hermite}
+
+In probability, Gaussian distributions are stable under convolution: the sum of independent
+centered Gaussians of variances $\tau$ and $\sigma$ is a centered Gaussian of variance
+$\tau+\sigma$. Their finite free analogues are the Hermite polynomials
+\[
+  H_{n,\tau}=e^{-(\tau/2)\partial^2}x^n
+  =x^n-\frac\tau2\,n(n-1)\,x^{n-2}+\cdots,\qquad \partial=\frac d{dx},
+\]
+where the exponential of the differential operator, the \emph{heat operator}, is a finite sum
+on polynomials. Thus
+$H_{2,\tau}=x^2-\tau$ and $H_{3,\tau}=x^3-3\tau x$, and $H_{n,1}=\He_n$ is the monic
+probabilists' Hermite polynomial. They satisfy the exact analogue of the stability of
+Gaussians,
+\[
+  H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}
+\]
+(\cref{thm:hermite-semigroup}), and for $\tau>0$ they have $n$ distinct real roots
+(\cref{thm:hermite-roots}). Convolving an arbitrary real-rooted polynomial with $H_{n,\sigma}$
+is the polynomial \emph{heat flow}: as $\sigma$ grows, the roots move apart, each with
+velocity given by the force the other roots exert on it (\cref{thm:hermite-flow-velocity}).
+
+\subsection{Score, information and entropy}\label{ssec:intro-information}
+
+That force is the \emph{score}. For a simple root vector $\alpha$ it is the vector
+\[
+  s(\alpha)_i=\sum_{j\ne i}\frac1{\alpha_i-\alpha_j},
+\]
+the electrostatic force on the $i$-th root when the roots repel each other with a logarithmic
+potential. From it the paper, following Garza-Vargas, Srivastava and Stier~\cite{GVSS26},
+defines the finite free \emph{Fisher information} and \emph{entropy},
+\[
+  \Fisher(\alpha)=\frac4{n(n-1)^2}\,\norm{s(\alpha)}^2,\qquad
+  \Ent(\alpha)=\frac1{n(n-1)}\sum_{i\ne j}\log\abs{\alpha_i-\alpha_j},\qquad
+  \Npow(\alpha)=e^{2\Ent(\alpha)},
+\]
+the last being the \emph{entropy power} (\cref{ch:score}). They are analogues of the classical
+Fisher information and entropy of a probability density, and they satisfy analogues of two
+classical inequalities (writing $\Fisher(p)$ for $\Fisher$ of the roots of $p$, and so on):
+\[
+  \frac1{\Fisher(p\ffc q)}\ \ge\ \frac1{\Fisher(p)}+\frac1{\Fisher(q)}
+  \qquad\text{and}\qquad
+  \Npow(p\ffc q)\ \ge\ \Npow(p)+\Npow(q),
+\]
+the finite free \emph{Stam inequality} and \emph{entropy-power inequality}
+(\cref{thm:stam,thm:equality-epi}). The first holds for all monic real-rooted $p$, $q$ of
+degree $n$, with the convention $1/\Fisher=0$ at repeated roots; the second is proved for $p$,
+$q$ with simple roots and $n\ge2$ (\cref{ch:equality} discusses its extension to repeated roots,
+where $\Npow=0$, which the library does not formalize).
+
+Because $H_{n,\tau}\ffc H_{n,\sigma}=H_{n,\tau+\sigma}$ and the information quantities of
+Hermite roots scale exactly right, independently translated and scaled Hermite polynomials make
+both inequalities equalities. In degree two this is the whole story: every simple monic
+quadratic is a translated and scaled $\He_2$, and for $\alpha=(-a,a)$ one computes $s(\alpha)=
+\bigl(-\tfrac1{2a},\tfrac1{2a}\bigr)$, $1/\Fisher[2](\alpha)=a^2=\Var(\alpha)$ and
+$\Npow[2](\alpha)=4a^2$, so both inequalities are equalities because variances add. From degree
+three on, most pairs give strict inequalities, and the question is:
+\begin{quote}
+  \emph{if $p$ and $q$ have simple real roots and equality holds, must $p$ and $q$ be translated
+  and scaled Hermite polynomials?}
+\end{quote}
+For the entropy-power inequality this uniqueness was conjectured by Gribinski~\cite{Gri19}.
+The paper answers the question in the affirmative, for both inequalities.

@@ -1,0 +1,120 @@
+\subsection{The place under a point}\label{ssec:ff-curve-place-under-point}
+
+Conversely, every point $\mathfrak x$ of $X_A$ other than the generic point $0$ should lie under
+a place. The functions ``defined at $\mathfrak x$'' form a local ring, and a valuation ring
+dominating it is the place.
+
+\begin{definition}[Functions defined at a point]\label{def:ff-curve-ratio}
+For a point $\mathfrak x$ of $X_A$, let $\mathcal O_{\mathfrak x}\subseteq F$ be the set of
+quotients $a/b$ of two sections $a,b$ of the same multiple $mA$ with $bT^m\notin\mathfrak x$, and
+$\mathfrak m_{\mathfrak x}\subseteq\mathcal O_{\mathfrak x}$ the set of those with moreover
+$aT^m\in\mathfrak x$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Proj.lean}
+def ratioSubring (A : Divisor k F) (x : ProjectiveSpectrum (sectionGrading k A)) :
+    Subring F where
+  carrier := {z | ∃ (m : ℕ) (a b : F), a ∈ riemannRochSpace k (m • A) ∧
+    ∃ hb : b ∈ riemannRochSpace k (m • A),
+      sectionMonomial k A m hb ∉ x.asHomogeneousIdeal ∧ z = a / b}
+\end{leanexcerpt}
+
+Here \lean{sectionMonomial k A m hb} is the homogeneous element $bT^m$
+(\decl{FunctionField.sectionMonomial}). That $\mathcal O_{\mathfrak x}$ is a subring uses that
+$\mathfrak x$ is prime (a product of two elements outside $\mathfrak x$ is outside), and
+$\mathfrak m_{\mathfrak x}$ (\decl{FunctionField.ratioIdeal}) is a proper ideal of it: $1=a/b$
+would force $a=b$, which cannot be both in and out of $\mathfrak x$. Mathematically
+$\mathcal O_{\mathfrak x}$ is the stalk of the structure sheaf of $X_A$ at $\mathfrak x$ (the
+degree-zero part of the homogeneous localization at $\mathfrak x$), embedded in $F$; the library
+never needs that identification and builds the ring directly inside $F$, where the valuation rings
+that dominate it live. For the point $\mathfrak P_a=(x_1-ax_0)$ of $\PP^1$ it is the ring of
+quotients $G(1,x)/H(1,x)$ of forms of equal degree with $H(1,a)\ne0$, that is, the local ring
+$k[x]_{(x-a)}$ of rational functions defined at $a$.
+
+\begin{background}{Valuation rings dominate local rings}
+For every subring $\mathcal O$ of a field $F$ and every proper ideal $\mathfrak m$ of
+$\mathcal O$, there is a valuation ring $V$ of $F$ with $\mathcal O\subseteq V$ and $\mathfrak m$
+contained in the maximal ideal of $V$ \cite[Theorem~5.21]{AM69}. This is the existence of
+valuation rings, proved with Zorn's lemma; Mathlib has it as
+\decl{Ideal.image_subset_nonunits_valuationSubring}.
+\end{background}
+
+\begin{proposition}[Every point lies under a place]\label{prop:ff-curve-under-place}
+Let $\mathfrak x\ne0$ be a point of $X_A$. Then there is a place $p$ with
+$\mathfrak x\subseteq\mathfrak P_p$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Proj.lean}
+theorem exists_le_vanishingIdeal (A : Divisor k F) (x : ProjectiveSpectrum (sectionGrading k A))
+    (hx : x.asHomogeneousIdeal.toIdeal ≠ ⊥) :
+    ∃ p : Place k F, x.asHomogeneousIdeal.toIdeal ≤ vanishingIdeal k A p := by
+\end{leanexcerpt}
+
+\begin{proof}
+Because $\mathfrak x$ is relevant, some homogeneous element $cT^d$ of positive degree $d$ lies
+outside $\mathfrak x$; then $c\ne0$. Let $V$ be a valuation ring of $F$ dominating
+$(\mathcal O_{\mathfrak x},\mathfrak m_{\mathfrak x})$.
+
+\emph{$V$ is a place.} It contains the constants, which are quotients $a/1$ of sections of
+$0\cdot A$. It is not all of $F$: take a nonzero $y\in\mathfrak x$ and its top coefficient $t$, of
+degree $n$ say. Since $\mathfrak x$ is homogeneous, $tT^n\in\mathfrak x$, so $t^dT^{nd}\in\mathfrak x$
+while $c^nT^{nd}\notin\mathfrak x$; hence $t^d/c^n$ is a nonzero element of
+$\mathfrak m_{\mathfrak x}$, a non-unit of $V$, and $V\ne F$. So $V$ is a place $p$.
+
+\emph{$\mathfrak x\subseteq\mathfrak P_p$.} By homogeneity it suffices to show that every $tT^n\in
+\mathfrak x$ has $t$ vanishing at $p$ as a section of $nA$. As above $t^d/c^n$ is a non-unit of
+$V$, so $\ord_p(t^d/c^n)>0$, that is $d\ord_pt>n\ord_pc$. Since $c$ is a section of $dA$,
+$\ord_pc\ge-dA(p)$, and therefore $d\ord_pt>-ndA(p)$, that is $\ord_pt>-nA(p)$: the section $t$
+vanishes at $p$.
+\end{proof}
+
+The generic point $0$ lies under no place, and it is not closed: its closure contains every
+$\mathfrak P_p$. With \cref{lem:ff-curve-incomparable}, the proposition says that the points
+$\mathfrak P_p$ are exactly the maximal elements of $X_A$ for inclusion, which in the topology of
+$\Proj$ are exactly the closed points.
+
+\begin{theorem}[Closed points are places]\label{thm:ff-closed-points}
+Let $\deg A\ge2g+1$. The map $p\mapsto\mathfrak P_p$ is a bijection from the places of $F$ onto
+the closed points of the curve $X_A$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Proj.lean}
+noncomputable def placeEquivClosedPoints {A : Divisor k F}
+    (hA : 2 * genus k F + 1 ≤ Divisor.deg A) : Place k F ≃ closedPoints (curve k A) :=
+\end{leanexcerpt}
+
+\begin{proof}
+\emph{$\mathfrak P_p$ is closed} (\decl{FunctionField.isClosed_toProjectiveSpectrum}). A point
+$\mathfrak y$ in the closure of $\mathfrak P_p$ contains $\mathfrak P_p$, so it is not the zero
+ideal, and by \cref{prop:ff-curve-under-place} it lies in some $\mathfrak P_q$. Then
+$\mathfrak P_p\subseteq\mathfrak P_q$, so $p=q$ by \cref{lem:ff-curve-incomparable}, and
+$\mathfrak y=\mathfrak P_p$.
+
+\emph{Every closed point is some $\mathfrak P_p$}
+(\decl{FunctionField.exists_eq_toProjectiveSpectrum_of_isClosed}). Let $\mathfrak x$ be closed. If
+$\mathfrak x=0$, every $\mathfrak P_p$ lies in its closure $\{\mathfrak x\}$, which is absurd since
+$\mathfrak P_p\ne0$ (there is at least one place). Otherwise $\mathfrak x\subseteq\mathfrak P_p$
+for some $p$, so $\mathfrak P_p$ is in the closure of $\mathfrak x$, which is $\{\mathfrak x\}$.
+
+\emph{Injectivity} is \cref{lem:ff-curve-incomparable}.
+\end{proof}
+
+Composed with Mathlib's identification of the closed points of a scheme locally of finite type
+over $k$ with its $k$-points (\decl{AlgebraicGeometry.pointEquivClosedPoint}), the theorem says
+that \emph{the places of $F$ are the $k$-points of $X_A$}; this is the form in which
+\cref{sec:ff-curve-powers} uses it. One more lemma of the same file is used there to recognize a
+point: two points of $X_A$ that contain the same homogeneous elements of positive degree are equal
+(\decl{FunctionField.eq_of_forall_sectionMonomial_mem_iff}), a nonzero element of degree zero being
+a nonzero constant and so lying in no point.
+
+\begin{departure}[label=dep:ff-curve-points]{Places from valuation rings, not charts}
+The usual identification of the points of a smooth projective curve with the places of its
+function field goes through an affine cover: on each affine chart the closed points are the
+maximal ideals of a Dedekind domain, whose local rings are the discrete valuation rings of the
+places, and the charts are glued. The library instead reads the place off a point of the
+$\Proj$ directly, by dominating the ring of functions defined at the point with a valuation ring
+(\cref{prop:ff-curve-under-place}), and separates places by sections of $A$
+(\cref{lem:ff-curve-incomparable}); no chart, no localization and no gluing enter. The charts
+appear only afterwards (\cref{sec:ff-curve-charts}), and their compatibility with this
+identification is a separate statement (\cref{prop:ff-curve-chart-points}).
+\end{departure}

@@ -1,23 +1,125 @@
-\subsection{What the project needs}\label{ssec:fujie-needs}
+\subsection{The radial score}\label{ssec:equality-radial}
 
-Every use of Fujie's theorem in the paper goes through \cref{cor:fujie-simple}, in one of two
-forms.
-\begin{itemize}[leftmargin=2em]
-\item \emph{Simple $\ffc$ real-rooted is simple.} This is what makes the root map differentiable
-  at pairs where only one input is simple (Milestones~\ms{ms:roots-smooth} and \ms{ms:transport};
-  the paper points this out after Lemma~2.1), what keeps the interpolations of \cref{ch:equality}
-  simple for $t<1$ (Milestone~\ms{ms:thm43}), and what Theorems~5.1 and~5.2 need
-  (Milestones~\ms{ms:thm51} and \ms{ms:thm52}).
-\item \emph{A repeated output root is a large collision.} If $p\ffc q$ has a root of multiplicity
-  $r\ge2$, it equals $a+b$ with $m+k=n+r$. This is the form used by Lemma~3.3
-  (Milestone~\ms{ms:lemma33}), by Lemma~6.2 and Proposition~6.3 (Milestones~\ms{ms:lemma62} and
-  \ms{ms:prop63}), and by Theorems~7.1 and~7.2 (Milestones~\ms{ms:thm71} and \ms{ms:thm72}).
-\end{itemize}
-Both forms are consequences of part~(ii) alone: a repeated output root must be an atom by (ii),
-with $m+k-n\ge2$; if $p$ is simple then $m\le1$ forces $k\ge n+1>\deg q$, which is impossible.
-Part~(i) is used only through the counting that (ii) already contains. The table in
-\cref{ssec:conv-assumptions-use} lists the consumers chapter by chapter.
+Two facts about the score of a simple root vector $\alpha$ are used throughout this subsection
+(\cref{sec:score-def}). First, it is a ratio of derivatives of $P=P_\alpha$ at the roots
+(\cref{lem:score-ratio}, \decl{score_eq_derivative_ratio}),
+\begin{equation}\label{eq:equality-score-ratio}
+  s(\alpha)_i=\frac{P''(\alpha_i)}{2P'(\alpha_i)}\qquad(1\le i\le n).
+\end{equation}
+Second, it
+satisfies the sum rules $\sum_i s(\alpha)_i=0$ and $\ip{\cen\alpha}{s(\alpha)}=\binom n2$
+(\cref{prop:score-sum-rules}; the second is the paper's eq.~(51)). We call a score
+\term{radial} if $s(\alpha)=c\,\cen\alpha$ for a real constant $c$, where
+$\cen\alpha=\alpha-\mean\alpha\one$ is the centered vector: every root is pushed away from the
+center of mass with a force proportional to its distance from it.
 
-Not consumers: the algebra of \cref{ch:conv}, the Hermite theory, Theorem~1.1 and Corollary~3.2
-(which assume simple inputs and get simple outputs from the same corollary), and the identity
-half of Theorem~6.1.
+\begin{proposition}[The score of a Hermite root vector is radial; \paper{eq.~(27)}]
+\label{prop:equality-radial}
+Let $\alpha$ be a Hermite root vector of parameter $\tau$ with pairwise distinct coordinates.
+Then
+\[
+  s(\alpha)=\frac{1}{2\tau}\,\cen\alpha .
+\]
+\end{proposition}
+
+\begin{proof}
+Write $H=H_{n,\tau}$ and let $m$ be the shift, so $P_\alpha(x)=H(x+m)$. The Hermite polynomial
+satisfies the differential equation $\tau H''-xH'+nH=0$ (\decl{heatPoly_ode},
+\cref{sec:hermite-heat}). At the point $x_i=\alpha_i+m$, which is a root of $H$, it reads
+$\tau H''(x_i)=x_iH'(x_i)$. Since $P_\alpha'(\alpha_i)=H'(x_i)$ and
+$P_\alpha''(\alpha_i)=H''(x_i)$, and $H'(x_i)\ne0$ because $\alpha$ is simple, the formula
+\eqref{eq:equality-score-ratio} gives
+\[
+  2\tau\,s(\alpha)_i=\frac{\tau H''(x_i)}{H'(x_i)}=x_i=\alpha_i+m\qquad(1\le i\le n).
+\]
+Summing over $i$ and using $\sum_is(\alpha)_i=0$ gives $\sum_i(\alpha_i+m)=0$, that is
+$m=-\mean\alpha$: the shift of a Hermite root vector is always minus its mean. Hence
+$2\tau\,s(\alpha)=\alpha-\mean\alpha\one=\cen\alpha$, which is the claim when $\tau\ne0$. If
+$\tau=0$ the same identity says that all coordinates equal $-m$; a simple vector with equal
+coordinates has at most one of them, its score is the empty sum $0$, and so is the right-hand
+side under Lean's convention $0^{-1}=0$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/Hermite.lean}
+theorem IsHermiteRoots.score_eq_smul (h : IsHermiteRoots α τ) (hα : Function.Injective α) :
+    score α = (2 * τ)⁻¹ • Fintype.balance α := by
+\end{leanexcerpt}
+
+\noindent \decl{Fintype.balance} \lean{α} is Mathlib's centered vector $\cen\alpha$.
+For the root vector of $H_{n,\tau}$ itself this is the score formula of \cref{prop:hermite-score}.
+
+The converse is the step with content, and it is the reason the Hermite polynomials appear at
+all: a radial score is a differential equation in disguise.
+
+\begin{theorem}[A radial score forces Hermite roots; \paper{eq.~(52)}]
+\label{thm:equality-radial-converse}
+Let $\alpha\in\R^n$ have pairwise distinct coordinates, and suppose $s(\alpha)=c\,\cen\alpha$
+with $c\ne0$. Then $\alpha$ is a Hermite root vector of parameter $\tau=1/(2c)$, with shift
+$m=-\mean\alpha$.
+\end{theorem}
+
+\begin{proof}
+The case $n=0$ is trivial ($P_\alpha=1=H_{0,\tau}$), so let $n\ge1$. Both sides of the
+hypothesis are unchanged by translating $\alpha$ (\cref{prop:score-invariance}), so we may
+assume $\alpha$ centered: $\mean\alpha=0$ and $\cen\alpha=\alpha$. Put $P=P_\alpha$. By
+\eqref{eq:equality-score-ratio}, the hypothesis says
+\[
+  P''(\alpha_i)=2c\,\alpha_i\,P'(\alpha_i)\qquad(1\le i\le n).
+\]
+Consider the polynomial
+\[
+  Q=\frac1{2c}\,P''-xP'+nP .
+\]
+It vanishes at every $\alpha_i$: the first two terms cancel by the displayed identity, and
+$P(\alpha_i)=0$. Its degree is less than $n$: $P''$ has degree at most $n-2$, and since $P$ is
+monic of degree $n$, both $xP'$ and $nP$ have leading term $nx^n$, which cancel. A polynomial of
+degree less than $n$ with $n$ distinct roots is zero
+(\decl{Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero}), so $Q=0$. That is, $P$ is a
+monic polynomial of degree $n$ satisfying the Hermite equation
+$\tau P''-xP'+nP=0$ with $\tau=1/(2c)$, and by the uniqueness theorem for that equation
+(\cref{thm:hermite-unique}; \decl{eq_heatPoly_of_ode}) we get $P=H_{n,\tau}$. For a general
+$\alpha$, apply this to $\cen\alpha$: $P_\alpha(x)=P_{\cen\alpha}(x-\mean\alpha)
+=H_{n,\tau}(x-\mean\alpha)$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/Hermite.lean}
+theorem eq_heatPoly_of_forall_eval (hn : 1 ≤ n) {ρ : Fin n → ℝ} (hρ : Function.Injective ρ)
+    {c : ℝ} (hc : c ≠ 0)
+    (h : ∀ i, (derivative (derivative (rootPoly ρ))).eval (ρ i)
+      = 2 * c * ρ i * (derivative (rootPoly ρ)).eval (ρ i)) :
+    rootPoly ρ = heatPoly n (2 * c)⁻¹ := by
+-- ⋯
+theorem isHermiteRoots_of_score_eq_smul (hα : Function.Injective α) {c : ℝ} (hc : c ≠ 0)
+    (h : score α = c • Fintype.balance α) : IsHermiteRoots α (2 * c)⁻¹ := by
+\end{leanexcerpt}
+
+\noindent The first theorem is the polynomial core of the proof, for a vector $\rho$ that
+satisfies the displayed identity at its own coordinates (in the proof, $\rho=\cen\alpha$); the
+second is the root-vector form.
+The paper finishes the same argument by substituting $y=\sqrt{2c}\,x$, which turns the equation
+into the probabilists' Hermite equation for $\He_n$. The library needs no substitution, because
+$H_{n,\tau}$ is defined for every $\tau$ and the uniqueness theorem holds for every $\tau$.
+
+\begin{remark}[The sign of a radial score]\label{rem:equality-radial-sign}
+For $n\ge2$ the constant $c$ of a radial score is automatically positive: pairing
+$s(\alpha)=c\,\cen\alpha$ with $\cen\alpha$ and using $\ip{\cen\alpha}{s(\alpha)}=\binom n2$
+gives $\binom n2=c\,\norm{\cen\alpha}^2$, and both $\binom n2$ and $\norm{\cen\alpha}^2$ are
+positive. So the hypothesis $c\ne0$ of \cref{thm:equality-radial-converse} could equally be
+$c>0$, and the parameter $1/(2c)$ is positive. This is the finite form of the fact that the
+logarithmic repulsion pushes roots outward.
+\end{remark}
+
+\begin{remark}[A finite Cramér--Rao inequality]\label{rem:equality-cramer-rao}
+The radial score has an extremal meaning, which explains why Hermite root vectors should be
+the equality cases of information inequalities. For a simple $\alpha\in\R^n$, $n\ge2$, the
+Cauchy--Schwarz inequality applied to $\ip{\cen\alpha}{s(\alpha)}=\binom n2$ gives
+$\binom n2^2\le\norm{\cen\alpha}^2\norm{s(\alpha)}^2=n\Var(\alpha)\norm{s(\alpha)}^2$, and with
+$\Fisher(\alpha)=\frac{4}{n(n-1)^2}\norm{s(\alpha)}^2$ this is
+\[
+  \frac1{\Fisher(\alpha)}\le\Var(\alpha),
+\]
+with equality exactly when $s(\alpha)$ is a multiple of $\cen\alpha$, that is (by
+\cref{thm:equality-radial-converse}) exactly for Hermite root vectors. This is the finite
+analogue of the classical Cramér--Rao bound $1/I(X)\le\Var(X)$, whose equality case is the
+Gaussian. The library does not state this inequality, and nothing below uses it.
+\end{remark}

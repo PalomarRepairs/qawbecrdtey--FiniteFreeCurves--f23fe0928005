@@ -1,9 +1,203 @@
-\section{The appendices of the paper}\label{sec:outlook-appendices}
+\section{Following the roots through a collision}\label{sec:tangent-branches}
 
-Appendices~A and B are formalized (\cref{ssec:outlook-appA}, \cref{ssec:outlook-appB}).
-Appendix~C is not scheduled; for it this section records what it contains and what a
-formalization would need, so that the decision can be revisited.
+\Cref{thm:tangent-conv} locates the roots of $h_\varepsilon$ near a collision in terms of the
+rescaled family $F_\varepsilon$. When $Q$ has simple roots this can be turned into a complete
+description of all $n$ roots of $h_\varepsilon$ for small $\varepsilon$: they come in $n$ analytic
+branches through the roots of $h_0$. This is the second half of \paper{Theorem 6.1}, eq.~(73), and
+it is what the discriminant and information asymptotics of \cref{sec:tangent-info}, and the local
+geometry of finite free curves in \cref{ch:geometry}, are read off from.
 
-\input{chapter-15/section-2/subsection-1}
-\input{chapter-15/section-2/subsection-2}
-\input{chapter-15/section-2/subsection-3}
+\paragraph{Continuing one simple root.} The tool is the implicit function theorem, in the form of
+\cref{thm:poly-smooth-roots} for a single root.
+
+\begin{proposition}[A simple root continues]\label{prop:tangent-ift}
+Let $P:E\to\R[X]$ be a family of real polynomials over a Banach space $E$ (in this chapter
+$E=\R$) whose coefficients are
+$C^k$ at $y_0$, $k\ge1$ (possibly $k=\omega$, analytic), and whose degrees are bounded. If $x_0$ is
+a root of $P(y_0)$ with $P(y_0)'(x_0)\ne0$, there is a function $\psi$, $C^k$ at $y_0$, with
+$\psi(y_0)=x_0$ and $P(y)(\psi(y))=0$ for all $y$ near $y_0$; its derivative at $y_0$ is
+$-\partial_yP(y)(x_0)\big/P(y_0)'(x_0)$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean}
+theorem exists_contDiffAt_isRoot (hk : k ≠ 0)
+    (hcoeff : ∀ m, ContDiffAt ℝ k (fun y ↦ (P y).coeff m) y₀) (hdeg : ∀ y, (P y).natDegree ≤ d)
+    (hroot : (P y₀).IsRoot x₀) (hderiv : ¬ (derivative (P y₀)).IsRoot x₀) :
+    ∃ ψ : E → ℝ, ψ y₀ = x₀ ∧ ContDiffAt ℝ k ψ y₀ ∧
+      HasFDerivAt ψ (-((derivative (P y₀)).eval x₀)⁻¹ •
+        fderiv ℝ (fun y ↦ (P y).eval x₀) y₀) y₀ ∧
+      ∀ᶠ y in 𝓝 y₀, (P y).IsRoot (ψ y) := by
+\end{leanexcerpt}
+
+This is \decl{Polynomial.exists_contDiffAt_isRoot}; the family $P$, the point $y_0$, the root
+$x_0$, the degree bound $d$ and the smoothness $k$ are implicit arguments. The excerpts write
+Mathlib's neighborhood filter \decl{nhds} with a script $\mathcal N$, and the last clause,
+\lean{∀ᶠ y in nhds y₀, (P y).IsRoot (ψ y)}, reads ``for all $y$ in some neighborhood of $y_0$,
+$\psi(y)$ is a root of $P(y)$''. The degree bound makes
+$(y,x)\mapsto P(y)(x)$ a finite sum of $C^k$ functions, to which Mathlib's implicit function
+theorem applies.
+
+\paragraph{Why one root at a time.} The smooth-roots theorem of \cref{thm:poly-smooth-roots}
+continues \emph{all} the roots of a family at once and identifies them with its sorted roots. It
+needs the degree to be \emph{constant}: $n$ continued roots of a polynomial of degree $n$ are then
+all of its roots. Near a collision this is not available. A root of $h_0$ of multiplicity
+$\rho\ge2$ is not simple, so it cannot be continued in the family $h_\varepsilon$; the right family
+is the rescaled $F_\varepsilon$, whose value at $0$ is $c_{\mathrm{tan}}Q$ with simple roots --- but
+whose degree drops from $n$ to $\rho$ at $\varepsilon=0$ (\cref{rem:tangent-degree-drop}). So each
+root is continued separately, in whichever family suits it, and the fact that the continuations
+exhaust the roots of $h_\varepsilon$ is recovered at the end by counting.
+
+\paragraph{Branch data.} The output of the construction is packaged as a predicate on $n$ functions
+$x_i:\R\to\R$ and a velocity vector $\eta\in\R^n$. (The paper writes the velocities
+$\lambda_i$; the book keeps $\lambda$ for sorted roots, and the library writes \lean{lam}.) Let
+$\gamma$ be the sorted root vector of $h_0=P_\alpha\ffc P_\beta$ (\cref{def:poly-sortedroots});
+the \term{clusters} of $\gamma$ are its groups of equal coordinates.
+
+\begin{definition}[Branch data; \paper{eq.~(73)}]\label{def:tangent-branch}
+\term{Branch data} for the affine family $h_\varepsilon$ consist of functions
+$x_1,\dots,x_n:\R\to\R$ and velocities $\eta_1,\dots,\eta_n$ such that
+\begin{enumerate}[label=(\alph*)]
+  \item each $x_i$ is analytic at $0$, with $x_i(0)=\gamma_i$ and $x_i'(0)=\eta_i$;
+  \item two branches leaving the same root leave it at different speeds: if $i\ne j$ and
+    $\gamma_i=\gamma_j$, then $\eta_i\ne\eta_j$;
+  \item for all $\varepsilon\ne0$ close enough to $0$, the $x_i(\varepsilon)$ are the roots of
+    $h_\varepsilon$: $P_{(x_1(\varepsilon),\dots,x_n(\varepsilon))}=h_\varepsilon$.
+\end{enumerate}
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Branches.lean}
+structure IsBranchData (α β u v : Fin n → ℝ) (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ) : Prop where
+  /-- Each branch is analytic at the parameter value `0`. -/
+  contDiffAt : ∀ i, ContDiffAt ℝ ω (x i) 0
+  /-- At `ε = 0` the branches are at the roots of `P_α ⊞[n] P_β`. -/
+  apply_zero : ∀ i, x i 0 = sortedRoots n (rootPoly α ⊞[n] rootPoly β) i
+  /-- `lam i` is the velocity of the `i`-th branch. -/
+  hasDerivAt : ∀ i, HasDerivAt (x i) (lam i) 0
+  /-- Two branches leaving the same root leave it at different speeds. -/
+  slope_ne : ∀ i j, i ≠ j → sortedRoots n (rootPoly α ⊞[n] rootPoly β) i =
+    sortedRoots n (rootPoly α ⊞[n] rootPoly β) j → lam i ≠ lam j
+  /-- For small nonzero `ε` the branches are exactly the roots of the fiber. -/
+  eventually_rootPoly : ∀ᶠ ε in 𝓝[≠] (0 : ℝ),
+    rootPoly (fun i ↦ x i ε) = rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)
+\end{leanexcerpt}
+
+\lean{ContDiffAt ℝ ω f 0} is analyticity at $0$. The filter written $\mathcal N[\ne]\,0$ in the
+excerpts is the filter of punctured neighborhoods of $0$ (\decl{nhdsWithin} $0$ applied to the
+complement of $\{0\}$), and an ``eventually'' statement \lean{∀ᶠ ε in …, P ε} over it says that
+$P(\varepsilon)$ holds for all $\varepsilon\ne0$ in some interval around $0$.
+
+\begin{lemma}[Separation]\label{lem:tangent-separation}
+Let $x_1,\dots,x_n$ be differentiable at $0$ with $x_i(0)=\gamma_i$ and $x_i'(0)=\eta_i$, where
+$\eta_i\ne\eta_j$ whenever $i\ne j$ and $\gamma_i=\gamma_j$. Then for all small
+$\varepsilon\ne0$ the values $x_1(\varepsilon),\dots,x_n(\varepsilon)$ are pairwise distinct.
+\end{lemma}
+
+\begin{proof}
+Fix $i\ne j$. If $\gamma_i\ne\gamma_j$, then $x_i(\varepsilon)-x_j(\varepsilon)\to\gamma_i-\gamma_j\ne0$
+by continuity. If $\gamma_i=\gamma_j$, then
+$(x_i(\varepsilon)-x_j(\varepsilon))/\varepsilon\to\eta_i-\eta_j\ne0$, the difference quotient
+at $0$ of $x_i-x_j$, which vanishes at $0$. Either way $x_i(\varepsilon)\ne x_j(\varepsilon)$ for small
+$\varepsilon\ne0$, and there are finitely many pairs. (\decl{eventually_injective_of_hasDerivAt}.)
+\end{proof}
+
+\begin{theorem}[Analytic branches at a collision; \paper{Theorem 6.1}, eq.~(73)]\label{thm:tangent-branches}
+If every tangent polynomial of the family is simple-rooted, branch data exist. In particular they
+exist as soon as a single fiber $h_{\varepsilon_0}$ is simple-rooted.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Branches.lean}
+theorem exists_isBranchData (hQ : ∀ a b : ℝ, SimpleRooted (tangentPoly α β u v a b)) :
+    ∃ (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ), IsBranchData α β u v x lam := by
+-- ⋯
+theorem exists_isBranchData_of_simpleRooted {ε₀ : ℝ}
+    (h : SimpleRooted (rootPoly (α + ε₀ • u) ⊞[n] rootPoly (β + ε₀ • v))) :
+    ∃ (x : Fin n → ℝ → ℝ) (lam : Fin n → ℝ), IsBranchData α β u v x lam :=
+\end{leanexcerpt}
+
+\begin{proof}
+The second statement is the first combined with \cref{lem:tangent-simple}. For the first, the
+coefficients of $h_\varepsilon$ are polynomial in $\varepsilon$ (\cref{sec:conv-mult}), $h_\varepsilon$ is
+monic of degree $n$, and $h_0$ has the sorted roots $\gamma$. For a value $c$ let $\rho(c)$ be the
+number of indices $i$ with $\gamma_i=c$, the multiplicity of $c$ in $h_0$. We construct a branch
+through each $\gamma_i$.
+
+\emph{Simple roots.} If $\rho(\gamma_i)=1$, then $h_0'(\gamma_i)\ne0$, and \cref{prop:tangent-ift}
+applied to the family $\varepsilon\mapsto h_\varepsilon$ gives an analytic $x_i$ with
+$x_i(0)=\gamma_i$ and $h_\varepsilon(x_i(\varepsilon))=0$ near $0$; put $\eta_i=x_i'(0)$.
+
+\emph{Multiple roots.} Let $c=\gamma_i$ with $\rho=\rho(c)\ge2$. Fujie's atom theorem
+(\cref{thm:fujie}) writes $c=a+b$ for roots $a$ of $P_\alpha$ and $b$ of $P_\beta$ whose
+multiplicities satisfy $m+k=n+\rho$, so the tangent degree of $(a,b)$ is $r=\rho$. The pair
+$(a,b)$ is chosen as a function of the value $c$ alone, so that all indices of one cluster use the
+same pair and the same tangent polynomial $Q$, of degree $\rho$ and simple-rooted by hypothesis.
+The indices of the cluster are matched with the roots of $Q$ by \emph{rank}: if
+$t=\#\{j<i:\gamma_j=\gamma_i\}$ indices of the cluster come before $i$ (so $0\le t<\rho$), let
+$\eta_i$ be the $(t+1)$-st smallest root of $Q$. Since $F_0=c_{\mathrm{tan}}Q$ with $c_{\mathrm{tan}}\ne0$ and $\eta_i$ is a
+simple root of $Q$, we have $F_0(\eta_i)=0\ne F_0'(\eta_i)$. The family $F_\varepsilon$ has
+polynomial coefficients and degree at most $n$, so \cref{prop:tangent-ift} gives an analytic
+$z_i$ with $z_i(0)=\eta_i$ and $F_\varepsilon(z_i(\varepsilon))=0$ near $0$. Put
+\[
+  x_i(\varepsilon)=a+b+\varepsilon\,z_i(\varepsilon).
+\]
+Then $x_i(0)=c=\gamma_i$, $x_i'(0)=z_i(0)=\eta_i$, and for $\varepsilon\ne0$ the point
+$x_i(\varepsilon)$ is a root of $h_\varepsilon$ by \cref{thm:tangent-conv}(i). Two indices $i\ne j$
+of the same cluster have different ranks, hence different velocities $\eta_i\ne\eta_j$,
+because the roots of $Q$ are distinct.
+
+\emph{Exhaustion.} The functions $x_i$ are analytic at $0$ and satisfy (a) and (b) of
+\cref{def:tangent-branch}. By \cref{lem:tangent-separation}, for small $\varepsilon\ne0$ the $n$
+numbers $x_i(\varepsilon)$ are distinct roots of the monic polynomial $h_\varepsilon$ of degree $n$,
+hence all of its roots: $h_\varepsilon=\prod_i(x-x_i(\varepsilon))$
+(\decl{rootPoly_eq_of_injective_isRoot}). This is (c).
+\end{proof}
+
+Because each branch of a cluster was built as $a+b+\varepsilon z_i(\varepsilon)$, we recover
+$x_i(\varepsilon)=a+b+\varepsilon\eta_i+O(\varepsilon^2)$, which is the paper's \paper{eq.~(73)}:
+the colliding roots separate at speed $\varepsilon$ in the directions of the roots of the tangent
+polynomial. The branch data are what the rest of the chapter consumes, through a few direct
+consequences.
+
+\begin{corollary}\label{cor:tangent-branch-facts}
+Let $(x,\eta)$ be branch data. For all small $\varepsilon\ne0$, the fiber $h_\varepsilon$ is
+simple-rooted and its sorted roots are the values $x_i(\varepsilon)$ in increasing order. As
+$\varepsilon\to0$ with $\varepsilon\ne0$,
+\[
+  \frac{x_i(\varepsilon)-x_j(\varepsilon)}{\varepsilon}\to\eta_i-\eta_j\quad\text{if }\gamma_i=\gamma_j,
+  \qquad x_i(\varepsilon)-x_j(\varepsilon)\to\gamma_i-\gamma_j\quad\text{always}.
+\]
+\end{corollary}
+
+The proofs are the two limits in the proof of \cref{lem:tangent-separation}. In the library the
+first sentence is \decl{IsBranchData.eventually_injective_sortedRoots} together with
+\decl{IsBranchData.eventually_sortedRoots_eq}, and the two limits are
+\decl{IsBranchData.tendsto_sub_div} and \decl{IsBranchData.tendsto_sub}.
+
+\begin{example}[The branches of \cref{ex:tangent-two-double,ex:tangent-simple-root}]\label{ex:tangent-branches-small}
+In \cref{ex:tangent-two-double}, $h_0=x^2$, $\gamma=(0,0)$ is one cluster, $Q=z^2-2$, and the
+branches are exactly $x_1(\varepsilon)=-\sqrt2\,\varepsilon$ and $x_2(\varepsilon)=\sqrt2\,\varepsilon$,
+with velocities $\mp\sqrt2$. Note that for $\varepsilon<0$ the branch $x_1$ lies \emph{above} $x_2$:
+branch data record which root of $h_0$ a branch leaves and at which speed, not the order of the
+roots of $h_\varepsilon$; the sorted roots are recovered by sorting
+(\cref{cor:tangent-branch-facts}). In \cref{ex:tangent-simple-root}, $h_0=x^2-1$ has two simple
+roots, and the branches are $\varepsilon\mp\sqrt{1+\varepsilon^2}$, with velocities $1$ and $1$ --- equal
+velocities are allowed for branches leaving \emph{different} roots.
+\end{example}
+
+\begin{departure}[label=dep:tangent-branches]{The root statements of Theorem 6.1}
+\paper{Theorem 6.1} also asserts, without assuming $Q$ simple, that the $r$ output roots
+approaching $a+b$, rescaled, converge as a multiset to the roots of $Q$; the paper proves it with
+Rouché's theorem (see \cite{Ahl79}) from the locally uniform convergence of the rescaled
+polynomials on $\C$. This half is not formalized. The library proves the case of simple-rooted tangent
+polynomials, as analytic branches (\cref{thm:tangent-branches}), which is the case every
+application in the paper uses, since those concern curves through a simple base pair
+(\cref{lem:tangent-simple}). The branches of all clusters are constructed together, and the atom
+pair $(a,b)$ of a cluster is chosen as a function of the output root; hence the paper's argument
+that this pair is unique (first paragraph of its §6.2), which is correct, is not needed.
+\cref{def:tangent-branch} records no function $z_i$ with $x_i(\varepsilon)=\gamma_i+\varepsilon z_i(\varepsilon)$:
+the consumers only need the difference quotients of \cref{cor:tangent-branch-facts}, which the
+derivatives provide, and for a singleton cluster such a $z_i$ would need Hadamard's lemma (a
+smooth $f$ has $f(\varepsilon)-f(0)=\varepsilon g(\varepsilon)$ with $g$ smooth). The
+paper's last assertion, that within a cluster the branches are increasingly ordered for
+$\varepsilon>0$ and decreasingly for $\varepsilon<0$, is proved in \cref{ch:geometry}
+(\decl{IsBranchData.eventually_lt_iff_pos}, \decl{IsBranchData.eventually_lt_iff_neg}).
+\end{departure}

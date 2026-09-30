@@ -1,0 +1,99 @@
+\subsection{Bender's lemma}\label{ssec:hv-trace-benderlemma}
+
+Return to $A=\R[x]$, $L$, $B$ and $\Delta$. For $c\in L^\times$ the \term{scaled trace form} is
+\[
+  \beta_c(a,b)=\Tr_{L/K}(abc),
+\]
+Mathlib's trace form composed with multiplication by $c$. It is symmetric, nondegenerate (because
+the trace form of the separable extension $L/K$ is, and multiplication by $c\ne0$ is invertible;
+\decl{Algebra.traceForm_compLeft_mulLeft_nondegenerate}), and multiplication by any element of
+$L$ is self-adjoint for it. Its dual lattices are trace duals: $\beta_c(y,z)=\Tr(y\cdot cz)$, so
+\begin{equation}\label{eq:hv-trace-scaleddual}
+  N^{\vee}=(cN)'
+\end{equation}
+for every $A$-submodule $N$ (\decl{Submodule.dualSubmodule_traceForm_compLeft_mulLeft}).
+
+\begin{lemma}[Bender; Hanselka {\cite[Lemma~2.1]{Han17}}]\label{lem:hv-bender}
+Let $I$ be a nonzero fractional ideal of $B$ and $c\in L^\times$. Then $I$ is self-dual for
+$\beta_c$ if and only if $cI^2=\Delta$. In that case $\beta_c$ takes values in $A$ on $I$ and is
+unimodular there.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/Different.lean}
+theorem FractionalIdeal.dualSubmodule_eq_self_iff {I : FractionalIdeal B⁰ L} (hI : I ≠ 0)
+    {c : L} (hc : c ≠ 0) :
+    ((traceForm K L).compLeft (LinearMap.mulLeft K c)).dualSubmodule
+        ((I : Submodule B L).restrictScalars A) = (I : Submodule B L).restrictScalars A ↔
+      spanSingleton B⁰ c * I ^ 2 = dual A K 1 := by
+\end{leanexcerpt}
+
+The statement is in Mathlib's general setting of a Dedekind domain $B$ that is the integral
+closure of an integrally closed domain $A$ in a finite separable extension $L$ of $K=\operatorname{Frac}A$
+(all \lean{variable}s of the file); \lean{spanSingleton B⁰ c} is the principal fractional ideal
+$(c)$ and \lean{dual A K 1} is $\Delta$.
+
+\begin{proof}
+By \eqref{eq:hv-trace-scaleddual} and \eqref{eq:hv-trace-dual}, the dual of $I$ for $\beta_c$ is
+$(cI)'=\Delta\,(cI)^{-1}$. It equals $I$ if and only if $\Delta=cI\cdot I=cI^2$. When it does,
+$I\subseteq I^\vee$ means that $\beta_c$ is $A$-valued on $I$, and
+\cref{cor:hv-trace-bender-abstract} gives unimodularity, $I$ being a lattice
+(\cref{prop:hv-trace-lattice}).
+\end{proof}
+
+The library packages the form for the chain of Hanselka's proof: given the equation
+\lean{h : spanSingleton _ c * I ^ 2 = codifferent f}, it defines $\beta_c$ on $I$ as a bilinear form
+with values in $\R[x]$.
+
+\begin{leanexcerpt}{HeltonVinnikov/Codifferent.lean}
+noncomputable def scaledTraceForm (h : spanSingleton _ c * I ^ 2 = codifferent f) :
+    ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]) →ₗ[ℝ[X]]
+      ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]) →ₗ[ℝ[X]] ℝ[X] :=
+-- ⋯
+theorem bijective_scaledTraceForm (h : spanSingleton _ c * I ^ 2 = codifferent f) :
+    Function.Bijective (scaledTraceForm h) := by
+\end{leanexcerpt}
+
+The definition takes the pairing $N^\vee\to N^*$ of \cref{ssec:hv-trace-duallattice} and composes
+it with the inclusion $I\subseteq I^\vee$ that the lemma provides; this is why the hypothesis
+\lean{h} is an argument of the definition. Its value is what one expects:
+\decl{algebraMap_scaledTraceForm_apply} says that $\beta_c(a,b)$, read in $\R(x)$, is
+$\Tr(cab)$. It is symmetric (\decl{scaledTraceForm_comm}), multiplication by an element of $B$ is
+self-adjoint for it (\decl{scaledTraceForm_smul_left}) --- in particular multiplication by
+$\bar t$ --- and it is unimodular, the second declaration above.
+
+\begin{example}\label{ex:hv-trace-lorentz-bender}
+For $f=t^2-x^2-1$ we found $\Delta=(1/(u^2+1))$ (\cref{ex:hv-trace-lorentz-codifferent}). Two
+choices satisfy $cI^2=\Delta$ with $I=B$: $c=1/(2\bar t)$, which generates $\Delta$ by Euler's
+formula, and $c=1/(u^2+1)$, which differs from it by the unit $u^{-1}$. In terms of $x$ and $\bar t$
+the second is
+\[
+  c=\frac1{u^2+1}=\frac12+\frac{x\,\bar t}{2(x^2+1)}
+\]
+(multiply numerator and denominator of $\frac1{u^2+1}=\frac1{2(x^2+1-x\bar t)}$ by
+$x^2+1+x\bar t$). Using $\Tr(p+q\bar t)=2p$, the Gram matrices in the basis $1,\bar t$ of $B$ are
+\[
+  \Bigl(\Tr\tfrac{\bar t^{\,i+j}}{2\bar t}\Bigr)=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+  \qquad
+  \bigl(\Tr(c\,\bar t^{\,i+j})\bigr)=\begin{pmatrix}1&x\\x&x^2+1\end{pmatrix}.
+\]
+Both have determinant $\pm1$, a unit of $\R[x]$: both forms are unimodular on $B$, as Bender's
+lemma predicts. The first is indefinite at every real point. The second is positive definite at
+every real point, and $c$ is a sum of squares in $L$:
+\[
+  c=\frac1{u^2+1}=\Bigl(\frac u{u^2+1}\Bigr)^2+\Bigl(\frac1{u^2+1}\Bigr)^2 .
+\]
+Bender's lemma does not see the difference; the difference is what makes the second one usable.
+\end{example}
+
+\begin{departure}[label=dep:hv-trace-bender]{Bender's lemma through dual lattices}
+Hanselka states his Lemma~2.1 for fractional ideals: the restriction of $\beta_c$ to $I$ is
+unimodular iff $cI=I'$, iff $cI^2=\Delta$ when $B$ is Dedekind. The library proves the core as an
+abstract statement about an arbitrary lattice and an arbitrary nondegenerate form over a fraction
+field (\cref{thm:hv-trace-duallattice,cor:hv-trace-bender-abstract}); the surjectivity in
+\cref{thm:hv-trace-duallattice} is the perfectness of the pairing that Mathlib's source leaves
+open. The $A$-valuedness of $\beta_c$ on $I$, which the word ``unimodular'' presupposes in
+Hanselka's formulation, is an explicit hypothesis \lean{N ≤ B.dualSubmodule N} in the abstract
+form. The fractional-ideal form then follows from Mathlib's formula $I'=\Delta I^{-1}$, and the
+freeness and rank of $I$, which Hanselka's \S5 uses right after the lemma, are separate statements
+(\cref{prop:hv-trace-lattice}).
+\end{departure}

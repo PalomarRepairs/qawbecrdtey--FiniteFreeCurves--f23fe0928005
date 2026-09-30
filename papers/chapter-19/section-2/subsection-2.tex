@@ -1,0 +1,127 @@
+\subsection{The signature of the trace form}\label{ssec:hv-trace-signature}
+
+Fix $f\in\R[t]$ monic of degree $n$, and let $S\subset\C$ be the set of its \emph{distinct} complex
+roots, $m_z\ge1$ the multiplicity of $z\in S$. Since $f$ has real coefficients, $S$ is closed under
+complex conjugation and $m_{\bar z}=m_z$. For $y\in E=\R[t]/(f)$ and $z\in S$ write $y(z)\in\C$ for
+the value at $z$ of any representative of $y$; it is well defined because $f(z)=0$, and $y\mapsto
+y(z)$ is a homomorphism of $\R$-algebras $E\to\C$ (\decl{AdjoinRoot.evalRoot}). Conjugate roots
+give conjugate values: $y(\bar z)=\overline{y(z)}$, because $y$ has real coefficients.
+
+By the trace formula, applied over $\C$ to $y^2$,
+\begin{equation}\label{eq:hv-trace-traceform}
+  \Tr(y^2)=\sum_{z\in S}m_z\,y(z)^2=\sum_{z\in S}m_z\bigl((\operatorname{Re}y(z))^2-
+  (\operatorname{Im}y(z))^2\bigr),
+\end{equation}
+where the second form takes real parts, the left side being real (\decl{AdjoinRoot.traceForm_apply_self}).
+Every term with $z$ real is $m_z\,y(z)^2\ge0$, because then $y(z)$ is real. A pair of conjugate
+non-real roots contributes $2m_z\operatorname{Re}(y(z)^2)$, which can have either sign. The
+theorem counts exactly how the signs are distributed.
+
+To produce elements of $E$ with prescribed values at the roots we need interpolation by
+\emph{real} polynomials.
+
+\begin{lemma}[Real interpolation]\label{lem:hv-trace-interpolation}
+Let $S\subset\C$ be finite and closed under conjugation, and let $r\colon S\to\C$ satisfy
+$r(\bar z)=\overline{r(z)}$. Then there is a polynomial $p$ with real coefficients such that
+$p(z)=r(z)$ for all $z\in S$.
+\end{lemma}
+
+\begin{leanexcerpt}{ToMathlib/Analysis/Complex/Polynomial/Basic.lean}
+theorem Polynomial.exists_aeval_eq_of_conj_mem {S : Finset ℂ} (hS : ∀ z ∈ S, conj z ∈ S)
+    {r : ℂ → ℂ} (hr : ∀ z ∈ S, r (conj z) = conj (r z)) :
+    ∃ p : ℝ[X], ∀ z ∈ S, aeval z p = r z := by
+\end{leanexcerpt}
+
+\begin{proof}
+Let $P\in\C[t]$ be the Lagrange interpolation polynomial of the data, the unique polynomial of
+degree $<|S|$ with $P(z)=r(z)$ on $S$. The polynomial $\bar P$ obtained by conjugating the
+coefficients also has degree $<|S|$, and $\bar P(z)=\overline{P(\bar z)}=\overline{r(\bar z)}=r(z)$
+on $S$. By uniqueness $\bar P=P$, so $P$ has real coefficients.
+\end{proof}
+
+\begin{theorem}[Sylvester; Hanselka {\cite[Lemma~1.1]{Han17}}]\label{thm:hv-sylvester}
+Let $f\in\R[t]$ be monic and $S$ the set of its distinct complex roots. The trace form of
+$\R[t]/(f)$ has
+\[
+  \mathrm{sigPos}=\#\{z\in S:\operatorname{Im}z\ge0\},\qquad
+  \mathrm{sigNeg}=\#\{z\in S:\operatorname{Im}z>0\}.
+\]
+Consequently its signature is the number of distinct real roots of $f$, its rank is the number of
+distinct complex roots, it is positive semidefinite if and only if all roots of $f$ are real, and
+it is positive definite if and only if $f$ has $n$ distinct real roots.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/RingTheory/Trace/Signature.lean}
+theorem sigPos_traceForm (hf : f.Monic) :
+    sigPos (Algebra.traceForm ℝ (AdjoinRoot f)).toQuadraticMap =
+      ((f.aroots ℂ).toFinset.filter fun z ↦ 0 ≤ z.im).card :=
+-- ⋯
+theorem sigNeg_traceForm (hf : f.Monic) :
+    sigNeg (Algebra.traceForm ℝ (AdjoinRoot f)).toQuadraticMap =
+      ((f.aroots ℂ).toFinset.filter fun z ↦ 0 < z.im).card :=
+-- ⋯
+theorem sigPos_traceForm_eq_sigNeg_add_card (hf : f.Monic) :
+    sigPos (Algebra.traceForm ℝ (AdjoinRoot f)).toQuadraticMap =
+      sigNeg (Algebra.traceForm ℝ (AdjoinRoot f)).toQuadraticMap + f.roots.toFinset.card := by
+-- ⋯
+theorem traceForm_nonneg_iff_splits (hf : f.Monic) :
+    (∀ x, 0 ≤ Algebra.traceForm ℝ (AdjoinRoot f) x x) ↔ f.Splits := by
+-- ⋯
+theorem traceForm_posDef_iff (hf : f.Monic) :
+    (Algebra.traceForm ℝ (AdjoinRoot f)).toQuadraticMap.PosDef ↔ f.Splits ∧ f.roots.Nodup := by
+\end{leanexcerpt}
+
+The declarations are in the namespace \lean{AdjoinRoot}, with \lean{f : ℝ[X]} a variable of the
+file. \lean{(f.aroots ℂ).toFinset} is the set $S$, \lean{f.roots.toFinset} the set of distinct
+real roots, and the rank statement is \decl{AdjoinRoot.sigPos_add_sigNeg_traceForm}.
+
+\begin{proof}
+Write $S_{\ge}=\{z\in S:\operatorname{Im}z\ge0\}$ and $S_>=\{z\in S:\operatorname{Im}z>0\}$. We
+prove four inequalities with \cref{lem:hv-trace-bounds}; no orthogonal basis is ever constructed.
+
+\emph{$\mathrm{sigPos}\le|S_\ge|$.} Let $\varphi(y)=(\operatorname{Re}y(z))_{z\in S_\ge}$. If
+$\varphi(y)=0$, then $\operatorname{Re}y(z)=0$ for $z\in S_\ge$, and also for $z$ in the lower
+half-plane, because $y(z)=\overline{y(\bar z)}$ has the same real part as $y(\bar z)$ and
+$\bar z\in S_\ge$. By \eqref{eq:hv-trace-traceform},
+$\Tr(y^2)=-\sum_zm_z(\operatorname{Im}y(z))^2\le0$.
+
+\emph{$\mathrm{sigNeg}\le|S_>|$.} Let $\varphi(y)=(\operatorname{Im}y(z))_{z\in S_>}$. If
+$\varphi(y)=0$, then $\operatorname{Im}y(z)=0$ for $z\in S_>$, for $z$ in the lower half-plane by
+conjugation, and for real $z$ automatically. So $\Tr(y^2)=\sum_zm_z(\operatorname{Re}y(z))^2\ge0$
+on $\ker\varphi$, and the first bound of \cref{lem:hv-trace-bounds} applies to $-Q$.
+
+\emph{$\mathrm{sigPos}\ge|S_\ge|$.} For $w\in S_\ge$ let $e_w\in E$ take the value $1$ at $w$ and
+at $\bar w$, and $0$ at every other root (\cref{lem:hv-trace-interpolation}; the data are
+conjugation-compatible). For real coefficients $a_w$, not all zero, $y=\sum_wa_we_w$ takes the real
+value $a_w$ at $w$ and $\bar w$ and so $\Tr(y^2)=\sum_zm_zy(z)^2>0$.
+
+\emph{$\mathrm{sigNeg}\ge|S_>|$.} For $w\in S_>$ let $e_w$ take the value $i$ at $w$, $-i$ at
+$\bar w\ne w$, and $0$ elsewhere. Then $y=\sum_wa_we_w$ takes the purely imaginary values
+$\pm ia_w$, and $\Tr(y^2)=-\sum_zm_za_{w(z)}^2<0$ for $a\ne0$.
+
+The consequences are counting. The roots with $\operatorname{Im}z\ge0$ are the real ones and those
+with $\operatorname{Im}z>0$, so $\mathrm{sigPos}-\mathrm{sigNeg}$ is the number of distinct real
+roots; conjugation matches the roots with $\operatorname{Im}z<0$ to those with $\operatorname{Im}
+z>0$, so $\mathrm{sigPos}+\mathrm{sigNeg}=|S|$. The form is semidefinite iff $\mathrm{sigNeg}=0$
+iff $S_>=\emptyset$ iff all roots are real; it is definite iff $\mathrm{sigPos}=n$ iff all $n$
+roots are real and distinct.
+\end{proof}
+
+\begin{example}\label{ex:hv-trace-sylvester}
+\begin{enumerate}
+  \item $f=t^2+1$: in the basis $1,\bar t$ the Gram matrix is $\diag(\Tr1,\Tr\bar t^{\,2})=
+    \diag(2,-2)$, so $\mathrm{sigPos}=\mathrm{sigNeg}=1$. Indeed $S=\{i,-i\}$ has one element with
+    $\operatorname{Im}\ge0$ and one with $\operatorname{Im}>0$; the signature is $0$, the number of
+    real roots.
+  \item $f=t^2$: the Gram matrix is $\diag(2,0)$: positive semidefinite, not definite, of rank
+    $1=|\{0\}|$.
+  \item $f=t^3-1$: by \cref{ex:hv-trace-hankel} the indices are $2$ and $1$, and indeed
+    $S=\{1,\omega,\bar\omega\}$ has two elements, $1$ and $\omega$, with $\operatorname{Im}\ge0$
+    and one, $\omega$, with $\operatorname{Im}>0$.
+  \item $f=t^3-t$: three distinct real roots, positive definite, as the Hankel matrix of
+    \cref{ex:hv-trace-hankel} showed.
+\end{enumerate}
+\end{example}
+
+Sylvester's theorem is classical (Sylvester 1853, Hermite); a modern account, over an arbitrary
+real closed field, is in \cite[Chapter~4]{BPR06}. The library proves it over $\R$ only.

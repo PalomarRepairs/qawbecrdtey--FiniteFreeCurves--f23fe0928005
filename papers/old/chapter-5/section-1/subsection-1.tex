@@ -1,0 +1,28 @@
+\subsection{\texorpdfstring{$\Fn$}{F\_n} as a homogeneous form}\label{ssec:curve-Fn}
+
+The permutation formula (\cref{lem:perm}) defines
+\[
+  \Fn(x,\zeta,\eta)=\frac1{n!}\sum_{\pi\in S_n}\prod_{r=1}^n\bigl(x-\zeta_r-\eta_{\pi(r)}\bigr),
+  \qquad(x,\zeta,\eta)\in\R\times\R^n\times\R^n,
+\]
+a polynomial in $2n+1$ variables which is \emph{homogeneous of degree $n$}: each factor is a
+linear form in $(x,\zeta,\eta)$, so
+\begin{equation}\label{eq:Fn-homog}
+  \Fn(\lambda x,\lambda\zeta,\lambda\eta)=\lambda^n\Fn(x,\zeta,\eta)\qquad(\lambda\in\R).
+\end{equation}
+It is monic of degree $n$ in $x$, and by \cref{lem:perm} its $x$-roots at $(\zeta,\eta)$ are the
+roots of $P_{\zeta}\ffc P_{\eta}$, that is, $\Omega(\zeta,\eta)$ when those are real and ordered. The
+paper attributes the hyperbolicity of $\Fn$ in the $x$-direction to Leake and Ryder
+\cite[Proposition~1.6]{LR18}; in the present development it is a consequence of Walsh's theorem
+(\cref{ssec:curve-hyperbolic}).
+
+\begin{leannote}
+$\Fn$ could be a \lean{MvPolynomial (Fin (2 * n + 1)) ℝ}, and Mathlib has
+\lean{MvPolynomial.IsHomogeneous}. The project does not do this. Every use of $\Fn$ in the paper
+is through its restriction to a line or a plane in $(\zeta,\eta)$-space, where it becomes a
+univariate polynomial in $x$ whose coefficients depend polynomially on one or two real parameters.
+The Lean object is therefore the \emph{family} \lean{fun ζ η => rootPoly ζ ⊞[n] rootPoly η} of
+univariate polynomials, and homogeneity~\eqref{eq:Fn-homog} is the lemma \lean{scaleRoots_conv}
+(Milestone~\ms{ms:conv-covariance}) together with the fact that \lean{rootPoly (λ • ζ)} is the dilation of
+\lean{rootPoly ζ}. This keeps all polynomial manipulations in \lean{ℝ[X]}, where the API is rich.
+\end{leannote}

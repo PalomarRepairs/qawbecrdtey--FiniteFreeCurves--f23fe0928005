@@ -1,0 +1,72 @@
+\subsection{Typeclasses and generality}\label{ssec:lean-classes}
+
+Many statements of the library are not about $\R$ but about an arbitrary field, ring or scalar
+field, named by a variable and described by \term{instance arguments} in square brackets. The
+square brackets contain \term{typeclasses}: \lean{[Field K]} says that the type \lean{K} carries
+the structure of a field, \lean{[CommRing R]} of a commutative ring, and the classes can be
+combined. The ones that occur in this book are:
+\begin{itemize}
+  \item \lean{[Field K]}, \lean{[CommRing R]}: $K$ is a field, $R$ a commutative ring;
+    \lean{[IsDomain R]} adds that $R$ has no zero divisors;
+  \item \lean{[CharZero K]}: $K$ has characteristic zero, that is, $1+1+\dots+1\neq0$ in $K$, so
+    that the integers $n!$ appearing in the coefficient formula can be inverted;
+  \item \texttt{[RCLike 𝕜]}: $\Bbbk$ is $\R$ or $\C$ (with its conjugation, absolute value and
+    so on), the setting of statements proved once for real symmetric and complex Hermitian
+    matrices together;
+  \item \lean{[NeZero n]}: the natural number $n$ is not $0$.
+\end{itemize}
+The expression \lean{{K : Type*}} introduces \lean{K} as an arbitrary type; the star concerns
+universe levels, a technicality of Lean's foundations with no bearing on the mathematics. When a
+theorem with an instance argument is applied, Lean finds the instance by itself: Mathlib
+declares that \lean{ℝ} and \lean{ℂ} are fields of characteristic zero, that \lean{ℝ} is
+\lean{RCLike}, and so on, and the search through these declarations is automatic. A statement
+over \lean{[Field K] [CharZero K]} therefore applies directly to $K=\R$ and to $K=\C$.
+
+\paragraph{Why statements are general.}
+The paper works with real polynomials, and the reader may wonder why the library states some of
+its results over a general field. There are two reasons, one mathematical and one of economy.
+The mathematical reason is that the proofs need other fields. The proof of Walsh's theorem
+(\cref{ch:walsh}) is an argument about the location of \emph{complex} roots, and it applies the
+convolution to polynomials with complex coefficients; the convolution is therefore defined over
+any field (\cref{ssec:lean-polys}), and a real convolution is carried to $\C$ by
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Def.lean}
+theorem map_conv {L : Type*} [Field L] (f : K →+* L) (p q : K[X]) :
+    (p ⊞[n] q).map f = p.map f ⊞[n] q.map f := by
+\end{leanexcerpt}
+which says that the convolution commutes with every homomorphism of fields $f\colon K\to L$
+applied to the coefficients (\lean{K →+* L} is the type of ring homomorphisms). Similarly, the
+Helton--Vinnikov part of the book uses polynomials over $\C$, over rational function fields and
+over Laurent series fields. The reason of economy is that a statement proved at its natural
+generality is proved once. The off-diagonal energy $\norm{\off_A(B)}_F^2$ of \cref{ch:defect},
+\decl{offDiagEnergy}, is defined for matrices over any \texttt{𝕜} with \texttt{[RCLike 𝕜]}, and
+the matrix defect identity, proved in that generality, serves both the real symmetric pencil of
+the paper and the Hermitian one.
+
+The general lemmas about Mathlib's own objects that the library needs, and that Mathlib does not
+contain, are collected in a separate library, \file{ToMathlib/} (\cref{sec:lean-layout}), and
+there the rule is to state each lemma under the weakest assumptions its proof supports. A typical
+example, about the roots of a polynomial over any integral domain:
+\begin{leanexcerpt}{ToMathlib/Algebra/Polynomial/Roots.lean}
+namespace Polynomial
+
+variable {R : Type*} [CommRing R] [IsDomain R] {p : R[X]}
+
+/-- The roots of a polynomial are pairwise distinct exactly when every multiplicity is at most
+one. -/
+theorem nodup_roots_iff_rootMultiplicity_le_one :
+    p.roots.Nodup ↔ ∀ x, p.rootMultiplicity x ≤ 1 := by
+\end{leanexcerpt}
+Its full name is \decl{Polynomial.nodup_roots_iff_rootMultiplicity_le_one}, in Mathlib's
+namespace, because it is a statement about Mathlib's polynomials that belongs in Mathlib.
+
+\begin{departure}[label=dep:lean-generality]{General coefficients, minimal hypotheses}
+The paper states its results for monic real-rooted polynomials of degree $n$ over $\R$. The
+library states each result over the most general coefficients its proof allows, and with only
+the hypotheses its proof uses. So the convolution and its algebraic identities hold over any
+field (of characteristic zero where $n!$ is inverted), $P_\alpha$ is defined over any commutative
+ring, and several statements need fewer hypotheses than in the paper: Walsh's and Fujie's
+theorems do not assume the polynomials monic, dilation by a factor $c$ is allowed to have
+$c=0$, and many statements hold without the paper's bound $n\ge2$ or $n\ge3$, the
+degenerate cases being true by the conventions of \cref{sec:lean-junk}. Each chapter points out
+the statements whose hypotheses differ from the paper's, in either direction.
+\end{departure}

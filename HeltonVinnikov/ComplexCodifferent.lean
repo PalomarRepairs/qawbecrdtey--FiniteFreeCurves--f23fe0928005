@@ -10,9 +10,9 @@ public import ToMathlib.FieldTheory.RatFunc.Complex
 # The complexified curve over the complex line
 
 `HeltonVinnikov/HermitianSquare.lean` defines `complexCodifferent f` as `Δ(B|ℝ[x]) · B[i]`, the
-extension of the codifferent along `B ⊆ B[i]`, and leaves open — deliberately — that this is the
-codifferent of `B[i] | ℂ[x]`, which is what the Hermitian trace form of the next milestone is
-dual for. This module installs `ℂ[x]` and `ℂ(x)` in the picture and closes that gap.
+extension of the codifferent along `B ⊆ B[i]`, without identifying it with the codifferent of
+`B[i] | ℂ[x]`, which is what the Hermitian trace form of `HeltonVinnikov/HermitianCodifferent.lean`
+is dual for. This module installs `ℂ[x]` and `ℂ(x)` in the picture and closes that gap.
 
 * `complexEmbedding`: `ℂ → L(i)`, sending `i` to the adjoined square root of `-1`
   (Mathlib's `Complex.liftAux`); it makes `L(i)` a `ℂ[x]`-algebra and, `ℂ[x] → L(i)` being

@@ -1,0 +1,39 @@
+\subsection{The library \texorpdfstring{\texttt{ToMathlib}}{ToMathlib}}\label{ssec:lean-tomathlib}
+
+A formalization constantly needs small facts about standard objects that happen not to be in
+Mathlib: an identity about the roots of a polynomial, a bound on a sum of squares, a
+characterization of a matrix by its characteristic polynomial. Such a fact has nothing to do with
+finite free probability, and it would be misplaced among the paper's results. The library
+\file{ToMathlib/} collects all of them, under four rules.
+\begin{enumerate}[leftmargin=2em]
+  \item A lemma about Mathlib's objects only is stated in \file{ToMathlib/}, in Mathlib's
+    namespace, so that it can be moved into Mathlib unchanged. The lemma
+    \decl{Polynomial.nodup_roots_iff_rootMultiplicity_le_one} of \cref{ssec:lean-classes} is an
+    example.
+  \item Its file mirrors the Mathlib file where it would be added:
+    \file{ToMathlib/Algebra/Polynomial/Roots.lean} holds lemmas destined for
+    \lean{Mathlib/Algebra/Polynomial/Roots.lean}. The module docstring names the destination and
+    says whether the move would need a new import there.
+  \item It is stated under the weakest hypotheses its proof supports (a lemma about roots over
+    any integral domain, not over $\R$).
+  \item \file{ToMathlib/} imports Mathlib and nothing else, and every other library may import
+    it. It sits at the bottom of the import graph.
+\end{enumerate}
+A lemma about the library's own vocabulary --- \decl{RealRooted}, root vectors, the variance ---
+stays in the main library even when it is general, because it cannot be stated without the
+library's definitions.
+
+\file{ToMathlib/} has 164 modules, spread over Mathlib's directory tree, with 949 lemmas and 148
+definitions (counting the lines that begin with \lean{theorem} or \lean{lemma}, and with
+\lean{def} or \lean{noncomputable def}). The main library imports 36 of the modules directly:
+facts on polynomials, sums, matrices and calculus, among them a theorem that a simple root of a smoothly varying family of polynomials varies smoothly
+(\file{ToMathlib/Analysis/Calculus/ImplicitFunction/Polynomial.lean}, the basis of the
+smooth-roots theorem of \cref{thm:poly-smooth-roots}) and the ordered orthogonal
+diagonalization of a symmetric matrix (\file{ToMathlib/Analysis/Matrix/Spectrum.lean}). The
+larger part serves the proof of the Helton--Vinnikov theorem in the last part of the book:
+Harder's theorem on unimodular forms over a polynomial ring
+(\file{ToMathlib/LinearAlgebra/SesquilinearForm/}), trace forms, Dedekind domains, Laurent and
+Puiseux series, and, in \file{ToMathlib/NumberTheory/FunctionField/}, a theory of function fields
+of curves --- places, divisors, adeles, the Riemann--Roch theorem, the Picard group --- up to the
+divisibility of the group of divisor classes of degree zero over an algebraically closed field of
+characteristic zero, \decl{FunctionField.isPicZeroDivisible}.

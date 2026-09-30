@@ -1,0 +1,85 @@
+\subsection{The Grace--Walsh--Szeg\H{o} route}\label{ssec:walsh-gws}
+
+This is Walsh's own proof, laid out in \cref{ssec:walsh-coincidence}: the permutation formula
+exhibits $(P_z\ffc P_{\beta})(x)$ as a symmetric multi-affine function of the root vector $z$,
+\cref{thm:gws} replaces $z$ by a constant vector $(\zeta,\dots,\zeta)$ inside the region, and
+convolution with a point mass is a translation. Everything except \cref{thm:gws} is already
+planned for the main library (Milestones~\ms{ms:perm} and \ms{ms:conv-covariance}).
+
+What has to be formalized is therefore \cref{thm:gws}, and only for half-planes. This is the
+route that was taken, and this subsection records the proof as it was formalized
+(\file{records/20260914_055709}). Throughout, an open half-plane is written
+\[
+  H=H_{u,c}=\{z\in\C : c<\operatorname{Im}(uz)\},\qquad u\in\C\setminus\{0\},\ c\in\R;
+\]
+$u=1$ gives the half-plane above height $c$, $u=-1$ the one below height $-c$. A polynomial
+$g\in\C[\zeta]$ is \emph{$H$-stable} if $g\ne0$ and $g$ has no root in $H$.
+
+\paragraph{Polarization as a pairing.} Rather than with symmetric multi-affine functions of
+$z\in\C^n$, the formal proof works with a linear functional of the polynomial $P_z=\prod_i(X-z_i)$.
+For $g$ of degree $\le n$ and any $P$ put
+\[
+  \langle g,P\rangle_n=\sum_{k=0}^n g_k\,(-1)^k\,P_{n-k}\Big/\binom nk ,
+\]
+where $g_k$, $P_j$ are coefficients. Since $(-1)^kP_{n-k}=e_k(z)$ for $P=P_z$ (Vieta),
+$\langle g,P_z\rangle_n=\sum_kg_ke_k(z)/\binom nk$ is the classical polarization of $g$; but no
+elementary symmetric polynomials appear in the Lean text. Two identities carry the argument:
+\begin{align}
+  \langle g,(X-\zeta)^n\rangle_n&=g(\zeta),\label{eq:pair-diag}\\
+  \langle g,(X-w)P\rangle_{n+1}&=\frac1{n+1}\,\langle g_w,P\rangle_n\qquad(\deg P\le n),
+  \label{eq:pair-step}
+\end{align}
+where $g_w=(n+1)\,g-(X-w)\,g'$ is the \emph{polar derivative} of $g$ (of formal degree $n+1$) at
+$w$, a polynomial of degree $\le n$. Identity~\eqref{eq:pair-diag} is $P_{n-k}=\binom nk(-\zeta)^k$;
+identity~\eqref{eq:pair-step} is the coefficient computation $[(X-w)P]_{n+1-k}=P_{n-k}-wP_{n-k+1}$
+together with $\binom{n+1}k=\frac{n+1}{n+1-k}\binom nk$ and $\binom{n+1}{k+1}=\frac{n+1}{k+1}\binom nk$.
+
+\paragraph{Laguerre's theorem for half-planes.} If $g$ is $H$-stable of degree $\le n$, $n\ge1$, and
+$w\in H$, then $g_w=n\,g-(X-w)g'$ is $H$-stable. Suppose $g_w(\zeta)=0$ with $\zeta\in H$. Then
+$g(\zeta)\ne0$ and, writing $g=a\prod_i(X-\rho_i)$ with all $\rho_i\notin H$,
+\[
+  n=(\zeta-w)\frac{g'(\zeta)}{g(\zeta)}=(\zeta-w)\sum_i\frac1{\zeta-\rho_i}.
+\]
+Multiply and divide by $u$ and set $d=\operatorname{Im}(u\zeta)-c>0$, $v_i=u(\zeta-\rho_i)$,
+$t=u(\zeta-w)$: then $\operatorname{Im}v_i\ge d$ for all $i$ (there are $m\le n$ of them),
+$\operatorname{Im}t<d$, and $n=t\sum_iv_i^{-1}$. Each $s_i=v_i^{-1}$ lies in the closed disk
+$D=\{s: d\abs s^2+\operatorname{Im}s\le0\}$, the image of $\{\operatorname{Im}v\ge d\}$ under inversion.
+$D$ is convex, so $\sigma=\sum_is_i$ satisfies $d\abs\sigma^2+m\operatorname{Im}\sigma\le0$; since
+$\operatorname{Im}\sigma\le0$ and $m\le n$, also $d\abs\sigma^2+n\operatorname{Im}\sigma\le0$. But
+$n=t\sigma$ gives $\abs\sigma^2\abs t^2=n^2$ and $\operatorname{Im}\sigma\cdot\abs t^2=-n\operatorname{Im}t$, so
+$(d\abs\sigma^2+n\operatorname{Im}\sigma)\abs t^2=n^2(d-\operatorname{Im}t)>0$, a contradiction. The
+convexity of $D$ is proved directly as an inequality about finite sums, by induction on the
+multiset of summands, with the Cauchy--Schwarz step supplied to \lean{nlinarith} as the hint
+$(m\,s-\sigma')^2\ge0$ componentwise; this keeps the file free of any convexity API.
+
+\paragraph{The induction.} If $g$ is $H$-stable of degree $\le n$ and $z_1,\dots,z_n\in H$, then
+$\langle g,P_z\rangle_n\ne0$. For $n=0$ this says $g_0\ne0$. For $n+1$, split off $z_{n+1}=w$:
+$P_z=(X-w)P_{z'}$, so by~\eqref{eq:pair-step} $\langle g,P_z\rangle_{n+1}=\langle g_w,P_{z'}\rangle_n/(n+1)$,
+and $g_w$ is $H$-stable of degree $\le n$ by Laguerre; apply the induction hypothesis.
+
+\paragraph{Grace--Walsh--Szeg\H{o} for half-planes.} For $g$ of degree $\le n$ and
+$z\in H^n$ there is $\zeta\in H$ with $\langle g,P_z\rangle_n=g(\zeta)$. Put
+$c_0=\langle g,P_z\rangle_n$; then $\langle g-c_0,P_z\rangle_n=0$ because $P_z$ is monic of degree
+$n$. If $g-c_0=0$ any $\zeta\in H$ works (this is where $u\ne0$, i.e.\ $H\ne\emptyset$, is used);
+otherwise $g-c_0$ cannot be $H$-stable by the induction, so it has a root $\zeta\in H$, and
+$g(\zeta)=c_0$ by~\eqref{eq:pair-diag}.
+
+\paragraph{The coincidence theorem.} Let $\alpha\in H^n$, $\deg q\le n$, and $(P_{\alpha}\ffc q)(x)=0$.
+By the differential-operator form of the convolution (\cref{ssec:conv-symbol}),
+$(P\ffc q)(x)=\sum_k\frac{(n-k)!}{n!}P_{n-k}\,q^{(k)}(x)=\langle g,P\rangle_n$ with
+$g=\sum_k(-1)^k\frac{q^{(k)}(x)}{k!}X^k$, the polynomial $\zeta\mapsto q(x-\zeta)$. So there is
+$\zeta\in H$ with $0=\langle g,P_{\alpha}\rangle_n=g(\zeta)=q(x-\zeta)$. For $q=P_{\beta}$ this says
+$x=\zeta+\beta_j$ for some $j$.
+
+\paragraph{Walsh's theorem.} Let $\alpha,\beta\in\R^n$ and let $x\in\C$ be a root of
+$P_{\alpha}\ffc P_{\beta}$, the convolution now taken over $\C$ (\lean{map_conv}, \lean{map_rootPoly}).
+For $\varepsilon>0$ apply the coincidence theorem with $H=H_{1,-\varepsilon}$, which contains the real
+$\alpha_i$: $x=\zeta+\beta_j$ with $\operatorname{Im}\zeta>-\varepsilon$, so $\operatorname{Im}x>-\varepsilon$; with
+$H=H_{-1,-\varepsilon}$: $\operatorname{Im}x<\varepsilon$. Hence $\operatorname{Im}x=0$. Every complex root of
+$P_{\alpha}\ffc P_{\beta}$ being real, it splits over $\R$
+(\lean{Polynomial.Splits.of_splits_map_of_injective}). The general statement follows from
+$p=C(a)\,P_{\alpha}$, $q=C(b)\,P_{\beta}$ and bilinearity.
+
+The route is self-contained, its statements involve only polynomials and half-planes, and it
+produces a stronger theorem (\cref{thm:coincidence} for half-planes) that is of independent
+interest. It was the recommended route, and it was the one taken.

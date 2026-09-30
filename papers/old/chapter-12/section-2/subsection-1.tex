@@ -1,0 +1,48 @@
+\subsection{The single statement}\label{ssec:walsh-interface}
+
+This was the project's first assumption; it is now a proved milestone (the orange box of the
+first draft has become a blue one, following the rule of \cref{ssec:tables-maintenance}).
+
+\begin{milestone}[label=ms:walsh-thm]{Walsh's theorem}{Walsh/Statement.lean}
+\begin{lstlisting}
+/-- Walsh's theorem: finite free convolution preserves real-rootedness.
+Stated once, here; every consumer refers to this declaration. -/
+theorem RealRooted.conv {n : ℕ} {p q : ℝ[X]} (hp : RealRooted p) (hq : RealRooted q)
+    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : RealRooted (p ⊞[n] q)
+
+/-- Walsh's theorem for root vectors (the subproject's internal form, namespace `Walsh`). -/
+theorem Walsh.realRooted_rootPoly_conv {n : ℕ} (α β : Fin n → ℝ) :
+    RealRooted (rootPoly α ⊞[n] rootPoly β)
+\end{lstlisting}
+\deps{Milestones~\ms{ms:realrooted}, \ms{ms:rootpoly}, \ms{ms:sortedroots}, \ms{ms:conv-def},
+\ms{ms:conv-algebra}, and the internal milestones of \cref{ssec:walsh-plan}.}\\
+\statusdone{\lean{RealRooted.conv}, proved with no \lean{sorry}; the whole subproject
+(\file{Walsh/Laguerre.lean}, \file{Walsh/Polarization.lean}, \file{Walsh/Coincidence.lean},
+\file{Walsh/Statement.lean}) was written in the same session}{records/20260914_055709}
+\end{milestone}
+
+\begin{leannote}
+The statement uses the main library's vocabulary: \lean{RealRooted} is the predicate of
+Milestone~\ms{ms:realrooted} (\lean{p.Splits} over $\R$) and \lean{⊞[n]} is the convolution of
+Milestone~\ms{ms:conv-def}. So \file{Walsh/Statement.lean} imports
+\file{FiniteFreeCurves/Polynomial/RealRooted.lean} and
+\file{FiniteFreeCurves/Convolution/Def.lean}; the import direction between the main library and
+the subprojects is explained in \cref{ssec:intro-subprojects}. The declaration is placed in the
+namespace \lean{FiniteFree}, so that consumers see it under the name planned here; the internal
+lemmas of the subproject live in the namespace \lean{Walsh}.
+
+Both degrees are required to equal $n$. The convolution $\ffc$ is defined for any two polynomials
+of degree at most $n$, and the proof given here needs the degrees to be exactly $n$ so that $p$
+and $q$ are, up to constants, root polynomials $P_{\alpha}$, $P_{\beta}$ with $n$ roots each (a
+polynomial of lower degree is the convolution partner of a polynomial with roots at infinity).
+The first draft also required $p$ and $q$ to be monic, as the paper does; the hypothesis was
+dropped when the theorem was proved, following the rule that a statement keeps only the
+hypotheses it needs: a nonzero constant factor changes neither the roots nor, by bilinearity
+(Milestone~\ms{ms:conv-algebra}), the convolution up to the same factor, so the general case
+reduces to root vectors through \lean{leadingCoeff_smul_rootPoly_sortedRoots}
+(Milestone~\ms{ms:sortedroots}). The root-vector form ``$\exists\gamma$,
+$P_{\alpha}\ffc P_{\beta}=P_{\gamma}$'' is a corollary (Milestone~\ms{ms:conv-realrooted}), not the
+interface, because the polynomial form is what \cref{prop:hw-hyperbolic} consumes. The
+subproject's internal proof goes through root vectors (\lean{Walsh.realRooted_rootPoly_conv}),
+which is why the internal lemma is displayed alongside.
+\end{leannote}

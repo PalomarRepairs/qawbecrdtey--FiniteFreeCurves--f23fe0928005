@@ -1,0 +1,26 @@
+\section{The Hermitian chain}\label{sec:hv-assembly-hermitian}
+
+A real symmetric matrix is Hermitian, so Hanselka's theorem implies that every monic real-rooted
+family is the characteristic polynomial of a Hermitian matrix over $\C[x]$. That weaker statement
+has a proof of its own which needs no class group: in the last section of his paper Hanselka
+sketches it \cite[\S7]{Han17}, and his thesis gives the ingredients \cite[Theorem~2.4]{Han15}. The
+library carries it out. It is worth doing for two reasons. It is enough for the paper's matrix
+defect identity, which needs only a Hermitian pencil (\cref{thm:hv-herm}); and it shows exactly
+where the real symmetric theorem pays for Theorem~4.1, since the two proofs agree except at one
+step.
+
+The shared steps are the reduction to irreducible $f$, the splitting over Laurent series and the
+positivity of the trace form over $\R((x))$ (\cref{ch:hv-laurent}), the absence of real
+ramification (\cref{cor:hv-unramified}), the complexification $L(i)$, $B[i]$ and the fact that
+real primes lie over real points (\cref{sec:hv-assembly-primes}). What changes is the form: on
+$L(i)$ over $\C(x)$ one uses the \emph{Hermitian} trace form
+\[
+  h(a,b)=\Tr_{L(i)/\C(x)}\bigl(a^*b\bigr),
+\]
+where ${}^*$ is the conjugation of $L(i)$ over $L$, $i\mapsto-i$. And what replaces
+$\Delta=cI^2$ is a factorization $\tilde\Delta=I^*I$ of the codifferent of $B[i]$ over $\C[x]$ ---
+a \emph{Hermitian square}, which exists for reasons of unique factorization alone.
+
+\input{chapter-21/section-5/subsection-1}
+\input{chapter-21/section-5/subsection-2}
+\input{chapter-21/section-5/subsection-3}

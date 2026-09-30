@@ -1,0 +1,102 @@
+\subsection{The incidence}\label{ssec:ff-divisible-incidence}
+
+\paragraph{One fixed space of sections.}
+The spaces $L(nB)$ move with $B$, and a family of vector spaces is exactly what we want to
+avoid. The remedy is an elementary observation: if $E$ is effective then
+\[
+  L(A-E)\subseteq L(A),
+\]
+because a function whose poles are bounded by $A-E$ has poles bounded by $A$. So if one divisor
+$A$ is fixed, every space $L(A-E)$ with $E\ge0$ is a subspace of the \emph{single}
+finite-dimensional space $L(A)$: the functions in $L(A)$ that ``vanish on $E$''. Moreover, when
+$\deg E=\deg A$, a nonzero $h\in L(A-E)$ satisfies $\operatorname{div}h+A-E\ge0$ with degree zero,
+so $\operatorname{div}h+A=E$ exactly:
+\[
+  L(A-E)\ne0\iff E\sim A\qquad(\deg E=\deg A)
+\]
+(\decl{FunctionField.riemannRochSpace_sub_ne_bot_iff_mk_eq}). ``$E$ is linearly equivalent to $A$''
+has become ``some nonzero section of $A$ vanishes on $E$''.
+
+To use this, the library does not relate $D$ to $nB$ directly but through an auxiliary divisor
+$R$ of degree $g$, and chooses $A$ of degree $ng+g$:
+\[
+  nB+R\sim A\quad\text{and}\quad R+D\sim A\qquad\Longrightarrow\qquad D\sim nB .
+\]
+Each of the two conditions says that a section of the fixed space $L(A)$ vanishes on a moving
+divisor of degree $\deg A$. The divisor $A$ itself is chosen as
+\[
+  A=nB_0+R_0 ,
+\]
+where $b_0$ and $r_0$ are two tuples of $g$ \emph{distinct} places, no place occurring in both,
+with $\ell(B_0)=\ell(R_0)=1$. Such tuples exist, off any finite set of places, by Riemann--Roch
+alone (\decl{FunctionField.exists_injective_riemannRochDim_sumPlaces_eq_one},
+\cref{sec:ff-consequences}). Then $\deg A=ng+g\ge2g+1$, so $A$ defines the curve
+$X=\Proj R(A)$ of \cref{ch:ff-curve}, and $\ell(A)=ng+1$ by the sharp Riemann--Roch theorem.
+Why $B_0$ and $R_0$ and not an arbitrary divisor of degree $ng+g$: they make the triple
+$(b_0,r_0,d_0)$ of \cref{ssec:ff-divisible-count} a point of the incidence at which everything
+can be computed, and the conditions $\ell(B_0)=\ell(R_0)=1$ are exactly what that computation
+uses. (The letter $R$ for the auxiliary divisor is not to be confused with the section ring
+$R(A)$ of \cref{ch:ff-curve}.)
+
+\begin{definition}[The incidence]\label{def:ff-incidence}
+  Let $A$ be a divisor, $n,g\in\N$, $b,r$ tuples of $g$ places and $d$ a tuple of $ng$ places.
+  The triple $(b,r,d)$ is an \term{incidence} for $A$ and $n$ if
+  \[
+    nB+R\sim A\qquad\text{and}\qquad R+D\sim A .
+  \]
+\end{definition}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Incidence.lean}
+def IsIncidence (A : Divisor k F) (n : ℕ) {g : ℕ} (b r : Fin g → Place k F)
+    (d : Fin (n * g) → Place k F) : Prop :=
+  Pic.mk k F (n • sumPlaces b + sumPlaces r) = Pic.mk k F A ∧
+    Pic.mk k F (sumPlaces r + sumPlaces d) = Pic.mk k F A
+\end{leanexcerpt}
+The tuples are \emph{ordered} (functions \lean{Fin g → Place k F}) and may repeat places. An
+incidence gives what \cref{prop:ff-divisible-effective} asks for: subtracting the two equations
+in the Picard group, $n[B]+[R]=[R]+[D]$, and cancelling $[R]$ gives $n[B]=[D]$. That is the last
+line of the proof of \decl{FunctionField.exists_nsmul_mk_sumPlaces_eq}.
+
+\begin{theorem}[Every tuple is reached]\label{thm:ff-incidence}
+  Let $n\ge2$, let $g\ge1$ be the genus, let $b_0,r_0$ be injective tuples of $g$ places with
+  no common place and $\ell(B_0)=\ell(R_0)=1$, and let $A=nB_0+R_0$. For every tuple $d$ of $ng$
+  places there are tuples $b,r$ of $g$ places such that $(b,r,d)$ is an incidence for $A$ and
+  $n$.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Dominance.lean}
+variable {k F : Type u} [Field k] [Field F] [Algebra k F] [Algebra.IsFunctionField k F]
+  [CharZero k] [IsAlgClosed k] {A : Divisor k F} (hA : 2 * genus k F + 1 ≤ Divisor.deg A)
+-- ⋯
+theorem exists_isIncidence {n g : ℕ} (hn : 2 ≤ n) (hg : (g : ℤ) = genus k F)
+    {b₀ r₀ : Fin g → Place k F} (hb₀ : Function.Injective b₀) (hr₀ : Function.Injective r₀)
+    (hbr : ∀ i j, b₀ i ≠ r₀ j) (hℓB : riemannRochDim k (sumPlaces b₀) = 1)
+    (hℓR : riemannRochDim k (sumPlaces r₀) = 1) (hAeq : A = n • sumPlaces b₀ + sumPlaces r₀)
+    (d : Fin (n * g) → Place k F) : ∃ b r : Fin g → Place k F, IsIncidence A n b r d := by
+\end{leanexcerpt}
+The hypothesis \lean{hA}, a section variable, says $\deg A\ge2g+1$; it follows from the others
+when $g\ge1$ and is carried because it is what makes $X=\Proj R(A)$ the curve. The proof occupies
+the rest of the chapter and is assembled in \cref{ssec:ff-divisible-onto}. Given it,
+\cref{prop:ff-divisible-effective} is immediate: write the effective divisor $D$ of degree $ng$ as
+$[d_1]+\dots+[d_{ng}]$ (\decl{FunctionField.exists_sumPlaces_eq}; every place has degree one)
+and apply the theorem.
+
+\begin{example}[The incidence on a plane cubic]\label{ex:ff-divisible-cubic}
+  Let $g=1$, $n=2$. Any single place $b_0$ has $\ell(b_0)=1$ (Riemann--Roch: $\deg=1\ge2g-1$), and
+  we take a second place $r_0\ne b_0$. Then $A=2[b_0]+[r_0]$ has degree $3$ and $\ell(A)=3$; a basis
+  $s_0,s_1,s_2$ of $L(A)$ maps the curve to the projective plane, onto a plane cubic, and the
+  divisors $\operatorname{div}h+A$ with $0\ne h\in L(A)$ are the intersections of the cubic with
+  the lines of the plane (a line is $\lambda_0s_0+\lambda_1s_1+\lambda_2s_2=0$). The two
+  conditions of an incidence $(b,r,d_1,d_2)$ read:
+  \begin{itemize}
+    \item $2[b]+[r]\sim A$: some line meets the cubic in $2[b]+[r]$, i.e.\ \emph{the tangent at $b$
+      passes through $r$};
+    \item $[r]+[d_1]+[d_2]\sim A$: \emph{$r$, $d_1$, $d_2$ are collinear}.
+  \end{itemize}
+  Given $d_1,d_2$, the point $r$ is forced: the third intersection of the chord $d_1d_2$ with the
+  cubic. Then $b$ must be a point whose tangent passes through $r$. Projecting the cubic from $r$
+  onto a line is a map of degree $2$ to $\PP^1$, which by the Riemann--Hurwitz formula
+  \cite[Corollary~IV.2.4]{Har77} has
+  $2g-2+2\cdot2=4$ branch points, and these are exactly the points $b$ whose tangent passes
+  through $r$. So there are four solutions, matching the four $2$-torsion classes of
+  \cref{ex:ff-divisible-elliptic-fixed}, and \cref{thm:ff-incidence} for $g=1$, $n=2$ is the
+  chord--tangent construction: every $d_1+d_2$ is linearly equivalent to $2[b]$.
+\end{example}

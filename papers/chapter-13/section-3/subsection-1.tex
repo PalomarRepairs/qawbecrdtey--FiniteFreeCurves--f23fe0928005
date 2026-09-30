@@ -1,23 +1,107 @@
-\subsection{Induction through the derivative}\label{ssec:fujie-derivative}
+\subsection{The de Bruijn identity}\label{ssec:equality-debruijn}
 
-The derivative formula~\eqref{eq:derivative-conv} (Milestone~\ms{ms:conv-derivative}, in the
-form $\partial p\ffc[n-1]\partial q=n\,\partial(p\ffc q)$) says that the derivative of $p\ffc q$
-is, up to the factor $n$, the convolution in degree $n-1$ of the derivatives of $p$ and $q$.
-Real-rootedness passes to derivatives (Milestone~\ms{ms:rolle}), and a root of multiplicity
-$r\ge1$ of a polynomial is a root of multiplicity exactly $r-1$ of its derivative
-(Mathlib's \lean{derivative_rootMultiplicity_of_root}). So if $c$ is a root of $p\ffc q$ of
-multiplicity $r\ge3$, it is a root of multiplicity $r-1\ge2$ of $p'\ffc[n-1]q'$, and the
-induction hypothesis in degree $n-1$ applies: $c=a+b$ with $a$, $b$ roots of $p'$, $q'$ of
-multiplicities $m'$, $k'$ satisfying $m'+k'\ge(n-1)+(r-1)$. Since $k'\le n-1$, this forces
-$m'\ge r-1\ge2$, and symmetrically $k'\ge2$; so $a$ and $b$ are repeated roots of $p'$ and $q'$,
-hence (this is where real-rootedness is used: for a real-rooted polynomial the roots of the
-derivative that are not roots of the polynomial are simple, Milestone~\ms{ms:deriv-roots},
-\lean{RealRooted.rootMultiplicity_iterate_derivative}) roots of $p$ and $q$ of multiplicities
-$m=m'+1$ and $k=k'+1$, with $m+k\ge n+r$.
+In probability, de~Bruijn's identity says that adding a small independent Gaussian noise
+increases the entropy at a rate given by the Fisher information:
+$\frac{d}{dt}h(X+\sqrt t\,Z)=\frac12I(X+\sqrt t\,Z)$ for a standard Gaussian $Z$. Its finite
+free analogue, the paper's eq.~(55), which the paper quotes from \cite{GVSS26}, reads
+\begin{equation}\label{eq:equality-55}
+  \frac{d}{dt}\,\Ent\bigl[p\ffc\sqrt t*\check H_n\bigr]
+  =\frac12\,\Fisher\bigl(p\ffc\sqrt t*\check H_n\bigr),
+  \qquad \check H_n=H_{n,1/(n-1)},
+\end{equation}
+where $\check H_n$ is the Hermite polynomial of unit variance and $\sqrt t*$ the paper's
+dilation. Since $\sqrt t*\check H_n=H_{n,t/(n-1)}$, the polynomial $p\ffc\sqrt t*\check H_n$ is
+the heat flow of $p$ at \term{heat time} $\sigma=t/(n-1)$ (\cref{sec:hermite-flow}). The library
+states and proves the identity in heat time.
 
-The induction therefore produces the \emph{inequality} $m+k\ge n+r$ (this is the statement
-\lean{Fujie.exists_atom} of \cref{ssec:fujie-interface}), and part~(i) turns it into the equality
-$m+k=n+r$ at the end. It reduces part~(ii) to the case $r=2$: \emph{a double root of $p\ffc q$
-is an atom}. This is the base case that needs an idea beyond the derivative, because a double
-root of the output is only a simple root of $p'\ffc[n-1]q'$, about which the induction hypothesis
-says nothing.
+The computation, previewed in \cref{sec:hermite-flow}, rests on an identity for the score that
+holds for every vector.
+
+\begin{lemma}\label{lem:equality-sum-identity}
+For every $r\in\R^n$, with $s=s(r)$,
+\[
+  \sum_i\sum_{j\ne i}\frac{s_i-s_j}{r_i-r_j}=2\,\norm{s}^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Split the numerator. The first half is
+$\sum_is_i\sum_{j\ne i}(r_i-r_j)^{-1}=\sum_is_i^2$, because the inner sum is $s_i$ by the
+definition of the score. In the second half exchange the names of $i$ and $j$:
+$\sum_j s_j\sum_{i\ne j}(r_i-r_j)^{-1}=\sum_js_j\cdot(-s_j)=-\norm s^2$. The difference is
+$2\norm s^2$.
+\end{proof}
+
+\noindent No hypothesis on $r$ is needed. With Lean's convention $x/0=0$, a collision
+$r_i=r_j$ contributes $0$ to the left side and to the score alike, so every step above holds
+verbatim, like the sum rule $\sum_is_i=0$ (\cref{prop:score-sum-rules}).
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/DeBruijn.lean}
+theorem sum_score_sub_div_sub (r : Fin n → ℝ) :
+    ∑ i, ∑ j ∈ univ.erase i, (score r i - score r j) / (r i - r j) = 2 * ∑ i, score r i ^ 2 := by
+\end{leanexcerpt}
+
+\begin{proposition}[de~Bruijn identity in heat time; \paper{eq.~(55)}]\label{prop:equality-debruijn}
+Let $r\in\R^n$ and $\sigma\in\R$ be such that $e^{-(\sigma/2)\partial^2}P_r$ has simple real
+roots --- for instance $\sigma>0$ and $r$ arbitrary, or $\sigma=0$ and $r$ simple. Then the
+function $\sigma'\mapsto\Ent(L_{\sigma'}r)$ is differentiable at $\sigma$, and
+\[
+  \frac{d}{d\sigma}\,\Ent(L_\sigma r)=\frac{n-1}2\,\Fisher(L_\sigma r).
+\]
+\end{proposition}
+
+\begin{proof}
+Write $\rho(\sigma')=L_{\sigma'}r$. Since the flowed polynomial is simple at $\sigma$, the
+vector $\rho(\sigma)$ is strictly increasing, and by \eqref{eq:equality-velocity} $\rho$ is
+differentiable at $\sigma$ with $\rho'(\sigma)=s(\rho(\sigma))$. In the definition of the
+entropy each summand $\log\abs{\rho_i-\rho_j}$ with $i\ne j$ is then differentiable at $\sigma$,
+with derivative $(\rho_i'-\rho_j')/(\rho_i-\rho_j)$, since $\frac{d}{dx}\log\abs x=1/x$ for
+$x\ne0$. Summing, and using $\rho'=s(\rho)$ and \cref{lem:equality-sum-identity},
+\[
+  \frac{d}{d\sigma}\Ent(\rho(\sigma))=\frac1{n(n-1)}\sum_i\sum_{j\ne i}\frac{s_i-s_j}{\rho_i-\rho_j}
+  =\frac{2\norm{s(\rho)}^2}{n(n-1)}
+  =\frac{n-1}2\cdot\frac{4\norm{s(\rho)}^2}{n(n-1)^2}
+  =\frac{n-1}2\,\Fisher(\rho).
+\]
+(For $n\le1$ both sides are $0$, with the conventions $x/0=0$.)
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/DeBruijn.lean}
+theorem hasDerivAt_entropy_heatFlow {r : Fin n → ℝ} {σ : ℝ}
+    (hσ : SimpleRooted (heatOp n σ (rootPoly r))) :
+    HasDerivAt (fun s ↦ entropy (heatFlow r s))
+      (((n : ℝ) - 1) * fisherInfo (heatFlow r σ) / 2) σ := by
+\end{leanexcerpt}
+
+\noindent The hypothesis is phrased through the flowed polynomial \lean{heatOp n σ (rootPoly r)}
+rather than through the sign of $\sigma$ because both of its sources are used: the smoothing
+property gives it at every $\sigma>0$, and a simple start gives it at $\sigma=0$. The heat
+flow and its smoothing property rest on Walsh's and Fujie's theorems (\cref{sec:hermite-flow}),
+but no determinantal representation enters the de~Bruijn identity.
+
+\begin{departure}[label=dep:equality-heat-time]{de Bruijn's identity proved, in heat time}
+\cite{HH26} quotes the de~Bruijn identity \eqref{eq:equality-55} from \cite{GVSS26}; the library
+proves it, from the velocity theorem \eqref{eq:equality-velocity} and
+\cref{lem:equality-sum-identity}. It is stated in heat time, like every statement about the heat
+flow (see the formalization note on heat time in \cref{sec:hermite-flow}); this is why its rate
+is $\frac{n-1}2\Fisher$. The chain rule, $\frac{d}{dt}=\frac1{n-1}\frac{d}{d\sigma}$, turns
+\cref{prop:equality-debruijn} into the paper's form \eqref{eq:equality-55}, which is not stated,
+since nothing uses it.
+\end{departure}
+
+At the start of the flow the library needs one more fact: continuity, not differentiability.
+If $r$ is simple, the function $\sigma\mapsto\Ent(L_\sigma r)$ is continuous at $\sigma=0$
+(\decl{continuousAt_entropy_heatFlow}). The coefficients of $e^{-(\sigma/2)\partial^2}P_r$ are
+polynomials in $\sigma$ (\decl{contDiff_coeff_heatOp}), and at $\sigma=0$ the polynomial $P_r$
+is simple, so the smooth-roots theorem (\cref{thm:poly-smooth-roots}) makes the ordered roots
+$L_\sigma r$ analytic near $\sigma=0$; and the entropy is continuous at every simple vector
+(\decl{continuousAt_entropy}), each of its terms being the logarithm of a nonzero number.
+
+\begin{example}[Degree two]\label{ex:equality-debruijn-two}
+Let $r=(-d,d)$ with $d>0$. Then $e^{-(\sigma/2)\partial^2}(x^2-d^2)=x^2-d^2-\sigma$, so
+$L_\sigma r=(-\varrho,\varrho)$ with $\varrho=\sqrt{d^2+\sigma}$. The entropy is
+$\Ent[2](L_\sigma r)=\log(2\varrho)=\log2+\frac12\log(d^2+\sigma)$, with derivative
+$1/(2(d^2+\sigma))$. The score is $(-1/(2\varrho),\,1/(2\varrho))$, so
+$\Fisher[2]=\frac4{2\cdot1}\norm s^2=1/\varrho^2$ and $\frac{n-1}2\Fisher[2]=1/(2(d^2+\sigma))$,
+as the proposition says.
+\end{example}

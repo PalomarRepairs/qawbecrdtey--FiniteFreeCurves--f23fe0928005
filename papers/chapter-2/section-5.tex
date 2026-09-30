@@ -1,0 +1,43 @@
+\section{What the formalization certifies}\label{sec:lean-trust}
+
+A formal proof is worth exactly as much as the chain of checks behind it. This section describes
+that chain for the present formalization: what the Lean kernel checks when the package is built
+(\cref{ssec:lean-kernel}), an independent re-check of the sixteen headline theorems
+(\cref{ssec:lean-comparator}), the machine-readable account of the formalization and its checker
+(\cref{ssec:lean-yaml}), and, finally, what no machine checks and this book is for
+(\cref{ssec:lean-limits}). Each check can be run by the reader; the commands are given in the
+text.
+
+\input{chapter-2/section-5/subsection-1}
+\input{chapter-2/section-5/subsection-2}
+\input{chapter-2/section-5/subsection-3}
+\input{chapter-2/section-5/subsection-4}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}
+  \item A Lean statement is a type and its proof a term of that type; a theorem is a function
+    from its hypotheses to its conclusion, with explicit \lean{( )}, implicit \lean{{ }} and
+    instance \lean{[ ]} arguments (\cref{sec:lean-statements}). Names bound outside a quoted
+    statement come from namespaces, dot notation, notation and \lean{variable} lines.
+  \item Root vectors are functions \lean{Fin n → ℝ} with indices from $0$; Lean's \lean{‖·‖} on
+    them is the sup norm, and the library writes Euclidean lengths as sums of squares or with
+    \decl{euclidNorm}. Polynomials, matrices, derivatives and limits are Mathlib's
+    (\cref{sec:lean-objects}); the convolution and $P_\alpha$ are defined over general fields
+    and rings.
+  \item All functions are total. The junk values of Mathlib and of the library are listed in
+    \cref{tab:lean-mathlib-junk,tab:lean-library-junk}; the library's \decl{invFisher} and
+    \decl{entropyPower} take the paper's values at repeated roots, and hypotheses appear exactly
+    where a junk value would change the meaning of a statement (\cref{sec:lean-junk}).
+  \item The package has five libraries; \file{ToMathlib/} collects general lemmas destined for
+    Mathlib, and the three external theorems are each proved in a library of their own and enter
+    the main library through a single interface statement and a single consumer module
+    (\cref{sec:lean-layout}).
+  \item The package builds with no \lean{sorry} and every theorem depends only on
+    \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}; Comparator re-checks the
+    sixteen headline theorems in an independent kernel; \file{formalization.yaml} records the
+    status and the statement map, and its checker verifies them against the code. What is not
+    certified is that the definitions mean what the paper means: that is what the rest of this
+    book establishes (\cref{sec:lean-trust}).
+\end{itemize}

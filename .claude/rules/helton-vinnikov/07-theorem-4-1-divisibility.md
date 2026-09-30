@@ -24,8 +24,9 @@ paths:
   - "ToMathlib/NumberTheory/FunctionField/Divisor.lean"
   - "ToMathlib/NumberTheory/FunctionField/Picard.lean"
   - "HeltonVinnikov/Hanselka.lean"
-  - "papers/chapter-14/section-3/subsection-4.tex"
-  - "papers/chapter-15/section-1/subsection-3.tex"
+  - "papers/chapter-22/**"
+  - "papers/chapter-23/**"
+  - "papers/chapter-24/**"
 ---
 # The Helton–Vinnikov subproject, 7: proving Theorem 4.1 — the divisibility (G5–G7), and M6's audit
 
@@ -217,7 +218,8 @@ review after G7 deleted `Module.exists_dual_apply_eq_one`, a restatement of Math
   five rows — is in the past tense, and the displayed statement of the divisibility in §3.4 is
   the actual `FunctionField.isPicZeroDivisible`. **Rule followed:** a discharged assumption's
   history stays in the book, in the past tense, because the records it cites are still the place
-  where the reasoning lives; nothing was deleted.
+  where the reasoning lives; nothing was deleted. (All of this is the previous edition, now
+  frozen in `papers/old/`; the current book tells no history — `.claude/book.md`.)
 - **The comparator.** `Comparator.theorem_1_1_eq_9_symmetric` is in `comparator/config.json`,
   which now names sixteen results; `comparator/config-assumption.json` is deleted, and
   `run.sh`, `comparator/README.md`, the two module docstrings, `README.md`, `.claude/comparator.md`

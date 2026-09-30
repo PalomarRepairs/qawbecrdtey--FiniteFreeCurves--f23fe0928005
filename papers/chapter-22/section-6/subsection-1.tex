@@ -1,0 +1,68 @@
+\subsection{The Picard group}\label{ssec:ff-rr-pic}
+
+\begin{definition}[Picard group]\label{def:ff-pic}
+  The \term{Picard group} (or divisor class group) of $F/k$ is the quotient
+  $\Pic(F/k)=\Div(F)/\operatorname{Princ}(F)$ of the divisors by the principal divisors; $[D]$
+  denotes the class of $D$. When $k$ has characteristic zero the degree is zero on principal
+  divisors (\cref{thm:ff-degree-zero}), so it descends to a homomorphism
+  $\deg\colon\Pic(F/k)\to\Z$, whose kernel is $\Pic^0(F/k)$. The group $\Pic^0(F/k)$ is
+  \term{divisible} if for every $n\ge1$ every class $c$ of degree $0$ is $n$ times a class.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Picard.lean}
+noncomputable abbrev Pic.mk : Divisor k F →+ Pic k F :=
+  QuotientAddGroup.mk' (principalDivisors k F)
+-- ⋯
+noncomputable def Pic.deg : Pic k F →+ ℤ :=
+  QuotientAddGroup.lift _ Divisor.deg (by rintro _ ⟨x, rfl⟩; exact deg_divisor x)
+-- ⋯
+noncomputable def Pic0 : AddSubgroup (Pic k F) := (Pic.deg k F).ker
+-- ⋯
+def IsPicZeroDivisible : Prop :=
+  ∀ n : ℕ, n ≠ 0 → ∀ c : Pic k F, Pic.deg k F c = 0 → ∃ b : Pic k F, n • b = c
+\end{leanexcerpt}
+\decl{FunctionField.Pic} is Mathlib's quotient of the additive group \lean{Divisor k F} by the
+subgroup \lean{principalDivisors k F}, and \decl{FunctionField.Pic.mk} is the quotient map. The
+proof term in \decl{FunctionField.Pic.deg} is exactly the statement that the degree kills principal
+divisors. In \decl{FunctionField.IsPicZeroDivisible} the class $b$ is not required to have degree
+$0$: it has, automatically, since $n\deg b=\deg c=0$ (\decl{FunctionField.deg_eq_zero_of_nsmul_eq}).
+In Mathlib's vocabulary of divisible groups the same statement is an instance
+\lean{DivisibleBy (Pic0 k F) ℕ}, proved in \cref{ch:ff-divisible}.
+
+Two divisors have the same class exactly when $D-E=\operatorname{div}x$ for some $x\neq0$
+(\decl{FunctionField.Pic.mk_eq_mk_iff}). The witness can always be taken nonzero: $\operatorname{div}0=0=\operatorname{div}1$ by the
+convention of \cref{dep:ff-rr-junk}, so if $x=0$ works then so does $x=1$. The nonzero witness is
+what \cref{thm:ff-rr-classgroup-chart} needs, since a principal fractional ideal $(x)$ is invertible
+only for $x\neq0$.
+
+If $k$ is algebraically closed, every place has degree $1$, so the degree $\Pic(F/k)\to\Z$ is
+onto, and $c\mapsto c-\deg(c)[p_0]$ for a fixed place $p_0$ moves any class into $\Pic^0$. Nothing
+in this section depends on the choice of $k$ inside its image in $F$: when $k\to k'\to F$ with
+$k\to k'$ surjective, the places, divisors, degrees and Picard groups over $k$ and over $k'$ are
+canonically the same (\decl{FunctionField.Place.equivOfSurjective}, \decl{FunctionField.Divisor.congr},
+\decl{FunctionField.Pic.congr}, \decl{FunctionField.isPicZeroDivisible_iff_of_surjective}). This is
+used in \cref{ch:ff-divisible} to move between $k$ and its copy inside $F$, for reasons of Lean's
+universes.
+
+\begin{example}[Picard groups of the running examples]\label{ex:ff-rr-pic}
+  For $k(x)$ every divisor of degree $0$ is principal (\cref{ex:ff-rr-genus}), so
+  $\Pic^0(k(x)/k)=0$ and $\deg\colon\Pic\to\Z$ is an isomorphism.
+
+  For the elliptic curve $E$, the map $P\mapsto[\,[P]-[p_\infty]\,]$ is a bijection from the places
+  of $E$ onto $\Pic^0(E/k)$, and the group structure it transports is the chord--tangent law with
+  neutral element $p_\infty$ \cite[Proposition~III.3.4]{Sil09}. Divisibility of $\Pic^0$ is then the
+  classical statement that every point of $E$ is $n$ times a point, for every $n\ge1$; for $n=2$
+  the solutions $Q$ of $2Q=P$ form a coset of the $2$-torsion subgroup, which has four elements
+  (the neutral element and the three points $P_0,P_1,P_{-1}$ with $y=0$). The library
+  proves divisibility for every genus without ever constructing the group law of a curve
+  (\cref{ch:ff-divisible}).
+\end{example}
+
+\begin{remark}[Where the divisibility of Pic zero is stated]\label{rem:ff-rr-textbooks}
+  The standard textbooks on function fields \cite{Sti09,Ros02} have finite fields of constants in
+  mind; there $\Pic^0$ is a finite group \cite[Chapter~5]{Ros02}, not divisible unless trivial.
+  Over an algebraically closed field of constants its divisibility is a theorem about the Jacobian
+  of the curve, or, in Frey's proof, about the arithmetic of function fields over finite fields;
+  \cref{sec:hv-why-classgroup} describes these proofs, and \cref{ch:ff-divisible} gives the
+  library's.
+\end{remark}

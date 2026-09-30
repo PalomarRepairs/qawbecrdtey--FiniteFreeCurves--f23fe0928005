@@ -1,4 +1,4 @@
-# Pitfalls 1: chapters 3–5, Walsh, Fujie
+# Pitfalls 1: `Polynomial/`, `Convolution/`, `Score/`, `Curve/` basics, Walsh, Fujie
 
 Sources: records/20260912_082729–20260917_160239.
 

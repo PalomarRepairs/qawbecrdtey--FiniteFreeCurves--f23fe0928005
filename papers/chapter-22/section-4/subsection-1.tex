@@ -1,0 +1,114 @@
+\subsection{The Riemann--Roch space of a divisor}\label{ssec:ff-rr-space}
+
+\begin{definition}[Riemann--Roch space]\label{def:ff-rrspace}
+  The \term{Riemann--Roch space} of a divisor $D$ is
+  \[
+    L(D)=\{x\in F : x=0\ \text{ or }\ \operatorname{div}x+D\ge0\},
+  \]
+  and $\ell(D)=\dim_kL(D)$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/RiemannRoch.lean}
+def riemannRochSpace (D : Divisor k F) : Submodule k F where
+  carrier := {x : F | x = 0 ∨ ∀ p : Place k F, 0 ≤ p.ord x + D p}
+-- ⋯
+noncomputable def riemannRochDim (D : Divisor k F) : ℕ :=
+  Module.finrank k ↥(riemannRochSpace k D)
+\end{leanexcerpt}
+The explicit case $x=0$ is \cref{dep:ff-rr-junk}. That \decl{FunctionField.riemannRochSpace} is
+closed under addition is the ultrametric inequality: if $\ord_p(x)\ge-D(p)$ and
+$\ord_p(y)\ge-D(p)$ then $\ord_p(x+y)\ge-D(p)$ (or $x+y=0$). Since constants have order $0$, it
+is a $k$-subspace. As for the degree of a place, \decl{FunctionField.riemannRochDim} reads $0$ on
+an infinite-dimensional space, and finiteness is the first theorem to prove.
+
+\begin{proposition}[First properties]\label{prop:ff-rr-space-basic}
+  \leavevmode
+  \begin{enumerate}
+    \item If $D\le D'$ then $L(D)\subseteq L(D')$.
+    \item If $\deg D<0$ then $L(D)=0$.
+    \item $L(0)$ is the field of constants $\tilde k$; it is finite over $k$, and $\ell(0)=1$ when $k$
+      is algebraically closed.
+    \item For $z\neq0$, multiplication by $z$ is an isomorphism $L(D+\operatorname{div}z)\to L(D)$;
+      in particular $\ell(D+\operatorname{div}z)=\ell(D)$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) is clear. (2) If $0\neq x\in L(D)$ then $\operatorname{div}x+D$ is effective, so its degree
+  $0+\deg D$ is $\ge0$ by \cref{thm:ff-degree-zero}
+  (\decl{FunctionField.riemannRochSpace_eq_bot_of_deg_neg}). (3) A nonzero $x\in L(0)$ has no
+  poles, so it is algebraic by \cref{cor:ff-rr-constants}; conversely algebraic elements have
+  order $0$ everywhere (\decl{FunctionField.riemannRochSpace_zero}). The field $\tilde k$ lies in
+  every chart (\cref{prop:ff-rr-charts}(5)), which is a finitely generated $k$-algebra, so Zariski's
+  lemma in its subfield form makes it finite over $k$
+  (\decl{FunctionField.finiteDimensional_algebraicClosure}). If $k$ is algebraically closed then
+  $\tilde k=k$ (\decl{FunctionField.riemannRochDim_zero_eq_one}). (4) For $x\neq0$,
+  $\operatorname{div}x+D+\operatorname{div}z=\operatorname{div}(zx)+D$, so $x\in
+  L(D+\operatorname{div}z)$ exactly when $zx\in L(D)$
+  (\decl{FunctionField.map_mulLeft_riemannRochSpace}, \decl{FunctionField.riemannRochDim_add_divisor}).
+\end{proof}
+
+Part (4) says that $\ell$ is constant on \term{linear equivalence} classes: $D\sim D'$ if
+$D-D'$ is principal. Read backwards, it says that a divisor with $\ell(D)>0$ is linearly
+equivalent to an effective one: if $0\neq z\in L(D)$ then $D+\operatorname{div}z\ge0$
+(\decl{FunctionField.exists_ne_zero_mem_riemannRochSpace}).
+
+The key estimate compares $L(D)$ with $L(D+[p])$: allowing one more order of pole at $p$ can add
+at most $\deg p$ dimensions, because the new functions are distinguished by one ``leading
+coefficient'' in the residue field $\kappa(p)$.
+
+\begin{proposition}[Adding a place]\label{prop:ff-rr-add-place}
+  If $L(D)$ is finite-dimensional, then so is $L(D+[p])$, and $\ell(D+[p])\le\ell(D)+\deg p$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/RiemannRoch.lean}
+theorem finiteDimensional_and_riemannRochDim_le_add_single (D : Divisor k F) (p : Place k F)
+    [FiniteDimensional k ↥(riemannRochSpace k D)] :
+    FiniteDimensional k ↥(riemannRochSpace k (D + Finsupp.single p 1)) ∧
+      riemannRochDim k (D + Finsupp.single p 1) ≤ riemannRochDim k D + p.degree := by
+\end{leanexcerpt}
+
+\begin{proof}
+  Choose $u\in F$ with $\ord_p(u)=D(p)+1$ (\cref{prop:ff-rr-ord}(4)). For $x\in L(D+[p])$ we have
+  $\ord_p(x)\ge-D(p)-1$, so $ux\in\mathcal O_p$, and we may take its residue. This defines a
+  $k$-linear map
+  \[
+    \rho\colon L(D+[p])\to\kappa(p),\qquad x\mapsto ux\bmod\mathfrak m_p ,
+  \]
+  the \emph{residue map} (\decl{FunctionField.Place.residueMap},
+  \decl{FunctionField.riemannRochResidueMap}). Its kernel consists of the $x$ with
+  $\ord_p(ux)\ge1$, that is $\ord_p(x)\ge-D(p)$; the conditions at the other places are the same for
+  $D$ and $D+[p]$, so $\ker\rho=L(D)$ (\decl{FunctionField.ker_riemannRochResidueMap}). Hence
+  $L(D+[p])/L(D)$ embeds in $\kappa(p)$, which has dimension $\deg p$. A space with a
+  finite-dimensional subspace of finite codimension is finite-dimensional.
+\end{proof}
+
+\begin{corollary}[Finiteness]\label{cor:ff-rr-finite}
+  Every $L(D)$ is finite-dimensional, and if $D\le D'$ then
+  $\ell(D')\le\ell(D)+\deg D'-\deg D$. Equivalently, $\deg D-\ell(D)$ grows with $D$.
+\end{corollary}
+
+\begin{proof}
+  The inequality for $D\le D'$ follows from \cref{prop:ff-rr-add-place} by induction above $D$
+  (\cref{lem:ff-rr-le-induction}). For finiteness, $L(D)\subseteq L(D^+)$, and $D^+\ge0$ is
+  reached from $0$ one place at a time; $L(0)=\tilde k$ is finite-dimensional
+  (\decl{FunctionField.finiteDimensional_riemannRochSpace}, \decl{FunctionField.riemannRochDim_le_of_le}).
+\end{proof}
+
+\begin{example}[Riemann--Roch spaces of the running examples]\label{ex:ff-rr-spaces}
+  In $k(x)$, a function in $L(n[p_\infty])$, $n\ge0$, is regular at every $p_a$, hence lies in
+  $k[x]$ (a Dedekind domain is the intersection of the places containing it), and has a pole of
+  order at most $n$ at infinity. So $L(n[p_\infty])$ is the space of polynomials of degree at most
+  $n$, and $\ell(n[p_\infty])=n+1$.
+
+  On the elliptic curve, a function in $L(n[p_\infty])$ lies in $R_x=k[x,y]$ for the same reason,
+  so it is $a(x)+b(x)y$ with polynomials $a,b$. By \cref{ex:ff-rr-div-elliptic} the pole orders at
+  infinity are $2\deg a$ and $2\deg b+3$, one even and one odd, so they never cancel and the pole
+  order of $a+by$ is the larger of the two. The pole orders that occur are
+  \[
+    0,\ 2,\ 3,\ 4,\ 5,\ 6,\ \dots \qquad(\text{from }1,\ x,\ y,\ x^2,\ xy,\ x^3,\ \dots),
+  \]
+  every nonnegative integer except $1$. Hence $\ell(0)=\ell([p_\infty])=1$ and
+  $\ell(n[p_\infty])=n$ for $n\ge1$. The gap at $1$ says that no function has a single simple
+  pole; such a function $f$ would have $[F:k(f)]=\deg(f)_\infty=1$, and $F$ would be rational.
+\end{example}

@@ -1,0 +1,18 @@
+\subsection{What the project needs}\label{ssec:hv-needs}
+
+Exactly one thing: the existence statement of \cref{thm:hv}, applied to the forms $h_w$ of
+\cref{def:hw}. The consumers, listed with their dependence, are:
+\begin{itemize}[leftmargin=2em]
+\item Theorem~1.1 (\cref{thm:defect}): existence of $(A_w,B_w)$ and hence the identity
+  \eqref{eq:defect};
+\item Corollary~3.2 (\cref{cor:stam}): contraction of $J$ on $\Vsp$, the Stam inequality;
+\item Corollary~1.3 (\cref{cor:unit-direction}): the direction ``norm-preserving $\Rightarrow$
+  split'' of the unit singular direction;
+\item everything in \cref{ch:equality} (Proposition~4.1 onward) and Corollary~7.8.
+\end{itemize}
+Not consumers: Theorem~1.2 (\cref{ssec:split-hvfree}), all of Sections~5--7 of the paper except
+Corollary~7.8, and the Hermite theory.
+
+Since only existence is used, the interface declaration is a bare $\exists$, and none of the
+structure of the proof (the curve, its Jacobian, the theta functions or the interlacers of the
+various proofs) leaks into the consumers. This is what makes the subproject independent.

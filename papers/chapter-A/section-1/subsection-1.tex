@@ -1,83 +1,70 @@
-\subsection{Numbered statements of the paper}\label{ssec:tables-statements}
+\subsection{Numbered statements, equations and questions}\label{ssec:map-paper-table}
 
-Every numbered statement of the paper, the section of this book that treats it, and the planned
-Lean declaration. ``---'' in the Lean column means the statement is not scheduled
-(\cref{ssec:intro-scope}).
+% Generated from the `alignment` of formalization.yaml; tools/check-formalization-yaml.py
+% checks that every declaration named here is listed there.
 
-\begin{center}
-\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
-\toprule
-Paper & Content & Book & Lean (planned) \\
-\midrule
-\endhead
-Eq.~(1)--(2) & score, $\Fisher$, $\Ent$, $\Npow$ & \cref{ssec:score-def,ssec:info-def} & \lean{score}, \lean{fisherInfo}, \lean{entropy}, \lean{entropyPower}\\
-Eq.~(3)--(4) & Stam, entropy power & \cref{ssec:defect-stam,ssec:eq-epi} & \lean{stam}, \lean{entropyPower_add_le}\\
-Eq.~(5), (26)--(27) & $H_{n,\tau}$, semigroup, score & \cref{sec:hermite} & \lean{heatPoly}, \lean{heatPoly_conv_heatPoly}, \lean{score_sortedRoots_heatPoly}\\
-Eq.~(7), (28) & $h_w$, $C_w$ & \cref{ssec:curve-hw} & \lean{curvePoly}, \lean{curve}\\
-Eq.~(20) & coefficient formula & \cref{ssec:conv-coeff} & \lean{conv}\\
-Eq.~(21) & variance & \cref{ssec:poly-variance} & \lean{variance}\\
-Eq.~(22) & root map $\Omega$ & \cref{ssec:rootmap-analytic} & \lean{rootMap}, \lean{jacobian}\\
-Lemma 2.1 & permutation formula & \cref{sec:conv-perm} & \lean{permAvg_eq_conv}\\
-Eq.~(24)--(25) & $\Vsp$, score transport & \cref{ssec:rootmap-V} & \lean{separatelyCentered}, \lean{jacobian_score}\\
-Theorem 1.1 & matrix defect & \cref{ch:defect} & \lean{exists_symm_pencil}, \lean{defect_eq_offDiagEnergy}, \lean{defect_eq_zero_iff}\\
-Example 3.1 & quadratic pencil & \cref{ssec:defect-example} & \lean{curvePoly_quadratic}, \lean{represents_quadratic}\\
-Corollary 3.2 & matrix Stam & \cref{ssec:defect-stam} & \lean{sum_sq_jacobian_le}, \lean{weighted_score_contraction}, \lean{invFisher_le_invFisher_rootMap}, \lean{stam}\\
-Lemma 3.3 & unique collision parameter & \cref{ssec:split-lemma33} & \lean{collision_param_unique}\\
-Lemma 3.4 & rigidity & \cref{ssec:split-lemma34} & \lean{exists_common_collapse}\\
-Theorem 1.2 & split classification & \cref{sec:split-thm} & \lean{splitsIntoLines_curvePoly_iff}, \lean{splitLocus}\\
-Corollary 1.3 & unit singular direction & \cref{sec:split-cor13} & \lean{sum_sq_jacobian_eq_iff}\\
-Remark 1.4 & both simplicities needed & \cref{sec:split-cor13} & (remark)\\
-Proposition 4.1 & weighted score equality & \cref{ssec:eq-prop41} & \lean{weighted_score_eq_iff}\\
-Theorem 1.5 (Stam) & Hermite equality & \cref{ssec:eq-stam} & \lean{stam_eq_iff}\\
-Eq.~(53), Cor.~4.2 & weighted Fisher & \cref{ssec:eq-weighted} & \lean{fisherInfo_rootMap_sqrt_smul_le}, \lean{fisherInfo_rootMap_sqrt_smul_eq_iff}\\
-Eq.~(55) & de Bruijn & \cref{ssec:eq-debruijn} & \lean{hasDerivAt_entropy_heatFlow}\\
-Eq.~(56) & entropy concavity & \cref{ssec:eq-concavity} & \lean{entropy_concave}\\
-Theorem 4.3 & entropy concavity equality & \cref{ssec:eq-concavity} & \lean{entropy_concave_eq_iff}\\
-Theorem 4.4 & entropy-power equality & \cref{ssec:eq-epi} & \lean{entropyPower_eq_iff}\\
-Theorem 1.5 & the two equality cases agree & \cref{ssec:eq-epi} & \lean{invFisher_eq_iff_entropyPower_eq}\\
-Eq.~(64)--(65) & frozen operator & \cref{ssec:conv-symbol,ssec:conv-frozen} & \lean{frozen}, \lean{frozen_apply}, \lean{frozen_succ_apply}\\
-Theorem 5.1 & positive one-sided Jacobian & \cref{ssec:contr-thm51} & \lean{jacobianLeft_pos}, \lean{jacobianLeft_mem_doublyStochastic}\\
-Theorem 5.2 & strict score monotonicity & \cref{ssec:contr-thm52} & \lean{sum_abs_score_rootMap_rpow_lt}, \lean{sum_abs_score_rootMap_rpow_eq_iff}\\
-Theorem 5.3 & strict transport & \cref{ssec:contr-thm53} & \lean{centeredDist_rootMap_lt}, \lean{centeredDist_rootMap_const}\\
-Example 5.4 & repeated-root factor & \cref{ssec:contr-example} & \lean{jacobianLeft_eq_inv_sq_div}, \lean{jacobianLeft_example}\\
-Theorem 6.1 & tangent convolution & \cref{ssec:tangent-identity,ssec:tangent-roots} & \lean{eval_conv_eq}, \lean{rescaledPoly_zero}, \lean{exists_isBranchData}\\
-Lemma 6.2 & tangent simplicity & \cref{ssec:tangent-simple} & \lean{simpleRooted_tangentPoly}\\
-Proposition 6.3 & discriminant at collision & \cref{ssec:tangent-disc} & \lean{tendsto_gapDisc_div}, \lean{tendsto_gapDisc_div_pow}\\
-Corollary 6.4 & information localization & \cref{ssec:tangent-info} & \lean{tendsto_entropy_sub}, \lean{tendsto_entropyPower_mul}, \lean{tendsto_fisherInfo_mul}\\
-Example 6.5 & double collision & \cref{ssec:tangent-example} & \lean{tangentPoly_doubleCollision}, \lean{conv_doubleCollision}\\
-Theorem 7.1 & ordinary singularities & \cref{ssec:geom-thm71} & \lean{homogeneousComponent_localEq}, \lean{two_le_rootMultiplicity_of_homogeneousComponent}\\
-Theorem 7.2 & arrangement $\Sigma_r$ & \cref{ssec:geom-thm72} & \lean{collisionLocus_eq}\\
-Theorem 1.6 & = 7.1 + 7.2 & \cref{sec:geom-sing} & (both)\\
-Example 7.3 & reducible, no real singularity & \cref{ssec:geom-ex73} & \lean{curvePoly_example}, \lean{notMem_collisionLocus_example}\\
-Theorem 7.4 & real covering & \cref{ssec:geom-covering} & \lean{sortedRoots_curvePoly_neg}, \lean{IsBranchData.eventually_lt_iff_pos} (local layer only)\\
-Corollary 7.5 & realization & \cref{ssec:geom-cor756} & \lean{exists_velocity_fiber_eq}\\
-Corollary 7.6 & two blocks & \cref{ssec:geom-cor756} & \lean{monodromy_twoBlocks}, \lean{orderOf_monodromy_twoBlocks} (cycle count ---)\\
-Corollary 7.7 & discriminant gap & \cref{ssec:geom-cor77} & \lean{collisionPairs_le_of_not_const}, \lean{collisionPairs_eq_iff}, \lean{two_mul_sub_two_le} (core); zero count and rationality ---\\
-Eq.~(93)--(97) & $\vartheta$ & \cref{ssec:geom-cor78} & \lean{collisionProportion}, \lean{collisionProportion_eq_one_iff}, \lean{collisionProportion_le}, \lean{collisionProportion_eq_iff}\\
-Corollary 7.8 & entropy criterion & \cref{ssec:geom-cor78} & \lean{collisionProportion_optimalDirection_eq_one_iff}\\
-Eq.~(100) & distance to $\Lsplit$ & \cref{ssec:outlook-conj} & \lean{sqDistSplitLocus}, \lean{sqDistSplitLocus_eq}\\
-Conjecture 8.1 & stability & \cref{ssec:outlook-conj} & \lean{StabilityConjecture}\\
-Eq.~(102) & stability in degree three, with the optimal constant & \cref{ssec:outlook-conj} & \lean{isStabilityConstant_three}, \lean{stabilityConjecture_three}, \lean{isGreatest_isStabilityConstant_three}\\
-Questions 8.2--8.5 & open & \cref{ssec:outlook-questions} & ---\\
-Eq.~(103)--(105) & Hermite coupling and its modes & \cref{ssec:outlook-appA} & \lean{hermiteCoupling}, \lean{hermiteMode}, \lean{hermiteCoupling_hermiteMode_eq_smul}\\
-Eq.~(106)--(107) & the coupling spectrum & \cref{ssec:outlook-appA} & \lean{exists_ne_zero_hermiteCoupling_eq_smul_iff}, \lean{hermiteCoupling_self_hermiteMode}\\
-Theorem A.1 & orthogonal eigenbasis, symmetric positive definite & \cref{ssec:outlook-appA} & \lean{sum_hermiteMode_mul_hermiteMode}, \lean{linearIndependent_hermiteModes}, \lean{sum_hermiteCoupling_mul}, \lean{sum_hermiteCoupling_mul_self_pos}, \lean{sum_sq_hermiteCoupling_le}\\
-Eq.~(109)--(112) & heat operator, dilation, quadrature & \cref{ssec:outlook-appA}, \cref{ssec:hermite-quadrature} & \lean{conv_heatPoly_add_smul}, \lean{pow_smul_hermiteMode}, \lean{sum_eval_heatPoly_mul_div_sq}\\
-Eq.~(113)--(114) & the classical matrix $A_n$ & \cref{ssec:outlook-appA} & --- (needs a matrix ODE)\\
-Example A.2 & four modes in degree four & \cref{ssec:outlook-appA} & --- (checked numerically)\\
-Eq.~(116)--(117) & the normalized root manifold and $T_n$ & \cref{ssec:outlook-appB} & \lean{IsNormalizedRoots}, \lean{selfConvMap}, \lean{IsNormalizedRoots.selfConvMap}, \lean{selfConvMap_sortedRoots_heatPoly}\\
-Eq.~(118)--(119) & finite free cumulants & \cref{ssec:outlook-appB} & --- (needs the logarithm of the symbol)\\
-Eq.~(120)--(121), Prop.~B.1 & the linearization $DT_n(h)=\sqrt2E_n$ & \cref{ssec:outlook-appB} & \lean{selfConvDeriv}, \lean{hasFDerivAt_selfConvMap}, \lean{selfConvDeriv_hermiteMode}, \lean{isGreatest_euclidNorm_selfConvDeriv}\\
-Eq.~(122)--(125), Thm~B.2 & nonlinear local contraction & \cref{ssec:outlook-appB} & \lean{exists_forall_euclidNorm_selfConvMap_sub_le}, \lean{exists_forall_euclidNorm_selfConvMap_sub_le_mul}, \lean{exists_forall_euclidNorm_iterate_selfConvMap_sub_le}\\
-Eq.~(126), Cor.~B.3 & the exact dyadic rate & \cref{ssec:outlook-appB} & \lean{exists_forall_euclidNorm_iterate_selfConvMap_sub_le_exp}\\
-Prop.~C.1, C.2, Ex.~C.3 & geometric interpretations & \cref{ssec:outlook-appC} & ---\\
-Helton--Vinnikov & external, subproject, \emph{proved}, through Hanselka's Theorem~1 and his Theorem 4.1 & \cref{ch:hv} & \lean{heltonVinnikov} (\file{HeltonVinnikov/Statement.lean})\\
-Helton--Vinnikov, Hermitian & external, subproject, \emph{proved} & \cref{ssec:hv-hermitian}, \cref{ssec:hv-herm-chain} & \lean{heltonVinnikovHermitian} (\file{HeltonVinnikov/HermitianStatement.lean})\\
-Hanselka, Theorem 1 & the subproject's route, \emph{proved}, and its Hermitian form & \cref{ssec:hv-algebraic}, \cref{ssec:hv-chain} & \lean{hanselka}, \lean{hanselka_hermitian}\\
-Walsh & external, subproject, \emph{proved} & \cref{ssec:conv-walsh}, \cref{ch:walsh} & \lean{RealRooted.conv} (\file{Walsh/Statement.lean})\\
-Fujie (ii) & external, subproject, \emph{proved} & \cref{ssec:conv-fujie}, \cref{ch:fujie} & \lean{exists_atom_of_two_le_rootMultiplicity_conv} (\file{Fujie/Statement.lean})\\
-Fujie (i) & proved in-project & \cref{ssec:fujie-part-i} & \lean{rootMultiplicity_conv_add} (\file{Convolution/Multiplicity.lean})\\
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{1.3cm}@{}}
+\toprule Statement & Book & Lean & Status \\ \midrule \endhead
+eqs. (1)--(2): score, Fisher information, entropy, entropy power & \cref{def:score,def:score-fisher,def:score-entropy} & \decl{score}, \decl{fisherInfo}, \decl{entropy}, \decl{entropyPower} & defined \\
+eqs. (3)--(4): the Stam and entropy-power inequalities & \cref{thm:stam,thm:equality-epi} & \decl{stam}, \decl{entropyPower_add_le} & proved \\
+eqs. (5), (26)--(27): the Hermite polynomials, their semigroup law and score & \cref{def:hermite-poly,thm:hermite-semigroup,prop:hermite-score} & \decl{heatPoly}, \decl{heatPoly_conv_heatPoly}, \decl{score_sortedRoots_heatPoly} & proved \\
+eqs. (7), (28): the ternary form $h_w$ and the curve $C_w$ & \cref{def:curve-hw,def:curve-Cw} & \decl{curvePoly}, \decl{curve} & defined \\
+eq. (20): the coefficient formula & \cref{def:conv} & \decl{conv} & defined \\
+eq. (21): the variance & \cref{def:poly-variance} & \decl{variance} & defined \\
+eq. (22): the root map and its Jacobian & \cref{def:rootmap,def:rootmap-jacobian} & \decl{rootMap}, \decl{jacobian} & defined \\
+Lemma 2.1: the permutation formula & \cref{thm:conv-perm} & \decl{permAvg_eq_conv} & proved \\
+eqs. (24)--(25): the separately centered space and score transport & \cref{def:rootmap-V,thm:rootmap-transport} & \decl{separatelyCentered}, \decl{jacobian_score} & proved \\
+Theorem 1.1, eq. (9): the determinantal pencil & \cref{thm:defect} & \decl{exists_symm_pencil}, \decl{exists_herm_pencil} & proved \\
+Theorem 1.1, eqs. (10) and (34): the defect identity and the splitting criterion & \cref{thm:defect,thm:defect-zero} & \decl{defect_eq_offDiagEnergy}, \decl{defect_eq_zero_iff} & proved \\
+Example 3.1, eqs. (35)--(36): the quadratic pencil & \cref{ex:defect-quadratic} & \decl{curvePoly_quadratic}, \decl{represents_quadratic} & proved \\
+Corollary 3.2: the matrix Stam inequality & \cref{cor:defect-stam} & \decl{sum_sq_jacobian_le}, \decl{weighted_score_contraction}, \decl{invFisher_le_invFisher_rootMap}, \decl{stam} & proved \\
+Lemma 3.3: the collision parameter is unique & \cref{lem:split-collision} & \decl{collision_param_unique} & proved \\
+Lemma 3.4: rigidity & \cref{lem:split-rigidity} & \decl{exists_common_collapse} & proved \\
+Theorem 1.2, eqs. (11)--(12): the split classification and the split locus & \cref{thm:split,prop:split-dim} & \decl{splitsIntoLines_curvePoly_iff}, \decl{splitLocus}, \decl{finrank_splitLocus} & proved \\
+Corollary 1.3, eq. (13): the unit singular direction & \cref{cor:split-singular} & \decl{sum_sq_jacobian_eq_iff} & proved \\
+Remark 1.4: both simplicity hypotheses are needed & \cref{sec:split-thm} & \decl{conv_X_pow} & remark \\
+Proposition 4.1: equality in the weighted score contraction & \cref{prop:equality-weighted} & \decl{weighted_score_eq_iff} & proved \\
+Theorem 1.5: Hermite equality, Stam half & \cref{thm:equality-stam} & \decl{stam_eq_iff} & proved \\
+eq. (53), Corollary 4.2: the weighted Fisher information & \cref{cor:equality-fisher} & \decl{fisherInfo_rootMap_sqrt_smul_le}, \decl{fisherInfo_rootMap_sqrt_smul_eq_iff} & proved \\
+eq. (55): de Bruijn's identity & \cref{prop:equality-debruijn} & \decl{hasDerivAt_entropy_heatFlow} & proved \\
+eq. (56), Theorem 4.3: entropy concavity and its equality case & \cref{thm:equality-concavity} & \decl{entropy_concave}, \decl{entropy_concave_eq_iff} & proved \\
+Theorem 4.4 and Theorem 1.5: Hermite equality, entropy-power half, and the agreement of the two & \cref{thm:equality-epi,thm:equality-main} & \decl{entropyPower_eq_iff}, \decl{invFisher_eq_iff_entropyPower_eq} & proved \\
+eqs. (64)--(65): the frozen operator & \cref{def:conv-frozen} & \decl{frozen}, \decl{frozen_apply}, \decl{frozen_succ_apply} & proved \\
+Theorem 5.1: the one-sided Jacobian is positive and doubly stochastic & \cref{thm:contraction-positive} & \decl{jacobianLeft_pos}, \decl{jacobianLeft_mem_doublyStochastic} & proved \\
+Theorem 5.2: strict score monotonicity & \cref{thm:contraction-score} & \decl{sum_abs_score_rootMap_rpow_lt}, \decl{sum_abs_score_rootMap_rpow_eq_iff} & proved \\
+Theorem 5.3: strict transport & \cref{thm:contraction-transport} & \decl{centeredDist_rootMap_lt}, \decl{centeredDist_rootMap_const} & proved \\
+Example 5.4: the repeated-root factor & \cref{ex:contraction-mixing} & \decl{jacobianLeft_eq_inv_sq_div}, \decl{jacobianLeft_example} & proved \\
+Theorem 6.1: the tangent convolution & \cref{thm:tangent-conv} & \decl{eval_conv_eq}, \decl{rescaledPoly_zero}, \decl{exists_isBranchData} & in part \\
+Lemma 6.2: the tangent polynomial is simple & \cref{lem:tangent-simple} & \decl{simpleRooted_tangentPoly} & proved \\
+Proposition 6.3: the discriminant at a collision & \cref{prop:tangent-disc} & \decl{tendsto_gapDisc_div}, \decl{tendsto_gapDisc_div_pow} & in part \\
+Corollary 6.4: information localization & \cref{cor:tangent-info} & \decl{tendsto_entropy_sub}, \decl{tendsto_entropyPower_mul}, \decl{tendsto_fisherInfo_mul} & proved \\
+Example 6.5: a double collision & \cref{ex:tangent-double} & \decl{tangentPoly_doubleCollision}, \decl{conv_doubleCollision} & proved \\
+Theorem 7.1 (Theorem 1.6): ordinary real singularities, in at most one fiber & \cref{thm:geometry-ordinary} & \decl{homogeneousComponent_localEq}, \decl{two_le_rootMultiplicity_of_homogeneousComponent}, \decl{eq_of_two_le_rootMultiplicity} & proved \\
+Theorem 7.2 (Theorem 1.6), eq. (16): the arrangement $\Sigma_r$ & \cref{thm:geometry-arrangement} & \decl{collisionLocus_eq} & in part \\
+Example 7.3: a reducible curve with no real singularity & \cref{ex:geometry-reducible} & \decl{curvePoly_example}, \decl{notMem_collisionLocus_example} & proved \\
+Theorem 7.4: the real covering & \cref{thm:geometry-covering} & \decl{sortedRoots_curvePoly_neg}, \decl{IsBranchData.eventually_lt_iff_pos} & in part \\
+Corollary 7.5: realization & \cref{sec:geometry-covering} & \decl{exists_velocity_fiber_eq} & proved \\
+Corollary 7.6: two blocks & \cref{sec:geometry-covering} & \decl{monodromy_twoBlocks}, \decl{orderOf_monodromy_twoBlocks} & in part \\
+Corollary 7.7: the discriminant gap & \cref{cor:geometry-disc} & \decl{collisionPairs_le_of_not_const}, \decl{collisionPairs_eq_iff}, \decl{two_mul_sub_two_le} & in part \\
+eqs. (93)--(97): the collision proportion $\vartheta$ & \cref{sec:geometry-entropy} & \decl{collisionProportion}, \decl{collisionProportion_eq_one_iff}, \decl{collisionProportion_le}, \decl{collisionProportion_eq_iff} & proved \\
+Corollary 7.8: the entropy criterion & \cref{cor:geometry-entropy} & \decl{collisionProportion_optimalDirection_eq_one_iff} & proved \\
+eq. (100): the distance to the split locus & \cref{sec:outlook-stability} & \decl{sqDistSplitLocus}, \decl{sqDistSplitLocus_eq} & proved \\
+Conjecture 8.1: stability & \cref{conj:outlook-stability} & \decl{StabilityConjecture} & stated \\
+eq. (102): stability in degree three, with the optimal constant & \cref{thm:outlook-three} & \decl{isStabilityConstant_three}, \decl{stabilityConjecture_three}, \decl{isGreatest_isStabilityConstant_three} & proved \\
+Questions 8.2--8.5 & \cref{sec:outlook-questions} & --- & not formalized \\
+eqs. (103)--(105): the Hermite coupling and its modes & \cref{sec:outlook-coupling} & \decl{hermiteCoupling}, \decl{hermiteMode}, \decl{hermiteCoupling_hermiteMode_eq_smul} & proved \\
+eqs. (106)--(107): the coupling spectrum & \cref{thm:outlook-coupling} & \decl{exists_ne_zero_hermiteCoupling_eq_smul_iff}, \decl{hermiteCoupling_self_hermiteMode} & proved \\
+Theorem A.1: an orthogonal eigenbasis; symmetric positive definite & \cref{thm:outlook-coupling} & \decl{sum_hermiteMode_mul_hermiteMode}, \decl{linearIndependent_hermiteModes}, \decl{sum_hermiteCoupling_mul}, \decl{sum_hermiteCoupling_mul_self_pos}, \decl{sum_sq_hermiteCoupling_le} & proved \\
+eqs. (109)--(112): the heat operator, dilation, Gauss--Hermite quadrature & \cref{sec:outlook-coupling} & \decl{conv_heatPoly_add_smul}, \decl{pow_smul_hermiteMode}, \decl{sum_eval_heatPoly_mul_div_sq} & proved \\
+eqs. (113)--(114): the classical matrix $A_n$ & \cref{sec:outlook-coupling} & --- & not formalized \\
+Example A.2: four modes in degree four & \cref{sec:outlook-coupling} & --- & not formalized \\
+eqs. (116)--(117): the normalized root manifold and $T_n$ & \cref{sec:outlook-convergence} & \decl{IsNormalizedRoots}, \decl{selfConvMap}, \decl{IsNormalizedRoots.selfConvMap}, \decl{selfConvMap_sortedRoots_heatPoly} & proved \\
+eqs. (118)--(119): finite free cumulants & \cref{sec:outlook-convergence} & --- & not formalized \\
+eqs. (120)--(121), Proposition B.1: the linearization & \cref{sec:outlook-convergence} & \decl{selfConvDeriv}, \decl{hasFDerivAt_selfConvMap}, \decl{selfConvDeriv_hermiteMode}, \decl{isGreatest_euclidNorm_selfConvDeriv} & proved \\
+eqs. (122)--(125), Theorem B.2: nonlinear local contraction & \cref{thm:outlook-contraction} & \decl{exists_forall_euclidNorm_selfConvMap_sub_le}, \decl{exists_forall_euclidNorm_selfConvMap_sub_le_mul}, \decl{exists_forall_euclidNorm_iterate_selfConvMap_sub_le} & proved \\
+eq. (126), Corollary B.3: the exact dyadic rate & \cref{sec:outlook-convergence} & \decl{exists_forall_euclidNorm_iterate_selfConvMap_sub_le_exp} & proved \\
+Appendix C: Propositions C.1--C.2, Example C.3 & \cref{sec:outlook-questions} & --- & not formalized \\
 \bottomrule
 \end{longtable}
-\end{center}
+\endgroup

@@ -1,0 +1,104 @@
+\subsection{The curve, and why it is proper}\label{ssec:ff-curve-proper}
+
+\begin{background}{Schemes, at the level used here}
+A \emph{scheme} is a topological space with a sheaf of rings that is locally isomorphic to the
+spectrum $\Spec A$ of a ring, the ring of functions on each affine piece being $A$
+\cite[Chapter~II]{Har77}, \cite[Chapter~3]{GW20}. Morphisms of affine schemes
+$\Spec B\to\Spec A$ are the same as ring homomorphisms $A\to B$, in the opposite direction
+(Mathlib's \lean{Spec.map}). A \emph{scheme over $k$} is a scheme $X$ with a morphism
+$X\to\Spec k$, and a \emph{$k$-point} of $X$ is a morphism $\Spec k\to X$ that is a section of it;
+for $X=\Spec A$ this is a $k$-algebra homomorphism $A\to k$. A scheme over $k$ is \emph{locally of
+finite type} if it is covered by affine pieces $\Spec A$ with $A$ a finitely generated
+$k$-algebra, and \emph{of finite type} if finitely many pieces suffice. When $X$ is locally of
+finite type over an algebraically closed $k$, the $k$-points are the same as the closed points
+(\decl{AlgebraicGeometry.pointEquivClosedPoint}), which is the Nullstellensatz of
+\cref{thm:ff-nullstellensatz} in scheme form. Nothing else about schemes is used in this section:
+the curve is one explicit scheme, $\Proj$ of the section ring, and every statement about it is
+proved either by Mathlib's general theorems about $\Proj$ or by computing with homogeneous
+primes.
+\end{background}
+
+\begin{definition}[The curve of a divisor]\label{def:ff-curve-curve}
+The \term{curve} of the divisor $A$ is the scheme $X_A=\Proj R(A)$, with its structure morphism
+$X_A\to\Spec R(A)_0\cong\Spec k$.
+\end{definition}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Proj.lean}
+noncomputable abbrev curve (A : Divisor k F) : Scheme := Proj (sectionGrading k A)
+-- ⋯
+noncomputable def curveToSpec (A : Divisor k F) : curve k A ⟶ Spec ↧k :=
+  Proj.toSpecZero (sectionGrading k A) ≫ Spec.map (sectionGradingZeroHom k A)
+\end{leanexcerpt}
+
+The structure morphism \decl{FunctionField.curveToSpec} is Mathlib's $\Proj R(A)\to\Spec R(A)_0$
+followed by the isomorphism $\Spec R(A)_0\cong\Spec k$ coming from $R(A)_0=k$
+(\cref{prop:ff-curve-section-ring}(ii), packaged as \decl{FunctionField.sectionGradingZeroEquiv}).
+The definition makes sense for every divisor, $\Proj$ being defined for every graded ring; the
+theorems about it assume $\deg A\ge2g+1$. It is an \lean{abbrev}, so that the curve is
+$\Proj R(A)$ on the nose for the purposes of Lean's unification, and morphisms built from
+Mathlib's $\Proj$ API compose with \lean{curveToSpec} without conversion. The scheme is defined
+for $k$ and $F$ in one universe, since $\Spec k$ and the curve must lie in one category of schemes;
+\cref{ch:ff-divisible} transports its final statement to arbitrary universes.
+
+In the two running examples, $X_{d[\infty]}$ is $\Proj$ of the $d$-th Veronese ring of
+$k[x_0,x_1]$ (\cref{ex:ff-curve-veronese}), which is isomorphic to $\Proj k[x_0,x_1]=\PP^1$ (passing
+to a Veronese subring does not change $\Proj$: the homogeneous localizations $R_{(f)}$ and
+$R_{(f^d)}$ agree). And $X_{3[\infty]}$ is the plane cubic
+$x_0x_2^2=x_1^3+ax_0^2x_1+bx_0^3$ (\cref{ex:ff-curve-cubic}).
+
+\begin{background}{Proper morphisms}
+Properness is the algebraic counterpart of compactness. A morphism of schemes $f\colon X\to S$ is
+\emph{proper} if it is of finite type, separated (the analogue of Hausdorff) and
+\emph{universally closed}: every base change of $f$ maps closed sets to closed sets
+\cite[Section~II.4]{Har77}, \cite[Chapter~12]{GW20}. Over $\C$, a variety is proper exactly when its
+complex points form a compact space. The two consequences used in this book are that the image
+of a closed set under a proper morphism is closed, and that proper schemes over a base have proper
+fiber products (\cref{sec:ff-curve-powers}).
+
+The \emph{valuative criterion} makes the definition concrete: $f$ (of finite type and separated)
+is proper if and only if, for every valuation ring $V$ with fraction field $K$, every $K$-point of
+$X$ lying over a $V$-point of $S$ extends to a $V$-point of $X$ \cite[Theorem~II.4.7]{Har77}. Think
+of $\Spec V$ as a small disc and $\Spec K$ as the disc with its center removed: a curve in $X$
+defined near a point but not at it can be completed at the point. The affine line fails the
+criterion, and the projective line satisfies it: over $V=k[[t]]$, the $K$-point $x=1/t$ of
+$\mathbb A^1$ has no limit in $\mathbb A^1$, while in $\PP^1$ it is $[1:1/t]=[t:1]$, which extends
+to $t=0$ as the point $[0:1]$ at infinity. Mathlib's notion is
+\decl{AlgebraicGeometry.IsProper}.
+\end{background}
+
+The classical theorem that a projective variety is proper \cite[Theorem~II.4.9]{Har77} is
+elimination theory in disguise. Mathlib proves the version that is needed here directly from the
+valuative criterion: $\Proj R\to\Spec R_0$ is proper for every graded ring $R$ that is finitely
+generated as an $R_0$-algebra (the existence half of the criterion is
+\decl{AlgebraicGeometry.Proj.valuativeCriterion_existence}). No generation in degree one is
+assumed.
+
+\begin{theorem}[The curve is proper]\label{thm:ff-proper}
+If $\deg A\ge2g+1$, the curve $X_A$ is proper over $k$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Proj.lean}
+theorem isProper_curveToSpec {A : Divisor k F} (hA : 2 * genus k F + 1 ≤ Divisor.deg A) :
+    IsProper (curveToSpec k A) := by
+\end{leanexcerpt}
+
+\begin{proof}
+By \cref{thm:ff-curve-fg}, $R(A)$ is finitely generated over $R(A)_0$, so Mathlib's instance makes
+$\Proj R(A)\to\Spec R(A)_0$ proper; composing with the isomorphism $\Spec R(A)_0\cong\Spec k$
+keeps it proper.
+\end{proof}
+
+\begin{departure}[label=dep:ff-curve-proj]{The curve as Proj of a ring of sections}
+Textbooks construct the smooth projective model of a function field either by gluing the affine
+curves $\Spec$ of the integral closures of $k[t]$ and $k[1/t]$, or as the image of an embedding
+by a very ample linear system, whose projective normality (Castelnuovo--Mattuck--Mumford) is
+proved with vector bundles and a vanishing theorem. The library does neither. Its curve is
+$\Proj\bigoplus_mL(mA)$, built from the Riemann--Roch spaces of \cref{ch:ff-rr}; it is generated in
+degrees one and two by the base-point-free pencil trick and the sharp Riemann--Roch theorem alone
+(\cref{thm:ff-curve-fg}), generation in degree one not being proved (\cref{rem:ff-curve-degree-one});
+and properness is Mathlib's theorem for $\Proj$ of a finitely generated graded ring, with no
+elimination theory and no projective space. The curve is never glued, never embedded, and never
+shown to be integral or smooth as a scheme: what the later arguments need --- its closed points,
+and affine charts that are smooth affine curves --- is proved directly
+(\cref{sec:ff-curve-points,sec:ff-curve-charts}).
+\end{departure}

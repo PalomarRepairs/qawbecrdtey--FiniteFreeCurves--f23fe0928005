@@ -1,0 +1,54 @@
+\subsection{The statement}\label{ssec:hv-trace-harder-statement}
+
+The library proves the theorem for \emph{sesquilinear} forms, so that the real symmetric chain
+and the Hermitian chain use one theorem. Let $K$ be a field and $\sigma$ a ring endomorphism of
+$K[x]$ that preserves degrees. A $\sigma$-sesquilinear form on a $K[x]$-module $M$ is a map
+$\beta\colon M\times M\to K[x]$, linear in the second argument and $\sigma$-semilinear in the
+first ($\beta(pu,v)=\sigma(p)\beta(u,v)$); in Mathlib it has the type
+\lean{M →ₛₗ[σ] M →ₗ[K[X]] K[X]}. It is \emph{symmetric} (Mathlib's \decl{LinearMap.IsSymm}) if
+$\sigma(\beta(u,v))=\beta(v,u)$. For $\sigma$ the identity this is an ordinary symmetric bilinear
+form; for $K=\C$ and $\sigma$ the conjugation of the coefficients it is a Hermitian form over
+$\C[x]$. Unimodularity is bijectivity of $u\mapsto\beta(u,\cdot)$, as before, and ``orthogonal''
+(\decl{LinearMap.IsOrthoᵢ}) means $\beta(b_i,b_j)=0$ for $i\ne j$.
+
+\begin{theorem}[Harder, Djoković; Hanselka {\cite[Theorem~1.2]{Han17}}]\label{thm:hv-harder}
+Let $K$ be a field with $2\ne0$, $\sigma$ a degree-preserving ring endomorphism of $K[x]$, and
+$\beta$ a symmetric unimodular $\sigma$-sesquilinear form on a free $K[x]$-module $M$ of finite
+rank. Then $M$ has a basis $b_1,\dots,b_r$ that is orthogonal for $\beta$ and such that every
+$\beta(b_i,b_i)$ is a unit of $K[x]$, that is, a nonzero constant.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean}
+theorem exists_basis_isOrthoᵢ_isUnit {M : Type*} [AddCommGroup M] [Module K[X] M]
+    [Module.Free K[X] M] [Module.Finite K[X] M] {B : M →ₛₗ[σ] M →ₗ[K[X]] K[X]} (hB : B.IsSymm)
+    (hu : Function.Bijective B) (hσ : ∀ p : K[X], (σ p).degree = p.degree) :
+    ∃ b : Basis (Fin (finrank K[X] M)) K[X] M, B.IsOrthoᵢ b ∧ ∀ i, IsUnit (B (b i) (b i)) :=
+-- ⋯
+theorem BilinForm.exists_basis_iIsOrtho_isUnit {M : Type*} [AddCommGroup M] [Module K[X] M]
+    [Module.Free K[X] M] [Module.Finite K[X] M] {B : BilinForm K[X] M} (hB : B.IsSymm)
+    (hu : Function.Bijective B) :
+    ∃ b : Basis (Fin (finrank K[X] M)) K[X] M,
+      LinearMap.BilinForm.iIsOrtho B b ∧ ∀ i, IsUnit (B (b i) (b i)) :=
+\end{leanexcerpt}
+
+Both statements are in the namespace \lean{LinearMap}; $K$, with \lean{[NeZero (2 : K)]}, and
+$\sigma$ are variables of the file. The second is the symmetric bilinear case, $\sigma$ the
+identity, which is what the real chain uses.
+
+\begin{example}\label{ex:hv-trace-harder-examples}
+\begin{enumerate}
+  \item Over $\R[x]$, the form with Gram matrix
+    $\bigl(\begin{smallmatrix}x&1\\1&0\end{smallmatrix}\bigr)$ in a basis $e_1,e_2$ has
+    determinant $-1$, so it is unimodular. Its basis is not orthogonal, and the diagonal entry $x$
+    is not constant. The theorem produces the basis $z=e_1+\frac12(1-x)e_2$,
+    $w=-e_1+\frac12(1+x)e_2$ (change of basis of determinant $1$), with Gram matrix
+    $\diag(1,-1)$; \cref{ex:hv-trace-harder-isotropic} below shows where it comes from. Since the
+    form is indefinite at every real point ($\det=-1<0$), no basis can make it $\diag(1,1)$.
+  \item The form $(a,b)\mapsto x\,ab$ on $\R[x]$ is not unimodular, and indeed its only
+    ``diagonal entry'' $\beta(p,p)=xp^2$ is never a nonzero constant.
+\end{enumerate}
+\end{example}
+
+The theorem, Hanselka's Theorem~1.2, is stated there without proof, with references to Djoković
+\cite{Djo76} and Scharlau \cite{Sch85}. The proof below is Djoković's reduction theory as presented
+by Knus, reorganized as a descent that is convenient to formalize.

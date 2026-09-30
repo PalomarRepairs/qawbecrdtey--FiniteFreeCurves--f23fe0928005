@@ -1,0 +1,36 @@
+% Chapter 11 overview: the matrix defect.
+
+Let $\alpha,\beta\in\R^n$ be root vectors whose output $P_\alpha\ffc P_\beta$ has simple roots,
+and let $J=D\Omega(\alpha,\beta)$ be the Jacobian of the root map (\cref{def:rootmap-jacobian}).
+For a direction $w=u\oplus v$, the vector $Jw$ is the velocity of the output roots when the inputs
+move with velocities $u$ and $v$. This chapter is about one number attached to $w$,
+\[
+  \norm w^2-\norm{Jw}^2+2n\,\mean u\,\mean v ,
+\]
+the \emph{matrix defect}, where $\mean u,\mean v$ are the means of $u$ and $v$ and all norms are
+Euclidean. Theorem~1.1 of the paper expresses it as a sum of squares: if
+$h_w=\det(xI-yA-tB)$ is a determinantal representation of the finite free curve of the direction
+$w$ (\cref{ch:curve}), then the defect is the squared Frobenius norm of the off-diagonal part of $B$
+in an eigenbasis of $A$. Two consequences follow at once. The defect is never negative, so on
+separately centered directions ($\mean u=\mean v=0$) the Jacobian is a contraction; fed with
+score vectors, this is a new proof of the finite free Stam inequality. And the defect vanishes
+exactly when the pencil can be diagonalized, that is, when the curve $C_w$ splits into $n$ lines.
+
+\Cref{sec:defect-thm} defines the defect, states Theorem~1.1 and proves it the way the library
+does: the diagonal of $B$ is computed from the velocity of eigenvalues, its Frobenius norm from the
+additivity of second moments, and the off-diagonal part is what is left. It ends with an account of
+which results rest on the real symmetric Helton--Vinnikov theorem and which only on its Hermitian
+relative. \Cref{sec:defect-example} works out the paper's Example~3.1, the case $n=2$, where
+every matrix can be written down, and proves that the defect vanishes exactly when the curve
+splits. \Cref{sec:defect-stam} derives the matrix proof of the Stam inequality, the paper's
+Corollary~3.2, including the boundary cases where an input has repeated roots.
+
+From earlier chapters we need: the finite free curve, determinantal pencils, the eigenvalue
+velocity theorem, the trace identities and the off-diagonal energy (\cref{ch:curve}); the root
+map, its Jacobian and their smoothness at a simple output (\cref{def:rootmap,def:rootmap-jacobian,thm:rootmap-smooth});
+the additivity of means and variances under $\ffc$ (\cref{thm:conv-moments}); for the last section,
+the score and the Fisher information (\cref{def:score,def:score-fisher}), score transport
+(\cref{thm:rootmap-transport}) and Fujie's theorem in the form ``a simple input gives a simple
+output'' (\cref{cor:fujie-simple}). \Cref{ch:split} characterizes the directions in which the
+defect vanishes, and \cref{ch:equality} uses the chapter's results to find the equality cases of
+Stam's inequality.

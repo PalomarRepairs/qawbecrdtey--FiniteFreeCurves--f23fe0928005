@@ -1,104 +1,62 @@
-\subsection{First-order perturbation of a simple eigenvalue}\label{ssec:pencil-perturb}
+\subsection{The polar derivative}\label{ssec:walsh-polar}
 
-The paper says: ``Work in an orthonormal eigenbasis of $A$. First-order perturbation of a simple
-eigenvalue says that the velocity of the $i$-th root of $\det(xI-A-tB)$ is $B_{ii}$.'' The
-formalization separates the two steps.
-
-\begin{lemma}\label{lem:det-linear-term}
-Let $D=\diag(d_1,\dots,d_n)$ and let $N$ be any $n\times n$ matrix. Then, as polynomials in $t$,
+\begin{definition}[Polar derivative]\label{def:walsh-polar}
+Let $n\in\N$, $w\in\C$ and $g\in\C[z]$. The \term{polar derivative} of $g$, of formal degree $n$,
+at the point $w$ is
 \[
-  \det(D+tN)=\prod_jd_j+t\sum_jN_{jj}\prod_{k\ne j}d_k+O(t^2).
+  D^n_wg=n\,g-(z-w)\,g'.
 \]
-\end{lemma}
+\end{definition}
 
-\begin{proof}
-In the Leibniz expansion $\det(D+tN)=\sum_{\sigma}\operatorname{sgn}\sigma\prod_j(D+tN)_{\sigma(j)j}$,
-a term of order $t^1$ picks the entry $tN_{\sigma(j)j}$ at exactly one position $j$ and diagonal
-entries $D_{\sigma(k)k}$ elsewhere, which forces $\sigma(k)=k$ for $k\ne j$ and hence $\sigma=\mathrm{id}$.
-\end{proof}
+\begin{leanexcerpt}{Walsh/Laguerre.lean}
+noncomputable def polar {R : Type*} [CommRing R] (n : ℕ) (w : R) (g : R[X]) : R[X] :=
+  (n : R) • g - (X - C w) * g.derivative
+\end{leanexcerpt}
 
-\begin{proposition}\label{prop:eigen-velocity}
-Let $A$ be symmetric with distinct eigenvalues $\gamma_1<\dots<\gamma_n$, let $U$ be orthogonal
-with $U^{\mathsf T}AU=\diag(\gamma)$, let $B$ be symmetric, and put $\tilde B=U^{\mathsf T}BU$.
-Then for $t$ near $0$ the ordered roots $\gamma_i(t)$ of $\det(xI-A-tB)$ are smooth and
-$\gamma_i'(0)=\tilde B_{ii}$.
-\end{proposition}
+The library defines it over any commutative ring $R$; only $R=\C$ is used. The number $n$ is a
+separate argument, not the degree of $g$: in the applications $g$ has degree \emph{at most} $n$,
+and $n$ is the number of variables of the polarization in \cref{sec:walsh-gws}.
 
-\begin{proof}
-$\det(xI-A-tB)=\det(xI-\diag(\gamma)-t\tilde B)$ since $U$ is orthogonal. Apply
-\cref{lem:det-linear-term} with $D=\gamma_iI-\diag(\gamma)$, whose $i$-th diagonal entry is $0$,
-and $N=-\tilde B$: $\partial_t\det(xI-A-tB)|_{(\gamma_i,0)}=-\tilde B_{ii}\prod_{k\ne i}(\gamma_i-\gamma_k)$.
-Also $\partial_x\det(xI-A)|_{\gamma_i}=\prod_{k\ne i}(\gamma_i-\gamma_k)\ne0$. By
-\cref{thm:roots-smooth}, $\gamma_i'(0)=-\partial_t/\partial_x=\tilde B_{ii}$.
-\end{proof}
+\paragraph{Where the polar derivative comes from.} Homogenize $g$ in degree $n$:
+$G(z,t)=t^ng(z/t)$ is a homogeneous polynomial of degree $n$ in two variables, and Euler's
+identity $z\,\partial_zG+t\,\partial_tG=n\,G$ at $t=1$ gives $\partial_tG(z,1)=n\,g(z)-z\,g'(z)$.
+Hence
+\[
+  D^n_wg(z)=\bigl(w\,\partial_zG+\partial_tG\bigr)(z,1),
+\]
+the derivative of $G$ in the direction of the point $(w,1)$. Dividing by $w$ and letting
+$w\to\infty$ gives back the ordinary derivative, $D^n_wg/w\to g'$: the ordinary derivative is
+the polar derivative at the point at infinity. (Nothing in the library uses this limit.)
 
-\begin{milestone}[label=ms:eigvelocity]{Eigenvalue velocity}{FiniteFreeCurves/Curve/Pencil.lean}
-\begin{lstlisting}
-/-- The linear term of `det (D + t N)` for diagonal `D` (`ToMathlib/`). -/
-theorem Matrix.coeff_one_det_diagonal_add_X_smul (d : n → R) (N : Matrix n n R) :
-    (det (diagonal (fun i ↦ C (d i)) + (X : R[X]) • N.map C)).coeff 1 =
-      ∑ j, N j j * ∏ k ∈ univ.erase j, d k
+\paragraph{Coefficients and degree.} Comparing coefficients of $z^k$ in $n\,g-z\,g'+w\,g'$ gives
+\begin{equation}\label{eq:walsh-coeff-polar}
+  (D^n_wg)_k=(n-k)\,g_k+w\,(k+1)\,g_{k+1},
+\end{equation}
+which is \decl{Walsh.coeff_polar}. If $g$ has degree at most $n$, the coefficient of $z^n$ is
+$0\cdot g_n+w(n+1)g_{n+1}=0$, and so are all higher ones: \emph{the polar derivative lowers the
+degree bound by one},
+\begin{leanexcerpt}{Walsh/Laguerre.lean}
+theorem natDegree_polar_le {R : Type*} [CommRing R] {n : ℕ} {g : R[X]} (hg : g.natDegree ≤ n)
+    (w : R) : (polar n w g).natDegree ≤ n - 1 := by
+\end{leanexcerpt}
+exactly as the ordinary derivative does. This is what makes the polar derivative usable in an
+induction on $n$.
 
-/-- The coefficients of `det (X I - A - t B)` are polynomial, hence analytic, in `t`
-(`ToMathlib/`). -/
-theorem Matrix.contDiff_coeff_charpoly_add_smul (A B : Matrix n n 𝕜) (m : ℕ) (k : WithTop ℕ∞) :
-    ContDiff 𝕜 k (fun t : 𝕜 ↦ (A + t • B).charpoly.coeff m)
-theorem charpoly_eq_rootPoly_of_transpose_mul (hU : Uᵀ * U = 1)
-    (hdiag : Uᵀ * A * U = diagonal γ) : A.charpoly = rootPoly γ
-theorem sortedRoots_charpoly_eq (hU : Uᵀ * U = 1) (hdiag : Uᵀ * A * U = diagonal γ)
-    (hγ : Monotone γ) : sortedRoots n A.charpoly = γ
-/-- Velocity of the `i`-th ordered eigenvalue of `A + t B` at `t = 0` is `(Uᵀ B U) i i`. -/
-theorem hasDerivAt_sortedRoots_charpoly_add_smul (hU : Uᵀ * U = 1)
-    (hdiag : Uᵀ * A * U = diagonal γ) (hγ : StrictMono γ) (i : Fin n) :
-    HasDerivAt (fun t : ℝ ↦ sortedRoots n (A + t • B).charpoly i) ((Uᵀ * B * U) i i) 0
+\begin{example}\label{ex:walsh-polar}
+Let $g=(z-1)(z-2)=z^2-3z+2$ and $n=2$. At $w=0$,
+\[
+  D^2_0g=2g-z\,g'=2z^2-6z+4-z(2z-3)=-3z+4,
+\]
+with the root $4/3$; at $w=3$,
+\[
+  D^2_3g=2g-(z-3)(2z-3)=3z-5,
+\]
+with the root $5/3$. Formula \eqref{eq:walsh-coeff-polar} gives the same coefficients: for $w=0$,
+$(D^2_0g)_0=2\cdot2=4$ and $(D^2_0g)_1=1\cdot(-3)=-3$. In both cases the root of the polar
+derivative lies between the roots of $g$. For a point mass $g=(z-a)^n$ one finds
+$D^n_wg=n(w-a)(z-a)^{n-1}$, whose only root (for $w\ne a$ and $n\ge2$) is again $a$.
+\end{example}
 
-/-- The Hermitian form, over `ℝ` or `ℂ`. The family whose roots are ordered is a
-*real* family `P`; only its complexification is a characteristic polynomial. -/
-theorem charpoly_eq_map_rootPoly_of_conjTranspose_mul (hU : Uᴴ * U = 1)
-    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) :
-    A.charpoly = (rootPoly γ).map (algebraMap ℝ 𝕜)
-theorem hasDerivAt_sortedRoots_of_map_eq_charpoly {P : ℝ → ℝ[X]}
-    (hP : ∀ t : ℝ, (P t).map (algebraMap ℝ 𝕜) = (A + t • B).charpoly) (hU : Uᴴ * U = 1)
-    (hdiag : Uᴴ * A * U = diagonal fun i ↦ (γ i : 𝕜)) (hγ : StrictMono γ) (i : Fin n) :
-    HasDerivAt (fun t : ℝ ↦ sortedRoots n (P t) i) (RCLike.re ((Uᴴ * B * U) i i)) 0
-\end{lstlisting}
-\deps{Milestones~\ms{ms:sortedroots}, \ms{ms:roots-smooth}, \ms{ms:tomathlib}.}\\
-\statusdone{all of the above, the first in
-\file{ToMathlib/LinearAlgebra/Matrix/Charpoly/Coeff.lean} with its helper
-\lean{Polynomial.coeff_one_prod_C_add_X_mul_C} (in
-\file{ToMathlib/Algebra/Polynomial/Coeff.lean}: it has no matrix in it), the second in
-\file{ToMathlib/Analysis/Matrix/Charpoly.lean}, the rest in
-\file{FiniteFreeCurves/Curve/Pencil.lean}. Neither \lean{A.IsSymm} nor \lean{B.IsSymm} of the
-planned statement is needed: \lean{A = U (diagonal γ) Uᵀ} is symmetric by itself, and \lean{B}
-enters only through the linear term of a determinant. The last two are
-\file{records/20260921_131407} (H6), which generalized the whole file from real symmetric to
-Hermitian over an \lean{RCLike} field and kept the two real statements as the case
-$\Bbbk=\mathbb R$; the velocity computation itself is unchanged, with the numerator's
-determinant read in $\Bbbk$ and its real part taken at the
-end}{records/20260917_145632}
-\end{milestone}
-
-\begin{leannote}
-The statement is made with an explicit orthogonal $U$ diagonalizing $A$ with the eigenvalues in
-increasing order, rather than with Mathlib's \lean{IsHermitian.eigenvectorBasis}. Mathlib's
-basis is a choice with no ordering guarantee, and matching it to \lean{sortedRoots} would need an
-extra permutation. In the application (Theorem~1.1) the paper itself says ``work in an orthonormal
-eigenbasis of $A$'', and any such basis, ordered increasingly, is a valid $U$. The existence of
-some $U$ is the spectral theorem; that it can be taken ordered is a permutation of columns:
-\lean{Matrix.IsSymm.exists_transpose_mul_eq_one_and_diagonal_monotone}
-(\file{ToMathlib/Analysis/Matrix/Spectrum.lean}) sorts Mathlib's eigenvalues with
-\lean{Tuple.sort} and permutes the columns of \lean{eigenvectorUnitary} accordingly, so $hU$
-and $h\mathrm{diag}$ above can be supplied for any symmetric $A$. It gives only
-\lean{Monotone}~$\gamma$; the \lean{StrictMono}~$\gamma$ of the velocity statement is the
-extra assumption that the eigenvalues are distinct, which in Theorem~1.1 comes from the
-simplicity of the output. The smoothness hypothesis
-of \cref{thm:roots-smooth} is met because the coefficients of $\det(xI-A-tB)$ are polynomial in
-$t$: \lean{Matrix.charpoly_add_smul_eq_map} (\file{ToMathlib/}) writes $(A+tB).\mathrm{charpoly}$
-as the specialisation at $t$ of the characteristic polynomial of $A+XB$ over $\R[X]$, and
-\lean{Matrix.contDiff_coeff_charpoly_add_smul} reads off that each coefficient is
-\lean{aeval t} of a fixed polynomial. Both are \file{ToMathlib/} lemmas, because neither
-mentions anything of this project. The
-linear-term lemma is needed in the diagonal form because Mathlib's
-\lean{Matrix.coeff_det_one_add_X_smul_one} (the case $D=I$, value $\tr N$) cannot be applied
-when a diagonal entry vanishes, which is exactly the situation at $x=\gamma_i$.
-\end{leannote}
+The example illustrates Laguerre's theorem. The half-plane $\{\operatorname{Re}z<1\}$ contains
+$w=0$ and no root of $g$, and the root $4/3$ of $D^2_0g$ is not in it; the half-plane
+$\{\operatorname{Re}z>2\}$ contains $w=3$ and no root of $g$, and $5/3$ is not in it.

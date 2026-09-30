@@ -1,0 +1,109 @@
+\subsection{The isotropic case, the proof, and the application}\label{ssec:hv-trace-harder-proof}
+
+An isotropic basis vector is not an obstacle for a unimodular form: it produces a vector of value
+exactly $1$, which splits off.
+
+\begin{lemma}\label{lem:hv-trace-isotropic}
+Let $2$ be invertible in the commutative ring $R$ and $\beta$ a symmetric $\sigma$-sesquilinear
+form on an $R$-module $M$.
+\begin{enumerate}
+  \item If $\beta(v,v)=0$ and $\beta(v,y)=1$, then $z=y+\frac12\bigl(1-\beta(y,y)\bigr)v$ satisfies
+    $\beta(z,z)=1$.
+  \item If $\beta(z,z)$ is a unit, then $M=Rz\oplus z^\perp$, where
+    $z^\perp=\{w:\beta(z,w)=0\}$; if moreover $\beta$ is unimodular on $M$, its restriction to
+    $z^\perp$ is unimodular.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Put $s=\frac12(1-\beta(y,y))$; since $\sigma(\beta(y,y))=\beta(y,y)$, also $\sigma(s)=s$. Then
+$\beta(z,z)=\beta(y,y)+s\beta(y,v)+\sigma(s)\beta(v,y)+\sigma(s)s\,\beta(v,v)=\beta(y,y)+2s=1$.
+(2) Every $w$ is $\beta(z,z)^{-1}\beta(z,w)\,z$ plus an element of $z^\perp$, and $Rz\cap
+z^\perp=0$. A functional on $z^\perp$ extends to $M$ by $0$ on $Rz$, is represented by some $y\in M$,
+and $y\in z^\perp$ by symmetry; and if $y\in z^\perp$ pairs to $0$ with all of $z^\perp$, it pairs
+to $0$ with $z$ as well, so $y=0$. This is the unimodularity of the restriction
+(\decl{LinearMap.exists_apply_self_eq_one_of_apply_eq_one},
+\decl{LinearMap.isCompl_span_singleton_orthogonalBilin_of_isUnit},
+\decl{LinearMap.bijective_domRestrict₁₂_orthogonalBilin_span_singleton}).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:hv-harder}]
+Induction on the rank $r$ of $M$. By \cref{thm:hv-trace-descent}, either $M$ has a basis with
+dominant diagonal --- which is orthogonal with constant diagonal by
+\cref{lem:hv-trace-dominant-unimodular}, and we are done --- or a basis vector $v$ is isotropic.
+In the second case unimodularity gives $y$ with $\beta(y,\cdot)$ equal to the coordinate
+function of $v$, so that $\beta(y,v)=1$ and, by symmetry, $\beta(v,y)=1$; and \cref{lem:hv-trace-isotropic} gives $z$ with $\beta(z,z)=1$ and $M=K[x]z\oplus
+z^\perp$, the form unimodular on $z^\perp$. As a submodule of a free module over the principal ideal
+domain $K[x]$, $z^\perp$ is free (\decl{Submodule.basisOfPid}), of rank $r-1$. By induction it has
+an orthogonal basis with unit diagonal; adding $z$ in front gives one for $M$. The only place where
+$2\ne0$ is used is the division by $2$ in \cref{lem:hv-trace-isotropic}.
+\end{proof}
+
+\begin{example}\label{ex:hv-trace-harder-isotropic}
+For the form $\bigl(\begin{smallmatrix}x&1\\1&0\end{smallmatrix}\bigr)$ in the basis $e_1,e_2$ over
+$\R[x]$, taking the vectors in this order, the descent puts $e_1$ in the prefix ($d_1=1$); $e_2$ is already reduced
+($\deg\beta(e_1,e_2)=0<1$) and isotropic. With $v=e_2$ and $y=e_1$ ($\beta(e_2,e_1)=1$),
+\[
+  z=e_1+\tfrac12(1-x)e_2,\qquad \beta(z,z)=x+2\cdot\tfrac12(1-x)=1 .
+\]
+The orthogonal complement of $z$ is spanned by $w=e_2-z=-e_1+\frac12(1+x)e_2$: indeed
+$\beta(z,w)=\beta(z,e_2)-1=0$, and $\beta(w,w)=x-(1+x)=-1$. So the form is $\diag(1,-1)$ in the basis
+$z,w$, as announced in \cref{ex:hv-trace-harder-examples}.
+\end{example}
+
+\paragraph{The application.} For the scaled trace form of \cref{lem:hv-bender}, Harder's theorem
+gives an orthogonal basis with constant diagonal; one real point of positivity makes the constants
+positive, and rescaling gives an orthonormal basis.
+
+\begin{corollary}\label{cor:hv-trace-onb}
+Let $I$ be a nonzero fractional ideal of $B$ and $c\in L$ with $cI^2=\Delta$.
+\begin{enumerate}
+  \item $I$ has an $\R[x]$-basis $b_1,\dots,b_n$ with $\beta_c(b_i,b_j)=0$ for $i\ne j$ and
+    $\beta_c(b_i,b_i)=d_i$ a nonzero real constant.
+  \item If $\beta_c(y,y)$, evaluated at some real point $a$, is $\ge0$ for every $y\in I$, then $I$
+    has an $\R[x]$-basis orthonormal for $\beta_c$.
+\end{enumerate}
+\end{corollary}
+
+\begin{leanexcerpt}{HeltonVinnikov/Harder.lean}
+theorem exists_basis_scaledTraceForm_eq_ite_C (h : spanSingleton _ c * I ^ 2 = codifferent f) :
+    ∃ (b : Basis (Fin f.natDegree) ℝ[X]
+        ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]))
+      (d : Fin f.natDegree → ℝ), (∀ i, d i ≠ 0) ∧
+        ∀ i j, scaledTraceForm h (b i) (b j) = if i = j then C (d i) else 0 := by
+-- ⋯
+theorem exists_basis_scaledTraceForm_eq_ite_one (h : spanSingleton _ c * I ^ 2 = codifferent f)
+    {a : ℝ} (hpos : ∀ x, 0 ≤ (scaledTraceForm h x x).eval a) :
+    ∃ b : Basis (Fin f.natDegree) ℝ[X]
+        ((I : Submodule (Normalization f) (CurveField f)).restrictScalars ℝ[X]),
+      ∀ i j, scaledTraceForm h (b i) (b j) = if i = j then 1 else 0 := by
+\end{leanexcerpt}
+
+\begin{proof}
+(1) The form is symmetric and unimodular (\cref{lem:hv-bender}) on the free module $I$ of rank $n$
+(\cref{prop:hv-trace-lattice}); apply \cref{thm:hv-harder} with $K=\R$ and $\sigma$ the identity.
+The units of $\R[x]$ are the nonzero constants (\decl{Polynomial.isUnit_iff}). (2) The value of the
+constant $d_i=\beta_c(b_i,b_i)$ at $a$ is $d_i$ itself, so $d_i\ge0$, hence $d_i>0$; replace $b_i$ by
+$b_i/\sqrt{d_i}$.
+\end{proof}
+
+Positivity is needed at \emph{one} real point only, because the diagonal entries are constants: a
+constant that is nonnegative somewhere is nonnegative everywhere. Hanselka has positivity at every
+real point; the library asks for the weaker hypothesis, which is what \cref{ch:hv-assembly} proves,
+at the point $a=0$.
+
+\begin{departure}[label=dep:hv-trace-harder]{A proof of Harder's theorem}
+Hanselka cites Harder's theorem without proof, to Djoković \cite{Djo76} and Scharlau \cite{Sch85};
+so does his thesis \cite[Theorem~1.24]{Han15}. The library proves it along Knus's account of
+Djoković's reduction theory \cite[Chapter~VII, \S2]{Knu91}, reorganized in four ways. (i) The
+descent grows a dominant prefix of a basis one vector at a time and terminates by well-founded
+induction on the padded diagonal degrees in the lexicographic order; the insertion of a vector is a
+reindexing along an explicit bijection rather than a permutation. (ii) Knus's reduction theorem is
+stated for anisotropic forms (no nonzero $v$ with $\beta(v,v)=0$); the library assumes nothing of
+the kind: the descent stops at the first isotropic basis vector, and the isotropic case is settled
+by \cref{lem:hv-trace-isotropic} and induction on the rank, with no Witt decomposition.
+(iii) Unimodularity is used only at the end (\cref{lem:hv-trace-dominant-unimodular}), through a
+dual vector, with no determinant computation. (iv) The theorem is stated for $\sigma$-sesquilinear
+forms with a degree-preserving $\sigma$, at the cost of one hypothesis, so that the Hermitian chain
+of \cref{ch:hv-assembly} uses the same theorem with $\sigma$ the conjugation of $\C[x]$.
+\end{departure}

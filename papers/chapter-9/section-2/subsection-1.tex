@@ -1,62 +1,181 @@
-\subsection{Theorem 5.2: strict score monotonicity}\label{ssec:contr-thm52}
+\subsection{Smoothness at simple outputs}\label{ssec:rootmap-smoothness}
 
-\begin{theorem}[Paper Theorem 5.2]\label{thm:score-mono}
-Let $f=P_{\alpha}$ be simple-rooted of degree $n\ge2$ and $q=P_{\beta}$ monic real-rooted of the same
-degree, $\gamma=\Omega(\alpha,\beta)$. For every $p>1$, $\norm{\score(\gamma)}_p\le\norm{\score(\alpha)}_p$,
-with equality if and only if $q$ is a point mass.
+We use the derivative of a map between Euclidean spaces in the form taught in a second course
+in analysis.
+
+\begin{background}{Derivatives of maps between vector spaces}
+A map $f$ from an open subset of $\R^m$ to $\R^k$ is \emph{differentiable} at $x$ if there is a
+linear map $L\colon\R^m\to\R^k$ with $f(x+h)=f(x)+Lh+o(\norm h)$ as $h\to0$. Such an $L$ is
+unique; it is the \emph{derivative} $Df(x)$ (also called the Fréchet derivative), and its
+matrix is the matrix of partial derivatives $\partial f_i/\partial x_j$. Since all norms on
+$\R^m$ are equivalent, neither the notion nor $L$ depends on the norm used. The \emph{chain rule} says $D(g\circ f)(x)=Dg(f(x))\circ Df(x)$;
+in particular, for a curve $c$ with $c(0)=x$ and velocity $c'(0)=v$, the curve $f\circ c$ has
+velocity $Df(x)v$ at $0$. A map is $C^k$ if it has $k$ continuous derivatives, and
+\emph{real-analytic} ($C^\omega$) if near every point it is given by a convergent power series;
+polynomial maps are analytic, and analytic maps are $C^k$ for every $k$. See
+\cite[Chapter~9]{Rud76} for derivatives and the implicit function theorem, and \cite{KP02} for
+the many variants of the latter.
+\end{background}
+
+The root map is defined on $\R^n\times\R^n=\R^{2n}$, and its derivative at a point is a linear
+map $\R^n\oplus\R^n\to\R^n$, an $n\times2n$ matrix. We give it a name before knowing when it
+exists.
+
+\begin{definition}[Jacobian of the root map; \paper{\S2}]\label{def:rootmap-jacobian}
+The \term{Jacobian} of the root map at $(\alpha,\beta)$ is the derivative
+\[
+  J=D\Omega(\alpha,\beta)\colon\R^n\oplus\R^n\to\R^n,\qquad
+  J(u\oplus v)=\frac{d}{dt}\Big|_{t=0}\Omega(\alpha+tu,\beta+tv),
+\]
+of the map $(\alpha',\beta')\mapsto\Omega(\alpha',\beta')$ at $(\alpha,\beta)$. Its two blocks
+$D_1\Omega(\alpha,\beta)u=J(u\oplus0)$ and $D_2\Omega(\alpha,\beta)v=J(0\oplus v)$ are the
+one-sided Jacobians; the $(i,j)$ entry of $D_1\Omega$ is $\partial\gamma_i/\partial\alpha_j$.
+When the base point matters we write $J_{\alpha,\beta}$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+noncomputable def jacobian (α β : Fin n → ℝ) :
+    ((Fin n → ℝ) × (Fin n → ℝ)) →L[ℝ] (Fin n → ℝ) :=
+  fderiv ℝ (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (α, β)
+\end{leanexcerpt}
+
+Mathlib's \lean{fderiv ℝ f x} is the derivative of \lean{f} at \lean{x} when \lean{f} is
+differentiable there, and the zero map otherwise (\cref{sec:lean-junk}). So \decl{jacobian} is
+defined at every pair, and it is the Jacobian of \cref{def:rootmap-jacobian} exactly at the
+pairs where $\Omega$ is differentiable. The theorem below says that this includes every pair
+with simple output. The library never forms the matrix of $J$: it evaluates $J$ on vectors,
+\lean{jacobian α β (u, v)} being $J(u\oplus v)$; the one-sided matrix $D_1\Omega$ is introduced
+where its entries matter (\cref{def:contraction-left}).
+
+\begin{departure}[label=dep:rootmap-fderiv]{The Jacobian is a Fréchet derivative}
+The paper's $J=D\Omega(\alpha,\beta)$ is used only where the output is simple, where it is the
+classical Jacobian matrix. In the library \decl{jacobian} is Mathlib's Fréchet derivative
+\lean{fderiv}, a total function equal to the zero map wherever $\Omega$ is not differentiable;
+the theorem \decl{hasFDerivAt_rootMap} identifies it with the true derivative under the paper's
+hypothesis, and every statement about $J$ carries that hypothesis or one implying it. ``Analytic''
+is Mathlib's smoothness class \lean{ContDiff ℝ ω}. The smooth-roots theorem behind the paper's
+sentence is proved for an arbitrary family of polynomials over a Banach space and any order
+$k\ne0$ (\cref{thm:poly-smooth-roots}), and applied here with $k=\omega$. Finally, Mathlib's
+norm on \lean{Fin n → ℝ} is the sup norm, not the Euclidean one; the derivative does not depend
+on the choice of norm, so \lean{fderiv} is the usual Jacobian, but Euclidean estimates on $J$
+are written with explicit sums of squares (\cref{ch:defect}).
+\end{departure}
+
+The smooth-roots theorem of \cref{ch:poly} is what turns the paper's two sentences into a
+proof. We recall it in the form we need (\cref{thm:poly-smooth-roots}): let $E$ be a finite
+dimensional real vector space (or any Banach space, that is, complete normed space), and let
+$y\mapsto P_y$ be a family of real polynomials, $y\in E$, such that
+\begin{enumerate}[label=(\arabic*)]
+  \item every coefficient $y\mapsto[x^m]P_y$ is $C^k$ near $y_0$, for some $k\ne0$, possibly
+    $k=\omega$;
+  \item every $P_y$ has degree exactly $n$;
+  \item $P_{y_0}$ is simple-rooted.
+\end{enumerate}
+Then $P_y$ is simple-rooted for all $y$ near $y_0$, the sorted root vector
+$y\mapsto\lambda(P_y)$ is $C^k$ at $y_0$, and its derivative is given by implicit
+differentiation: if $\gamma=\lambda(P_{y_0})$ and $y(t)$ is a curve through $y_0$ with velocity
+$\dot y$, differentiating $P_{y(t)}(\gamma_i(t))=0$ at $t=0$ gives
+\begin{equation}\label{eq:rootmap-implicit}
+  \dot\gamma_i=-\frac{\dot P(\gamma_i)}{P_{y_0}'(\gamma_i)},\qquad
+  \dot P=\frac{d}{dt}\Big|_{t=0}P_{y(t)},
+\end{equation}
+where $P_{y_0}'(\gamma_i)\ne0$ because $\gamma_i$ is a simple root.
+
+\begin{theorem}[Smoothness of the root map; \paper{\S2}]\label{thm:rootmap-smooth}
+Let $\alpha,\beta\in\R^n$ be such that $P_\alpha\ffc P_\beta$ is simple-rooted; by
+\cref{prop:rootmap-simple} this holds whenever $\alpha$ or $\beta$ is simple. Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $P_{\alpha'}\ffc P_{\beta'}$ is simple-rooted for all $(\alpha',\beta')$ in a
+    neighborhood of $(\alpha,\beta)$;
+  \item $\Omega$ is real-analytic near $(\alpha,\beta)$;
+  \item $\Omega$ is differentiable at $(\alpha,\beta)$ with derivative $J$, and for
+    $w=u\oplus v$ and $F_t=P_{\alpha+tu}\ffc P_{\beta+tv}$,
+    \[
+      (Jw)_i=-\frac{\dot F(\gamma_i)}{F_0'(\gamma_i)},\qquad
+      \dot F=\frac{d}{dt}\Big|_{t=0}F_t .
+    \]
+\end{enumerate}
 \end{theorem}
 
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem eventually_simpleRooted_conv {α β : Fin n → ℝ}
+    (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ∀ᶠ w in 𝓝 (α, β), SimpleRooted (rootPoly w.1 ⊞[n] rootPoly w.2) :=
+-- ⋯
+theorem contDiffAt_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    ContDiffAt ℝ ω (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (α, β) :=
+-- ⋯
+theorem hasFDerivAt_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    HasFDerivAt (fun w : (Fin n → ℝ) × (Fin n → ℝ) ↦ rootMap w.1 w.2) (jacobian α β) (α, β) :=
+\end{leanexcerpt}
+
+Here \texttt{∀ᶠ w in 𝓝 (α, β), …} reads ``for all $w$ in some neighborhood of
+$(\alpha,\beta)$'' (\cref{sec:lean-objects}).
+
 \begin{proof}
-If $q$ is not a point mass, one-sided score transport (Milestone~\ms{ms:transport}) gives
-$\score(\gamma)=E\,\score(\alpha)$ with $E$ from \cref{thm:onesided-positive}. The vector
-$\score(\alpha)$ is not constant (it sums to zero and is nonzero by \cref{lem:radial}). Strict
-convexity of $x\mapsto\abs x^p$, positivity of every $E_{ij}$, and the row and column sums give
-\[
-  \sum_i\Bigl|\sum_jE_{ij}\score(\alpha)_j\Bigr|^p<\sum_{i,j}E_{ij}\abs{\score(\alpha)_j}^p
-  =\sum_j\abs{\score(\alpha)_j}^p .
-\]
-If $q=(x-b)^n$, convolution translates every root by $b$, so the score is unchanged up to the
-reordering of the output and every $\ell^p$ norm of it is preserved.
+Apply the smooth-roots theorem with $E=\R^n\times\R^n$, $y=(\alpha',\beta')$,
+$P_y=P_{\alpha'}\ffc P_{\beta'}$, $y_0=(\alpha,\beta)$ and $k=\omega$. Its three hypotheses hold:
+\begin{enumerate}[label=(\arabic*)]
+  \item The coefficients of $P_\alpha$ are, up to sign, the elementary symmetric polynomials of
+    $\alpha$ (Vieta), hence polynomial functions of $\alpha$ (\decl{contDiff_coeff_rootPoly}).
+    By the coefficient formula (\cref{def:conv}) each coefficient of $P_{\alpha'}\ffc P_{\beta'}$
+    is a finite sum of constants times products of a coefficient of $P_{\alpha'}$ and one of
+    $P_{\beta'}$, so it is a polynomial function of $(\alpha',\beta')$, and in particular
+    analytic (\decl{contDiff_coeff_conv}, \decl{contDiff_coeff_rootPoly_conv}).
+  \item $P_{\alpha'}\ffc P_{\beta'}$ is monic of degree $n$ for all $\alpha',\beta'$
+    (\decl{natDegree_rootPoly_conv}).
+  \item $P_\alpha\ffc P_\beta$ is simple-rooted by hypothesis.
+\end{enumerate}
+The conclusions of the smooth-roots theorem are (i) (\decl{eventually_simpleRooted}) and (ii)
+(\decl{contDiffAt_sortedRoots}), because $\lambda(P_{\alpha'}\ffc P_{\beta'})=
+\Omega(\alpha',\beta')$ by definition. An analytic map is differentiable, and the derivative of a
+differentiable map is its \lean{fderiv}; this is (iii), whose formula is
+\eqref{eq:rootmap-implicit} for the curve $t\mapsto(\alpha+tu,\beta+tv)$ (in the library,
+\decl{hasFDerivAt_sortedRoots} states it for a general family).
 \end{proof}
 
-\begin{milestone}[label=ms:thm52]{Theorem 5.2}{FiniteFreeCurves/Contraction/Score.lean}
-\begin{lstlisting}
-/-- Strict Jensen for a positive doubly stochastic matrix and a non-constant vector. -/
-theorem sum_lt_sum_of_mem_doublyStochastic {E : Matrix ι ι ℝ}
-    (hE : E ∈ doublyStochastic ℝ ι) (hpos : ∀ i j, 0 < E i j)
-    {s : Set ℝ} {f : ℝ → ℝ} (hf : StrictConvexOn ℝ s f)
-    {x : ι → ℝ} (hx : ∀ i, x i ∈ s) (hne : ∃ i j, x i ≠ x j) :
-    ∑ i, f ((E *ᵥ x) i) < ∑ i, f (x i)
+The formula in (iii) is not needed in this chapter, where $J$ is always computed through
+curves along which $\Omega$ is known; \cref{ch:contraction} evaluates it for $D_1\Omega$. The
+chain rule for straight lines through $(\alpha,\beta)$ is used so often (in this chapter, in
+\cref{ch:defect} and in \cref{ch:split}) that the library states it once.
 
-/-- Paper Theorem 5.2, as the `p`-th powers the proof produces. -/
-theorem sum_abs_score_rootMap_rpow_lt (hα : Function.Injective α)
-    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) {p : ℝ} (hp : 1 < p) :
-    ∑ i, |score (rootMap α β) i| ^ p < ∑ i, |score α i| ^ p
-theorem sum_abs_score_rootMap_rpow_const (α : Fin n → ℝ) (b p : ℝ) :
-    ∑ i, |score (rootMap α fun _ ↦ b) i| ^ p = ∑ i, |score α i| ^ p
-theorem sum_abs_score_rootMap_rpow_eq_iff (hα : Function.Injective α) {p : ℝ} (hp : 1 < p) :
-    ∑ i, |score (rootMap α β) i| ^ p = ∑ i, |score α i| ^ p ↔ ∃ b : ℝ, β = fun _ ↦ b
+\begin{lemma}[Velocity along a line]\label{lem:rootmap-line}
+If $P_\alpha\ffc P_\beta$ is simple-rooted, then for all $u,v\in\R^n$ the curve
+$t\mapsto\Omega(\alpha+tu,\beta+tv)$ is differentiable at $t=0$ with velocity $J(u\oplus v)$.
+\end{lemma}
 
-/-- Paper Theorem 5.2 in the paper's own normalization. -/
-theorem score_rootMap_lpNorm_lt (hα : Function.Injective α)
-    (hβ : ¬ ∃ b : ℝ, β = fun _ ↦ b) {p : ℝ} (hp : 1 < p) :
-    (∑ i, |score (rootMap α β) i| ^ p) ^ (1 / p)
-      < (∑ i, |score α i| ^ p) ^ (1 / p)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:radial}, \ms{ms:transport}, \ms{ms:thm51}.}\\
-\statusdone{the last four theorems above in \file{FiniteFreeCurves/Contraction/Score.lean} (the
-first is \file{ToMathlib/Analysis/Convex/DoublyStochasticMatrix.lean}), unconditional
-(\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_020638}
-\end{milestone}
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem hasDerivAt_rootMap_line {α β : Fin n → ℝ}
+    (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (u v : Fin n → ℝ) :
+    HasDerivAt (fun t : ℝ ↦ rootMap (α + t • u) (β + t • v)) (jacobian α β (u, v)) 0 := by
+\end{leanexcerpt}
 
-Two changes to what this box first planned. The strict Jensen step is not a statement about
-$\abs x^p$ at all: it is stated for any strictly convex $f$ and any doubly stochastic $E$ with
-positive entries, and it lives in \file{ToMathlib/} because it mentions nothing of this project;
-what $\abs x^p$ contributes is only that it \emph{is} strictly convex on the whole line for
-$p>1$, which Mathlib has on $[0,\infty)$ only and which is the second new \file{ToMathlib/}
-lemma. And the point-mass case is not
-\lean{score (rootMap α (fun _ ↦ b)) = score α}, which is false as soon as $\alpha$ is not
-increasing: convolution with $(x-b)^n$ translates the roots by $b$, but the output of $\Omega$
-is \emph{sorted}, so the score comes back permuted
-(\lean{exists_perm_score_rootMap_const}). What is preserved --- and what the equality case needs
---- is every $\ell^p$ norm, which is permutation-invariant.
+\begin{proof}
+The curve $t\mapsto(\alpha+tu,\beta+tv)$ passes through $(\alpha,\beta)$ at $t=0$ with velocity
+$u\oplus v$; apply the chain rule and \cref{thm:rootmap-smooth}(iii).
+\end{proof}
+
+\begin{example}[The Jacobian in degree two]\label{ex:rootmap-jacobian-two}
+Let $n=2$ and suppose $D=\sqrt{\delta_\alpha^2+\delta_\beta^2}>0$, so that the output is simple.
+Differentiating \eqref{eq:rootmap-two}, with $\partial D/\partial\alpha_1=-\delta_\alpha/D$,
+$\partial D/\partial\alpha_2=\delta_\alpha/D$ and likewise for $\beta$, gives the matrix of $J$
+in the coordinates $(\alpha_1,\alpha_2\mid\beta_1,\beta_2)$:
+\begin{equation}\label{eq:rootmap-jacobian-two}
+  J=\frac12\begin{pmatrix}
+    1+\kappa_\alpha & 1-\kappa_\alpha & 1+\kappa_\beta & 1-\kappa_\beta\\
+    1-\kappa_\alpha & 1+\kappa_\alpha & 1-\kappa_\beta & 1+\kappa_\beta
+  \end{pmatrix},\qquad \kappa_\alpha=\frac{\delta_\alpha}D,\quad \kappa_\beta=\frac{\delta_\beta}D,\quad
+  \kappa_\alpha^2+\kappa_\beta^2=1 .
+\end{equation}
+So $(\kappa_\alpha,\kappa_\beta)$ is a point of the unit circle, determined by the direction of the vector of gaps
+$(\delta_\alpha,\delta_\beta)$. For $\alpha=(0,3)$ and $\beta=(0,4)$ we get
+$\kappa_\alpha=\tfrac35$, $\kappa_\beta=\tfrac45$ and
+\[
+  J=\frac1{10}\begin{pmatrix}8&2&9&1\\2&8&1&9\end{pmatrix}.
+\]
+At a pair with $D=0$, that is, when both inputs are constant vectors, the gap of the output is
+$\gamma_2-\gamma_1=\sqrt{\delta_\alpha^2+\delta_\beta^2}$, the Euclidean length of
+$(\delta_\alpha,\delta_\beta)$, which is not differentiable at the origin. So $\Omega$ is not
+differentiable there, and \decl{jacobian} returns the zero map: a junk value about which no
+theorem of the library says anything.
+\end{example}

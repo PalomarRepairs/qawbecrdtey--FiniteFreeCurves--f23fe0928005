@@ -1,0 +1,17 @@
+\subsection{Consumers}\label{ssec:fujie-consumers}
+
+The only file of the main library that imports \file{Fujie/Statement.lean} is
+\file{FiniteFreeCurves/Convolution/Atoms.lean} (Milestone~\ms{ms:conv-atoms}, written in
+\file{records/20260915_053916}), and it is where the first sentence of \cref{cor:fujie-simple}
+is derived: \lean{SimpleRooted.conv_of_left}, with its mirror
+\lean{SimpleRooted.conv_of_right}. The second sentence is the atom theorem itself, already in
+the main library's vocabulary, so it is not restated --- a restatement would repeat
+\lean{exists_atom_of_two_le_rootMultiplicity_conv} word for word. Modules downstream of
+\file{Convolution/Atoms.lean} see that declaration through its \lean{public import} and apply
+it directly, as they do Walsh's \lean{RealRooted.conv} through
+\file{Convolution/RealRooted.lean} (\file{records/20260915_145524}).
+
+The invariant is therefore on imports, not on names, and is checked mechanically: a grep for
+\lean{Fujie.Statement} among the modules of \file{FiniteFreeCurves/} returns
+\file{Convolution/Atoms.lean} and nothing else. The session records are expected to note any
+change to it.

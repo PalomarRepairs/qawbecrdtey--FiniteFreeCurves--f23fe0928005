@@ -8,10 +8,10 @@ public import Fujie.Pencil
 # The two descent steps
 
 Fix `q` real-rooted of degree `n` and `c`, and let `p` be real-rooted of degree `n` with
-`(Φ, Ψ)(p) = 0`, i.e. `c` a root of `p ⊞[n] q` of multiplicity `≥ 2` (`Fujie/Pencil.lean`).
-The proof of Fujie's theorem (book, chapter on Fujie's theorem, §"The descent") replaces `p`
-by a real-rooted `p'` of the same degree with *more distinct roots* and still `(Φ, Ψ)(p') = 0`,
-and transfers the conclusion back through `exists_atom_of_factor`. Two constructions:
+`(Φ, Ψ)(p) = 0`, i.e. `c` a root of `p ⊞[n] q` of multiplicity `≥ 2` (`Fujie/Pencil.lean`). The
+proof of Fujie's theorem (book, ch. 6) replaces `p` by a real-rooted `p'` of the same degree with
+*more distinct roots* and still `(Φ, Ψ)(p') = 0`, and transfers the conclusion back through
+`exists_atom_of_factor`. Two constructions:
 
 * `descent_one` (case "2b" of `Fuj26`, Appendix A): `p = (X - α) P` with `α` a repeated root
   (`P(α) = 0`) and `(Φ, Ψ)(P) = 0`. Then `p' = (X - α - t) P = p - t P` works for every `t` with

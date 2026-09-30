@@ -11,7 +11,7 @@ public import FiniteFreeCurves.Polynomial.Rolle
 /-!
 # The tangent convolution (paper Theorem 6.1, the algebraic half)
 
-Paper §6.1, book chapter 10 §1. The inputs move affinely, `p_ε = P_{α + εu}` and
+Paper §6.1 (book, ch. 15). The inputs move affinely, `p_ε = P_{α + εu}` and
 `q_ε = P_{β + εv}`, and the output `h_ε = p_ε ⊞[n] q_ε` is examined near a value `a + b` in the
 rescaled coordinate `z = (x - a - b)/ε`. With
 

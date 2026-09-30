@@ -16,7 +16,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Theorem 1.1: the matrix defect
 
-Book chapter 6, paper Section 3, equations (9), (10), (30)–(34). The theorem says that for
+Paper Section 3, equations (9), (10), (30)–(34) (book, ch. 11). The theorem says that for
 root vectors `α`, `β` whose output `P_α ⊞[n] P_β` is simple and for any velocity
 `w = u ⊕ v`, the curve polynomial `h_w` has a real symmetric determinantal representation
 `h_w = det (xI - yA - tB)`, and that for *every* such representation
@@ -29,24 +29,21 @@ exactly when `h_w` splits into `n` real lines.
 
 This is the one module of `FiniteFreeCurves/` that imports the Helton–Vinnikov subproject's
 interface statements, and it is the interface restatement the subproject rule of the project
-asks for (book §1.2.4). It imports **two** of them, and the difference between them is the
-point of the chapter's status:
+asks for. It imports **two** of them, and they are used differently:
 
-* `FiniteFree.heltonVinnikov` (`HeltonVinnikov/Statement.lean`) gives a *real symmetric* pencil
-  and rests on Hanselka's Theorem 4.1, which was the package's single `sorry` until G6 of
-  `records/20260922_013530` proved it. It is used once, in `exists_symm_pencil`, which with its
-  packaging `exists_represents_and_eigenbasis` is the paper's own eq. (9) — from
-  `records/20260921_131407` (H6) to G6 those **two** declarations were the only ones of the
-  library that reached `sorryAx`; now nothing does;
+* `FiniteFree.heltonVinnikov` (`HeltonVinnikov/Statement.lean`) gives a *real symmetric* pencil;
+  its proof goes through Hanselka's Theorem 4.1 (2-divisibility of the class group of the
+  complexified curve). It is used once, in `exists_symm_pencil`, which with its packaging
+  `exists_represents_and_eigenbasis` is the paper's own eq. (9);
 * `FiniteFree.heltonVinnikovHermitian` (`HeltonVinnikov/HermitianStatement.lean`) gives a
-  *Hermitian* pencil over `ℂ` and is **unconditional**. It is used once, in
+  *Hermitian* pencil over `ℂ`, by a shorter route that needs no Theorem 4.1. It is used once, in
   `exists_herm_pencil`, and everything the defect identity needs of a pencil — a real ordered
   spectrum, first-order perturbation of a simple eigenvalue, and a Frobenius norm invariant
   under conjugation — is available for it verbatim (`Curve/Pencil.lean`, stated over `RCLike`).
 
 So `defect_nonneg` and `defect_eq_zero_iff`, and with them Corollary 3.2 (`Curve/Stam.lean`),
-Corollary 1.3, the whole equality chapter and the four `optimalDirection` theorems of the
-geometry chapter, are unconditional; `#print axioms` confirms it.
+Corollary 1.3, the equality results of `Equality/` and the four `optimalDirection` theorems of
+`Geometry/`, go through the Hermitian pencil.
 
 The three steps of the proof are the paper's, each stated for a Hermitian pencil over `ℝ` or
 `ℂ` and specialised to the real symmetric case afterwards:
@@ -120,20 +117,18 @@ theorem sum_sq_rootMap_second_difference (α β u v : Fin n → ℝ) :
 
 /-! ### The pencil of `h_w` -/
 
-/-- Paper eq. (9), Milestone `ms:defect`: a real symmetric pencil representing `h_w` exists.
-This is the only use of the Helton–Vinnikov theorem in the whole library: `h_w` is a monic
-ternary form (`isMonicTernaryForm_curvePoly`) and is hyperbolic in the `x`-direction by Walsh's
-theorem (`realRooted_curvePoly`). It and its packaging `exists_represents_and_eigenbasis` were
-the only declarations below that reached `sorryAx`, until G6 of `records/20260922_013530`
-proved Hanselka's Theorem 4.1; the identity and the inequality go through the *Hermitian*
-pencil instead, and rested on nothing even before that. -/
+/-- Paper eq. (9): a real symmetric pencil representing `h_w` exists. This is the only use of
+the real symmetric Helton–Vinnikov theorem in the library: `h_w` is a monic ternary form
+(`isMonicTernaryForm_curvePoly`) and is hyperbolic in the `x`-direction by Walsh's theorem
+(`realRooted_curvePoly`). The identity and the inequality go through the *Hermitian* pencil
+instead (`exists_herm_pencil`). -/
 theorem exists_symm_pencil (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℝ, A.IsSymm ∧ B.IsSymm ∧ Represents A B (curvePoly α β u v) :=
   heltonVinnikov (isMonicTernaryForm_curvePoly α β u v) (realRooted_curvePoly α β u v)
 
-/-- Paper eq. (9) with a **Hermitian** pencil over `ℂ`, which is unconditional
-(`FiniteFree.heltonVinnikovHermitian`). Everything the defect identity needs of a pencil is
-available here, which is why `defect_nonneg` and `defect_eq_zero_iff` rest on nothing. -/
+/-- Paper eq. (9) with a **Hermitian** pencil over `ℂ` (`FiniteFree.heltonVinnikovHermitian`).
+Everything the defect identity needs of a pencil is available here, which is why
+`defect_nonneg` and `defect_eq_zero_iff` use this pencil and not the real symmetric one. -/
 theorem exists_herm_pencil (α β u v : Fin n → ℝ) :
     ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧
       RepresentsOver ℂ A B (curvePoly α β u v) :=
@@ -228,7 +223,7 @@ theorem sum_normSq_apply_eq_of_representsOver (hA : A.IsHermitian) (hB : B.IsHer
   rw [h1, hm1, h0] at hsd
   linarith
 
-/-- **Paper Theorem 1.1, eq. (10), Milestone `ms:defect`, for a Hermitian pencil**: the matrix
+/-- **Paper Theorem 1.1, eq. (10), for a Hermitian pencil**: the matrix
 defect identity, for every Hermitian representation `(A, B)` of `h_w` over `ℝ` or `ℂ` and every
 increasingly ordered orthonormal eigenbasis `U` of `A`. Hermitianity of `A` is not a hypothesis:
 `hU` and `hdiag` already force `A = U (diagonal γ) Uᴴ` with `γ` real. -/
@@ -263,7 +258,7 @@ end RCLike
 /-- Both hypotheses the defect identity needs beyond `hout`, for an arbitrary `h_w`: some
 Hermitian `B` in a representation of `h_w` over `ℂ` and some increasingly ordered orthonormal
 eigenbasis `U` of its partner `A`. This is what `defect_nonneg` and `defect_eq_zero_iff`
-consume, and it is unconditional. -/
+consume. -/
 theorem exists_representsOver_and_eigenbasis (α β u v : Fin n → ℝ) :
     ∃ A B U : Matrix (Fin n) (Fin n) ℂ, B.IsHermitian ∧
       RepresentsOver ℂ A B (curvePoly α β u v) ∧ Uᴴ * U = 1 ∧
@@ -273,9 +268,8 @@ theorem exists_representsOver_and_eigenbasis (α β u v : Fin n → ℝ) :
   exact ⟨A, B, U, hB, hrep, hU, hdiag⟩
 
 /-- Paper Theorem 1.1: the defect is nonnegative. On the separately centered space this is
-"`J` is a contraction" (`Curve/Stam.lean`). Unconditional since the Hermitian chain of
-`HeltonVinnikov/` closed (`records/20260921_131407`, H5–H6): the pencil it uses is Hermitian,
-not real symmetric. -/
+"`J` is a contraction" (`Curve/Stam.lean`). The pencil it uses is Hermitian, not real
+symmetric. -/
 theorem defect_nonneg (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     0 ≤ defect α β u v := by
   obtain ⟨A, B, U, hB, hrep, hU, hdiag⟩ := exists_representsOver_and_eigenbasis α β u v
@@ -287,8 +281,8 @@ theorem defect_nonneg (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
 Paper Theorem 1.1 is about real symmetric pencils, and these are its statements: the case
 `𝕜 = ℝ` of the four above, where the conjugate transpose is the transpose, `Matrix.IsHermitian`
 is `Matrix.IsSymm` and the norm of a real number is its absolute value. They are what
-`exists_symm_pencil` feeds, and the only declarations of the chapter that rest on the
-Helton–Vinnikov theorem. -/
+`exists_symm_pencil` feeds; the rest of the library uses the Hermitian statements above, which
+cover both the inequality and its equality case. -/
 
 variable {A B U : Matrix (Fin n) (Fin n) ℝ}
 
@@ -311,8 +305,9 @@ theorem exists_transpose_mul_eq_diagonal_rootMap (hA : A.IsSymm)
   obtain ⟨U, γ, hU, hdiag, hmono⟩ := hA.exists_transpose_mul_eq_one_and_diagonal_monotone
   exact ⟨U, hU, hrep.eq_rootMap_of_transpose_mul hU hdiag hmono ▸ hdiag⟩
 
-/-- The real symmetric packaging of the two, the paper's own form of eq. (9). It is one of the
-two declarations of the chapter that go through the Helton–Vinnikov theorem. -/
+/-- The real symmetric packaging of the two, the paper's own form of eq. (9). With
+`exists_symm_pencil` it is one of the two declarations of the file that go through the real
+symmetric Helton–Vinnikov theorem. -/
 theorem exists_represents_and_eigenbasis (α β u v : Fin n → ℝ) :
     ∃ A B U : Matrix (Fin n) (Fin n) ℝ, B.IsSymm ∧ Represents A B (curvePoly α β u v) ∧
       Uᵀ * U = 1 ∧ Uᵀ * A * U = diagonal (rootMap α β) := by
@@ -353,7 +348,7 @@ theorem trace_mul_self_eq_of_represents (hA : A.IsSymm) (hB : B.IsSymm)
     (isHermitian_iff_isSymm.2 hA) (isHermitian_iff_isSymm.2 hB) hrep.representsOver]
   exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by rw [Real.norm_eq_abs, sq_abs]
 
-/-- Paper Theorem 1.1, eq. (10), Milestone `ms:defect`: the matrix defect identity, for every
+/-- Paper Theorem 1.1, eq. (10): the matrix defect identity, for every
 real symmetric representation `(A, B)` of `h_w` and every increasingly ordered orthonormal
 eigenbasis `U` of `A`. Symmetry of `A` is not a hypothesis: `hU` and `hdiag` already force
 `A = U (diagonal γ) Uᵀ`. -/
@@ -387,7 +382,7 @@ section RCLike
 
 variable {𝕜 : Type*} [RCLike 𝕜] {A B U : Matrix (Fin n) (Fin n) 𝕜}
 
-/-- Paper Theorem 1.1, Milestone `ms:defect-split`, for a Hermitian pencil: the off-diagonal
+/-- Paper Theorem 1.1, equality case, for a Hermitian pencil: the off-diagonal
 energy vanishes exactly when `h_w` is a product of `n` real linear forms. -/
 theorem offDiagEnergy_eq_zero_iff_splitsIntoLines_of_representsOver
     (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (hB : B.IsHermitian)
@@ -400,7 +395,7 @@ theorem offDiagEnergy_eq_zero_iff_splitsIntoLines_of_representsOver
 
 end RCLike
 
-/-- Paper Theorem 1.1, Milestone `ms:defect-split`: the off-diagonal energy vanishes exactly
+/-- Paper Theorem 1.1, equality case: the off-diagonal energy vanishes exactly
 when `h_w` is a product of `n` real linear forms. -/
 theorem offDiagEnergy_eq_zero_iff_splitsIntoLines
     (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) (hB : B.IsSymm)
@@ -412,9 +407,9 @@ theorem offDiagEnergy_eq_zero_iff_splitsIntoLines
     (conjTranspose_mul_eq_one_of_transpose hU)
     (conjTranspose_mul_mul_eq_diagonal_of_transpose hdiag)
 
-/-- Paper Theorem 1.1, Milestone `ms:defect-split`, in the form the split classification and
-the equality chapter use: the defect vanishes exactly when `h_w` is a product of `n` real
-linear forms. No matrix occurs in the statement, and it is unconditional. -/
+/-- Paper Theorem 1.1, equality case, in the form the split classification and the equality
+results use: the defect vanishes exactly when `h_w` is a product of `n` real linear forms. No
+matrix occurs in the statement. -/
 theorem defect_eq_zero_iff (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
     defect α β u v = 0 ↔ SplitsIntoLines n (curvePoly α β u v) := by
   obtain ⟨A, B, U, hB, hrep, hU, hdiag⟩ := exists_representsOver_and_eigenbasis α β u v

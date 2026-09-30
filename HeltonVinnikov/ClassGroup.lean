@@ -8,12 +8,12 @@ public import ToMathlib.RingTheory.DedekindDomain.NarrowClassGroup
 /-!
 # Squares in the narrow class group, for the curve of a real rooted family
 
-The book's Milestone `ms:hv-classgroup`: Hanselka's Corollary 4.2 (arXiv:1610.06634) in the
-setting of his §5. For `f ∈ ℝ[x][t]` monic, irreducible over `K = ℝ(x)` and real rooted, with
-`L = K[t]/(f)`, `B` the integral closure of `ℝ[x]` in `L` and `Δ` the codifferent of `B | ℝ[x]`,
-the conclusion is that `Δ = c I²` for a sum of squares `c ∈ L` and a fractional ideal `I` of `B`
-(`exists_spanSingleton_mul_sq_eq_codifferent`) — the input of Milestone `ms:hv-harder`, which
-orthonormalizes the scaled trace form on `I`.
+Hanselka's Corollary 4.2 (arXiv:1610.06634) in the setting of his §5 (book, ch. 21). For
+`f ∈ ℝ[x][t]` monic, irreducible over `K = ℝ(x)` and real rooted, with `L = K[t]/(f)`, `B` the
+integral closure of `ℝ[x]` in `L` and `Δ` the codifferent of `B | ℝ[x]`, the conclusion is that
+`Δ = c I²` for a sum of squares `c ∈ L` and a fractional ideal `I` of `B`
+(`exists_spanSingleton_mul_sq_eq_codifferent`) — the input of Harder–Djoković
+(`HeltonVinnikov/Harder.lean`), which orthonormalizes the scaled trace form on `I`.
 
 Hanselka deduces this from the 2-divisibility of the class group of the complexified curve (his
 Theorem 4.1), which is the surjectivity of multiplication by `2` on a Jacobian and which Mathlib
@@ -22,17 +22,17 @@ cannot support. It is therefore a **hypothesis** here, `hdiv`, about the concret
 (`HeltonVinnikov.classGroupDivisible`), from the divisibility of the Jacobian built in
 `ToMathlib/NumberTheory/FunctionField/`; everything else is proved here:
 
-* `not_isSquare_neg_one`: `L` is formally real. It embeds into `ℝ⸨x⸩` — `f` splits there by
-  Milestone `ms:hv-laurentsplit` — and `ℝ⸨x⸩` is an ordered field for the lexicographic order.
+* `not_isSquare_neg_one`: `L` is formally real. It embeds into `ℝ⸨x⸩` — `f` splits there
+  (`RealRootedFamily.splits_map`) — and `ℝ⸨x⸩` is an ordered field for the lexicographic order.
   Hence `irreducible_X_sq_add_one`, so that `ComplexCurveField f = L(i)` is a field, and
   `ComplexNormalization f = B[i]` is a Dedekind domain, finite over `B`.
 * `exists_algebraMap_X_sub_C_mem`: a prime of `B` whose residue field has no square root of `-1`
   lies over a *real point* `x - a` of the line. Over an irreducible quadratic the residue field
   contains `ℂ`; the general fact behind this is `Real.exists_algebraMap_eq_of_isAlgebraic` in
   `ToMathlib/`.
-* `count_codifferent_eq_zero`: at such a prime `Δ` has order `0`, by Milestone
-  `ms:hv-unramified` and Dedekind's different theorem (Mathlib's `not_dvd_differentIdeal_iff`,
-  Hanselka's Lemma 2.3).
+* `count_codifferent_eq_zero`: at such a prime `Δ` has order `0`, because `B | ℝ[x]` is unramified
+  over the real points (`HeltonVinnikov/Unramified.lean`), and by Dedekind's different theorem
+  (Mathlib's `not_dvd_differentIdeal_iff`, Hanselka's Lemma 2.3).
 
 Corollary 4.2 itself is a statement about Mathlib's objects and lives in `ToMathlib/`
 (`FractionalIdeal.isNarrowSquare_of_forall_even`), with `FractionalIdeal.IsNarrowSquare` for
@@ -59,7 +59,7 @@ theorem natDegree_ne_zero : f.natDegree ≠ 0 := fun h ↦
   (Module.finrank_pos (R := RatFunc ℝ) (M := CurveField f)).ne' (h ▸ finrank_curveField f)
 
 /-- The function field of a monic real rooted family is formally real: `-1` is not a square in
-`L = ℝ(x)[t]/(f)`. Indeed `f` splits over `ℝ⸨x⸩` (Milestone `ms:hv-laurentsplit`), so `L`
+`L = ℝ(x)[t]/(f)`. Indeed `f` splits over `ℝ⸨x⸩` (`RealRootedFamily.splits_map`), so `L`
 embeds into `ℝ⸨x⸩`, which is an ordered field for the lexicographic order. -/
 theorem not_isSquare_neg_one (hf : f.Monic) (hr : RealRootedFamily f) :
     ¬ IsSquare (-1 : CurveField f) := by
@@ -98,8 +98,8 @@ theorem irreducible_X_sq_add_one (hf : f.Monic) (hr : RealRootedFamily f) :
 attribute [local instance] Ideal.Quotient.field
 
 /-- The codifferent has order `0` at every prime of `B` over a real point of the line: there
-`B | ℝ[x]` is unramified (Milestone `ms:hv-unramified`), so the prime does not divide the
-different, which is Hanselka's Lemma 2.3, Mathlib's `not_dvd_differentIdeal_iff`. -/
+`B | ℝ[x]` is unramified (`RealRootedFamily.not_dvd_differentIdeal`), so the prime does not divide
+the different, which is Hanselka's Lemma 2.3, Mathlib's `not_dvd_differentIdeal_iff`. -/
 theorem count_codifferent_eq_zero (hf : f.Monic) (hr : RealRootedFamily f) (a : ℝ)
     {v : HeightOneSpectrum (Normalization f)}
     (ha : algebraMap ℝ[X] (Normalization f) (X - C a) ∈ v.asIdeal) :
@@ -192,14 +192,15 @@ set_option synthInstance.maxHeartbeats 1000000 in
 -- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- **Hanselka's Corollary 4.2** in the setting of his §5: for a monic real rooted family `f`,
 irreducible over `ℝ(x)`, the codifferent `Δ = Δ(B|ℝ[x])` is `c I²` with `c ∈ L` a sum of squares
-and `I` a nonzero fractional ideal of `B` — the hypothesis of Milestone `ms:hv-harder`.
+and `I` a nonzero fractional ideal of `B` — the hypothesis of Harder–Djoković
+(`HeltonVinnikov/Harder.lean`).
 
 The class-group hypothesis `hdiv` is Hanselka's Theorem 4.1 for the complexified curve: the
 2-divisibility of `Cl(B[i])`, i.e. of the Jacobian, which Mathlib cannot supply and which
 `HeltonVinnikov.classGroupDivisible` (`HeltonVinnikov/Hanselka.lean`) proves. Everything else is
 proved here: the primes of `B` at which `Δ` could have odd order are the ones whose residue
-field has no square root of `-1`, and those lie over real points of the line, where
-Milestone `ms:hv-unramified` says that `B | ℝ[x]` is unramified, so that `Δ` has order `0`. -/
+field has no square root of `-1`, and those lie over real points of the line, where `B | ℝ[x]` is
+unramified (`RealRootedFamily.not_dvd_differentIdeal`), so that `Δ` has order `0`. -/
 theorem exists_spanSingleton_mul_sq_eq_codifferent (hf : f.Monic) (hr : RealRootedFamily f)
     (hdiv : ∀ C : ClassGroup (ComplexNormalization f), ∃ D, D ^ 2 = C) :
     ∃ (c : CurveField f) (I : FractionalIdeal (Normalization f)⁰ (CurveField f)),

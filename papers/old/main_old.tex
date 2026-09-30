@@ -1,0 +1,98 @@
+% When Finite Free Curves Split: a formalization plan and companion -- the previous edition of
+% the book, kept as it was when the new book (../main.tex) replaced it.
+% Build:  make old   (from papers/; equivalently latexmk -pdf -lualatex main_old.tex in papers/old/)
+\documentclass[11pt,a4paper,openany]{book}
+\input{preamble}
+
+\title{\textbf{When Finite Free Curves Split}\\[0.6em]
+  \Large A Lean~4 formalization plan and companion}
+\author{The \texttt{FiniteFreeCurves} project\\[0.3em]
+  \normalsize based on the paper of Baran Hashemi and Jihoon Hyun \cite{HH26}}
+\date{Draft of \today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\input{chapter-1/section-0}
+\tableofcontents
+
+\mainmatter
+\part{Orientation}
+\chapter{Introduction}\label{ch:intro}
+\input{chapter-1/section-1}
+\input{chapter-1/section-2}
+\input{chapter-1/section-3}
+\input{chapter-1/section-4}
+
+\part{Foundations: the finite free preliminaries (paper Section~2)}
+\chapter{Real-rooted polynomials and root vectors}\label{ch:poly}
+\input{chapter-2/section-1}
+\input{chapter-2/section-2}
+\input{chapter-2/section-3}
+\chapter{Finite free additive convolution}\label{ch:conv}
+\input{chapter-3/section-1}
+\input{chapter-3/section-2}
+\input{chapter-3/section-3}
+\input{chapter-3/section-4}
+\chapter{Score, information, entropy, and Hermite polynomials}\label{ch:score}
+\input{chapter-4/section-1}
+\input{chapter-4/section-2}
+\input{chapter-4/section-3}
+\input{chapter-4/section-4}
+
+\part{The curve, the defect, and the split locus (paper Section~3)}
+\chapter{Finite free curves and determinantal pencils}\label{ch:curve}
+\input{chapter-5/section-1}
+\input{chapter-5/section-2}
+\chapter{The matrix defect}\label{ch:defect}
+\input{chapter-6/section-1}
+\input{chapter-6/section-2}
+\chapter{The split classification}\label{ch:split}
+\input{chapter-7/section-1}
+\input{chapter-7/section-2}
+\input{chapter-7/section-3}
+
+\part{Equality in the information inequalities (paper Section~4)}
+\chapter{Hermite equality}\label{ch:equality}
+\input{chapter-8/section-1}
+\input{chapter-8/section-2}
+
+\part{Beyond equality (paper Sections~5--7)}
+\chapter{Strict contraction under convolution}\label{ch:contraction}
+\input{chapter-9/section-1}
+\input{chapter-9/section-2}
+\chapter{The convolution seen at a collision}\label{ch:collision}
+\input{chapter-10/section-1}
+\input{chapter-10/section-2}
+\chapter{The real geometry of finite free curves}\label{ch:geometry}
+\input{chapter-11/section-1}
+\input{chapter-11/section-2}
+\input{chapter-11/section-3}
+
+\part{The three subprojects}
+\chapter{Walsh's theorem}\label{ch:walsh}
+\input{chapter-12/section-1}
+\input{chapter-12/section-2}
+\input{chapter-12/section-3}
+\chapter{Fujie's atom theorem}\label{ch:fujie}
+\input{chapter-13/section-1}
+\input{chapter-13/section-2}
+\input{chapter-13/section-3}
+\chapter{The Helton--Vinnikov theorem}\label{ch:hv}
+\input{chapter-14/section-1}
+\input{chapter-14/section-2}
+\input{chapter-14/section-3}
+
+\part{Outlook}
+\chapter{Open questions and the appendices of the paper}\label{ch:outlook}
+\input{chapter-15/section-1}
+\input{chapter-15/section-2}
+
+\appendix
+\chapter{Correspondence tables}\label{ch:tables}
+\input{chapter-A/section-1}
+\input{chapter-A/section-2}
+
+\backmatter
+\printbibliography
+\end{document}

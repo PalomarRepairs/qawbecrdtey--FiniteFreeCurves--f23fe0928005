@@ -13,7 +13,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Corollary 3.2: a matrix proof of the finite free Stam inequality
 
-Book chapter 6 §2, paper Corollary 3.2. The matrix defect identity of `Curve/Defect.lean` is an
+Paper Corollary 3.2 (book, ch. 11). The matrix defect identity of `Curve/Defect.lean` is an
 *equality* whose right-hand side is a sum of squares, so as soon as the correction `2n ū v̄`
 vanishes it says that the Jacobian of the root map is a contraction (`sum_sq_jacobian_le`). Fed
 with score vectors, which have coordinate sum `0`, and combined with score transport
@@ -27,13 +27,9 @@ simple root vectors and passing to the limit. Here no limit is needed: the one-s
 `invFisher_le_invFisher_rootMap` is the same contraction argument with the second velocity set
 to `0`.
 
-**Everything in this file is unconditional.** The contraction goes through `defect_nonneg`,
-which used to need the *real symmetric* pencil of the Helton–Vinnikov theorem to exist, at a
-time when that theorem was still the package's assumption;
-since `records/20260921_131407` (H6) it goes through the **Hermitian** pencil, which is proved
-(`FiniteFree.heltonVinnikovHermitian`), so `#print axioms` reports no `sorryAx` for
-`sum_sq_jacobian_le`, `weighted_score_contraction`, `invFisher_le_invFisher_rootMap` or `stam`,
-nor for the two arithmetic lemmas `inv_add_inv_le_iff` and `inv_add_inv_eq_iff`.
+The contraction goes through `defect_nonneg`, which uses the **Hermitian** pencil
+(`FiniteFree.heltonVinnikovHermitian`), not the real symmetric one of the Helton–Vinnikov
+theorem.
 
 Two shapes are weaker than the paper's. The contraction is stated with `∑ᵢ uᵢ = 0` rather than
 with `w = u ⊕ v ∈ 𝒱` (paper eq. (24), `separatelyCentered`): the second half `∑ᵢ vᵢ = 0` of
@@ -145,9 +141,9 @@ theorem invFisher_le_invFisher_rootMap (hα : Function.Injective α) (β : Fin n
   rw [invFisher_of_injective_eq_mul_inv hα, invFisher_of_injective_eq_mul_inv hγ]
   exact mul_le_mul_of_nonneg_left (inv_anti₀ (sum_sq_score_pos hγ hn2) h) (by positivity)
 
-/-- Paper Corollary 3.2 (3), paper eq. (3), Milestone `ms:stam`: the finite free Stam
-inequality, for all monic real-rooted inputs of degree `n`, with the reciprocal Fisher
-information defined to be `0` at repeated-root polynomials. -/
+/-- Paper Corollary 3.2 (3), paper eq. (3): the finite free Stam inequality, for all monic
+real-rooted inputs of degree `n`, with the reciprocal Fisher information defined to be `0` at
+repeated-root polynomials. -/
 theorem stam (α β : Fin n → ℝ) : invFisher α + invFisher β ≤ invFisher (rootMap α β) := by
   rcases le_or_gt n 1 with hn | hn
   · simp [invFisher_of_le_one hn]

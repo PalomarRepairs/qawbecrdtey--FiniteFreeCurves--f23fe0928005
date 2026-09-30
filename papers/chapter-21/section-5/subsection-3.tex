@@ -1,0 +1,114 @@
+\subsection{Positivity and the Hermitian assembly}\label{ssec:hv-assembly-herm-main}
+
+The positivity step would seem to require a Hermitian version of Sylvester's theorem. It does not:
+the Hermitian form on the diagonal is a sum of two real trace forms.
+
+\begin{proposition}\label{prop:hv-assembly-herm-sum}
+Let $y\in I$ and write $y=y_1+iy_2$ with $y_1,y_2\in L$. Then $h(y,y)$ is a real polynomial
+$p\in\R[x]$, and in $\R(x)$
+\[
+  p=\Tr_{L/\R(x)}(y_1^2)+\Tr_{L/\R(x)}(y_2^2).
+\]
+\end{proposition}
+\begin{proof}
+The value $h(y,y)$ is fixed by the conjugation of $\C[x]$, since the form is Hermitian, so it has
+real coefficients (\decl{exists_algebraMap_eq_hermTraceForm_self}). Now
+$y^*y=(y_1-iy_2)(y_1+iy_2)=y_1^2+y_2^2$ lies in $L$. Apply $\Tr_{\C(x)/\R(x)}$ to the equation
+$p=\Tr_{L(i)/\C(x)}(y^*y)$. On the left it doubles $p$, because $p$ is real and
+$[\C(x):\R(x)]=2$. On the right, transitivity of the trace along
+$\R(x)\subseteq\C(x)\subseteq L(i)$ and then along $\R(x)\subseteq L\subseteq L(i)$ gives
+$\Tr_{L/\R(x)}\bigl(\Tr_{L(i)/L}(y_1^2+y_2^2)\bigr)=2\Tr_{L/\R(x)}(y_1^2+y_2^2)$, because
+$y_1^2+y_2^2\in L$ and $[L(i):L]=2$. The two factors $2$ cancel (\decl{exists_algebraMap_eq_trace_add_trace}).
+\end{proof}
+
+Each of the two real traces is nonnegative over $\R((x))$ (\eqref{eq:hv-laurent-L-pos}), so $p$ is,
+and its value at $0$ is nonnegative as in \cref{prop:hv-assembly-positivity}:
+\begin{leanexcerpt}{HeltonVinnikov/HermitianMain.lean}
+theorem nonneg_eval_hermTraceForm (hf : f.Monic) (hr : RealRootedFamily f)
+    {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
+    (h : conjIdeal f I * I = complexCodifferent f) (x : complexLattice I) :
+    0 ≤ ((hermTraceForm h x x).eval ((0 : ℝ) : ℂ)).re := by
+\end{leanexcerpt}
+No base change of the trace along $L\subseteq L(i)$ has to be proved; only the two towers are
+compared.
+
+\paragraph{The matrix.} By \cref{ssec:hv-assembly-herm-form} the lattice $I$ now has a
+$\C[x]$-basis $b_1,\dots,b_n$ orthonormal for $h$. Multiplication by $\bar t$ is a
+$\C[x]$-linear endomorphism of $I$; its matrix $M$ has entries $M_{jk}=h(b_j,\bar tb_k)$, because
+in an orthonormal basis the coordinates of a vector are its values against the basis
+(\decl{LinearMap.repr_eq_apply}). Since multiplication by $\bar t$ is self-adjoint and $h$ is
+Hermitian, $\overline{M_{kj}}=M_{jk}$: the matrix is Hermitian. Its characteristic polynomial is
+$f$: a $\C[x]$-basis of $I$ is a $\C(x)$-basis of $L(i)$, and over $\C(x)$ the element $\bar t$
+generates $L(i)$, because $L=\R(x)(\bar t)$, $i\in\C(x)$ and $L(i)=L+Li$
+(\decl{adjoin_complexRoot_eq_top}); so its minimal polynomial over $\C(x)$ has degree
+$[L(i):\C(x)]=\deg_tf$ and is $f$ itself (\decl{minpoly_complexRoot}). This is
+\decl{exists_transpose_map_charpoly_eq_of_basis}.
+
+Mathlib has no conjugation structure (\lean{Star}) on polynomial rings, so ``Hermitian'' is written
+out: $M$ is Hermitian when its transpose, with the coefficientwise conjugation
+\decl{Polynomial.complexConjEnd} applied to every entry, is $M$. This is the definition of
+Mathlib's \lean{Matrix.IsHermitian} with the star replaced by that conjugation.
+
+\begin{theorem}[Hanselka's theorem, Hermitian form]\label{thm:hv-hermitian}
+Every monic real-rooted family $f\in\R[x][t]$ of degree $n$ in $t$ is the characteristic polynomial
+of a Hermitian $n\times n$ matrix over $\C[x]$.
+\end{theorem}
+\begin{leanexcerpt}{HeltonVinnikov/HermitianMain.lean}
+theorem hanselka_hermitian {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n)
+    (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℂ[X], Mᵀ.map Polynomial.complexConjEnd = M ∧
+      M.charpoly = f.map (algebraMap ℝ[X] ℂ[X]) := by
+\end{leanexcerpt}
+\begin{proof}
+The reduction to irreducible factors is the same as in the real case: the library proves it once,
+for any property of monic real-rooted families that holds for $1$, is compatible with products
+and holds for the irreducible ones (\decl{reduction_to_irreducible}, \cref{thm:hv-irreducible}),
+and block sums of Hermitian matrices are Hermitian. For irreducible $f$
+(\decl{hanselka_hermitian_irreducible}): $X^2+1$ is irreducible over $L$
+(\cref{prop:hv-assembly-formally-real}); $\Delta\cdot B[i]=I^*I$
+(\cref{cor:hv-assembly-herm-codifferent}); $h$ is nonnegative at $0$
+(\decl{nonneg_eval_hermTraceForm}), so $I$ has an orthonormal basis
+(\decl{exists_basis_hermTraceForm_eq_ite_one}); and the matrix of $\bar t$ in it is the required
+one.
+\end{proof}
+
+No class group appears in this proof, and nothing from the theory of function fields of
+\cref{ch:ff-rr,ch:ff-curve,ch:ff-divisible}: the import closure of \decl{hanselka_hermitian}
+contains no module of \file{ToMathlib/NumberTheory/FunctionField/} and none of the dimension
+theory in \file{ToMathlib/RingTheory/KrullDimension/}. From it the
+Hermitian Helton--Vinnikov theorem (\cref{thm:hv-herm}) follows exactly as the real one follows from
+Hanselka's theorem: the degree argument, now with $\sum_{j,k}M_{jk}\overline{M_{jk}}$ in place of
+$\sum M_{jk}^2$ (\decl{natDegree_le_one_of_transpose_map}), makes the entries linear, and
+rehomogenizing gives a pencil of Hermitian matrices over $\C$. The degree identity is proved by
+evaluating at \emph{real} points only, since at a nonreal point $z$ the matrix $M(z)$ is not
+Hermitian.
+
+\begin{example}\label{ex:hv-assembly-hermitian}
+For $f=t^2-x^2-1$ we have $B[i]=\C[u,u^{-1}]$, and the conjugation fixes $u$ and sends $i$ to $-i$.
+The codifferent is $\tilde\Delta=\bigl((u+i)(u-i)\bigr)^{-1}$; its two primes $(u\pm i)$ lie over
+the nonreal point $x^2+1=0$ and are exchanged by the conjugation, and no fixed prime occurs. So
+\cref{thm:hv-assembly-herm-square} puts the whole exponent on one of the two:
+\[
+  I=(u+i)^{-1}B[i],\qquad I^*I=(u-i)^{-1}(u+i)^{-1}B[i]=\tilde\Delta .
+\]
+In the $\C[x]$-basis $e_1=(u+i)^{-1}$, $e_2=(u+i)^{-1}u$ of $I$, the Hermitian form is
+$h(e_j,e_k)=\Tr\bigl(c\,b_jb_k\bigr)$ with $b_1=1$, $b_2=u$ and $c=1/(u^2+1)$ as in the real
+chain, because $\overline{(u+i)^{-1}}(u+i)^{-1}=c$ and $u$ is real. So $e_1,e_2$ is orthonormal,
+$\bar te_1=xe_1+e_2$, $\bar te_2=e_1-xe_2$, and the Hermitian chain returns the same matrix
+$M=\bigl(\begin{smallmatrix}x&1\\1&-x\end{smallmatrix}\bigr)$, real symmetric in this case.
+\end{example}
+
+\begin{departure}[label=dep:hv-assembly-herm-route]{The Hermitian chain as formalized}
+Hanselka's \S7 and his thesis describe the Hermitian route on $\tilde B=B\otimes_{\R}\C$ with its
+codifferent over $\C[x]$ computed by the conorm \cite[Lemma~2.7]{Han15}, Djokovi\'c's Hermitian
+diagonalization cited from \cite{Djo76}, and positivity from a Hermitian analogue of the real
+argument. The library: (1) defines $B[i]$ as the integral closure of $B$ in $L(i)$ and
+$\tilde\Delta$ as $\Delta\cdot B[i]$, and identifies it with the codifferent over $\C[x]$ by
+transitivity of the codifferent along two towers (\cref{prop:hv-assembly-complex-codifferent}),
+which avoids the separability hypotheses the corresponding statement about differents would need;
+(2) uses the same sesquilinear Harder--Djokovi\'c theorem as the real chain, with $\sigma$ the
+conjugation; (3) proves positivity from the real trace form (\cref{prop:hv-assembly-herm-sum}),
+with no Hermitian Sylvester theorem; (4) writes ``Hermitian'' as $M^{\mathsf T}$ with conjugated
+entries equal to $M$, for lack of a star structure on $\C[x]$; and (5) in the degree argument
+evaluates only at real points.
+\end{departure}

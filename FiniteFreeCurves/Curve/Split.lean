@@ -8,7 +8,7 @@ public import FiniteFreeCurves.Score.RootMap
 /-!
 # Theorem 1.2: the classification of split finite free curves
 
-Book chapter 7 §2, paper Theorem 1.2 and equations (11), (12), (46). For simple inputs
+Paper Theorem 1.2 and equations (11), (12), (46) (book, ch. 12). For simple inputs
 `α`, `β` the curve `h_{u ⊕ v}` splits into `n` real lines exactly when
 
   `u = a 1 + c α°`,   `v = b 1 + c β°`   (paper eq. (11)),
@@ -18,12 +18,11 @@ common rate. The three generators `1 ⊕ 0`, `0 ⊕ 1` and `α° ⊕ β°` span 
 `splitLocus α β` (paper eq. (12)), whose dimension is three in every degree `n ≥ 2`, however
 large — for `n ≤ 1` the third generator is `0` and the span is smaller.
 
-**No Helton–Vinnikov theorem is used here** (book §7.2.2). The paper's proof invokes
-Theorem 1.1 in one sentence, to rule out the case where all output lines are parallel;
-`variance_velocity_add` (`Curve/Rigidity.lean`) rules it out by variance additivity instead,
-and in doing so hands over the two translation speeds directly. So this chapter hangs below
-the "curves" node of the dependency graph next to the defect chapter, not below it, and
-`#print axioms` on every declaration of this file reports no `sorryAx`.
+**No Helton–Vinnikov theorem is used here.** The paper's proof invokes Theorem 1.1 in one
+sentence, to rule out the case where all output lines are parallel; `variance_velocity_add`
+(`Curve/Rigidity.lean`) rules it out by variance additivity instead, and in doing so hands over
+the two translation speeds directly. So this file does not import `Curve/Defect.lean`: the split
+classification sits next to the matrix defect, not below it.
 
 **No reduction to the separately centered space is used either**, so the paper's shear
 eq. (42) does not appear. The paper first replaces `w` by `w° = u° ⊕ v°` and classifies inside
@@ -69,9 +68,9 @@ theorem mem_splitLocus_iff (u v : Fin n → ℝ) :
 
 /-! ### The explicit factorization -/
 
-/-- Paper eq. (46), Milestone `ms:split`: the curve of a split velocity, computed. Translating
-each input at its own speed `a`, `b` and dilating both centered inputs at the common rate `c`
-moves the output roots along the lines `x = yγᵢ + t(a + b + cγ°ᵢ)`, where `γ = Ω(α, β)`.
+/-- Paper eq. (46): the curve of a split velocity, computed. Translating each input at its own speed
+`a`, `b` and dilating both centered inputs at the common rate `c` moves the output roots along the
+lines `x = yγᵢ + t(a + b + cγ°ᵢ)`, where `γ = Ω(α, β)`.
 
 No hypothesis on `α` or `β`: this is translation covariance
 (`taylor_conv_taylor`) and dilation covariance (`rootPoly_smul_conv`) of `⊞[n]`, together with
@@ -111,9 +110,9 @@ theorem splitsIntoLines_curvePoly_of_mem_splitLocus {u v : Fin n → ℝ}
 
 /-! ### The classification -/
 
-/-- Paper Theorem 1.2, Milestone `ms:split`: the classification of split finite free curves.
-For simple inputs, the curve splits into `n` real lines exactly when the velocity is an
-independent translation of each input plus a common dilation of both.
+/-- Paper Theorem 1.2: the classification of split finite free curves. For simple inputs, the curve
+splits into `n` real lines exactly when the velocity is an independent translation of each input
+plus a common dilation of both.
 
 No hypothesis on `n`: in degree `n ≤ 1` every curve splits and every velocity has the stated
 form, with `c = 0`. -/
@@ -157,18 +156,18 @@ theorem splitsIntoLines_curvePoly_iff (hα : Function.Injective α) (hβ : Funct
       linarith
     exact ⟨_, _, _, key α u K hK, key β v L hL⟩
 
-/-- Paper Theorem 1.2 with the split locus, Milestone `ms:splitlocus`: the set of velocities
-whose curve splits is exactly `L_{α,β}`. -/
+/-- Paper Theorem 1.2 with the split locus: the set of velocities whose curve splits is exactly
+`L_{α,β}`. -/
 theorem splitsIntoLines_curvePoly_iff_mem_splitLocus (hα : Function.Injective α)
     (hβ : Function.Injective β) (u v : Fin n → ℝ) :
     SplitsIntoLines n (curvePoly α β u v) ↔ (u, v) ∈ splitLocus α β :=
   (splitsIntoLines_curvePoly_iff hα hβ u v).trans (mem_splitLocus_iff u v).symm
 
-/-- Milestone `ms:splitlocus`: the split locus is three-dimensional in every degree `n ≥ 2`,
-however large. Its three generators are independent because a simple root vector of length at
-least two has a nonzero centering — and one of the two suffices, so no hypothesis on `β` is
-needed here, although the classification that makes this *the split locus* needs `β` simple
-too. The bound `2 ≤ n` cannot be dropped: for `n = 1` the third generator is `0`. -/
+/-- The split locus is three-dimensional in every degree `n ≥ 2`, however large. Its three
+generators are independent because a simple root vector of length at least two has a nonzero
+centering — and one of the two suffices, so no hypothesis on `β` is needed here, although the
+classification that makes this *the split locus* needs `β` simple too. The bound `2 ≤ n` cannot be
+dropped: for `n = 1` the third generator is `0`. -/
 theorem finrank_splitLocus (hn : 2 ≤ n) (hα : Function.Injective α) (β : Fin n → ℝ) :
     Module.finrank ℝ (splitLocus α β) = 3 := by
   have hli : LinearIndependent ℝ ![((1 : Fin n → ℝ), (0 : Fin n → ℝ)), (0, 1),

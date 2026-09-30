@@ -1,49 +1,88 @@
-\subsection{Lemma 6.2: simplicity of the tangent configuration}\label{ssec:tangent-simple}
+\subsection{Splitting into lines}\label{ssec:curve-lines}
 
-\begin{lemma}[Paper Lemma 6.2]\label{lem:tangent-simple}
-If $h_{\varepsilon}$ is simple-rooted for some $\varepsilon$, then $Q$ is simple-rooted.
-\end{lemma}
+The simplest curves are unions of lines. A ternary form $h$ of degree $n$ \term{splits into real
+lines} if it is a product of $n$ real linear forms $a_ix+b_iy+c_it$. When $h(1,0,0)=1$, the
+product of the $a_i$ is $1$, so no $a_i$ vanishes, and dividing the $i$-th factor by $a_i$ writes
+$h$ as a product of linear forms that are \emph{monic in $x$}:
+\begin{equation}\label{eq:curve-split}
+  h(x,y,t)=\prod_{i=1}^n\bigl(x-y\gamma_i-tz_i\bigr).
+\end{equation}
+In the notation of root vectors, the fiber of \eqref{eq:curve-split} at $(y,t)$ is
+$P_{y\gamma+tz}$, the monic polynomial whose roots are the coordinates of $y\gamma+tz$. The
+library takes this normalized form as the definition.
+
+\begin{definition}[Splitting into lines]\label{def:curve-split}
+A family $h\colon\R\to\R\to\R[X]$ \term{splits into $n$ lines} if there are $\gamma,z\in\R^n$ with
+$h(\cdot\,,y,t)=P_{y\gamma+tz}$ for all $y,t$.
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/TernaryForm.lean}
+def SplitsIntoLines (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∃ γ z : Fin n → ℝ, ∀ y t, h y t = rootPoly (y • γ + t • z)
+-- ⋯
+def IsProductOfLinearForms (n : ℕ) (h : ℝ → ℝ → ℝ[X]) : Prop :=
+  ∃ a b c : Fin n → ℝ, ∀ y t, h y t = ∏ i, (C (a i) * X + C (b i * y + c i * t))
+\end{leanexcerpt}
+
+In these excerpts \lean{y • γ + t • z} is the vector $y\gamma+tz$ (\lean{•} is scalar
+multiplication), \decl{rootPoly} is $P_\alpha=\prod_i(X-\alpha_i)$ (\cref{def:poly-rootpoly}), and
+\lean{C} embeds constants into \lean{ℝ[X]}. The second definition is the paper's phrasing, with
+no normalization of the $x$-coefficients. The argument above shows that nothing is lost by the
+normalization; the library proves it for families with monic fibers.
+
+\begin{proposition}\label{prop:curve-split-iff}
+Let $h$ be a family whose fibers are monic. Then $h$ splits into $n$ lines if and only if it is a
+product of $n$ real linear forms.
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/TernaryForm.lean}
+theorem splitsIntoLines_iff_isProductOfLinearForms {h : ℝ → ℝ → ℝ[X]}
+    (hm : ∀ y t, (h y t).Monic) :
+    SplitsIntoLines n h ↔ IsProductOfLinearForms n h := by
+\end{leanexcerpt}
 
 \begin{proof}
-Suppose $Q$ has a root $c$ of multiplicity $\rho\ge2$. Then $\rho\le r$, so $r\ge2$ and
-$m+k=n+r$. By \cref{cor:fujie-simple} in degree $r$, $c$ is an atom: a sum $u_0+v_0$ of roots of
-the two degree-$r$ factors with multiplicities $\mu,\nu$ satisfying $\mu+\nu=r+\rho$; since
-$\mu,\nu\le r$, both are at least $\rho\ge2$. By the multiplicity lemma for derivatives of
-real-rooted polynomials (Milestone~\ms{ms:deriv-roots}) a multiple root of $U^{(m-r)}$ is
-inherited from a root $u_0$ of $U$ of multiplicity $M=m-r+\mu$, and likewise $v_0$ of $V$ with
-$K=k-r+\nu$; so $M+K-n=\rho$.
-
-The $M$ indices $i\in I$ with $u_i=u_0$ satisfy $\alpha_i+\varepsilon u_i=a+\varepsilon u_0$
-for \emph{every} $\varepsilon$, and likewise the $K$ indices of $J$ with $v_j=v_0$. The blocks of
-the moving inputs at $a+\varepsilon u_0$ and $b+\varepsilon v_0$ therefore have at least $M$ and
-$K$ elements, so Fujie~(i) gives an output root of multiplicity at least $M+K-n=\rho\ge2$ at
-$a+b+\varepsilon c$, at every $\varepsilon$. No fiber is simple.
+A normalized splitting is a splitting with $a_i=1$, $b_i=-\gamma_i$, $c_i=-z_i$. Conversely, let
+$h(\cdot\,,y,t)=\prod_i(a_iX+b_iy+c_it)$. If some $a_i$ were $0$, the $i$-th factor would vanish
+at $(y,t)=(0,0)$, and so would the fiber there, which is monic and hence nonzero. So every $a_i$
+is nonzero; comparing leading coefficients of the monic fiber at $(0,0)$ gives $\prod_ia_i=1$.
+Now $a_iX+b_iy+c_it=a_i\bigl(X-(y\gamma_i+tz_i)\bigr)$ with $\gamma_i=-b_i/a_i$ and
+$z_i=-c_i/a_i$, and the product of the factors $a_i$ is $1$.
 \end{proof}
 
-The paper's hypothesis is that $\Disc_x(h_{\varepsilon})$ is not identically zero as a polynomial
-in $\varepsilon$, and its last step is ``the discriminant vanishes on a punctured interval, hence
-identically''. Neither is needed. Blocks can only \emph{grow} with $\varepsilon$, never shrink,
-so the conclusion of the argument holds at every parameter and not merely at small ones; the Lean
-hypothesis is therefore a single simple fiber, which is what every application supplies, and no
-discriminant --- an object this project does not have (\cref{ssec:intro-scope}) --- occurs
-anywhere.
+No hypothesis on the degree of the fibers is needed: the product has degree $n$ by itself. A split
+family is a hyperbolic monic ternary form:
 
-\begin{milestone}[label=ms:lemma62]{Lemma 6.2}{FiniteFreeCurves/Tangent/Simplicity.lean}
-\begin{lstlisting}
-/-- Paper Lemma 6.2, in the form the proof gives: a root of the tangent polynomial of
-multiplicity `ρ ≥ 2` is the tangent direction of an output collision of multiplicity at least
-`ρ` at every parameter. -/
-theorem le_rootMultiplicity_conv_of_two_le_rootMultiplicity_tangentPoly (a b : ℝ) {c : ℝ}
-    (hc : 2 ≤ (tangentPoly α β u v a b).rootMultiplicity c) (ε : ℝ) :
-    (tangentPoly α β u v a b).rootMultiplicity c ≤
-      (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v)).rootMultiplicity (a + b + ε * c)
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Form.lean}
+theorem isMonicTernaryForm_rootPoly_smul_add_smul (γ z : Fin n → ℝ) :
+    IsMonicTernaryForm n (fun y t ↦ rootPoly (y • γ + t • z)) where
+-- ⋯
+theorem SplitsIntoLines.isMonicTernaryForm {h : ℝ → ℝ → ℝ[X]} (hh : SplitsIntoLines n h) :
+    IsMonicTernaryForm n h := by
+-- ⋯
+theorem SplitsIntoLines.hyperbolicFamily {h : ℝ → ℝ → ℝ[X]} (hh : SplitsIntoLines n h) :
+    HyperbolicFamily h := by
+\end{leanexcerpt}
 
-/-- Paper Lemma 6.2. -/
-theorem simpleRooted_tangentPoly {ε₀ : ℝ}
-    (h : SimpleRooted (rootPoly (α + ε₀ • u) ⊞[n] rootPoly (β + ε₀ • v))) (a b : ℝ) :
-    SimpleRooted (tangentPoly α β u v a b)
-\end{lstlisting}
-\deps{Milestones~\ms{ms:deriv-roots}, \ms{ms:tangent-data}, \ms{ms:conv-atoms}; \cref{thm:fujie} in degree $r$ and degree $n$.}\\
-\statusdone{the two theorems above in \file{FiniteFreeCurves/Tangent/Simplicity.lean},
-unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_033602}
-\end{milestone}
+Hyperbolicity is clear, since the roots of the fiber are the real numbers $y\gamma_i+tz_i$. For
+homogeneity, write $\ell_i=y\gamma_i+tz_i$. By Vieta's formulas
+(\decl{Multiset.prod_X_sub_C_coeff} in Mathlib), the coefficient of $x^m$ in
+$\prod_i(x-\ell_i)$ is $(-1)^{n-m}e_{n-m}(\ell_1,\dots,\ell_n)$, where $e_k$ is the $k$-th
+elementary symmetric polynomial. As a polynomial in $(y,t)$ it is a sum of products of $n-m$
+linear forms, hence homogeneous of degree $n-m$; this is the witness $P_m$ that the library
+writes down explicitly.
+
+\begin{example}\label{ex:curve-split-conic}
+The conic $x^2-(y+t)^2$ splits: it is $(x-y-t)(x+y+t)$, so $\gamma=z=(-1,1)$ (or $(1,-1)$; the
+order of the lines is not determined). In the chart $y=1$ it is the pair of lines $x=\pm(1+t)$,
+which meet at $(t,x)=(-1,0)$. The Lorentz conic $x^2-y^2-t^2$ does not split: if
+$x^2-y^2-t^2=(x-\ell_1)(x-\ell_2)$ with real linear forms $\ell_1,\ell_2$ in $y,t$, then
+$\ell_1+\ell_2=0$ and $\ell_1\ell_2=-(y^2+t^2)$, so $\ell_1^2=y^2+t^2$; but a nonzero linear form
+vanishes on a line in $\R^2$, whereas $y^2+t^2$ vanishes only at the origin.
+\end{example}
+
+In the chart $y=1$ the split curve \eqref{eq:curve-split} is the union of the graphs of the affine
+functions $t\mapsto\gamma_i+tz_i$. If $h$ is a finite free curve (\cref{sec:curve-hw}), these are
+the output roots, and the curve splits exactly when every output root moves along a straight
+line at constant speed for all times. Which input motions produce such output motions is the
+question answered by Theorem~1.2 of the paper (\cref{thm:split}).

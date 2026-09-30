@@ -1,11 +1,26 @@
-\section{Definition and algebra}\label{sec:conv-def}
+\section{Real-rooted and simple-rooted polynomials}\label{sec:poly-realrooted}
 
-The finite free additive convolution is defined by a formula on coefficients (paper
-equation~(20)). This section takes that formula as the Lean definition, then introduces a second
-description, the \emph{differential symbol}, from which commutativity, associativity, the heat
-operator of \cref{ch:score}, and the frozen operator of \cref{ch:contraction} all follow with
-almost no work.
+A real polynomial of degree $n$ has at most $n$ real roots, counted with multiplicity; it is
+\emph{real-rooted} when it has exactly $n$. The phrase is simple, but a formal definition has to
+decide what ``counted with multiplicity'' means, what happens for the zero polynomial and for
+constants, and how the notion interacts with products and factors. This section answers these
+questions the way Mathlib does. We first recall Mathlib's two views of the roots of a polynomial
+(\cref{ssec:poly-roots}), then define real-rooted and simple-rooted polynomials through Mathlib's
+notion of a polynomial that \emph{splits} (\cref{ssec:poly-splits}), give the several equivalent
+ways of saying that the roots are simple (\cref{ssec:poly-simple}), and show how real-rootedness
+passes to products and factors (\cref{ssec:poly-factors}).
+
+Why real-rooted polynomials at all? In classical probability a random variable taking $n$
+equally likely values $\alpha_1,\dots,\alpha_n$ is described by its empirical distribution
+$\frac1n\sum_i\delta_{\alpha_i}$. Finite free probability describes the same data by the
+polynomial $\prod_i(x-\alpha_i)$ instead, and the operations of the theory --- above all the
+convolution $\ffc$ of \cref{ch:conv} --- are operations on polynomials that keep real roots
+real, by Walsh's theorem (\cref{ch:walsh}), and simple roots simple, by Fujie's
+(\cref{ch:fujie}). Real-rootedness is what makes a
+polynomial a ``distribution of $n$ points'' and not merely a list of coefficients
+\cite{MSS22,RS02}.
 
 \input{chapter-3/section-1/subsection-1}
 \input{chapter-3/section-1/subsection-2}
 \input{chapter-3/section-1/subsection-3}
+\input{chapter-3/section-1/subsection-4}

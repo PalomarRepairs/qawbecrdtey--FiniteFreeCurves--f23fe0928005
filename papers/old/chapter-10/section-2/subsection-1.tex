@@ -1,0 +1,71 @@
+\subsection{Proposition 6.3: the discriminant at a collision}\label{ssec:tangent-disc}
+
+Write $h_0(x)=\prod_{\ell=1}^\kappa(x-c_{\ell})^{r_{\ell}}$ with $c_1<\dots<c_{\kappa}$ and
+$\sum r_{\ell}=n$. For $r_{\ell}\ge2$, Fujie's theorem gives an input atom pair producing
+$c_{\ell}$, and $Q_{\ell}$ denotes its tangent polynomial; for a singleton cluster put
+$Q_{\ell}(z)=z-\lambda_{\ell}$ with $\lambda_{\ell}$ the velocity of that simple root, and
+$\Disc(Q_{\ell})=1$.
+
+Throughout this chapter $\Disc$ of a real-rooted polynomial means the product of squared root gaps
+(\lean{gapDisc} of its sorted root vector, \cref{ssec:info-def}).
+
+\begin{proposition}[Paper Proposition 6.3]\label{prop:disc-collision}
+Suppose every $Q_{\ell}$ is simple-rooted. Put
+\[
+  M=\sum_{\ell} r_{\ell}(r_{\ell}-1),\qquad
+  D_*=\prod_{\ell}\Disc(Q_{\ell})\prod_{\ell<j}\abs{c_{\ell}-c_j}^{2r_{\ell} r_j}>0 .
+\]
+Then $\varepsilon^{-M}\Disc(h_{\varepsilon})\to D_*$ as $\varepsilon\to0$, $\varepsilon\ne0$. The
+hypothesis holds whenever some $h_{\varepsilon}$ is simple.
+\end{proposition}
+
+\begin{proof}
+The branches of \cref{thm:tangent-branches} at every cluster are $n$ functions that are pairwise
+distinct for small $\varepsilon\ne0$, hence are all the roots. A gap inside a cluster is
+$\varepsilon\,(\lambda_{\ell a}-\lambda_{\ell b}+o(1))$, a gap between clusters tends to
+$c_{\ell}-c_j$. Multiplying the $M$ inside gaps and the remaining ones gives the two products of
+$D_*$. The last sentence is \cref{lem:tangent-simple}.
+\end{proof}
+
+Both constants are written in Lean as \emph{single} products over the ordered pairs $(i,j)$,
+$i\ne j$, of output roots: $M$ counts the pairs inside a cluster, and $D_*$ takes the gap of the
+two branch velocities for such a pair and the gap of the two roots otherwise. That is the same
+number --- the pairs inside cluster $\ell$ contribute $\Disc(Q_{\ell})$, and the $2r_{\ell}r_j$
+ordered pairs across two clusters contribute $\abs{c_{\ell}-c_j}^{2r_{\ell}r_j}$ --- and it needs
+neither an enumeration of the clusters nor the uniqueness of the atom pair producing each of
+them, so no \lean{CollisionData} structure appears.
+
+The limit is stated over $\abs{\varepsilon}^M$: that is what the computation produces, and it is
+what the logarithm of \cref{cor:info-localization} wants. Since $M$ is even --- the ordered pairs
+it counts come in swapped couples --- the two forms agree, and both are stated.
+
+The paper's $d_{\mathrm{reg}}$ is a polynomial, because the discriminant is a polynomial in the
+coefficients. With the product-of-gaps definition this is not visible; the limit above is what the
+information asymptotics need, and the polynomial refinement is attached to the \lean{discr}
+bridge milestone of \cref{ssec:intro-scope}.
+
+\begin{milestone}[label=ms:prop63]{Proposition 6.3}{FiniteFreeCurves/Tangent/Discriminant.lean}
+\begin{lstlisting}
+/-- Paper eq. (75): `M`, as a sum over the roots rather than over the clusters. -/
+noncomputable def collisionPairs (γ : Fin n → ℝ) : ℕ := ∑ i, #{j ∈ univ.erase i | γ i = γ j}
+/-- Paper eq. (75): `D_*`, as one product over the ordered pairs `i ≠ j`. -/
+noncomputable def collisionConst (γ lam : Fin n → ℝ) : ℝ :=
+  ∏ i, ∏ j ∈ univ.erase i, |if γ i = γ j then lam i - lam j else γ i - γ j|
+
+theorem even_collisionPairs (γ : Fin n → ℝ) : Even (collisionPairs γ)
+theorem collisionConst_pos (hb : IsBranchData α β u v x lam) :
+    0 < collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam
+
+/-- Paper Proposition 6.3. -/
+theorem tendsto_gapDisc_div (hb : IsBranchData α β u v x lam) :
+    Tendsto (fun ε ↦ gapDisc (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))) /
+        |ε| ^ collisionPairs (sortedRoots n (rootPoly α ⊞[n] rootPoly β)))
+      (𝓝[≠] (0 : ℝ))
+      (𝓝 (collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam))
+/-- The same over `ε ^ M`, since `M` is even. -/
+theorem tendsto_gapDisc_div_pow (hb : IsBranchData α β u v x lam) : ...
+\end{lstlisting}
+\deps{Milestones~\ms{ms:info}, \ms{ms:thm61-branches}, \ms{ms:lemma62}.}\\
+\statusdone{the six declarations above in \file{FiniteFreeCurves/Tangent/Discriminant.lean},
+unconditional (\lean{#print axioms} reports no \lean{sorryAx})}{records/20260921_033602}
+\end{milestone}

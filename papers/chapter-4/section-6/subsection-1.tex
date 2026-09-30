@@ -1,0 +1,79 @@
+\subsection{Multiple roots of the inputs}\label{ssec:conv-fujie-i}
+
+If $p$ has a root $a$ of multiplicity $m$ and $q$ a root $b$ of multiplicity $k$, and $m+k$ is
+large compared to $n$, then the output has a root at $a+b$. The simplest case is a point mass:
+$(x-a)^n\ffc q=q(x-a)$ (\cref{lem:conv-point-mass}), so every root $b$ of $q$ of multiplicity $k$
+becomes a root $a+b$ of multiplicity $k=n+k-n$. In general the multiplicity is $m+k-n$.
+
+\begin{theorem}[Multiplicities add up; Fujie's theorem, part~(i)]\label{thm:conv-mult-add}
+Let $K$ be a field of characteristic zero and $p,q\in K[x]$ nonzero of degree $\le n$. Let
+$a,b\in K$, and let $m$ and $k$ be the multiplicities of $a$ as a root of $p$ and of $b$ as a root
+of $q$ ($0$ if it is not a root). If $m+k\ge n$, then $a+b$ is a root of $p\ffc q$ of multiplicity
+exactly $m+k-n$.
+\end{theorem}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Multiplicity.lean}
+theorem rootMultiplicity_conv_add [CharZero K] {p q : K[X]} (hp0 : p ≠ 0) (hq0 : q ≠ 0)
+    (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) {a b : K}
+    (h : n ≤ p.rootMultiplicity a + q.rootMultiplicity b) :
+    (p ⊞[n] q).rootMultiplicity (a + b) = p.rootMultiplicity a + q.rootMultiplicity b - n := by
+\end{leanexcerpt}
+
+\noindent Mathlib's \lean{p.rootMultiplicity a} is the largest $m$ with $(x-a)^m\mid p$; it is $0$
+when $a$ is not a root. The subtraction is in $\N$, but the hypothesis $n\le m+k$ makes it honest.
+The case $m+k=n$ is included: then $a+b$ has multiplicity $0$, that is, it is \emph{not} a root of
+$p\ffc q$.
+
+The proof reduces to the origin, where multiplicities are read off the coefficients. The
+\term{trailing degree} of a nonzero polynomial is the smallest $d$ with $p_d\ne0$ (Mathlib's
+\decl{Polynomial.natTrailingDegree}); the multiplicity of $0$ as a root of $p$ is the trailing
+degree, and the multiplicity of $a$ is the trailing degree of $p(x+a)$
+(\decl{Polynomial.rootMultiplicity_eq_natTrailingDegree}).
+
+\begin{lemma}[The trailing coefficient]\label{lem:conv-trailing}
+Let $K$ be a field of characteristic zero and $p,q\in K[x]$ nonzero of degree $\le n$, with
+trailing degrees $m$ and $k$, and $m+k\ge n$. Then every coefficient of $p\ffc q$ below degree
+$m+k-n$ vanishes, and
+\[
+  (p\ffc q)_{m+k-n}=w_n(n-m,n-k)\;p_m\,q_k\ne0 .
+\]
+Hence $p\ffc q$ has trailing degree $m+k-n$.
+\end{lemma}
+
+\begin{proof}
+Consider the coefficient $(p\ffc q)_{n-l}=\sum_{i+j=l}w_n(i,j)\,p_{n-i}\,q_{n-j}$. A term can be
+nonzero only if $n-i\ge m$ and $n-j\ge k$, that is $i\le n-m$ and $j\le n-k$; then
+$l=i+j\le2n-m-k$, i.e.\ $n-l\ge m+k-n$. So all coefficients of degree $<m+k-n$ vanish
+(\decl{coeff_conv_eq_zero_of_lt}). In degree exactly $m+k-n$, that is for $l=2n-m-k$, the only
+pair $(i,j)$ with $i\le n-m$, $j\le n-k$ and $i+j=l$ is $(n-m,n-k)$ (\decl{coeff_conv_add_sub}).
+The surviving term is nonzero because $p_m\ne0$, $q_k\ne0$ and the weight is a nonzero rational
+number (\decl{convWeight_ne_zero}); this is where characteristic zero is used.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:conv-mult-add}]
+Translate: $p(x+a)$ and $q(x+b)$ are nonzero of degree $\le n$ with trailing degrees $m$ and $k$,
+and by translation covariance (\cref{prop:conv-translation})
+$p(x+a)\ffc q(x+b)=(p\ffc q)(x+a+b)$. By \cref{lem:conv-trailing} its trailing degree is $m+k-n$,
+and this is the multiplicity of $a+b$ as a root of $p\ffc q$.
+\end{proof}
+
+\begin{example}\label{ex:conv-mult}
+Take $n=3$, $p=x^2(x-1)$ and $q=x^2(x-2)$, so $0$ is a double root of both: $m=k=2$ and
+$m+k-n=1$. By \eqref{eq:conv-top}, with $a_1=1$, $b_1=2$ and $a_2=a_3=b_2=b_3=0$,
+\[
+  p\ffc[3]q=x^3-3x^2+\tfrac43x=x\bigl(x^2-3x+\tfrac43\bigr),
+\]
+and $0$ is indeed a simple root. The trailing coefficient $\tfrac43$ is
+$w_3(1,1)\,p_2\,q_2=\tfrac23\cdot(-1)\cdot(-2)$, as the lemma says. The two other roots,
+$\tfrac12\bigl(3\pm\sqrt{11/3}\bigr)$, are not sums of input roots.
+\end{example}
+
+\begin{departure}[label=dep:conv-fujie-i]{Part (i) of Fujie's theorem in general}
+The paper recalls part~(i) of Fujie's atom theorem \cite[Proposition~3.6]{Fuj26} as a statement
+about monic real-rooted inputs of degree $n$, including the case $m+k=n$ (``multiplicity zero
+meaning that it is absent''). The library proves it from the coefficient formula alone, for
+nonzero polynomials of degree $\le n$ over any field of characteristic zero, with no real-rootedness
+and no monicity (\decl{rootMultiplicity_conv_add}); it confirms the case $m+k=n$. It lives in the
+main library, not in the Fujie subproject, because the proof of part~(ii) (\cref{ch:fujie}) and the
+collision analysis (\cref{ch:tangent,ch:geometry}) both use it.
+\end{departure}

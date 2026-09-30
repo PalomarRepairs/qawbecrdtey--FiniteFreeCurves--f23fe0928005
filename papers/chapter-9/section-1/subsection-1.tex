@@ -1,82 +1,113 @@
-\subsection{Moving one root}\label{ssec:contr-oneroot}
+\subsection{Definition and first examples}\label{ssec:rootmap-definition}
 
-Fix $q$ monic real-rooted of degree $n$ and a simple $\alpha$. For an index $j$ put
-$p_j(x)=\prod_{k\ne j}(x-\alpha_k)$, and let the $j$-th root sit at position $t$:
-$f_t(x)=(x-t)p_j(x)$, with $f_{\alpha_j}=P_{\alpha}$. Since $T_q$ is linear (paper eq.~(66)),
+Recall from \cref{ch:poly} that $P_\alpha=\prod_{i=1}^n(x-\alpha_i)$ is the monic polynomial with
+root vector $\alpha\in\R^n$ (\cref{def:poly-rootpoly}), and that for a real polynomial $p$ the
+vector $\lambda(p)\in\R^n$ lists the real roots of $p$, with multiplicity, in increasing order
+(\cref{def:poly-sortedroots}).
+
+\begin{definition}[Root map; \paper{eq.~(22)}]\label{def:rootmap}
+For $\alpha,\beta\in\R^n$ the \term{root map} is
 \[
-  r_t:=T_qf_t=a_j-t\,b_j,\qquad a_j=T_q(xp_j),\quad b_j=T_qp_j .
+  \Omega(\alpha,\beta)=\lambda\bigl(P_\alpha\ffc P_\beta\bigr)\in\R^n,
 \]
-So the output polynomial is an \emph{affine} function of the position of the moving root. By
-\eqref{eq:frozen-lower}, $b_j=p_j\ffc[n-1]q'/n$, a convolution in degree $n-1$ of the simple
-$p_j$ with the real-rooted $q'/n$ (Rolle, \cref{ssec:poly-rolle}), hence simple-rooted of degree
-$n-1$ by \cref{cor:fujie-simple}.
+the increasingly ordered vector of roots of the finite free convolution of $P_\alpha$ and
+$P_\beta$. We write $\gamma=\Omega(\alpha,\beta)$ when the inputs are clear.
+\end{definition}
 
-Two facts about the pencil $r_t$ are used.
-\begin{itemize}[leftmargin=2em]
-\item \emph{Every $r_t$ is simple-rooted.} $f_t$ has multiplicities at most $2$ (the roots of $p_j$
-  are distinct), and $q$ has multiplicities at most $n-1$ (it is not a point mass), so a repeated
-  output root would need input multiplicities summing to at least $n+2$ by
-  \cref{cor:fujie-simple}, whereas they sum to at most $n+1$.
-\item \emph{Implicit differentiation.} At $t=\alpha_j$, differentiating $r_t(\gamma_i(t))=0$ gives
-  the one-sided Jacobian entry
-  \[
-    E_{ij}=\partial_{\alpha_j}\Omega(\alpha,\beta)_i=\frac{b_j(\gamma_i)}{r'_{\alpha_j}(\gamma_i)} .
-  \]
-\end{itemize}
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+noncomputable def rootMap (α β : Fin n → ℝ) : Fin n → ℝ :=
+  sortedRoots n (rootPoly α ⊞[n] rootPoly β)
+\end{leanexcerpt}
 
-\begin{milestone}[label=ms:onerootpencil]{One-root pencil}{FiniteFreeCurves/Contraction/Frozen.lean}
-Everything is stated in degree $n+1$ rather than with an $n-1$, so that the cofactor $p_j$ is an
-honest root vector on \lean{Fin n}; the moving root is \lean{Function.update} and the others are
-indexed by \lean{Fin.succAbove}. ``$q$ is not a point mass'' is carried as
-\lean{∀ b, q ≠ (X - C b) ^ (n + 1)}.
-\begin{lstlisting}
-/-- `P_α` with the `j`-th root moved to `t`: the paper's `f_t` of eq. (66). -/
-theorem rootPoly_update (α : Fin (n + 1) → R) (j : Fin (n + 1)) (t : R) :
-    rootPoly (Function.update α j t) = (X - C t) * rootPoly (α ∘ j.succAbove)
+Here \lean{n} is a section variable of the file, \lean{rootPoly α} is $P_\alpha$ and
+\lean{sortedRoots n p} is $\lambda(p)$. The definition makes sense for every pair of vectors,
+but for an arbitrary real polynomial $p$ the vector $\lambda(p)$ is not a faithful description of
+$p$: \decl{sortedRoots} pads the list of real roots with zeros when there are fewer than $n$ of
+them (\cref{sec:lean-junk}). What makes \decl{rootMap} a faithful description of the
+convolution is Walsh's theorem (\cref{thm:walsh}): $P_\alpha\ffc P_\beta$ is real-rooted, and
+it is monic of degree $n$, so it has exactly $n$ real roots counted with multiplicity and
+$\lambda$ lists all of them. The library records this as the statement that the output is a
+root vector of the convolution in the strongest sense:
 
-/-- The two polynomials of the pencil: `a_j = T_q (x p_j)` and `b_j = T_q p_j`. -/
-noncomputable def pencilConst (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) : K[X] :=
-  (X * rootPoly (α ∘ j.succAbove)) ⊞[n + 1] q
-noncomputable def pencilSlope (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) : K[X] :=
-  rootPoly (α ∘ j.succAbove) ⊞[n + 1] q
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem rootPoly_rootMap (α β : Fin n → ℝ) :
+    rootPoly (rootMap α β) = rootPoly α ⊞[n] rootPoly β :=
+\end{leanexcerpt}
 
-/-- Paper eq. (66): the output is affine in the position of the moving root. -/
-theorem conv_rootPoly_update (q : K[X]) (α : Fin (n + 1) → K) (j : Fin (n + 1)) (t : K) :
-    rootPoly (Function.update α j t) ⊞[n + 1] q
-      = pencilConst q α j - t • pencilSlope q α j
+In words, $P_{\Omega(\alpha,\beta)}=P_\alpha\ffc P_\beta$ for all $\alpha,\beta\in\R^n$, with no
+hypothesis: repeated and unsorted inputs are allowed. The proof is Walsh's theorem in the
+root-vector form of \cref{cor:walsh-rootpoly}. Two more facts about the output are immediate
+from the definition: it is increasing, $\gamma_1\le\dots\le\gamma_n$ (\decl{monotone_rootMap},
+since $\lambda(p)$ is increasing whenever $p$ has at least $n$ roots), and it is \emph{the}
+increasing vector with root polynomial $P_\alpha\ffc P_\beta$. The second fact is the tool
+behind every identity of this section, so we state it separately.
 
-/-- Paper eq. (65): `b_j = p_j ⊞[n] (q'/(n+1))`, hence simple-rooted of degree `n`. -/
-theorem simpleRooted_pencilSlope (hα : Function.Injective α) (hq : RealRooted q)
-    (hqm : q.Monic) (hqn : q.natDegree = n + 1) : SimpleRooted (pencilSlope q α j)
+\begin{lemma}[Sorting principle]\label{lem:rootmap-sorting}
+Let $\alpha,\beta\in\R^n$. If $\gamma'\in\R^n$ is increasing and $P_{\gamma'}=P_\alpha\ffc
+P_\beta$, then $\gamma'=\Omega(\alpha,\beta)$.
+\end{lemma}
 
-/-- All members of the one-root pencil are simple-rooted when `q` is not a point mass. -/
-theorem simpleRooted_conv_rootPoly_update (hα : Function.Injective α) (hq : RealRooted q)
-    (hqm : q.Monic) (hqn : q.natDegree = n + 1)
-    (hpm : ∀ b : ℝ, q ≠ (X - C b) ^ (n + 1)) (t : ℝ) :
-    SimpleRooted (rootPoly (Function.update α j t) ⊞[n + 1] q)
+\begin{proof}
+$\Omega(\alpha,\beta)=\lambda(P_\alpha\ffc P_\beta)=\lambda(P_{\gamma'})$, and $\lambda(P_{\gamma'})
+=\gamma'$ for an increasing $\gamma'$, because both sides are increasing vectors with the same
+multiset of coordinates (\decl{sortedRoots_rootPoly}, \cref{sec:poly-rootvectors}).
+\end{proof}
 
-/-- Hence the Wronskian `b_j a_j' - b_j' a_j` is strictly positive on the line. -/
-theorem eval_wronskian_pencil_pos (hα : Function.Injective α) (hq : RealRooted q)
-    (hqm : q.Monic) (hqn : q.natDegree = n + 1)
-    (hpm : ∀ b : ℝ, q ≠ (X - C b) ^ (n + 1)) (x : ℝ) :
-    0 < (Polynomial.wronskian (pencilSlope q α j) (pencilConst q α j)).eval x
-\end{lstlisting}
-\deps{Milestones~\ms{ms:rolle}, \ms{ms:conv-symbol}, \ms{ms:conv-derivative}; \cref{cor:fujie-simple}.}\\
-\statusdone{\lean{pencilConst}, \lean{pencilSlope} and the last four theorems above in
-\file{FiniteFreeCurves/Contraction/Frozen.lean}; \lean{rootPoly_update}, which is about
-\lean{rootPoly} alone and is stated over any commutative ring, in
-\file{FiniteFreeCurves/Polynomial/RootVector.lean} beside \lean{rootPoly_eq_X_sub_C_mul}. Both
-unconditional (\lean{#print axioms} reports no
-\lean{sorryAx})}{records/20260921_020638}
-\end{milestone}
+So an identity between root maps is proved in two steps: an identity between polynomials,
+which is a property of $\ffc$ from \cref{ch:conv}, and a check that the candidate vector is
+increasing. The second step is not a formality. The polynomial identity only determines the
+output as a multiset, and the identity of vectors can fail when the candidate is not increasing
+(\cref{rem:rootmap-negative} below).
 
-\begin{leannote}
-The last theorem is the one \cref{ssec:contr-thm51} needs, and it is what replaces the book's
-first plan for that subsection. It is Mathlib's \lean{Polynomial.wronskian b a = b * a' - b' * a} ---
-note the order of the arguments --- and it comes from two new \file{ToMathlib/} lemmas: that
-$W(b,a)$ is monic of degree $2n$ when $a$ is monic of degree $n+1$ and $b$ monic of degree $n$,
-and that it has no root at all in the base field when the roots of $b$ and of every $a-tb$ are
-pairwise distinct. Over $\R$ a monic polynomial with no real root is positive everywhere, which
-is Mathlib's \lean{zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg} with a vacuous root
+\begin{example}[Degree one]\label{ex:rootmap-one}
+For $n=1$ the coefficient formula (\cref{def:conv}) gives $(x-\alpha_1)\ffc[1](x-\beta_1)=
+x-(\alpha_1+\beta_1)$, so $\Omega(\alpha,\beta)=\alpha+\beta$: in degree one the root map is
+addition. For $n=0$ both sides are the empty vector.
+\end{example}
+
+\begin{example}[Degree two]\label{ex:rootmap-two}
+Let $n=2$. Write a monic quadratic as $p=x^2-a_1x+a_2$ and $q=x^2-b_1x+b_2$. In degree two all
+weights of the coefficient formula (\cref{def:conv}) are $1$ except $w_2(1,1)=\frac12$, so, as
+computed in \cref{ex:conv-two},
+\[
+  p\ffc[2]q=x^2-(a_1+b_1)\,x+\Bigl(a_2+b_2+\tfrac12a_1b_1\Bigr).
+\]
+For $p=P_\alpha$ and $q=P_\beta$ we have $a_1=\alpha_1+\alpha_2$, $a_2=\alpha_1\alpha_2$ and
+likewise for $\beta$. The discriminant of $p\ffc[2]q$ is
+\[
+  (a_1+b_1)^2-4a_2-4b_2-2a_1b_1=(a_1^2-4a_2)+(b_1^2-4b_2)=\delta_\alpha^2+\delta_\beta^2,
+  \qquad \delta_\alpha=\alpha_2-\alpha_1,\ \delta_\beta=\beta_2-\beta_1 ,
+\]
+which is visibly nonnegative, as Walsh's theorem predicts. Hence, with
+$D=\sqrt{\delta_\alpha^2+\delta_\beta^2}$,
+\begin{equation}\label{eq:rootmap-two}
+  \Omega(\alpha,\beta)=\Bigl(\mean{\alpha}+\mean{\beta}-\tfrac D2,\ \
+  \mean{\alpha}+\mean{\beta}+\tfrac D2\Bigr).
+\end{equation}
+The means add, and the gaps add \emph{in quadrature}: the gap $D$ of the output is the
+hypotenuse of a right triangle whose legs are the gaps of the inputs. For instance
+$\alpha=(0,3)$ and $\beta=(0,4)$ give $P_\alpha\ffc[2]P_\beta=x^2-7x+6$ and
+$\Omega(\alpha,\beta)=(1,6)$, with gap $5$; and $\alpha=\beta=(-1,1)$ give
+$(x^2-1)\ffc[2](x^2-1)=x^2-2$ and $\Omega(\alpha,\beta)=(-\sqrt2,\sqrt2)$. Formula
+\eqref{eq:rootmap-two} does not depend on the order of $\alpha_1,\alpha_2$ or of
+$\beta_1,\beta_2$, since only $\delta_\alpha^2$ and $\delta_\beta^2$ enter.
+\end{example}
+
+The paper lists roots increasingly ``whenever they are used as coordinates'', and a few lines
+later, right after defining $\Omega$, remarks that for the root map only the output needs an
+order. The library takes the second remark literally.
+
+\begin{departure}[label=dep:rootmap-sorting]{Unsorted inputs, sorted output}
+The paper works with increasingly listed roots \paper{\S2}, but notes that the input coordinates
+of $\Omega$ range over an open subset of $\R^{2n}$ and that only the output roots need to be
+ordered. In the library \decl{rootMap} is defined for \emph{every} pair of vectors, unsorted and
+with repetitions, and only its output is sorted, by \decl{sortedRoots}. Two consequences recur
+in the book. First, invariance under relabeling the input roots is a theorem
+(\decl{rootMap_comp_perm_left}, \cref{prop:rootmap-covariance}) rather than a convention.
+Second, an identity whose right-hand side is not sorted by construction needs a hypothesis
+making it increasing: $\Omega(\rho,b\one)=\rho+b\one$ assumes $\rho$ increasing,
+$\Omega(c\alpha,c\beta)=c\,\Omega(\alpha,\beta)$ assumes $c\ge0$, and the heat flow starts at
+$\alpha$ only for increasing $\alpha$ (\cref{sec:rootmap-transport}). The corresponding
+identities of polynomials (\cref{prop:conv-translation,prop:conv-dilation}) need no such
 hypothesis.
-\end{leannote}
+\end{departure}

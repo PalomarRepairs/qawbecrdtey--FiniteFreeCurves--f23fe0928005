@@ -1,0 +1,95 @@
+\subsection{Double roots of a convolution as a linear condition}\label{ssec:fujie-functionals}
+
+For the rest of the chapter fix $n$, a real-rooted polynomial $q$ of degree $n$, and a point
+$c\in\R$. From now on, ``$c$ is a double root of $f$'' means that $c$ is a root of $f$ of
+multiplicity \emph{at least} two; multiplicity exactly two is said explicitly. The question ``is $c$
+a double root of $P\ffc q$?'' is a \emph{linear} condition on $P$, and the whole proof of
+part~(ii) exploits this. Define two linear functionals on $\R[x]$:
+\[
+  \varphi(P)=(P\ffc q)(c),\qquad \psi(P)=\varphi(P')=(P'\ffc q)(c).
+\]
+
+\begin{leanexcerpt}{Fujie/Pencil.lean}
+noncomputable def evalConv (n : ℕ) (q : ℝ[X]) (c : ℝ) : ℝ[X] →ₗ[ℝ] ℝ :=
+  (leval c).comp ((convBilin n).flip q)
+-- ⋯
+noncomputable def evalConvPair (n : ℕ) (q : ℝ[X]) (c : ℝ) : ℝ[X] →ₗ[ℝ] ℝ × ℝ :=
+  (evalConv n q c).prod ((evalConv n q c).comp derivative)
+\end{leanexcerpt}
+
+In this file and the following ones the degree $n$ is a section variable \texttt{\{n : ℕ\}}. The
+library builds $\varphi$ as a composite of linear maps: \decl{convBilin} is the convolution as
+a bilinear map, \lean{.flip q} fixes its second argument, and \decl{Polynomial.leval} is evaluation
+at $c$, so \lean{evalConv n q c P} $=(P\ffc q)(c)$ (\decl{Fujie.evalConv_apply}). The pair
+$(\varphi,\psi)$ is a single linear map to $\R^2$. For $P$ of degree at most $n$, differentiation
+commutes with convolution by $q$ --- the convolution is a differential operator with constant
+coefficients applied to $P$ (\decl{derivative_conv_left}, \cref{sec:conv-derivative}) --- so
+$\psi(P)=(P\ffc q)'(c)$, and therefore:
+
+\begin{lemma}\label{lem:fujie-double}
+Let $P$ have degree at most $n$ and $P\ffc q\ne0$. Then $c$ is a root of $P\ffc q$ of multiplicity
+at least two if and only if $\varphi(P)=\psi(P)=0$.
+\end{lemma}
+
+\begin{leanexcerpt}{Fujie/Pencil.lean}
+theorem two_le_rootMultiplicity_iff_evalConvPair {P q : ℝ[X]} (hP : P.natDegree ≤ n)
+    (hne : P ⊞[n] q ≠ 0) (c : ℝ) :
+    2 ≤ (P ⊞[n] q).rootMultiplicity c ↔ evalConvPair n q c P = 0 := by
+\end{leanexcerpt}
+
+So, apart from the degenerate case $P\ffc q=0$, the polynomials $P$ of degree at most $n$ for
+which $c$ is a double root of $P\ffc q$ are the elements of the kernel of the linear map
+$(\varphi,\psi)$, a subspace of codimension at most two. For polynomials of degree exactly $n$ the
+degenerate case does not occur: the leading coefficient of $p\ffc q$ is the product of those of
+$p$ and $q$ (\decl{Fujie.conv_ne_zero}). So adding to $p$ an element of the kernel, in a way that
+keeps the degree equal to $n$, keeps $c$ a root of multiplicity at least two. The descent in
+\cref{sec:fujie-proof} moves $p$ inside the kernel, while keeping it real-rooted and making its
+roots more distinct.
+
+\paragraph{Cofactors.} If $\gamma$ is a root of $p$, then $p=(x-\gamma)\,p_{\setminus\gamma}$ for a
+unique polynomial $p_{\setminus\gamma}$, the cofactor of $\gamma$ (\cref{lem:poly-cofactor}; in the
+excerpt below it is \lean{P}). Laguerre's inequality, through the pencil lemma, gives a linear
+condition on every cofactor.
+
+\begin{lemma}[The cofactor lemma]\label{lem:fujie-cofactor}
+Let $p$ be real-rooted of degree $n$, and let $c$ be a root of $p\ffc q$ of multiplicity exactly
+two. Then $\varphi(p_{\setminus\gamma})=0$ for every root $\gamma$ of $p$.
+\end{lemma}
+
+\begin{leanexcerpt}{Fujie/Pencil.lean}
+theorem evalConv_cofactor_eq_zero {q : ℝ[X]} (hq : RealRooted q) (hqn : q.natDegree = n)
+    {p : ℝ[X]} (hp : RealRooted p) (hpn : p.natDegree = n) {c : ℝ}
+    (h2 : 2 ≤ (p ⊞[n] q).rootMultiplicity c) (h3 : ¬ 3 ≤ (p ⊞[n] q).rootMultiplicity c)
+    {γ : ℝ} {P : ℝ[X]} (hP : p = (X - C γ) * P) : (P ⊞[n] q).eval c = 0 := by
+\end{leanexcerpt}
+
+``Multiplicity exactly two'' appears as the two hypotheses \lean{h2} (at least two) and \lean{h3}
+(not at least three).
+
+\begin{proof}
+Let $F=p\ffc q$ and $G=p_{\setminus\gamma}\ffc q$. By linearity of $\ffc$ in the first argument,
+\[
+  F+tG=\bigl((x-\gamma)+t\bigr)p_{\setminus\gamma}\ffc q
+  =\bigl(x-(\gamma-t)\bigr)p_{\setminus\gamma}\ffc q .
+\]
+The polynomial $\bigl(x-(\gamma-t)\bigr)p_{\setminus\gamma}$ is $p$ with its root $\gamma$ moved
+to $\gamma-t$; it is real-rooted of degree $n$ for every real $t$. By Walsh's theorem
+(\cref{thm:walsh}), $F+tG$ is real-rooted for every $t$. Since $c$ has multiplicity exactly two as a root of $F$,
+$F(c)=F'(c)=0\ne F''(c)$ (\decl{Fujie.eval_derivative_derivative_ne_zero}). The pencil lemma gives
+$G(c)=0$, which is $\varphi(p_{\setminus\gamma})=0$.
+\end{proof}
+
+\begin{example}\label{ex:fujie-cofactor}
+In degree two, let $p=(x-a)^2$ and $q=(x-b)^2$, so that $c=a+b$ is a double root of
+$p\ffc[2]q=(x-a-b)^2$. The only root of $p$ is $a$, with cofactor $p_{\setminus a}=x-a$, and the
+coefficient formula gives $(x-a)\ffc[2](x-b)^2=x-a-b$. So $\varphi(p_{\setminus a})=0$, as the
+lemma says. In the degree-four example of \cref{ex:fujie-deg4}, with $c=0$, the cofactors of the
+roots $0$ and $2$ of $p=x^3(x-2)$ are $p_{\setminus 0}=x^2(x-2)$ and $p_{\setminus 2}=x^3$, and a
+short computation with the coefficient formula gives
+\[
+  \varphi(p_{\setminus 0})=0,\quad\psi(p_{\setminus 0})=-2,\qquad
+  \varphi(p_{\setminus 2})=0,\quad\psi(p_{\setminus 2})=0 .
+\]
+The values of $\psi$ on cofactors are not constrained by the lemma, and they will decide which
+case of the proof applies.
+\end{example}

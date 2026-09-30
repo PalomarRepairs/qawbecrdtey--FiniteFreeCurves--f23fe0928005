@@ -1,0 +1,63 @@
+% Chapter 6 overview: Fujie's atom theorem.
+
+Walsh's theorem says that the roots of $p\ffc q$ are real. This chapter is about their
+multiplicities: \emph{when can $p\ffc q$ have a repeated root, and how repeated can it be?} The
+answer, due to Fujie \cite{Fuj26}, is as clean as one could hope. Let $p$ and $q$ be real-rooted
+of degree $n$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item If $a$ is a root of $p$ of multiplicity $m$ and $b$ a root of $q$ of multiplicity $k$, and
+  $m+k\ge n$, then $a+b$ is a root of $p\ffc q$ of multiplicity exactly $m+k-n$.
+\item Every root of $p\ffc q$ of multiplicity $r\ge2$ arises in this way: it is $a+b$ for roots
+  $a$, $b$ whose multiplicities satisfy $m+k=n+r$.
+\end{enumerate}
+Repeated roots of the output are therefore rare and rigid: they can only come from a root of
+$p$ and a root of $q$ that are together more than $n$ times repeated. In particular, if one of
+the inputs has simple roots, so does the output. This last consequence is the one the book uses
+most often: it makes the root map smooth at pairs where only one input is simple
+(\cref{ch:rootmap}). Part~(ii) itself, with its count of multiplicities, is behind every
+statement about collisions of roots in \cref{ch:split,ch:tangent,ch:geometry}.
+
+Part~(i) is a statement about the lowest nonvanishing coefficient of a polynomial and holds over
+any field of characteristic zero; it is proved in \cref{ch:conv} (\cref{thm:conv-mult-add}). Part~(ii)
+is the real content of the theorem, and it is false without real-rootedness. This chapter proves
+it completely. The proof follows Fujie's, with one essential substitution: where Fujie uses the
+continuity of roots under perturbation, the library uses \emph{Laguerre's inequality}
+$F\,F''\le F'^2$ for real-rooted $F$, together with Walsh's theorem. (A second, smaller change
+makes one of Fujie's perturbations linear in a single parameter.)
+
+\Cref{sec:fujie-statement} states the theorem, explains the name, gives examples, and records
+two points where the paper's formulation of the theorem is imprecise. \Cref{sec:fujie-laguerre}
+proves Laguerre's inequality and draws from it the one analytic fact the proof needs: along a
+real-rooted pencil, a double root forces a linear condition. \Cref{sec:fujie-proof} proves
+part~(ii) by an induction on the degree, with a descent on the number of distinct roots for
+double roots. \Cref{sec:fujie-interface} explains how the theorem enters the rest of the library.
+
+From earlier chapters we need multiplicities of roots and real-rootedness (\cref{ch:poly}), the
+refinement of Rolle's theorem for multiple roots (\cref{sec:poly-rolle}), the convolution with
+its derivative formula, translation covariance and part~(i)
+(\cref{thm:conv-derivative,prop:conv-translation,thm:conv-mult-add}), and Walsh's theorem
+(\cref{thm:walsh}). Lagrange interpolation is recalled when it is needed.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{4.2cm}p{7.6cm}p{2.2cm}@{}}
+\toprule
+File & Content & Section\\
+\midrule
+\file{Fujie/Laguerre.lean} & Laguerre's inequality, the pencil lemma & \ref{ssec:fujie-laguerre-ineq},
+  \ref{ssec:fujie-pencil}\\
+\file{Fujie/Span.lean} & the span lemma (Lagrange interpolation), the shape of $p$ &
+  \ref{ssec:fujie-span}\\
+\file{Fujie/Pencil.lean} & the functionals $\varphi$, $\psi$, the cofactor lemma, the transfer
+  lemma & \ref{ssec:fujie-functionals}, \ref{ssec:fujie-descent}\\
+\file{Fujie/Descent.lean} & the one-root and two-root descents & \ref{ssec:fujie-descent}\\
+\file{Fujie/DoubleRoot.lean} & the double-root case & \ref{ssec:fujie-descent}\\
+\file{Fujie/Derivative.lean} & the derivative step & \ref{ssec:fujie-induction}\\
+\file{Fujie/Statement.lean} & the induction on $n$ and the exported theorem &
+  \ref{ssec:fujie-assembly}\\
+\bottomrule
+\end{tabular}
+\caption[The files of the Fujie library]{The files of the Fujie library, in import order. All
+declarations are in the namespace \lean{Fujie}, except the exported theorem
+\lean{FiniteFree.exists_atom_of_two_le_rootMultiplicity_conv}.}\label{tab:fujie-files}
+\end{table}

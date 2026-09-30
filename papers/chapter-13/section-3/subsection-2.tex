@@ -1,99 +1,278 @@
-\subsection{The double-root case}\label{ssec:fujie-doubleroot}
+\subsection{Entropy concavity and its equality case}\label{ssec:equality-concavity}
 
-Fix $q$ real-rooted of degree $n$ and a point $c$. Two linear functionals on polynomials of
-degree $\le n$ organize the argument:
+\begin{theorem}[Entropy concavity and its equality case; \paper{eq.~(56) and Theorem~4.3}]
+\label{thm:equality-concavity}
+Let $\alpha,\beta\in\R^n$ have pairwise distinct coordinates, and let $a,b>0$ with $a+b=1$.
+Then
+\begin{equation}\label{eq:equality-56}
+  a\,\Ent(\alpha)+b\,\Ent(\beta)\ \le\ \Ent\bigl(\Omega(\sqrt a\,\alpha,\sqrt b\,\beta)\bigr).
+\end{equation}
+If $n\ge2$, equality holds if and only if there is $\tau>0$ such that $\alpha$ and $\beta$ are
+both Hermite root vectors of parameter $\tau$ --- equivalently, independently translated Hermite
+root vectors with the same variance.
+\end{theorem}
+
+In the paper's notation, \eqref{eq:equality-56} is
+$\Ent{}[\sqrt\lambda*p\ffc\sqrt{1-\lambda}*q]\ge\lambda\Ent{}[p]+(1-\lambda)\Ent{}[q]$: the entropy
+is concave along the dilated convolution. The inequality is proved in \cite{GVSS26}, following
+the normal-perturbation interpolation of Dembo, Cover and Thomas \cite{DCT91}; the paper runs
+the interpolation again because its derivative also identifies the equality case.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/EntropyConcavity.lean}
+theorem entropy_concave (hα : Function.Injective α) (hβ : Function.Injective β)
+    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    a * entropy α + b * entropy β ≤ entropy (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) := by
+-- ⋯
+theorem entropy_concave_eq_iff (hn : 2 ≤ n) (hα : Function.Injective α)
+    (hβ : Function.Injective β) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    a * entropy α + b * entropy β = entropy (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) ↔
+      ∃ τ : ℝ, 0 < τ ∧ IsHermiteRoots α τ ∧ IsHermiteRoots β τ := by
+\end{leanexcerpt}
+
+\noindent The inequality has no hypothesis on $n$, but it does need simple inputs, for a reason
+of conventions. The paper puts $\Ent=-\infty$ at repeated roots, which makes (56) trivially
+true there. The library's entropy is a real number at every vector: a collision contributes
+$\log0=0$ (\cref{def:score-entropy}). With that convention the inequality fails at repeated
+roots: for $n=2$, $a=b=\frac12$, $\alpha=(0,0)$ and $\beta=(-\varepsilon,\varepsilon)$, the output
+is $\Omega(0,\beta/\sqrt2)=\beta/\sqrt2$, and the right side of \eqref{eq:equality-56} minus the
+left side is $\log(\sqrt2\,\varepsilon)-\frac12\log(2\varepsilon)=\frac12\log\varepsilon$, which
+is negative for $\varepsilon<1$.
+
+\paragraph{The paper's interpolation.} For $0\le t\le1$ the paper puts
 \[
-  \Phi(P)=(P\ffc q)(c),\qquad \Psi(P)=\Phi(P')=(P\ffc q)'(c),
+  p_t=\sqrt t*p\ffc\sqrt{1-t}*\check H_n,\qquad q_t=\sqrt t*q\ffc\sqrt{1-t}*\check H_n,\qquad
+  r_t=\sqrt\lambda*p_t\ffc\sqrt{1-\lambda}*q_t
 \]
-the second equality because $\partial(P\ffc q)=\partial P\ffc q$ (the operator $T_q$ of
-\cref{ssec:conv-symbol} has constant coefficients). For $P$ of degree $n$, $c$ is a root of
-$P\ffc q$ of multiplicity $\ge2$ if and only if $\Phi(P)=\Psi(P)=0$. Let $p$ be real-rooted of
-degree $n$ with $\Phi(p)=\Psi(p)=0$; by \cref{ssec:fujie-derivative} we may assume the
-multiplicity is exactly two, i.e.\ $(p\ffc q)''(c)\ne0$. For a root $\gamma$ of $p$ write
-$p=(X-\gamma)p_{\gamma}$; $p_{\gamma}$ is the \emph{cofactor} of $\gamma$.
+(its eqs.~(57)--(58)) and considers the entropy defect
+$F(t)=\Ent{}[r_t]-\lambda\Ent{}[p_t]-(1-\lambda)\Ent{}[q_t]$ (eq.~(59)). At $t=0$ all three
+polynomials are $\check H_n$, so $F(0)=0$; at $t=1$ they are $p$, $q$ and the dilated
+convolution, so \eqref{eq:equality-56} is $F(1)\ge F(0)$. For $0<t<1$, factoring $\sqrt t$ out
+of $p_t,q_t,r_t$ and using (54) and (55), the paper computes
+\[
+  F'(t)=\frac1{2t}\bigl(\lambda\Fisher(p_t)+(1-\lambda)\Fisher(q_t)-\Fisher(r_t)\bigr)\ \ge0
+\]
+(eq.~(60)), the sign being the weighted Fisher inequality. If equality holds, $F'$ vanishes on
+$(0,1)$, and letting $t\uparrow1$, by continuity of the score on the simple locus, gives equality
+in (53) for $p,q$ themselves; \cref{cor:equality-fisher} concludes.
 
-\paragraph{Laguerre's inequality and the pencil lemma.} For a real-rooted $F$ and every real
-$x$,
-\begin{equation}\label{eq:laguerre-ineq}
-  F(x)\,F''(x)\le F'(x)^2,
-\end{equation}
-because $F'^2-FF''=F^2\sum_i(x-\rho_i)^{-2}$ over the roots $\rho_i$; the formal proof is an
-induction on the multiset of roots through the identity $F'^2-FF''=G^2+(x-\rho)^2(G'^2-GG'')$
-for $F=(X-\rho)G$. Consequently, if $F+tG$ is real-rooted for \emph{every} real $t$ and $c$ is a
-root of $F$ of multiplicity exactly two, then $G(c)=0$: the inequality for $F+tG$ at $c$ reads
-$tG(c)\bigl(F''(c)+tG''(c)\bigr)\le t^2G'(c)^2$, and for $t=\delta\,G(c)F''(c)$ with $\delta>0$
-small the left side is $\delta\,(G(c)F''(c))^2(1+O(\delta))$ while the right side is $O(\delta^2)$.
-This is the algebraic replacement for the continuity of roots in \cite{Fuj26} (its facts F1--F2:
-a double root is a local extremum, so pushing the graph the wrong way loses two real roots).
+\paragraph{The same interpolation in heat time.} Substitute $t=1/(1+(n-1)\sigma)$, that is
+$\sigma=(1-t)/((n-1)t)$, and write $\rho=\Omega(\sqrt a\,\alpha,\sqrt b\,\beta)$ with $a=\lambda$,
+$b=1-\lambda$, $p=P_\alpha$, $q=P_\beta$. Dilation covariance of the convolution
+(\cref{prop:conv-dilation}) gives
+$p_t=\sqrt t*\bigl(p\ffc\sqrt{(1-t)/t}*\check H_n\bigr)=\sqrt t*\bigl(p\ffc H_{n,\sigma}\bigr)$,
+so $p_t$, $q_t$, $r_t$ are the dilations by $\sqrt t$ of the heat flows $L_\sigma\alpha$,
+$L_\sigma\beta$ and (by \cref{lem:equality-flow} below) $L_\sigma\rho$. By
+\eqref{eq:equality-54} each of the three entropies picks up the same term $\log\sqrt t$, and
+these cancel because $1-a-b=0$. What is left is the function of the next definition:
+$F(t)=G(\sigma)$. In the new variable the degenerate end $t=0$ is $\sigma\to\infty$, and the
+prescribed inputs sit at $\sigma=0$.
 
-Apply it to $F=p\ffc q$ and $G=p_{\gamma}\ffc q$: since $(X-\gamma+t)p_{\gamma}$ is real-rooted
-for every $t$, Walsh's theorem (\cref{ch:walsh}) makes the pencil $F+tG$ real-rooted, and so
-\begin{equation}\label{eq:cofactor-vanish}
-  \Phi(p_{\gamma})=0\qquad\text{for every root $\gamma$ of $p$.}
-\end{equation}
-Call a root $\gamma$ \emph{good} if also $\Psi(p_{\gamma})=0$, and \emph{bad} otherwise. Some
-root is always bad, because $p''=\sum_{\gamma}m_{\gamma}p_{\gamma}'$ gives
-$0\ne\Phi(p'')=\sum_{\gamma}m_{\gamma}\Psi(p_{\gamma})$.
-
-\paragraph{The span lemma.} Lemma~A.1 of \cite{Fuj26} says that a polynomial with distinct roots
-$\gamma_1,\dots,\gamma_s$ and its $s$ cofactors span the polynomials of degree $\le s$. The form
-used here: if a linear map kills $g\cdot\prod_i(X-\gamma_i)$ and every
-$g\cdot\prod_{j\ne i}(X-\gamma_j)$, it kills $g\cdot h$ for every $h$ of degree $\le s$. The proof
-is Lagrange interpolation at the nodes $\gamma_i$ (Mathlib's \lean{Lagrange.interpolate}): after
-subtracting the right multiple of the nodal polynomial, $h$ has degree $<s$, so it is the
-interpolation of its values, a combination of the Lagrange basis polynomials, which are the
-cofactors up to nonzero constants.
-
-\paragraph{The descent.} The \emph{excess} of $p$ is $n$ minus its number of distinct roots. The
-claim ``$\Phi(p)=\Psi(p)=0$ implies an atom $a+b=c$ with $m_a+k_b\ge n+2$'' is proved by strong
-induction on the excess, with the multiplicity-$\ge3$ case delegated to
-\cref{ssec:fujie-derivative}. Four cases.
-
-\begin{enumerate}[leftmargin=2em]
-\item \textbf{All roots of $p$ simple} (excess $0$; case ``1'' of \cite{Fuj26}). By
-  \eqref{eq:cofactor-vanish} and the span lemma with $g=1$, $\Phi$ kills every polynomial of
-  degree $\le n$, in particular $(X-a)^n$ for every $a$; but $\Phi((X-a)^n)=q(c-a)$
-  (Milestone~\ms{ms:conv-covariance}), which is nonzero for all but finitely many $a$.
-  Contradiction.
-\item \textbf{A repeated root $\alpha$ that is good} (case ``2b''). Then
-  $p_t=(X-\alpha-t)p_{\alpha}=p-tp_{\alpha}$ has $\Phi(p_t)=\Psi(p_t)=0$ for every $t$, is
-  real-rooted of degree $n$, and for $t$ with $\alpha+t$ not a root of $p$ it has one more distinct
-  root than $p$ ($\alpha$ is still a root of $p_{\alpha}$). The induction hypothesis gives an atom
-  of $(p_t,q)$; it is an atom of $(p,q)$, because the root $a$ it names has multiplicity $\ge2$
-  in $p_t$, so it is not the new simple root $\alpha+t$, and every other multiplicity of $p_t$ is
-  at most that of $p$.
-\item \textbf{All repeated roots bad, and two bad roots $\alpha\ne\beta$ with $\alpha$ repeated}
-  (case ``2c''). Write $p=(X-\alpha)(X-\beta)R$, $P=(X-\beta)R$, $Q=(X-\alpha)R$ (the two
-  cofactors), $A=\Psi(P)\ne0$, $B=\Psi(Q)\ne0$. The combination $h=BP-AQ$ has $\Phi(h)=0$ by
-  \eqref{eq:cofactor-vanish} and $\Psi(h)=BA-AB=0$, so $p_t=p-th=R\cdot Q_t$ with
-  \[
-    Q_t=(X-\alpha)(X-\beta)-t\bigl(B(X-\beta)-A(X-\alpha)\bigr)
-  \]
-  has $\Phi(p_t)=\Psi(p_t)=0$ for every $t$. The discriminant of the monic quadratic $Q_t$ is
-  $(\alpha-\beta)^2+2t(\alpha-\beta)(A+B)+t^2(B-A)^2$, positive for small $t>0$, and for each
-  root $\gamma$ of $R$ the equation $Q_t(\gamma)=0$ is linear in $t$ with at most one solution
-  (its coefficients cannot both vanish, as $\gamma\in\{\alpha,\beta\}$ would force $A=0$ or
-  $B=0$). So some small $t>0$ makes $Q_t=(X-r_1)(X-r_2)$ with $r_1\ne r_2$ real and neither a root
-  of $R$: $p_t$ is real-rooted of degree $n$ with at least one more distinct root than $p$ (two new
-  simple roots, and at most one root of $p$, namely $\beta$, may have disappeared). Conclude as
-  in the previous case. (Fujie perturbs the two roots by independent amounts $\delta,\varepsilon$
-  and solves $\Psi=0$ for $\delta$ as a rational function of $\varepsilon$; choosing the
-  direction $h$ in the kernel of $\Psi$ keeps the family linear in one parameter, which is what
-  makes ``all but finitely many $t$'' a statement about a finite set of roots.)
-\item \textbf{The worst case} (case ``3''): $\alpha$ is the only repeated root, of multiplicity
-  $m\ge2$, and every other root is simple and good (a repeated good root is case~2, a second bad
-  root is case~3). The span lemma with $g=(X-\alpha)^m$, applied to the map $(\Phi,\Psi)$, gives
-  $\Phi\bigl((X-\alpha)^mh\bigr)=\Psi\bigl((X-\alpha)^mh\bigr)=0$ for every $h$ of degree
-  $\le n-m$. With $h=(X-\alpha)^{n-m}$: $c$ is a double root of $(X-\alpha)^n\ffc q=q(X-\alpha)$,
-  so $b=c-\alpha$ is a root of $q$ of multiplicity $k\ge2$. If $m+k\ge n+2$, the atom is
-  $\alpha+b$. If $m+k=n+1$, part~(i) makes $c$ a simple root of $p\ffc q$, contradicting the
-  double root. If $m+k\le n$, then $r=(X-\alpha)^{n-k}(X-\alpha-1)^k$ is of the form
-  $(X-\alpha)^mh$, so $\Phi(r)=0$; but $\alpha$ has multiplicity exactly $n-k$ in $r$ and $b$
-  multiplicity $k$ in $q$, so part~(i) says that $c=\alpha+b$ is not a root of $r\ffc q$ at all.
-  Contradiction.
+\begin{departure}[label=dep:equality-interpolation]{Entropy concavity along the heat flow}
+The library runs the paper's interpolation (57)--(60) in heat time $\sigma\in[0,\infty)$,
+through the entropy defect $G$ of \cref{def:equality-defect}, instead of in $t\in[0,1]$.
+Three reasons, all technical, make this the better route in the formalization.
+\begin{enumerate}
+  \item The paper's family depends on $t$ through $\sqrt t*p$, whose coefficients involve odd
+    powers of $\sqrt t$; they are continuous, but in general not differentiable, at $t=0$. The
+    library's
+    tool for ordered roots, the smooth-roots theorem (\cref{thm:poly-smooth-roots};
+    \decl{contDiffAt_sortedRoots}), requires a family whose coefficients are $C^k$ with
+    $k\ge1$ at the point, so it does not apply to (57) at $t=0$. In heat time the flow has
+    coefficients that are polynomials in $\sigma$, and $G$ involves no square root of its
+    variable; differentiability on $(0,\infty)$ is the de~Bruijn identity and continuity at
+    $\sigma=0$ is the smooth-roots theorem at a simple start.
+  \item The degenerate end becomes $\sigma\to\infty$. There the library dilates back to a
+    fixed Hermite parameter, $G(\sigma)=g(\sigma^{-1/2})$ for a function $g$ of the dilation
+    factor $c$ built from the polynomials $P_{cy}\ffc\He_n$, whose coefficients are polynomials
+    in $c$, and applies the smooth-roots theorem at $c=0$, where the polynomial is $\He_n$,
+    which has simple roots (\cref{lem:equality-limit}).
+  \item The equality case needs no limit $t\uparrow1$. Vanishing of $G$ gives $G'(1)=0$, which
+    is equality in (53) for the flowed inputs $L_1\alpha$, $L_1\beta$, at the single time
+    $\sigma=1$; the heat step is then undone algebraically by the cancellation of
+    \cref{lem:equality-stability}(4). No continuity of the score is used.
 \end{enumerate}
+The paper's $F$ is not stated in the library, and neither is the change of variables above.
+\end{departure}
 
-The formal proof (\cref{ssec:fujie-plan}) follows this outline exactly, with the two descents
-as separate lemmas, a transfer lemma for the last step of cases~2 and~3, and Fujie's Lemma~A.1
-as the span lemma. The only analysis in it is the inequality~\eqref{eq:laguerre-ineq} and the
-choice of a small $t$ in case~3.
+\begin{erratum}[label=err:equality-dilation-zero]{Dilation by zero in (56) and (57)}
+\cite[§1.3]{HH26} defines the dilation $c*f(x)=c^nf(x/c)$ ``for $c>0$'', and the scaling laws
+(54) are stated for $c>0$. The entropy concavity (56), however, is asserted for
+$0\le\lambda\le1$, the interpolation (57) is defined for $0\le t\le1$, and the proof of
+\cite[Theorem~4.3]{HH26} uses that ``at $t=0$, all three polynomials equal $\check H_n$''. At
+$\lambda\in\{0,1\}$ and at $t\in\{0,1\}$ these formulas contain $0*f$, which the definition leaves
+undefined; the argument tacitly takes $0*f=x^n$. The imprecision is harmless: for monic $f$ of
+degree $n$, $c*f(x)=\sum_kf_kc^{n-k}x^k\to x^n$ as $c\to0$, and with the convention $0*f=x^n$ ---
+the unit of $\ffc$ --- every one of these statements is correct (at $\lambda=1$, for
+instance, (56) reduces to $\Ent{}[p]\ge\Ent{}[p]$). In the library the dilation is Mathlib's
+\decl{Polynomial.scaleRoots}, defined for every $c$ and equal to $x^n$ at $c=0$ for monic $f$
+(on root vectors, $P_{0\alpha}=x^n$; \decl{scaleRoots_rootPoly}); the limit argument of
+\cref{lem:equality-limit} uses it in the form $\Omega(0\cdot y,h)=h$ for $y\in\R^n$
+(\decl{rootMap_zero_smul_sortedRoots_heatPoly_one}). \Cref{thm:equality-concavity} is stated
+for $a,b>0$ only; the endpoint cases, which are trivial, are not stated.
+\end{erratum}
+
+\paragraph{The flow and the dilated convolution.} The first ingredient is that the heat flow
+commutes with the dilated convolution.
+
+\begin{lemma}\label{lem:equality-flow}
+Let $a,b\ge0$ with $a+b=1$, let $\sigma\ge0$ and $\alpha,\beta\in\R^n$. Then
+\[
+  L_\sigma\,\Omega(\sqrt a\,\alpha,\sqrt b\,\beta)
+  =\Omega\bigl(\sqrt a\,L_\sigma\alpha,\ \sqrt b\,L_\sigma\beta\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+For $c\ge0$ and any $y\in\R^n$, dilating $P_{L_\sigma y}=P_y\ffc H_{n,\sigma}$ by $\sqrt c$ gives
+$P_{\sqrt c\,L_\sigma y}=P_{\sqrt c\,y}\ffc H_{n,c\sigma}$, by dilation covariance of $\ffc$ and
+because dilating $H_{n,\sigma}$ by $\sqrt c$ multiplies its parameter by $c$
+(\decl{rootPoly_sqrt_smul_heatFlow}). Hence, using associativity and commutativity of $\ffc$
+(\cref{thm:conv-assoc}) and the semigroup law,
+\[
+  P_{\sqrt a L_\sigma\alpha}\ffc P_{\sqrt b L_\sigma\beta}
+  =\bigl(P_{\sqrt a\alpha}\ffc P_{\sqrt b\beta}\bigr)\ffc\bigl(H_{n,a\sigma}\ffc H_{n,b\sigma}\bigr)
+  =P_{\Omega(\sqrt a\alpha,\sqrt b\beta)}\ffc H_{n,\sigma},
+\]
+since $a\sigma+b\sigma=\sigma$. The ordered roots of the left side are the right-hand side of
+the lemma, and those of the right side are its left-hand side.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/EntropyConcavity.lean}
+theorem heatFlow_rootMap_sqrt_smul (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) {σ : ℝ}
+    (hσ : 0 ≤ σ) (α β : Fin n → ℝ) :
+    heatFlow (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) σ =
+      rootMap (Real.sqrt a • heatFlow α σ) (Real.sqrt b • heatFlow β σ) := by
+\end{leanexcerpt}
+
+\paragraph{The entropy defect.}
+
+\begin{definition}[Entropy defect]\label{def:equality-defect}
+For $a,b\in\R$, $\alpha,\beta\in\R^n$ and $\sigma\in\R$, the \term{entropy defect} is
+\[
+  G(\sigma)=\Ent(L_\sigma\rho)-a\,\Ent(L_\sigma\alpha)-b\,\Ent(L_\sigma\beta),
+  \qquad \rho=\Omega(\sqrt a\,\alpha,\sqrt b\,\beta).
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/EntropyConcavity.lean}
+noncomputable def entropyDefect (a b : ℝ) (α β : Fin n → ℝ) (σ : ℝ) : ℝ :=
+  entropy (heatFlow (rootMap (Real.sqrt a • α) (Real.sqrt b • β)) σ)
+    - a * entropy (heatFlow α σ) - b * entropy (heatFlow β σ)
+\end{leanexcerpt}
+
+\begin{lemma}[The defect is antitone]\label{lem:equality-defect}
+Let $a,b>0$ with $a+b=1$ and $\alpha,\beta\in\R^n$.
+\begin{enumerate}
+  \item $G(0)=\Ent(\rho)-a\,\Ent(\alpha)-b\,\Ent(\beta)$, the gap in \eqref{eq:equality-56}.
+  \item For every $\sigma>0$, $G$ is differentiable at $\sigma$ and
+    \[
+      G'(\sigma)=\frac{n-1}2\Bigl(\Fisher(L_\sigma\rho)-a\,\Fisher(L_\sigma\alpha)
+        -b\,\Fisher(L_\sigma\beta)\Bigr)\ \le\ 0 .
+    \]
+  \item If $\alpha$ and $\beta$ are simple, $G$ is continuous at $0$, and hence antitone
+    (nonincreasing) on $[0,\infty)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) At $\sigma=0$ the heat flow only sorts, and the entropy does not see the order of the
+coordinates (\decl{entropyDefect_zero}). (2) For $\sigma>0$ all three flowed polynomials are
+simple by the smoothing property, so the de~Bruijn identity applies to each of the three terms
+(\decl{hasDerivAt_entropyDefect}). For the sign, \cref{lem:equality-flow} writes
+$L_\sigma\rho=\Omega(\sqrt a\,L_\sigma\alpha,\sqrt b\,L_\sigma\beta)$ with $L_\sigma\alpha$ and
+$L_\sigma\beta$ simple, and the weighted Fisher inequality \eqref{eq:equality-53} applies
+(\decl{deriv_entropyDefect_nonpos}); for $n\le1$ all Fisher informations vanish. (3) The vector
+$\rho$ is simple by Fujie's theorem, since $\sqrt a\,\alpha$ is; so each of the three terms of $G$
+is continuous at $0$ (\cref{ssec:equality-debruijn}). A function continuous on $[0,\infty)$,
+differentiable on $(0,\infty)$ with nonpositive derivative, is antitone on $[0,\infty)$ by the
+mean value theorem (\decl{antitoneOn_of_deriv_nonpos}; \decl{antitoneOn_entropyDefect}).
+\end{proof}
+
+\paragraph{The limit at infinity.} As $\sigma\to\infty$ the three flows spread out, but after
+rescaling they all approach the same Hermite configuration, and the defect tends to zero. Let
+$h$ be the root vector of $\He_n$, as before.
+
+\begin{lemma}[The defect vanishes at infinity]\label{lem:equality-limit}
+Let $n\ge2$ and $a+b=1$. For all $\alpha,\beta\in\R^n$, $G(\sigma)\to0$ as $\sigma\to\infty$.
+\end{lemma}
+
+\begin{proof}
+First, for $\sigma>0$ and every $y\in\R^n$,
+\begin{equation}\label{eq:equality-rescale}
+  \Omega\bigl(\sigma^{-1/2}y,\ h\bigr)=\sigma^{-1/2}\,L_\sigma y .
+\end{equation}
+Indeed, the dilation formula in the proof of \cref{lem:equality-flow} with $c=1/\sigma$ gives
+$P_{\sigma^{-1/2}L_\sigma y}=P_{\sigma^{-1/2}y}\ffc H_{n,1}=P_{\sigma^{-1/2}y}\ffc P_h$, and the
+vector $\sigma^{-1/2}L_\sigma y$ is increasing, so it is the ordered root vector of that
+polynomial (\decl{rootMap_inv_sqrt_smul_sortedRoots_heatPoly}). Since $L_\sigma y$ is simple for
+$\sigma>0$, \eqref{eq:equality-54} gives
+$\Ent(\Omega(\sigma^{-1/2}y,h))=\Ent(L_\sigma y)+\log\sigma^{-1/2}$. Now put, for $c\in\R$,
+\[
+  g(c)=\Ent\bigl(\Omega(c\rho,h)\bigr)-a\,\Ent\bigl(\Omega(c\alpha,h)\bigr)
+    -b\,\Ent\bigl(\Omega(c\beta,h)\bigr).
+\]
+Applying the previous identity to $y=\rho,\alpha,\beta$, the three logarithms cancel because
+$1-a-b=0$, and $G(\sigma)=g(\sigma^{-1/2})$ for every $\sigma>0$.
+
+The function $g$ is continuous at $c=0$. For fixed $y$, the coefficients of
+$P_{cy}\ffc P_h$ are polynomials in $c$ (\decl{contDiff_coeff_rootPoly_conv}); at $c=0$,
+$P_{0}=x^n$ is the unit of $\ffc$ (\decl{rootPoly_zero_conv}), so the polynomial is $\He_n$,
+which has simple roots. The smooth-roots theorem therefore applies at $c=0$ and makes
+$c\mapsto\Omega(cy,h)$ continuous there, with value $\Omega(0,h)=h$; and the entropy is
+continuous at the simple vector $h$ (\decl{continuousAt_entropy_rootMap_smul}). So
+$g(c)\to g(0)=(1-a-b)\,\Ent(h)=0$ as $c\to0$, and since $\sigma^{-1/2}\to0$ as $\sigma\to\infty$,
+$G(\sigma)=g(\sigma^{-1/2})\to0$.
+\end{proof}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Equality/EntropyConcavity.lean}
+theorem tendsto_entropyDefect_atTop (hn : 2 ≤ n) (hab : a + b = 1) (α β : Fin n → ℝ) :
+    Tendsto (entropyDefect a b α β) atTop (𝓝 0) := by
+-- ⋯
+theorem antitoneOn_entropyDefect (hα : Function.Injective α) (hβ : Function.Injective β)
+    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    AntitoneOn (entropyDefect a b α β) (Set.Ici 0) := by
+\end{leanexcerpt}
+
+\noindent In the first theorem, \lean{Tendsto f atTop} with the neighborhood filter of $0$ as
+target is Mathlib's way of saying $f(\sigma)\to0$ as $\sigma\to\infty$; in the second,
+\lean{AntitoneOn f (Set.Ici 0)} says that $f$ is nonincreasing on $[0,\infty)$
+(\cref{sec:lean-objects}). The limit needs no simplicity of $\alpha,\beta$: for $\sigma>0$
+everything is simple anyway.
+
+\begin{proof}[Proof of \cref{thm:equality-concavity}]
+\emph{The inequality.} For $n\le1$ every entropy is $0$ (\decl{entropy_of_le_one}). For $n\ge2$,
+\cref{lem:equality-defect} makes $G$ antitone on $[0,\infty)$, so $G(0)\ge G(\sigma)$ for every
+$\sigma\ge0$, and letting $\sigma\to\infty$, \cref{lem:equality-limit} gives $G(0)\ge0$. By
+\cref{lem:equality-defect}(1) this is \eqref{eq:equality-56}.
+
+\emph{Equality forces Hermite inputs.} Suppose $n\ge2$ and equality, so $G(0)=0$. For
+$\sigma>0$, antitonicity gives $G(\sigma)\le G(0)=0$, and also $G(\sigma)\ge G(\sigma')$ for all
+$\sigma'\ge\sigma$, so $G(\sigma)\ge\lim_{\sigma'\to\infty}G(\sigma')=0$. Hence $G$ vanishes on
+$[0,\infty)$, in particular on a neighborhood of $\sigma=1$, and so $G'(1)=0$. Since
+$\frac{n-1}2>0$, \cref{lem:equality-defect}(2) and \cref{lem:equality-flow} give
+\[
+  \Fisher\bigl(\Omega(\sqrt a\,L_1\alpha,\sqrt b\,L_1\beta)\bigr)
+  =a\,\Fisher(L_1\alpha)+b\,\Fisher(L_1\beta),
+\]
+which is equality in \eqref{eq:equality-53} for the simple vectors $L_1\alpha$ and $L_1\beta$.
+By \cref{cor:equality-fisher} there is $\tau>0$ such that $L_1\alpha$ and $L_1\beta$ are Hermite
+of parameter $\tau$. Cancelling the heat step (\cref{lem:equality-stability}(4)), $\alpha$ and
+$\beta$ are Hermite of the common parameter $\tau-1$, which is positive by
+\cref{lem:equality-statistics}(2), since $\alpha$ is simple and $n\ge2$.
+
+\emph{Hermite inputs give equality.} If $\alpha,\beta$ are Hermite of parameter $\tau>0$, then
+$\sqrt a\,\alpha$ and $\sqrt b\,\beta$ are Hermite of parameters $a\tau$ and $b\tau$, so
+$\rho=\Omega(\sqrt a\,\alpha,\sqrt b\,\beta)$ is Hermite of parameter $a\tau+b\tau=\tau$
+(\cref{lem:equality-stability}). By \cref{lem:equality-statistics}(4) all three entropies equal
+$\Ent(h)+\frac12\log\tau$, and $a+b=1$ gives equality. This direction does not use the flow.
+\end{proof}
+
+\begin{example}\label{ex:equality-concavity-hermite}
+The common parameter is necessary. Let $\alpha=(-1,0,1)$ and $\beta=(-2,0,2)$, Hermite of
+parameters $\frac13$ and $\frac43$, and $a=b=\frac12$. By \cref{lem:equality-statistics,lem:equality-stability},
+$\frac12\Ent[3](\alpha)+\frac12\Ent[3](\beta)=\Ent[3](h)+\frac14\log\frac13+\frac14\log\frac43
+=\Ent[3](h)+\frac12\log\frac23$, while
+$\Ent[3](\Omega(\sqrt{1/2}\,\alpha,\sqrt{1/2}\,\beta))=\Ent[3](h)+\frac12\log\frac56$. The
+inequality is strict because $\frac56>\frac23$: the arithmetic mean of $\frac13$ and $\frac43$
+exceeds their geometric mean.
+\end{example}

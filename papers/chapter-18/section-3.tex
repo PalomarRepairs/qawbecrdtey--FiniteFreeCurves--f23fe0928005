@@ -1,0 +1,124 @@
+\section{Hanselka's theorem}\label{sec:hv-reduction-hanselka}
+
+The polynomials of the previous section have a property that deserves a name.
+
+\begin{definition}[Real-rooted family]\label{def:hv-family}
+A polynomial $f\in\R[x][t]$ is a \term{real-rooted family} if for every $a\in\R$ the
+specialization $f(a,t)\in\R[t]$ is real-rooted.
+\end{definition}
+
+\begin{leanexcerpt}{HeltonVinnikov/Bivariate.lean}
+def RealRootedFamily (f : ℝ[X][X]) : Prop :=
+  ∀ a : ℝ, FiniteFree.RealRooted (f.map (Polynomial.evalRingHom a))
+\end{leanexcerpt}
+
+\decl{RealRooted} is the main library's predicate (\cref{def:poly-realrooted}): Mathlib's
+\decl{Polynomial.Splits}, all roots in $\R$. The definition is the two-variable analogue of the
+hyperbolic families of \cref{ch:curve}, without homogeneity; a hyperbolic monic ternary form
+dehomogenizes to a real-rooted family (\cref{prop:hv-reduction-dehom}).
+
+\begin{example}\label{ex:hv-reduction-families}
+\begin{enumerate}
+  \item $f=t^2-x^2-1$ is a real-rooted family: $f(a,t)$ has the roots $\pm\sqrt{a^2+1}$.
+  \item $t^2-x^2=(t-x)(t+x)$ is a real-rooted family, with roots $\pm a$; it is reducible.
+  \item $t^2-x$ is not: for $a<0$ the polynomial $t^2-a$ has the non-real roots $\pm i\sqrt{-a}$.
+    It is real-rooted only on the half-line $a\ge0$, and this half-line behavior --- two real
+    roots that meet at $a=0$ and become complex --- is exactly what real-rootedness at
+    \emph{every} real point excludes. We shall meet this polynomial again as a non-example in
+    \cref{ch:hv-laurent}.
+  \item Any monic $f\in\R[t]$ with only real roots, viewed as a polynomial in $\R[x][t]$ with
+    constant coefficients, is a real-rooted family.
+\end{enumerate}
+\end{example}
+
+The class is closed under the operations one expects. Products of real-rooted families are
+real-rooted families (\decl{RealRootedFamily.mul}); a factor of a real-rooted family is one,
+provided the other factor is monic (\decl{RealRootedFamily.of_mul_left},
+\decl{RealRootedFamily.of_mul_right}) --- monicity guarantees that the other factor specializes to
+a nonzero polynomial, and a factor of a nonzero real-rooted polynomial is real-rooted; and
+substituting a polynomial $q(x)$ for $x$ preserves the property
+(\decl{RealRootedFamily.comp}), since the specialization of $f(q(x),t)$ at $a$ is that of $f$ at
+$q(a)$.
+
+The first source of real-rooted families is symmetric matrices over $\R[x]$.
+
+\begin{proposition}[The easy direction]\label{prop:hv-reduction-easy}
+If $M$ is a symmetric $n\times n$ matrix with entries in $\R[x]$, then its characteristic
+polynomial $\det(tI-M)\in\R[x][t]$ is a real-rooted family.
+\end{proposition}
+
+\begin{leanexcerpt}{HeltonVinnikov/Bivariate.lean}
+theorem realRootedFamily_charpoly {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ[X]} (hM : M.IsSymm) :
+    RealRootedFamily M.charpoly :=
+\end{leanexcerpt}
+
+\begin{proof}
+Specializing $x\mapsto a$ is a ring homomorphism $\R[x]\to\R$, and the characteristic polynomial
+commutes with ring homomorphisms applied entrywise (\decl{Matrix.charpoly_map}): the
+specialization of $\det(tI-M)$ is $\det(tI-M(a))$. The real matrix $M(a)$ is symmetric, so its
+characteristic polynomial splits over $\R$ by the spectral theorem.
+\end{proof}
+
+Hanselka's theorem is the converse.
+
+\begin{theorem}[Hanselka {\cite[Theorem~1]{Han17}}]\label{thm:hv-hanselka}
+Let $f\in\R[x][t]$ be monic of degree $n$ in $t$ and a real-rooted family. Then there is a
+symmetric $n\times n$ matrix $M$ with entries in $\R[x]$ such that $f=\det(tI-M)$.
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/Hanselka.lean}
+theorem hanselka {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n)
+    (hr : RealRootedFamily f) :
+    ∃ M : Matrix (Fin n) (Fin n) ℝ[X], M.IsSymm ∧ M.charpoly = f :=
+\end{leanexcerpt}
+
+Together with \cref{prop:hv-reduction-easy} the theorem says that \emph{over $\R[x]$ the monic
+real-rooted families are exactly the characteristic polynomials of symmetric matrices}. Over $\R$
+itself this is the spectral theorem read backwards, and trivial: a real-rooted $f\in\R[t]$ is the
+characteristic polynomial of the diagonal matrix of its roots. Over $\R[x]$ the diagonal matrix of
+roots is not available, because the roots of $f(x,t)$ are functions of $x$ that are in general not
+polynomials --- in the running example they are $\pm\sqrt{x^2+1}$. The matrix must be found
+without solving for the roots.
+
+\begin{example}\label{ex:hv-reduction-lorentz-matrix}
+For $f=t^2-x^2-1$ the symmetric matrix
+\[
+  M(x)=\begin{pmatrix}x&1\\1&-x\end{pmatrix},\qquad
+  \det(tI-M)=(t-x)(t+x)-1=t^2-x^2-1,
+\]
+does the job. Lean checks both properties; the matrix lives over \lean{ℝ[X]}, so its
+characteristic polynomial lives in \lean{ℝ[X][X]}, and the inner variable $x$ appears there as
+\lean{C X}:
+\begin{leanexample}
+open Polynomial in
+example : (!![(X : ℝ[X]), 1; 1, -X]).charpoly = X ^ 2 - C (X ^ 2 + 1) := by
+  rw [Matrix.charpoly_fin_two]
+  simp
+  ring
+
+open Polynomial in
+example : (!![(X : ℝ[X]), 1; 1, -X]).IsSymm := by
+  ext i j; fin_cases i <;> fin_cases j <;> rfl
+\end{leanexample}
+The matrix is not unique: conjugating by a constant orthogonal matrix gives another one. We shall
+see in \cref{ch:hv-trace} how Hanselka's construction produces this particular $M$.
+\end{example}
+
+\Cref{thm:hv-hanselka} is proved in the library as the combination of the whole chain of this
+part: \lean{hanselka_of_isClassGroupDivisible classGroupDivisible}, where the first
+declaration is Hanselka's argument (\cref{ch:hv-trace,ch:hv-laurent,ch:hv-assembly}) and the
+second is his Theorem~4.1 on class groups, for the rings that argument meets
+(\cref{ch:ff-rr,ch:ff-curve,ch:ff-divisible}). \Cref{sec:hv-plan} explains how the pieces fit.
+The remainder of this chapter derives the Helton--Vinnikov theorem from \cref{thm:hv-hanselka}.
+
+\begin{departure}[label=dep:hv-reduction-scope]{Hanselka's theorem over the reals only}
+Hanselka proves his Theorem~1 over an arbitrary real closed field $R$ in place of $\R$, and works
+throughout with orderings and the real spectrum of $R[x]$. The library proves it over $\R$ only.
+Mathlib has the notion of a real closed field but not the theory needed here (real closures, the
+real spectrum, the transfer principle), and the paper needs only $\R$. The same restriction
+applies to the ingredients, such as Sylvester's theorem on trace forms
+(\cref{dep:hv-trace-sylvester}). Hanselka's introductory survey and his
+remarks that the proof does not use --- the classification of all representations of a given $f$,
+the version with denominators over $\R(x)$, the density of real points in the real spectrum ---
+are not formalized.
+\end{departure}

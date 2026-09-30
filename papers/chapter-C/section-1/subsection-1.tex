@@ -1,0 +1,70 @@
+\subsection{The main library: the paper}\label{ssec:library-finitefreecurves}
+
+%% Generated from the module docstrings; regenerate rather than edit by hand.
+59 modules.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{9.0cm}@{}}
+\toprule Module & What it contains \\ \midrule \endhead
+\file{FiniteFreeCurves/Contraction/Frozen.lean} & The one-root pencil \\
+\file{FiniteFreeCurves/Contraction/Jacobian.lean} & The one-sided root Jacobian is positive doubly stochastic \\
+\file{FiniteFreeCurves/Contraction/Mixing.lean} & A repeated-root factor that strictly mixes velocities \\
+\file{FiniteFreeCurves/Contraction/Score.lean} & Strict score monotonicity \\
+\file{FiniteFreeCurves/Contraction/Transport.lean} & Strict centered root transport \\
+\file{FiniteFreeCurves/Convolution/Atoms.lean} & Atoms and simplicity of the output: the consumer of Fujie's theorem \\
+\file{FiniteFreeCurves/Convolution/Covariance.lean} & Covariance of \lean{⊞[n]} under translation \\
+\file{FiniteFreeCurves/Convolution/Def.lean} & The finite free additive convolution \lean{⊞[n]} \\
+\file{FiniteFreeCurves/Convolution/Derivative.lean} & The derivative formula for \lean{⊞[n]} \\
+\file{FiniteFreeCurves/Convolution/Moments.lean} & Additivity of the first two moments under \lean{⊞[n]}, and of the third for centered inputs \\
+\file{FiniteFreeCurves/Convolution/Multiplicity.lean} & Atoms of \lean{⊞[n]}: Fujie's theorem, part (i) \\
+\file{FiniteFreeCurves/Convolution/Permutation.lean} & The permutation formula (paper Lemma 2.1) \\
+\file{FiniteFreeCurves/Convolution/RealRooted.lean} & Real-rootedness of the output: the consumer of Walsh's theorem \\
+\file{FiniteFreeCurves/Convolution/Smooth.lean} & The coefficients of \lean{P_α ⊞[n] P_β} depend analytically on the data \\
+\file{FiniteFreeCurves/Convolution/Symbol.lean} & The differential symbol, associativity, and the frozen operator \\
+\file{FiniteFreeCurves/Curve/Collision.lean} & Lemma 3.3: at most one real collision parameter \\
+\file{FiniteFreeCurves/Curve/Defect.lean} & Theorem 1.1: the matrix defect \\
+\file{FiniteFreeCurves/Curve/Form.lean} & The curve polynomial \lean{h_w} and the finite free curve \lean{C_w} \\
+\file{FiniteFreeCurves/Curve/Pencil.lean} & Determinantal pencils: fibers, eigenvalue velocity, trace identities \\
+\file{FiniteFreeCurves/Curve/Rigidity.lean} & Lemma 3.4: rigidity of an affine convolution trajectory \\
+\file{FiniteFreeCurves/Curve/SingularDirection.lean} & Corollary 1.3: the unit singular direction \\
+\file{FiniteFreeCurves/Curve/Split.lean} & Theorem 1.2: the classification of split finite free curves \\
+\file{FiniteFreeCurves/Curve/Stam.lean} & Corollary 3.2: a matrix proof of the finite free Stam inequality \\
+\file{FiniteFreeCurves/Curve/TernaryForm.lean} & Ternary forms, monic in \lean{x}, as families of univariate polynomials \\
+\file{FiniteFreeCurves/Equality/DeBruijn.lean} & The finite free de Bruijn identity \\
+\file{FiniteFreeCurves/Equality/EntropyConcavity.lean} & Theorem 4.3: entropy concavity and its equality case \\
+\file{FiniteFreeCurves/Equality/EntropyPower.lean} & Theorem 4.4: the entropy-power inequality and its equality case \\
+\file{FiniteFreeCurves/Equality/Hermite.lean} & Hermite root vectors \\
+\file{FiniteFreeCurves/Equality/Stam.lean} & Theorem 1.5, Stam part: equality in the finite free Stam inequality \\
+\file{FiniteFreeCurves/Equality/WeightedFisher.lean} & The weighted Fisher inequality and Corollary 4.2 \\
+\file{FiniteFreeCurves/Equality/WeightedScore.lean} & Proposition 4.1: equality in the weighted score contraction \\
+\file{FiniteFreeCurves/Geometry/Arrangement.lean} & Paper Theorem 7.2: the real collision arrangement, and paper Example 7.3 \\
+\file{FiniteFreeCurves/Geometry/Covering.lean} & Paper §7.2: the real monodromy of the normalization covering \\
+\file{FiniteFreeCurves/Geometry/Discriminant.lean} & Paper Corollary 7.7: the sharp gap of non-real discriminant zeros \\
+\file{FiniteFreeCurves/Geometry/EntropyCriterion.lean} & Paper eq. (93)–(97) and Corollary 7.8: the entropy criterion for Stam equality \\
+\file{FiniteFreeCurves/Geometry/LocalEquation.lean} & The local equation of a ternary form at a point of the chart \lean{t = 1} \\
+\file{FiniteFreeCurves/Geometry/Singularities.lean} & Paper Theorem 7.1: the real singularities of a finite free curve are ordinary \\
+\file{FiniteFreeCurves/Outlook/Convergence.lean} & Local convergence in root distance (paper Appendix B) \\
+\file{FiniteFreeCurves/Outlook/Coupling.lean} & The Hermite coupling spectrum (paper Appendix A) \\
+\file{FiniteFreeCurves/Outlook/Stability.lean} & Paper Conjecture 8.1: stability of finite free contraction \\
+\file{FiniteFreeCurves/Polynomial/Affine.lean} & Affine changes of the roots \\
+\file{FiniteFreeCurves/Polynomial/RealRooted.lean} & Real-rooted and simple-rooted polynomials \\
+\file{FiniteFreeCurves/Polynomial/Rolle.lean} & Rolle's theorem for real-rooted polynomials \\
+\file{FiniteFreeCurves/Polynomial/RootVector.lean} & Root vectors and the polynomial \lean{P_α} \\
+\file{FiniteFreeCurves/Polynomial/SmoothRoots.lean} & Ordered roots depend smoothly on the coefficients at a simple point \\
+\file{FiniteFreeCurves/Polynomial/Statistics.lean} & Variance of a root vector \\
+\file{FiniteFreeCurves/Score/Def.lean} & The score vector \\
+\file{FiniteFreeCurves/Score/Hermite.lean} & The heat operator and the Hermite polynomials \lean{H_{n,τ}} \\
+\file{FiniteFreeCurves/Score/HermiteRoots.lean} & The real roots of the heat polynomials and their statistics \\
+\file{FiniteFreeCurves/Score/Information.lean} & Fisher information, entropy, and entropy power \\
+\file{FiniteFreeCurves/Score/Quadrature.lean} & Gauss–Hermite quadrature \\
+\file{FiniteFreeCurves/Score/RootMap.lean} & The root map \lean{Ω} and its Jacobian \lean{J} \\
+\file{FiniteFreeCurves/Score/Transport.lean} & The heat flow and score transport \\
+\file{FiniteFreeCurves/Tangent/Branches.lean} & Paper Theorem 6.1, eq. (73): the analytic branches at a collision \\
+\file{FiniteFreeCurves/Tangent/Convolution.lean} & The tangent convolution (paper Theorem 6.1, the algebraic half) \\
+\file{FiniteFreeCurves/Tangent/Discriminant.lean} & Paper Proposition 6.3: the discriminant at a collision \\
+\file{FiniteFreeCurves/Tangent/Example.lean} & Paper Example 6.5: a double collision with a surviving root \\
+\file{FiniteFreeCurves/Tangent/Information.lean} & Paper Corollary 6.4: localization of information at a collision \\
+\file{FiniteFreeCurves/Tangent/Simplicity.lean} & Lemma 6.2: simplicity of the tangent configuration \\
+\bottomrule
+\end{longtable}
+\endgroup

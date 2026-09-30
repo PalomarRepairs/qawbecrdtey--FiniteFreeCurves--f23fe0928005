@@ -9,27 +9,26 @@ public import HeltonVinnikov.Reduction
 /-!
 # The Hermitian Helton–Vinnikov theorem
 
-The second interface statement of the Helton–Vinnikov subproject, and the one that is
-**unconditional**: a ternary form of degree `n`, monic in `x` and hyperbolic in the
-`x`-direction, is `det (xI - yA - tB)` for *Hermitian* `A`, `B` over `ℂ`. It is proved here from
-`HeltonVinnikov.hanselka_hermitian` (`HeltonVinnikov/HermitianMain.lean`, milestone H5), which
-rests on nothing — `#print axioms` gives `[propext, Classical.choice, Quot.sound]` — so neither
-does this.
+The second interface statement of the Helton–Vinnikov subproject (book, ch. 10; its proof, ch. 18
+and ch. 21): a ternary form of degree `n`, monic in `x` and hyperbolic in the `x`-direction, is
+`det (xI - yA - tB)` for *Hermitian* `A`, `B` over `ℂ`. It is proved here from
+`HeltonVinnikov.hanselka_hermitian` (`HeltonVinnikov/HermitianMain.lean`), whose proof needs no
+class-group divisibility.
 
 The theorem is older and independently known (Dubrovin 1985; Vinnikov 1993; Plaumann–Vinzant
 2013; Grinshpan–Kaliuzhnyi-Verbovetskyi–Vinnikov–Woerdeman 2016); Hanselka sketches the
 Hermitian variant in §7 of his thesis. It is *not* the Helton–Vinnikov theorem
 (`FiniteFree.heltonVinnikov`, `HeltonVinnikov/Statement.lean`), whose conclusion is a real
-**symmetric** pencil and which rests on Hanselka's Theorem 4.1 — the package's single `sorry`
-until G6 of `records/20260922_013530` proved it. The two statements therefore coexist: the
+**symmetric** pencil and whose proof goes through Hanselka's Theorem 4.1 (divisibility of the
+class group). The two statements therefore coexist: the
 subproject rule forbids a second copy of the interface statement, and this is a different
 theorem with its own proof, not a copy.
 
 What it buys is the defect identity of paper Theorem 1.1: every step of
 `FiniteFreeCurves/Curve/Defect.lean` below `defect_eq_offDiagEnergy` works for a Hermitian
 pencil in a unitary eigenbasis, so `defect_nonneg` and `defect_eq_zero_iff` — and with them
-Corollary 3.2, Corollary 1.3, all of the equality chapter and the four `optimalDirection`
-theorems of the geometry chapter — become unconditional.
+Corollary 3.2, Corollary 1.3, the equality results of `Equality/` and the four `optimalDirection`
+theorems of `Geometry/` — go through this theorem, not through Theorem 4.1.
 
 ## The proof
 
@@ -57,7 +56,8 @@ namespace FiniteFree
 
 /-- **The Hermitian Helton–Vinnikov theorem**: a ternary form of degree `n`, monic in `x` and
 hyperbolic in the `x`-direction, is `det (xI - yA - tB)` for Hermitian `A`, `B` over `ℂ`.
-Unlike `FiniteFree.heltonVinnikov`, whose matrices are real symmetric, this is unconditional. -/
+Unlike `FiniteFree.heltonVinnikov`, whose matrices are real symmetric, its proof needs no
+class-group divisibility (Hanselka's Theorem 4.1). -/
 theorem heltonVinnikovHermitian {n : ℕ} {h : ℝ → ℝ → ℝ[X]} (hform : IsMonicTernaryForm n h)
     (hhyp : ∀ y t, RealRooted (h y t)) :
     ∃ A B : Matrix (Fin n) (Fin n) ℂ, A.IsHermitian ∧ B.IsHermitian ∧

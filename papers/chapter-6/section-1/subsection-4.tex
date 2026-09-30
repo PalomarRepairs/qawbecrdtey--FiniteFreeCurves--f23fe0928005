@@ -1,0 +1,61 @@
+\subsection{Two consequences}\label{ssec:fujie-consequences}
+
+The rest of the book uses Fujie's theorem mostly through two consequences. The first is the one
+the paper draws right after recalling the theorem: \emph{either simple input suffices}.
+
+\begin{corollary}[A simple input gives a simple output]\label{cor:fujie-simple}
+Let $p,q\in\R[x]$ have degree $n$, let $p$ be simple-rooted and $q$ real-rooted. Then $p\ffc q$ is
+simple-rooted. The same holds with the roles of $p$ and $q$ exchanged.
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Atoms.lean}
+theorem SimpleRooted.conv_of_left {p q : ℝ[X]} (hp : SimpleRooted p) (hq : RealRooted q)
+    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q) := by
+-- ⋯
+theorem SimpleRooted.conv_of_right {p q : ℝ[X]} (hp : RealRooted p) (hq : SimpleRooted q)
+    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q) := by
+\end{leanexcerpt}
+
+\begin{proof}
+The output is real-rooted by Walsh's theorem. Suppose it had a root $c$ of multiplicity $r\ge2$.
+By part~(ii) of \cref{thm:fujie}, $c=a+b$ with $\mult_a(p)+\mult_b(q)=n+r\ge n+2$. But
+$\mult_a(p)\le1$ because $p$ is simple-rooted, and $\mult_b(q)\le\deg q=n$, so the sum is at most
+$n+1$. The second statement follows by commutativity of $\ffc$.
+\end{proof}
+
+A simple-rooted polynomial (\decl{SimpleRooted}, \cref{def:poly-realrooted}) is a real-rooted one
+whose roots are pairwise distinct. The corollary is what makes the root map $\Omega(\alpha,\beta)$
+smooth, with a well-defined Jacobian, at every pair $(\alpha,\beta)$ in which one of the two root
+vectors has distinct coordinates (\cref{ch:rootmap}): its output roots are then simple, and simple
+roots depend smoothly on the coefficients.
+
+The second consequence is the form of part~(ii) for root vectors. For $\rho\in\R^n$, the
+multiplicity of $a$ as a root of $P_\rho$ is the number of coordinates of $\rho$ equal to $a$
+(\decl{rootMultiplicity_rootPoly}); the set $\{i:\rho_i=a\}$ is the \term{block} of $a$ in $\rho$.
+
+\begin{corollary}[Collision blocks]\label{cor:fujie-blocks}
+Let $\rho,\sigma\in\R^n$. If $P_\rho\ffc P_\sigma$ has a repeated root, there are $a,b\in\R$ whose
+blocks together contain at least $n+2$ indices:
+\[
+  \#\{i:\rho_i=a\}+\#\{j:\sigma_j=b\}\ge n+2 .
+\]
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Convolution/Atoms.lean}
+theorem exists_collision_blocks_of_not_nodup {ρ σ : Fin n → ℝ}
+    (h : ¬ (rootPoly ρ ⊞[n] rootPoly σ).roots.Nodup) :
+    ∃ a b : ℝ, n + 2 ≤ #{i | ρ i = a} + #{i | σ i = b} := by
+\end{leanexcerpt}
+
+\begin{proof}
+A repeated root $c$, of multiplicity $r\ge2$, gives by part~(ii) roots $a$, $b$ with
+$\mult_a(P_\rho)+\mult_b(P_\sigma)=n+r\ge n+2$, and the multiplicities are the block sizes.
+\end{proof}
+
+This is the paper's inequality $m+k\ge n+r$ \cite[eq.~(39)]{HH26} in the case $r\ge2$, and the
+paper remarks that
+this weak form is all its incidence count needs; it is the form in which Fujie's theorem enters
+the proof of the paper's Lemma~3.3 (\cref{lem:split-collision}). The library keeps the exact
+count in part~(ii) and weakens it only here, where the exact value is not used. (In the excerpt,
+the symbol \texttt{\#} in front of a set of indices denotes its number of elements,
+\cref{sec:lean-objects}.)

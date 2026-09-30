@@ -9,7 +9,7 @@ public import ToMathlib.Analysis.Convex.DoublyStochasticMatrix
 /-!
 # Strict centered root transport
 
-Paper Theorem 5.3, book §9.2.2: convolution by a fixed monic real-rooted `q` of degree `n`
+Paper Theorem 5.3 (book, ch. 14): convolution by a fixed monic real-rooted `q` of degree `n`
 strictly contracts the centered root distance
 
   `d₂(r, r̃) = ‖r° - r̃°‖₂`   (`centeredDist`)
@@ -23,10 +23,9 @@ covariance `rootMap_add_const`); the segment `αₜ = (1-t) α° + t α̃°` the
 simple chamber, and `E_t = D₁Ω(αₜ, β)` is positive doubly stochastic by paper Theorem 5.1, so
 `‖E_t v‖₂ < ‖v‖₂` for `v = α̃° - α°` by strict Jensen for `x ↦ x²`.
 
-The book's `leannote` planned Mathlib's mean value inequality
-`Convex.norm_image_sub_le_of_norm_fderiv_le` together with a compactness argument for the
-constant `κ < 1`. Neither is used: `Fin n → ℝ` carries the **sup** norm in Mathlib, not the
-Euclidean one, and the compactness step would also need the continuity of `t ↦ E_t`. Instead the
+Mathlib's mean value inequality `Convex.norm_image_sub_le_of_norm_fderiv_le`, with a compactness
+argument for the constant `κ < 1`, is not used: `Fin n → ℝ` carries the **sup** norm in Mathlib, not
+the Euclidean one, and the compactness step would also need the continuity of `t ↦ E_t`. Instead the
 path is paired with the *fixed* vector `e = Ω(α̃°, β) - Ω(α°, β)`, so that
 
   `ψ t = ⟨Ω(αₜ, β), e⟩`

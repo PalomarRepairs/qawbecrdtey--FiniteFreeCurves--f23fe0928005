@@ -13,9 +13,9 @@ public import ToMathlib.LinearAlgebra.Basis.Bilinear
 The Hermitian counterpart of `HeltonVinnikov/Main.lean`, and the end of the Hermitian chain: for
 `f ∈ ℝ[x][t]` monic and real rooted there is a Hermitian matrix over `ℂ[x]` — one with
 `Mᵀ.map conj = M`, which is what `Matrix.IsHermitian` would say if Mathlib had a `Star` instance
-on `ℂ[x]` — whose characteristic polynomial is `f`. **Nothing here is conditional**: unlike the
-real symmetric statement, which needs Hanselka's Theorem 4.1, the Hermitian one costs only the
-ideal theory of `HeltonVinnikov/HermitianSquare.lean`.
+on `ℂ[x]` — whose characteristic polynomial is `f` (book, ch. 21). Unlike the real symmetric
+statement, which needs Hanselka's Theorem 4.1, the Hermitian one costs only the ideal theory of
+`HeltonVinnikov/HermitianSquare.lean`.
 
 For `f` irreducible over `K = ℝ(x)`, with `L = K[t]/(f)`, `B` the integral closure of `ℝ[x]` in
 `L`, `L(i)` and `B[i]` their complexifications:
@@ -38,10 +38,10 @@ disguise. `Tr(x̄ x)` is fixed by the conjugation of `ℂ[x]`, so it is a *real*
 (`exists_eq_add_root_mul`) and applying `Tr_{ℂ(x)|ℝ(x)}` to the defining equation of the form
 turns it into `Tr_{L|ℝ(x)}(u²) + Tr_{L|ℝ(x)}(v²)` — the factor `2` that the two towers
 `ℝ(x) ⊆ ℂ(x) ⊆ L(i)` and `ℝ(x) ⊆ L ⊆ L(i)` each contribute cancels
-(`exists_algebraMap_eq_trace_add_trace`). Each summand is nonnegative over the ordered field
-`ℝ⸨x⸩` by `nonneg_toLex_trace_mul_self` (Milestone `ms:hv-laurentsplit`), so the polynomial is,
-and a polynomial nonnegative in `ℝ⸨x⸩` has a nonnegative constant coefficient. No Hermitian
-analogue of Sylvester's theorem is needed.
+(`exists_algebraMap_eq_trace_add_trace`). Each summand is nonnegative over the ordered field `ℝ⸨x⸩`
+by `nonneg_toLex_trace_mul_self` (`HeltonVinnikov/Unramified.lean`), so the polynomial is, and a
+polynomial nonnegative in `ℝ⸨x⸩` has a nonnegative constant coefficient. No Hermitian analogue of
+Sylvester's theorem is needed.
 
 That `t̄` generates `L(i)` over `ℂ(x)` (`adjoin_complexRoot_eq_top`) is what makes the
 characteristic polynomial come out right: `L = ℝ(x)[t̄]`, `i ∈ ℂ(x)` and `L(i) = L ⊕ L i`, so
@@ -280,8 +280,8 @@ end Complexified
 set_option maxHeartbeats 2000000 in
 -- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 set_option synthInstance.maxHeartbeats 1000000 in
-/-- **Hanselka's theorem for an irreducible `f`, Hermitian form**: the milestones of the
-Hermitian chain, assembled. -/
+/-- **Hanselka's theorem for an irreducible `f`, Hermitian form**: the steps of the Hermitian
+chain, assembled. -/
 theorem hanselka_hermitian_irreducible (hf : f.Monic) (hr : RealRootedFamily f) :
     ∃ M : Matrix (Fin f.natDegree) (Fin f.natDegree) ℂ[X],
       Mᵀ.map Polynomial.complexConjEnd = M ∧ M.charpoly = f.map (algebraMap ℝ[X] ℂ[X]) := by
@@ -294,9 +294,8 @@ theorem hanselka_hermitian_irreducible (hf : f.Monic) (hr : RealRootedFamily f) 
 `t` over `ℝ[x]` all of whose real specialisations are real rooted is the characteristic
 polynomial of a Hermitian matrix over `ℂ[x]`.
 
-This is the Hermitian analogue of `hanselka`, and it is **unconditional** by a shorter route:
-the class-group divisibility that the real symmetric statement needs — Hanselka's Theorem 4.1,
-the package's one `sorry` until G6 of `records/20260922_013530` — is what the Hermitian route
+This is the Hermitian analogue of `hanselka`, by a shorter route: the class-group divisibility
+that the real symmetric statement needs — Hanselka's Theorem 4.1 — is what the Hermitian route
 avoids. -/
 theorem hanselka_hermitian {n : ℕ} {f : ℝ[X][X]} (hf : f.Monic) (hn : f.natDegree = n)
     (hr : RealRootedFamily f) :

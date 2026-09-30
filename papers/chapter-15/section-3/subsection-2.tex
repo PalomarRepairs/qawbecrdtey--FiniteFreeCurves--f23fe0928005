@@ -1,0 +1,162 @@
+\subsection{Corollary 6.4: localization of information}\label{ssec:tangent-information}
+
+Recall the information quantities of a root vector $\rho\in\R^n$ (\cref{def:score-fisher,def:score-entropy}):
+\begin{gather*}
+  \Ent(\rho)=\frac1{n(n-1)}\sum_{i\ne j}\log\abs{\rho_i-\rho_j},\qquad
+  \Npow(\rho)=D(\rho)^{2/(n(n-1))},\\
+  \Fisher(\rho)=\frac4{n(n-1)^2}\sum_i s(\rho)_i^2 .
+\end{gather*}
+For a simple $\rho$, $\Ent(\rho)=\log D(\rho)/(n(n-1))$ and $\Npow(\rho)=e^{2\Ent(\rho)}$
+(\decl{entropy_eq_log_gapDisc}, \decl{entropyPower_eq_exp}). As $\varepsilon\to0$ the fiber
+$h_\varepsilon$ approaches the fiber $h_0$ with repeated roots, where the paper's entropy is
+$-\infty$, the entropy power $0$ and the Fisher information $+\infty$. \paper{Corollary 6.4} gives
+the rates, with explicit constants.
+
+\begin{definition}[The constants of \paper{Corollary 6.4}]\label{def:tangent-info-constants}
+For $\gamma,\eta\in\R^n$ let
+\[
+  \theta(\gamma)=\frac{M(\gamma)}{n(n-1)},\qquad
+  s_{\mathrm{loc}}(\gamma,\eta)_i=\sum_{\substack{j\ne i\\\gamma_j=\gamma_i}}\frac1{\eta_i-\eta_j},\qquad
+  K(\gamma,\eta)=\frac4{n(n-1)^2}\sum_is_{\mathrm{loc}}(\gamma,\eta)_i^2 .
+\]
+\end{definition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Information.lean}
+noncomputable def collisionRate (γ : Fin n → ℝ) : ℝ :=
+  (collisionPairs γ : ℝ) / ((n : ℝ) * ((n : ℝ) - 1))
+-- ⋯
+noncomputable def collisionScore (γ lam : Fin n → ℝ) (i : Fin n) : ℝ :=
+  ∑ j ∈ univ.erase i, if γ i = γ j then (lam i - lam j)⁻¹ else 0
+-- ⋯
+noncomputable def collisionFisher (γ lam : Fin n → ℝ) : ℝ :=
+  4 / ((n : ℝ) * ((n : ℝ) - 1) ^ 2) * ∑ i, collisionScore γ lam i ^ 2
+\end{leanexcerpt}
+
+The \emph{local score} $s_{\mathrm{loc}}$ is the score of $\eta_i$ computed inside its own
+cluster only: the other clusters are discarded. For the branch data of \cref{thm:tangent-branches},
+on a cluster of size $r_\ell\ge2$ it is the score $s(\lambda(Q_\ell))$ of the sorted root vector
+$\lambda(Q_\ell)$ of $Q_\ell$, and on a singleton it is $0$. So $K$ is the paper's
+$\frac4{n(n-1)^2}\sum_\ell\norm{s(\lambda(Q_\ell))}^2$ of \paper{eq.~(80)}.
+
+\begin{corollary}[Localization of information; \paper{Corollary 6.4}]\label{cor:tangent-info}
+Let $(x,\eta)$ be branch data for $h_\varepsilon$, $\theta=\theta(\gamma)$, $D_*=D_*(\gamma,\eta)$
+and $K=K(\gamma,\eta)$, and write $\Ent(h_\varepsilon)$ etc.\ for the quantities of the sorted
+roots of $h_\varepsilon$. As $\varepsilon\to0$ with $\varepsilon\ne0$,
+\begin{align}
+  \Ent(h_\varepsilon)-\theta\log\abs\varepsilon&\longrightarrow\frac{\log D_*}{n(n-1)},
+    \label{eq:tangent-entropy}\\
+  \abs\varepsilon^{-2\theta}\,\Npow(h_\varepsilon)&\longrightarrow D_*^{2/(n(n-1))},
+    \label{eq:tangent-entropy-power}\\
+  \varepsilon^2\,\Fisher(h_\varepsilon)&\longrightarrow K .
+    \label{eq:tangent-fisher}
+\end{align}
+If some root of $h_0$ is repeated, then $K>0$, so that $\Fisher(h_\varepsilon)$ blows up exactly
+like $K\varepsilon^{-2}$.
+\end{corollary}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Tangent/Information.lean}
+theorem tendsto_entropy_sub (hb : IsBranchData α β u v x lam) :
+    Tendsto (fun ε ↦ entropy (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))) -
+        collisionRate (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) * log |ε|)
+      (𝓝[≠] (0 : ℝ))
+      (𝓝 (log (collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam) /
+        ((n : ℝ) * ((n : ℝ) - 1)))) := by
+-- ⋯
+theorem tendsto_entropyPower_mul (hb : IsBranchData α β u v x lam) :
+    Tendsto (fun ε ↦ |ε| ^ (-(2 * collisionRate (sortedRoots n (rootPoly α ⊞[n] rootPoly β)))) *
+        entropyPower (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))))
+      (𝓝[≠] (0 : ℝ))
+      (𝓝 (collisionConst (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam ^
+        (2 / ((n : ℝ) * ((n : ℝ) - 1))))) := by
+-- ⋯
+theorem tendsto_fisherInfo_mul (hb : IsBranchData α β u v x lam) :
+    Tendsto (fun ε ↦ ε ^ 2 *
+        fisherInfo (sortedRoots n (rootPoly (α + ε • u) ⊞[n] rootPoly (β + ε • v))))
+      (𝓝[≠] (0 : ℝ))
+      (𝓝 (collisionFisher (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam)) := by
+-- ⋯
+theorem collisionFisher_pos (hb : IsBranchData α β u v x lam)
+    (h : ¬ Function.Injective (sortedRoots n (rootPoly α ⊞[n] rootPoly β))) :
+    0 < collisionFisher (sortedRoots n (rootPoly α ⊞[n] rootPoly β)) lam := by
+\end{leanexcerpt}
+
+\begin{proof}
+\emph{Entropy.} For small $\varepsilon\ne0$ the fiber is simple (\cref{cor:tangent-branch-facts}),
+so $\Ent(h_\varepsilon)=\log D(h_\varepsilon)/(n(n-1))$ and
+\[
+  \Ent(h_\varepsilon)-\theta\log\abs\varepsilon
+  =\frac1{n(n-1)}\log\frac{D(h_\varepsilon)}{\abs\varepsilon^M}.
+\]
+By \cref{prop:tangent-disc} the quotient tends to $D_*>0$, and $\log$ is continuous at $D_*$.
+
+\emph{Entropy power.} Exponentiate twice the previous statement: for small $\varepsilon\ne0$,
+$\abs\varepsilon^{-2\theta}\Npow(h_\varepsilon)=\exp\bigl(2(\Ent(h_\varepsilon)-\theta\log\abs\varepsilon)\bigr)$,
+which tends to $\exp(2\log D_*/(n(n-1)))=D_*^{2/(n(n-1))}$. The power $\abs\varepsilon^{-2\theta}$ is
+a real power, so no parity of $M$ is involved.
+
+\emph{Fisher information.} Fisher information does not depend on the order of the coordinates
+(\decl{fisherInfo_comp_perm}), so for small $\varepsilon\ne0$ we may compute it from the branches
+$x_i(\varepsilon)$. Multiply the score of the $i$-th branch by $\varepsilon$:
+\[
+  \varepsilon\,s\bigl(x(\varepsilon)\bigr)_i=\sum_{j\ne i}\frac{\varepsilon}{x_i(\varepsilon)-x_j(\varepsilon)} .
+\]
+If $\gamma_j=\gamma_i$, the term is the reciprocal of $(x_i(\varepsilon)-x_j(\varepsilon))/\varepsilon$,
+which tends to $(\eta_i-\eta_j)^{-1}$ because $\eta_i\ne\eta_j$. If $\gamma_j\ne\gamma_i$,
+the term is $\varepsilon$ times a quantity tending to $(\gamma_i-\gamma_j)^{-1}$, so it tends to $0$.
+Hence $\varepsilon\,s(x(\varepsilon))_i\to s_{\mathrm{loc}}(\gamma,\eta)_i$
+(\decl{tendsto_mul_score}), and squaring, summing and multiplying by $4/(n(n-1)^2)$ gives
+\eqref{eq:tangent-fisher}.
+
+\emph{Positivity of $K$.} Pairing $(i,j)$ with $(j,i)$ inside the clusters,
+\[
+  2\sum_i\eta_i\,s_{\mathrm{loc}}(\gamma,\eta)_i
+  =\sum_{\substack{i\ne j\\\gamma_i=\gamma_j}}\Bigl(\frac{\eta_i}{\eta_i-\eta_j}+\frac{\eta_j}{\eta_j-\eta_i}\Bigr)
+  =\sum_{\substack{i\ne j\\\gamma_i=\gamma_j}}1=M,
+\]
+so $\sum_i\eta_is_{\mathrm{loc}}(\gamma,\eta)_i=M/2$ (\decl{sum_mul_collisionScore}). This is
+the radial identity $\sum_i\rho_is(\rho)_i=\binom n2$ of \cref{prop:score-sum-rules}, restricted to
+the clusters. If $h_0$ has a repeated root, then $M>0$ (\cref{lem:tangent-constants}), so
+$s_{\mathrm{loc}}\ne0$; moreover $n\ge2$, so the constant $4/(n(n-1)^2)$ is positive, and $K>0$.
+\end{proof}
+
+\paragraph{Entropy does not localize; Fisher information does.} The two constants have different
+shapes, and the difference is the point of the corollary. $D_*$ runs over \emph{all} ordered pairs
+of roots: a cluster that does not collide still shifts the constant term of the entropy, through
+its distances to the other clusters. $K$ keeps only the pairs inside one cluster, so a
+non-colliding cluster contributes nothing to it, and the positions of the clusters do not enter.
+Written cluster by cluster, with $\Ent[r](Q)=\log\Disc(Q)/(r(r-1))$ and
+$\Fisher[r](Q)=\frac4{r(r-1)^2}\norm{s(\lambda(Q))}^2$ for a simple-rooted $Q$ of degree $r$ with
+sorted root vector $\lambda(Q)$, the two constants become the paper's second expressions
+\begin{gather*}
+  \frac{\log D_*}{n(n-1)}=\sum_{r_\ell\ge2}\frac{r_\ell(r_\ell-1)}{n(n-1)}\,\Ent[r_\ell](Q_\ell)
+    +\frac2{n(n-1)}\sum_{\ell<j}r_\ell r_j\log\abs{c_\ell-c_j},\\
+  K=\sum_{r_\ell\ge2}\frac{r_\ell(r_\ell-1)^2}{n(n-1)^2}\,\Fisher[r_\ell](Q_\ell)
+\end{gather*}
+(\paper{eqs.~(79)--(80)}); the first follows by taking the logarithm of the product defining
+$D_*$, the second by replacing $\norm{s(\lambda(Q_\ell))}^2$ with
+$\frac{r_\ell(r_\ell-1)^2}4\Fisher[r_\ell](Q_\ell)$. The weights of the two expressions differ by
+the factor $(r_\ell-1)/(n-1)$ because of the normalizations: $\Fisher$ carries
+$4/(n(n-1)^2)$, one power of $n-1$ more than the $1/(n(n-1))$ of $\Ent$.
+
+\begin{example}\label{ex:tangent-info-small}
+In \cref{ex:tangent-two-double} ($n=2$, $M=2$, $D_*=8$, $\eta=(-\sqrt2,\sqrt2)$) we have $\theta=1$,
+and exactly $\Ent[2](h_\varepsilon)=\log(2\sqrt2\,\abs\varepsilon)=\log\abs\varepsilon+\frac12\log8$,
+as \eqref{eq:tangent-entropy} predicts. The scores of the roots $\pm\sqrt2\,\varepsilon$ are
+$\pm(2\sqrt2\,\varepsilon)^{-1}$, so $\Fisher[2](h_\varepsilon)=\frac42\cdot\frac2{8\varepsilon^2}=\frac1{2\varepsilon^2}$;
+and $s_{\mathrm{loc}}=(-\frac1{2\sqrt2},\frac1{2\sqrt2})$ gives $K=2\cdot\frac14=\frac12$.
+\end{example}
+
+\begin{departure}[label=dep:tangent-info]{Corollary 6.4 as limits}
+The paper states \paper{Corollary 6.4} with error terms: $\Ent(h_\varepsilon)=\theta\log\abs\varepsilon
++\log D_*/(n(n-1))+O(\abs\varepsilon)$ and $\Npow(h_\varepsilon)=\abs\varepsilon^{2\theta}D_*^{2/(n(n-1))}(1+O(\abs\varepsilon))$
+(\paper{eqs.~(77)--(78)}), asserts that the regular parts and $\varepsilon^2\Fisher(h_\varepsilon)$
+extend real analytically through $0$, and derives $\Fisher(h_\varepsilon)=K\varepsilon^{-2}+O(\abs\varepsilon^{-1})$
+and $\Fisher(h_\varepsilon)^{-1}=K^{-1}\varepsilon^2+O(\abs\varepsilon^3)$. The library proves the
+leading terms, as the limits \eqref{eq:tangent-entropy}--\eqref{eq:tangent-fisher}, and $K>0$.
+The $O(\cdot)$ error terms, the analytic extensions and the statements about $\Fisher^{-1}$ are
+not formalized, and neither are the cluster-by-cluster expressions of \paper{eqs.~(79)--(80)}
+displayed above: they would need the clusters enumerated and each reindexed as a root vector of
+its own degree, which the ordered-pair definitions avoid. What they say --- that a
+non-colliding cluster contributes nothing to $K$ --- is visible in the definition of
+\decl{collisionScore}, whose summands vanish off the cluster.
+\end{departure}

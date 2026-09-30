@@ -1,0 +1,130 @@
+\subsection{Fiber products as tensor products}\label{ssec:ff-curve-tensor-powers}
+
+\begin{background}{Schemes over a base, and fiber products}
+Fix a scheme $S$ (here always $\Spec k$). A \emph{scheme over $S$} is a scheme $X$ with a
+morphism $X\to S$, and a morphism of schemes over $S$ is a morphism commuting with the maps to
+$S$; Mathlib calls this category \lean{Over S}, and an object of it has an underlying scheme
+(\lean{.left}) and a structure morphism (\lean{.hom}). The \emph{fiber product} $X\times_SY$ is
+the product in this category: a morphism $Z\to X\times_SY$ over $S$ is the same as a pair of
+morphisms $Z\to X$, $Z\to Y$ over $S$. It exists for all schemes \cite[Theorem~II.3.3]{Har77},
+\cite[Chapter~4]{GW20}, and for affine schemes it is the spectrum of a tensor product:
+\[
+  \Spec A\times_{\Spec k}\Spec B=\Spec(A\otimes_kB),
+\]
+the two projections being $\Spec$ of $a\mapsto a\otimes1$ and $b\mapsto1\otimes b$. So the
+product of the affine line with itself is $\Spec k[x]\otimes_kk[y]=\Spec k[x,y]$, the affine plane.
+The underlying \emph{set} of a fiber product is not the product of the sets: the plane has
+generic points of curves, which are not pairs of points of the line, and
+$\Spec\C\times_{\Spec\R}\Spec\C$ has two points (\cref{ex:ff-curve-C-tensor-C}). What does hold is
+that $k$-points of $X\times_kY$ are pairs of $k$-points, by the universal property with $Z=\Spec k$;
+this is why the library always works through $k$-points.
+\end{background}
+
+\begin{background}{Monoidal categories, at the minimum}
+A \emph{monoidal category} is a category with a ``tensor product'' of objects $X\otimes Y$ and of
+morphisms, and a unit object $\mathbf 1$, associative and unital up to coherent isomorphism; it is
+\emph{Cartesian} if $\otimes$ is the categorical product and $\mathbf1$ is a terminal object. Two
+examples matter. The category of schemes over $S$ is Cartesian monoidal, with $X\otimes Y=X\times_SY$
+and unit $S$ itself. The \emph{opposite} of the category of commutative $k$-algebras is Cartesian
+monoidal with $\otimes$ the tensor product of algebras and unit $k$ --- in the opposite category a
+product is a coproduct of algebras, which is the tensor product. The functor $\Spec$ from the second
+to the first is \emph{monoidal}: it carries tensor products to fiber products, $\Spec(A\otimes_kB)
+\cong\Spec A\times_k\Spec B$, compatibly with the structure. Mathlib has all of this:
+\lean{CommAlgCat k} for the category of algebras, \decl{AlgebraicGeometry.algSpec} for the functor,
+with its monoidal structure given by the isomorphisms \lean{pullbackSpecIso}.
+\end{background}
+
+The $N$-th fiber power of a scheme is its $N$-fold tensor power in the monoidal category of
+schemes over $k$. Mathlib has the binary tensor product and nothing iterated, so the library defines
+the iteration, once, for any monoidal category.
+
+\begin{leanexcerpt}{ToMathlib/CategoryTheory/Monoidal/TensorPow.lean}
+@[reducible]
+def tensorPow (X : C) : ℕ → C
+  | 0 => 𝟙_ C
+  | n + 1 => tensorPow X n ⊗ X
+\end{leanexcerpt}
+
+So $X^{\otimes0}=\mathbf1$ and $X^{\otimes(N+1)}=X^{\otimes N}\otimes X$, bracketed to the left
+(\decl{CategoryTheory.MonoidalCategory.tensorPow}). In a Cartesian monoidal category this is the
+$N$-fold product, with projections $X^{\otimes N}\to X$ for $i=1,\dots,N$
+(\decl{CategoryTheory.CartesianMonoidalCategory.tensorPowProj}) and the universal property
+
+\begin{leanexcerpt}{ToMathlib/CategoryTheory/Monoidal/TensorPow.lean}
+def tensorPowHomEquiv (X Z : C) (n : ℕ) : (Z ⟶ tensorPow X n) ≃ (Fin n → (Z ⟶ X)) where
+\end{leanexcerpt}
+
+\noindent
+--- maps into the $N$-th power are $N$-tuples of maps. Two further facts are recorded: a monoidal
+functor preserves tensor powers (\decl{CategoryTheory.Functor.Monoidal.tensorPowIso}), and for any
+map $\iota\colon\{1,\dots,M\}\to\{1,\dots,N\}$ of index sets there is a projection
+$X^{\otimes N}\to X^{\otimes M}$ whose $l$-th coordinate is the $\iota(l)$-th
+(\decl{CategoryTheory.CartesianMonoidalCategory.tensorPowProjMap}); \cref{ch:ff-divisible} uses it to
+split $X^{g+g+ng}$ into its three blocks of coordinates.
+
+In the opposite of the category of $k$-algebras the $N$-th tensor power of an algebra $O$ is
+$O^{\otimes N}=O\otimes_k\dots\otimes_kO$ (with $O^{\otimes0}=k$), and the projections are the
+inclusions $O\to O^{\otimes N}$ of the $i$-th factor (\decl{CommAlgCat.tensorPowIncl}). The two
+theorems of \cref{ssec:ff-curve-products} extend to powers by induction on $N$.
+
+\begin{proposition}[Powers of an affine curve]\label{prop:ff-curve-tensor-power}
+Let $O$ be a nonzero finitely generated $k$-algebra. Then $O^{\otimes N}$ is finitely generated and
+$\dim O^{\otimes N}=N\dim O$; if $k$ is algebraically closed and $O$ is a domain, so is
+$O^{\otimes N}$.
+\end{proposition}
+
+\begin{leanexcerpt}{ToMathlib/Algebra/Category/CommAlgCat/TensorPow.lean}
+instance isDomain_unop_tensorPow [IsAlgClosed k] (O : CommAlgCat.{u} k) [IsDomain O] (n : ℕ) :
+    IsDomain (tensorPow (op O) n).unop := by
+-- ⋯
+theorem ringKrullDim_unop_tensorPow (O : CommAlgCat.{u} k) [Nontrivial O]
+    [Algebra.FiniteType k O] (n : ℕ) :
+    ringKrullDim (tensorPow (op O) n).unop = n • ringKrullDim O := by
+\end{leanexcerpt}
+
+The notation \lean{(tensorPow (op O) n).unop} is the tensor power computed in the opposite
+category and read back as an algebra; by definition it is the left-bracketed $O\otimes\dots\otimes O$.
+
+\begin{proof}
+$O^{\otimes(N+1)}=O^{\otimes N}\otimes_kO$; apply \cref{thm:ff-curve-tensor-domain} and
+\cref{thm:ff-curve-tensor-dim} at each step, and note that a tensor product of finitely generated
+algebras is finitely generated.
+\end{proof}
+
+Finally, the general facts about fiber powers of schemes over an algebraically closed field.
+
+\begin{theorem}[Fiber powers over an algebraically closed field]\label{thm:ff-curve-fiber-powers}
+Let $K$ be algebraically closed and $X$ a scheme over $K$.
+\begin{enumerate}[label=(\roman*)]
+  \item If $X$ is proper (resp.\ locally of finite type) over $K$, so is $X^N$ for every $N$.
+  \item If $X$ is locally of finite type, the closed points of $X^N$ are in bijection with the
+    $N$-tuples of closed points of $X$, the $i$-th coordinate of a closed point being its image
+    under the $i$-th projection.
+  \item A morphism over $S$ from a proper $S$-scheme to a separated one is proper, hence a closed
+    map; in particular the projections between powers of a proper scheme are closed maps.
+\end{enumerate}
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/AlgebraicGeometry/FiberPower.lean}
+theorem isProper_left_of_isProper {X Y : Over S} (f : X ⟶ Y) [IsProper X.hom]
+    [IsSeparated Y.hom] : IsProper f.left := by
+-- ⋯
+noncomputable def closedPointsTensorPowEquiv (X : Over (Spec (.of K))) [LocallyOfFiniteType X.hom]
+    (n : ℕ) : closedPoints (tensorPow X n).left ≃ (Fin n → closedPoints X.left) :=
+\end{leanexcerpt}
+
+\begin{proof}
+(i) Properness and local finite type are stable under base change and composition, so a fiber
+product of two proper schemes over $S$ is proper; induction on $N$ (instances
+\lean{isProper_tensorPow_hom} and \lean{locallyOfFiniteType_tensorPow_hom}).
+
+(ii) (\decl{AlgebraicGeometry.closedPointsTensorPowEquiv}.) Closed points of a scheme locally of
+finite type over $K$ are its $K$-points (\decl{AlgebraicGeometry.pointEquivClosedPoint}); a $K$-point
+is a morphism from the unit $\Spec K$ of the category of schemes over $K$; and morphisms into $X^N$
+are $N$-tuples of morphisms into $X$ (\lean{tensorPowHomEquiv}). No point of a fiber product is ever
+computed as a prime ideal.
+
+(iii) (\decl{AlgebraicGeometry.isProper_left_of_isProper}.) If $X\to S$ is proper and $Y\to S$
+separated, then in $X\to Y\to S$ the composite is proper and the second map separated, which makes
+the first proper; a proper morphism is universally closed, in particular closed.
+\end{proof}

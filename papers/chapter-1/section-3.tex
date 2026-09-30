@@ -1,5 +1,90 @@
-\section{The roadmap}\label{sec:intro-roadmap}
+\section{What is formalized}\label{sec:intro-scope}
 
-\input{chapter-1/section-3/subsection-1}
-\input{chapter-1/section-3/subsection-2}
-\input{chapter-1/section-3/subsection-3}
+\subsection{The scope}\label{ssec:intro-scope-what}
+
+A result is \emph{formalized} when its statement has been written in Lean in terms of
+definitions built from Mathlib's, and Lean's kernel has accepted a proof of it
+(\cref{ch:lean}). The formalization described in this book covers:
+\begin{itemize}
+\item every numbered statement of the paper's Sections~2--8 and Appendices~A and~B --- lemmas,
+  propositions, theorems, corollaries, examples, and the numbered equations that carry a
+  definition or a result --- with the exceptions listed below;
+\item the three theorems from the literature on which the paper rests: Walsh's theorem
+  (\cref{ch:walsh}), Fujie's atom theorem (\cref{ch:fujie}), and the Helton--Vinnikov theorem
+  (Part~VII), proved along the algebraic route of Hanselka~\cite{Han17}, including its
+  deepest input, the divisibility of the group of divisor classes of degree zero of an algebraic
+  curve over an algebraically closed field of characteristic zero (\cref{thm:ff-divisible}).
+\end{itemize}
+There is no \lean{sorry} --- no statement accepted without proof --- anywhere in the library,
+and every theorem depends only on the three standard axioms of Lean's logic,
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} (\cref{sec:lean-trust}). The
+library consists of about $42\,500$ lines of Lean in $253$ files: $59$ for the paper itself,
+$4$, $7$ and $19$ for the three theorems of the literature, and $164$ for general lemmas about
+Mathlib's own objects that Mathlib does not yet contain.
+
+Not formalized are the paper's Questions~8.2--8.5, which are open, and its Appendix~C, which
+interprets the classified loci geometrically and is used nowhere else
+(\cref{sec:outlook-questions}); the identification of the Hermite coupling with the exponential
+of a classical matrix (eqs.~(113)--(114)) and the description of Appendix~B by finite free
+cumulants (eqs.~(118)--(119)), which no formal proof needs; Example~A.2, an explicit
+computation in degree four; and parts of statements of Sections~6 and~7: the convergence of
+the colliding roots in Theorem~6.1 when the tangent polynomial has repeated roots (the simple
+case, the one the paper applies, is proved), the error terms, the analytic extensions and the
+cluster-by-cluster form of the expansions at a collision (eqs.~(76)--(80); their leading terms
+are proved), the description of the pieces of Theorem~7.2 as irreducible components, the global
+half of Theorem~7.4 (the real normalization as a covering of the projective line, its
+monodromy and its components; its two local facts are proved), the count of cycles in
+Corollary~7.6, and the count of discriminant zeros and the rationality statement in
+Corollary~7.7. The paper's Conjecture~8.1 is open: the library states it and proves it in
+degree three, and does not state the quantitative Stam inequality that the conjecture would
+imply (eq.~(101)). \Cref{ch:tangent,ch:geometry,ch:outlook} say exactly which parts are proved and
+point out the smaller omissions. A few steps inside the paper's proofs, such as the shear of
+eq.~(42) in the proof of Theorem~1.2, have no formal counterpart because the formal proofs take
+other routes; the chapters say which. \Cref{ch:map} maps every numbered statement of the paper
+to its place in this book and its name in the library.
+
+\subsection{How the formalization differs from the literature}\label{ssec:intro-scope-differences}
+
+Formalizing a proof is not transcribing it. Three kinds of difference recur throughout the
+book, each marked where it occurs by a blue \emph{formalization note}.
+\begin{itemize}
+\item \emph{Generality and hypotheses.} Definitions are made in the generality Mathlib
+  supports --- the convolution over any field, root vectors that need not be sorted --- and
+  every hypothesis that a proof does not use is dropped. Walsh's and Fujie's theorems, for
+  instance, need no monicity, and many statements of the paper that assume $n\ge2$ hold, with
+  Lean's conventions, for all $n$.
+\item \emph{Conventions.} Lean's functions are total: $1/0=0$, $\log0=0$, and so on
+  (\cref{sec:lean-junk}). The paper's conventions ($\Fisher=+\infty$ at repeated roots, for
+  instance) are encoded through these, and some normalizations change (the heat flow is
+  parametrized by heat time; the paper's degree-$(n-1)$ statements are made in degree $n+1$).
+\item \emph{Routes.} Many proofs go differently from the paper's, usually because the paper's
+  route uses a tool Mathlib does not have, or because a shorter formal argument exists. Among
+  the larger ones: the split classification is proved without the Helton--Vinnikov theorem
+  (\cref{ch:split}); entropy concavity and its equality case are proved in heat time instead of
+  along the paper's square-root interpolation (\cref{ch:equality}); the tangent convolution comes from two
+  convolution identities instead of a count over permutations (\cref{ch:tangent}); Gauss--Hermite
+  quadrature is done algebraically, without integrals (\cref{ch:outlook}); and the divisibility of
+  the degree-zero class group is proved by a dimension count on an incidence of divisors, with no
+  Jacobian variety (\cref{ch:ff-divisible}).
+\end{itemize}
+
+\subsection{What the formalization found in the literature}\label{ssec:intro-scope-corrections}
+
+Checking every step of a proof in Lean is a severe test of a paper. The paper under study
+passes it: the formalization found \emph{no false theorem and no wrong formula, constant or
+sign} in it, nor in the published proofs of Walsh's, Fujie's and Hanselka's theorems and the
+other sources that the library follows. What it did find are eight imprecisions, four in the
+paper and four in Hanselka's article, none of which affects a result: a hypothesis left to the
+surrounding context, a notation used outside its definition, terms left undefined or used in two
+senses, an inequality displayed in more generality than it is proved or cited, a classification
+stated inaccurately,
+a degenerate case that a proof does not treat, and proof steps asserted without the argument
+they need. Each is marked where it
+occurs by a red \emph{correction} box, which quotes what the source says and gives the precise
+statement; \cref{ch:notes} collects them. Among them: the paper's recalled form of Fujie's
+theorem omits the real-rootedness it needs, without which part of it fails (\cref{ch:fujie});
+the paper's displayed entropy-power inequality carries no hypothesis although the paper proves
+it only for simple inputs (\cref{ch:equality}); and in Hanselka's proof, a classification of the
+finite extensions of the field of real Laurent series is stated inaccurately
+(\cref{ch:hv-laurent}), and the key claim of the Hermitian case, in a section that the author
+presents as a sketch, is asserted without proof (\cref{ch:hv-assembly}).

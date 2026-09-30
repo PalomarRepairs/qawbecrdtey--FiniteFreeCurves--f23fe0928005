@@ -1,0 +1,77 @@
+\subsection{Strict monotonicity and simple outputs}\label{ssec:rootmap-simple}
+
+The output $\gamma=\Omega(\alpha,\beta)$ is always increasing. It is \emph{strictly} increasing
+exactly when $P_\alpha\ffc P_\beta$ has no repeated root, and this is the hypothesis under which
+$\Omega$ will be differentiable in \cref{sec:rootmap-jacobian}. Fujie's theorem gives a
+convenient sufficient condition: one simple input is enough.
+
+\begin{proposition}[Simple outputs]\label{prop:rootmap-simple}
+Let $\alpha,\beta\in\R^n$.
+\begin{enumerate}[label=(\roman*)]
+  \item If $P_\alpha\ffc P_\beta$ is simple-rooted, then $\Omega(\alpha,\beta)$ is strictly
+    increasing.
+  \item If $\alpha$ is simple, then $P_\alpha\ffc P_\beta$ is simple-rooted for every $\beta$;
+    likewise if $\beta$ is simple, for every $\alpha$.
+  \item Consequently, if $\alpha$ or $\beta$ is simple, then $\Omega(\alpha,\beta)$ is strictly
+    increasing, and in particular simple.
+\end{enumerate}
+\end{proposition}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Score/RootMap.lean}
+theorem strictMono_rootMap {α β : Fin n → ℝ} (h : SimpleRooted (rootPoly α ⊞[n] rootPoly β)) :
+    StrictMono (rootMap α β) :=
+-- ⋯
+theorem simpleRooted_conv_of_injective_left {α : Fin n → ℝ} (hα : Function.Injective α)
+    (β : Fin n → ℝ) : SimpleRooted (rootPoly α ⊞[n] rootPoly β) :=
+-- ⋯
+theorem injective_rootMap_of_injective_left {α : Fin n → ℝ} (hα : Function.Injective α)
+    (β : Fin n → ℝ) : Function.Injective (rootMap α β) :=
+\end{leanexcerpt}
+
+The right-hand version of (ii) is \decl{simpleRooted_conv_of_injective_right}. The hypothesis
+\lean{SimpleRooted (rootPoly α ⊞[n] rootPoly β)}, ``the output polynomial is simple-rooted'',
+will appear on almost every statement about the Jacobian, under the name \lean{hout} or
+\lean{h}; the reader may take it as ``the output roots are pairwise distinct''.
+
+\begin{proof}
+(i) By Walsh's theorem $P_\alpha\ffc P_\beta$ is real-rooted of degree $n$, and for such a
+polynomial the sorted root vector is strictly increasing if and only if the roots have no
+repetition (\decl{strictMono_sortedRoots_iff}, \cref{sec:poly-rootvectors}).
+
+(ii) Since $\alpha$ is simple, $P_\alpha$ is simple-rooted, and $P_\beta$ is real-rooted; both
+have degree $n$. Fujie's theorem in the form of \cref{cor:fujie-simple} says that the
+convolution of a simple-rooted polynomial with a real-rooted one of the same degree is
+simple-rooted. The right-hand version follows by commutativity.
+
+(iii) Combine (i) and (ii); a strictly increasing vector has distinct coordinates.
+\end{proof}
+
+The sufficient condition in (ii) is far from necessary, as the first of the next two examples
+shows; the second checks (ii) in degree two.
+
+\begin{example}[Both inputs repeated]\label{ex:rootmap-repeated}
+In degree two, \eqref{eq:rootmap-two} shows that the output is simple if and only if
+$D=\sqrt{\delta_\alpha^2+\delta_\beta^2}>0$, that is, unless both inputs are double roots; and
+indeed $(x-a)^2\ffc[2](x-b)^2=(x-a-b)^2$ by \cref{prop:rootmap-covariance}(d). In degree three
+the output can be simple although both inputs are repeated. Take $\alpha=\beta=(0,0,1)$, so
+$P_\alpha=P_\beta=x^3-x^2$, with $a_1=1$ and $a_2=a_3=0$. The weights of the coefficient
+formula are $1$ for $k=1$ and $\tfrac{2!\,2!}{3!\,1!}=\tfrac23$ for $(i,j)=(1,1)$, so
+\[
+  P_\alpha\ffc[3]P_\beta=x^3-2x^2+\tfrac23x=x\Bigl(x^2-2x+\tfrac23\Bigr),\qquad
+  \Omega(\alpha,\beta)=\Bigl(0,\ 1-\tfrac1{\sqrt3},\ 1+\tfrac1{\sqrt3}\Bigr).
+\]
+Fujie's theorem (\cref{thm:fujie}) explains the root at $0$: the double roots $0$ of the inputs
+have multiplicities adding up to $4=n+1$, so $0+0$ is an output root of multiplicity $4-n=1$.
+\end{example}
+
+\begin{example}[One simple input]
+In degree two, if $\alpha$ is simple then $\delta_\alpha\ne0$, so $D>0$ whatever $\beta$ is:
+this is (ii). When $\beta=b\one$ is constant, $D=\abs{\delta_\alpha}$ and
+\eqref{eq:rootmap-two} returns the sorted vector $\alpha+b\one$, in agreement with
+\cref{prop:rootmap-covariance}(b) and (d).
+\end{example}
+
+\Cref{prop:rootmap-simple}(ii) is what the paper means by ``either simple input
+suffices for the regularity of the root map'' \paper{\S2}. In the next section it guarantees
+that the Jacobian exists at $(\alpha,\beta)$ whenever $\alpha$ or $\beta$ is simple, even if the
+other input has repeated coordinates.

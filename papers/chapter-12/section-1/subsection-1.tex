@@ -1,26 +1,172 @@
-\subsection{Statement and history}\label{ssec:walsh-statement}
+\subsection{At most one collision parameter}\label{ssec:split-collision}
 
-\Cref{thm:walsh} says: if $p$ and $q$ are monic real-rooted polynomials of degree $n$, then
-$p\ffc q$ is real-rooted. Nothing in the coefficient formula of \cref{def:conv} suggests this;
-the formula makes sense over any field of characteristic zero, and over $\C$ the roots of
-$p\ffc q$ can be anywhere. The theorem is a statement about the real line, and its proofs all go
-through the complex plane.
+A repeated root of a convolution is rare. For $n=2$ the output of two centered quadratics
+$x^2-d^2$ and $x^2-e^2$ is $x^2-(d^2+e^2)$, which has a double root only when $d=e=0$, that is,
+only when \emph{both} inputs have a double root. In general, Fujie's theorem
+(\cref{thm:fujie}) says that, for real-rooted $p$ and $q$ of degree $n$, a root of multiplicity $r\ge2$ of
+$p\ffc q$ is a sum $a+b$ of a root
+$a$ of $p$ of multiplicity $m$ and a root $b$ of $q$ of multiplicity $k$ with $m+k=n+r$. For
+root polynomials the multiplicity of $a$ in $P_\rho$ is the number of coordinates of $\rho$
+equal to $a$. We call the set $\{i:\rho_i=a\}$ the \term{block} of $\rho$ at the value $a$. Keeping
+only $r\ge2$, Fujie's theorem gives the form we need (\cref{cor:fujie-blocks},
+\decl{exists_collision_blocks_of_not_nodup}): if $P_\rho\ffc P_\sigma$ has a repeated root,
+then there are $a,b\in\R$ with
+\begin{equation}\label{eq:split-blocks}
+  \abs{\{i:\rho_i=a\}}+\abs{\{j:\sigma_j=b\}}\ge n+2 .
+\end{equation}
+Since a block has at most $n$ elements, a collision of output roots forces a block of size at
+least two in each input, and the two sizes add up to at least $n+2$.
 
-Walsh proved it in 1922 \cite{Wal22}, long before the operation had a name, as a corollary of
-his \emph{coincidence theorem} (\cref{ssec:walsh-coincidence}). Marcus, Spielman, and Srivastava
-\cite{MSS22} rediscovered the operation as the \emph{finite free additive convolution}: they showed
-that for real symmetric $n\times n$ matrices $A$ and $B$ with characteristic polynomials $p$ and
-$q$,
+The fibers of $h_w$ are homogeneous in the parameter: scaling $(y,t)$ by $c$ scales the roots of
+the fiber by $c$ (\decl{curvePoly_smul}). A repeated root at $(y,t)$ is therefore a repeated
+root at every nonzero multiple $(cy,ct)$, and whether a fiber collides is a property of the point
+$[y:t]$ of the real projective line $\PP^1(\R)$, the set of nonzero pairs $(y,t)$ up to nonzero
+scalar multiples. Two nonzero pairs define the same point exactly when $y_1t_2=y_2t_1$.
+
+\begin{lemma}[Uniqueness of the real collision parameter; \paper{Lemma 3.3}]
+\label{lem:split-collision}
+Let $\alpha,\beta\in\R^n$ be simple and $u,v\in\R^n$. If the fibers of $h_{u\oplus v}$ at
+$(y_1,t_1)$ and at $(y_2,t_2)$ both have a repeated root, then $y_1t_2=y_2t_1$. In other words,
+at most one point $[y:t]\in\PP^1(\R)$ is a collision parameter of $h_{u\oplus v}$.
+\end{lemma}
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Collision.lean}
+variable {n : ℕ} {α β u v : Fin n → ℝ}
+-- ⋯
+theorem collision_param_unique (hα : Function.Injective α) (hβ : Function.Injective β)
+    {y₁ t₁ y₂ t₂ : ℝ} (hc₁ : ¬ (curvePoly α β u v y₁ t₁).roots.Nodup)
+    (hc₂ : ¬ (curvePoly α β u v y₂ t₂).roots.Nodup) :
+    y₁ * t₂ = y₂ * t₁ := by
+\end{leanexcerpt}
+
+Simplicity of a root vector is injectivity, \lean{Function.Injective α}: distinct indices carry
+distinct roots. The proof is a count of indices, and its heart is the following lemma, which
+concerns one input at a time.
+
+\begin{lemma}[The incidence count]\label{lem:split-incidence}
+Let $\rho\in\R^n$ be simple and $\omega\in\R^n$, and let $(y_1,t_1),(y_2,t_2)\in\R^2$ with
+$y_1t_2\ne y_2t_1$. Then for all $a_1,a_2\in\R$,
 \[
-  p\ffc q=\mathbb{E}_Q\,\det\bigl(xI-A-QBQ^{\mathsf T}\bigr),
+  \abs{\{i:y_1\rho_i+t_1\omega_i=a_1\}}+\abs{\{i:y_2\rho_i+t_2\omega_i=a_2\}}\le n+1 .
 \]
-the expectation being over a random orthogonal matrix $Q$ (Haar measure), and they proved that
-$\ffc$ converges to Voiculescu's free additive convolution of measures as $n\to\infty$. The
-matrix picture explains the name and is the right way to \emph{think} about the theorem: each
-$\det(xI-A-QBQ^{\mathsf T})$ is real-rooted, being the characteristic polynomial of a symmetric
-matrix. It is not, however, a proof: an average of real-rooted polynomials need not be
-real-rooted. The content of \cref{thm:walsh} is that this particular average is.
+\end{lemma}
 
-For the project, the theorem is used through one consequence, hyperbolicity of $h_w$
-(\cref{prop:hw-hyperbolic}), and one convention, that the roots of $P_{\alpha}\ffc P_{\beta}$ form a
-vector in $\R^n$ (\cref{ssec:walsh-needs}).
+\begin{proof}
+Call the two sets $I$ and $J$. By inclusion--exclusion,
+$\abs I+\abs J=\abs{I\cup J}+\abs{I\cap J}\le n+\abs{I\cap J}$, and it suffices to show
+$\abs{I\cap J}\le1$. Let $i,j\in I\cap J$. Subtracting the equations that define $I$ and $J$ at
+$i$ and at $j$ gives
+\[
+  y_1(\rho_i-\rho_j)+t_1(\omega_i-\omega_j)=0,\qquad
+  y_2(\rho_i-\rho_j)+t_2(\omega_i-\omega_j)=0 .
+\]
+Multiplying the first by $t_2$, the second by $t_1$ and subtracting leaves
+$(y_1t_2-y_2t_1)(\rho_i-\rho_j)=0$, so $\rho_i=\rho_j$ and $i=j$ because $\rho$ is simple.
+\end{proof}
+
+Geometrically: for $i\ne j$ the linear form $(y,t)\mapsto y(\rho_i-\rho_j)+t(\omega_i-\omega_j)$
+is nonzero, because its $y$-coefficient is, and a nonzero linear form on $\R^2$ vanishes on one
+line through the origin only; so it cannot vanish at two non-proportional parameters. In Lean
+the inequality $\abs I+\abs J\le n+\abs{I\cap J}$ is a general fact about finite sets,
+\decl{Finset.card_add_card_le_fintypeCard_add_card_inter}, and the elimination of
+$\omega_i-\omega_j$ is a single \lean{linear_combination}.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Collision.lean}
+theorem card_add_card_le_of_mul_ne_mul {ρ ω : Fin n → ℝ} (hρ : Function.Injective ρ)
+    {y₁ t₁ y₂ t₂ : ℝ} (hne : y₁ * t₂ ≠ y₂ * t₁) (a₁ a₂ : ℝ) :
+    #{i | (y₁ • ρ + t₁ • ω) i = a₁} + #{i | (y₂ • ρ + t₂ • ω) i = a₂} ≤ n + 1 := by
+\end{leanexcerpt}
+
+\begin{proof}[Proof of \cref{lem:split-collision}]
+Suppose $y_1t_2\ne y_2t_1$. For $\ell=1,2$ the fiber at $(y_\ell,t_\ell)$ is
+$P_{y_\ell\alpha+t_\ell u}\ffc P_{y_\ell\beta+t_\ell v}$ and has a repeated root, so
+\eqref{eq:split-blocks} gives values $a_\ell,b_\ell$ and blocks
+\[
+  I_\ell=\{i:(y_\ell\alpha+t_\ell u)_i=a_\ell\},\qquad J_\ell=\{j:(y_\ell\beta+t_\ell v)_j=b_\ell\}
+  \qquad\text{with }\abs{I_\ell}+\abs{J_\ell}\ge n+2 .
+\]
+\Cref{lem:split-incidence} with $(\rho,\omega)=(\alpha,u)$ gives $\abs{I_1}+\abs{I_2}\le n+1$, and
+with $(\rho,\omega)=(\beta,v)$ it gives $\abs{J_1}+\abs{J_2}\le n+1$. Adding the four
+inequalities,
+\[
+  2n+4\le\abs{I_1}+\abs{J_1}+\abs{I_2}+\abs{J_2}\le 2n+2,
+\]
+a contradiction. (In Lean the last line is \lean{lia}, the linear arithmetic tactic.)
+\end{proof}
+
+Both simplicity hypotheses are used, each for the incidence count of its own input; in
+\cref{ssec:split-simple} we shall see that the lemma fails when one of them is dropped.
+
+The lemma is projective: it counts the parameter $[0:1]$, where the moving inputs are the
+velocities $u$ and $v$ themselves and the fiber is $P_u\ffc P_v$ (\decl{curvePoly_zero_one}).
+This point lies outside the chart $y=1$, and it can be the collision parameter. For a pure
+translation, $u=a\one$ and $v=b\one$, the fiber at $[0:1]$ is $(x-a)^n\ffc(x-b)^n=(x-a-b)^n$, a
+total collision ``at infinity''; accordingly every fiber in the chart, with roots
+$\gamma_i+t(a+b)$, is simple. The library also records the specialization to the chart $y=1$,
+in the vocabulary of \eqref{eq:split-traj}, where it says that there is at most one
+\emph{finite} collision time.
+
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Collision.lean}
+theorem collision_time_unique (hα : Function.Injective α) (hβ : Function.Injective β)
+    {t₁ t₂ : ℝ} (hc₁ : ¬ (rootPoly (α + t₁ • u) ⊞[n] rootPoly (β + t₁ • v)).roots.Nodup)
+    (hc₂ : ¬ (rootPoly (α + t₂ • u) ⊞[n] rootPoly (β + t₂ • v)).roots.Nodup) :
+    t₁ = t₂ := by
+\end{leanexcerpt}
+
+\begin{departure}[label=dep:split-collision]{Lemma 3.3 without a nonzero parameter}
+The paper states Lemma~3.3 as ``at most one $[y:t]\in\PP^1(\R)$'', so its parameters are
+nonzero. The library states it as ``any two collision parameters satisfy $y_1t_2=y_2t_1$'', for
+all $(y_\ell,t_\ell)\in\R^2$, with no hypothesis $(y_\ell,t_\ell)\ne0$ and without Mathlib's
+projective line. For nonzero parameters the two statements say the same thing. The origin is a
+collision parameter for every $n\ge2$, since the fiber there is $x^n$
+(\decl{curvePoly_zero_zero}), but it is harmless: $y_1t_2=y_2t_1$ holds as soon as one of the
+two pairs is $(0,0)$, both sides being $0$. So the hypothesis is not needed, and no caller has
+to supply it. This proportionality form is also exactly how the proof ends.
+\end{departure}
+
+\begin{example}[A curve with one collision]\label{ex:split-nonsplit}
+Take $n=3$, $\alpha=\beta=(-1,0,1)$, $u=(1,0,-1)$ and $v=(1,0,0)$. In the chart $y=1$ the
+inputs are $\alpha+tu=(1-t)\alpha$ and $\beta+tv=(t-1,0,1)$. At $t=1$ the first input collapses
+to $(0,0,0)$ and the second becomes $(0,0,1)$, so the fiber is $x^3\ffc[3]x^2(x-1)=x^2(x-1)$
+($x^n$ is the unit of $\ffc$): $t=1$ is a collision parameter. The blocks of
+\eqref{eq:split-blocks} are $\{1,2,3\}$ for the first input and $\{1,2\}$ for the second, of total
+size $5=n+2$, and Fujie's exact count predicts the multiplicity $3+2-3=2$ for the output root
+$0+0=0$, as observed. By \cref{lem:split-collision} no other point of $\PP^1(\R)$ is a collision
+parameter. This can be checked by hand: the coefficient formula gives
+\[
+  h_w(x,1,t)=x^3-t\,x^2-(t-1)(t-2)\,x+\tfrac13\,t(t-1)^2,
+\]
+whose discriminant in $x$ is $\frac13(t-1)^2(28t^4-132t^3+255t^2-240t+96)$; the quartic factor
+is positive on $\R$ (its minimum is about $4.9$), so $t=1$ is the only real collision time. At
+the parameter $[0:1]$ the fiber $P_u\ffc P_v$ is simple because $u$ is simple
+(\cref{cor:fujie-simple}). \Cref{fig:split-nonsplit} shows the real curve in the chart $y=1$.
+It does not split: by \cref{thm:split} below it would have to satisfy $u=a\one+c\cen\alpha$ and
+$v=b\one+c\cen\beta$, and $u=-\cen\alpha$ forces $c=-1$ and $v=(b+1,b,b-1)$, which $(1,0,0)$ is
+not. Its one singular point is an ordinary double
+point at $(t,x)=(1,0)$, where two branches cross with the distinct real slopes
+$\frac12(1\pm\sqrt{7/3})$. That every real singularity of $C_w$ is of this kind is
+\cref{thm:geometry-ordinary}.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=0.72cm,>=Stealth]
+  \draw[->] (-1.15,-3.2) -- (3.5,-3.2) node[below left] {\small $t$};
+  \foreach \s in {-1,0,1,2,3} { \draw (\s,-3.3) node[below] {\scriptsize $\s$} -- (\s,-3.1); }
+  \draw[->] (-1.15,-3.2) -- (-1.15,3.6) node[below left] {\small $x$};
+  \foreach \s in {-2,0,2} { \draw (-1.2,\s) node[left] {\scriptsize $\s$} -- (-1.1,\s); }
+  \draw[gray!70,dashed] (1,-3.1) -- (1,3.4);
+  \draw[gray!70] (0,-3.1) -- (0,3.4);
+  \draw[thick,blue!70!black] plot[smooth] coordinates {(-1,-2.907) (-0.9,-2.756) (-0.8,-2.606) (-0.7,-2.457) (-0.6,-2.307) (-0.5,-2.158) (-0.4,-2.008) (-0.3,-1.859) (-0.2,-1.711) (-0.1,-1.562) (0,-1.414) (0.1,-1.267) (0.2,-1.12) (0.3,-0.974) (0.4,-0.829) (0.5,-0.685) (0.6,-0.542) (0.7,-0.402) (0.8,-0.264) (0.9,-0.129) (1,0) (1.1,0.123) (1.2,0.236) (1.3,0.338) (1.4,0.426) (1.5,0.5) (1.6,0.56) (1.7,0.61) (1.8,0.652) (1.9,0.689) (2,0.722) (2.1,0.753) (2.2,0.783) (2.3,0.811) (2.4,0.839) (2.5,0.866) (2.6,0.893) (2.7,0.92) (2.8,0.947) (2.9,0.973) (3,1)};
+  \draw[thick,red!70!black] plot[smooth] coordinates {(-1,-0.216) (-0.9,-0.192) (-0.8,-0.168) (-0.7,-0.144) (-0.6,-0.121) (-0.5,-0.099) (-0.4,-0.077) (-0.3,-0.056) (-0.2,-0.036) (-0.1,-0.017) (0,0) (0.1,0.016) (0.2,0.03) (0.3,0.041) (0.4,0.049) (0.5,0.054) (0.6,0.054) (0.7,0.05) (0.8,0.04) (0.9,0.023) (1,0) (1.1,-0.03) (1.2,-0.066) (1.3,-0.108) (1.4,-0.155) (1.5,-0.207) (1.6,-0.263) (1.7,-0.322) (1.8,-0.384) (1.9,-0.449) (2,-0.515) (2.1,-0.583) (2.2,-0.652) (2.3,-0.722) (2.4,-0.794) (2.5,-0.866) (2.6,-0.939) (2.7,-1.012) (2.8,-1.087) (2.9,-1.161) (3,-1.236)};
+  \draw[thick,green!40!black] plot[smooth] coordinates {(-1,2.123) (-0.9,2.048) (-0.8,1.974) (-0.7,1.901) (-0.6,1.828) (-0.5,1.756) (-0.4,1.685) (-0.3,1.616) (-0.2,1.547) (-0.1,1.48) (0,1.414) (0.1,1.351) (0.2,1.29) (0.3,1.233) (0.4,1.179) (0.5,1.131) (0.6,1.088) (0.7,1.052) (0.8,1.024) (0.9,1.006) (1,1) (1.1,1.007) (1.2,1.029) (1.3,1.07) (1.4,1.129) (1.5,1.207) (1.6,1.303) (1.7,1.412) (1.8,1.532) (1.9,1.659) (2,1.793) (2.1,1.93) (2.2,2.069) (2.3,2.211) (2.4,2.355) (2.5,2.5) (2.6,2.646) (2.7,2.793) (2.8,2.94) (2.9,3.088) (3,3.236)};
+  \fill (1,0) circle (2.2pt);
+  \foreach \v in {-1.4142,0,1.4142} { \fill (0,\v) circle (1.4pt); }
+  \node[right,font=\scriptsize,align=left] at (1.05,-2.3) {the only\\ collision time};
+\end{tikzpicture}
+\caption{The real points of the curve of \cref{ex:split-nonsplit} in the chart $y=1$, with time
+$t$ horizontal and root position $x$ vertical. The dots on the line $t=0$ are the roots
+$0,\pm\sqrt2$ of $P_\alpha\ffc[3]P_\beta$. The two lower branches cross at the node $(1,0)$, the
+one collision of the curve; every other fiber has three simple real roots.}
+\label{fig:split-nonsplit}
+\end{figure}

@@ -31,7 +31,7 @@ kernel in a different process, built from a different Lean version, that never m
   vocabulary — `conv`, `curvePoly`, `defect`, `IsHermiteRoots`, … — so what is certified is that
   the library's theorems have the shape claimed for them and rest only on the permitted axioms,
   not that `defect` is the right notion. Justifying the definitions is the book's job
-  (`papers/`), and Appendix A.1.1 maps each of them to the paper.
+  (`papers/`), and its Appendix A maps each of them to the paper.
 * **The sandbox is not in force** unless [`landrun`](https://github.com/Zouuup/landrun) is
   installed. Comparator sandboxes the two builds so that a *hostile* solution cannot tamper with
   the check; here both files are files of this repository, so there is nothing hostile to

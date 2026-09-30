@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # The root map `Ω` and its Jacobian `J`
 
-Paper eq. (22), book §4.4.1: the ordered root map sends a pair of root vectors to the sorted
+Paper eq. (22) (book, ch. 9): the ordered root map sends a pair of root vectors to the sorted
 root vector of the convolution,
 
   `Ω(α, β) = roots↑(P_α ⊞[n] P_β)`   (`rootMap`),
@@ -86,7 +86,7 @@ theorem monotone_rootMap (α β : Fin n → ℝ) : Monotone (rootMap α β) :=
   sortedRoots_monotone (((realRooted_rootPoly_conv α β).natDegree_eq_card_roots).symm.trans
     (natDegree_rootPoly_conv α β)).ge
 
-/-- The output roots add up to the sum of the input roots (paper eq. (23)). This is the
+/-- The output roots add up to the sum of the input roots (additivity of means). This is the
 `E ᵀ 1 = 1` of paper Theorem 5.1 (`Contraction/Jacobian.lean`). -/
 theorem sum_rootMap (α β : Fin n → ℝ) : ∑ i, rootMap α β i = ∑ i, α i + ∑ i, β i :=
   sum_sortedRoots_conv α β (realRooted_rootPoly_conv α β)
@@ -298,15 +298,15 @@ theorem jacobian_comp_perm_right {α β : Fin n → ℝ} (σ : Equiv.Perm (Fin n
 
 /-! ### The moment identities, differentiated
 
-Paper equations (23), (48) and their third-moment companion, differentiated along the line
-`t ↦ (α + tu, β + tv)`: each says that a linear functional of the output velocity `Jw` is the
-same functional of the input velocity `w`. The last two are what pins `J` down in degree three
-(`Outlook/Stability.lean`), where the centered space is a plane and these two functionals are a
-basis of its dual.
+The additivity of means and of variances (paper eq. (48)) and their third-moment companion,
+differentiated along the line `t ↦ (α + tu, β + tv)`: each says that a linear functional of the
+output velocity `Jw` is the same functional of the input velocity `w`. The last two are what pins
+`J` down in degree three (`Outlook/Stability.lean`), where the centered space is a plane and these
+two functionals are a basis of its dual.
 -/
 
 open Finset in
-/-- Differentiating paper eq. (23): the output velocity has the same coordinate sum as the
+/-- Differentiating the additivity of means: the output velocity has the same coordinate sum as the
 input velocity, so `J` maps the separately centered space `𝒱` into the centered vectors. -/
 theorem sum_jacobian {α β : Fin n → ℝ} (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
     (u v : Fin n → ℝ) : ∑ i, jacobian α β (u, v) i = ∑ i, u i + ∑ i, v i := by

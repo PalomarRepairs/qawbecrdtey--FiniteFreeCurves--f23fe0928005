@@ -1,0 +1,72 @@
+\section{Multiplicities, smoothness, and the two external theorems}\label{sec:conv-mult}
+
+This last section collects what the rest of the book needs to know about the roots of
+$p\ffc q$ beyond their moments. Part of it is proved here from the coefficient formula: where
+repeated roots of the inputs force a root of the output, and with which multiplicity
+(\cref{ssec:conv-fujie-i}), and the fact that the coefficients of $P_\alpha\ffc P_\beta$ are
+polynomial, hence analytic, functions of $(\alpha,\beta)$ (\cref{ssec:conv-smooth}). The other
+part consists of two deeper theorems, Walsh's and Fujie's, which are proved in the next two
+chapters; \cref{ssec:conv-external} states them and explains their role.
+
+\input{chapter-4/section-6/subsection-1}
+\input{chapter-4/section-6/subsection-2}
+\input{chapter-4/section-6/subsection-3}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{itemize}[leftmargin=1.5em]
+\item The finite free convolution $p\ffc q$ is defined by the coefficient formula
+  (\cref{def:conv}; \decl{conv}, \file{FiniteFreeCurves/Convolution/Def.lean}) for all polynomials
+  over any field. It is bilinear, symmetric, of degree $\le n$, has unit $x^n$ on polynomials of
+  degree $\le n$, sends monic inputs of degree $n$ to a monic output of degree $n$, and commutes
+  with ring homomorphisms (\cref{prop:conv-algebra}).
+\item On polynomials of degree $\le n$, convolution with $q$ is the constant-coefficient
+  differential operator $T_q=\sum_kq_{n-k}\partial^k/(n)_k$ (\cref{thm:conv-operator};
+  \decl{conv_eq_sum_iterate_derivative}). Consequences, in
+  \file{FiniteFreeCurves/Convolution/Derivative.lean}: normalized derivatives commute with
+  convolution (\cref{thm:conv-derivative}); a polynomial of degree $\le n$ convolved in degree
+  $n+1$ is convolved in degree $n$ with $\partial q/(n+1)$ (\cref{prop:conv-lower}); two inputs of
+  degrees $m$, $k$ with $m+k=n+r$ convolve to a degree-$r$ convolution of normalized iterated
+  derivatives (\cref{thm:conv-low-degree}).
+\item The permutation formula $P_\alpha\ffc P_\beta=\frac1{n!}\sum_\pi\prod_i(x-\alpha_i-\beta_{\pi(i)})$
+  (\cref{thm:conv-perm}; \decl{permAvg_eq_conv},
+  \file{FiniteFreeCurves/Convolution/Permutation.lean}) is proved by induction on $n$ through a
+  root-splitting recursion.
+\item The differential symbol turns $\ffc$ into truncated multiplication
+  (\cref{thm:conv-symbol-mul}), which gives associativity (\cref{thm:conv-assoc};
+  \decl{conv_assoc}); the frozen operator $T_q$ is \decl{frozen}
+  (\cref{def:conv-frozen}; \file{FiniteFreeCurves/Convolution/Symbol.lean}).
+\item Convolution commutes with translation (\cref{prop:conv-translation}) and with dilation by
+  every scale factor (\cref{prop:conv-dilation}); both are in
+  \file{FiniteFreeCurves/Convolution/Covariance.lean}.
+\item Means, variances and third central moments add; fourth central moments do not
+  (\cref{thm:conv-moments,thm:conv-third}; \file{FiniteFreeCurves/Convolution/Moments.lean}).
+\item If $m+k\ge n$, the root $a+b$ of $p\ffc q$ has multiplicity exactly $m+k-n$, over any field
+  of characteristic zero (\cref{thm:conv-mult-add}; \decl{rootMultiplicity_conv_add},
+  \file{FiniteFreeCurves/Convolution/Multiplicity.lean}); the coefficients of $P_\alpha\ffc P_\beta$
+  are analytic in $(\alpha,\beta)$ (\cref{prop:conv-smooth};
+  \file{FiniteFreeCurves/Convolution/Smooth.lean}).
+\item Walsh's theorem (real-rootedness is preserved) and part~(ii) of Fujie's atom theorem
+  (repeated output roots are sums of input roots with $m+k=n+r$) are stated in
+  \cref{ssec:conv-external} and proved in \cref{ch:walsh,ch:fujie}.
+\end{itemize}
+
+\begin{exercise}\label{ex:conv-exercise-points}
+Show that $(x-a)^n\ffc(x-b)^n=(x-a-b)^n$ in three ways: from \cref{lem:conv-point-mass}, from
+the symbol (the symbol of $(x-a)^n$ is the Taylor polynomial of $e^{-az}$), and, for root vectors
+$a\one$ and $b\one$, from the permutation formula.
+\end{exercise}
+
+\begin{exercise}\label{ex:conv-exercise-deg}
+Let $p$ and $q$ be monic of degrees $m$ and $k$ with $m,k\le n\le m+k$. Show from
+\eqref{eq:conv-coeff} alone that $p\ffc q$ has degree exactly $m+k-n$ and leading coefficient
+$m!\,k!/(n!\,(m+k-n)!)$, and compare with \cref{thm:conv-low-degree}.
+\end{exercise}
+
+\begin{exercise}\label{ex:conv-exercise-var}
+Let $\alpha\in\R^n$ and let $\alpha^{(k)}$ be the sorted root vector of the $k$-fold convolution
+$P_\alpha\ffc\cdots\ffc P_\alpha$. Show that the root vector $k^{-1/2}\bigl(\alpha^{(k)}-k\mean\alpha\one\bigr)$
+has mean $0$ and variance $\Var(\alpha)$ for every $k$, and that its sum of cubes is
+$k^{-1/2}\sum_i(\cen\alpha_i)^3$, which tends to $0$ as $k\to\infty$.
+\end{exercise}

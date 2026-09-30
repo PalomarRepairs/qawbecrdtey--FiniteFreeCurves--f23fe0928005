@@ -1,97 +1,211 @@
-% When Finite Free Curves Split: a formalization plan and companion.
-% Build:  make   (from the papers/ directory; equivalently latexmk -pdf -lualatex main.tex)
+% When Finite Free Curves Split: the mathematics and its Lean formalization.
+% Build:  make   (from papers/; equivalently latexmk -pdf -lualatex main.tex)
+% Layout: chapter N is chapter-N/section-0.tex (its overview) and chapter-N/section-M.tex, each
+% including its subsections chapter-N/section-M/subsection-K.tex.
 \documentclass[11pt,a4paper,openany]{book}
 \input{preamble}
 
 \title{\textbf{When Finite Free Curves Split}\\[0.6em]
-  \Large A Lean~4 formalization plan and companion}
+  \Large The mathematics and its Lean formalization}
 \author{The \texttt{FiniteFreeCurves} project\\[0.3em]
-  \normalsize based on the paper of Baran Hashemi and Jihoon Hyun \cite{HH26}}
-\date{Draft of \today}
+  \normalsize after the paper of Baran Hashemi and Jihoon Hyun \cite{HH26}}
+\date{\today}
 
 \begin{document}
 \frontmatter
 \maketitle
-\input{chapter-1/section-0}
+\input{frontmatter/preface}
 \tableofcontents
 
 \mainmatter
 \part{Orientation}
 \chapter{Introduction}\label{ch:intro}
+\input{chapter-1/section-0}
 \input{chapter-1/section-1}
 \input{chapter-1/section-2}
 \input{chapter-1/section-3}
 \input{chapter-1/section-4}
-
-\part{Foundations: the finite free preliminaries (paper Section~2)}
-\chapter{Real-rooted polynomials and root vectors}\label{ch:poly}
+\chapter{Reading Lean and Mathlib}\label{ch:lean}
+\input{chapter-2/section-0}
 \input{chapter-2/section-1}
 \input{chapter-2/section-2}
 \input{chapter-2/section-3}
-\chapter{Finite free additive convolution}\label{ch:conv}
+\input{chapter-2/section-4}
+\input{chapter-2/section-5}
+
+\part{Finite free convolution}
+\chapter{Real-rooted polynomials and root vectors}\label{ch:poly}
+\input{chapter-3/section-0}
 \input{chapter-3/section-1}
 \input{chapter-3/section-2}
 \input{chapter-3/section-3}
 \input{chapter-3/section-4}
-\chapter{Score, information, entropy, and Hermite polynomials}\label{ch:score}
+\input{chapter-3/section-5}
+\chapter{The finite free additive convolution}\label{ch:conv}
+\input{chapter-4/section-0}
 \input{chapter-4/section-1}
 \input{chapter-4/section-2}
 \input{chapter-4/section-3}
 \input{chapter-4/section-4}
-
-\part{The curve, the defect, and the split locus (paper Section~3)}
-\chapter{Finite free curves and determinantal pencils}\label{ch:curve}
+\input{chapter-4/section-5}
+\input{chapter-4/section-6}
+\chapter{Walsh's theorem}\label{ch:walsh}
+\input{chapter-5/section-0}
 \input{chapter-5/section-1}
 \input{chapter-5/section-2}
-\chapter{The matrix defect}\label{ch:defect}
+\input{chapter-5/section-3}
+\input{chapter-5/section-4}
+\chapter{Fujie's atom theorem}\label{ch:fujie}
+\input{chapter-6/section-0}
 \input{chapter-6/section-1}
 \input{chapter-6/section-2}
-\chapter{The split classification}\label{ch:split}
+\input{chapter-6/section-3}
+\input{chapter-6/section-4}
+
+\part{Information and the root map}
+\chapter{Score, Fisher information and entropy}\label{ch:score}
+\input{chapter-7/section-0}
 \input{chapter-7/section-1}
 \input{chapter-7/section-2}
 \input{chapter-7/section-3}
-
-\part{Equality in the information inequalities (paper Section~4)}
-\chapter{Hermite equality}\label{ch:equality}
+\chapter{Hermite polynomials and the heat flow}\label{ch:hermite}
+\input{chapter-8/section-0}
 \input{chapter-8/section-1}
 \input{chapter-8/section-2}
-
-\part{Beyond equality (paper Sections~5--7)}
-\chapter{Strict contraction under convolution}\label{ch:contraction}
+\input{chapter-8/section-3}
+\input{chapter-8/section-4}
+\chapter{The root map and score transport}\label{ch:rootmap}
+\input{chapter-9/section-0}
 \input{chapter-9/section-1}
 \input{chapter-9/section-2}
-\chapter{The convolution seen at a collision}\label{ch:collision}
+\input{chapter-9/section-3}
+
+\part{The finite free curve}
+\chapter{Ternary forms, hyperbolic curves and determinantal pencils}\label{ch:curve}\chaptermark{Forms, curves and pencils}
+\input{chapter-10/section-0}
 \input{chapter-10/section-1}
 \input{chapter-10/section-2}
-\chapter{The real geometry of finite free curves}\label{ch:geometry}
+\input{chapter-10/section-3}
+\input{chapter-10/section-4}
+\chapter{The matrix defect}\label{ch:defect}
+\input{chapter-11/section-0}
 \input{chapter-11/section-1}
 \input{chapter-11/section-2}
 \input{chapter-11/section-3}
-
-\part{The three subprojects}
-\chapter{Walsh's theorem}\label{ch:walsh}
+\chapter{The split classification}\label{ch:split}
+\input{chapter-12/section-0}
 \input{chapter-12/section-1}
 \input{chapter-12/section-2}
 \input{chapter-12/section-3}
-\chapter{Fujie's atom theorem}\label{ch:fujie}
+
+\part{Equality and beyond}
+\chapter{Hermite equality}\label{ch:equality}
+\input{chapter-13/section-0}
 \input{chapter-13/section-1}
 \input{chapter-13/section-2}
 \input{chapter-13/section-3}
-\chapter{The Helton--Vinnikov theorem}\label{ch:hv}
+\chapter{Strict contraction}\label{ch:contraction}
+\input{chapter-14/section-0}
 \input{chapter-14/section-1}
 \input{chapter-14/section-2}
 \input{chapter-14/section-3}
-
-\part{Outlook}
-\chapter{Open questions and the appendices of the paper}\label{ch:outlook}
+\chapter{The convolution at a collision}\label{ch:tangent}
+\input{chapter-15/section-0}
 \input{chapter-15/section-1}
 \input{chapter-15/section-2}
+\input{chapter-15/section-3}
+\chapter{The real geometry of finite free curves}\label{ch:geometry}
+\input{chapter-16/section-0}
+\input{chapter-16/section-1}
+\input{chapter-16/section-2}
+\input{chapter-16/section-3}
+\input{chapter-16/section-4}
+
+\part{Outlook}
+\chapter{Stability, the Hermite coupling spectrum and convergence}\label{ch:outlook}\chaptermark{Stability, coupling spectrum, convergence}
+\input{chapter-17/section-0}
+\input{chapter-17/section-1}
+\input{chapter-17/section-2}
+\input{chapter-17/section-3}
+\input{chapter-17/section-4}
+
+\part{The Helton--Vinnikov theorem}
+\chapter{The Helton--Vinnikov theorem and Hanselka's reduction}\label{ch:hv-reduction}\chaptermark{Hanselka's reduction}
+\input{chapter-18/section-0}
+\input{chapter-18/section-1}
+\input{chapter-18/section-2}
+\input{chapter-18/section-3}
+\input{chapter-18/section-4}
+\input{chapter-18/section-5}
+\input{chapter-18/section-6}
+\chapter{Trace forms, codifferents and orthonormal bases}\label{ch:hv-trace}\chaptermark{Trace forms and orthonormal bases}
+\input{chapter-19/section-0}
+\input{chapter-19/section-1}
+\input{chapter-19/section-2}
+\input{chapter-19/section-3}
+\input{chapter-19/section-4}
+\input{chapter-19/section-5}
+\input{chapter-19/section-6}
+\chapter{Real-rooted families over Laurent series}\label{ch:hv-laurent}
+\input{chapter-20/section-0}
+\input{chapter-20/section-1}
+\input{chapter-20/section-2}
+\input{chapter-20/section-3}
+\input{chapter-20/section-4}
+\input{chapter-20/section-5}
+\input{chapter-20/section-6}
+\input{chapter-20/section-7}
+\chapter{Narrow squares, the complexified curve and the assembly}\label{ch:hv-assembly}\chaptermark{Narrow squares and the assembly}
+\input{chapter-21/section-0}
+\input{chapter-21/section-1}
+\input{chapter-21/section-2}
+\input{chapter-21/section-3}
+\input{chapter-21/section-4}
+\input{chapter-21/section-5}
+\input{chapter-21/section-6}
+\chapter{Function fields of one variable and the Riemann--Roch theorem}\label{ch:ff-rr}\chaptermark{Function fields and Riemann--Roch}
+\input{chapter-22/section-0}
+\input{chapter-22/section-1}
+\input{chapter-22/section-2}
+\input{chapter-22/section-3}
+\input{chapter-22/section-4}
+\input{chapter-22/section-5}
+\input{chapter-22/section-6}
+\input{chapter-22/section-7}
+\chapter{The curve and its powers}\label{ch:ff-curve}
+\input{chapter-23/section-0}
+\input{chapter-23/section-1}
+\input{chapter-23/section-2}
+\input{chapter-23/section-3}
+\input{chapter-23/section-4}
+\input{chapter-23/section-5}
+\input{chapter-23/section-6}
+\chapter{The divisibility of the Jacobian}\label{ch:ff-divisible}
+\input{chapter-24/section-0}
+\input{chapter-24/section-1}
+\input{chapter-24/section-2}
+\input{chapter-24/section-3}
+\input{chapter-24/section-4}
+\input{chapter-24/section-5}
+\input{chapter-24/section-6}
+\input{chapter-24/section-7}
+\input{chapter-24/section-8}
 
 \appendix
-\chapter{Correspondence tables}\label{ch:tables}
+\chapter{The statement map}\label{ch:map}
+\input{chapter-A/section-0}
 \input{chapter-A/section-1}
 \input{chapter-A/section-2}
+\chapter{Formalization notes and corrections}\label{ch:notes}
+\input{chapter-B/section-0}
+\input{chapter-B/section-1}
+\input{chapter-B/section-2}
+\chapter{The library}\label{ch:library}
+\input{chapter-C/section-0}
+\input{chapter-C/section-1}
 
 \backmatter
-\printbibliography
+\printbibliography[heading=bibintoc]
+\printindex[decls]
+\printindex[terms]
 \end{document}

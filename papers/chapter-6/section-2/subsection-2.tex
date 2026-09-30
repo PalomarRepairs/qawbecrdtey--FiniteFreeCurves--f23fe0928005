@@ -1,49 +1,71 @@
-\subsection{Example 3.1: the quadratic pencil}\label{ssec:defect-example}
+\subsection{The pencil lemma}\label{ssec:fujie-pencil}
 
-In degree two everything can be written down, and the example doubles as a test of the Lean
-definitions. Let $\alpha=(-a,a)$, $\beta=(-b,b)$, $u=(-r,r)$, $v=(-s,s)$ with $a,b>0$, and put
-$c=\sqrt{a^2+b^2}$, $d=ar+bs$, $e=(as-br)/c$. Then
-\begin{gather*}
-  h_w(x,y,t)=x^2-(ay+rt)^2-(by+st)^2=\det(xI-yA-tB),\\
-  A=\begin{pmatrix}-c&0\\0&c\end{pmatrix},\qquad
-  B=\begin{pmatrix}-d/c&e\\e&d/c\end{pmatrix},
-\end{gather*}
-because $d^2/c^2+e^2=r^2+s^2$. The output roots at $t=0$ are $(-c,c)$, $Jw=(-d/c,d/c)$, and
+A family $F+tG$, $t\in\R$, of polynomials is a \term{pencil}. The following lemma says that a
+pencil that stays real-rooted cannot move a double root of $F$ off the axis: the perturbation $G$
+must vanish at the double root.
+
+\begin{lemma}[The pencil lemma]\label{lem:fujie-pencil}
+Let $F,G\in\R[x]$ be such that $F+tG$ is real-rooted for every $t\in\R$, and let $c$ be a root of
+$F$ of multiplicity exactly two: $F(c)=F'(c)=0\ne F''(c)$. Then $G(c)=0$.
+\end{lemma}
+
+\begin{leanexcerpt}{Fujie/Laguerre.lean}
+theorem eval_eq_zero_of_pencil {F G : ℝ[X]} (h : ∀ t : ℝ, RealRooted (F + t • G)) {c : ℝ}
+    (h0 : F.eval c = 0) (h1 : F.derivative.eval c = 0)
+    (h2 : F.derivative.derivative.eval c ≠ 0) : G.eval c = 0 := by
+\end{leanexcerpt}
+
+\begin{proof}
+Write $g_0=G(c)$, $g_1=G'(c)$, $g_2=G''(c)$ and $f_2=F''(c)\ne0$, and suppose $g_0\ne0$. Laguerre's
+inequality for the real-rooted polynomial $F+tG$ at the point $c$, where $F$ and $F'$ vanish,
+reads
 \[
-  \norm w^2-\norm{Jw}^2=2(r^2+s^2)-2d^2/c^2=\frac{2(as-br)^2}{a^2+b^2}=2e^2=\norm{\off_A(B)}_F^2 .
+  t\,g_0\,\bigl(f_2+t\,g_2\bigr)\le t^2g_1^2,\qquad\text{that is,}\qquad
+  t\,g_0f_2\le-t^2D\quad\text{with } D=g_0g_2-g_1^2 .
 \]
-The defect vanishes exactly when $as=br$, i.e.\ when $(r,s)$ is proportional to $(a,b)$: both
-centered inputs are dilated by the same factor, and the conic splits into two lines. This is
-Theorem~1.2 in degree two, and it is the content of Figure~1 of the paper.
+Take $t=\delta K$ with $K=g_0f_2\ne0$ and $\delta>0$. Then $\delta K^2\le-\delta^2K^2D$, and
+dividing by $\delta K^2>0$ gives $1+\delta D\le0$. But for $\delta=1/(\abs D+1)$ we have
+$\delta\abs D<1$, so $1+\delta D>0$. This contradiction shows $g_0=0$.
+\end{proof}
 
-\begin{milestone}[label=ms:defect-example]{Example 3.1 as a test}{FiniteFreeCurves/Curve/Defect.lean}
-\begin{lstlisting}
-/-- Paper eq. (35). -/
-theorem curvePoly_quadratic (a b r s y t : ℝ) :
-    curvePoly ![-a, a] ![-b, b] ![-r, r] ![-s, s] y t =
-      X ^ 2 - C ((a * y + r * t) ^ 2 + (b * y + s * t) ^ 2)
-/-- Paper eq. (36), with `c = √(a² + b²)`, `d = ar + bs`, `e = (as - br)/c`. -/
-theorem represents_quadratic (a b r s : ℝ) (hab : 0 < a ^ 2 + b ^ 2) :
-    Represents
-      !![-Real.sqrt (a ^ 2 + b ^ 2), 0; 0, Real.sqrt (a ^ 2 + b ^ 2)]
-      !![-((a * r + b * s) / Real.sqrt (a ^ 2 + b ^ 2)),
-            (a * s - b * r) / Real.sqrt (a ^ 2 + b ^ 2);
-         (a * s - b * r) / Real.sqrt (a ^ 2 + b ^ 2),
-            (a * r + b * s) / Real.sqrt (a ^ 2 + b ^ 2)]
-      (curvePoly ![-a, a] ![-b, b] ![-r, r] ![-s, s])
-\end{lstlisting}
-\deps{Milestones~\ms{ms:curvepoly}, \ms{ms:ternary}, \ms{ms:conv-additivity}.}\\
-\statusdone{both, in \file{FiniteFreeCurves/Curve/Defect.lean}; unconditional, since the pencil
-is exhibited and \cref{thm:hv} is not used}{records/20260919_091713}
-\end{milestone}
+The proof has a transparent geometric meaning (\cref{fig:fujie-pencil}). Near $c$ the graph of $F$
+is a parabola touching the axis, $F(x)\approx\frac{f_2}2(x-c)^2$. If $G(c)\ne0$, adding $tG$ with
+$t$ small and of the sign of $G(c)F''(c)$ lifts the parabola off the axis, if $f_2>0$, or pushes it
+down away from the axis, if $f_2<0$: either way two real roots near $c$ are lost, and $F+tG$ is no
+longer real-rooted. The inequality captures exactly this: the choice $t=\delta\,G(c)F''(c)$ is the
+``wrong'' sign, and the left side of Laguerre's inequality, of order $\delta$, beats the right
+side, of order $\delta^2$.
 
-Such blocks are the project's substitute for a test suite: they check that the definitions
-compute what the paper says in a case where the paper gives the answer. The first draft planned
-them as anonymous \lean{example}s; they are named theorems because the paper numbers the two
-equations, which the project's docstring convention then asks a declaration to carry, and
-because the second is proved from the first. The paper's hypotheses $a,b>0$ are replaced by
-$a^2+b^2>0$, which is all the computation needs: it is what makes $c\ne0$. The first is proved
-from the two-coefficient formulas of Milestone~\ms{ms:conv-additivity} --- in degree two the
-coefficients of $X^0$ and $X^1$ of a convolution are exactly \lean{coeff_conv_add_two} and
-\lean{coeff_conv_succ} --- and the second from Mathlib's \lean{Matrix.charpoly_fin_two} and the
-identity $d^2/c^2+e^2=r^2+s^2$.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0, every node/.style={font=\footnotesize}]
+  \draw[->] (-2.4,0) -- (2.6,0) node[right]{$x$};
+  \draw[->] (0,-1.0) -- (0,2.6);
+  \draw[thick, blue!70!black, domain=-1.55:1.55, samples=60] plot (\x, {0.9*\x*\x});
+  \draw[thick, red!70!black, dashed, domain=-1.45:1.45, samples=60] plot (\x, {0.9*\x*\x+0.55});
+  \draw[thick, green!45!black, dotted, domain=-1.6:1.6, samples=60] plot (\x, {0.9*\x*\x-0.55});
+  \fill (0,0) circle (1.4pt) node[below right]{$c$};
+  \node[blue!70!black] at (2.0,2.1) {$F$};
+  \node[red!70!black] at (-2.0,2.4) {$F+tG$};
+  \node[green!45!black] at (2.1,1.1) {$F-tG$};
+\end{tikzpicture}
+\caption{A double root $c$ of $F$ with $F''(c)>0$, and a perturbation with $G(c)>0$. For one
+sign of $t$ the two roots near $c$ separate and stay real; for the other they leave the real
+axis.}\label{fig:fujie-pencil}
+\end{figure}
+
+\begin{example}\label{ex:fujie-pencil}
+For $F=x^2$ and $G=1$, the pencil $x^2+t$ is not real-rooted for $t>0$, and indeed $G(0)=1\ne0$.
+For $F=x^2$ and $G=x$, the pencil $x^2+tx=x(x+t)$ is real-rooted for every $t$, and $G(0)=0$.
+\end{example}
+
+\begin{departure}[label=dep:fujie-laguerre]{Laguerre's inequality instead of continuity of roots}
+Fujie's proof of part~(ii) \cite{Fuj26} argues with the continuity of roots under perturbation: a
+simple real root survives a small perturbation of the polynomial, while a double root is destroyed
+by a small perturbation of the appropriate sign. The library replaces both facts by Laguerre's
+inequality (\decl{Fujie.laguerre}), through the pencil lemma (\decl{Fujie.eval_eq_zero_of_pencil}).
+Combined with Walsh's theorem this gives the cofactor lemma below (\cref{lem:fujie-cofactor}), which
+covers the two cases of Fujie's argument that use continuity (his cases 1 and 2a) at once, with no
+limits and no estimate on how far roots move. It is also the reason why the Fujie library imports
+Walsh's theorem.
+\end{departure}

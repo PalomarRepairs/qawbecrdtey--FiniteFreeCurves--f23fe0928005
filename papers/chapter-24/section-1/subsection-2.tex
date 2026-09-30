@@ -1,0 +1,49 @@
+\subsection{Why Riemann--Roch alone cannot do it}\label{ssec:ff-divisible-fixed}
+
+\Cref{prop:ff-divisible-effective} looks like a statement about linear systems, and the first
+attempt is to prove it with Riemann--Roch. Fix the effective divisor $D$ of degree $ng$. We want
+a nonzero $h\in L(D)$ whose divisor of zeros $\operatorname{div}h+D$ is an $n$-th multiple
+$nB$. Two sets of effective divisors of degree $ng$ are involved:
+\begin{itemize}
+  \item the \term{linear system} $|D|=\{\operatorname{div}h+D : 0\ne h\in L(D)\}$, which is the
+    projective space of lines in $L(D)$. Since $\deg D=ng\ge2g-1$ for $n\ge2$, the sharp
+    Riemann--Roch theorem (\cref{thm:ff-rr}) gives $\ell(D)=ng+1-g$, so $|D|$ has dimension
+    $ng-g$;
+  \item the \emph{$n$-th multiples} $\{nB : B\ge0,\ \deg B=g\}$, a family of dimension $g$
+    (choose $g$ points).
+\end{itemize}
+Both live in the space of all effective divisors of degree $ng$ --- classically the symmetric
+power $\operatorname{Sym}^{ng}X$ of the curve --- which has dimension $ng$. We want the two
+subsets to meet. But
+\[
+  (ng-g)+g-ng=0 ,
+\]
+so their intersection has \emph{expected dimension zero}. That is precisely the situation in
+which a dimension count says nothing: two subvarieties of complementary dimension may or may not
+meet, and whether they do is decided by an \emph{intersection number}. Here two solutions $nB\sim nB'$
+differ by a class $[B]-[B']$ killed by $n$, and the intersection number is the order of the
+$n$-torsion subgroup of $\Pic^0$, which is $n^{2g}$ \cite[Theorem~1]{Fre79}. Its computation is the classical
+theory of the Jacobian --- the topology of the complex torus $\C^g/\Lambda$ when $k=\C$, or
+Weil's theory of abelian varieties in general \cite[p.~42]{Mum70}. A proof that only computes
+dimensions of spaces $L(D)$ cannot tell ``the two sets meet'' from ``the two sets miss each
+other''; so a proof that claims to use only Riemann--Roch has a hidden input.
+
+\begin{example}[An elliptic curve, $n=2$]\label{ex:ff-divisible-elliptic-fixed}
+  Let $g=1$ and $n=2$, so $\deg D=2$. By Riemann--Roch, $\ell(D)=2$, and $|D|$ is a pencil, a
+  line $\PP^1$ inside the surface $\operatorname{Sym}^2X$ of unordered pairs of points. The
+  doubles $\{2[b]\}$ form a curve in the same surface, a copy of $X$. The line and the curve
+  meet exactly in the divisors $2[b]$ with $2[b]\sim D$; two solutions differ by a class
+  $[b]-[b']$ killed by $2$, and there are $2^{2g}=4$ of them. On the complex torus
+  $X=\C/\Lambda$, with its group law, the condition $2[b]\sim D=[d_1]+[d_2]$ reads
+  $2b=d_1+d_2$, and the solutions are the four halves of the point $d_1+d_2$.
+\end{example}
+
+The way out is to let the class vary. If $D$ is allowed to run over all effective divisors of
+degree $ng$, the set of pairs $(B,D)$ with $D\sim nB$ has dimension $g+(ng-g)=ng$ --- choose $B$,
+then $D\in|nB|$ --- which is the dimension of the space of all $D$. Now the question ``is every
+$D$ reached?'' is a question about a map between two spaces of the same dimension, and it has a
+dimension-theoretic answer: if the map has closed image and is dominant, it is onto. No
+intersection number appears. The price is that the set of pairs must be shown to be
+\emph{closed}, and that the spaces $L(nB)$ must be handled as a \emph{family} as $B$ moves. The
+rest of this section explains how the library arranges both with nothing but Riemann--Roch spaces
+of one fixed divisor.

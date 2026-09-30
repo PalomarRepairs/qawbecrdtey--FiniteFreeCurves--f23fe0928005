@@ -1,28 +1,57 @@
-\subsection{\texorpdfstring{$\Fn$}{F\_n} as a homogeneous form}\label{ssec:curve-Fn}
+\subsection{Why the theorem is not obvious}\label{ssec:walsh-surprise}
 
-The permutation formula (\cref{lem:perm}) defines
+The finite free convolution is an average. By the permutation formula of \cref{thm:conv-perm},
+for root vectors $\alpha,\beta\in\R^n$,
 \[
-  \Fn(x,\zeta,\eta)=\frac1{n!}\sum_{\pi\in S_n}\prod_{r=1}^n\bigl(x-\zeta_r-\eta_{\pi(r)}\bigr),
-  \qquad(x,\zeta,\eta)\in\R\times\R^n\times\R^n,
+  P_\alpha\ffc P_\beta=\frac1{n!}\sum_{\pi\in S_n}\ \prod_{i=1}^n\bigl(x-\alpha_i-\beta_{\pi(i)}\bigr),
 \]
-a polynomial in $2n+1$ variables which is \emph{homogeneous of degree $n$}: each factor is a
-linear form in $(x,\zeta,\eta)$, so
-\begin{equation}\label{eq:Fn-homog}
-  \Fn(\lambda x,\lambda\zeta,\lambda\eta)=\lambda^n\Fn(x,\zeta,\eta)\qquad(\lambda\in\R).
-\end{equation}
-It is monic of degree $n$ in $x$, and by \cref{lem:perm} its $x$-roots at $(\zeta,\eta)$ are the
-roots of $P_{\zeta}\ffc P_{\eta}$, that is, $\Omega(\zeta,\eta)$ when those are real and ordered. The
-paper attributes the hyperbolicity of $\Fn$ in the $x$-direction to Leake and Ryder
-\cite[Proposition~1.6]{LR18}; in the present development it is a consequence of Walsh's theorem
-(\cref{ssec:curve-hyperbolic}).
+the average of the $n!$ polynomials whose roots are the sums $\alpha_i+\beta_{\pi(i)}$ for the
+possible pairings $\pi$. Each of these polynomials is real-rooted. But an average of real-rooted
+polynomials need not be real-rooted:
+\[
+  \tfrac12\bigl((x-1)^2+(x+1)^2\bigr)=x^2+1 .
+\]
+Two double roots at $\pm1$ average to a polynomial with no real root at all. So real-rootedness of
+$P_\alpha\ffc P_\beta$ is a property of this particular average, and it must come from its
+particular structure.
 
-\begin{leannote}
-$\Fn$ could be a \lean{MvPolynomial (Fin (2 * n + 1)) ℝ}, and Mathlib has
-\lean{MvPolynomial.IsHomogeneous}. The project does not do this. Every use of $\Fn$ in the paper
-is through its restriction to a line or a plane in $(\zeta,\eta)$-space, where it becomes a
-univariate polynomial in $x$ whose coefficients depend polynomially on one or two real parameters.
-The Lean object is therefore the \emph{family} \lean{fun ζ η => rootPoly ζ ⊞[n] rootPoly η} of
-univariate polynomials, and homogeneity~\eqref{eq:Fn-homog} is the lemma \lean{scaleRoots_conv}
-(Milestone~\ms{ms:conv-covariance}) together with the fact that \lean{rootPoly (λ • ζ)} is the dilation of
-\lean{rootPoly ζ}. This keeps all polynomial manipulations in \lean{ℝ[X]}, where the API is rich.
-\end{leannote}
+The random-matrix description of \cref{ssec:conv-motivation}, in which $p\ffc q$ is the
+expected characteristic polynomial of $A+QBQ^{\mathsf T}$ for a uniformly random orthogonal
+matrix $Q$, does not help either: each $\det(xI-A-QBQ^{\mathsf T})$ is real-rooted, being the
+characteristic polynomial of a symmetric matrix, but the convolution is again an average of
+them, and the argument above shows that this proves nothing by itself.
+
+\paragraph{Small degrees.} In degree one the convolution adds roots, $(x-a)\ffc[1](x-b)=x-(a+b)$,
+and there is nothing to prove. Degree two is the first real test. For monic quadratics
+$p=x^2+p_1x+p_0$ and $q=x^2+q_1x+q_0$ the coefficient formula gives \eqref{eq:conv-two}:
+\[
+  p\ffc[2]q=x^2+(p_1+q_1)\,x+\bigl(p_0+q_0+\tfrac12p_1q_1\bigr).
+\]
+Write $\Delta(f)=f_1^2-4f_0$ for the discriminant of a monic quadratic $f=x^2+f_1x+f_0$; the
+quadratic is real-rooted if and only if $\Delta(f)\ge0$. Then
+\[
+  \Delta(p\ffc[2]q)=(p_1+q_1)^2-4p_0-4q_0-2p_1q_1=(p_1^2-4p_0)+(q_1^2-4q_0)=\Delta(p)+\Delta(q).
+\]
+\emph{In degree two, discriminants add.} If $p$ and $q$ are real-rooted, both discriminants are
+nonnegative, hence so is their sum, and $p\ffc[2]q$ is real-rooted. The identity says more: the
+output has a double root only if both inputs do. It also shows exactly where real-rootedness is
+needed. For $p=x^2+1$ and $q=x^2-1$ the discriminants are $-4$ and $4$, and
+$p\ffc[2]q=x^2$: a negative discriminant can cancel a positive one. We return to this example in
+\cref{ch:fujie}.
+
+Formula \eqref{eq:conv-two} can be checked against the library's definition of the convolution
+by a direct computation in Lean: expand \decl{conv} and the weights \decl{convWeight}, and compare
+coefficients degree by degree.
+\begin{leanexample}
+open Polynomial in
+example (a₁ a₂ b₁ b₂ : ℝ) :
+    (X ^ 2 + C a₁ * X + C a₂) ⊞[2] (X ^ 2 + C b₁ * X + C b₂) =
+      X ^ 2 + C (a₁ + b₁) * X + C (a₂ + b₂ + a₁ * b₁ / 2) := by
+  ext k
+  rcases k with _ | _ | _ | k <;>
+    simp [conv, convWeight, Finset.sum_range_succ, Finset.Nat.antidiagonal_succ, coeff_X,
+      coeff_C, coeff_one, coeff_X_pow, Nat.factorial] <;> ring
+\end{leanexample}
+In degree three and higher there is no such identity: the discriminant of a cubic is a quartic
+expression in the coefficients, and the discriminant of $p\ffc[3]q$ is not a function of the
+discriminants of $p$ and $q$. A proof for all $n$ needs an idea.

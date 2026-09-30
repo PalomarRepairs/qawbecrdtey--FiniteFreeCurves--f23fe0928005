@@ -8,16 +8,17 @@ paths:
   - "Fujie.lean"
   - "papers/**"
 ---
-# What is proved where: Walsh, Fujie, chapters 4–11 and 15, Appendices A–B
+# What is proved where: Walsh, Fujie, the paper's §§2–8, Appendices A–B
 
 All done. **The whole library is unconditional** since G6 of `records/20260922_013530`:
 `#print axioms` gives only `propext`, `Classical.choice`, `Quot.sound`. Per chapter: modules,
 routes that differ from the paper or the book's plan, hypotheses dropped or kept, what is
 deliberately not formalized, and review findings **declined on the record** (do not re-raise them
-without new evidence). Chapter 3 is in `.claude/mathematics.md`; Helton–Vinnikov in
-`.claude/rules/helton-vinnikov/`.
+without new evidence). `Convolution/` is in `.claude/mathematics.md`; Helton–Vinnikov in
+`.claude/rules/helton-vinnikov/`. Chapter numbers are the current book's; "the book" in the notes
+below is the previous edition (`papers/old/`), whose plans they record.
 
-## Walsh (`Walsh/`, `records/20260914_055709`)
+## Walsh (`Walsh/`, book ch. 5; `records/20260914_055709`)
 `FiniteFree.RealRooted.conv (hp : RealRooted p) (hq : RealRooted q) (hpn : p.natDegree = n)
 (hqn : q.natDegree = n) : RealRooted (p ⊞[n] q)` — no `Monic` (the book had it). Laguerre for
 half-planes (`Laguerre.lean`), polarization `pair n g P` and Grace–Walsh–Szegő for open
@@ -25,7 +26,7 @@ half-planes (`Polarization.lean`), the coincidence theorem (`Coincidence.lean`);
 formula, no `MvPolynomial`. `Walsh/Easy.lean` postponed by the user. The consumer
 `Convolution/RealRooted.lean` derives from `RealRooted.conv`, not `Walsh.realRooted_rootPoly_conv`.
 
-## Fujie (`Fujie/`, `records/20260914_150828`)
+## Fujie (`Fujie/`, book ch. 6; `records/20260914_150828`)
 (ii) `FiniteFree.exists_atom_of_two_le_rootMultiplicity_conv` (`hc : 2 ≤ (p ⊞[n] q).rootMultiplicity c`
 ⊢ `∃ a b, a + b = c ∧ p.IsRoot a ∧ q.IsRoot b ∧ p.rootMultiplicity a + q.rootMultiplicity b =
 n + (p ⊞[n] q).rootMultiplicity c`), no `Monic`. (i) `rootMultiplicity_conv_add` is in the main
@@ -37,7 +38,7 @@ library (`Convolution/Multiplicity.lean`), from the coefficient formula, not via
 `Fujie/Easy.lean` postponed. Consumer `Convolution/Atoms.lean`: `SimpleRooted.conv_of_left/right`,
 `exists_collision_blocks_of_not_nodup`.
 
-## Chapter 4 (`Score/`)
+## `Score/` (book ch. 7–9)
 `Def.lean` (score, radial pairing), `Information.lean` (`fisherInfo`, `invFisher`, `gapDisc`,
 `entropy`, `entropyPower`; ordered-pair sums `∑ i, ∑ j ∈ univ.erase i`), `Hermite.lean` (`heatOp`,
 `heatPoly`, uniqueness for the Hermite equation, `conv_heatPoly`, `scaleRoots_heatPoly`; any
@@ -46,7 +47,7 @@ fderiv …`, swap and permutation covariance), `Transport.lean` (`heatFlow`,
 `hasDerivAt_heatFlow(_of_simpleRooted)`, `heatFlow_heatFlow`, `simpleRooted_heatOp_rootPoly`,
 `separatelyCentered`, `jacobian_score`). Smooth roots: `Polynomial/SmoothRoots.lean`.
 
-## Chapter 5 (`Curve/`)
+## `Curve/` forms and pencils (book ch. 10)
 `TernaryForm.lean`: `IsMonicTernaryForm`, `HyperbolicFamily`, `SplitsIntoLines n h` (moved down
 from the planned `Defect.lean`), `Represents A B h := ∀ y t, (y • A + t • B).charpoly = h y t`
 (also the Helton–Vinnikov conclusion); the layer `HeltonVinnikov/` imports, no convolution.
@@ -60,7 +61,7 @@ symmetry hypotheses; `StrictMono` is an extra assumption, since the ordered diag
 `sum_sq_sortedRoots_charpoly`, `offDiagEnergy`. Since H6 `Pencil.lean` and `Defect.lean` are
 Hermitian over `RCLike`, the real statements kept as the case `𝕜 = ℝ`.
 
-## Chapter 6 (`Curve/Defect.lean`, `Curve/Stam.lean`, `records/20260919_091713`)
+## `Curve/Defect.lean`, `Curve/Stam.lean` (book ch. 11; `records/20260919_091713`)
 `Defect.lean` (Thm. 1.1, Ex. 3.1) is the one module of `FiniteFreeCurves/` importing
 `HeltonVinnikov.Statement` (and `HermitianStatement`): `exists_symm_pencil`,
 `exists_represents_and_eigenbasis` (eq. (9)); the identity needs only a Hermitian pencil. No
@@ -71,7 +72,7 @@ assume `A.IsSymm` (`Matrix.isSymm_of_transpose_mul_mul_eq_diagonal`). Shorter ro
 `splitsIntoLines_iff_isProductOfLinearForms` matches the paper's unnormalised conclusion. Ex. 3.1
 is two named theorems, `curvePoly_quadratic`, `represents_quadratic`.
 
-## Chapter 7 (`Curve/`, `records/20260919_154912`)
+## `Curve/` split classification (book ch. 12; `records/20260919_154912`)
 `Collision.lean` (Lemma 3.3 `collision_param_unique`, `collision_time_unique`), `Rigidity.lean`
 (Lemma 3.4 `exists_common_collapse`, `variance_velocity_add`), `Split.lean` (`splitLocus`, eq. (46)
 `curvePoly_smul_one_add_smul_balance`, Thm. 1.2 `splitsIntoLines_curvePoly_iff`,
@@ -81,7 +82,7 @@ Dropped: `(y,t) ≠ 0` (Lemma 3.3), `hγ` (Lemma 3.4), `hβ` (`finrank_splitLocu
 shear, is not formalized; the paper's use of Thm. 1.1 is replaced by `variance_velocity_add`.
 Lemma 3.4 and below are in convolution vocabulary (via `curvePoly_one`).
 
-## Chapter 8 (`Equality/`, `records/20260921_003521`)
+## `Equality/` (book ch. 13; `records/20260921_003521`)
 `Hermite.lean`: `IsHermiteRoots α τ := ∃ m, rootPoly α = taylor m (heatPoly n τ)` with
 `isHermiteRoots_iff_exists`, `score_eq_smul` and converse, `isHermiteRoots_smul_iff`,
 `isHermiteRoots_rootMap`, `isHermiteRoots_heatFlow`, `IsHermiteRoots.of_heatFlow`.
@@ -89,12 +90,12 @@ Lemma 3.4 and below are in convolution vocabulary (via `curvePoly_one`).
 `DeBruijn.lean` (eq. (55) in heat time `σ`), `EntropyConcavity.lean` (Thm. 4.3),
 `EntropyPower.lean` (Thm. 4.4; Thm. 1.5 as `invFisher_eq_iff_entropyPower_eq`). The paper's `λ,
 1-λ` are `a, b` with `a + b = 1`. **Thm. 4.3 goes along the heat flow, not the book's `√t`
-interpolation**: with `t = 1/(1+σ)` the `log √t` cancel, `G σ = χ[L_σ ρ] - aχ[L_σ α] - bχ[L_σ β]`
+interpolation**: with `t = 1/(1+(n-1)σ)` (heat time `σ`; `1/(1+σ)` in the paper's de Bruijn time) the `log √t` cancel, `G σ = χ[L_σ ρ] - aχ[L_σ α] - bχ[L_σ β]`
 on `[0,∞)`, `G σ → 0` because `Ω(0,ȟ) = ȟ` is simple; the equality case needs no limit `t ↑ 1`
 (`G ≡ 0` ⟹ `G' = 0`, heat operator invertible). `entropy_concave` has no hypothesis on `n`;
 `entropyPower_add_le` needs `2 ≤ n`.
 
-## Chapter 9 (`Contraction/`, `records/20260921_020638`)
+## `Contraction/` (book ch. 14; `records/20260921_020638`)
 `Frozen.lean` (`pencilConst`, `pencilSlope`, eqs. (65)–(66), Wronskian positivity), `Jacobian.lean`
 (Thm. 5.1: `jacobianLeft`, `jacobianLeft_eq_div`, `_pos`, `_mem_doublyStochastic`), `Score.lean`
 (Thm. 5.2, `sum_abs_score_rootMap_rpow_eq_iff`), `Transport.lean` (Thm. 5.3, `centeredDist`,
@@ -107,7 +108,7 @@ sup norm, no compactness). No hypothesis on `n` (`Fintype.two_le_card_of_not_con
 needs only `Injective α`. The book's `score_rootMap_const` is **false** for unsorted `α`
 (`exists_perm_score_rootMap_const`).
 
-## Chapter 10 (`Tangent/`, `Convolution/Smooth.lean`, `records/20260921_033602`)
+## `Tangent/`, `Convolution/Smooth.lean` (book ch. 15; `records/20260921_033602`)
 `Convolution.lean` (eqs. (70)–(72): `block`, `tangentPoly`, `tangentConst`, `outerPoly`,
 `rescaledPoly`, `eval_conv_eq`, `isRoot_conv_iff`), `Simplicity.lean` (Lemma 6.2), `Branches.lean`
 (`IsBranchData`, `exists_isBranchData(_of_simpleRooted)`), `Discriminant.lean` (Prop. 6.3),
@@ -122,7 +123,7 @@ is unused; indices matched by rank, `sortedRoots_mk_eq`). No `CollisionData`: `c
 `collisionConst`, `collisionScore`, `collisionFisher`; statements are `Tendsto … (𝓝[≠] 0)`, and
 `Even (collisionPairs γ)` gives both `|ε|^M` and `ε^M`. Eq. (80)'s cluster form is not stated.
 
-## Chapter 11 (`Geometry/`, `records/20260921_043053`)
+## `Geometry/` (book ch. 16; `records/20260921_043053`)
 `LocalEquation.lean` (`IsLocalEquation h x₀ y₀ G`, `homogeneousComponent_eq_of_tendsto`,
 `coeff_taylor`), `Singularities.lean` (Thm. 7.1), `Arrangement.lean` (Thm. 7.2, Ex. 7.3),
 `Covering.lean` (§7.2), `Discriminant.lean` (Cor. 7.7's core), `EntropyCriterion.lean` (eqs.
@@ -140,7 +141,7 @@ and eqs. (95)–(97), `3 ≤ n` from (95)–(97). Kept: `StrictMono b` in Cor. 7
 Cor. 7.7. **Declined**: unifying `eventually_lt_iff_pos`/`_neg` (measured, not shorter); factoring
 the skeleton of `scaleRoots_conv` and `comp_C_mul_X_conv` (chapter-3 module, the owner's call).
 
-## Chapter 15, Appendices A and B (`Outlook/`, `records/20260921_070719`)
+## `Outlook/`, paper Appendices A and B (book ch. 17; `records/20260921_070719`)
 **`Stability.lean`**: Conj. 8.1 (`IsStabilityConstant n c`, `StabilityConjecture n`), eq. (102).
 The book's `Metric.infDist` was wrong (the bare product has the sup metric; root vectors are bare
 `Fin n → ℝ` by design): `sqDistSplitLocus`, `sqDistSplitLocus_eq` (no hypothesis). Needs the third

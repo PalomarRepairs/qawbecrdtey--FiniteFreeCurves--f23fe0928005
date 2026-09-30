@@ -1,0 +1,145 @@
+\section{From forms to bivariate polynomials and back}\label{sec:hv-reduction-dehom}
+
+Hanselka's theorem is not about forms but about polynomials in two variables, one of them
+distinguished. This section is the dictionary between the two. It is pure bookkeeping, but it
+contains one genuinely delicate point: the fibers with $t=0$, which no scaling of the line $t=1$
+reaches.
+
+\begin{convention}[Hanselka's variables]\label{rem:hv-reduction-variables}
+From now on we write polynomials in two variables as $f(x,t)\in\R[x][t]$, monic in $t$, following
+Hanselka: $t$ is the \emph{eigenvalue variable} and $x$ is a \emph{parameter}. The dictionary with
+the form $h(x,y,t)$ of the Helton--Vinnikov theorem is
+\[
+  f(x,t)=h(t,x,1):
+\]
+the eigenvalue variable of $h$, called $x$ there, becomes $t$; the variable $y$ becomes the
+parameter $x$; and the last variable of $h$ is set to $1$. (The outline in \cref{sec:curve-hv},
+which keeps the letters of $h$, writes the same polynomial as $f(y,x)$.) In Lean, $f$ has type
+\lean{ℝ[X][X]}, polynomials whose coefficients are polynomials: the \emph{outer} variable is $t$
+and the \emph{inner} one is $x$. Accordingly \lean{f.Monic} and \lean{f.natDegree} refer to $t$,
+and the specialization $x\mapsto a$ of the coefficients, which produces the polynomial
+$f(a,t)\in\R[t]$, is \lean{f.map (Polynomial.evalRingHom a)}.
+\end{convention}
+
+\paragraph{Dehomogenizing.} Setting $t=1$ in $h$ produces the bivariate polynomial.
+
+\begin{proposition}[Dehomogenization]\label{prop:hv-reduction-dehom}
+Let $h$ be a monic ternary form of degree $n$. There is $f\in\R[x][t]$, monic of degree $n$ in
+$t$, whose coefficient of $t^m$ has degree at most $n-m$ in $x$ for every $m$, and such that
+$f(y,t)=h(t,y,1)$ for all $y\in\R$, as polynomials in $t$.
+\end{proposition}
+
+\begin{leanexcerpt}{HeltonVinnikov/Reduction.lean}
+theorem exists_bivariate (hform : IsMonicTernaryForm n h) :
+    ∃ f : ℝ[X][X], f.Monic ∧ f.natDegree = n ∧ (∀ m, (f.coeff m).natDegree ≤ n - m) ∧
+      ∀ y : ℝ, f.map (Polynomial.evalRingHom y) = h y 1 := by
+\end{leanexcerpt}
+
+The implicit \lean{n} and \lean{h} are \lean{variable}s of the file. In the last conjunct
+\lean{h y 1} is the fiber $h(\cdot\,,y,1)$, whose variable is the \emph{outer} variable of
+\lean{f}, as the convention says.
+
+\begin{proof}
+The hypothesis provides, for every $m$, a homogeneous polynomial $P_m(y,t)$ of degree $n-m$ with
+$h(\cdot\,,y,t)=\sum_mP_m(y,t)\,x^m$ (\cref{def:curve-ternary}). Put $p_m(x)=P_m(x,1)\in\R[x]$;
+its degree is at most the total degree of $P_m$, which is $n-m$. Since every fiber is monic of
+degree $n$, $p_n$ takes the value $1$ at every point and $p_m$ the value $0$ for $m>n$, so
+$p_n=1$ and $p_m=0$ for $m>n$ (a real polynomial is determined by its values). Then
+$f=\sum_{m\le n}p_m(x)\,t^m$ is monic of degree $n$ in $t$, and its specialization at $x=y$ is
+$\sum_mP_m(y,1)t^m=h(t,y,1)$. In Lean, $p_m$ is \lean{MvPolynomial.aeval ![X, 1] (P m)} and the
+witnesses are extracted from the hypothesis with \lean{choose}.
+\end{proof}
+
+For the running example, $h=x^2-y^2-t^2$ has $P_2=1$, $P_1=0$, $P_0=-(y^2+t^2)$, so $p_0=-(x^2+1)$
+and
+\[
+  f=t^2-x^2-1 ,
+\]
+with the degree bounds $0\le 0$ and $2\le 2$ on the coefficients of $t^2$ and $t^0$. Its
+specializations $f(a,t)=t^2-(a^2+1)$ have the real roots $\pm\sqrt{a^2+1}$. In general, if every
+fiber of $h$ is real-rooted then so is every specialization $f(a,\cdot)=h(\cdot\,,a,1)$; this is
+the hypothesis of Hanselka's theorem in the next section.
+
+\paragraph{Rehomogenizing.} Suppose Hanselka's theorem and the degree argument of
+\cref{sec:hv-reduction-degree} have produced a pencil on the line $t=1$: symmetric $A$, $B$ with
+$\det(xI-yA-B)=h(x,y,1)$ for every $y$. We must show that $(A,B)$ represents $h$ on the whole
+plane of parameters $(y,t)$. The tool is homogeneity, in the form proved in
+\cref{sec:curve-forms}: scaling the parameters scales the roots,
+\[
+  h(\cdot\,,cy,ct)=h(\cdot\,,y,t).\mathrm{scaleRoots}\,c ,
+\]
+where $p.\mathrm{scaleRoots}\,c$ is the polynomial whose roots are those of $p$ multiplied by $c$
+(for $c=0$ it is $x^{\deg p}$). The matrix side scales in the same way:
+$\mathrm{charpoly}(cS)=(\mathrm{charpoly}\,S).\mathrm{scaleRoots}\,c$, because the eigenvalues of
+$cS$ are $c$ times those of $S$; this is \decl{Matrix.charpoly_smul}. So from the line $t=1$ we
+reach every $(y,t)$ with $t\neq0$, writing $(y,t)=t\cdot(y/t,1)$; and every $(y,0)$ is
+$y\cdot(1,0)$. What scaling cannot reach is the point $(1,0)$ itself: the line $t=0$ is mapped to
+itself by every scaling, so no scaling moves a point of $t=1$ onto it.
+
+\begin{theorem}[Rehomogenization]\label{thm:hv-reduction-rehom}
+Let $R$ be an integral domain that is an $\R$-algebra, $h$ a monic ternary form of degree $n$, and
+$A,B$ matrices over $R$ with $\mathrm{charpoly}(yA+B)=h(\cdot\,,y,1)$ for every $y\in\R$ (the
+right-hand side read in $R[x]$). Then $\mathrm{charpoly}(yA+tB)=h(\cdot\,,y,t)$ for all
+$y,t\in\R$.
+\end{theorem}
+
+\begin{leanexcerpt}{HeltonVinnikov/Reduction.lean}
+theorem representsOver_of_forall_charpoly {R : Type*} [CommRing R] [IsDomain R] [Algebra ℝ R]
+    (hform : IsMonicTernaryForm n h) {A B : Matrix (Fin n) (Fin n) R}
+    (hAB : ∀ y : ℝ, (y • A + B).charpoly = (h y 1).map (algebraMap ℝ R)) :
+    RepresentsOver R A B h := by
+-- ⋯
+theorem represents_of_forall_charpoly (hform : IsMonicTernaryForm n h)
+    {A B : Matrix (Fin n) (Fin n) ℝ} (hAB : ∀ y : ℝ, (y • A + B).charpoly = h y 1) :
+    Represents A B h :=
+\end{leanexcerpt}
+
+Here \decl{RepresentsOver} is the version of \decl{Represents} with matrices over an
+$\R$-algebra $R$ (\cref{def:curve-represents}); its two uses are $R=\R$, which is the second
+statement, and $R=\C$, which the Hermitian theorem needs.
+
+\begin{proof}
+\emph{The points with $t\neq0$.} Write $y=t\cdot(y/t)$. Then
+\begin{align*}
+  h(\cdot\,,y,t)&=h(\cdot\,,y/t,1).\mathrm{scaleRoots}\,t
+  =\mathrm{charpoly}\bigl(\tfrac yt A+B\bigr).\mathrm{scaleRoots}\,t\\
+  &=\mathrm{charpoly}\bigl(t(\tfrac ytA+B)\bigr)=\mathrm{charpoly}(yA+tB).
+\end{align*}
+(Over $R$ one also needs that mapping the coefficients along the injective ring homomorphism
+$\R\to R$ commutes with \lean{scaleRoots}; it does, since the leading coefficient $1$ does not
+vanish in $R$.)
+
+\emph{The point $(1,0)$, by density.} Fix $m$. The coefficient of $x^m$ in
+$\mathrm{charpoly}(A+tB)$ is a polynomial function of $t$: it is the value at $t$ of the
+coefficient of $x^m$ in the characteristic polynomial of the matrix $A+XB$ over $R[X]$
+(\decl{Matrix.charpoly_add_smul_eq_map}). The coefficient of $x^m$ in $h(\cdot\,,1,t)$ is
+$P_m(1,t)$, also a polynomial in $t$. By the first step the two agree at every real $t\neq0$, that
+is, at the infinitely many points $t\in R$ coming from $\R\setminus\{0\}$. Two polynomials over an
+integral domain that agree at infinitely many points are equal
+(\decl{Polynomial.eq_of_infinite_eval_eq}), so they agree at $t=0$ as well:
+$\mathrm{charpoly}(A)=h(\cdot\,,1,0)$.
+
+\emph{The points $(y,0)$.} Now $(y,0)=y\cdot(1,0)$, so
+$h(\cdot\,,y,0)=h(\cdot\,,1,0).\mathrm{scaleRoots}\,y=\mathrm{charpoly}(A).\mathrm{scaleRoots}\,y=
+\mathrm{charpoly}(yA)$. This includes $y=0$, where both sides are $x^n$: the convention that
+scaling by $0$ gives $x^{\deg p}$ is exactly what is needed, and no case distinction arises.
+\end{proof}
+
+In the running example the line $t=1$ gives $\det\bigl(xI-y\diag(1,-1)-\bigl(\begin{smallmatrix}0&1
+\\1&0\end{smallmatrix}\bigr)\bigr)=x^2-y^2-1$ for all $y$. Scaling gives the fibers with $t\ne0$;
+the density step supplies $\det(xI-\diag(1,-1))=x^2-1=h(x,1,0)$, which no scaling of the line
+$t=1$ reaches.
+
+\begin{departure}[label=dep:hv-reduction-dehom]{Dehomogenizing at t = 1}
+As \cref{dep:curve-hv-statement} says, Hanselka derives the Helton--Vinnikov theorem from his
+Theorem~1 by dehomogenizing with respect to a different variable and rehomogenizing in a single
+sentence, while the library sets $t=1$ and returns to the form by the two scalings and the density
+argument above, the only place where the point $(1,0)$ needs an argument of its own. The choice
+$t=1$ is made so that the matrices come out in
+the order \decl{Represents} expects: if $M=A_0+xA_1$ is the symmetric matrix over $\R[x]$ with
+$\mathrm{charpoly}\,M=f$, then specializing $x\mapsto y$ gives
+$\mathrm{charpoly}(yA_1+A_0)=h(\cdot\,,y,1)$, so the coefficient $A_1$ of the parameter is the
+coefficient of $y$, the first argument of \decl{Represents}; the library's proof therefore
+returns $(A_1,A_0)$. The rehomogenization is proved once for any $\R$-algebra that is a domain,
+so that the real symmetric and the Hermitian theorem share it.
+\end{departure}

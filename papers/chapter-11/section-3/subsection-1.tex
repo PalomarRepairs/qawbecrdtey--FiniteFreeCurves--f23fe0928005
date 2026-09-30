@@ -1,70 +1,65 @@
-\subsection{Corollary 7.7: the non-real discriminant gap}\label{ssec:geom-cor77}
+\subsection{The Jacobian is a contraction}\label{ssec:defect-contraction}
 
-Let $D_w(y,t)=\Disc_x h_w(x,y,t)$, a nonzero binary form of degree $n(n-1)$ (nonzero because the
-base fiber is simple).
+Recall from \cref{ch:score} the score $s(\alpha)_i=\sum_{j\ne i}(\alpha_i-\alpha_j)^{-1}$ of a root
+vector (\cref{def:score}), whose coordinates sum to zero (\cref{prop:score-sum-rules}), and the
+Fisher information $\Fisher(\alpha)=\frac{4}{n(n-1)^2}\norm{s(\alpha)}^2$
+(\cref{def:score-fisher}). Recall from \cref{ch:rootmap} score transport
+(\cref{thm:rootmap-transport}): if $\alpha$ and $\beta$ are simple and $\gamma=\Omega(\alpha,\beta)$,
+then for all $a,b\in\R$
+\begin{equation}\label{eq:defect-transport}
+  J\bigl(a\,s(\alpha)\oplus b\,s(\beta)\bigr)=(a+b)\,s(\gamma),
+\end{equation}
+and in its one-sided form, $J\bigl(s(\alpha)\oplus0\bigr)=s(\gamma)$ whenever $\alpha$ is simple,
+whatever $\beta$ is (\decl{jacobian_score_left}).
 
-\begin{corollary}[Paper Corollary 7.7]\label{cor:disc-gap}
-Let $n\ge3$ and $w\notin\Lsplit$. Then $D_w$ has at least $2n-2$ non-real projective zeros
-counted with multiplicity, with equality if and only if $w\in\Sigma_{n-1}\setminus\Lsplit$.
-In the equality case $C_w$ is absolutely irreducible and rational, with an ordinary
-$(n-1)$-fold point as its only complex singularity.
+\begin{corollary}[Matrix-analytic finite free Stam; \paper{Corollary~3.2}]\label{cor:defect-stam}
+Let $\alpha,\beta\in\R^n$ and $\gamma=\Omega(\alpha,\beta)$.
+\begin{enumerate}
+  \item If $P_\alpha\ffc P_\beta$ has simple roots, then $\norm{Jw}\le\norm w$ for every
+    $w=u\oplus v$ with $\sum_iu_i=0$; in particular for every $w$ in the separately centered space
+    $\Vsp$ (\cref{def:rootmap-V}).
+  \item \textup{(\paper{eq.~(38)})} If $\alpha$ and $\beta$ are simple, then for all $a,b\in\R$
+    \[
+      (a+b)^2\norm{s(\gamma)}^2\le a^2\norm{s(\alpha)}^2+b^2\norm{s(\beta)}^2 .
+    \]
+  \item The finite free Stam inequality holds for all $\alpha,\beta$ (\cref{thm:stam} below).
+\end{enumerate}
 \end{corollary}
 
-\begin{proof}[Proof of the bound]
-By \cref{lem:collision-unique} there is at most one real zero of $D_w$, and by
-\cref{prop:disc-collision} its order is $\sum_jr_j(r_j-1)$ for the composition $(r_j)$ of the
-singular fiber (zero if none). Since $w\notin\Sigma_n$, the composition has at least two parts,
-and among such compositions the maximum of $\sum r_j(r_j-1)$ is $(n-1)(n-2)$, attained only at
-$(n-1,1)$ and $(1,n-1)$ (merging two parts increases the sum by twice their product; with two
-parts, moving a unit to the larger part increases it). Subtracting from $n(n-1)$ gives $2n-2$.
+\begin{leanexcerpt}{FiniteFreeCurves/Curve/Stam.lean}
+theorem sum_sq_jacobian_le (hout : SimpleRooted (rootPoly α ⊞[n] rootPoly β))
+    (hu : ∑ i, u i = 0) :
+    ∑ i, jacobian α β (u, v) i ^ 2 ≤ ∑ i, u i ^ 2 + ∑ i, v i ^ 2 := by
+-- ⋯
+theorem weighted_score_contraction (hα : Function.Injective α) (hβ : Function.Injective β)
+    (a b : ℝ) :
+    (a + b) ^ 2 * ∑ i, score (rootMap α β) i ^ 2 ≤
+      a ^ 2 * ∑ i, score α i ^ 2 + b ^ 2 * ∑ i, score β i ^ 2 := by
+\end{leanexcerpt}
+
+A root vector is simple when its coordinates are distinct, which Lean writes
+\lean{Function.Injective α}.
+
+\begin{proof}
+(1) If $\sum_iu_i=0$ then $\mean u=0$, the correction term $2n\,\mean u\,\mean v$ vanishes, and
+\cref{cor:defect-nonneg} reads $\norm w^2-\norm{Jw}^2\ge0$. Only the first half of the condition
+$w\in\Vsp$ is used.
+
+(2) A simple input makes the output simple, by Fujie's theorem (\cref{cor:fujie-simple},
+\decl{simpleRooted_conv_of_injective_left}). Apply (1) to $w=a\,s(\alpha)\oplus b\,s(\beta)$, whose
+first half sums to $a\sum_is(\alpha)_i=0$: $\norm{Jw}^2\le a^2\norm{s(\alpha)}^2+b^2\norm{s(\beta)}^2$,
+and $Jw=(a+b)\,s(\gamma)$ by \eqref{eq:defect-transport}.
 \end{proof}
 
-The rationality statement uses the genus formula for plane curves and is out of scope, and so is
-the count of non-real zeros itself: it needs the discriminant as a binary form, that is, the
-bridge between \lean{Polynomial.discr} of $h_w(\cdot,y,t)$ and the product of squared gaps, and
-a factorization of binary forms over $\C$. What is formalizable now --- and what (95)--(97) of
-the next subsection actually consume --- is the combinatorial maximization, and it needs no
-composition: \cref{ch:collision} already writes $\sum_jr_j(r_j-1)$ as a sum over the
-\emph{coordinates} of the output root vector,
-\[
-  \text{\lean{collisionPairs}}\ \gamma=\#\{(i,j):i\ne j,\ \gamma_i=\gamma_j\},
-\]
-the number of ordered pairs of output roots that meet. So the corollary's core is a statement
-about a real configuration $\gamma$, and its two ends are the two ends of the stratification:
-all $n(n-1)$ pairs meet exactly when the fiber is one $n$-fold root, and otherwise at most
-$(n-1)(n-2)$ do, with equality exactly when one value is taken $n-1$ times.
+Part (1) is a statement about all separately centered directions, not only score vectors. When
+both inputs are simple it is sharp: the directions in $\Vsp$ where equality holds are exactly the
+multiples of
+$\cen\alpha\oplus\cen\beta$, the direction of common dilation, which is the paper's Corollary~1.3
+(\cref{cor:split-singular}), proved from the zero set of the defect and the split classification.
 
-\begin{milestone}[label=ms:cor77]{Corollary 7.7, the core}{FiniteFreeCurves/Geometry/Discriminant.lean}
-\begin{lstlisting}
-theorem collisionPairs_le (γ : Fin n → ℝ) : collisionPairs γ ≤ n * (n - 1)
-theorem collisionPairs_eq_iff_const (γ : Fin n → ℝ) :
-    collisionPairs γ = n * (n - 1) ↔ ∃ c : ℝ, ∀ i, γ i = c
-/-- Paper eq. (92), maximised. -/
-theorem collisionPairs_le_of_not_const (hγ : ¬ ∃ c : ℝ, ∀ i, γ i = c) :
-    collisionPairs γ ≤ (n - 1) * (n - 2)
-/-- Equality holds exactly for the composition `(n-1, 1)`. -/
-theorem collisionPairs_eq_iff (hγ : ¬ ∃ c : ℝ, ∀ i, γ i = c) :
-    collisionPairs γ = (n - 1) * (n - 2) ↔ ∃ a : ℝ, #{i | γ i = a} = n - 1
-/-- Paper Corollary 7.7, the count, as arithmetic on the pairs that do meet. -/
-theorem two_mul_sub_two_le (hγ : ¬ ∃ c : ℝ, ∀ i, γ i = c) :
-    2 * n - 2 ≤ n * (n - 1) - collisionPairs γ
-\end{lstlisting}
-\deps{Milestone~\ms{ms:prop63} for \lean{collisionPairs}; Mathlib's
-\lean{Finset.sum_sq_le_sq_sum_of_nonneg}.}\\
-\statusdone{the declarations above in \file{FiniteFreeCurves/Geometry/Discriminant.lean},
-unconditional}{records/20260921_043053}
-\end{milestone}
-
-\begin{leannote}
-Written on the coordinates, the maximization is the discrete convexity
-$\sum_x m_x^2\le(n-1)^2+1$ for multiplicities $m_x\ge1$ summing to $n$ over at least two values:
-peel off the largest, bound the rest by the square of its sum, and use
-$a^2+b^2\le(a+b-1)^2+1$, which is $2(a-1)(b-1)\ge0$. Neither statement needs $n\ge3$: the
-hypothesis ``not constant'' already forces $n\ge2$, and in degree two the pattern $(1,1)$
-\emph{is} the pattern $(n-1,1)$, so the equality case holds there as well --- and so, for the
-same reason, does the equality case of the inequality below, at total two, where the all-ones
-weights are the extreme configuration. That inequality and its equality case are
-about finsets of naturals and nothing else, so they live in
-\file{ToMathlib/Algebra/Order/BigOperators/Ring/Finset.lean} beside Mathlib's
-\lean{Finset.sum_sq_le_sq_sum_of_nonneg}, which the proof uses.
-\end{leannote}
+\begin{example}\label{ex:defect-contraction-two}
+For $n=2$, $\alpha=(-a,a)$, $\beta=(-b,b)$ and centered $u=(-r,r)$, $v=(-s,s)$,
+\cref{ex:defect-quadratic} gives $\norm w^2-\norm{Jw}^2=2(as-br)^2/(a^2+b^2)$: the Jacobian
+shrinks every centered direction except the multiples of $(\alpha,\beta)$, by an amount
+proportional to the square of the ``relative velocity'' $as-br$ of the two centered inputs.
+\end{example}

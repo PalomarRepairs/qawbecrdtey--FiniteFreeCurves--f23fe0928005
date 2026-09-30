@@ -19,9 +19,9 @@ All five libraries are `[[lean_lib]]`s in `defaultTargets` (roots `FiniteFreeCur
 (comparator) are libraries deliberately outside `defaultTargets`.
 
 **The three external theorems are subprojects** (the user's decision): each a top-level
-directory, its own library, its own book chapter (Part VI: theorem / interface / proof
-strategies). **All three are proved and the package has no `sorry`** — Walsh in
-`records/20260914_055709`, Fujie in `records/20260914_150828`, Helton–Vinnikov from Hanselka's
+directory, its own library, its own chapters in the book (Walsh ch. 5, Fujie ch. 6,
+Helton–Vinnikov Part VII, ch. 18–24). **All three are proved and the package has no `sorry`** —
+Walsh in `records/20260914_055709`, Fujie in `records/20260914_150828`, Helton–Vinnikov from Hanselka's
 theorem in `records/20260917_160239`, whose last input (Hanselka's Theorem 4.1) was proved in G6
 of `records/20260922_013530`. The rules, which still bind:
 
@@ -50,5 +50,6 @@ of `records/20260922_013530`. The rules, which still bind:
   `Convolution/Def`, `Curve/TernaryForm`) and downstream modules import the statement. Keep the
   graph acyclic; put a definition in the lowest layer that needs it. Subprojects import each
   other's `Statement.lean` in one direction only: `Fujie/` imports `Walsh.Statement`.
-- **In the book**: §1.2.4 (layout and rules), the assumption boxes of chapters 12–14, and the
-  file tables of Appendix A.1.3.
+- **In the book**: `sec:lean-layout` (ch. 2) describes the libraries and the interfaces, the
+  chapters of each subproject explain its interface file, and Appendix C (generated) lists every
+  module.

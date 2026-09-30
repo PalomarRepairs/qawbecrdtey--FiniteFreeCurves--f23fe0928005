@@ -1,0 +1,103 @@
+\subsection{Real-rooted families split over \texorpdfstring{$\R((x))$}{R((x))}}\label{ssec:hv-laurent-lemma33}
+
+\begin{lemma}[Hanselka's Lemma~3.3]\label{lem:hv-laurentsplit}
+Let $f\in\R[x][t]$ be monic and a real-rooted family. Then for some $e\ge1$ the polynomial
+$f^{\iota_e}$ --- the image of $f$ in $\R((x))[t]$ with $x^e$ substituted for $x$ --- splits into
+linear factors over $\R((x))$.
+\end{lemma}
+
+This is \decl{RealRootedFamily.exists_splits_map_expand}; with the Laurent series spelled out:
+\begin{leanexample}
+open Polynomial in
+example {f : ℝ[X][X]} (hf : f.Monic) (hr : HeltonVinnikov.RealRootedFamily f) :
+    ∃ (e : ℕ) (he : e ≠ 0), ((f.map (algebraMap ℝ[X] (LaurentSeries ℝ))).map
+      (LaurentSeries.expand ℝ e he)).Splits :=
+  hr.exists_splits_map_expand hf
+\end{leanexample}
+
+\begin{proof}
+Map $f$ to $\C((x))[t]$ by the coefficientwise inclusion. By Newton--Puiseux
+(\cref{thm:hv-puiseux}(c), with $K=\C$), $f^{\iota_e}$ splits over $\C((x))$ for some $e\ge1$.
+The polynomial $f^{\iota_e}$ over $\R((x))$ is the image of $f_1=f(x^e,t)\in\R[x][t]$
+(\decl{LaurentSeries.expand_algebraMap}), and $f_1$ is again a monic real-rooted family, since its
+fiber at $a$ is the fiber of $f$ at $a^e$ (\decl{RealRootedFamily.comp}). Suppose $f_1$ did not
+split over $\R((x))$. It splits over $\C((x))$, and every complex Laurent series is $a+bi$ with
+$a,b$ real Laurent series (\decl{LaurentSeries.exists_eq_add_mul_I}), so
+\cref{prop:hv-laurent-negative}, with $R=\R((x))$ and $E=\C((x))$, gives an element
+$z\in\R((x))[t]/(f_1)$ with $\Tr(z^2)=-mc^2<0$ in the ordered field $\R((x))$. But $f_1$ is a
+real-rooted family, so its trace form satisfies \eqref{eq:hv-laurent-pos} by Sylvester's theorem,
+and \cref{prop:hv-laurent-positivity} says $\Tr(z^2)\ge0$. This contradiction shows that
+$f^{\iota_e}$ splits over $\R((x))$.
+\end{proof}
+
+Together with Lemma~3.4 this gives the splitting that the chapter is about.
+
+\begin{theorem}[Real-rooted families split over Laurent series]\label{thm:hv-laurent-splitting}
+Let $f\in\R[x][t]$ be monic and a real-rooted family. Then $f$ splits into linear factors over
+$\R((x))$; and for every $a\in\R$, the polynomial $f(x+a,t)$ splits into linear factors over
+$\R((x))$, that is, $f$ splits over $\R((x-a))$.
+\end{theorem}
+
+\begin{leanexample}
+open Polynomial in
+example {f : ℝ[X][X]} (hf : f.Monic) (hr : HeltonVinnikov.RealRootedFamily f) (a : ℝ) :
+    (f.map (algebraMap ℝ[X] (LaurentSeries ℝ))).Splits ∧
+      ((f.map (Polynomial.compRingHom (Polynomial.X + Polynomial.C a))).map
+        (algebraMap ℝ[X] (LaurentSeries ℝ))).Splits :=
+  ⟨hr.splits_map hf, hr.splits_map_comp_X_add_C hf a⟩
+\end{leanexample}
+
+\begin{proof}
+The family $f(-x,t)$ is again monic and a real-rooted family, its fiber at $a$ being the fiber of $f$ at
+$-a$. \Cref{lem:hv-laurentsplit} applied to $f$ and to $f(-x,t)$ gives $e$ and $d$ with
+$f^{\iota_e}$ and $f(-x,t)^{\iota_d}$ split over $\R((x))$; and the image of $f(-x,t)$ in
+$\R((x))[t]$ is $f^{\rho_{-1}}$ (\decl{LaurentSeries.rescale_algebraMap}). So both hypotheses of
+\cref{lem:hv-realsplit} hold and $f$ splits over $\R((x))$ (\decl{RealRootedFamily.splits_map}).
+For the second statement apply the first to the real-rooted family $f(x+a,t)$
+(\decl{RealRootedFamily.splits_map_comp_X_add_C}).
+\end{proof}
+
+\begin{example}\label{ex:hv-laurent-running-split}
+For the running example $f=t^2-x^2-1$ the roots over $\R((x))$ are
+$\pm\sqrt{1+x^2}=\pm\bigl(1+\tfrac12x^2-\tfrac18x^4+\cdots\bigr)$, power series by the binomial
+theorem, so here $e=1$ already. At a real point $a$, with $s=x-a$, the roots are
+$\pm\sqrt{1+a^2+2as+s^2}$; the constant term $1+a^2$ is positive and has a real square root, so
+the binomial series again gives power series in $s$. Nothing like this is available for
+$t^2-x$ at $a=0$, and the theorem does not apply to it, since it is not a real-rooted family.
+\end{example}
+
+The positivity of \cref{prop:hv-laurent-positivity} is needed once more, in the next chapter, in
+the vocabulary of the field $L=K[t]/(f)$ rather than of $\R((x))[t]/(f)$. Let $f$ be irreducible
+over $K=\R(x)$ and let $\varphi\colon K\to\R((x))$ be any ring homomorphism extending the
+inclusion of $\R[x]$; one choice is \decl{RatFunc.toLaurentSeries}. Then
+\begin{equation}\label{eq:hv-laurent-L-pos}
+  \varphi\bigl(\Tr_{L/K}(z^2)\bigr)\ge0\qquad\text{in }\R((x))\text{ for every }z\in L,
+\end{equation}
+because the trace commutes with the base change $\varphi$ and \cref{prop:hv-laurent-positivity}
+applies to the image. This is \decl{nonneg_toLex_trace_mul_self}:
+\begin{leanexcerpt}{HeltonVinnikov/Unramified.lean}
+theorem nonneg_toLex_trace_mul_self (hf : f.Monic) (hr : RealRootedFamily f)
+-- ⋯
+    (z : CurveField f) :
+    0 ≤ toLex (φ (Algebra.trace (RatFunc ℝ) (CurveField f) (z * z))) := by
+\end{leanexcerpt}
+where the two elided lines introduce $\varphi$ and its compatibility with $\R[x]$, and the
+irreducibility of $f$ over $\R(x)$ is a section variable, as throughout \cref{ch:hv-trace}.
+Both the real and the Hermitian assembly in \cref{ch:hv-assembly} rest on it.
+
+\begin{departure}[label=dep:hv-laurent-lemma33]{Lemma 3.3 without preorderings}
+Hanselka's Lemma~3.3 assumes real-rootedness only in a neighborhood of the origin, and concludes
+that $f$ is real rooted over $\R((x))$ for both orderings. His proof diagonalizes the Hermite
+matrix of $f$ (the Gram matrix of the trace form in the basis $1,\bar t,\dots,\bar t^{\,n-1}$)
+over $\R(x)$, observes that the diagonal entries are nonnegative on an interval
+$(-\varepsilon,\varepsilon)$ and therefore lie in the preordering generated by $\varepsilon\pm x$
+(the elements $\sigma_0+\sigma_1(\varepsilon+x)+\sigma_2(\varepsilon-x)$ with sums of squares
+$\sigma_i$), which both orderings of $\R((x))$ make nonnegative, and concludes by Sylvester's theorem over the
+real closure of $\R((x))$ \cite[Lemma~3.3]{Han17}. The library takes a different route: it assumes
+real-rootedness at every real point (all that Hanselka's theorem needs); it transfers positivity
+of the trace form to $\R((x))$ by the approximation of \cref{lem:hv-laurent-approx}, uses the
+negative half of Sylvester's theorem over the pair $\R((x))\subseteq\C((x))$
+(\cref{prop:hv-laurent-negative}) and Newton--Puiseux over $\C$, and states the conclusion as a
+splitting after $x\mapsto x^e$. No preordering, no diagonalization over $\R(x)$ and no Sylvester
+theorem over $\R((x))$ appear. The local version of the lemma is not formalized.
+\end{departure}

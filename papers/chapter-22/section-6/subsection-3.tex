@@ -1,0 +1,62 @@
+\subsection{Affine curves are charts}\label{ssec:ff-rr-affine}
+
+Hanselka's Theorem~4.1 is about an abstract Dedekind domain $R$ that is a finitely generated
+algebra over $k=\C$ --- the coordinate ring of a smooth affine curve. To bring the function field
+theory to bear, $R$ must be recognized as a chart of its fraction field.
+
+\begin{background}{Noether normalization and dimension}
+  \term{Noether normalization}: a finitely generated algebra $R$ over a field $k$ contains
+  algebraically independent elements $y_1,\dots,y_s$ over which it is finite, that is, there is an
+  injective $k$-algebra map $k[Y_1,\dots,Y_s]\to R$ making $R$ a finite module
+  \cite[Exercise~5.16]{AM69}; in Mathlib, \decl{exists_finite_inj_algHom_of_fg}. The Krull dimension
+  of a ring is the supremum of the lengths of chains of prime ideals; it is unchanged by an
+  injective integral extension, by the going-up and incomparability theorems \cite[Chapter~5]{AM69}
+  (in the library, \decl{ringKrullDim_eq_of_isIntegral}, proved in \cref{thm:ff-curve-integral}),
+  and the polynomial ring $k[Y_1,\dots,Y_s]$ has dimension $s$. A Dedekind domain has dimension at
+  most one. \Cref{sec:ff-curve-dimension} develops the dimension theory that the next two chapters
+  need.
+\end{background}
+
+\begin{theorem}[An affine curve is a chart]\label{thm:ff-rr-affine-chart}
+  Let $R$ be a Dedekind domain that is a finitely generated $k$-algebra and not a field, with
+  fraction field $F$. Then there is $t\in F$, transcendental over $k$, such that $F$ is finite over
+  $k(t)$ and the image of $R$ in $F$ is exactly the chart $R_t$. In characteristic zero, $F$ is
+  therefore a function field of one variable over $k$.
+\end{theorem}
+
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Affine.lean}
+theorem exists_chart_eq_range (hR : ¬ IsField R) :
+    ∃ t : F, Transcendental k t ∧ FiniteDimensional (↥k⟮t⟯) F ∧
+      (IsScalarTower.toAlgHom k R F).range = chart k t := by
+\end{leanexcerpt}
+The ring $R$ and the field $F$ are section variables here: $R$ is an abstract
+\lean{[CommRing R] [IsDedekindDomain R] [Algebra k R] [Algebra.FiniteType k R]} and $F$ a field
+with \lean{[IsFractionRing R F]}; the image of $R$ is the range of the algebra map $R\to F$.
+
+\begin{proof}
+  By Noether normalization, $R$ is finite over the image of an injective map
+  $k[Y_1,\dots,Y_s]\to R$. Krull dimension is preserved, so $s=\dim R\le1$. If $s=0$, $R$ would be a
+  domain finite over the field $k$, hence a field; so $s=1$
+  (\decl{FunctionField.exists_algHom_mvPolynomial_fin_one}). Let $t\in F$ be the image of $Y_1$; it is
+  transcendental because the map is injective, and $R$ is integral over $k[t]$.
+
+  $F$ is finite over $k(t)$: the generators of $R$ as a $k$-algebra are integral, hence algebraic,
+  over $k(t)$, so the $k(t)$-algebra they generate is a field, hence equal to $F=\operatorname{Frac}R$;
+  thus $F$ is a finitely generated $k(t)$-algebra and a field, and Zariski's lemma makes it finite
+  over $k(t)$.
+
+  The image of $R$ lies in $R_t$ because it is integral over $k[t]$. Conversely an element of $R_t$
+  is integral over $k[t]\subseteq R$, and $R$ is integrally closed, being a Dedekind domain; so it
+  lies in $R$. In characteristic zero $F$ is separable over $k(t)$, so $t$ is a separating element
+  (\decl{FunctionField.isFunctionField_of_not_isField}).
+\end{proof}
+
+\begin{example}[A chart with two points at infinity]\label{ex:ff-rr-affine}
+  The ring $R=k[x,x^{-1}]$ of Laurent polynomials is a principal ideal domain, finitely generated
+  over $k$ and not a field. It is finite over $k[s]$ with $s=x+x^{-1}$, since $x^2-sx+1=0$ makes $x$
+  (and then $x^{-1}=s-x$) integral over $k[s]$. So $R=R_s$, the chart of $s$ in $k(x)$. The places
+  missing from it are those where $s$ has a pole: $s=(x^2+1)/x$ has simple poles at $p_0$ and
+  $p_\infty$. For the coordinate ring $k[x,y]$ of the affine cubic, Noether normalization is the
+  inclusion $k[x]\subseteq k[x,y]$ (a free module with basis $1,y$), $t=x$, and the theorem recovers
+  $k[x,y]=R_x$ from \cref{ex:ff-rr-charts}.
+\end{example}

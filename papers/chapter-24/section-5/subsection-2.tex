@@ -1,0 +1,107 @@
+\subsection{The rigidity theorem}\label{ssec:ff-divisible-rigid}
+
+\paragraph{The good point.}
+Let $n\ge2$ and $g\ge1$ the genus, and let $b_0$, $r_0$ be injective $g$-tuples of places with no
+common place and $\ell(B_0)=\ell(R_0)=1$; put $A=nB_0+R_0$. \Cref{sec:ff-consequences} provides a
+function $f_0\in L(A)$ with
+\[
+  \ord_{b_{0,i}}f_0=-n,\qquad \ord_{r_{0,j}}f_0=0,
+\]
+and a tuple $d_0$ of $ng$ places with $D_0=nB_0+\operatorname{div}f_0$
+(\decl{FunctionField.exists_good_section}). The places of $d_0$ avoid those of $b_0$ (where $f_0$
+has a pole of order exactly $n$, so $D_0$ has coefficient $0$) and of $r_0$ (where $f_0$ is a unit
+and $B_0$ vanishes). Viewed as sections of $A$, the function $1$ has divisor of zeros
+$\operatorname{div}1+A=nB_0+R_0$ and $f_0$ has $\operatorname{div}f_0+A=R_0+D_0$: the triple
+$(b_0,r_0,d_0)$ is an incidence, the \term{good point}. Finally let $t\in L(A)$ be a nonzero section
+vanishing at none of the places of $b_0$, $r_0$, $d_0$, so that they all lie in the chart $D_+(t)$
+(\decl{FunctionField.exists_forall_ord_eq_neg}), and let $O$ be its coordinate ring. On the chart the
+two sections are the functions $1/t$ and $f_0/t$.
+
+A first-order deformation of the good point along the incidence consists of a derivation $\delta$ of
+$O$ moving the points (\cref{prop:ff-divisible-derivation}) and first-order variations
+$1+\varepsilon\eta$, $f_0+\varepsilon\eta'$ of the two sections, $\eta,\eta'\in L(A)$. By
+\cref{prop:ff-divisible-sigma}, the moved section $1/t+\varepsilon\eta/t$ vanishes on the moved divisor
+$nB+R$ exactly when $1/t$ vanishes on $nB_0+R_0$ --- true --- and $\eta/t+\delta(1/t)$ does too; and
+likewise for $f_0$. These are the hypotheses of the theorem.
+
+\begin{theorem}[Rigidity at the good point]\label{thm:ff-rigidity}
+  In this situation, with $n\ne0$ in $k$, let $\delta$ be a derivation of $O$ and $\eta,\eta'\in
+  L(A)$ such that
+  \begin{enumerate}
+    \item $\eta/t+\delta(1/t)$ vanishes to order at least $n$ at every $b_{0,i}$ and at least $1$ at
+      every $r_{0,j}$;
+    \item $\eta'/t+\delta(f_0/t)$ vanishes to order at least $1$ at every $r_{0,j}$ and at least
+      $D_0(d_{0,l})$ at every $d_{0,l}$;
+    \item the tangent vectors of $\delta$ at the places $d_{0,l}$ vanish: the points of $d$ do not
+      move.
+  \end{enumerate}
+  Then the tangent vectors of $\delta$ at the places $b_{0,i}$ and $r_{0,j}$ vanish, $\eta$ is a
+  constant, and $\eta'$ is a constant multiple of $f_0$.
+\end{theorem}
+\begin{leanexcerpt}{ToMathlib/NumberTheory/FunctionField/Rigidity.lean}
+theorem rigidity {n g : ℕ} (hn : n ≠ 0)
+    {b₀ r₀ : Fin g → Place k F} (hb₀ : Function.Injective b₀) (hr₀ : Function.Injective r₀)
+    (hbr : ∀ i j, b₀ i ≠ r₀ j) (hℓB : riemannRochDim k (sumPlaces b₀) = 1)
+    (hℓR : riemannRochDim k (sumPlaces r₀) = 1)
+    (hAeq : A = n • sumPlaces b₀ + sumPlaces r₀)
+    {f₀ : F} (hf₀ : f₀ ≠ 0) (hf₀b : ∀ i, (b₀ i).ord f₀ = -n) (hf₀r : ∀ j, (r₀ j).ord f₀ = 0)
+    {d₀ : Fin (n * g) → Place k F} (hd₀ : sumPlaces d₀ = n • sumPlaces b₀ + divisor k f₀)
+    {t : F} (ht0 : t ≠ 0)
+    (htb : ∀ i, (b₀ i).ord t + A (b₀ i) = 0) (htr : ∀ j, (r₀ j).ord t + A (r₀ j) = 0)
+    (htd : ∀ l, (d₀ l).ord t + A (d₀ l) = 0)
+    (δ : Derivation k (regularAway k A t) (regularAway k A t))
+    {η η' : F} (hη : η ∈ riemannRochSpace k A) (hη' : η' ∈ riemannRochSpace k A)
+    {s₁ u : regularAway k A t} (hs₁ : (s₁ : F) = 1 / t) (hu : (u : F) = f₀ / t)
+    (h₁b : ∀ i, η / t + δ s₁ ∈ (b₀ i).poleSpace (-n))
+    (h₁r : ∀ j, η / t + δ s₁ ∈ (r₀ j).poleSpace (-1))
+    (h₂r : ∀ j, η' / t + δ u ∈ (r₀ j).poleSpace (-1))
+    (h₂d : ∀ l, η' / t + δ u ∈ (d₀ l).poleSpace (-((n • sumPlaces b₀ + divisor k f₀) (d₀ l))))
+    (hδd : ∀ l a, pointAt t (htd l) (δ a) = 0) :
+    (∀ i a, pointAt t (htb i) (δ a) = 0) ∧ (∀ j a, pointAt t (htr j) (δ a) = 0) ∧
+      (∃ c : k, η = algebraMap k F c) ∧ ∃ c : k, η' = algebraMap k F c * f₀ := by
+\end{leanexcerpt}
+Here \lean{pointAt t (htb i)} is the $k$-point of the chart at the place $b_{0,i}$, so
+\lean{pointAt t (htb i) (δ a)} is the tangent vector of $\delta$ at $b_{0,i}$ applied to $a$; the
+functions \lean{s₁} and \lean{u} are $1/t$ and $f_0/t$ as elements of $O$; and $k$, $F$, $A$ and
+\lean{hA : 0 < deg A} are section variables, $k$ algebraically closed of characteristic zero.
+
+\begin{proof}
+  \emph{Orders.} At a place $p$ of the chart $\ord_p(1/t)=A(p)$ and $\ord_p(f_0/t)=\ord_pf_0+A(p)$.
+  So $1/t$ has order $n$ at each $b_{0,i}$ and $1$ at each $r_{0,j}$, and $f_0/t$ has order $1$ at
+  each $r_{0,j}$ and $D_0(d_{0,l})\ge1$ at each $d_{0,l}$ (where $A$ vanishes). We apply the local
+  lemma (\cref{lem:ff-divisible-local}) four times, always with a uniformizer $\pi$ at the place in
+  question:
+  \begin{itemize}
+    \item[(b)] at $b_{0,i}$, with $y=1/t$, $e=n$, $z=\eta$: $\eta$ has at most a simple pole at
+      $b_{0,i}$, and none iff the tangent vector at $b_{0,i}$ kills $\pi$;
+    \item[(r)] at $r_{0,j}$, with $y=1/t$, $e=1$, $z=\eta$: the same for $\eta$ at $r_{0,j}$;
+    \item[(r$'$)] at $r_{0,j}$, with $y=f_0/t$, $e=1$, $z=\eta'/f_0$: the same for $\eta'/f_0$ at
+      $r_{0,j}$ --- note $z\,y=\eta'/t$;
+    \item[(d)] at $d_{0,l}$, with $y=f_0/t$, $e=D_0(d_{0,l})$, $z=\eta'/f_0$: since the tangent vector
+      at $d_{0,l}$ vanishes, $\eta'/f_0$ is regular at $d_{0,l}$.
+  \end{itemize}
+  \emph{The second section.} By (d), $\ord_{d_{0,l}}\eta'=\ord(\eta'/f_0)+\ord f_0\ge D_0(d_{0,l})$,
+  while at places outside $d_0$ the coefficient of $D_0$ is zero and $\eta'\in L(A)$. So
+  $\eta'\in L(A-D_0)=L(R_0-\operatorname{div}f_0)$, which means $\eta'/f_0\in L(R_0)$
+  (\decl{FunctionField.mul_mem_riemannRochSpace_iff}). As $\ell(R_0)=1$ and $L(R_0)$ contains the
+  constants, $\eta'/f_0=c'$ is a constant (\decl{FunctionField.exists_eq_algebraMap_of_riemannRochDim_eq_one}).
+  A constant is regular everywhere, so by (r$'$) the tangent vectors at the $r_{0,j}$ kill their
+  uniformizers.
+
+  \emph{The first section.} By (r), $\eta$ is now regular at every $r_{0,j}$; by (b) it has at most
+  simple poles at the $b_{0,i}$; at every other place $A$ vanishes and $\eta\in L(A)$ is regular. So
+  $\eta\in L(B_0)$, and $\ell(B_0)=1$ makes $\eta=c$ a constant. A constant is regular at the
+  $b_{0,i}$, so by (b) --- this is the application with $e=n$, where $n\ne0$ in $k$ is needed --- the
+  tangent vectors at the $b_{0,i}$ kill their uniformizers.
+
+  \emph{Conclusion.} A tangent vector that kills a uniformizer vanishes (\cref{lem:ff-divisible-tangent}).
+\end{proof}
+
+Both conditions $\ell(B_0)=\ell(R_0)=1$ are used, each once, and so are the distinctness hypotheses:
+they make $A$ have coefficient exactly $n$ at each $b_{0,i}$ and $1$ at each $r_{0,j}$, so that each
+place of $B_0$ and $R_0$ carries its own tangent vector. If two coordinates of $b_0$ were equal, the
+first-order points of $X^g$ at that tuple would include two different velocities for the same place,
+while the divisor $nB$ would only register their sum; the conclusion would fail. The rigidity needs
+only $n\ne0$. The hypothesis $n\ge2$ of \cref{thm:ff-incidence} serves elsewhere: it makes
+$\deg A=ng+g\ge2g+1$, which the curve $X=\Proj R(A)$ and the section $f_0$ of the good point
+require.

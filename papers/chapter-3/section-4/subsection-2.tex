@@ -1,84 +1,63 @@
-\subsection{Fujie's atom theorem}\label{ssec:conv-fujie}
+\subsection{New roots are simple}\label{ssec:poly-rolle-mult}
 
-\begin{theorem}[Fujie \cite{Fuj26}, Propositions 3.6 and 3.8, in the paper's form]\label{thm:fujie}
-Let $p,q$ be monic real-rooted of degree $n$.
-\begin{enumerate}[leftmargin=2em]
-\item[(i)] If $a$ is a root of $p$ of multiplicity $m$ and $b$ a root of $q$ of multiplicity $k$
-  with $m+k\ge n$, then $a+b$ is a root of $p\ffc q$ of multiplicity exactly $m+k-n$ (multiplicity
-  zero meaning that $a+b$ is not a root).
-\item[(ii)] Every root of $p\ffc q$ that is not of the form in (i) with $m+k-n\ge1$ is simple.
-\end{enumerate}
-\end{theorem}
+The roots of $p'$ are of two kinds: the \emph{inherited} ones, which are roots of $p$ with
+multiplicity lowered by one (\cref{lem:poly-deriv-mult}), and the \emph{new} ones, which Rolle's
+theorem places between consecutive distinct roots of $p$. For a real-rooted $p$ the degree leaves
+room for nothing else, and this is the whole proof of the remaining parts of \cref{thm:poly-rolle}.
 
-Roots of the form (i) are the \emph{atoms} of the output. The paper draws two consequences
-immediately after Lemma~2.1, and both are used constantly.
+\begin{example}\label{ex:poly-rolle}
+Let $p=(x+1)^3(x-2)^2$, real-rooted of degree $5$ with distinct roots $-1,2$ ($k=2$). Then
+\[
+  p'=3(x+1)^2(x-2)^2+2(x+1)^3(x-2)=(x+1)^2(x-2)(5x-4).
+\]
+The inherited roots are $-1$ (multiplicity $3-1=2$) and $2$ (multiplicity $2-1=1$); the new root
+is $4/5\in(-1,2)$, simple, as \cref{thm:poly-rolle}(c) predicts; and $2+1+1=4=\deg p'$. The
+double root $-1$ of $p'$ is inherited, with $\mult_{-1}(p)=\mult_{-1}(p')+1=3$, as (d) predicts
+for $k=1$.
+\end{example}
 
-\begin{corollary}\label{cor:fujie-simple}
-If $p$ is simple-rooted and $q$ is real-rooted, then $p\ffc q$ is simple-rooted. If $p\ffc q$ has
-a root of multiplicity $r\ge2$, then it equals $a+b$ for roots $a,b$ of $p,q$ whose multiplicities
-satisfy $m+k=n+r\ge n+2$.
-\end{corollary}
-
-\begin{proof}
-A repeated output root must be an atom by (ii), with multiplicity $m+k-n\ge2$. If $p$ is simple,
-$m\le1$, so $k\ge n+1>\deg q$, impossible. The second sentence is (i) read backwards.
+\begin{proof}[Proof of \cref{thm:poly-rolle}(c)]
+If $t$ is not a root of $p'$ there is nothing to prove, so assume it is. Then $p'\ne0$, hence
+$d=\deg p\ge1$. Let $S$ be the set of distinct roots of $p$, with $k=\#S$ elements, and $D$ the set
+of distinct roots of $p'$. Split the roots of $p'$ into inherited and new ones:
+\[
+  \#\operatorname{roots}(p')=\sum_{a\in S}\mult_a(p')+\sum_{a\in D\setminus S}\mult_a(p').
+\]
+(A root $a\in S$ of multiplicity one in $p$ is not a root of $p'$, and contributes $0$ to the first
+sum.) By \cref{lem:poly-deriv-mult} the first sum is $\sum_{a\in S}(\mult_a(p)-1)=d-k$, since $p$
+is real-rooted. In the second sum, $t$ is one of the terms, because $t$ is a root of $p'$ but not of
+$p$; each of the other $\#(D\setminus S)-1$ terms is at least $1$. By \cref{lem:poly-rolle-count}(a),
+$\#(D\setminus S)\ge k-1$. Altogether
+\[
+  d-1\ \ge\ \deg p'\ \ge\ \#\operatorname{roots}(p')\ \ge\ (d-k)+\mult_t(p')+(k-1)-1
+  \ =\ d-2+\mult_t(p'),
+\]
+so $\mult_t(p')\le1$. The Lean proof is this count, written with finite sums over
+\lean{p.roots.toFinset} and its complement in \lean{(derivative p).roots.toFinset}, and closed by
+\lean{lia}.
 \end{proof}
 
-\paragraph{Both halves are proved.} Part (i) is a statement about the lowest nonvanishing
-coefficient of $p\ffc q$ and is proved in the main library directly from the coefficient formula,
-as \lean{rootMultiplicity_conv_add} in \file{FiniteFreeCurves/Convolution/Multiplicity.lean}
-(Milestone~\ms{ms:conv-multiplicity}, \cref{ssec:fujie-part-i}); the first draft planned to
-derive it from Theorem~6.1 with zero velocities (\cref{ssec:tangent-identity}), which remains a
-consistency check for Milestone~\ms{ms:thm61-identity}. Part~(ii), which is where
-real-rootedness enters, is the whole of the subproject's interface (\cref{ssec:fujie-interface}):
-the declaration \lean{exists_atom_of_two_le_rootMultiplicity_conv} in \file{Fujie/Statement.lean},
-an assumption in the first draft and proved in session \file{records/20260914_150828}. The
-theorem, its proof as formalized, and the files are in \cref{ch:fujie}.
+\begin{proof}[Proof of \cref{thm:poly-rolle}(b)]
+By (a), $p'$ is real-rooted, so by \cref{prop:poly-simple}(a) it suffices to show
+$\mult_a(p')\le1$ for every $a$. If $a$ is a root of $p$, then $\mult_a(p')=\mult_a(p)-1=0$, since
+$p$ is simple-rooted. If not, (c) applies.
+\end{proof}
 
-All uses of Fujie's theorem in the paper (Lemma~3.3, Theorem~5.1, Lemma~6.2, Proposition~6.3,
-Theorems~7.1 and~7.2) are through \cref{cor:fujie-simple}, and the corollary follows from
-part~(ii) alone. Its first sentence is derived in one file, which is the only file of the main
-library that imports the subproject's statement. Its second sentence is part~(ii) read backwards
-and is already in the main library's vocabulary, so it is not restated: the modules downstream of
-that file apply \lean{exists_atom_of_two_le_rootMultiplicity_conv} as it stands, seeing it through
-the import (\cref{ssec:fujie-consumers}).
+\begin{proof}[Proof of \cref{thm:poly-rolle}(d)]
+By induction on $k$; the case $k=0$ is trivial. Suppose $\mult_t(p^{(k+1)})\ge2$ and put
+$q=p^{(k)}$, which is real-rooted by (a). If $t$ were not a root of $q$, part (c) applied to $q$
+would give $\mult_t(q')\le1$; so $t$ is a root of $q$, and $\mult_t(q)=\mult_t(q')+1\ge3$ by
+\cref{lem:poly-deriv-mult}. The induction hypothesis applies to $q=p^{(k)}$ and gives
+$\mult_t(p)=\mult_t(q)+k=\mult_t(p^{(k+1)})+k+1$.
+\end{proof}
 
-\begin{milestone}[label=ms:conv-atoms]{Atoms and simplicity of the output}{FiniteFreeCurves/Convolution/Atoms.lean}
-\begin{lstlisting}
-/-- A simple-rooted factor makes the output simple-rooted. -/
-theorem SimpleRooted.conv_of_left {p q : ℝ[X]} (hp : SimpleRooted p) (hq : RealRooted q)
-    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q)
-theorem SimpleRooted.conv_of_right {p q : ℝ[X]} (hp : RealRooted p) (hq : SimpleRooted q)
-    (hpn : p.natDegree = n) (hqn : q.natDegree = n) : SimpleRooted (p ⊞[n] q)
+Real-rootedness cannot be dropped from (c) or (d). The polynomial $p=x^3+1$ has only one real
+root, $-1$; its derivative $3x^2$ has a double root at $0$, which is not a root of $p$ at all. The
+count fails because the two non-real roots of $p$ leave room in the degree of $p'$ for a root that
+Rolle's theorem does not account for.
 
-/-- The second sentence of the corollary, in root-vector form: a repeated root of
-`P_ρ ⊞[n] P_σ` comes from two blocks with at least `n + 2` elements together. -/
-theorem exists_collision_blocks_of_not_nodup {ρ σ : Fin n → ℝ}
-    (h : ¬ (rootPoly ρ ⊞[n] rootPoly σ).roots.Nodup) :
-    ∃ a b : ℝ, n + 2 ≤ #{i | ρ i = a} + #{i | σ i = b}
-\end{lstlisting}
-\deps{Milestones~\ms{ms:realrooted}, \ms{ms:conv-def}, \ms{ms:conv-algebra} (commutativity),
-\ms{ms:fujie-thm} (\cref{thm:fujie}(ii), through
-\lean{exists_atom_of_two_le_rootMultiplicity_conv}, now proved; the \lean{Monic} hypotheses
-were dropped with it).}\\
-\statusdone{both declarations, in \file{Convolution/Atoms.lean}, which imports
-\file{Fujie/Statement.lean} and \file{Convolution/RealRooted.lean}. The proof of
-\lean{SimpleRooted.conv_of_left} is the one in the text: \lean{Multiset.nodup_iff_count_le_one}
-and \lean{Polynomial.count_roots} turn ``nodup'' into ``every multiplicity $\le1$'', a collision
-$m+k=n+r\ge n+2$ contradicts $m\le1$, $k\le n$
-(\lean{Polynomial.rootMultiplicity_le_natDegree}). The second sentence of
-\cref{cor:fujie-simple} was at first recorded here as a third declaration,
-\lean{exists_collision_of_two_le_rootMultiplicity_conv}, weakened to the bound $m+k\ge n+2$;
-that made the exact multiplicity of a collision, which \cref{ch:contraction} and
-\cref{ch:collision} need, unreachable downstream. Strengthening it to $m+k=n+r$ turned it into a
-word-for-word copy of the atom theorem, so it was dropped instead
-(\file{records/20260915_145524}); see \cref{ssec:fujie-consumers}.
-\lean{exists_collision_blocks_of_not_nodup}, added in \file{records/20260919_154912} for the
-incidence count of \cref{ssec:split-lemma33}, is \emph{not} that dropped declaration
-returning: it is the passage to root vectors, where a multiplicity becomes the cardinality
-$\#\{i:\rho_i=a\}$ of a block (\lean{rootMultiplicity_rootPoly},
-Milestone~\ms{ms:rootpoly}), which is real work and is what an incidence argument counts; and
-it hides nothing, since the exact multiplicity is still reachable through
-\lean{exists_atom_of_two_le_rootMultiplicity_conv}, which every consumer sees through the same
-import}{records/20260915_053916}
-\end{milestone}
+Part (d) is the form used in the proof of the paper's Lemma~6.2 (\cref{lem:tangent-simple}), where
+the polynomials are iterated normalized derivatives of real-rooted inputs and a double root of the
+output is traced back to roots of the inputs. For the cubics $f_c=x^3-3x+c$ of \cref{ex:poly-cubic}
+with $\abs c<2$, part (b) says what one sees directly: $f_c'=3(x^2-1)$ has the simple roots $\pm1$,
+one between each pair of consecutive roots of $f_c$.
