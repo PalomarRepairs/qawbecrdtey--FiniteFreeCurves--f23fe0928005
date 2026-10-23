@@ -5,10 +5,9 @@ public import FiniteFreeCurves.Polynomial.SmoothRoots
 public import ToMathlib.Analysis.Matrix.Charpoly
 public import ToMathlib.Analysis.Matrix.Normed
 public import ToMathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import ToMathlib.LinearAlgebra.Matrix.Trace
 public import ToMathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Linear
 
 @[expose] public section
 

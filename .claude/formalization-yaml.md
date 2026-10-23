@@ -16,7 +16,7 @@ python3 tools/check-formalization-yaml.py --lean   # also resolves every declara
   keyword it does not know is refused). It also checks `LICENSE` against `project.license`;
   `status.sorry_count` against `sorry` terms in every tracked or new `.lean` file (comments and
   strings stripped, `comparator/Challenge.lean` exempt); each main result against its `file`, its
-  `comparator_theorem` against `comparator/config.json` and `Solution.lean`, and every config
+  `comparator_theorem` against `comparator.json` and `Solution.lean`, and every config
   theorem against the main results; each alignment declaration against its `module`; and every
   `\decl{…}`/`\lean{…}` of the book's statement map (the two tables of Appendix A, generated
   from `alignment` by `papers/tools/gen-statement-map.py`) against `alignment`.
@@ -29,14 +29,14 @@ python3 tools/check-formalization-yaml.py --lean   # also resolves every declara
 
 **Rules**
 - A change to anything the file states updates it in the same session: renaming, moving, adding
-  or removing a declaration named in `status.main_results` or `alignment`; `comparator/config.json`;
+  or removing a declaration named in `status.main_results` or `alignment`; `comparator.json`;
   the `sorry` count or axioms; the book's statement map (regenerate it); newly formalizing
   something marked `partial`/`not-formalized`; the license; the models or tools used (`automation`). The checker
   cannot see `automation`, `fidelity`, `sources`, `description`, `scope`: read them when a change
   touches them.
 - The checker passes before a session ends, with `--lean` whenever Lean code changed; every code
   review runs it (`CLAUDE.md`).
-- **User-owned fields**: `project.authors` stays `["Anonymous"]` until the user fills it in (never
+- **User-owned fields**: `project.authors` is the user's (filled in by them on 2026-10-23; never
   from git, the paper, records or email); `project.license` is `Apache-2.0` (`LICENSE` is the
   canonical text, appendix unfilled); the paper's `author_endorsement: participated` and
   `review.status: agent-reviewed` are the user's answers; `automation.spend_usd` is omitted as

@@ -3,10 +3,6 @@ module
 public import FiniteFreeCurves.Score.Quadrature
 public import FiniteFreeCurves.Score.RootMap
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-
 @[expose] public section
 
 /-!

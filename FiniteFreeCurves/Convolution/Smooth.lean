@@ -46,8 +46,8 @@ theorem contDiff_coeff_rootPoly (m : ℕ) :
     exact contDiff_const
   | succ n ih =>
     have htail : ContDiff ℝ ω (fun α : Fin (n + 1) → ℝ ↦ fun i : Fin n ↦ α i.succ) :=
-      contDiff_pi.2 fun i ↦ contDiff_apply ℝ ℝ i.succ
-    have h0 : ContDiff ℝ ω (fun α : Fin (n + 1) → ℝ ↦ α 0) := contDiff_apply ℝ ℝ 0
+      contDiff_pi.2 fun i ↦ contDiff_apply ℝ (fun _ ↦ ℝ) i.succ
+    have h0 : ContDiff ℝ ω (fun α : Fin (n + 1) → ℝ ↦ α 0) := contDiff_apply ℝ (fun _ ↦ ℝ) 0
     simp_rw [rootPoly_succ, sub_mul, coeff_sub, coeff_C_mul]
     cases m with
     | zero =>

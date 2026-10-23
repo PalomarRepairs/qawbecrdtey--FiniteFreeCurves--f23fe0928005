@@ -2,8 +2,6 @@ module
 
 public import FiniteFreeCurves.Tangent.Convolution
 public import FiniteFreeCurves.Convolution.Atoms
-public import FiniteFreeCurves.Convolution.Multiplicity
-public import ToMathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 

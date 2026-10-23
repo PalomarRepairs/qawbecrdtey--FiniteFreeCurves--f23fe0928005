@@ -165,7 +165,7 @@ theorem FractionalIdeal.ne_zero_of_spanSingleton_mul_sq_eq_dual_one
   · rintro rfl
     exact hΔ (by rw [← h, zero_pow two_ne_zero, mul_zero])
   · rintro rfl
-    exact hΔ (by rw [← h, spanSingleton_zero, zero_mul])
+    exact hΔ (by rw [← h, map_zero, zero_mul])
 
 open FractionalIdeal in
 /-- Bender's lemma, the direction that produces a unimodular form: if `c I² = Δ(B|A)` then `I`

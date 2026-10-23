@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.RingTheory.PowerSeries.WeierstrassPreparation
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 @[expose] public section
 
@@ -10,9 +11,11 @@ public import Mathlib.RingTheory.PowerSeries.WeierstrassPreparation
 Destined for `Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean`, whose `TODO`-adjacent
 gap this fills: `Mathlib/RingTheory/Henselian.lean` lifts *roots* from the residue field but not
 *factorizations*, and its docstring says so. The merge costs no import: everything the proof
-uses is in that file already. (What `k⟦X⟧` needs in order to satisfy the completeness
-hypothesis is in `ToMathlib/RingTheory/AdicCompletion/Completeness.lean`, which is a separate
-matter and a separate file.)
+uses is in that file already, `IsLocalRing.residue_eq_zero_iff` through its private import of
+`Mathlib/RingTheory/LocalRing/ResidueField/Basic.lean` (which this mirror imports publicly,
+since a private import does not reach a downstream file). What `k⟦X⟧` needs in order to
+satisfy the completeness hypothesis is in `ToMathlib/RingTheory/AdicCompletion/Completeness.lean`,
+a separate matter and a separate file.
 
 * `Polynomial.Monic.exists_monic_mul_of_notMem_maximalIdeal`: a monic polynomial over a complete
   local ring whose reduction has order exactly `m` is the product of a monic polynomial of

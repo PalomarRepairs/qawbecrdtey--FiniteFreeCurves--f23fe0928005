@@ -72,7 +72,7 @@ theorem inv_algebraMap_mem_valuationSubringAtPrime_iff {r : R} (hr : r ≠ 0) :
 noncomputable def residueFieldEquivQuotient :
     (R ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField ↥(v.valuationSubringAtPrime K) :=
   have := v.isMaximal
-  IsLocalization.AtPrime.equivQuotMaximalIdeal v.asIdeal _
+  (IsLocalization.AtPrime.equivQuotMaximalIdeal v.asIdeal _).toRingEquiv
 
 @[simp]
 theorem residueFieldEquivQuotient_apply_mk (r : R) :

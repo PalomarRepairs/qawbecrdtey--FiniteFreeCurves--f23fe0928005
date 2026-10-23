@@ -46,5 +46,4 @@ theorem Fintype.exists_ne_of_sum_eq_zero {ι M : Type*} [Fintype ι] [AddCommMon
   by_contra hc
   push Not at hc
   rw [sum_congr rfl fun i _ ↦ hc i i₀, sum_const] at h
-  exact hi₀ (IsAddTorsionFree.nsmul_right_injective
-    (Finset.card_pos.2 ⟨i₀, mem_univ i₀⟩).ne' (by simpa using h))
+  exact hi₀ ((nsmul_eq_zero_iff_right (Finset.card_pos.2 ⟨i₀, mem_univ i₀⟩).ne').1 h)

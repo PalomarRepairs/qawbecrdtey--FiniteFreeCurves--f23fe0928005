@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Int.ConditionallyCompleteOrder
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import ToMathlib.NumberTheory.FunctionField.Divisor
 public import ToMathlib.RingTheory.Algebraic.LinearIndependent
 
@@ -12,7 +12,7 @@ public import ToMathlib.RingTheory.Algebraic.LinearIndependent
 Destined for a new file `Mathlib/NumberTheory/FunctionField/RiemannRoch.lean`, above
 `Mathlib/NumberTheory/FunctionField/Divisor.lean`. Being a new file it costs no import of an
 existing one; besides `Divisor.lean` it needs
-`Mathlib/Data/Int/ConditionallyCompleteOrder.lean` for the supremum that defines the genus and
+`Mathlib/Order/Int/ConditionallyCompleteOrder.lean` for the supremum that defines the genus and
 `Mathlib/RingTheory/Algebraic/LinearIndependent.lean` for the independence of the powers of a
 transcendental element.
 

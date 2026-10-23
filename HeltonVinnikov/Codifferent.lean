@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.FieldTheory.RatFunc.AsPolynomial
-public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 public import ToMathlib.LinearAlgebra.BilinearForm.DualLattice
 public import ToMathlib.RingTheory.DedekindDomain.Different
 public import ToMathlib.RingTheory.Trace.Basic

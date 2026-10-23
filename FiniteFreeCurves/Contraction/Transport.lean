@@ -1,8 +1,8 @@
 module
 
 public import FiniteFreeCurves.Contraction.Jacobian
-public import ToMathlib.Algebra.BigOperators.Group.Finset.Basic
 public import ToMathlib.Analysis.Convex.DoublyStochasticMatrix
+public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 
 @[expose] public section
 

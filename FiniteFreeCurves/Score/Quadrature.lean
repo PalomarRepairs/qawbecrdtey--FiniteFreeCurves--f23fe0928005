@@ -2,10 +2,6 @@ module
 
 public import FiniteFreeCurves.Score.HermiteRoots
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-
 @[expose] public section
 
 /-!

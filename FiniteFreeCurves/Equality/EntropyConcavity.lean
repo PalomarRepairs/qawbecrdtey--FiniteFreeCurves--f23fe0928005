@@ -2,12 +2,6 @@ module
 
 public import FiniteFreeCurves.Equality.DeBruijn
 public import FiniteFreeCurves.Equality.WeightedFisher
-public import ToMathlib.Algebra.Module.Torsion.Free
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
 
 @[expose] public section
 

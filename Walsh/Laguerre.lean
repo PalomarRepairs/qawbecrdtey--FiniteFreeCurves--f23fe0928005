@@ -1,13 +1,9 @@
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

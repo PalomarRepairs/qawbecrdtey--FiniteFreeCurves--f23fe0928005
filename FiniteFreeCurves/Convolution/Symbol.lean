@@ -2,7 +2,6 @@ module
 
 public import FiniteFreeCurves.Convolution.Derivative
 public import ToMathlib.Algebra.Polynomial.Coeff
-public import ToMathlib.Algebra.Polynomial.Derivative
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp

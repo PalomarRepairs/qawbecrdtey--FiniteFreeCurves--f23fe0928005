@@ -3,7 +3,6 @@ module
 public import ToMathlib.Analysis.Calculus.ContDiff.Polynomial
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 @[expose] public section
 

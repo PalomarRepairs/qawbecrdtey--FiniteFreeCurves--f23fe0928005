@@ -2,11 +2,6 @@ module
 
 public import FiniteFreeCurves.Equality.EntropyConcavity
 public import FiniteFreeCurves.Equality.Stam
-public import ToMathlib.Algebra.Module.Torsion.Free
-
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 
 @[expose] public section
 

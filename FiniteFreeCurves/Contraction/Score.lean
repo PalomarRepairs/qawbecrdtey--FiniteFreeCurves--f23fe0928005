@@ -1,7 +1,6 @@
 module
 
 public import FiniteFreeCurves.Contraction.Jacobian
-public import ToMathlib.Algebra.BigOperators.Group.Finset.Basic
 public import ToMathlib.Analysis.Convex.DoublyStochasticMatrix
 public import ToMathlib.Analysis.Convex.SpecificFunctions.Basic
 public import ToMathlib.Data.Fintype.EquivFin

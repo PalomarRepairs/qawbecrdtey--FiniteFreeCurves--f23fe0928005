@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Algebra.Polynomial.Taylor
 
 @[expose] public section

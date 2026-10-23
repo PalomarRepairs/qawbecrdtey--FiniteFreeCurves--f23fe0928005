@@ -220,11 +220,11 @@ review after G7 deleted `Module.exists_dual_apply_eq_one`, a restatement of Math
   history stays in the book, in the past tense, because the records it cites are still the place
   where the reasoning lives; nothing was deleted. (All of this is the previous edition, now
   frozen in `papers/old/`; the current book tells no history — `.claude/book.md`.)
-- **The comparator.** `Comparator.theorem_1_1_eq_9_symmetric` is in `comparator/config.json`,
-  which now names sixteen results; `comparator/config-assumption.json` is deleted, and
-  `run.sh`, `comparator/README.md`, the two module docstrings, `README.md`, `.claude/comparator.md`
-  and `.claude/commands.md` say so. `./comparator/run.sh` passes on the sixteen (`Your solution is
-  okay!`, kernel replay accepted) with `propext`, `Quot.sound`, `Classical.choice` permitted.
+- **The comparator.** `Comparator.theorem_1_1_eq_9_symmetric` went into the main config, which
+  names sixteen results (now the root `comparator.json`, run by the built-in `lake comparator`
+  since Lean 4.35.0 — `.claude/comparator.md`); `comparator/config-assumption.json` is deleted.
+  The sixteen pass (`Your solution is okay!`, kernel replay accepted) with `propext`,
+  `Quot.sound`, `Classical.choice` permitted.
 - **The notes and the Lean docstrings.** The opening paragraph of these notes, their
   Hanselka.lean description, their H-chain remarks and the heading of the programme; the
   chapter-6 axiom count now in `.claude/chapter-status/01-chapters-4-to-7.md`; `CLAUDE.md`'s table row; and three docstrings that still spoke in the

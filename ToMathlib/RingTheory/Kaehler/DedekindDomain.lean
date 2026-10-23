@@ -1,10 +1,8 @@
 module
 
 public import Mathlib.RingTheory.DedekindDomain.Dvr
-public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import Mathlib.RingTheory.Etale.Kaehler
 public import Mathlib.RingTheory.LocalProperties.Projective
-public import Mathlib.RingTheory.Nakayama
 public import ToMathlib.RingTheory.Nullstellensatz
 
 @[expose] public section

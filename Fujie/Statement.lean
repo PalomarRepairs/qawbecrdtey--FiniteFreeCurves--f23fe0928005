@@ -1,9 +1,6 @@
 module
 
 public import Fujie.Derivative
-public import FiniteFreeCurves.Polynomial.RealRooted
-public import FiniteFreeCurves.Convolution.Def
-public import ToMathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 

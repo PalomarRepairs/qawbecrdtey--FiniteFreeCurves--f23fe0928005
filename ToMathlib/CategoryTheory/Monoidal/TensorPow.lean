@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
-public import Mathlib.Data.Fin.Tuple.Basic
 
 @[expose] public section
 

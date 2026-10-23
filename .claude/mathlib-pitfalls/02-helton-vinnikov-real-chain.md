@@ -71,9 +71,15 @@ Source: records/20260917_180012 (all parts).
   keep the canonical instance: state `have`s through unaffected maps (a named `ψ`).
 - An equality of ring homs into `ℝ⸨X⸩` mentioning `algebraMap ℝ[X] ℝ⸨X⸩` diverges: state it
   pointwise, conclude by `Polynomial.ext` + `coeff_map`, never `RingHom.ext`.
-- `Ideal.Quotient.field` is a `def`: `attribute [local instance]` (else no `IsSimpleRing`). Nested
-  integral closures (`B[i] ⊆ L(i)`) exceed `synthInstance.maxHeartbeats` (symptom: a nonsensical
-  `SMul` search).
+- `Ideal.Quotient.field` is a `def`: `attribute [local instance]` (else no `IsSimpleRing`).
+- Instance search on `B[i] ⊆ L(i)` is slow mostly because instances that cannot apply are tried
+  first and take seconds to fail: `NormedAlgebra.toAlgebra` above all, then `Real.isScalarTower`
+  (a norm or topology on `B[i]`) and `Algebra.complexToReal`. Erase them per file (`attribute
+  [-instance]`: `ClassGroup`, `ComplexCodifferent`, `HermitianMain`, `Hanselka`), not raise the
+  heartbeats; the culprit is the slow `apply` under `trace.Meta.synthInstance`. Raises that stay:
+  `HermitianSquare` (`map_*` meets norm classes in every `FunLike` search; `FaithfulSMul B B[i]`),
+  `Main` (`IsDomain B[i]` unfolds `ComplexNormalization`), `maxHeartbeats` for elaboration
+  (`dual` against `conjIdeal`). Test a raise before keeping it (48 were dead).
 - `Finset.prod_pow` is `∏ (f i)^n = (∏ f i)^n`; `finprod_eq_prod_of_mulSupport_subset` leaves the
   summand unbeta-reduced; `IsUnit.of_mul_eq_one` (not `isUnit_of_…`); no `even_zero`.
 - `Algebra ℂ` on a concrete type with an `Algebra ℝ`: `Algebra.complexToReal` (priority 900)
@@ -83,33 +89,5 @@ Source: records/20260917_180012 (all parts).
 - `Algebra.FiniteType.trans` needs `(S := …)`; `FiniteType.of_restrictScalars_finiteType` takes
   three rings explicitly; `Module.Finite → Algebra.FiniteType` is an instance.
 
-**Mathlib has**: `Different.lean` (`Submodule.traceDual`, `FractionalIdeal.dual`, `dual_eq_mul_inv`,
-`differentIdeal`, `coeIdeal_differentIdeal`, `not_dvd_differentIdeal_iff`, `differentIdeal_ne_bot`),
-`isIntegral_discr_mul_of_mem_traceDual`, `IsIntegralClosure.isLocalization_of_isSeparable`,
-`Module.free_of_finite_type_torsion_free'`; Weierstrass preparation
-(`PowerSeries.exists_isWeierstrassFactorization`, `Polynomial.IsDistinguishedAt.algEquivQuotient`),
-`PowerSeries.expand`, `PowerSeries.maximalIdeal_eq_span_X`, `IsAdicComplete (Ideal.span {X})`,
-`LaurentSeries.ratfuncAdicComplRingEquiv`, `HahnSeries/Lex.lean`; `Polynomial.Splits` (unary;
-`.scaleRoots`, `.roots_map_of_injective`, `splits_iff_card_roots`),
-`lifts_and_natDegree_eq_and_monic`, `lifts_iff_coeff_lifts`, `expand_eq_comp_X_pow`,
-`scaleRoots_eval₂_mul`, `WfDvdMonoid.max_power_factor`;
-`IntermediateField.exists_algHom_of_splits_of_aeval`, `adjoin_rootSet_isSplittingField`,
-`Normal.of_isSplittingField`, `minpoly.algHom_eq`, `minpoly.isIntegrallyClosed_eq_field_fractions'`,
-`AlgHom.card_of_splits`, `Complex.liftAux (i : A) (h : i * i = -1) : ℂ →ₐ[ℝ] A`;
-`FractionalIdeal.count` (`count_mul`/`zpow`/`inv`), `Ideal.relNorm` (`relNorm_eq_pow_of_isMaximal`
-needs `PerfectField (FractionRing R)`), `ClassGroup.mk0_surjective`/`mk0_eq_mk0_iff`,
-`Algebra.intNorm`, `Irreducible.natDegree_le_two`, `X_pow_sub_C_irreducible_of_prime` (root),
-`PerfectField.ofCharZero`; `Module.Basis.ofIsLocalizedModule`, `charpoly_leftMulMatrix` (root; name
-`(R := …) (S := …)`), `LinearMap.charpoly_toMatrix`, `Algebra.toMatrix_lmul_eq`,
-`AdjoinRoot.minpoly_root`, `Polynomial.coe_injective` (ring explicit, about `toPowerSeries`);
-`Matrix.dotProduct` is root `dotProduct`.
-
-**Mathlib lacks** (now in `ToMathlib/`): `AdjoinRoot` trace formula and CRT, signature of a trace
-form, perfectness of `dualSubmoduleToDual` on a lattice, Harder/Djoković for `K[X]`-lattices
-(after Knus VII §2; Knus's scan has no text layer — render pages with `gs`), Puiseux and Newton
-polygons, factorization lifting along a henselian ring, completeness of `k⟦X⟧` in Weierstrass's
-form, finite extensions of `K((x))`, `trace_eq_sum_embeddings` without `[IsAlgClosed E]`,
-`IsSumSq.map`/`inv`/`div`, an `Algebra (RatFunc K) K⸨X⸩` instance (`RatFunc.toLaurentSeries`).
-Also absent: a henselian `k⟦X⟧`, `Valued` on `HahnSeries`, `discr_mem_differentIdeal` beyond
-number fields, and (not needed) `L ⊗_K K_v ≅ ∏ L_w`, `Polynomial.exists_root_of_splits` (use
-`Splits.roots_ne_zero`, which takes `natDegree ≠ 0`), narrow class groups.
+**Mathlib has / lacks** for this area: `.claude/rules/mathlib-inventory/02-helton-vinnikov.md`
+(path-scoped; read it when no file it covers has been read).

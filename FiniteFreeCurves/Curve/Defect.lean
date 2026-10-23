@@ -9,8 +9,6 @@ public import HeltonVinnikov.Statement
 public import ToMathlib.Algebra.BigOperators.Ring.Finset
 public import ToMathlib.LinearAlgebra.Matrix.Symmetric
 
-import Mathlib.Tactic.LinearCombination
-
 @[expose] public section
 
 /-!

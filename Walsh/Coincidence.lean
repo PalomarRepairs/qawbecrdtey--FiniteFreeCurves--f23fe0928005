@@ -3,9 +3,6 @@ module
 public import Walsh.Polarization
 public import FiniteFreeCurves.Convolution.Def
 public import FiniteFreeCurves.Polynomial.RootVector
-public import Mathlib.Algebra.Polynomial.Taylor
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

@@ -2,6 +2,7 @@ module
 
 public import ToMathlib.NumberTheory.FunctionField.Affine
 public import ToMathlib.NumberTheory.FunctionField.Picard
+public import Mathlib.RingTheory.ClassGroup.ExtendedHom
 public import ToMathlib.RingTheory.ClassGroup.Basic
 public import ToMathlib.RingTheory.DedekindDomain.Factorization
 
@@ -53,7 +54,7 @@ the factorization of `(x)` is `ord_v x`. Both sides vanish at `x = 0`. -/
 theorem count_spanSingleton (v : HeightOneSpectrum B) (x : F) :
     count F v (spanSingleton (↥B)⁰ x) = (Place.ofHeightOneSpectrum (k := k) v).ord x := by
   rcases eq_or_ne x 0 with rfl | hx
-  · rw [spanSingleton_zero, count_zero, Place.ord_zero]
+  · rw [map_zero, count_zero, Place.ord_zero]
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := ↥B) x
   have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
   have ha0 : a ≠ 0 := by rintro rfl; simp at hx
@@ -61,7 +62,7 @@ theorem count_spanSingleton (v : HeightOneSpectrum B) (x : F) :
     (map_ne_zero_iff _ (IsFractionRing.injective (↥B) F)).2 hb0
   have haF : algebraMap (↥B) F a ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective (↥B) F)).2 ha0
-  rw [div_eq_mul_inv, ← spanSingleton_mul_spanSingleton, ← spanSingleton_inv,
+  rw [div_eq_mul_inv, map_mul, ← spanSingleton_inv,
     count_mul F v (spanSingleton_ne_zero_iff.2 haF)
       (inv_ne_zero (spanSingleton_ne_zero_iff.2 hbF)),
     count_inv, count_spanSingleton_algebraMap F v ha0, count_spanSingleton_algebraMap F v hb0,

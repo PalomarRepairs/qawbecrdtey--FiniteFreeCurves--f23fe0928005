@@ -2,8 +2,6 @@ module
 
 public import FiniteFreeCurves.Convolution.Atoms
 public import FiniteFreeCurves.Convolution.Symbol
-public import FiniteFreeCurves.Polynomial.Rolle
-public import ToMathlib.Algebra.Polynomial.RingDivision
 public import ToMathlib.Analysis.Polynomial.Wronskian
 
 @[expose] public section

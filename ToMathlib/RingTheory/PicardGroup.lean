@@ -69,7 +69,7 @@ theorem Ideal.invertible_of_forall_exists_le_span_singleton_sup_mul {S : Type*} 
   obtain ⟨f, hfI, hf⟩ : ∃ f ∈ I, I ≤ Ideal.span {f} ⊔ 𝔫 * I := by
     by_cases hI𝔫 : I ≤ 𝔫
     · exact H 𝔫 h𝔫 hI𝔫
-    · obtain ⟨f, hfI, hf𝔫⟩ := SetLike.not_le_iff_exists.1 hI𝔫
+    · obtain ⟨f, hfI, hf𝔫⟩ := IsConcreteLE.not_le_iff_exists.1 hI𝔫
       obtain ⟨y, i, hi, hyi⟩ := h𝔫.exists_inv hf𝔫
       refine ⟨f, hfI, fun g hg ↦ ?_⟩
       have : g = y * g * f + i * g := by

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.NumberTheory.FunctionField
+public import Mathlib.RingTheory.Adjoin.Polynomial.Bivariate
 
 @[expose] public section
 
@@ -11,7 +12,9 @@ Destined for `Mathlib/NumberTheory/FunctionField.lean`, in its `AdjoinTranscende
 just before `FunctionField.finiteDimensional_of_adjoin_transcendental`, which becomes the case
 `x = X` of it. The merge costs nothing: the proof is Mathlib's own, with the rational function
 field replaced by an arbitrary transcendental element, and everything it uses is already in that
-section.
+section. (The one lemma from outside, `IsAlgebraic.adjoin_singleton`, comes from
+`Mathlib/RingTheory/Adjoin/Polynomial/Bivariate.lean`, which that file imports privately; this
+mirror imports it publicly only because a private import does not reach a downstream file.)
 
 Mathlib's `FunctionField.finiteDimensional_of_adjoin_transcendental` says that in a function
 field `K` over `F` — which for Mathlib presupposes a chosen `Algebra F⟮X⟯ K` — every

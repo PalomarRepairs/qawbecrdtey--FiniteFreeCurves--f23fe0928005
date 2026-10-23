@@ -283,7 +283,7 @@ theorem exists_le_vanishingIdeal (A : Divisor k F) (x : ProjectiveSpectrum (sect
     rw [HomogeneousIdeal.irrelevant_le] at h
     push Not at h
     obtain ⟨d, hd, hnot⟩ := h
-    obtain ⟨y, hy, hyx⟩ := SetLike.not_le_iff_exists.1 hnot
+    obtain ⟨y, hy, hyx⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
     exact ⟨d, hd, _, coeff_mem_riemannRochSpace y.2 d, by rwa [← eq_sectionMonomial_of_mem hy]⟩
   have hc0 : c ≠ 0 := ne_zero_of_sectionMonomial_notMem hcx
   -- the components of an element of `x` lie in `x`

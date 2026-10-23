@@ -266,14 +266,19 @@ application of the library, and Comparator then verifies that
 1. every statement in the solution is character-for-character the challenge's, and every constant
    either mentions is the same declaration in both environments;
 2. the whole proof-term closure uses no axiom outside the configuration's permitted list;
-3. the Lean kernel accepts that closure, replayed from a text export by a separate process built
-   from a different Lean version, which never reads an `.olean`.
+3. the Lean kernel accepts that closure, replayed from a text export by a separate, sandboxed
+   process, which never reads an `.olean`.
+
+Comparator is built into Lake since Lean 4.35.0; it needs only
+[bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`) for its sandbox, and on a system
+without `/run/user` the wrapper `comparator/bwrap-compat.sh` (see `comparator/README.md`).
 
 ```bash
-./comparator/run.sh                                     # the 16 headline results
+lake comparator              # the 16 headline results, comparator.json
+lake comparator --paranoid   # and five more checkers, four of them independent kernels
 ```
 
-`comparator/config.json` permits `propext`, `Quot.sound` and `Classical.choice` only, so its
+`comparator.json` permits `propext`, `Quot.sound` and `Classical.choice` only, so its
 success *is* the claim that none of Walsh, Fujie, the Hermitian Helton–Vinnikov theorem,
 Theorem 1.1's pencil (real symmetric as well as Hermitian), identity and splitting criterion,
 Theorem 1.2, Corollary 1.3, Corollary 3.2, Theorem 1.5 or Theorem 1.6 rests on anything else.
@@ -281,10 +286,15 @@ Until G7 of `records/20260922_013530` the real symmetric form of eq. (9) had a c
 its own, `config-assumption.json`, permitting `sorryAx` as well, which pinned down how far the
 assumption reached; G6 of that record proved the assumption and G7 deleted the configuration.
 
+`lake check` covers the whole package instead of sixteen theorems, with no challenge to compare
+against: it builds the five libraries, exports them with everything they use, replays the export
+through the kernel and lists the axioms it meets — `propext`, `Quot.sound` and
+`Classical.choice`, nothing else (about twenty minutes; the `/run/user` wrapper of
+`comparator/README.md` applies here too).
+
 What this does **not** certify is the definitions: the challenge is phrased in the project's own
 vocabulary, so `defect` and `curvePoly` are trusted input, and justifying them against the paper
-is the book's job. `comparator/README.md` says exactly what is and is not covered, and how to
-build the two helper binaries.
+is the book's job. `comparator/README.md` says exactly what is and is not covered.
 
 ---
 
@@ -310,7 +320,7 @@ project is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE)).
 
 ## Building
 
-Toolchain: `leanprover/lean4:v4.34.1`, Mathlib pinned at `v4.34.1` in `lakefile.toml`.
+Toolchain: `leanprover/lean4:v4.35.0`, Mathlib pinned at `v4.35.0` in `lakefile.toml`.
 
 ```bash
 lake exe cache get      # fetch Mathlib .oleans (only needed after a fresh clone)
@@ -360,6 +370,7 @@ Walsh.lean,            Walsh/              Walsh's theorem: ⊞ₙ preserves rea
 Fujie.lean,            Fujie/              Fujie's atom theorem (proved)
 HeltonVinnikov.lean,   HeltonVinnikov/     the Helton–Vinnikov theorem, 19 modules
 comparator/                                the Comparator challenge/solution check
+comparator.json                            the Comparator config (16 headline results)
 papers/                                    the book
 records/                                   session records
 tools/                                     the checker of formalization.yaml

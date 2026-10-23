@@ -6,10 +6,8 @@ public import ToMathlib.Algebra.Polynomial.Taylor
 public import ToMathlib.RingTheory.Polynomial.Hermite.Basic
 public import ToMathlib.RingTheory.Polynomial.ScaleRoots
 
-import Mathlib.Algebra.Polynomial.Monic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

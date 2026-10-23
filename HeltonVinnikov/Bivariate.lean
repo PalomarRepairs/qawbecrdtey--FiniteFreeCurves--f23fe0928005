@@ -2,7 +2,6 @@ module
 
 public import FiniteFreeCurves.Polynomial.RealRooted
 public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 @[expose] public section
 

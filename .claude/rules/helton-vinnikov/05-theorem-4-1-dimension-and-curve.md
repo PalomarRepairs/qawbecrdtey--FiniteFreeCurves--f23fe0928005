@@ -15,7 +15,9 @@ paths:
 ---
 # The Helton–Vinnikov subproject, 5: proving Theorem 4.1 — the verdict, the curve, the spike (M5–S)
 
-### M5 — **done**: the pin is at Mathlib v4.34.0 (`records/20260922_013530`, ninth follow-up)
+### M5 — **done**: the pin moved to Mathlib v4.34.0 (`records/20260922_013530`, ninth follow-up)
+
+(Since then it moved to v4.34.1 and v4.35.0; the current pin is in `.claude/commands.md`.)
 
 The one authorised `lake update` has been used and is spent (`.claude/commands.md`). The pin
 moved from `v4.33.1` to **`v4.34.0`** — the most recent stable release, tagged 2026-09-15 — in
@@ -26,7 +28,7 @@ warning: Lean core's `if_pos`/`if_neg`/`dif_pos`/`dif_neg`/`if_true` became
 files), and `Mathlib.Data.Real.Basic` became `Mathlib.Basic.Real.Basic`. Mathlib's new top-level
 `Mathlib/Basic/` folder also moved `Logic/Nontrivial/` into it, so
 `ToMathlib/Logic/Nontrivial/Basic.lean` is now `ToMathlib/Basic/Nontrivial/Basic.lean`. Every
-rename is in `.claude/mathlib-pitfalls/06-pin-moves.md`.
+rename is in the record; those still worth knowing are in `.claude/mathlib-pitfalls/06-pin-moves.md`.
 
 **Nothing changed meaning.** Of the 159 Mathlib modules this repository imports directly, nine
 have a changed `def`/`structure` line in the v4.33.1..v4.34.0 diff and all nine are additions,
@@ -41,7 +43,7 @@ fresh text export. One statement got strictly *stronger*: five of
 **A second move, `v4.34.0` → `v4.34.1`, on 2026-09-27** (twenty-eighth follow-up), by the
 user's instruction to use the most recent Mathlib. A patch release: Mathlib's sources are
 identical (its one commit is the toolchain line), Lean 4.34.1 is three runtime fixes, and no
-source of this repository changed. Details in `.claude/commands.md`.
+source of this repository changed. Details in that record.
 
 ### M6 — **done; verdict NO-GO, and the user reopened M7 anyway** (`records/20260922_013530`)
 

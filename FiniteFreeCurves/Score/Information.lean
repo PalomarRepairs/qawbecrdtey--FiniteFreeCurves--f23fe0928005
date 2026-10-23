@@ -1,15 +1,7 @@
 module
 
 public import FiniteFreeCurves.Score.Def
-public import ToMathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Topology.Algebra.Monoid
-
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

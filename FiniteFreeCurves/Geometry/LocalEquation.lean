@@ -1,8 +1,6 @@
 module
 
 public import FiniteFreeCurves.Curve.TernaryForm
-public import ToMathlib.Algebra.MvPolynomial.Eval
-public import ToMathlib.RingTheory.MvPolynomial.Homogeneous
 public import ToMathlib.Analysis.Polynomial.Order
 public import Mathlib.Algebra.MvPolynomial.Funext
 

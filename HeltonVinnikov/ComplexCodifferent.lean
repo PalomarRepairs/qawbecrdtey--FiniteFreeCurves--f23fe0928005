@@ -1,7 +1,6 @@
 module
 
 public import HeltonVinnikov.HermitianSquare
-public import ToMathlib.Algebra.Polynomial.Derivative
 public import ToMathlib.FieldTheory.RatFunc.Complex
 
 @[expose] public section
@@ -32,14 +31,20 @@ is dual for. This module installs `ℂ[x]` and `ℂ(x)` in the picture and close
 The `ℝ[x] ⊆ ℂ[x] ⊆ ℂ(x)` half of the picture is about Mathlib's own objects only and lives in
 `ToMathlib/FieldTheory/RatFunc/Complex.lean`.
 
-Instance search through the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` costs several
-seconds per query, so most declarations here raise the heartbeat limits.
+Every search for an `Algebra _ B[i]` instance would first try Mathlib's `NormedAlgebra.toAlgebra`
+and spend seconds failing to find a norm on `B[i]`, a subalgebra of `L(i)` built over the
+subalgebra `B` of `L`. The file erases that instance (`attribute [-instance]`), so no declaration
+here needs raised heartbeats.
 -/
 
 namespace HeltonVinnikov
 
 open Polynomial Module FractionalIdeal IsDedekindDomain
 open scoped nonZeroDivisors
+
+-- `NormedAlgebra.toAlgebra` is tried on every `Algebra _ B[i]` goal and fails only after seconds
+-- spent looking for a norm on `B[i]`
+attribute [-instance] NormedAlgebra.toAlgebra
 
 variable (f : ℝ[X][X]) [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
   [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]
@@ -180,19 +185,13 @@ instance : Algebra.IsIntegral ℝ[X] (ComplexNormalization f) :=
 instance : IsTorsionFree ℂ[X] (ComplexCurveField f) :=
   .trans_faithfulSMul ℂ[X] (RatFunc ℂ) (ComplexCurveField f)
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 instance : IsTorsionFree ℂ[X] (ComplexNormalization f) :=
   IsIntegralClosure.isTorsionFree (A := ComplexNormalization f) (R := ℂ[X])
     (B := ComplexCurveField f)
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 instance : Module.Finite ℂ[X] (ComplexNormalization f) :=
   IsIntegralClosure.finite ℂ[X] (RatFunc ℂ) (ComplexCurveField f) (ComplexNormalization f)
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 instance : IsLocalization
     (Algebra.algebraMapSubmonoid (ComplexNormalization f) ℂ[X]⁰) (ComplexCurveField f) :=
   IsIntegralClosure.isLocalization ℂ[X] (RatFunc ℂ) (ComplexCurveField f) (ComplexNormalization f)
@@ -201,8 +200,6 @@ end Tower
 
 section Codifferent
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 theorem minpoly_sqrtNegOne : minpoly (Normalization f) (sqrtNegOne f) = X ^ 2 + 1 := by
   have hs : IsIntegral (Normalization f) (sqrtNegOne f) :=
     IsIntegralClosure.isIntegral (Normalization f) (ComplexCurveField f) _
@@ -220,8 +217,6 @@ theorem minpoly_sqrtNegOne : minpoly (Normalization f) (sqrtNegOne f) = X ^ 2 + 
   rw [← h]
   simp
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- **`B[i] | B` is everywhere unramified**: `L(i) = L[i]` and the derivative of `X² + 1` at `i`
 is `2i`, a unit of `B[i]`. -/
 theorem differentIdeal_complexNormalization_eq_top :
@@ -232,8 +227,6 @@ theorem differentIdeal_complexNormalization_eq_top :
     show (2 : ℕ) - 1 = 1 from rfl, pow_one, Nat.cast_ofNat]
   exact isUnit_two_mul_sqrtNegOne f
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- **`Δ · B[i]` is the codifferent of `B[i] | ℂ[x]`.** Both intermediate differents are
 trivial — `B[i] | B` and `ℂ[x] | ℝ[x]` are unramified — so the two towers
 `ℝ[x] ⊆ B ⊆ B[i]` and `ℝ[x] ⊆ ℂ[x] ⊆ B[i]` compute the same codifferent of `B[i] | ℝ[x]`. -/

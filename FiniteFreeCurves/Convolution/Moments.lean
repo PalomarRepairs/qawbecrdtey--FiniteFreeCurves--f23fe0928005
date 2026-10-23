@@ -3,10 +3,7 @@ module
 public import FiniteFreeCurves.Convolution.Covariance
 public import FiniteFreeCurves.Polynomial.Statistics
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

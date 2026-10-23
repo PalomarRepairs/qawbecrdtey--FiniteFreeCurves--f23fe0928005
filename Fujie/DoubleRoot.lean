@@ -2,7 +2,6 @@ module
 
 public import FiniteFreeCurves.Convolution.Multiplicity
 public import Fujie.Descent
-public import ToMathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 

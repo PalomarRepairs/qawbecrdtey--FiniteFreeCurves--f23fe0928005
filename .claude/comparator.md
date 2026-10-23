@@ -1,23 +1,28 @@
 # The Comparator check (`comparator/`)
 
-[Comparator](https://github.com/leanprover/comparator) is the Lean FRO's judge for Lean proofs;
+[Comparator](https://github.com/leanprover/comparator) is the Lean FRO's judge for Lean proofs,
+built into Lake since Lean 4.35.0 (`lake comparator`; `lake help comparator`);
 `comparator/README.md` is the full description. `comparator/Challenge.lean` states the paper's
 headline results with `sorry` proofs; `comparator/Solution.lean` states the same theorems,
 character for character, each proved by *one application* of the library. Comparator checks that
 the statements match, that every constant they mention is the same declaration in both, that the
 proof closure uses only the config's `permitted_axioms`, and that the kernel accepts the closure
-replayed from a text export — in another process, with a kernel of a different Lean version that
-never reads an `.olean`, which `#print axioms` cannot give.
+replayed from a text export — `leanchecker` in another, sandboxed process that never reads an
+`.olean`, which `#print axioms` cannot give; `--paranoid` adds five checkers: four independent
+kernels (`lean4lean`, `nanoda`, `con-leche`, `con-ron`) and `leanchecker-paranoid`, which is
+`leanchecker` on a hardened allocator, not an independent kernel.
 
-`comparator/config.json` holds the sixteen headline results and permits only `propext`,
+`comparator.json` (at the root) holds the sixteen headline results and permits only `propext`,
 `Quot.sound`, `Classical.choice`. **A theorem whose proof reaches `sorryAx` never goes in
-`config.json`**: if the package acquires a documented stub again, a statement resting on it gets
+`comparator.json`**: if the package acquires a documented stub again, a statement resting on it gets
 a config of its own permitting `sorryAx` (as `config-assumption.json` did until G7 of
 `records/20260922_013530`).
 
-Run `./comparator/run.sh` from the repository root, in the background (the export is the whole
-closure of sixteen proofs). The helper binaries live under `$COMPARATOR_TOOLS` (default
-`../.comparator-tools/`); `run.sh` says what is missing.
+Run `lake comparator` from the repository root, in the background (about five minutes); it
+builds `Challenge` and `Solution` in a `bwrap` sandbox and passes with `Your solution is okay!`,
+exit 0. Exporter and kernels ship with the toolchain. **This machine has no `/run/user`**
+(OpenRC), which the sandbox covers, so prefix `COMPARATOR_BWRAP=$PWD/comparator/bwrap-compat.sh`
+(it drops the `--tmpfs` of a missing path), here and for `lake check`.
 
 - `Challenge.lean` and `Solution.lean` keep **identical statements**: change the statement in
   `Challenge.lean`, mirror it, and replace each `:= sorry` by the proving application.

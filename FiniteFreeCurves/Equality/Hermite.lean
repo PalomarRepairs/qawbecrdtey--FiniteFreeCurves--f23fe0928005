@@ -1,13 +1,6 @@
 module
 
-public import FiniteFreeCurves.Score.HermiteRoots
 public import FiniteFreeCurves.Score.Transport
-
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

@@ -2,7 +2,6 @@ module
 
 public import FiniteFreeCurves.Convolution.RealRooted
 public import Fujie.Statement
-public import ToMathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 

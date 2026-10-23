@@ -1,7 +1,6 @@
 module
 
 public import FiniteFreeCurves.Tangent.Discriminant
-public import ToMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import ToMathlib.Data.Fintype.EquivFin
 
 @[expose] public section

@@ -5,7 +5,6 @@ public import FiniteFreeCurves.Polynomial.Affine
 public import ToMathlib.Algebra.Polynomial.Taylor
 
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

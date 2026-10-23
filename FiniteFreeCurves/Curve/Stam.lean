@@ -1,12 +1,7 @@
 module
 
 public import FiniteFreeCurves.Curve.Defect
-public import FiniteFreeCurves.Score.Information
 public import FiniteFreeCurves.Score.Transport
-
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
 
 @[expose] public section
 

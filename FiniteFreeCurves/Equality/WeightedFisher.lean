@@ -4,9 +4,6 @@ public import FiniteFreeCurves.Curve.Stam
 public import FiniteFreeCurves.Equality.WeightedScore
 public import ToMathlib.Algebra.Module.Torsion.Free
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-
 @[expose] public section
 
 /-!

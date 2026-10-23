@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-public import Mathlib.RingTheory.Localization.NormTrace
 public import ToMathlib.RingTheory.DedekindDomain.Different
 public import ToMathlib.RingTheory.Polynomial.Vieta
 public import ToMathlib.RingTheory.Trace.Basic

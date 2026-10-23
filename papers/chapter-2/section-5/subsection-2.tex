@@ -7,7 +7,7 @@ repository advertises exactly the theorems proved, and not slightly different on
 verdict independent of the program that produced it? The directory \file{comparator/} answers
 both, for the sixteen headline results, with Comparator, a checker written by the Lean Focused
 Research Organization to judge proofs submitted to competitions, where the submitter is not
-trusted.
+trusted. Comparator is part of Lake, Lean's build tool, as the command \lean{lake comparator}.
 
 Comparator works with two Lean files. The \emph{challenge}, \file{comparator/Challenge.lean},
 states the theorems, each with \lean{sorry} as its proof: it is the claim. The \emph{solution},
@@ -28,7 +28,7 @@ theorem corollary_3_2 {n : ℕ} (α β : Fin n → ℝ) :
   FiniteFree.stam α β
 \end{leanexcerpt}
 The statements use full names, such as \lean{FiniteFree.invFisher}, so that nothing depends on
-which namespaces are open. The file \file{comparator/config.json} lists the sixteen theorems and
+which namespaces are open. The file \file{comparator.json} lists the sixteen theorems and
 the axioms that their proofs may use --- \lean{propext}, \lean{Quot.sound} and
 \lean{Classical.choice}, and nothing else. For every theorem in the list, a run of Comparator
 checks that
@@ -39,16 +39,26 @@ checks that
     challenge means;
   \item the proof, together with everything it uses, depends on no axiom outside the permitted
     three;
-  \item the whole proof, exported to a text format by a separate tool (\lean{lean4export}), is
-    accepted by the Lean kernel run in a separate process, from a build of Lean different from
-    the one that compiled the library, which never reads the compiled files of the library.
+  \item the whole proof, written out in a text format by Lean's exporter (\lean{leanexport}), is
+    accepted by the Lean kernel (\lean{leanchecker}) run in a separate process, which never
+    reads the compiled files of the library.
 \end{enumerate}
 The third point is what \texttt{\#print axioms} cannot give: the proofs are re-checked from
 scratch, outside the program that produced them. The check is run from the root of the
-repository by \lean{./comparator/run.sh}, which rebuilds the two files, exports them, compares
-them and replays the proofs; it reports \emph{Your solution is okay!} when all three checks pass
-for all sixteen theorems. (Building the two helper programs it needs is described in
-\file{comparator/README.md}.)
+repository by
+\begin{center}
+  \lean{lake comparator}
+\end{center}
+which builds the two files, exports them, compares them and replays the proofs; it reports
+\emph{Your solution is okay!} when all three checks pass for all sixteen theorems. The build and
+the export run in a sandbox (the program \lean{bwrap}), which hides the home directories and
+the network from the code being checked. With the option \lean{--paranoid} the proofs are replayed
+as well by five further checkers that ship with Lean: a hardened build of Lean's own checker
+(\lean{leanchecker-paranoid}, the same kernel code on a memory allocator that guards against
+corruption) and four independent implementations of its type theory (\lean{lean4lean},
+\lean{nanoda}, \lean{con-leche} and \lean{con-ron}), so that a bug in Lean's kernel alone cannot
+make a proof pass. The sixteen theorems pass this check too: all six checkers accept the
+91\,242 declarations of their proofs' closure.
 
 \Cref{tab:lean-comparator} lists the sixteen theorems: the three external theorems (the
 Helton--Vinnikov theorem in its Hermitian form; the real symmetric form enters through

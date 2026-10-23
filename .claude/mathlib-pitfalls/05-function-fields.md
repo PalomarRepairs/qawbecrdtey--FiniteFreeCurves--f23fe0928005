@@ -40,7 +40,7 @@ Source: `records/20260922_013530` (first to eighth follow-ups).
 - `push Not` turns `¬ 0 < x` into `x ≤ 0`; `simp` turns `0 ≤ max (D q) 0` into `0 ≤ D q`
   (`le_max_right`); `simp` may turn a `ℤ`-smul `(↑r : ℤ) • B` into an `ℕ`-smul
   (`rw [Fintype.card_prod, Fintype.card_fin] at h; exact h`).
-- `sSup` on `Set ℤ` needs `Mathlib/Data/Int/ConditionallyCompleteOrder.lean` (with `Int.csSup_mem`,
+- `sSup` on `Set ℤ` needs `Mathlib/Order/Int/ConditionallyCompleteOrder.lean` (with `Int.csSup_mem`,
   pass `(s := …)`); without it `failed to synthesize SupSet ℤ`, then "Function expected at `genus`".
 - `linearIndependent_smul` is root-namespace (`RingTheory/AlgebraTower.lean`; basis form
   `Module.Basis.smulTower`); Mathlib's `linearIndependent_pow` is empty for a transcendental
@@ -74,40 +74,5 @@ Source: `records/20260922_013530` (first to eighth follow-ups).
 - `IsUnit.of_mul_eq_one`; `Int.eq_one_or_neg_one_of_mul_eq_one'`; no `Subring.map_top`.
   `Set.range (X : Fin 1 → MvPolynomial (Fin 1) k) = {X 0}` is `ext p; simp [eq_comm]`.
 
-**Mathlib has**: order of vanishing — `Ring.ord`, `Ring.ordFrac` (`ordFrac_eq_valuation_inv`,
-`ordFrac_add`, `ordFrac_irreducible`, `associated_of_ordFrac_eq`,
-`isUnit_iff_ordFrac_one_of_isDiscreteValuationRing`), `AlgebraicGeometry.Scheme.ord` (do not build
-one from `FractionalIdeal.count`); `valuationSubringAtPrime` (+ instances, `_eq_valuationSubring`),
-`exists_primeCompl_mul_eq_of_integer`, `eq_of_valuation_isEquiv_valuation`,
-`ValuationSubring.mem_or_inv_mem`/`mem_nonunits_iff_or`/`primeSpectrumEquiv`,
-`LocalSubring.exists_le_valuationSubring`, `Valuation.transcendental_of_ne_one`,
-`IsDiscreteValuationRing.exists_lift_of_le_one`/`maximalIdeal`/`map_algebraMap_eq_valuationSubring`,
-`HeightOneSpectrum.valuation_eq_one_iff_notMem`; `Polynomial.algEquivOfTranscendental`,
-`RatFunc.algEquivOfTranscendental`, `RatFunc.adjoin_X`, `IsAlgebraic.inv_iff`,
-`IsAlgebraic.adjoin_singleton` with `isAlgebraic_adjoin_iff`,
-`FunctionField.finiteDimensional_of_adjoin_transcendental`, `IntermediateField.adjoin_simple_comm`,
-scoped `IntermediateField.algebraAdjoinAdjoin` (`IsFractionRing (Algebra.adjoin F S) (adjoin F S)`);
-`integralClosure.isDedekindDomain`, `integralClosure.isFractionRing_of_finite_extension`,
-`IsIntegralClosure.rank`/`module_free`/`finite`; `Ideal.sum_ramification_inertia_eq_finrank` (any
-finite flat extension of a domain), `ramificationIdx_eq_multiplicity`, `inertiaDeg_eq_of_isMaximal`,
-`Fintype (p.primesOver B)`, `IsFractionRing.div_surjective`, `PrincipalIdealRing.isMaximal_of_irreducible`;
-**Zariski's lemma** `finite_of_finite_type_of_isJacobsonRing` / `finite_of_algHom_finiteType_of_isJacobsonRing`
-(bounds residue fields and constants), `Algebra.FiniteType.adjoin_of_finite`,
-`Algebra.FiniteType.trans` (`(S := …)`), `algebraicClosure F E`,
-`IntermediateField.eq_bot_of_isAlgClosed_of_isAlgebraic`; `Module.Finite.of_exact`,
-`Submodule.dualQuotEquivDualAnnihilator`, `Subspace.dual_finrank_eq`,
-`quotientQuotientEquivQuotient`, `Submodule.Quotient.subsingleton_iff`, `Submodule.comap_map_eq`,
-`LinearMap.quotKerEquivOfSurjective`, `finrank_quotient_add_finrank`; Noether normalization
-`exists_finite_inj_algHom_of_fg`/`exists_integral_inj_algHom_of_fg` and `card_classGroup_eq_one`
-(root namespace), `AlgEquiv.ofInjective`, `Algebra.IsIntegral.adjoin`, `Algebra.map_top` +
-`AlgHom.map_adjoin`, `IntermediateField.adjoin_toSubalgebra_of_isAlgebraic`,
-`Algebra.IsIntegral.finite`, `isField_of_isIntegral_of_isField'`, `Ideal.prime_iff_isPrime`,
-`ringKrullDim_eq_zero_of_field` (`KrullDimension/Field.lean`), `ClassGroup.mk_mk0`/`mk_eq_one_iff`,
-`FractionalIdeal.count_finsuppProd`, `spanSingleton_inv`.
-
-**Mathlib lacks**: Riemann–Roch, genus, Jacobian, Picard group of a scheme, adeles as repartitions
-(all now in `ToMathlib/NumberTheory/FunctionField/`); Krull–Akizuki; invariance of a multiplicity
-under localization and equality of equivalent discrete valuations (`Valuation/Discrete/`); a first
-isomorphism theorem for two maps out of one module (`LinearAlgebra/Isomorphisms.lean`);
-`Module.Finite` transfer to fraction fields (use Zariski); dimension along an integral extension
-(`KrullDimension/Integral.lean`).
+**Mathlib has / lacks** for this area: `.claude/rules/mathlib-inventory/03-function-fields.md`
+(path-scoped; read it when no file it covers has been read).

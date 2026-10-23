@@ -74,10 +74,12 @@ monic of degree $m$, then $W(b,a)$ is monic of degree $2m$.
 \end{lemma}
 
 \begin{leanexcerpt}{ToMathlib/RingTheory/Polynomial/Wronskian.lean}
-theorem IsMonicOfDegree.wronskian {R : Type*} [CommRing R] [Nontrivial R] [IsAddTorsionFree R]
+theorem IsMonicOfDegree.wronskian {R : Type*} [CommRing R] [Nontrivial R] [HasUniqueDiv R]
     {m : ℕ} {a b : R[X]} (ha : IsMonicOfDegree a (m + 1)) (hb : IsMonicOfDegree b m) :
     IsMonicOfDegree (Polynomial.wronskian b a) (2 * m) := by
 \end{leanexcerpt}
+The class \lean{HasUniqueDiv R} says that multiplying an element of $R$ by a nonzero natural
+number is injective; for a commutative ring this is exactly the absence of additive torsion.
 
 \begin{proof}
 Both $b\,a'$ and $b'a$ have degree at most $2m$. The coefficient of $x^{2m}$ in $b\,a'$ is

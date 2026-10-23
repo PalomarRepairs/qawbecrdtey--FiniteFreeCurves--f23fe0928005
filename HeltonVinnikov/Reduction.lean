@@ -2,7 +2,6 @@ module
 
 public import FiniteFreeCurves.Curve.TernaryForm
 public import ToMathlib.Algebra.MvPolynomial.Degrees
-public import ToMathlib.Algebra.MvPolynomial.Eval
 public import ToMathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import ToMathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 

@@ -4,8 +4,6 @@ public import FiniteFreeCurves.Outlook.Coupling
 public import ToMathlib.Algebra.BigOperators.Ring.Finset
 public import ToMathlib.Analysis.Calculus.ContDiff.RCLike
 
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-
 @[expose] public section
 
 /-!

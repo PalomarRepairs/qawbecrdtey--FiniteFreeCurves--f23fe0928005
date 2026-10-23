@@ -3,8 +3,6 @@ module
 public import FiniteFreeCurves.Polynomial.RootVector
 public import Mathlib.RingTheory.Polynomial.ScaleRoots
 
-import Mathlib.Tactic.Ring
-
 @[expose] public section
 
 /-!

@@ -49,13 +49,13 @@ def map (σ : A ≃+* B) (v : HeightOneSpectrum A) : HeightOneSpectrum B where
 @[simp]
 theorem map_refl (v : HeightOneSpectrum A) : v.map (RingEquiv.refl A) = v := by
   ext1
-  rw [map_asIdeal, RingEquiv.coe_ringHom_refl, Ideal.map_id]
+  rw [map_asIdeal, RingEquiv.toRingHom_refl, Ideal.map_id]
 
 @[simp]
 theorem map_map (σ : A ≃+* B) (τ : B ≃+* C) (v : HeightOneSpectrum A) :
     (v.map σ).map τ = v.map (σ.trans τ) := by
   ext1
-  rw [map_asIdeal, map_asIdeal, map_asIdeal, Ideal.map_map, RingEquiv.coe_ringHom_trans]
+  rw [map_asIdeal, map_asIdeal, map_asIdeal, Ideal.map_map, RingEquiv.toRingHom_trans]
 
 @[simp]
 theorem map_symm_map (σ : A ≃+* B) (v : HeightOneSpectrum A) : (v.map σ).map σ.symm = v := by

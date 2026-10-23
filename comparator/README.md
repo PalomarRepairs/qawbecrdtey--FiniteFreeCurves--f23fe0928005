@@ -4,7 +4,9 @@
 Lean proofs*, written for the AIMO competitions: you hand it a **challenge** module, which states
 theorems and leaves them `sorry`, and a **solution** module, which states the same theorems and
 proves them. It then reports whether the solution really proved the challenge — without trusting
-the elaborator, the `.olean` files, or `#print axioms`.
+the elaborator, the `.olean` files, or `#print axioms`. Since Lean 4.35.0 it is part of Lake, as
+`lake comparator`, and needs nothing beyond the toolchain and
+[bubblewrap](https://github.com/containers/bubblewrap).
 
 This directory applies it to the repository's own headline results. It answers, mechanically, the
 question an outside reader of an autoformalization project actually has: *are those theorems the
@@ -22,8 +24,13 @@ For every theorem named in a config, Comparator checks that
 3. that closure is **accepted by the Lean kernel**, replayed from a text export rather than from
    the `.olean` files the build produced.
 
-Point 3 is the one `#print axioms` cannot give: the proof is re-checked from an export by a
-kernel in a different process, built from a different Lean version, that never mmaps an olean.
+Point 3 is the one `#print axioms` cannot give: the toolchain's `leanexport` writes the closure
+as NDJSON, and the toolchain's `leanchecker` replays it in a separate, sandboxed process that
+never maps an `.olean` built from this repository. With `--paranoid` the export is replayed as
+well by the five other checkers the toolchain ships: `leanchecker-paranoid`, which is
+`leanchecker` itself (the same `LeanChecker.lean`, Lean's own kernel) statically linked against a
+hardened allocator, and four independent implementations of the kernel, `lean4lean`, `nanoda`,
+`con-leche` and `con-ron`.
 
 ## What it does *not* certify here
 
@@ -32,12 +39,16 @@ kernel in a different process, built from a different Lean version, that never m
   the library's theorems have the shape claimed for them and rest only on the permitted axioms,
   not that `defect` is the right notion. Justifying the definitions is the book's job
   (`papers/`), and its Appendix A maps each of them to the paper.
-* **The sandbox is not in force** unless [`landrun`](https://github.com/Zouuup/landrun) is
-  installed. Comparator sandboxes the two builds so that a *hostile* solution cannot tamper with
-  the check; here both files are files of this repository, so there is nothing hostile to
-  contain, and `run.sh` falls back to comparator's own development shim with a warning. Install
-  `landrun` (and run under `systemd-run`, as Comparator's README describes) if you want that
-  guarantee too.
+* **Not a different Lean.** The exporter and the default kernel come from the toolchain that
+  compiled the library (the exporter has to: the export format must match the compiler that
+  wrote the `.olean` files). Independence from the elaborator comes from the separate process
+  and the text export; independence from Lean's own kernel implementation comes from the four
+  independent kernels `--paranoid` adds (not from `leanchecker-paranoid`, which is that kernel).
+
+The sandbox, on the other hand, is in force: Lake evaluates the package configuration, builds
+and exports inside `bwrap`, with `/` read-only, the home directories hidden, only `.lake`
+writable and no network after dependency resolution. Here both modules are files of this
+repository, so there is nothing hostile to contain, but the verdict does not depend on that.
 
 ## The files
 
@@ -45,17 +56,17 @@ kernel in a different process, built from a different Lean version, that never m
 |---|---|
 | `Challenge.lean` | the statements, each `:= sorry`. The trusted half: this is what the repository claims |
 | `Solution.lean` | the same statements, each proved by one application of the library |
-| `config.json` | the sixteen headline results; permits `propext`, `Quot.sound`, `Classical.choice` |
-| `run.sh` | locates the tools and runs one config |
+| `../comparator.json` | the config, at the repository root where `lake comparator` looks for it: the sixteen headline results; permits `propext`, `Quot.sound`, `Classical.choice` |
+| `bwrap-compat.sh` | a `bwrap` for systems without `/run/user` (see *Running*) |
 
 `Challenge.lean` and `Solution.lean` are Lake libraries of this package (`lakefile.toml`), but
 deliberately **not** in `defaultTargets`: `Challenge.lean` is `sorry` throughout by design, and a
 plain `lake build` should stay free of `sorry` warnings, the package itself having none.
-`run.sh` builds them itself.
+`lake comparator` builds them itself.
 
 ## The config
 
-`config.json` names the sixteen results the repository's `README.md` advertises as proved:
+`comparator.json` names the sixteen results the repository's `README.md` advertises as proved:
 Walsh's theorem, Fujie's atom theorem, the Hermitian Helton–Vinnikov theorem, paper Theorem 1.1
 (eq. (9) in both its Hermitian and its real symmetric form, (10), (34)), Theorem 1.2 (eqs. (11),
 (12)), Corollary 1.3, Corollary 3.2, Theorem 1.5 (both halves and their agreement) and
@@ -68,48 +79,35 @@ Until G7 of `records/20260922_013530` there was a second configuration,
 well, because that theorem was the package's single `sorry`; its point was to pin down that the
 assumption reached exactly there. G6 of the same record proved the theorem
 (`FunctionField.isPicZeroDivisible`, its geometric form: the Jacobian is a divisible group), and
-G7 folded the statement into `config.json` and deleted the second configuration. The invariant
+G7 folded the statement into the main config and deleted the second configuration. The invariant
 the split enforced still holds in the simpler form: a theorem whose proof reaches `sorryAx`
-cannot be added to `config.json` without making the run fail, which is the intended behaviour.
-
-## Building the two tools
-
-Comparator needs its own toolchain, and it needs a `lean4export` built with **this project's**
-Lean version (it has to read this project's `.olean` files). Neither belongs in this repository's
-`lakefile.toml`; `run.sh` looks for them under `$COMPARATOR_TOOLS`, which defaults to a
-`.comparator-tools/` directory beside the repository.
-
-```sh
-mkdir -p ../.comparator-tools && cd ../.comparator-tools
-
-# lean4export, at the revision whose own toolchain is Lean 4.34.0, with its toolchain
-# overridden to this project's Lean 4.34.1: it has to be built with the Lean that wrote the
-# .olean files it reads, no lean4export revision targets 4.34.1, and a patch release changes
-# nothing in the export.  Its Export/Parse.lean is byte-identical to the revision comparator
-# itself pins, so the export format matches.
-git clone https://github.com/leanprover/lean4export.git
-cd lean4export
-git checkout 076e8e5
-echo leanprover/lean4:v4.34.1 > lean-toolchain
-lake build
-cd ..
-
-# comparator itself, on its own toolchain (it will fetch it)
-git clone https://github.com/leanprover/comparator.git
-cd comparator
-lake build comparator
-```
-
-Optionally also install `landrun` (Go) for the sandbox, and a second kernel such as
-[nanoda](https://github.com/ammkrn/nanoda_lib) — register it under `external_kernels` in a config
-to have the solution checked by two independent kernels.
+cannot be added to `comparator.json` without making the run fail, which is the intended behaviour.
 
 ## Running
 
 ```sh
-./comparator/run.sh                                     # config.json
+lake comparator              # the sixteen headline results
+lake comparator --paranoid   # and five more checkers
 ```
 
-from the repository root. A run rebuilds `Challenge` and `Solution`, exports each, compares,
-audits the axioms and replays the closure through the kernel; `Your solution is okay!` and exit
-status 0 mean all three checks passed.
+from the repository root, where Lake finds `comparator.json`; about five minutes, and fifteen
+with `--paranoid`, under which all six checkers accept the closure of the sixteen proofs (91 242
+declarations). A run builds `Challenge` and `Solution` in the sandbox, exports each, compares,
+audits the axioms and replays the closure through the kernel(s); `Your solution is okay!` and
+exit status 0 mean all three checks passed. Exit status 1 is a rejection (statement mismatch,
+forbidden axiom, kernel rejection, failed build) **or a failure inside the run**, `bwrap`
+included: one that cannot create its user namespaces or its mounts (the `/run/user` case below)
+also ends in 1, so read the message before reading 1 as a verdict. Exit status 2 means the run
+could not start: `bwrap` not found, no `lake-manifest.json`, or a bad config. `lake help
+comparator` has the rest.
+
+The sandbox covers `/run/user` with a `tmpfs` on top of a read-only `/`, so on a system without
+that directory (OpenRC without elogind, for instance) `bwrap` stops with `Can't create file
+/run/user: Read-only file system`. There, run
+
+```sh
+COMPARATOR_BWRAP=$PWD/comparator/bwrap-compat.sh lake comparator
+```
+
+`bwrap-compat.sh` passes everything to `bwrap` except the `--tmpfs` of a path that does not
+exist, which would hide nothing; on a system that has every such path it changes nothing.

@@ -4,12 +4,6 @@ public import FiniteFreeCurves.Curve.Defect
 public import FiniteFreeCurves.Curve.Split
 public import FiniteFreeCurves.Score.Transport
 public import ToMathlib.Algebra.BigOperators.Fin
-public import ToMathlib.Algebra.Order.BigOperators.Ring.Finset
-
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
 
 @[expose] public section
 

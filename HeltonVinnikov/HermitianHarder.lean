@@ -1,7 +1,6 @@
 module
 
 public import HeltonVinnikov.HermitianCodifferent
-public import Mathlib.Analysis.Real.Sqrt
 public import ToMathlib.LinearAlgebra.SesquilinearForm.Harder
 
 @[expose] public section
@@ -36,9 +35,8 @@ in `ToMathlib/LinearAlgebra/SesquilinearForm/Harder.lean`
   sign is `+1` and `I` has an orthonormal `ℂ[x]`-basis — the Hermitian analogue of Hanselka's
   basis `𝓑`, and the input of the Hermitian assembly.
 
-Nothing here is conditional. As in `HermitianCodifferent.lean`, instance search through the
-nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` is slow, so each declaration raises the
-heartbeat limits and `I` is a binder rather than a section variable.
+Nothing here is conditional. As in `HermitianCodifferent.lean`, `I` is a binder rather than a
+section variable.
 -/
 
 namespace HeltonVinnikov
@@ -49,9 +47,6 @@ open scoped nonZeroDivisors
 variable {f : ℝ[X][X]} [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
   [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The Hermitian trace form is additive in its first argument. -/
 theorem hermTraceForm_add_left
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
@@ -63,9 +58,6 @@ theorem hermTraceForm_add_left
       = (a : ComplexCurveField f) + (a' : ComplexCurveField f) from rfl,
     map_add, add_mul, map_add]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **The Hermitian trace form as a sesquilinear form.** Conjugate-linear in the first argument,
 `ℂ[x]`-linear in the second: `I →ₛₗ[conj] I →ₗ[ℂ[x]] ℂ[x]`. -/
 noncomputable def hermForm
@@ -76,35 +68,23 @@ noncomputable def hermForm
   map_add' a a' := LinearMap.ext fun b ↦ hermTraceForm_add_left h a a' b
   map_smul' c a := LinearMap.ext fun b ↦ hermTraceForm_smul_left h c a b
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 theorem hermForm_apply
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
     (h : conjIdeal f I * I = complexCodifferent f) (a b : complexLattice I) :
     hermForm h a b = hermTraceForm h a b := rfl
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The form is Hermitian, in Mathlib's sense `σ (B x y) = B y x`. -/
 theorem isSymm_hermForm
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
     (h : conjIdeal f I * I = complexCodifferent f) : (hermForm h).IsSymm :=
   ⟨fun a b ↦ complexConj_hermTraceForm h a b⟩
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The form is unimodular on `I` (Hermitian Bender's lemma, `bijective_hermTraceFormToDual`). -/
 theorem bijective_hermForm
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
     (h : conjIdeal f I * I = complexCodifferent f) : Function.Bijective (hermForm h) :=
   bijective_hermTraceFormToDual h
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **Hermitian Harder–Djoković for the Hermitian trace form.** For `I* I = Δ(B[i]|ℂ[x])`, the
 free `ℂ[x]`-module `I` has a basis of size `deg_t f`, orthogonal for `h(a, b) = Tr(a* b)`, with
 nonzero real constants on the diagonal. -/
@@ -133,9 +113,6 @@ theorem exists_basis_hermTraceForm_eq_ite_C
       exact ((hz (e.symm j)).2).symm
     · exact LinearMap.isOrthoᵢ_def.1 hb _ _ fun h' ↦ hij (e.symm.injective h')
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- Rescaling an orthogonal basis by nonzero real constants multiplies the diagonal by their
 squares — `conj (C r) * C r = C (r²)` for real `r`. Since `r²` runs over all of `ℝ_{>0}`, this
 is what lets the Hermitian normal form be normalized to `±1`. -/
@@ -163,9 +140,6 @@ theorem exists_basis_hermTraceForm_eq_ite_C_mul
     ring
   · rw [mul_zero, mul_zero]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **The pseudo-Euclidean normal form.** `I` has a `ℂ[x]`-basis for which the Hermitian trace
 form is `⟨±1, …, ±1⟩`. -/
 theorem exists_basis_hermTraceForm_eq_ite_sign
@@ -190,9 +164,6 @@ theorem exists_basis_hermTraceForm_eq_ite_sign
     · exact Or.inr (ite_eq_right hdi)
   · rw [hb' i j, hval i]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **Hanselka's basis `𝓑`, Hermitian form.** If the Hermitian trace form is nonnegative at one
 real point, `I` has an orthonormal `ℂ[x]`-basis for it: the constants of
 `exists_basis_hermTraceForm_eq_ite_C` are then positive and can be divided out. -/

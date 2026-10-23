@@ -7,16 +7,19 @@ paths:
 ---
 # The `ToMathlib/` census
 
-**164 modules, 949 lemmas, 148 definitions** (recounted 2026-09-28). The book states the same
-figures in chapter 2 (`papers/chapter-2/section-4/`); its Appendix C lists the modules
-(generated). **Recompute, never add to the previous figure** (hand additions have drifted
-twice):
+**164 modules, 949 lemmas, 148 definitions** (recounted 2026-10-23); **34 of them imported
+directly by `FiniteFreeCurves/`**. The book states the same figures in chapter 2
+(`papers/chapter-2/section-4/`); its Appendix C lists the modules (generated). **Recompute,
+never add to the previous figure** (hand additions have drifted twice, and an import cleanup
+changes the last one):
 
 ```bash
 find ToMathlib -name '*.lean' | wc -l                            # modules
 grep -rhE '^(theorem|lemma) ' ToMathlib | wc -l                  # lemmas
 grep -rhE '^(def|noncomputable def) ' ToMathlib | wc -l          # definitions
 grep -rnE '^(structure|class|abbrev|noncomputable abbrev) ' ToMathlib   # read the hits
+grep -rhoE '^(public )?import ToMathlib\.\S+' FiniteFreeCurves/ | awk '{print $NF}' \
+  | sort -u | wc -l                                              # imported by the main library
 ```
 
 Not among the definitions: the structures `IsDominant`, `FunctionField.Place`, the class

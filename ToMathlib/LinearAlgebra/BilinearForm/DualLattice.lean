@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.LinearAlgebra.BilinearForm.DualLattice
-public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import ToMathlib.RingTheory.Localization.Module
 
 @[expose] public section
@@ -56,7 +55,7 @@ theorem dualSubmoduleToDual_surjective (hB : B.Nondegenerate) (N : Submodule R M
     rw [hx' y, hψ ⟨y, hy⟩]
     exact Submodule.mem_one.2 ⟨_, rfl⟩
   refine ⟨⟨x, hxN⟩, LinearMap.ext fun n ↦ FaithfulSMul.algebraMap_injective R S ?_⟩
-  rw [dualSubmoduleToDual_apply_apply, dualSubmoduleParing_spec, hx', hψ]
+  rw [dualSubmoduleToDual_apply_apply, dualSubmodulePairing_spec, hx', hψ]
 
 /-- For a nondegenerate form and a lattice `N`, the pairing identifies `B.dualSubmodule N` with
 the `R`-dual of `N`. -/

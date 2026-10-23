@@ -36,8 +36,9 @@ text.
     (\cref{sec:lean-layout}).
   \item The package builds with no \lean{sorry} and every theorem depends only on
     \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}; Comparator re-checks the
-    sixteen headline theorems in an independent kernel; \file{formalization.yaml} records the
-    status and the statement map, and its checker verifies them against the code. What is not
+    sixteen headline theorems in a separate process, and in four independent kernels as well;
+    \file{formalization.yaml} records the status and the statement map, and its checker verifies
+    them against the code. What is not
     certified is that the definitions mean what the paper means: that is what the rest of this
     book establishes (\cref{sec:lean-trust}).
 \end{itemize}

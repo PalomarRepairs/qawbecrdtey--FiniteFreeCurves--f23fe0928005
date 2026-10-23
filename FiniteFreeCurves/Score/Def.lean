@@ -4,10 +4,6 @@ public import FiniteFreeCurves.Polynomial.RootVector
 public import FiniteFreeCurves.Polynomial.Statistics
 public import ToMathlib.Algebra.BigOperators.Group.Finset.Basic
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-
 @[expose] public section
 
 /-!

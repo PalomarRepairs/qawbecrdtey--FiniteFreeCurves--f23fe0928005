@@ -54,6 +54,10 @@ namespace HeltonVinnikov
 open Polynomial Module FractionalIdeal
 open scoped Matrix nonZeroDivisors LaurentSeries PowerSeries
 
+-- `NormedAlgebra.toAlgebra` is tried on every `Algebra _ B[i]` goal and fails only after seconds
+-- spent looking for a norm on `B[i]`
+attribute [-instance] NormedAlgebra.toAlgebra
+
 variable {f : ℝ[X][X]} [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
 
 section Complexified
@@ -62,9 +66,6 @@ variable [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]
 
 section Positivity
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The Hermitian trace form takes **real** values on the diagonal: `Tr(x̄ x)` is fixed by the
 conjugation of `ℂ[x]`, because the form is Hermitian, and a fixed polynomial is real. -/
 theorem exists_algebraMap_eq_hermTraceForm_self
@@ -75,9 +76,6 @@ theorem exists_algebraMap_eq_hermTraceForm_self
     (by rw [← Polynomial.complexConj_apply]; exact complexConj_hermTraceForm h x x)
   exact ⟨q, by rw [Polynomial.algebraMap_real_complex, hq]⟩
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **The Hermitian trace form is a sum of two real trace forms.** For `x = u + i v` with `u` and
 `v` in `L`, `Tr_{L(i)|ℂ(x)}(x̄ x) = Tr_{L|ℝ(x)}(u²) + Tr_{L|ℝ(x)}(v²)`.
 
@@ -108,9 +106,6 @@ theorem exists_algebraMap_eq_trace_add_trace
     nsmul_eq_mul, nsmul_eq_mul] at hkey
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 two_ne_zero) hkey
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **Hanselka's positivity, Hermitian form**: for `I* I = Δ(B[i]|ℂ[x])`, the Hermitian trace
 form on `I` is positive semidefinite at the real point `0`, which is the hypothesis of
 `exists_basis_hermTraceForm_eq_ite_one`. Its values are real polynomials, each a sum of two real
@@ -144,15 +139,11 @@ noncomputable abbrev complexRoot : ComplexCurveField f :=
   algebraMap (CurveField f) (ComplexCurveField f)
     (AdjoinRoot.root (f.map (algebraMap ℝ[X] (RatFunc ℝ))))
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 theorem aeval_complexRoot : Polynomial.aeval (complexRoot f) f = 0 := by
   rw [show complexRoot f = IsScalarTower.toAlgHom ℝ[X] (CurveField f) (ComplexCurveField f)
       (AdjoinRoot.root (f.map (algebraMap ℝ[X] (RatFunc ℝ)))) from rfl,
     Polynomial.aeval_algHom_apply, Polynomial.aeval_def, eval₂_algebraMap_root, map_zero]
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- **`t̄` generates `L(i)` over `ℂ(x)`.** `L` is generated over `ℝ(x)` by `t̄`
 (`AdjoinRoot.adjoinRoot_eq_top`), so the `ℂ(x)`-algebra it generates contains `L`; it contains
 `i`, because `i` lies in `ℂ(x)`; and `L(i) = L ⊕ L i`. -/
@@ -183,8 +174,6 @@ theorem adjoin_complexRoot_eq_top : Algebra.adjoin (RatFunc ℂ) {complexRoot f}
 
 variable {f}
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- The minimal polynomial of `t̄` over `ℂ(x)` is `f` itself: it divides `f`, and it has degree
 `[L(i) : ℂ(x)] = deg_t f` because `t̄` generates `L(i)` over `ℂ(x)`. -/
 theorem minpoly_complexRoot (hf : f.Monic) :
@@ -198,8 +187,6 @@ theorem minpoly_complexRoot (hf : f.Monic) :
     (minpoly.dvd (RatFunc ℂ) (complexRoot f)
       (by rw [Polynomial.aeval_map_algebraMap (A := RatFunc ℂ), aeval_complexRoot])) hdeg.le).symm
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- Multiplication by `t̄` has characteristic polynomial `f` in every `ℂ(x)`-basis of `L(i)`,
 because `t̄` generates and the characteristic polynomial does not depend on the basis. -/
 theorem charpoly_leftMulMatrix_complexRoot (hf : f.Monic) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -214,8 +201,7 @@ theorem charpoly_leftMulMatrix_complexRoot (hf : f.Monic) {ι : Type*} [Fintype 
   exact hpb
 
 set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
+-- a long proof over `B[i] ⊆ L(i)`: elaboration, not instance search, needs the heartbeats
 /-- **The last step of Hanselka's proof, Hermitian form**: in a `ℂ[x]`-basis of `I` orthonormal
 for the Hermitian trace form, the matrix of multiplication by `t̄` is Hermitian with
 characteristic polynomial `f`.
@@ -277,9 +263,6 @@ end Matrix
 
 end Complexified
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **Hanselka's theorem for an irreducible `f`, Hermitian form**: the steps of the Hermitian
 chain, assembled. -/
 theorem hanselka_hermitian_irreducible (hf : f.Monic) (hr : RealRootedFamily f) :

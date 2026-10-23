@@ -3,10 +3,6 @@ module
 public import FiniteFreeCurves.Curve.Stam
 public import FiniteFreeCurves.Equality.WeightedScore
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-
 @[expose] public section
 
 /-!

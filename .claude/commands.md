@@ -5,13 +5,14 @@ lake build                                   # build every default target
 lake build FiniteFreeCurves.Convolution.Def  # build one module
 lake env lean FiniteFreeCurves/Foo.lean      # typecheck one file (no lakefile leanOptions!)
 lake exe cache get                           # fetch Mathlib .oleans (only after a fresh clone)
-./comparator/run.sh                          # Comparator on config.json (slow; run in background)
+COMPARATOR_BWRAP=$PWD/comparator/bwrap-compat.sh lake comparator  # Comparator (5 min; background)
+COMPARATOR_BWRAP=$PWD/comparator/bwrap-compat.sh lake check  # all of it: kernel, axioms (20 min)
 python3 tools/check-formalization-yaml.py [--lean]
 ```
 
 **Never run `lake build Mathlib` or `lake update`.** Mathlib is prebuilt in `.lake/packages/mathlib`
-and the pin (`v4.34.1`, `lean-toolchain` + `lakefile.toml`) moves only on the user's decision. It
-has moved twice (v4.33.1 → v4.34.0 → v4.34.1); the procedure is in
+and the pin (`v4.35.0`, `lean-toolchain` + `lakefile.toml`) moves only on the user's decision. It
+has moved three times (v4.33.1 → v4.34.0 → v4.34.1 → v4.35.0); the procedure is in
 `.claude/mathlib-pitfalls/06-pin-moves.md` — note `lake update mathlib`, never a bare
 `lake update`, which would also move `loogle`.
 
@@ -26,9 +27,8 @@ generated. Build products are git-ignored.
 
 ## Searching Mathlib
 
-`import Mathlib` in a scratch file (about twenty seconds) and `lake exe loogle` both work at the
-v4.34.1 pin. For a single name, `grep -rn` over `.lake/packages/mathlib/Mathlib`, or `#check @Name`,
-is faster.
+`import Mathlib` in a scratch file (seconds) and `lake exe loogle` both work at the v4.35.0 pin.
+For a single name, `grep -rn` over `.lake/packages/mathlib/Mathlib`, or `#check @Name`, is faster.
 
 ```bash
 lake exe loogle 'Polynomial.roots'                         # by constant

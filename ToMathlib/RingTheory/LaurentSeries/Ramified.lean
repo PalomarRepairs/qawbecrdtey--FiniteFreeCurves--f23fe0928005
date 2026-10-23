@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import ToMathlib.RingTheory.LaurentSeries
 

@@ -40,10 +40,9 @@ Harder–Djoković theorem, exactly as `bijective_scaledTraceForm` is the input 
 
 Nothing here is conditional: `#print axioms` gives `[propext, Classical.choice, Quot.sound]`.
 
-Instance search through the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` costs several
-seconds per query, so every declaration here raises the heartbeat limits, and the fractional
-ideal `I` is a binder of each statement rather than a section variable — as a section variable
-its type is re-elaborated often enough to dominate the build.
+The fractional ideal `I` is a binder of each statement rather than a section variable: as a
+section variable its type, over the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L`, is
+re-elaborated often enough to dominate the build.
 -/
 
 namespace HeltonVinnikov
@@ -130,32 +129,20 @@ section HermitianForm
 
 variable {f}
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- A fractional ideal of `B[i]`, seen as a `ℂ[x]`-lattice in `L(i)`. -/
 noncomputable abbrev complexLattice
     (I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)) :
     Submodule ℂ[X] (ComplexCurveField f) :=
   (I : Submodule (ComplexNormalization f) (ComplexCurveField f)).restrictScalars ℂ[X]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 instance (I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)) :
     Module.Finite ℂ[X] (complexLattice I) :=
   FractionalIdeal.module_finite ℂ[X] I
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 instance (I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)) :
     Module.Free ℂ[X] (complexLattice I) :=
   FractionalIdeal.module_free ℂ[X] I
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 theorem ne_zero_of_conj_mul_eq
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
     (h : conjIdeal f I * I = complexCodifferent f) : I ≠ 0 := by
@@ -163,8 +150,7 @@ theorem ne_zero_of_conj_mul_eq
   exact complexCodifferent_ne_zero f (by rw [← h, mul_zero])
 
 set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
+-- unifying `dual` of a fractional ideal of `B[i]` with `conjIdeal` is slow (not instance search)
 /-- **`I` is its own Hermitian dual**: the trace dual of `I` is `I*`. -/
 theorem dual_eq_conjIdeal
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
@@ -174,8 +160,7 @@ theorem dual_eq_conjIdeal
     (h.trans (complexCodifferent_eq_dual f))
 
 set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
+-- unifying `dual` of a fractional ideal of `B[i]` with `conjIdeal` is slow (not instance search)
 /-- The trace dual of the `ℂ[x]`-lattice `I` consists of the conjugates of the elements
 of `I`. -/
 theorem mem_dualSubmodule_iff
@@ -187,9 +172,6 @@ theorem mem_dualSubmodule_iff
   rw [← dual_eq_conjIdeal h, mem_dual (ne_zero_of_conj_mul_eq h)]
   exact ⟨fun H y hy ↦ Submodule.mem_one.1 (H y hy), fun H y hy ↦ Submodule.mem_one.2 (H y hy)⟩
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 theorem conjField_mem_dualSubmodule
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
     (h : conjIdeal f I * I = complexCodifferent f)
@@ -199,9 +181,6 @@ theorem conjField_mem_dualSubmodule
   (mem_dualSubmodule_iff h).2 (mem_ringEquivOfRingEquiv _ _ |>.2
     ⟨a, a.2, isFractionRing_ringEquivOfRingEquiv_conj f a⟩)
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- Conjugation carries `I` bijectively onto its trace dual. -/
 noncomputable def conjToDualSubmodule
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
@@ -209,9 +188,6 @@ noncomputable def conjToDualSubmodule
     ((Algebra.traceForm (RatFunc ℂ) (ComplexCurveField f)).dualSubmodule (complexLattice I)) :=
   ⟨conjField f (a : ComplexCurveField f), conjField_mem_dualSubmodule h a⟩
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 theorem bijective_conjToDualSubmodule
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
     (h : conjIdeal f I * I = complexCodifferent f) :
@@ -232,9 +208,6 @@ noncomputable def hermTraceFormToDual
   (Algebra.traceForm (RatFunc ℂ) (ComplexCurveField f)).dualSubmoduleToDual (complexLattice I)
     (conjToDualSubmodule h a)
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The Hermitian trace form `(a, b) ↦ Tr_{L(i)|ℂ(x)}(a* b)` on `I`, with values in `ℂ[x]`.
 It is additive in each argument, `ℂ[x]`-linear in the second (`map_smul` on the dual) and
 conjugate-linear in the first (`hermTraceForm_smul_left`). -/
@@ -243,9 +216,6 @@ noncomputable abbrev hermTraceForm
     (h : conjIdeal f I * I = complexCodifferent f)
     (a b : complexLattice I) : ℂ[X] := hermTraceFormToDual h a b
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The defining equation: read in `ℂ(x)`, the Hermitian trace form is `Tr(a* b)`. -/
 theorem algebraMap_hermTraceForm
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
@@ -255,11 +225,8 @@ theorem algebraMap_hermTraceForm
       = Algebra.trace (RatFunc ℂ) (ComplexCurveField f)
         (conjField f (a : ComplexCurveField f) * b) := by
   rw [← Algebra.traceForm_apply]
-  exact LinearMap.BilinForm.dualSubmoduleParing_spec _ _ _
+  exact LinearMap.BilinForm.dualSubmodulePairing_spec _ _ _
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **The form is Hermitian**: conjugating it swaps its arguments. -/
 theorem complexConj_hermTraceForm
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
@@ -270,9 +237,6 @@ theorem complexConj_hermTraceForm
   rw [← RatFunc.complexConj_algebraMap, algebraMap_hermTraceForm, algebraMap_hermTraceForm,
     complexConj_trace, map_mul, conjField_involutive f, mul_comm]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The form is conjugate-linear in its first argument. -/
 theorem hermTraceForm_smul_left
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
@@ -290,9 +254,6 @@ theorem hermTraceForm_smul_left
       ← IsScalarTower.algebraMap_apply ℂ[X] (RatFunc ℂ) (ComplexCurveField f), mul_assoc]
   rw [map_mul, algebraMap_hermTraceForm, algebraMap_hermTraceForm, hconj, map_smul, smul_eq_mul]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- Multiplication by a point of `B[i]` fixed by the conjugation — that is, by an element of
 `B` — is self-adjoint for the Hermitian trace form. -/
 theorem hermTraceForm_smul_conj_eq
@@ -320,9 +281,6 @@ theorem hermTraceForm_smul_conj_eq
     ring
   rw [algebraMap_hermTraceForm, algebraMap_hermTraceForm, hkey]
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- The form is `ℂ[x]`-linear in its second argument. -/
 theorem hermTraceForm_smul_right
     {I : FractionalIdeal (ComplexNormalization f)⁰ (ComplexCurveField f)}
@@ -330,9 +288,6 @@ theorem hermTraceForm_smul_right
     hermTraceForm h a (c • b) = c * hermTraceForm h a b :=
   map_smul (hermTraceFormToDual h a) c b
 
-set_option maxHeartbeats 2000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
-set_option synthInstance.maxHeartbeats 1000000 in
 /-- **Hermitian Bender's lemma.** If `I* I = Δ(B[i]|ℂ[x])` then the Hermitian trace form is
 unimodular on `I`: it identifies `I` with its `ℂ[x]`-dual. -/
 theorem bijective_hermTraceFormToDual

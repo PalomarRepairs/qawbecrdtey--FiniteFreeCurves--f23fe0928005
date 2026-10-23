@@ -98,7 +98,7 @@ theorem exists_ord_eq_neg {D : Divisor k F} {p : Place k F}
     rw [riemannRochDim_def] at h1 h2
     rw [heq] at h2
     lia
-  obtain ⟨v, hvD, hvsub⟩ := SetLike.exists_of_lt hlt
+  obtain ⟨v, hvD, hvsub⟩ := IsConcreteLE.exists_of_lt hlt
   obtain ⟨hv0, hord⟩ := (notMem_riemannRochSpace_sub_single_iff hvD).1 hvsub
   exact ⟨v, hvD, hv0, hord⟩
 

@@ -2,9 +2,6 @@ module
 
 public import FiniteFreeCurves.Tangent.Convolution
 
-import Mathlib.Tactic.ComputeDegree
-import Mathlib.Tactic.FinCases
-
 @[expose] public section
 
 /-!

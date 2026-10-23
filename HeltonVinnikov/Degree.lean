@@ -6,8 +6,6 @@ public import ToMathlib.Analysis.Matrix.Spectrum
 public import ToMathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import ToMathlib.LinearAlgebra.Matrix.Trace
 
-import Mathlib.Tactic.LinearCombination
-
 @[expose] public section
 
 /-!

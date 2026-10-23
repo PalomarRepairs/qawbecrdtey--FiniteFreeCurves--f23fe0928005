@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.FieldTheory.PrimitiveElement
 public import ToMathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import ToMathlib.RingTheory.LaurentSeries.NewtonPuiseux
 public import ToMathlib.RingTheory.LaurentSeries.Ramified

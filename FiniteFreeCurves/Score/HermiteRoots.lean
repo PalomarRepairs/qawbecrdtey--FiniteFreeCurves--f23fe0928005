@@ -7,11 +7,6 @@ public import ToMathlib.Analysis.Calculus.LocalExtr.Rolle
 public import ToMathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

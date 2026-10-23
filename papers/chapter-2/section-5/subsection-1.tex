@@ -42,8 +42,14 @@ prints
 \end{center}
 and no theorem of the formalization depends on any axiom besides these three: the same answer
 is given for the Helton--Vinnikov theorem \decl{heltonVinnikov} and for the divisibility theorem
-\decl{FunctionField.isPicZeroDivisible} on which its proof rests. They are the three standard axioms of
-Mathlib:
+\decl{FunctionField.isPicZeroDivisible} on which its proof rests. The command
+\begin{center}
+  \lean{lake check}
+\end{center}
+checks this for the whole package at once: it builds the five libraries, exports them together
+with every declaration they use to a text format, replays the export through the Lean kernel in
+a separate process, and lists every axiom any declaration of the export depends on --- for this
+package exactly the three below. They are the three standard axioms of Mathlib:
 \begin{itemize}
   \item \lean{propext}, \emph{propositional extensionality}: two propositions that imply each
     other are equal, \lean{(a ↔ b) → a = b}.

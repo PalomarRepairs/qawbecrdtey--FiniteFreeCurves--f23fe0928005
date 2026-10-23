@@ -8,7 +8,8 @@ Source: `records/20260921_131407` (follow-ups H3–H6).
 - `inv_mul_cancel₀` on the concrete fractional ideals diverges: keep `I⁻¹` abstract
   (`FractionalIdeal.dual_eq_iff_mul_eq_dual_one`, ToMathlib).
 - The binder `(h : conjIdeal f I * I = complexCodifferent f)` diverges even under `lake build` when
-  `f` and its `Fact`s are binders; it elaborates with them as section variables and 4M heartbeats.
+  `f` and its `Fact`s are binders; it elaborates with them as section variables (default
+  heartbeats).
 - `rw` of a lemma about `conjField f x` misses `↑(conjField f) x`: prove by
   `Polynomial.induction_on'`, not `ringHom_ext'`/`hom_eval₂`.
 - `IsLocalization.ringEquiv_ext` does not exist; `traceForm_nondegenerate` is root-namespace.
@@ -44,18 +45,5 @@ Source: `records/20260921_131407` (follow-ups H3–H6).
   `ofRealHom_eq_coe`); `Algebra.algebraMap_self` (no `Algebra.id.map_eq_id`) with `map_id`
   specialises to `ℝ`; `Set.Infinite.mono` takes the inclusion first.
 
-**Mathlib has**: `FractionalIdeal.dual_eq_dual_mul_dual` (codifferent in a tower, avoiding the
-`FractionRing` separability instances of `differentIdeal_eq_differentIdeal_mul_differentIdeal`),
-`aeval_derivative_mem_differentIdeal` with `Ideal.eq_top_of_isUnit_mem`,
-`minpoly.isIntegrallyClosed_eq_field_fractions` with `Polynomial.map_injective`,
-`Complex.liftAux`/`algHom_ext`/`conjAe`, `RatFunc.mapRingHom`,
-`IsFractionRing.ringEquivOfRingEquiv`, `IsFractionRing.div_surjective`,
-`Complex.conj_eq_iff_real`/`_re`, `LinearIndependent.pair_iff`, `Basis.unitsSMul`,
-`Polynomial.isUnit_iff`, `C_injective`, `degree_map_eq_of_injective`, `PowerBasis.ofAdjoinEqTop`
-(`_gen`, `_dim`; `ofAdjoinEqTop'` over a general base) with `PowerBasis.finrank`,
-`Algebra.adjoin_adjoin_of_tower`, `Algebra.adjoin_induction`, `aeval_algHom_apply`,
-`Matrix.fromBlocks_map`/`_transpose`, `transpose_submatrix`, `submatrix_map`.
-
-**Mathlib lacks**: `Algebra R[X] S[X]` (it would clash with `Algebra.id` at `S = R`); any `Star` on
-`Polynomial`, so no `IsHermitian` over `ℂ[x]` (carry the conjugation as a `RingEquiv`);
-Harder/Djoković (`ToMathlib/LinearAlgebra/SesquilinearForm/`).
+**Mathlib has / lacks** for this area: `.claude/rules/mathlib-inventory/02-helton-vinnikov.md`
+(path-scoped; read it when no file it covers has been read).

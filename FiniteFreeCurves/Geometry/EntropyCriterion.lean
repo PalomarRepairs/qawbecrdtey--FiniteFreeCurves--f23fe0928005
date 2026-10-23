@@ -3,7 +3,6 @@ module
 public import FiniteFreeCurves.Geometry.Arrangement
 public import FiniteFreeCurves.Geometry.Discriminant
 public import FiniteFreeCurves.Tangent.Information
-public import FiniteFreeCurves.Curve.SingularDirection
 public import FiniteFreeCurves.Curve.Stam
 public import FiniteFreeCurves.Equality.Stam
 public import ToMathlib.Basic.Nontrivial.Basic

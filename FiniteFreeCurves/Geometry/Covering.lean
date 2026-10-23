@@ -1,7 +1,6 @@
 module
 
 public import FiniteFreeCurves.Curve.Form
-public import FiniteFreeCurves.Convolution.Atoms
 public import FiniteFreeCurves.Tangent.Branches
 public import ToMathlib.Algebra.Module.Torsion.Free
 public import ToMathlib.Combinatorics.Enumerative.Composition

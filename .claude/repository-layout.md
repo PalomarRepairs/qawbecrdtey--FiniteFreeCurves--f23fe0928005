@@ -7,6 +7,7 @@ Walsh/                                     Walsh's theorem: ⊞_n preserves real
 Fujie/                                     Fujie's atom theorem: multiplicities of repeated output roots
 HeltonVinnikov/                            Helton–Vinnikov (Lax conjecture in three variables)
 comparator/                                the Comparator check (`.claude/comparator.md`)
+comparator.json                            its config, at the root where `lake comparator` looks
 papers/                                    the book
 records/                                   session summaries
 tools/                                     the checker of `formalization.yaml` and its vendored schema

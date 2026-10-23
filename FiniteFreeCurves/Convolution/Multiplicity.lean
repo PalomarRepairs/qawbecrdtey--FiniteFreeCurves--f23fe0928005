@@ -1,7 +1,6 @@
 module
 
 public import FiniteFreeCurves.Convolution.Covariance
-public import Mathlib.Algebra.Polynomial.RingDivision
 
 @[expose] public section
 

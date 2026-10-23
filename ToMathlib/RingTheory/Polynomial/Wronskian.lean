@@ -40,7 +40,7 @@ namespace Polynomial
 
 /-- The Wronskian of a monic polynomial of degree `n` and a monic polynomial of degree `n + 1`
 is monic of degree `2n`: in `b a' - b' a` the two leading coefficients are `n + 1` and `n`. -/
-theorem IsMonicOfDegree.wronskian {R : Type*} [CommRing R] [Nontrivial R] [IsAddTorsionFree R]
+theorem IsMonicOfDegree.wronskian {R : Type*} [CommRing R] [Nontrivial R] [HasUniqueDiv R]
     {m : ℕ} {a b : R[X]} (ha : IsMonicOfDegree a (m + 1)) (hb : IsMonicOfDegree b m) :
     IsMonicOfDegree (Polynomial.wronskian b a) (2 * m) := by
   match m with

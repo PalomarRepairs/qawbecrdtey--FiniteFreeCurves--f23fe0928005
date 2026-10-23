@@ -20,6 +20,12 @@
 - A general lemma about *this project's* vocabulary stays in the main library: `RealRooted`/
   `SimpleRooted` in `Polynomial/RealRooted.lean`, root vectors in `Polynomial/RootVector.lean`,
   means and variances in `Polynomial/Statistics.lean` — also when a subproject needs it.
+- **Imports carry no dead weight.** `lake shake --keep-public --keep-implied --keep-prefix
+  --add-public` reports nothing, and `lake shake --keep-public` (a report) only a `ToMathlib/`
+  file's import of its own destination, imports its docstring names (merge costs, cited
+  dependencies) and the `Tactic.Ring` → `Tactic.Ring.RingNF` swap. Never plain `lake shake
+  --fix`: it demotes `public import`s and splits them finer, against the roots, the single
+  consumers and the mirrors.
 - **Search Mathlib before adding a lemma or definition**; if Mathlib has it, use it and do not
   restate (reviews have deleted several restatements).
 - **A rename or move of a `ToMathlib/` module** visits: `ToMathlib.lean`, every consumer's

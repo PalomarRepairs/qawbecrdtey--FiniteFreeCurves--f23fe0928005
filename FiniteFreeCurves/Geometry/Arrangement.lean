@@ -1,8 +1,6 @@
 module
 
 public import FiniteFreeCurves.Curve.Split
-public import FiniteFreeCurves.Convolution.Multiplicity
-public import ToMathlib.Data.Fintype.Card
 
 @[expose] public section
 

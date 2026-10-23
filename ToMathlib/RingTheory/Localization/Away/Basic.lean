@@ -44,7 +44,7 @@ omit [IsDomain S] in
 theorem algHom_ext {T : Type*} [CommRing T] [Algebra k T] {g g' : Localization.Away f →ₐ[k] T}
     (h : g.comp (IsScalarTower.toAlgHom k S (Localization.Away f)) =
       g'.comp (IsScalarTower.toAlgHom k S (Localization.Away f))) : g = g' := by
-  refine AlgHom.coe_ringHom_injective (IsLocalization.ringHom_ext (Submonoid.powers f) ?_)
+  refine AlgHom.toRingHom_injective (IsLocalization.ringHom_ext (Submonoid.powers f) ?_)
   ext s
   exact AlgHom.congr_fun h s
 

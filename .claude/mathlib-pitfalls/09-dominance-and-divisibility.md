@@ -58,25 +58,5 @@ Source: `records/20260922_013530`, follow-ups 20–22 and 25.
   target's `Semiring` coming from the source spelling; naming `S₀ S₁` does not help. Pass
   `let j : RF p ≃+* RF q := RingEquiv.refl _` (found with `pp.explicit` + `trace.Meta.synthInstance`).
 
-**Mathlib has**
-- Dimension: `exists_finite_inj_algHom_of_fg`, going down for integral over integrally closed
-  (instance, `IntegralClosure/GoingDown.lean`; `MvPolynomial` via
-  `UniqueFactorizationMonoid.instIsIntegrallyClosed`), `Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown`,
-  `Polynomial.height_eq_height_add_one`, `ringKrullDim_le_ringKrullDim_quotient_add_spanFinrank`
-  (ideal in the Jacobson radical), `height_le_ringKrullDim_quotient_add_spanFinrank`,
-  `IsLocalization.AtPrime.ringKrullDim_eq_height`, `Ideal.exists_ltSeries_length_eq_height`.
-- Algebra: `Algebra.FormallyUnramified` (one field; `of_restrictScalars`, `finite_of_free`),
-  `Algebra.EssFiniteType.comp`/`of_comp`, `Ideal.kerLiftAlg`, `IsLocalization.Away.liftAlgHom` (a
-  point not killing `f` extends to `S[1/f]`; `Localization.Away.algHomOfNeZero` needs a field),
-  `Module.projective_lifting_property`, `KaehlerDifferential.linearMapEquivDerivation`,
-  `Module.FinitePresentation.exists_free_localizedModule_powers`,
-  `Submodule.spanRank_sup_le_sum_spanRank`, `Module.Projective.exists_dual_eq_one`,
-  `JacobsonSpace.closure_inter_closedPoints_eq_closure`, `Finsupp.induction` (cases `zero`,
-  `single_add`), `Finsupp.domCongr`.
-- `Algebra.trdeg_eq_of_isLocalization` is this library's own (ToMathlib).
-
-**Mathlib lacks** (now in `ToMathlib/`): full height of maximal ideals of a f.g. domain; Krull's
-bound through a point; dominance from a vanishing cotangent space; the flow of a derivation;
-`k[ε] ⊗ M`; infinitely many places; freeness on a basic open; `dim S[1/f] = dim S`; first-order
-points as derivations; a derivation lowers ideal powers; `span {π} ⊔ P² = P`; ultrametric
-equality; residue field of a place over `k = k̄`; `⊥` of `k = k̄` is algebraically closed.
+**Mathlib has / lacks** for this area: `.claude/rules/mathlib-inventory/03-function-fields.md`
+(path-scoped; read it when no file it covers has been read).

@@ -5,7 +5,6 @@ public import ToMathlib.Algebra.Polynomial.Derivative
 public import ToMathlib.Algebra.Polynomial.RingDivision
 
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

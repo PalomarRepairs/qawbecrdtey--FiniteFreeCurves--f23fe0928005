@@ -15,7 +15,7 @@ non-code deliverables that are part of the project, not afterthoughts:
 - `records/` — a log of the formalization process itself. This is also an experiment in
   autoformalization, so each Claude Code session gets its own summary.
 
-Toolchain: `leanprover/lean4:v4.34.1`, Mathlib `v4.34.1` (pinned in `lakefile.toml`; do not bump
+Toolchain: `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0` (pinned in `lakefile.toml`; do not bump
 without asking), plus `loogle` as a dependency for searching Mathlib.
 
 ## Git
@@ -32,7 +32,7 @@ the paper-to-Lean statement map (`.claude/formalization-yaml.md` has the details
 govern it:
 
 1. **A change that renames, moves, adds or removes a declaration named in `formalization.yaml`,
-   or that changes `comparator/config.json`, the `sorry` count, the axioms, the book's statement
+   or that changes `comparator.json`, the `sorry` count, the axioms, the book's statement
    map (Appendix A, generated from `alignment`), the license or the tools used, updates
    `formalization.yaml` in the same change.**
 2. **`python3 tools/check-formalization-yaml.py` must pass, and so must its `--lean` mode after
@@ -60,7 +60,8 @@ context window): 150k for both on a 1M-context model, 120k and 40k on a 200k one
 Write instruction files tersely: the current fact and the rule, not the story of how it was
 found (that is what `records/` is for). A new pitfall goes in the file of its area — `00` if it is
 a general Lean trap — without repeating one already recorded; a new area gets the next number and
-its own `@` line.
+its own `@` line. A Mathlib name found present or missing goes in the area's inventory
+(`.claude/rules/mathlib-inventory/`), not in the pitfalls.
 
 **Path-scoped rules** (`.claude/rules/`, each with a `paths:` header) are not imported and do not
 count against the budget: Claude Code loads one, once per session, when the session reads a file
@@ -73,6 +74,7 @@ been read. Keep the text in them: an `@` import inside a path-scoped rule loads 
 | `.claude/rules/chapter-status.md` | what is proved where, chapter by chapter; routes taken and deliberately not taken; review findings declined on the record | `FiniteFreeCurves/`, `Walsh/`, `Fujie/`, `papers/` |
 | `.claude/rules/tomathlib-census.md` | `ToMathlib/`'s counts, how to recompute them, what each directory holds | `ToMathlib/`, book chapters 2 and C |
 | `.claude/rules/book-guards.md` | the silent failure modes of the book build and the `make` guards | `papers/` |
+| `.claude/rules/mathlib-inventory/01`–`03` | what this pin of Mathlib has and lacks, by the areas of the pitfalls: `01` the paper, Walsh, Fujie (pitfalls `01`, `03`); `02` the Helton–Vinnikov chains (`02`, `04`); `03` function fields to divisibility (`05`, `07`–`09`) — read the relevant one before adding a lemma | `01`: `FiniteFreeCurves/`, `Walsh/`, `Fujie/`, `ToMathlib/`; `02`, `03`: `HeltonVinnikov/`, `ToMathlib/` |
 | `.claude/rules/helton-vinnikov/01`–`02` | the Helton–Vinnikov subproject: the real chain to Hanselka's Theorem 4.1, and the Hermitian chain | `HeltonVinnikov/`, book chapters 18–21, the chain's `ToMathlib/` modules |
 | `.claude/rules/helton-vinnikov/03`–`07` | the programme that proved Theorem 4.1 (M2–M6, G0–G7): plan and places, Riemann–Roch, dimension and the curve, the incidence, the divisibility and M6's audit — read them before discussing, reopening or upstreaming any of it | the `ToMathlib/` modules it built, `HeltonVinnikov/Hanselka.lean`; `03` and `07` also book chapters 22–24 |
 
@@ -83,7 +85,7 @@ A module renamed or added in a rule's territory changes that rule's `paths:` hea
 |---|---|
 | `.claude/commands.md` | building, typechecking one file, searching Mathlib, reading the paper's PDF |
 | `.claude/lean-conventions.md` | the `lakefile.toml` linter settings, and `lia` (never `omega`) |
-| `.claude/mathlib-pitfalls/` | `00` recurring Lean traps; then by area: `01` polynomials, calculus, matrices; `02` trace and bilinear forms, power and Laurent series, Dedekind domains (the real Helton–Vinnikov chain); `03` analysis, finsets, combinatorics (the paper's §§3–8, App. A–B); `04` the Hermitian chain; `05` function fields; `06` moving the pin; `07` dimension, graded rings, `Proj`; `08` tensor products, fibre powers, the incidence; `09` dual numbers, derivations, dominance, change of constants |
+| `.claude/mathlib-pitfalls/` | `00` recurring Lean traps; then by area: `01` polynomials, calculus, matrices; `02` trace and bilinear forms, power and Laurent series, Dedekind domains (the real Helton–Vinnikov chain); `03` analysis, finsets, combinatorics (the paper's §§3–8, App. A–B); `04` the Hermitian chain; `05` function fields; `06` moving the pin; `07` dimension, graded rings, `Proj`; `08` tensor products, fibre powers, the incidence; `09` dual numbers, derivations, dominance, change of constants (traps only; each area's Mathlib inventory is path-scoped, above) |
 | `.claude/repository-layout.md` | the five libraries, and the rules for the three subprojects |
 | `.claude/library-rules.md` | structural rules for the main library and `ToMathlib/` |
 | `.claude/mathematics.md` | the paper's mathematics, the results table, the "use Mathlib's definition" rule |

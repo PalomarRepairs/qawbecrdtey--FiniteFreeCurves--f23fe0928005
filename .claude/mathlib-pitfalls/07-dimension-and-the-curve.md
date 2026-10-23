@@ -48,43 +48,5 @@ Source: `records/20260922_013530`, follow-ups 12–16.
   `IsOpenImmersion (f ⊗ₘ g).left` after `rw [Over.tensorHom_left]`.
 - `∏` of ideals of `DualNumber k ⊗[k] O`: `set_option synthInstance.maxHeartbeats 200000 in`.
 
-**Mathlib has**
-- Dimension: `Algebra.HasGoingUp` (`RingTheory/Ideal/HasGoingUp.lean`, `of_isIntegral`,
-  `Ideal.exists_ltSeries_of_hasGoingUp`), `HasGoingDown` (`of_flat`,
-  `exists_ltSeries_of_hasGoingDown`), `Ideal.IsIntegral.under_lt_under`,
-  `Algebra.IsIntegral.comap_surjective`/`RingHom.…` (lying over, in
-  `Spectrum/Prime/Topology.lean`), `Order.krullDim_le_of_strictMono`,
-  `krullDim_le_of_strictComono_and_surj` (integral extensions are *not* strictly comono),
-  `Order.finiteDimensionalOrder_iff_krullDim_ne_bot_and_top`,
-  `MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite` (`Nat.card`),
-  `Polynomial.ringKrullDim_of_isNoetherianRing`, `ringKrullDim_quotient_succ_le_of_nonZeroDivisor`,
-  `Ideal.Quotient.factor` (no `factor_surjective`), `Cardinal.toENat_lift`/`toENat_eq_top`,
-  `isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic`, `AlgebraicIndependent.map'`.
-- Krull's height theorem (`Ideal/KrullsHeightTheorem.lean`); Chevalley
-  (`PrimeSpectrum.isConstructible_comap_image`, `isConstructible_range_comap`,
-  `isClosed_of_stableUnderSpecialization_of_isConstructible`), open maps
-  (`isOpenMap_comap_of_hasGoingDown_of_finitePresentation`,
-  `isOpenMap_comap_algebraMap_tensorProduct_of_field`).
-- Linear algebra: `Submodule.exists_forall_notMem_of_forall_ne_top` (finitely many proper
-  subspaces over an infinite field do not cover: the base-point-free pencil),
-  `iUnion_ssubset_of_forall_ne_top_of_card_lt`, `eq_of_le_of_finrank_le`,
-  `DirectSum.isInternal_biSup_submodule_of_iSupIndep`, `IsInternal.chooseDecomposition`,
-  `exteriorPower.ιMultiDual_apply_ιMulti` (Plücker minors).
-- Geometry: `IsProper (Proj.toSpecZero 𝒜)` for `Algebra.FiniteType (𝒜 0) A`, `Proj.map`,
-  `Proj.fromOfGlobalSections`, `Proj.basicOpenIsoSpec`/`awayι`/`affineOpenCover` (any positive
-  degree), `HomogeneousLocalization.Away.finiteType` (lemma), `HomogeneousIdeal.irrelevant_le`,
-  `mem_irrelevant_of_mem`, `pointEquivClosedPoint` (`AlgClosed/Basic.lean`),
-  `Ideal.image_subset_nonunits_valuationSubring` (`Valuation/LocalSubring.lean`: a closed point is
-  a place), `LocalSubring.exists_le_valuationSubring`, `Surjective.of_universallyClosed_of_isDominant`,
-  `UniversallyClosed.of_comp_of_isSeparated`, `IsProper.eq_valuativeCriterion`,
-  `GeometricallyIntegral`, `Module.Grassmannian` (a functor, quotient convention; no scheme).
-- Algebra: `Algebra.FormallySmooth` (`of_perfectField`, `iff_injective_lTensor_residueField`),
-  `KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange` (conormal sequence), Artin–Tate
-  `fg_of_fg_of_fg` (`Adjoin/Tower.lean`), `Algebra.IsInvariant.exists_smul_of_under_eq`,
-  `IsGeometricallyReduced`.
-
-**Mathlib lacks** (the first three now in `ToMathlib/RingTheory/KrullDimension/`)
-- `ringKrullDim = trdeg`, dimension of a dominant map, catenarity; fibre dimension;
-  `IsScalarTower S (𝒜 0) R` (now `Algebra/DirectSum/Internal.lean`); gradedness of a homogeneous
-  subring, `GradedRing` on `Polynomial`, `ℙⁿ` as a scheme, `IsIntegral (Proj 𝒜)`, dimension of a
-  scheme, Cartier divisors, smoothness of a Dedekind domain over a perfect field.
+**Mathlib has / lacks** for this area: `.claude/rules/mathlib-inventory/03-function-fields.md`
+(path-scoped; read it when no file it covers has been read).

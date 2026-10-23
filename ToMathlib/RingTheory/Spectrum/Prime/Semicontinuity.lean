@@ -79,7 +79,7 @@ theorem upperSemicontinuous_finrank_residueField_tensorProduct :
       not_nontrivial_iff_subsingleton]
     refine ⟨fun x y ↦ ?_⟩
     have hsurj : Function.Surjective (N.mkQ.baseChange κ) := by
-      rw [LinearMap.baseChange_eq_ltensor]
+      rw [LinearMap.baseChange_eq_lTensor]
       exact LinearMap.lTensor_surjective κ N.mkQ_surjective
     have hker : LinearMap.ker (N.mkQ.baseChange κ) = ⊤ := by
       rw [eq_top_iff, ← hspan, Submodule.span_le]
@@ -104,7 +104,7 @@ theorem upperSemicontinuous_finrank_residueField_tensorProduct :
   -- `κ(q) ⊗ N → κ(q) ⊗ M` is onto, and its image is spanned by the `1 ⊗ a i`
   have hex : Function.Exact (N.subtype.baseChange κq) (N.mkQ.baseChange κq) := by
     have := lTensor_exact κq (LinearMap.exact_subtype_mkQ N) N.mkQ_surjective
-    rwa [← LinearMap.baseChange_eq_ltensor, ← LinearMap.baseChange_eq_ltensor] at this
+    rwa [← LinearMap.baseChange_eq_lTensor, ← LinearMap.baseChange_eq_lTensor] at this
   let ψ : M →ₗ[R] κq ⊗[R] M := TensorProduct.mk R κq M 1
   have hN : N ≤ Submodule.comap ψ
       ((Submodule.span κq (Set.range fun i ↦ (1 : κq) ⊗ₜ[R] a i)).restrictScalars R) := by
@@ -160,9 +160,9 @@ theorem isClosed_setOf_not_injective_baseChange_residueField [Module.Finite R P]
     -- `κ ⊗ P → κ ⊗ Q → κ ⊗ coker f → 0` is exact
     have hex : Function.Exact (f.baseChange κ) g := by
       have := lTensor_exact κ (LinearMap.exact_map_mkQ_range f) (Submodule.mkQ_surjective _)
-      rwa [← LinearMap.baseChange_eq_ltensor, ← LinearMap.baseChange_eq_ltensor] at this
+      rwa [← LinearMap.baseChange_eq_lTensor, ← LinearMap.baseChange_eq_lTensor] at this
     have hg : Function.Surjective g := by
-      rw [LinearMap.baseChange_eq_ltensor]
+      rw [LinearMap.baseChange_eq_lTensor]
       exact LinearMap.lTensor_surjective κ (Submodule.mkQ_surjective _)
     have h1 := LinearMap.finrank_range_add_finrank_ker (f.baseChange κ)
     have h2 := LinearMap.finrank_range_add_finrank_ker g

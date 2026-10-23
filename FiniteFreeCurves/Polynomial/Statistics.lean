@@ -4,11 +4,8 @@ public import Mathlib.Algebra.BigOperators.Balance
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Analysis.Normed.Group.Real
-public import Mathlib.Basic.Real.Basic
 public import ToMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import ToMathlib.Analysis.Real.Sqrt
-
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 

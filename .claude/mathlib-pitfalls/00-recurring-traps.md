@@ -35,9 +35,11 @@ to their mathematics; the sessions that found each trap are in `records/`.
   `lake build <Module>`; check heavy statements in a temporary module inside the library.
   `unusedDecidableInType`/`unusedFintypeInType` fire only under `lake build`. A file whose
   `ToMathlib` dependency was never built fails with "object file … does not exist".
-- Module system: a Mathlib `def` that is not `@[expose]`d cannot be unfolded (`unfold`, `change`,
-  `rfl` fail; a plain scratch file is not a faithful test) — use its exported equation lemma. A
-  `private` lemma cannot appear in a public `def` body ("would need to be public").
+- Module system: a Mathlib file's private `import` does not reach its importers (a name it brings
+  in is "Unknown constant" until imported publicly). A Mathlib `def` that is not `@[expose]`d
+  cannot be unfolded (`unfold`, `change`, `rfl` fail; a plain scratch file is not a faithful
+  test) — use its exported equation lemma. A `private` lemma cannot appear in a public `def` body
+  ("would need to be public").
 
 **Metavariables**
 - `(by tac)` passed to a lemma whose index/bound is still a metavariable sees no goal: name the

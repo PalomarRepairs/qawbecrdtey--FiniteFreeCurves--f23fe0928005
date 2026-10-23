@@ -2,8 +2,6 @@ module
 
 public import FiniteFreeCurves.Contraction.Jacobian
 
-import Mathlib.Tactic.LinearCombination
-
 @[expose] public section
 
 /-!

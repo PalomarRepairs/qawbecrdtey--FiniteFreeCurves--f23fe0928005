@@ -1,9 +1,7 @@
 module
 
-public import Mathlib.Algebra.Polynomial.Lifts
 public import Mathlib.RingTheory.LaurentSeries
 public import ToMathlib.RingTheory.HahnSeries.Multiplication
-public import Mathlib.RingTheory.Polynomial.ScaleRoots
 public import ToMathlib.RingTheory.PowerSeries.Expand
 
 @[expose] public section
@@ -314,7 +312,7 @@ theorem mapRingHom_rescale {S : Type*} [CommSemiring S] (f : R →+* S) (x : R�
       = rescale (Units.map (f : R →* S) u) (HahnSeries.mapRingHom f x) := by
   ext n
   rw [coeff_mapRingHom, coeff_rescale, coeff_rescale, coeff_mapRingHom, map_mul, ← map_zpow,
-    Units.coe_map, MonoidHom.coe_coe]
+    Units.coe_map, MonoidHom.coe_ofClass]
 
 end Rescale
 

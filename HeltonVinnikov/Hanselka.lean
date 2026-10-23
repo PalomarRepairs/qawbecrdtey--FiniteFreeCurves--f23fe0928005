@@ -79,6 +79,11 @@ Nothing in this file, and nothing above it, uses `sorry`.
 
 open Polynomial
 
+-- Mathlib instances that cannot apply to `B[i]` but take seconds to rule out on each search:
+-- `NormedAlgebra.toAlgebra` and `Real.isScalarTower` look for a norm or a topology on `B[i]`,
+-- `Algebra.complexToReal` for an `Algebra ℂ` structure
+attribute [-instance] NormedAlgebra.toAlgebra Real.isScalarTower Algebra.complexToReal
+
 namespace HeltonVinnikov
 
 section Complexification
@@ -86,22 +91,16 @@ section Complexification
 variable (f : ℝ[X][X]) [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
 variable [Fact (Irreducible (X ^ 2 + 1 : (CurveField f)[X]))]
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- The adjoined square root of `-1`, as an element of `B[i]`: it is integral over `B`, being a
 root of the monic polynomial `X² + 1`. -/
 noncomputable def complexI : ComplexNormalization f :=
   ⟨AdjoinRoot.root (X ^ 2 + 1 : (CurveField f)[X]),
     X ^ 2 + C 1, monic_X_pow_add_C 1 two_ne_zero, by simp [pow_two, root_mul_root f]⟩
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- `-1` is a square in `B[i]`. -/
 theorem isSquare_neg_one_complexNormalization : IsSquare (-1 : ComplexNormalization f) :=
   ⟨complexI f, (Subtype.ext (by simpa [complexI] using root_mul_root f)).symm⟩
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- `B[i]` is a finitely generated `ℝ`-algebra: it is module-finite over `B`, which is
 module-finite over `ℝ[x]`, which is finitely generated over `ℝ`. -/
 theorem finiteType_complexNormalization : Algebra.FiniteType ℝ (ComplexNormalization f) :=
@@ -110,8 +109,6 @@ theorem finiteType_complexNormalization : Algebra.FiniteType ℝ (ComplexNormali
 
 end Complexification
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- **Hanselka's Theorem 4.1** in the form his proof of Theorem 1 uses it: the class group of
 the coordinate ring `B[i]` of the complexified normalized curve is `2`-divisible.
 

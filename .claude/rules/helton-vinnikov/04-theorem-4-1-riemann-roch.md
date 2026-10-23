@@ -87,7 +87,7 @@ One new `ToMathlib/` module (`RingTheory/Algebraic/LinearIndependent.lean`); the
 `Divisor.lean` and `RiemannRoch.lean`. All of it unconditional. Four things to keep.
 
 - **The genus is a `sSup` over `ℤ`, not a `ℕ` built by hand**: `genus k F = sSup {deg D + 1 -
-  ℓ(D)}`, using `Mathlib/Data/Int/ConditionallyCompleteOrder.lean` (which also gives
+  ℓ(D)}`, using `Mathlib/Order/Int/ConditionallyCompleteOrder.lean` (which also gives
   `Int.csSup_mem`, so the supremum is *attained* — that is what Riemann's theorem needs, and it
   is why nothing has to be phrased with `Nat.find`). It is nonnegative only when `k` is
   algebraically closed in `F`, so `genus_nonneg` carries `[IsAlgClosed k]`; the definition

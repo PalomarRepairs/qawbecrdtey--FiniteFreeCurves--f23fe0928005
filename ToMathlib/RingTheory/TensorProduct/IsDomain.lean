@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.TensorProduct.Finite
 public import Mathlib.RingTheory.TensorProduct.Free
 public import Mathlib.RingTheory.TensorProduct.Nontrivial
 public import ToMathlib.RingTheory.Nullstellensatz

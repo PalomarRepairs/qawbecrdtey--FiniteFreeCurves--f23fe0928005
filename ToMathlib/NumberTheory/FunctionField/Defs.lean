@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 public import Mathlib.FieldTheory.RatFunc.IntermediateField
 public import ToMathlib.FieldTheory.SeparableDegree
 public import ToMathlib.NumberTheory.FunctionField

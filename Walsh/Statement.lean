@@ -3,7 +3,6 @@ module
 public import Walsh.Coincidence
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Tactic.Linarith
 
 @[expose] public section
 

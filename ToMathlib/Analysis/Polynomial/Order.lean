@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Polynomial.Order
+public import Mathlib.Topology.Algebra.Polynomial
 
 @[expose] public section
 
@@ -9,7 +10,9 @@ public import Mathlib.Analysis.Polynomial.Order
 
 Destined for `Mathlib/Analysis/Polynomial/Order.lean`, the file on the sign of a real polynomial,
 whose own imports already provide the continuity of `Polynomial.eval` that both proofs use. No
-new import is needed.
+new import is needed: that file imports `Mathlib/Topology/Algebra/Polynomial.lean` privately,
+which is enough for a proof inside it, and this mirror imports it publicly only because a
+private import does not reach a downstream file.
 
 A polynomial that is nonnegative at every real point has a nonnegative lowest coefficient: near
 `0` the polynomial has the sign of its lowest term. This is the one-sided statement

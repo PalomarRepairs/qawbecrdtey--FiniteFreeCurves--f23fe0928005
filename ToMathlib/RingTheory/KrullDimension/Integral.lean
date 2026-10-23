@@ -1,9 +1,7 @@
 module
 
-public import Mathlib.RingTheory.Ideal.GoingUp
 public import Mathlib.RingTheory.Ideal.HasGoingUp
 public import Mathlib.RingTheory.KrullDimension.Basic
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
 
 @[expose] public section
 

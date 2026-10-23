@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Lagrange
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 @[expose] public section
 

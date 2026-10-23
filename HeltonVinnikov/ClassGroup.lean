@@ -44,6 +44,10 @@ namespace HeltonVinnikov
 open Polynomial Module FractionalIdeal IsDedekindDomain
 open scoped nonZeroDivisors LaurentSeries
 
+-- `NormedAlgebra.toAlgebra` is tried on every `Algebra _ B[i]` goal and fails only after seconds
+-- spent looking for a norm on `B[i]`
+attribute [-instance] NormedAlgebra.toAlgebra
+
 variable (f : ℝ[X][X]) [Fact (Irreducible (f.map (algebraMap ℝ[X] (RatFunc ℝ))))]
 
 instance : CharZero (CurveField f) :=
@@ -158,16 +162,12 @@ instance : IsDedekindDomain (ComplexNormalization f) :=
 instance : IsFractionRing (ComplexNormalization f) (ComplexCurveField f) :=
   integralClosure.isFractionRing_of_finite_extension (CurveField f) (ComplexCurveField f)
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 instance : Module.Finite (Normalization f) (ComplexNormalization f) :=
   IsIntegralClosure.finite (Normalization f) (CurveField f) (ComplexCurveField f) _
 
 instance : IsTorsionFree (Normalization f) (ComplexCurveField f) :=
   .trans_faithfulSMul (Normalization f) (CurveField f) (ComplexCurveField f)
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 instance : IsTorsionFree (Normalization f) (ComplexNormalization f) :=
   IsIntegralClosure.isTorsionFree (Normalization f) (ComplexCurveField f)
 
@@ -188,8 +188,6 @@ theorem root_mul_root :
 
 variable {f}
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- the nested integral closures `B[i] ⊆ L(i)` over `B ⊆ L` make instance search slow
 /-- **Hanselka's Corollary 4.2** in the setting of his §5: for a monic real rooted family `f`,
 irreducible over `ℝ(x)`, the codifferent `Δ = Δ(B|ℝ[x])` is `c I²` with `c ∈ L` a sum of squares
 and `I` a nonzero fractional ideal of `B` — the hypothesis of Harder–Djoković

@@ -3,11 +3,6 @@ module
 public import FiniteFreeCurves.Curve.SingularDirection
 public import FiniteFreeCurves.Equality.Hermite
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-
 @[expose] public section
 
 /-!

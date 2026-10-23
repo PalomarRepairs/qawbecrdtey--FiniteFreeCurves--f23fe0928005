@@ -1,9 +1,9 @@
 module
 
-public import Mathlib.FieldTheory.AlgebraicClosure
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 public import Mathlib.RingTheory.Jacobson.Ring
+public import Mathlib.RingTheory.Adjoin.Polynomial.Transcendental
 public import ToMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 public import ToMathlib.RingTheory.Algebraic.Basic
 public import ToMathlib.RingTheory.IntegralClosure.IsIntegral.Basic
@@ -17,9 +17,11 @@ Destined for a new file `Mathlib/NumberTheory/FunctionField/Chart.lean`. Mathlib
 `Mathlib/NumberTheory/FunctionField.lean` treats only the chart attached to a *chosen*
 transcendental element, because `FunctionField.ringOfIntegers F K` is the integral closure of
 `F[X]` in `K` for a fixed `Algebra F[X] K` instance. Everything below is about the chart attached
-to an arbitrary `t : F`, which needs no such instance; the merge would cost the new file one
-import of `Mathlib/FieldTheory/IntermediateField/Adjoin/Algebra.lean`, which `FunctionField.lean`
-reaches only through `Mathlib/FieldTheory/RatFunc/IntermediateField.lean`.
+to an arbitrary `t : F`, which needs no such instance. The new file would import, besides
+`Mathlib/RingTheory/DedekindDomain/IntegralClosure.lean` and
+`Mathlib/RingTheory/Jacobson/Ring.lean`, `Mathlib/FieldTheory/IntermediateField/Adjoin/Algebra.lean`
+and `Mathlib/RingTheory/Adjoin/Polynomial/Transcendental.lean` (the home of
+`Polynomial.algEquivOfTranscendental`, the isomorphism `k[X] ≃ k[t]`).
 
 For a field extension `F/k` and `t : F`, `FunctionField.chart k t` is the set of elements of `F`
 integral over `k[t]`. When `t` is transcendental and `F` is finite over `k(t)` — that is, when
@@ -209,7 +211,7 @@ include ht in
 theorem irreducible_adjoinGen : Irreducible (adjoinGen k t) := by
   rw [show adjoinGen k t
       = (Polynomial.algEquivOfTranscendental k t ht).toRingEquiv.toMulEquiv Polynomial.X from
-    (Polynomial.algEquivOfTranscendental_apply_X k t ht).symm, MulEquiv.irreducible_iff]
+    (Polynomial.algEquivOfTranscendental_apply_X t ht).symm, MulEquiv.irreducible_iff]
   exact Polynomial.irreducible_X
 
 include ht in
@@ -238,7 +240,7 @@ theorem finrank_quotient_adjoinOrigin :
     obtain ⟨g, hg⟩ := Polynomial.X_dvd_sub_C (p := f)
     rw [hg, map_mul, adjoinOrigin]
     exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by
-      simp [Polynomial.algEquivOfTranscendental_apply_X k t ht, adjoinGen]))
+      simp [Polynomial.algEquivOfTranscendental_apply_X t ht, adjoinGen]))
   have e : k ≃ₐ[k] (↥(Algebra.adjoin k {t}) ⧸ adjoinOrigin k t) :=
     AlgEquiv.ofBijective (Algebra.ofId k _) ⟨(algebraMap k _).injective, hsurj⟩
   rw [← e.toLinearEquiv.finrank_eq, Module.finrank_self]

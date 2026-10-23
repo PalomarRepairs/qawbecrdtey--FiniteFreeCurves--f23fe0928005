@@ -5,9 +5,6 @@ public import FiniteFreeCurves.Score.Hermite
 public import FiniteFreeCurves.Score.HermiteRoots
 public import FiniteFreeCurves.Score.RootMap
 
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Tactic.FieldSimp
-
 @[expose] public section
 
 /-!

@@ -3,6 +3,7 @@ module
 public import FiniteFreeCurves.Contraction.Frozen
 public import FiniteFreeCurves.Score.Transport
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
+public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 @[expose] public section
 

@@ -81,7 +81,7 @@ theorem riemannRochDim_add_sumPlaces_ge {E : Divisor k F} :
       simp [sumPlaces, Fin.sum_univ_castSucc]
     have ih' := ih (p ∘ Fin.castSucc) (hp.comp (Fin.castSucc_injective N)) fun i ↦ hlt _
     -- a function of `L(E + p_N)` outside `L(E)` lies outside `L(E + ∑_{i < N} pᵢ)` as well
-    obtain ⟨h, hh1, hh0⟩ := SetLike.exists_of_lt (hlt (Fin.last N))
+    obtain ⟨h, hh1, hh0⟩ := IsConcreteLE.exists_of_lt (hlt (Fin.last N))
     have hne : h ≠ 0 := fun h0 ↦ hh0 (h0 ▸ zero_mem _)
     have hlt' : riemannRochSpace k (E + sumPlaces (p ∘ Fin.castSucc)) <
         riemannRochSpace k (E + sumPlaces p) := by
