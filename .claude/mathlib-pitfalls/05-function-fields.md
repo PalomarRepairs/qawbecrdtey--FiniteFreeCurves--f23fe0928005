@@ -3,8 +3,8 @@
 Source: `records/20260922_013530` (first to eighth follow-ups).
 
 **Valuations and places**
-- `SetLike`'s injectivity field is `coe_injective` (`coe_injective'` deprecated); `Function.Injective`
-  binds strict-implicitly, so use the term `fun p q h ↦ …`, not `rintro`.
+- `SetLike`'s injectivity field is `coe_injective` (`coe_injective'` deprecated);
+  `Function.Injective` binds strict-implicitly, so use the term `fun p q h ↦ …`, not `rintro`.
 - `ValuationSubring.eq_of_le_of_ne_top` needs `[Ring.KrullDimLE 1 A]` (an instance for
   `valuationSubringAtPrime`); it is all of "a valuation subring over a Dedekind domain is a
   localization". A `def` mentioning `valuationSubringAtPrime` is `noncomputable`.
@@ -69,7 +69,7 @@ Source: `records/20260922_013530` (first to eighth follow-ups).
   `count_some`, `Multiset.count_map_eq_count'` twice, `map_subtype_coe_factors'`,
   `factors_eq_normalizedFactors`, `count_normalizedFactors_eq_multiplicity` (`simp only` reduces the
   subtype coercion). `FractionalIdeal.count` lemmas live in `DedekindDomain/Factorization.lean`,
-  which does not import `AdicValuation.lean`.
+  which neither imports nor is imported by the `AdicValuation/` modules.
 - In `have : ∀ w {x}, x ≠ 0 → …`, `fun w hx ↦` binds `hx` to `x`: write `fun w {_} hx ↦`.
 - `IsUnit.of_mul_eq_one`; `Int.eq_one_or_neg_one_of_mul_eq_one'`; no `Subring.map_top`.
   `Set.range (X : Fin 1 → MvPolynomial (Fin 1) k) = {X 0}` is `ext p; simp [eq_comm]`.

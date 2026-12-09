@@ -47,7 +47,7 @@ theorem mem_ringEquivOfRingEquiv {σ : A ≃+* B} {I : FractionalIdeal A⁰ F} {
   have h : (↑(ringEquivOfRingEquiv F F' σ I) : Submodule B F')
       = Submodule.map (IsFractionRing.semilinearEquivOfRingEquiv F F' σ).toLinearMap ↑I :=
     ringEquivOfRingEquiv_apply_val F F' σ I
-  rw [← mem_coe, h, Submodule.mem_map]
+  rw [← mem_coeToSubmodule, h, Submodule.mem_map]
   simp [IsFractionRing.semilinearEquivOfRingEquiv_apply]
 
 /-- On an integral ideal, transport along `σ` is `Ideal.map σ`. -/

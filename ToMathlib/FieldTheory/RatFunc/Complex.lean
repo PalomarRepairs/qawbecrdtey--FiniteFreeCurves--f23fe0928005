@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.FieldTheory.KummerExtension
 public import Mathlib.FieldTheory.RatFunc.AsPolynomial
 public import Mathlib.LinearAlgebra.Complex.Module
 public import ToMathlib.Algebra.Polynomial.BigOperators
@@ -39,12 +38,13 @@ are then unique (`Polynomial.eq_zero_of_map_add_mul_map_eq_zero`).
   the derivative of `X² + 1` at `i` is the unit `2i`.
 
 Destined for a **new** file `Mathlib/FieldTheory/RatFunc/Complex.lean`. It is a leaf, importing
-`Mathlib/FieldTheory/RatFunc/AsPolynomial.lean`, `Mathlib/LinearAlgebra/Complex/Module.lean`
-(for `Algebra ℝ ℂ` and `Complex.algHom_ext`), `Mathlib/FieldTheory/KummerExtension.lean` (for
-`X_pow_sub_C_irreducible_of_prime`) and `Mathlib/RingTheory/DedekindDomain/Different.lean` (for
-`differentIdeal`, and for the two lemmas of `ToMathlib/RingTheory/DedekindDomain/Different.lean`
-that the last result uses). Nothing imports it, so the merge costs no import anywhere else and
-no import direction has to be chosen. The `ToMathlib` import of
+`Mathlib/FieldTheory/RatFunc/AsPolynomial.lean` (which already reaches
+`Mathlib/FieldTheory/KummerPolynomial.lean`, the home of `irreducible_X_pow_sub_C_of_prime`),
+`Mathlib/LinearAlgebra/Complex/Module.lean` (for `Algebra ℝ ℂ` and `Complex.algHom_ext`) and
+`Mathlib/RingTheory/DedekindDomain/Different.lean` (for `differentIdeal`, and for the two lemmas
+of `ToMathlib/RingTheory/DedekindDomain/Different.lean` that the last result uses). Nothing
+imports it, so the merge costs no import anywhere else and no import direction has to be
+chosen. The `ToMathlib` import of
 `Algebra/Polynomial/BigOperators.lean` costs the merge nothing either: the only lemma taken from
 there, `Polynomial.coeff_mul_two_mul`, is destined for
 `Mathlib/Algebra/Polynomial/BigOperators.lean`, which
@@ -241,12 +241,11 @@ theorem Polynomial.exists_map_add_mul_map_of_complex (p : ℂ[X]) :
 theorem Polynomial.eq_zero_of_map_add_mul_map_eq_zero {a b : ℝ[X]}
     (h : a.map (algebraMap ℝ ℂ) + C Complex.I * b.map (algebraMap ℝ ℂ) = 0) : a = 0 ∧ b = 0 := by
   have key : ∀ n, a.coeff n = 0 ∧ b.coeff n = 0 := fun n ↦ by
-    have hn := congrArg (fun q ↦ Polynomial.coeff q n) h
+    have hn := congrArg (fun q : ℂ[X] ↦ q.coeff n) h
     simp only [Polynomial.coeff_add, Polynomial.coeff_map, Polynomial.coeff_C_mul,
       Polynomial.coeff_zero] at hn
     simpa [Complex.ext_iff] using hn
-  exact ⟨Polynomial.ext fun n ↦ by simpa using (key n).1,
-    Polynomial.ext fun n ↦ by simpa using (key n).2⟩
+  exact ⟨by ext n; simpa using (key n).1, by ext n; simpa using (key n).2⟩
 
 /-- A complex polynomial fixed by coefficientwise conjugation has real coefficients. -/
 theorem Polynomial.exists_map_of_conj_eq {p : ℂ[X]} (hp : p.map (starRingEnd ℂ) = p) :
@@ -396,7 +395,7 @@ theorem RatFunc.not_isSquare_neg_one : ¬ IsSquare (-1 : RatFunc ℝ) := by
 /-- `X² + 1` is irreducible over `ℝ(x)`. -/
 theorem RatFunc.irreducible_X_sq_add_one :
     Irreducible (Polynomial.X ^ 2 + 1 : (RatFunc ℝ)[X]) := by
-  have hirr := X_pow_sub_C_irreducible_of_prime (K := RatFunc ℝ) Nat.prime_two
+  have hirr := irreducible_X_pow_sub_C_of_prime (K := RatFunc ℝ) Nat.prime_two
     (a := -1) fun b hb ↦ RatFunc.not_isSquare_neg_one ⟨b, by rw [← hb]; ring⟩
   rwa [map_neg, map_one, sub_neg_eq_add] at hirr
 

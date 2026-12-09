@@ -183,7 +183,7 @@ theorem not_dvd_differentIdeal (hf : f.Monic) (hr : RealRootedFamily f) (a : ℝ
   · exact X_sub_C_ne_zero a
   · exact PrincipalIdealRing.isMaximal_of_irreducible (irreducible_X_sub_C a)
   · rw [hψX]
-    exact PowerSeries.X_prime
+    exact PowerSeries.prime_X
   · rw [hψX, ← PowerSeries.maximalIdeal_eq_span_X]
     exact IsLocalRing.maximalIdeal.isMaximal _
   · -- `ℝ[x]` and `ℝ⟦x⟧` have the same residue field at `x - a`
@@ -245,8 +245,8 @@ theorem nonneg_toLex_trace_mul_self (hf : f.Monic) (hr : RealRootedFamily f)
   have hG : (f.map (algebraMap ℝ[X] (RatFunc ℝ))).Monic := hf.map _
   have hmap : (f.map (algebraMap ℝ[X] (RatFunc ℝ))).map φ = f.map (algebraMap ℝ[X] ℝ⸨X⸩) := by
     rw [Polynomial.map_map]
-    exact Polynomial.ext fun n ↦ by
-      rw [Polynomial.coeff_map, Polynomial.coeff_map, RingHom.comp_apply, hφ]
+    ext n : 2
+    rw [Polynomial.coeff_map, Polynomial.coeff_map, RingHom.comp_apply, hφ]
   induction z using AdjoinRoot.induction_on with
   | ih g =>
   rw [← map_mul, AdjoinRoot.map_trace_mk φ hG, Polynomial.map_mul, map_mul, hmap]

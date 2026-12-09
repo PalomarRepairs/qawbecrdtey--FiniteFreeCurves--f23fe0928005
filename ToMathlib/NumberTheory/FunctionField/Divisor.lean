@@ -582,7 +582,7 @@ theorem Divisor.le_induction {D : Divisor k F} {P : Divisor k F → Prop} (hD : 
 
 variable (k F) in
 /-- The principal divisors: the divisors of functions. -/
-def principalDivisors : AddSubgroup (Divisor k F) where
+noncomputable def principalDivisors : AddSubgroup (Divisor k F) where
   carrier := Set.range (divisor k : F → Divisor k F)
   add_mem' := by
     rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩

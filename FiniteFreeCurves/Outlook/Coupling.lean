@@ -108,7 +108,7 @@ theorem hermiteCoupling_apply (n : ℕ) (τ σ : ℝ) (u : Fin n → ℝ) :
 /-- For `m ≥ 1` the `m`-th derivative of `H_{n,τ}` has no term in degree `n`. -/
 theorem coeff_iterate_derivative_heatPoly_self (hm : 1 ≤ m) (τ : ℝ) :
     (derivative^[m] (heatPoly n τ)).coeff n = 0 := by
-  rw [iterate_derivative_heatPoly, coeff_smul, smul_eq_mul]
+  rw [iterate_derivative_heatPoly, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [Nat.descFactorial_eq_zero_iff_lt.2 hm]
     simp
@@ -118,7 +118,8 @@ theorem coeff_iterate_derivative_heatPoly_self (hm : 1 ≤ m) (τ : ℝ) :
 /-- The perturbation `H_{n,τ} + t H_{n,τ}⁽ᵐ⁾` keeps the leading coefficient of `H_{n,τ}`. -/
 theorem coeff_heatPoly_add_smul_self (hm : 1 ≤ m) (τ t : ℝ) :
     (heatPoly n τ + t • derivative^[m] (heatPoly n τ)).coeff n = 1 := by
-  rw [coeff_add, coeff_smul, coeff_iterate_derivative_heatPoly_self hm, smul_zero, add_zero]
+  rw [coeff_add, AddMonoidAlgebra.coeff_smul_apply, coeff_iterate_derivative_heatPoly_self hm,
+    smul_zero, add_zero]
   have hlead := (heatPoly_monic (K := ℝ) n τ).coeff_natDegree
   rwa [natDegree_heatPoly] at hlead
 

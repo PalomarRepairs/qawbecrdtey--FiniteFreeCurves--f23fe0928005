@@ -8,7 +8,6 @@ public import ToMathlib.Algebra.Category.CommAlgCat.TensorPow
 public import ToMathlib.Algebra.DirectSum.Internal
 public import ToMathlib.Algebra.DirectSum.Module
 public import ToMathlib.Algebra.DualNumber
-public import ToMathlib.Algebra.Module.Projective
 public import ToMathlib.Algebra.Module.SpanRank
 public import ToMathlib.Algebra.Module.Torsion.Free
 public import ToMathlib.Algebra.MvPolynomial.Degrees
@@ -103,7 +102,7 @@ public import ToMathlib.RingTheory.Algebraic.Basic
 public import ToMathlib.RingTheory.Algebraic.LinearIndependent
 public import ToMathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 public import ToMathlib.RingTheory.ClassGroup.Basic
-public import ToMathlib.RingTheory.DedekindDomain.AdicValuation
+public import ToMathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 public import ToMathlib.RingTheory.DedekindDomain.Different
 public import ToMathlib.RingTheory.DedekindDomain.Factorization
 public import ToMathlib.RingTheory.DedekindDomain.HermitianSquare

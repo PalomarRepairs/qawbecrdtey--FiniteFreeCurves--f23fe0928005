@@ -30,7 +30,7 @@ variable {K : Type*} [Field K]
 theorem scaleRoots_eq_smul_comp (p : K[X]) {c : K} (hc : c ≠ 0) :
     p.scaleRoots c = c ^ p.natDegree • p.comp (C c⁻¹ * X) := by
   ext i
-  rw [coeff_scaleRoots, coeff_smul, comp_C_mul_X_coeff, smul_eq_mul]
+  rw [coeff_scaleRoots, AddMonoidAlgebra.coeff_smul_apply, comp_C_mul_X_coeff, smul_eq_mul]
   rcases le_or_gt i p.natDegree with hi | hi
   · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hi
     rw [hd, Nat.add_sub_cancel_left, pow_add, inv_pow]

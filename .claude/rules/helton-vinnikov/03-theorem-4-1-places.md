@@ -2,7 +2,7 @@
 paths:
   - "ToMathlib/NumberTheory/FunctionField/**"
   - "ToMathlib/NumberTheory/FunctionField.lean"
-  - "ToMathlib/RingTheory/DedekindDomain/AdicValuation.lean"
+  - "ToMathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean"
   - "ToMathlib/RingTheory/OrderOfVanishing/Noetherian.lean"
   - "ToMathlib/RingTheory/Valuation/Discrete/Basic.lean"
   - "ToMathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean"
@@ -62,15 +62,16 @@ Jacobian and no abelian varieties.
 **The plan's two-chart model is built, and it is not a scheme.** Six `ToMathlib/` modules, all
 unconditional (`#print axioms` gives `[propext, Classical.choice, Quot.sound]`):
 
-- `RingTheory/DedekindDomain/AdicValuation.lean` — **the load-bearing statement, and it is pure
-  ideal theory**: for a Dedekind domain `R` with fraction field `K`, the valuation subrings of
-  `K` that contain `R` and are not `K` are **exactly** the `v.valuationSubringAtPrime K`, one
-  for each height-one prime (`exists_valuationSubringAtPrime_eq`,
-  `valuationSubringAtPrime_injective`, and the packaged `valuationSubringAtPrimeEquiv`), and
-  each of them is a discrete valuation ring. The existence proof is three lines of Mathlib:
-  contract the maximal ideal of `O` to `R`, note the contraction is nonzero (else every nonzero
-  element of `R` is a unit of `O` and `O = K`), and use `ValuationSubring.eq_of_le_of_ne_top`,
-  which says a valuation subring with `Ring.KrullDimLE 1` has no proper coarsening but `K`.
+- `RingTheory/DedekindDomain/AdicValuation/Valuation.lean` — **the load-bearing statement, and
+  it is pure ideal theory**: for a Dedekind domain `R` with fraction field `K`, the valuation
+  subrings of `K` that contain `R` and are not `K` are **exactly** the
+  `v.valuationSubringAtPrime K`, one for each height-one prime
+  (`exists_valuationSubringAtPrime_eq`, `valuationSubringAtPrime_injective`, and the packaged
+  `valuationSubringAtPrimeEquiv`), and each of them is a discrete valuation ring. The existence
+  proof is three lines of Mathlib: contract the maximal ideal of `O` to `R`, note the
+  contraction is nonzero (else every nonzero element of `R` is a unit of `O` and `O = K`), and
+  use `ValuationSubring.eq_of_le_of_ne_top`, which says a valuation subring with
+  `Ring.KrullDimLE 1` has no proper coarsening but `K`.
 - `NumberTheory/FunctionField/Chart.lean` — `chart k t`, the elements of `F` integral over
   `k[t]`, as a `Subalgebra k F`. Dedekind with fraction field `F` when `t` is transcendental
   and `F` is finite and separable over `k⟮t⟯`. **The hypotheses are `FiniteDimensional ↥k⟮t⟯ F`
@@ -143,7 +144,7 @@ Four more `ToMathlib/` modules, all unconditional:
   support sits inside the primes dividing `(a)` or `(b)`, finite by `Ideal.finite_factors`. The
   one new Mathlib-level lemma this needs is
   `HeightOneSpectrum.inv_algebraMap_mem_valuationSubringAtPrime_iff` (added to
-  `ToMathlib/RingTheory/DedekindDomain/AdicValuation.lean`).
+  `ToMathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`).
 - `FieldTheory/SeparableDegree.lean` — the instance `Algebra.IsSeparable ↥(⊤ : IntermediateField
   F E) E`, which is what `Algebra.IsFunctionField k (RatFunc k)` needs after `RatFunc.adjoin_X`.
 
@@ -175,8 +176,9 @@ more `ToMathlib/` modules, all unconditional (`#print axioms` gives
   both valuations have valuation subring `R_v` — one by
   `valuationSubringAtPrime_eq_valuationSubring`, the other by
   `IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring` — and both are surjective, so
-  the lemma above applies. It cannot live in `AdicValuation.lean`, because
-  `IsDiscreteValuationRing.maximalIdeal` is defined in the file *above* it.
+  the lemma above applies. It cannot live in `AdicValuation/Valuation.lean`, because
+  `IsDiscreteValuationRing.maximalIdeal` is defined in the destination,
+  `Valuation/Discrete/IsDiscreteValuationRing.lean`, which imports `AdicValuation/Valuation.lean`.
 - `NumberTheory/FunctionField.lean` — `FiniteDimensional.adjoin_of_transcendental`: a function
   field of one variable is finite over **every** non-constant element. This is Mathlib's own
   `FunctionField.finiteDimensional_of_adjoin_transcendental` with the chosen rational subfield

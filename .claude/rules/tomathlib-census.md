@@ -7,7 +7,7 @@ paths:
 ---
 # The `ToMathlib/` census
 
-**164 modules, 949 lemmas, 148 definitions** (recounted 2026-10-23); **34 of them imported
+**163 modules, 947 lemmas, 148 definitions** (recounted 2026-12-09); **34 of them imported
 directly by `FiniteFreeCurves/`**. The book states the same figures in chapter 2
 (`papers/chapter-2/section-4/`); its Appendix C lists the modules (generated). **Recompute,
 never add to the previous figure** (hand additions have drifted twice, and an import cleanup
@@ -31,9 +31,9 @@ What each directory holds (module count; a file named alone is the only one):
 - **Algebra/** — `BigOperators/` (3: parallelogram law and `∑(f-g)²`; nonzero with vanishing sum
   is not constant; `Fin 3` identities: power sums, Gram determinant, depressed-cubic discriminant
   as squared Vandermonde), `Order/BigOperators/Ring/Finset` (a sum of squares is positive unless
-  the summand vanishes; Cauchy–Schwarz on a disjoint union), `Module/` (3: `Torsion/Free`
-  `Function.Injective.const_smul`; `Projective` transitivity; `SpanRank` bounds), `MvPolynomial/`
-  (2), `Polynomial/` (8), `DualNumber` (the `IsScalarTower`/`SMulCommClass k k[ε] k[ε]`
+  the summand vanishes; Cauchy–Schwarz on a disjoint union), `Module/` (2: `Torsion/Free`
+  `Function.Injective.const_smul`; `SpanRank` bounds), `MvPolynomial/` (2), `Polynomial/` (8),
+  `DualNumber` (the `IsScalarTower`/`SMulCommClass k k[ε] k[ε]`
   instances), `Ring/SumsOfSquares`, `Star/Basic` (composition form of `starRingEnd_self_apply`),
   `DirectSum/` (2: independent family decomposes its span; scalar tower `S → 𝒜 0 → A`),
   `Category/CommAlgCat/TensorPow` (tensor powers: finite type, nontrivial, domains, dimension).
@@ -74,25 +74,24 @@ What each directory holds (module count; a file named alone is the only one):
   `ClassGroup.exists_pow_eq_of_isAlgClosed`), `Divisible/Real`
   (`ClassGroup.exists_pow_eq_of_isSquare_neg_one`, apart so the function-field files do not
   import the fundamental theorem of algebra). Details: `.claude/rules/helton-vinnikov/03`–`07`.
-- **RingTheory/** — top level (5): `AdjoinRoot`, `FiniteStability` (tensor of finite-type is
-  finite type), `LaurentSeries`, `Nullstellensatz` (closed points are `k`-points), `PicardGroup`
+- **RingTheory/** — top level (5): `AdjoinRoot`, `FiniteStability` (tensor of finite-type is finite
+  type), `LaurentSeries`, `Nullstellensatz` (closed points are `k`-points), `PicardGroup`
   (invertible modules; locally principal ⟹ invertible). `KrullDimension/` (7: `Integral` dim
   unchanged along integral extensions, `TranscendenceDegree` dim = trdeg, `NonZeroDivisors`,
-  `TensorProduct`, `Zero`, `Maximal` full height of maximal ideals and Krull's bound,
-  `Unramified` dominance from a vanishing cotangent space), `Spectrum/Prime/` (2: semicontinuity
-  of fibre dimension; `FreeLocus`, beside `rankAtStalk` to avoid a cycle), `Derivation/` (2:
-  `Flow`; a derivation maps `I^(e+1)` into `I^e`), `TensorProduct/` (4: `UniversalSection`,
-  `IsDomain`, `PointIdeal` incl. the σ-lemma, `DualNumber`), `Ideal/Section` (section kernels,
-  relative Cartier divisors), `Kaehler/` (2: `DedekindDomain`, `DualNumber`), `DedekindDomain/`
-  (8 incl. `Ideal/Lemmas`: `AdicValuation`, `Different`, `Factorization`, `HermitianSquare`,
+  `TensorProduct`, `Zero`, `Maximal` full height of maximal ideals and Krull's bound, `Unramified`
+  dominance from a vanishing cotangent space), `Spectrum/Prime/` (2: semicontinuity of fibre
+  dimension; `FreeLocus`, beside `rankAtStalk` to avoid a cycle), `Derivation/` (2: `Flow`; a
+  derivation maps `I^(e+1)` into `I^e`), `TensorProduct/` (4: `UniversalSection`, `IsDomain`,
+  `PointIdeal` incl. the σ-lemma, `DualNumber`), `Ideal/Section` (section kernels, relative Cartier
+  divisors), `Kaehler/` (2: `DedekindDomain`, `DualNumber`), `DedekindDomain/` (8 incl.
+  `Ideal/Lemmas`: `AdicValuation/Valuation`, `Different`, `Factorization`, `HermitianSquare`,
   `NarrowClassGroup`, `PointIdeal`, `SplitUnramified`), `FractionalIdeal/Operations`,
-  `ClassGroup/Basic` (primes generate; `n`-th powers up to principal), `Localization/` (2:
-  `Module`, `Away/Basic`), `Valuation/Discrete/` (2), `OrderOfVanishing/Noetherian`
-  (`Ring.ordFracInt` — the one order of vanishing), `Algebraic/` (2: transcendental iff inverse;
-  powers of a transcendental are independent), `AlgebraicIndependent/TranscendenceBasis`,
-  `IntegralClosure/IsIntegral/Basic`, `MvPolynomial/Homogeneous`, `Polynomial/` (5 incl.
-  `Cyclotomic/Roots`, `Hermite/Basic`), `PowerSeries/` (5: Hensel factorization in
-  `WeierstrassPreparation`, `NewtonPuiseux`), `LaurentSeries/` (5: `NewtonPuiseux`,
-  `FiniteExtension`, `Ramified`, `Real`, `Positivity`), `HahnSeries/` (2: `mapRingHom`, `Lex`),
-  `AdicCompletion/Completeness`, `RootsOfUnity/Complex`, `Trace/` (4: `Basic`, `Signature`
-  Sylvester, `Splits`, `LaurentSeries`), `Norm/Quadratic`.
+  `ClassGroup/Basic` (primes generate; `n`-th powers up to principal), `Localization/` (2: `Module`,
+  `Away/Basic`), `Valuation/Discrete/` (2), `OrderOfVanishing/Noetherian` (`Ring.ordFracInt` — the
+  one order of vanishing), `Algebraic/` (2: transcendental iff inverse; powers of a transcendental
+  are independent), `AlgebraicIndependent/TranscendenceBasis`, `IntegralClosure/IsIntegral/Basic`,
+  `MvPolynomial/Homogeneous`, `Polynomial/` (5 incl. `Cyclotomic/Roots`, `Hermite/Basic`),
+  `PowerSeries/` (5: Hensel factorization in `WeierstrassPreparation`, `NewtonPuiseux`),
+  `LaurentSeries/` (5: `NewtonPuiseux`, `FiniteExtension`, `Ramified`, `Real`, `Positivity`),
+  `HahnSeries/` (2: `mapRingHom`, `Lex`), `AdicCompletion/Completeness`, `RootsOfUnity/Complex`,
+  `Trace/` (4: `Basic`, `Signature` Sylvester, `Splits`, `LaurentSeries`), `Norm/Quadratic`.

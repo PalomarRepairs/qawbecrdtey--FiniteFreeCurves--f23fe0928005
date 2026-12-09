@@ -176,7 +176,8 @@ polynomials are monic of increasing degree. -/
 theorem exists_sum_heatPoly (τ : K) (d : ℕ) {p : K[X]} (hp : ∀ m, d ≤ m → p.coeff m = 0) :
     ∃ c : ℕ → K, p = ∑ k ∈ range d, c k • heatPoly k τ := by
   induction d generalizing p with
-  | zero => exact ⟨0, by simpa using Polynomial.ext fun m ↦ by simpa using hp m (Nat.zero_le m)⟩
+  | zero =>
+    exact ⟨0, by ext m; simpa using hp m m.zero_le⟩
   | succ d ih =>
     have hcoeff : (heatPoly d τ).coeff d = 1 := by
       have := (heatPoly_monic (K := K) d τ).coeff_natDegree
@@ -184,8 +185,8 @@ theorem exists_sum_heatPoly (τ : K) (d : ℕ) {p : K[X]} (hp : ∀ m, d ≤ m �
     have hp' : ∀ m, d ≤ m → (p - p.coeff d • heatPoly d τ).coeff m = 0 := by
       intro m hm
       rcases eq_or_lt_of_le hm with rfl | hm'
-      · rw [coeff_sub, coeff_smul, hcoeff, smul_eq_mul, mul_one, sub_self]
-      · rw [coeff_sub, coeff_smul, hp m (by lia),
+      · rw [coeff_sub, AddMonoidAlgebra.coeff_smul_apply, hcoeff, smul_eq_mul, mul_one, sub_self]
+      · rw [coeff_sub, AddMonoidAlgebra.coeff_smul_apply, hp m (by lia),
           coeff_eq_zero_of_natDegree_lt (p := heatPoly d τ) (n := m)
             (by rw [natDegree_heatPoly]; lia), smul_zero, sub_zero]
     obtain ⟨c, hc⟩ := ih hp'

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
-public import ToMathlib.RingTheory.DedekindDomain.AdicValuation
+public import ToMathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 public import ToMathlib.RingTheory.Valuation.Discrete.Basic
 
 @[expose] public section
@@ -11,11 +11,13 @@ public import ToMathlib.RingTheory.Valuation.Discrete.Basic
 
 Destined for `Mathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean`, after
 `IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring`. It cannot go in
-`Mathlib/RingTheory/DedekindDomain/AdicValuation.lean` beside `valuationSubringAtPrime`, because
-`IsDiscreteValuationRing.maximalIdeal` is defined in the file below it. The merge costs nothing
-once the two lemmas this file imports are merged into
+`Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean` beside
+`valuationSubringAtPrime`, because `IsDiscreteValuationRing.maximalIdeal` is defined in the
+destination, which imports that file. The merge costs nothing once the two lemmas this file
+imports are merged into
 `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` and
-`Mathlib/RingTheory/DedekindDomain/AdicValuation.lean`, both of which the destination imports.
+`Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`, both of which the destination
+imports.
 
 Let `R` be a Dedekind domain with fraction field `K` and `v` a height-one prime. The
 localization `R_v` sits inside `K` as `v.valuationSubringAtPrime K`, and it is a discrete

@@ -320,7 +320,7 @@ project is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE)).
 
 ## Building
 
-Toolchain: `leanprover/lean4:v4.35.0`, Mathlib pinned at `v4.35.0` in `lakefile.toml`.
+Toolchain: `leanprover/lean4:v4.36.0`, Mathlib pinned at `v4.36.0` in `lakefile.toml`.
 
 ```bash
 lake exe cache get      # fetch Mathlib .oleans (only needed after a fresh clone)
@@ -365,7 +365,7 @@ compiles its Lean examples. `make old` builds the previous edition.
 
 ```
 FiniteFreeCurves.lean, FiniteFreeCurves/   the paper itself (Sections 2–8), 59 modules
-ToMathlib.lean,        ToMathlib/          general lemmas destined for Mathlib, 164 modules
+ToMathlib.lean,        ToMathlib/          general lemmas destined for Mathlib, 163 modules
 Walsh.lean,            Walsh/              Walsh's theorem: ⊞ₙ preserves real-rootedness (proved)
 Fujie.lean,            Fujie/              Fujie's atom theorem (proved)
 HeltonVinnikov.lean,   HeltonVinnikov/     the Helton–Vinnikov theorem, 19 modules

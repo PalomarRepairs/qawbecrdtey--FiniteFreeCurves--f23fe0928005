@@ -6,7 +6,7 @@ public import ToMathlib.Algebra.MvPolynomial.Eval
 @[expose] public section
 
 /-!
-# Homogeneous polynomials scale under scaling of the point
+# Homogeneous polynomials on lines through the origin
 
 Destined for `Mathlib/RingTheory/MvPolynomial/Homogeneous.lean`; the merge costs no new import
 (`Mathlib/Algebra/Polynomial/AlgebraMap.lean`, for the univariate polynomials that are
@@ -15,18 +15,14 @@ the second directly). It uses `MvPolynomial.eval_aeval` from
 `ToMathlib/Algebra/MvPolynomial/Eval.lean`, which is destined for
 `Mathlib/Algebra/MvPolynomial/Eval.lean`, upstream of this file.
 
-`MvPolynomial.IsHomogeneous.eval_smul`: `eval (c • x) φ = c ^ n * eval x φ` for `φ` homogeneous
-of degree `n`. Mathlib has homogeneity as a condition on the support (`IsWeightedHomogeneous`)
-and the closure properties of the graded pieces, but not this — the defining property of a
-homogeneous function, and the only thing most consumers want from homogeneity.
-
-`MvPolynomial.IsHomogeneous.aeval_C_mul_X` is the same statement with the scalar kept as a
-variable: substituting `aᵢ X` for the variable `i` turns a form of degree `d` into
-`(eval a φ) Xᵈ`. Applied to a polynomial that is *not* homogeneous it separates the components:
-`MvPolynomial.coeff_aeval_C_mul_X` says that the coefficient of `Xᵈ` in the restriction of `φ`
-to the line through the origin in the direction `a` is the degree-`d` homogeneous component of
-`φ` evaluated at `a`. That is the standard way to read a homogeneous decomposition off one
-univariate polynomial, and Mathlib has no form of it.
+Mathlib has `MvPolynomial.IsHomogeneous.eval_smul`: `eval (c • x) φ = c ^ n * eval x φ` for `φ`
+homogeneous of degree `n`. `MvPolynomial.IsHomogeneous.aeval_C_mul_X` is the same statement
+with the scalar kept as a variable: substituting `aᵢ X` for the variable `i` turns a form of
+degree `d` into `(eval a φ) Xᵈ`. Applied to a polynomial that is *not* homogeneous it separates
+the components: `MvPolynomial.coeff_aeval_C_mul_X` says that the coefficient of `Xᵈ` in the
+restriction of `φ` to the line through the origin in the direction `a` is the degree-`d`
+homogeneous component of `φ` evaluated at `a`. That is the standard way to read a homogeneous
+decomposition off one univariate polynomial, and Mathlib has no form of it.
 
 `MvPolynomial.IsHomogeneous.funext_of_eval_cons_one` is the converse bookkeeping for two
 variables: a binary form is determined by its dehomogenisation, so two forms of the same degree
@@ -37,21 +33,6 @@ namespace MvPolynomial
 
 variable {σ R : Type*} [CommSemiring R]
 
-/-- A homogeneous polynomial of degree `n` scales by `c ^ n` when the point is scaled by `c`. -/
-theorem IsHomogeneous.eval_smul {φ : MvPolynomial σ R} {n : ℕ} (hφ : φ.IsHomogeneous n) (c : R)
-    (x : σ → R) : eval (c • x) φ = c ^ n * eval x φ := by
-  classical
-  rw [eval_eq, eval_eq, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun d hd ↦ ?_
-  have hdeg : ∑ i ∈ d.support, d i = n := by
-    have h := hφ (mem_support_iff.1 hd)
-    simpa [Finsupp.weight_apply, Finsupp.sum] using h
-  calc φ.coeff d * ∏ i ∈ d.support, (c • x) i ^ d i
-      = φ.coeff d * ((∏ i ∈ d.support, c ^ d i) * ∏ i ∈ d.support, x i ^ d i) := by
-        simp [mul_pow, Finset.prod_mul_distrib]
-    _ = c ^ n * (φ.coeff d * ∏ i ∈ d.support, x i ^ d i) := by
-        rw [Finset.prod_pow_eq_pow_sum, hdeg]; ring
-
 /-- Substituting the linear polynomials `aᵢ X` for the variables of a homogeneous polynomial of
 degree `d` gives `(eval a φ) Xᵈ`. -/
 theorem IsHomogeneous.aeval_C_mul_X {φ : MvPolynomial σ R} {n : ℕ} (hφ : φ.IsHomogeneous n)
@@ -61,9 +42,7 @@ theorem IsHomogeneous.aeval_C_mul_X {φ : MvPolynomial σ R} {n : ℕ} (hφ : φ
   classical
   rw [MvPolynomial.aeval_def, eval₂_eq, eval_eq, map_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun d hd ↦ ?_
-  have hdeg : ∑ i ∈ d.support, d i = n := by
-    have h := hφ (mem_support_iff.1 hd)
-    simpa [Finsupp.weight_apply, Finsupp.sum] using h
+  have hdeg := (hφ.degree_eq_sum_deg_support hd).symm
   calc (algebraMap R (Polynomial R)) (φ.coeff d) *
         ∏ i ∈ d.support, (Polynomial.C (a i) * Polynomial.X) ^ d i
       = Polynomial.C (φ.coeff d) * ((∏ i ∈ d.support, Polynomial.C (a i) ^ d i) *

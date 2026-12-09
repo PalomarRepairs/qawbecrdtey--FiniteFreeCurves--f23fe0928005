@@ -101,7 +101,8 @@ isomorphism theorem for two maps out of one module (`LinearAlgebra/Isomorphisms.
 - Algebra: `IsAlgClosed.algebraMap_bijective_of_isIntegral`, `isJacobsonRing_of_finiteType`,
   `TensorProduct.map_injective_of_flat_flat`, `KaehlerDifferential.isLocalizedModule_map`
   (instance, `Etale/Kaehler.lean`), `span_range_map_derivation_of_isLocalization`,
-  `Module.projective_of_localization_maximal'`, `IsPrincipalIdealRing.ringKrullDim_eq_one`.
+  `Module.projective_of_localization_maximal'`, `IsPrincipalIdealRing.ringKrullDim_eq_one`,
+  `Module.Projective.trans` (since v4.36.0, over semirings along any scalar tower).
 - `Module.Invertible` (`RingTheory/PicardGroup.lean`: base change, `free_iff_linearEquiv`,
   `finrank_eq_one`, units of `Submodule R A` via `Submodule.tensorInvEquiv`),
   `Subsingleton (CommRing.Pic R)` for finite `MaximalSpectrum` (invertible ⇒ free, semilocal);
@@ -120,7 +121,7 @@ isomorphism theorem for two maps out of one module (`LinearAlgebra/Isomorphisms.
 **Mathlib lacks** (now in `ToMathlib/`): Nullstellensatz beyond `MvPolynomial`; tensor product of
 domains over an algebraically closed field is a domain; its dimension; rank of the differentials of
 a Dedekind domain; dimension one beyond PIDs; tensor powers in a monoidal category; closed points
-of a fibre product; holomorphy rings; `Module.Projective.trans`; `Algebra.FiniteType R (A ⊗[R] B)`;
+of a fibre product; holomorphy rings; `Algebra.FiniteType R (A ⊗[R] B)`;
 "locally free of rank one ⇒ `Module.Invertible`"; the kernel of an algebra retraction; upper
 semicontinuity of the fibre dimension; closed points of `Spec` as `k`-points; membership in a
 product of prime powers with repetitions; projection of a fibre power; gluing of `closedPoints`.

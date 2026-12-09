@@ -237,7 +237,7 @@ theorem subsingleton_residueField_tensorProduct_kaehler_of_forall_algHom_eq
     have := congrArg TrivSqZeroExt.snd (AlgHom.congr_fun hζ b)
     simp only [DualNumber.pointOfDerivation_apply, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl,
       TrivSqZeroExt.snd_inr, zero_add, AlgHom.comp_apply, Algebra.ofId_apply,
-      TrivSqZeroExt.algebraMap_eq_inl, Derivation.restrictScalars_apply, Derivation.zero_apply]
+      TrivSqZeroExt.algebraMap_eq_inl, Derivation.restrictScalars_apply, zero_apply]
       at this ⊢
     exact (Ideal.kerLiftAlg_injective z) (by rw [this, map_zero])
   -- hence every `B`-linear map `Ω → B ⧸ 𝔪` vanishes

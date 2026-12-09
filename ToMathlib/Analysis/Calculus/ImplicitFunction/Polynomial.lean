@@ -54,7 +54,7 @@ theorem exists_contDiffAt_isRoot (hk : k ≠ 0)
   have hd0 : (derivative (P y₀)).eval x₀ ≠ 0 := hderiv
   set f : E × ℝ → ℝ := fun u ↦ (P u.1).eval u.2 with hfdef
   have hf : ContDiffAt ℝ k f (y₀, x₀) := contDiffAt_eval_of_coeff hcoeff hdeg x₀
-  have hfd : HasFDerivAt f (fderiv ℝ f (y₀, x₀)) (y₀, x₀) := (hf.hasStrictFDerivAt hk).hasFDerivAt
+  have hfd : HasFDerivAt f (fderiv ℝ f (y₀, x₀)) (y₀, x₀) := (hf.differentiableAt hk).hasFDerivAt
   have hpart₂ : fderiv ℝ f (y₀, x₀) ∘L ContinuousLinearMap.inr ℝ E ℝ =
       ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) ((derivative (P y₀)).eval x₀) :=
     (hfd.comp x₀ (hasFDerivAt_prodMk_right y₀ x₀)).unique ((P y₀).hasDerivAt x₀).hasFDerivAt

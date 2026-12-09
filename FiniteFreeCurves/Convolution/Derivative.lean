@@ -106,7 +106,7 @@ omit [CharZero K] in
 /-- The coefficients of the normalized derivative. -/
 theorem coeff_normDeriv (n : ℕ) (p : K[X]) (m : ℕ) :
     (normDeriv n p).coeff m = (n : K)⁻¹ * (p.coeff (m + 1) * (m + 1)) := by
-  rw [normDeriv, coeff_smul, coeff_derivative, smul_eq_mul]
+  rw [normDeriv, AddMonoidAlgebra.coeff_smul_apply, coeff_derivative, smul_eq_mul]
 
 omit [CharZero K] in
 /-- The normalized derivative lowers the degree by one, like the derivative. -/
@@ -214,8 +214,8 @@ theorem coeff_normIterDeriv_self {m r : ℕ} {p : K[X]} (hp : p.Monic) (hpm : p.
     have h := Nat.factorial_mul_descFactorial (Nat.sub_le m r)
     rwa [Nat.sub_sub_self hr] at h
   have hm0 : (m.factorial : K) ≠ 0 := Nat.cast_ne_zero.2 m.factorial_ne_zero
-  rw [normIterDeriv, coeff_smul, coeff_iterate_derivative, hrm, hc, smul_eq_mul, nsmul_eq_mul,
-    mul_one, div_mul_eq_mul_div, ← Nat.cast_mul, hfac, div_self hm0]
+  rw [normIterDeriv, AddMonoidAlgebra.coeff_smul_apply, coeff_iterate_derivative, hrm, hc,
+    smul_eq_mul, nsmul_eq_mul, mul_one, div_mul_eq_mul_div, ← Nat.cast_mul, hfac, div_self hm0]
 
 /-- The normalized iterated derivative of a monic polynomial of degree `m` is monic of
 degree `r`, for `r ≤ m`. -/

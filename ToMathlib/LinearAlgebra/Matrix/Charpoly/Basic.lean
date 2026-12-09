@@ -44,8 +44,8 @@ theorem charpoly_add_smul_eq_map (A B : Matrix n n R) (t : R) :
   rw [← charpoly_map]
   congr 1
   ext i j
-  simp only [map_apply, add_apply, smul_apply, smul_eq_mul, coe_evalRingHom, eval_add, eval_C,
-    eval_mul, eval_X]
+  simp only [map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, coe_evalRingHom, eval_add,
+    eval_C, eval_mul, eval_X]
 
 /-- Characteristic polynomials of `σ`-self-adjoint matrices are closed under products: the block
 sum of representations of `p` and `q`, reindexed along `finSumFinEquiv`, represents `p * q`. -/

@@ -78,11 +78,11 @@ theorem iSupIndep_sectionSubmodule (A : Divisor k F) : iSupIndep (sectionSubmodu
       ≤ LinearMap.ker ((lcoeff F m).restrictScalars k) := by
     refine iSup₂_le fun j hj ↦ ?_
     rintro _ ⟨d, -, rfl⟩
-    simp [LinearMap.mem_ker, coeff_monomial, hj]
+    simp [LinearMap.mem_ker, hj]
   obtain ⟨c, -, rfl⟩ := hqm
   have := hker hqsup
   simp only [LinearMap.mem_ker, LinearMap.coe_restrictScalars, lcoeff_apply,
-    coeff_monomial, ite_true] at this
+    coeff_monomial_apply, ite_true] at this
   simp [this]
 
 /-! ### The section ring -/
@@ -122,11 +122,11 @@ theorem mem_sectionAlgebra_iff {A : Divisor k F} {q : F[X]} :
   rw [← Subalgebra.mem_toSubmodule, toSubmodule_sectionAlgebra]
   refine ⟨fun hq ↦ ?_, fun hq ↦ ?_⟩
   · refine Submodule.iSup_induction
-      (motive := fun x ↦ ∀ m, Polynomial.coeff x m ∈ riemannRochSpace k (m • A)) _ hq
+      (motive := fun (x : F[X]) ↦ ∀ m, x.coeff m ∈ riemannRochSpace k (m • A)) _ hq
       (fun n r hr m ↦ ?_) (fun m ↦ by simp)
       (fun a b ha hb m ↦ by rw [coeff_add]; exact Submodule.add_mem _ (ha m) (hb m))
     obtain ⟨c, hc, rfl⟩ := hr
-    simp only [LinearMap.coe_restrictScalars, coeff_monomial]
+    simp only [LinearMap.coe_restrictScalars, coeff_monomial_apply]
     split_ifs with h
     · exact h ▸ hc
     · exact Submodule.zero_mem _

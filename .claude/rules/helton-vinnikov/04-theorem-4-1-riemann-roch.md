@@ -192,8 +192,8 @@ unconditional. Six things to keep.
 - **The two sides meet at `multiplicity`.** `Place.ord_ofHeightOneSpectrum_algebraMap` (M2)
   already says the order of vanishing of a ring element is `multiplicity v.asIdeal (span {b})`;
   the new `FractionalIdeal.count_spanSingleton_algebraMap` says the same of `count`. The bridge
-  between them, `count_coe_eq_multiplicity`, is Mathlib's `count_coe` (an `Associates.count`)
-  followed by the rewrite chain of `maxPowDividing_eq_pow_multiset_count` —
+  between them, `count_coeIdeal_eq_multiplicity`, is Mathlib's `count_coeIdeal` (an
+  `Associates.count`) followed by the rewrite chain of `maxPowDividing_eq_pow_multiset_count` —
   `Associates.factors_mk`, `count_some`, `Multiset.count_map_eq_count'` twice,
   `map_subtype_coe_factors'`, `factors_eq_normalizedFactors`,
   `count_normalizedFactors_eq_multiplicity` — because Mathlib states the identification of

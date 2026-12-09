@@ -196,7 +196,7 @@ theorem complexCodifferent_mul_map_differentIdeal :
   have h : codifferent f * (differentIdeal ℝ[X] (Normalization f) :
       FractionalIdeal (Normalization f)⁰ (CurveField f)) = 1 := by
     rw [codifferent_eq_inv_differentIdeal, mul_comm]
-    exact coe_ideal_mul_inv _ differentIdeal_ne_bot
+    exact coeIdeal_mul_inv _ differentIdeal_ne_bot
   rw [← extendedHom_coeIdeal_eq_map (K := CurveField f)]
   change extendedHom (ComplexCurveField f) (ComplexNormalization f) (codifferent f) * _ = _
   rw [← map_mul, h, map_one]
@@ -286,7 +286,7 @@ theorem count_complexCodifferent_eq_zero (hf : f.Monic) (hr : RealRootedFamily f
       (((differentIdeal ℝ[X] (Normalization f)).map
         (algebraMap (Normalization f) (ComplexNormalization f)) : Ideal _) :
           FractionalIdeal _ (ComplexCurveField f)) = 0 := by
-    rw [count_coe _ _ hne, Nat.cast_eq_zero]
+    rw [count_coeIdeal _ _ hne, Nat.cast_eq_zero]
     by_contra hc
     exact hdvd ((Associates.count_ne_zero_iff_dvd hne V.irreducible).1 hc)
   have h0 := congrArg (count (ComplexCurveField f) V)

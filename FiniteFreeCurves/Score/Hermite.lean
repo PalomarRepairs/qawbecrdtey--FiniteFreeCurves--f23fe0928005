@@ -81,7 +81,7 @@ omit [CharZero K] in
 /-- The heat operator as a finite sum of iterated derivatives. -/
 theorem heatOp_apply (σ : K) (p : K[X]) :
     heatOp n σ p = ∑ k ∈ range (n + 1), ((-σ / 2) ^ k / k.factorial) • derivative^[2 * k] p := by
-  simp [heatOp, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.pow_apply]
+  simp [heatOp, LinearMap.sum_apply, LinearMap.smul_apply, pow_apply_eq_iterate]
 
 omit [CharZero K] in
 /-- At `σ = 0` the heat operator is the identity. -/
@@ -113,7 +113,7 @@ omit [CharZero K] in
 polynomials in `∂`. -/
 theorem heatOp_frozen {m : ℕ} (σ : K) (q p : K[X]) :
     heatOp n σ (frozen m q p) = frozen m q (heatOp n σ p) := by
-  simp only [frozen, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.pow_apply, map_sum,
+  simp only [frozen, LinearMap.sum_apply, LinearMap.smul_apply, pow_apply_eq_iterate, map_sum,
     map_smul, iterate_derivative_heatOp]
 
 omit [CharZero K] in
@@ -174,7 +174,8 @@ theorem coeff_heatOp_of_natDegree_le {p : K[X]} {m : ℕ} (hm : p.natDegree ≤ 
   rw [heatOp_apply, finsetSum_coeff, sum_eq_single 0]
   · simp
   · intro k _ hk
-    rw [coeff_smul, coeff_iterate_derivative, coeff_eq_zero_of_natDegree_lt (by lia)]
+    rw [AddMonoidAlgebra.coeff_smul_apply, coeff_iterate_derivative,
+      coeff_eq_zero_of_natDegree_lt (by lia)]
     simp
   · simp
 
@@ -292,7 +293,8 @@ theorem eq_zero_of_ode_of_degree_lt {q : K[X]} {τ : K} (hq : q.degree < n)
       + n * q.coeff m = 0 := by
     intro m
     have := congrArg (fun r : K[X] ↦ r.coeff m) h
-    simp only [coeff_add, coeff_sub, coeff_smul, coeff_derivative, coeff_zero, smul_eq_mul] at this
+    simp only [coeff_add, coeff_sub, AddMonoidAlgebra.coeff_smul_apply, coeff_derivative,
+      coeff_zero, smul_eq_mul] at this
     rcases m with _ | m
     · rw [coeff_X_mul_zero] at this
       push_cast at this ⊢
@@ -319,7 +321,8 @@ theorem eq_zero_of_ode_of_degree_lt {q : K[X]} {τ : K} (hq : q.degree < n)
       push_cast at h2
       have : ((j : K) + 1) * q.coeff m = 0 := by linear_combination h2
       exact (mul_eq_zero.1 this).resolve_left h4
-  exact Polynomial.ext fun m ↦ key n m (by lia)
+  ext m
+  exact key n m (by lia)
 
 /-- Uniqueness: the monic degree-`n` solution of the Hermite equation `τ p'' - X p' + n p = 0`
 is `H_{n,τ}`. No hypothesis on `τ`. -/
@@ -398,7 +401,7 @@ omit [CharZero K] in
 theorem coeff_heatOp (σ : K) (p : K[X]) (m : ℕ) :
     (heatOp n σ p).coeff m = ∑ k ∈ range (n + 1),
       (-σ / 2) ^ k / k.factorial * ((m + 2 * k).descFactorial (2 * k) * p.coeff (m + 2 * k)) := by
-  simp [heatOp_apply, finsetSum_coeff, coeff_smul, coeff_iterate_derivative, nsmul_eq_mul]
+  simp [heatOp_apply, coeff_iterate_derivative, nsmul_eq_mul]
 
 omit [CharZero K] in
 /-- The coefficient of `Xⁿ` in `H_{n+1,τ}` is `0`: `H_{n,τ}` has only monomials `X^{n-2k}`. -/

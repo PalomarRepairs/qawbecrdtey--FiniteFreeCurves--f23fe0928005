@@ -339,15 +339,15 @@ automation:
         after chapters and milestones. Comparator (leanprover/comparator; since Lean 4.35.0 built
         into Lake as `lake comparator`) checks the sixteen headline results.
       cost:
-        wall_time: "42 days (2026-09-12 to 2026-10-23), in 31 recorded sessions"
+        wall_time: "89 days (2026-09-12 to 2026-12-09), in 33 recorded sessions"
         hardware: "one local Linux machine for the Lean builds; models through Claude Code"
       prompting_notes: >-
         A human directed the work milestone by milestone: each prompt named a book chapter, a
         milestone or a review, and the agent wrote the Lean code, the book and the session
         record, then stopped and reported. The human made the design decisions, among them one
         subproject per external theorem, Mathlib's definitions wherever they exist, proving
-        Hanselka's Theorem 4.1 rather than assuming it, and each move of the Mathlib pin (three,
-        from v4.33.1 to v4.35.0). The agent never commits; the human makes every commit. A late
+        Hanselka's Theorem 4.1 rather than assuming it, and each move of the Mathlib pin (four,
+        from v4.33.1 to v4.36.0). The agent never commits; the human makes every commit. A late
         session rewrote the book as an exposition of the finished formalization (chapter writers
         and reviewers as parallel subagents, checked against the library by the book's own
         build); the planning edition is kept in `papers/old/`.

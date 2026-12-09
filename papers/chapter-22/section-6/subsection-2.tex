@@ -55,7 +55,7 @@ theorem ofDivisor_restrictDivisor_divisor {x : F} (hx : x ≠ 0) :
   Both sides are $0$ at $x=0$. Otherwise write $x=a/b$ with $a,b\in B$ nonzero. The exponent of
   $\mathfrak p$ in $(x)=(a)(b)^{-1}$ is the difference of the multiplicities of $\mathfrak p$ in
   $aB$ and $bB$ (Mathlib's \decl{FractionalIdeal.count_mul} and the library's
-  \decl{FractionalIdeal.count_coe_eq_multiplicity}), and so is $\ord_p(a)-\ord_p(b)=\ord_p(x)$ by
+  \decl{FractionalIdeal.count_coeIdeal_eq_multiplicity}), and so is $\ord_p(a)-\ord_p(b)=\ord_p(x)$ by
   \cref{cor:ff-rr-ord-chart}. The second statement follows because both sides have the same
   exponents everywhere.
 \end{proof}

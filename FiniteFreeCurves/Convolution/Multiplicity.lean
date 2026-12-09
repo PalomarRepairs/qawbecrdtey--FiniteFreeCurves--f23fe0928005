@@ -82,7 +82,7 @@ theorem coeff_conv_natTrailingDegree_add [CharZero K] {p q : K[X]} (hp0 : p ≠ 
   rw [coeff_conv_add_sub ha hb (fun _ hm ↦ coeff_eq_zero_of_lt_natTrailingDegree hm)
     (fun _ hm ↦ coeff_eq_zero_of_lt_natTrailingDegree hm) h]
   exact mul_ne_zero (mul_ne_zero (convWeight_ne_zero _ _)
-    (trailingCoeff_nonzero_iff_nonzero.2 hp0)) (trailingCoeff_nonzero_iff_nonzero.2 hq0)
+    (trailingCoeff_ne_zero.2 hp0)) (trailingCoeff_ne_zero.2 hq0)
 
 /-- Fujie's theorem, part (i), at the origin: the trailing degree of `p ⊞[n] q` is
 `natTrailingDegree p + natTrailingDegree q - n` when that sum is `≥ n`. -/

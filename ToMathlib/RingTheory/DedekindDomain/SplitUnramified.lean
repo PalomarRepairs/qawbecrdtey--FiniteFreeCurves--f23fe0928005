@@ -134,7 +134,7 @@ theorem IsIntegralClosure.dvd_of_forall_algHom_dvd [IsIntegrallyClosed A] [Finit
     rw [hqcoeff, ite_eq_right (by lia)]
   have hqm : q.Monic := by rw [Monic, leadingCoeff, hqdeg, hqd]
   have hscale : q.scaleRoots π = m := by
-    refine Polynomial.ext fun i ↦ ?_
+    ext i
     rw [coeff_scaleRoots, hqdeg, hqcoeff]
     rcases le_or_gt i d with hi | hi
     · rw [ite_eq_left hi, mul_comm, ← he i]

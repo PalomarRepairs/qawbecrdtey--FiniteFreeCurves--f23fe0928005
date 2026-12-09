@@ -140,13 +140,13 @@ theorem conv_add_right (p q r : K[X]) : p ⊞[n] (q + r) = p ⊞[n] q + p ⊞[n]
 
 /-- `⊞[n]` is homogeneous in the left argument. -/
 theorem conv_smul_left (c : K) (p q : K[X]) : (c • p) ⊞[n] q = c • (p ⊞[n] q) := by
-  simp only [conv, coeff_smul, smul_eq_mul, Finset.smul_sum, smul_smul]
+  simp only [conv, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, Finset.smul_sum, smul_smul]
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
   ring_nf
 
 /-- `⊞[n]` is homogeneous in the right argument. -/
 theorem conv_smul_right (c : K) (p q : K[X]) : p ⊞[n] (c • q) = c • (p ⊞[n] q) := by
-  simp only [conv, coeff_smul, smul_eq_mul, Finset.smul_sum, smul_smul]
+  simp only [conv, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, Finset.smul_sum, smul_smul]
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
   ring_nf
 
@@ -234,7 +234,8 @@ theorem conv_eq_sum_iterate_derivative [CharZero K] {p : K[X]} (hp : p.natDegree
     p ⊞[n] q = ∑ k ∈ range (n + 1),
       (((n - k).factorial : K) / n.factorial * q.coeff (n - k)) • derivative^[k] p := by
   ext m
-  simp only [finsetSum_coeff, coeff_smul, coeff_iterate_derivative, smul_eq_mul, nsmul_eq_mul]
+  simp only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, coeff_iterate_derivative,
+    smul_eq_mul, nsmul_eq_mul]
   rcases le_or_gt m n with hm | hm
   · obtain ⟨k₀, hk₀, rfl⟩ : ∃ k₀, k₀ ≤ n ∧ m = n - k₀ := ⟨n - m, by lia, by lia⟩
     rw [coeff_conv _ _ hk₀, ← Finset.Nat.sum_antidiagonal_swap,

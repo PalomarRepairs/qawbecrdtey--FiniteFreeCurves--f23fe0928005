@@ -179,8 +179,8 @@ theorem eq_heatPoly_of_forall_eval (hn : 1 ≤ n) {ρ : Fin n → ℝ} (hρ : Fu
       refine coeff_eq_zero_of_natDegree_lt ?_
       rw [natDegree_derivative, natDegree_derivative, hdeg]
       lia
-    rw [coeff_add, coeff_sub, coeff_smul, coeff_smul, h1, coeff_X_mul, coeff_derivative,
-      smul_eq_mul, smul_eq_mul, mul_zero, zero_sub]
+    rw [coeff_add, coeff_sub, AddMonoidAlgebra.coeff_smul_apply, AddMonoidAlgebra.coeff_smul_apply,
+      h1, coeff_X_mul, coeff_derivative, smul_eq_mul, smul_eq_mul, mul_zero, zero_sub]
     rcases eq_or_lt_of_le hm with heq | hlt
     · have hc1 : (rootPoly ρ).coeff (k + 1) = 1 := by
         rw [← heq]

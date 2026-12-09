@@ -66,14 +66,14 @@ noncomputable def newtonShift : K⟦X⟧[X] :=
 theorem coeff_newtonShift {j : ℕ} (hj : j ≤ f.natDegree) :
     (newtonShift f hq p).coeff j
       = (PowerSeries.expand q hq (f.coeff j)).divXPow ((f.natDegree - j) * p) := by
-  simp only [newtonShift, finsetSum_coeff, coeff_monomial]
+  simp only [newtonShift, finsetSum_coeff, coeff_monomial_apply]
   rw [Finset.sum_ite_eq' (Finset.range (f.natDegree + 1)) j,
     ite_eq_left (Finset.mem_range.2 (by lia))]
 
 /-- The Newton substitution has no coefficients above the degree of `f`. -/
 theorem coeff_newtonShift_of_lt {j : ℕ} (hj : f.natDegree < j) :
     (newtonShift f hq p).coeff j = 0 := by
-  simp only [newtonShift, finsetSum_coeff, coeff_monomial]
+  simp only [newtonShift, finsetSum_coeff, coeff_monomial_apply]
   rw [Finset.sum_ite_eq' (Finset.range (f.natDegree + 1)) j,
     ite_eq_right (by simp only [Finset.mem_range]; lia)]
 

@@ -78,7 +78,7 @@ theorem contDiff_coeff_heatOp (p : ℝ[X]) (m : ℕ) :
   have : (fun σ : ℝ ↦ (heatOp n σ p).coeff m) = fun σ ↦ ∑ k ∈ range (n + 1),
       (-σ / 2) ^ k / k.factorial * (derivative^[2 * k] p).coeff m := by
     funext σ
-    simp [heatOp_apply, finsetSum_coeff, coeff_smul]
+    simp [heatOp_apply]
   rw [this]
   exact ContDiff.sum fun k _ ↦
     (((contDiff_id.neg.div_const _).pow k).div_const _).mul contDiff_const

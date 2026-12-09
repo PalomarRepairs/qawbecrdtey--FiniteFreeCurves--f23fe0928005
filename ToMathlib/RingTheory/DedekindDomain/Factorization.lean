@@ -17,7 +17,7 @@ consequences that turn `count` into a usable coordinate system, and the inverse 
   fractional ideals with the same order at every prime are equal.
 * `FractionalIdeal.count_ringEquivOfRingEquiv`: the orders of `σ(I)` are those of `I`, permuted
   by `σ`. No hypothesis on `I`: both sides vanish at `I = 0`.
-* `FractionalIdeal.count_coe_eq_multiplicity` and
+* `FractionalIdeal.count_coeIdeal_eq_multiplicity` and
   `FractionalIdeal.count_spanSingleton_algebraMap`: the order of an integral ideal, and of the
   principal fractional ideal of a ring element, is the multiplicity Mathlib's own `multiplicity`
   computes. `count` is defined through `Associates.count`, and the `multiplicity` form is the one
@@ -78,9 +78,9 @@ open Associates UniqueFactorizationMonoid in
 /-- The order of a nonzero integral ideal at `v` is the multiplicity of `v` in it. Mathlib
 defines `count` through `Associates.count`; this is the same number in the vocabulary its
 `multiplicity` lemmas use. -/
-theorem count_coe_eq_multiplicity {J : Ideal A} (hJ : J ≠ 0) :
+theorem count_coeIdeal_eq_multiplicity {J : Ideal A} (hJ : J ≠ 0) :
     count F v (J : FractionalIdeal A⁰ F) = multiplicity v.asIdeal J := by
-  rw [count_coe F v hJ, factors_mk _ hJ, count_some (irreducible_mk.mpr v.irreducible),
+  rw [count_coeIdeal F v hJ, factors_mk _ hJ, count_some (irreducible_mk.mpr v.irreducible),
     ← Multiset.count_map_eq_count' _ _ Subtype.val_injective, map_subtype_coe_factors',
     factors_eq_normalizedFactors]
   simp only [Multiset.count_map_eq_count' _ _ (mk_injective (M := Ideal A)),
@@ -91,7 +91,7 @@ is the multiplicity of `v` in the ideal that element generates. -/
 theorem count_spanSingleton_algebraMap {a : A} (ha : a ≠ 0) :
     count F v (spanSingleton A⁰ (algebraMap A F a)) = multiplicity v.asIdeal (Ideal.span {a}) := by
   rw [← coeIdeal_span_singleton,
-    count_coe_eq_multiplicity F v (by simpa [Ideal.span_singleton_eq_bot] using ha)]
+    count_coeIdeal_eq_multiplicity F v (by simpa [Ideal.span_singleton_eq_bot] using ha)]
 
 /-! ### The fractional ideal of a divisor -/
 

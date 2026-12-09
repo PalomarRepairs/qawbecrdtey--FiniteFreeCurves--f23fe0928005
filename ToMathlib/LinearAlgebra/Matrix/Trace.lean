@@ -47,7 +47,7 @@ variable {R : Type*} [Semiring R] {m n : Type*} [Fintype m] [Fintype n]
 
 /-- `trace (Mᵀ * M)` is the sum of the squares of the entries of `M`. -/
 theorem trace_transpose_mul_self (M : Matrix m n R) : (Mᵀ * M).trace = ∑ i, ∑ j, M i j ^ 2 := by
-  simp only [trace, diag_apply, mul_apply, transpose_apply, sq]
+  simp only [trace, diag_apply, Matrix.mul_apply, transpose_apply, sq]
   exact Finset.sum_comm
 
 /-- For a symmetric `M`, the sum of the squares of the entries is `trace (M²)`. -/
@@ -85,7 +85,7 @@ variable {R : Type*} [CommRing R] [StarRing R] {m n : Type*} [Fintype m] [Fintyp
 /-- `trace (Mᴴ * M)` is the sum of the squared moduli `star Mᵢⱼ * Mᵢⱼ` of the entries of `M`. -/
 theorem trace_conjTranspose_mul_self (M : Matrix m n R) :
     (Mᴴ * M).trace = ∑ i, ∑ j, star (M i j) * M i j := by
-  simp only [trace, diag_apply, mul_apply, conjTranspose_apply]
+  simp only [trace, diag_apply, Matrix.mul_apply, conjTranspose_apply]
   exact Finset.sum_comm
 
 /-- For a Hermitian `M`, the sum of the squared moduli of the entries is `trace (M²)`. -/

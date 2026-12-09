@@ -29,7 +29,7 @@ marked. Add a name confirmed present or missing to the section of its area.
 `AlgHom.card_of_splits`, `Complex.liftAux (i : A) (h : i * i = -1) : ℂ →ₐ[ℝ] A`;
 `FractionalIdeal.count` (`count_mul`/`zpow`/`inv`), `Ideal.relNorm` (`relNorm_eq_pow_of_isMaximal`
 needs `PerfectField (FractionRing R)`), `ClassGroup.mk0_surjective`/`mk0_eq_mk0_iff`,
-`Algebra.intNorm`, `Irreducible.natDegree_le_two`, `X_pow_sub_C_irreducible_of_prime` (root),
+`Algebra.intNorm`, `Irreducible.natDegree_le_two`, `irreducible_X_pow_sub_C_of_prime` (root),
 `PerfectField.ofCharZero`; `Module.Basis.ofIsLocalizedModule`, `charpoly_leftMulMatrix` (root; name
 `(R := …) (S := …)`), `LinearMap.charpoly_toMatrix`, `Algebra.toMatrix_lmul_eq`,
 `AdjoinRoot.minpoly_root`, `Polynomial.coe_injective` (ring explicit, about `toPowerSeries`);

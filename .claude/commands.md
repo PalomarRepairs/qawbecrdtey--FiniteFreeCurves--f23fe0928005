@@ -11,8 +11,8 @@ python3 tools/check-formalization-yaml.py [--lean]
 ```
 
 **Never run `lake build Mathlib` or `lake update`.** Mathlib is prebuilt in `.lake/packages/mathlib`
-and the pin (`v4.35.0`, `lean-toolchain` + `lakefile.toml`) moves only on the user's decision. It
-has moved three times (v4.33.1 → v4.34.0 → v4.34.1 → v4.35.0); the procedure is in
+and the pin (`v4.36.0`, `lean-toolchain` + `lakefile.toml`) moves only on the user's decision. It
+has moved four times (v4.33.1 → v4.34.0 → v4.34.1 → v4.35.0 → v4.36.0); the procedure is in
 `.claude/mathlib-pitfalls/06-pin-moves.md` — note `lake update mathlib`, never a bare
 `lake update`, which would also move `loogle`.
 
@@ -27,7 +27,7 @@ generated. Build products are git-ignored.
 
 ## Searching Mathlib
 
-`import Mathlib` in a scratch file (seconds) and `lake exe loogle` both work at the v4.35.0 pin.
+`import Mathlib` in a scratch file (seconds) and `lake exe loogle` both work at the v4.36.0 pin.
 For a single name, `grep -rn` over `.lake/packages/mathlib/Mathlib`, or `#check @Name`, is faster.
 
 ```bash

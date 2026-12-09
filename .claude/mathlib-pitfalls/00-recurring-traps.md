@@ -25,8 +25,10 @@ to their mathematics; the sessions that found each trap are in `records/`.
   `TensorProduct.rid`/`lid` are the `AlgEquiv`s (write `_root_.`); inside `namespace
   PowerSeries`, `C`/`X` are the power-series ones; with `open Polynomial` a bare `mapRingHom` is
   `Polynomial.mapRingHom`; `open Algebra` makes `id` ambiguous; `open Set` + `open Finset` makes
-  `mem_Ioi`/`card_le_card` ambiguous; `open Matrix` makes `add_apply`/`smul_apply` ambiguous; a
-  section variable named `C` shadows `Polynomial.C`.
+  `mem_Ioi`/`card_le_card` ambiguous; a section variable named `C` shadows `Polynomial.C`.
+  `Matrix.{add,smul,sub,neg,zero,one,mul,sum}_apply` are `protected` (v4.36.0): under `open
+  Matrix` or `namespace Matrix` the bare name is the root `FunLike` lemma (`IsAddApply`), which
+  never fires on a matrix — write `Matrix.add_apply` (symptom: "simp argument is unused").
 
 **`lake build` vs `lake env lean`**
 - `lake env lean` does not apply `lakefile.toml`'s `leanOptions` (`relaxedAutoImplicit = false`,

@@ -39,7 +39,7 @@ theorem map_mul_eq_zero_of_natDegree_le {M : Type*} [AddCommGroup M] [Module ℝ
   have hdeg : r.degree < s.card := by
     rw [degree_lt_iff_coeff_zero]
     intro m hm
-    rw [hr, coeff_sub, coeff_smul, smul_eq_mul]
+    rw [hr, coeff_sub, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
     rcases hm.lt_or_eq with hlt | heq
     · rw [coeff_eq_zero_of_natDegree_lt (hh.trans_lt hlt),
         coeff_eq_zero_of_natDegree_lt (p := Lagrange.nodal s id) (n := m)

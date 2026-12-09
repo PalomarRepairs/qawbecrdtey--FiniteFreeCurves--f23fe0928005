@@ -158,7 +158,7 @@ theorem exists_eq_algebraMap_of_riemannRochDim_eq_one {D : Divisor k F} (hD : 0 
     (hℓ : riemannRochDim k D = 1) {η : F} (hη : η ∈ riemannRochSpace k D) :
     ∃ c : k, η = algebraMap k F c := by
   rw [riemannRochDim_def] at hℓ
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (K := k)
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (K := k)
     (⟨1, one_mem_riemannRochSpace hD⟩ : riemannRochSpace k D) (by simp)).1 hℓ ⟨η, hη⟩
   refine ⟨c, ?_⟩
   have := congrArg Subtype.val hc

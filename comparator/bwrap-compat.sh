@@ -3,8 +3,8 @@
 #
 #   COMPARATOR_BWRAP=$PWD/comparator/bwrap-compat.sh lake comparator
 #
-# Lake 4.35.0 always covers `/run/user` (and the other paths it hides) with `--tmpfs` on top of a
-# read-only bind of `/`. Where that directory does not exist (OpenRC without elogind, for
+# Lake 4.35.0 and 4.36.0 always cover `/run/user` (and the other paths they hide) with `--tmpfs`
+# on top of a read-only bind of `/`. Where that directory does not exist (OpenRC without elogind, for
 # instance), bwrap cannot create the mount point and stops with "Can't create file /run/user:
 # Read-only file system". This script drops each `--tmpfs PATH` whose PATH does not exist on the
 # host -- covering a missing directory hides nothing -- and passes every other argument through

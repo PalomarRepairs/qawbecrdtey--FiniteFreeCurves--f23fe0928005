@@ -9,7 +9,6 @@ paths:
   - "ToMathlib/AlgebraicGeometry/FiberPower.lean"
   - "ToMathlib/AlgebraicGeometry/Group/Affine.lean"
   - "ToMathlib/Algebra/Category/CommAlgCat/TensorPow.lean"
-  - "ToMathlib/Algebra/Module/Projective.lean"
   - "ToMathlib/RingTheory/PicardGroup.lean"
   - "ToMathlib/RingTheory/FiniteStability.lean"
   - "ToMathlib/RingTheory/Ideal/Section.lean"
@@ -124,8 +123,9 @@ Six things to keep.
   the diagonal and transporting along `R ⊗_O (O ⊗_k O) ≅ R ⊗_k O` (the transport of
   `Module.Invertible` along a ring isomorphism is more plumbing than the direct computation).
 - **Two general gaps filled on the way**: `Module.Projective.trans` (a projective module over a
-  projective algebra is projective over the base — Mathlib has the `Finite` and `Flat` versions)
-  and `Algebra.TensorProduct.finiteType` (`A ⊗[R] B` is of finite type when both are; G3's
+  projective algebra is projective over the base — Mathlib had the `Finite` and `Flat` versions;
+  it has this one too since v4.36.0, and the `ToMathlib/` copy is deleted) and
+  `Algebra.TensorProduct.finiteType` (`A ⊗[R] B` is of finite type when both are; G3's
   `CommAlgCat/TensorPow.lean` now uses it).
 - **Statement checked for meaning, not only type**: the rank is `Module.rankAtStalk` at *every*
   prime, not only at closed points, because G4b's closedness and G5's local model need the

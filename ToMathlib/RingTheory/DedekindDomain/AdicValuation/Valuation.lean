@@ -1,13 +1,13 @@
 module
 
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 
 @[expose] public section
 
 /-!
 # The valuation subrings of `K` containing a Dedekind domain `R`
 
-Destined for `Mathlib/RingTheory/DedekindDomain/AdicValuation.lean`, after
+Destined for `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`, after
 `IsDedekindDomain.HeightOneSpectrum.exists_primeCompl_mul_eq_of_integer` — not immediately after
 `valuationSubringAtPrime_eq_valuationSubring`, since `exists_valuationSubringAtPrime_eq` uses
 that later lemma. The merge costs nothing: everything used is already in that file or in a file

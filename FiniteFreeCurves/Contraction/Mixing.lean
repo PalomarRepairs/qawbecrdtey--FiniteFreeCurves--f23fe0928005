@@ -59,7 +59,7 @@ theorem frozen_X_pow_mul_X_sub_C (b : K) (f : K[X]) :
       ite_eq_right (by lia)]
     ring
   rw [frozen, LinearMap.sum_apply]
-  simp only [LinearMap.smul_apply, Module.End.pow_apply]
+  simp only [LinearMap.smul_apply, pow_apply_eq_iterate]
   have hsplit : ∑ k ∈ range (n + 1 + 1),
       (((X : K[X]) ^ n * (X - C b)).coeff (n + 1 - k) / ((n + 1).descFactorial k : K)) •
         derivative^[k] f

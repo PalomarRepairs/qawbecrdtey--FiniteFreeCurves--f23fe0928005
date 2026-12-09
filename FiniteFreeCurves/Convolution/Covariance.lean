@@ -79,9 +79,9 @@ theorem pow_X_sub_C_conv (a : K) {q : K[X]} (hq : q.natDegree ≤ n) :
     exact mul_comm _ _
   have hc2 : (n.choose k : K) = n ! / (k ! * (n - k)!) :=
     Nat.cast_choose K (by lia)
-  rw [coeff_smul, coeff_iterate_derivative, hasseDeriv_coeff, sub_eq_add_neg, ← C_neg,
-    coeff_X_add_C_pow, Nat.sub_sub_self (by lia), choose_symm (by lia), smul_eq_mul, nsmul_eq_mul,
-    hd, hc1, hc2, add_comm k m]
+  rw [AddMonoidAlgebra.coeff_smul_apply, coeff_iterate_derivative, hasseDeriv_coeff, sub_eq_add_neg,
+    ← C_neg, coeff_X_add_C_pow, Nat.sub_sub_self (by lia), choose_symm (by lia), smul_eq_mul,
+    nsmul_eq_mul, hd, hc1, hc2, add_comm k m]
   field_simp
 
 /-- Convolution with the point mass at the origin is the identity, in root-vector form:
@@ -173,8 +173,8 @@ theorem comp_C_mul_X_conv (c : K) (p q : K[X]) :
   ext m
   rcases le_or_gt m n with hm | hm
   · obtain ⟨k, hk, rfl⟩ : ∃ k, k ≤ n ∧ m = n - k := ⟨n - m, by lia, by lia⟩
-    rw [coeff_conv _ _ hk, coeff_smul, comp_C_mul_X_coeff, coeff_conv _ _ hk, smul_eq_mul,
-      Finset.sum_mul, Finset.mul_sum]
+    rw [coeff_conv _ _ hk, AddMonoidAlgebra.coeff_smul_apply, comp_C_mul_X_coeff, coeff_conv _ _ hk,
+      smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun ij hij ↦ ?_
     rw [Finset.mem_antidiagonal] at hij
     have hexp : (n - ij.1) + (n - ij.2) = n + (n - k) := by lia
@@ -185,8 +185,8 @@ theorem comp_C_mul_X_conv (c : K) (p q : K[X]) :
             (c ^ ((n - ij.1) + (n - ij.2))) := by rw [pow_add]; ring
       _ = c ^ n * (convWeight K n ij.1 ij.2 * p.coeff (n - ij.1) * q.coeff (n - ij.2) *
             c ^ (n - k)) := by rw [hexp, pow_add]; ring
-  · rw [coeff_conv_of_lt _ _ hm, coeff_smul, comp_C_mul_X_coeff, coeff_conv_of_lt _ _ hm,
-      smul_eq_mul, zero_mul, mul_zero]
+  · rw [coeff_conv_of_lt _ _ hm, AddMonoidAlgebra.coeff_smul_apply, comp_C_mul_X_coeff,
+      coeff_conv_of_lt _ _ hm, smul_eq_mul, zero_mul, mul_zero]
 
 /-! ### Monicity and degree of `P_α ⊞[n] P_β` -/
 

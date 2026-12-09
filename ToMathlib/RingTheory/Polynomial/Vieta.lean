@@ -30,8 +30,8 @@ theorem Polynomial.coeff_prod_X_sub_C_mem_pow {R : Type*} [CommRing R] (I : Idea
     have hw : w ∈ I := hs w (Multiset.mem_cons_self w s)
     have ih' : ∀ j, ((s.map fun w ↦ X - C w).prod).coeff j ∈ I ^ (Multiset.card s - j) :=
       fun j ↦ ih (fun z hz ↦ hs z (Multiset.mem_cons_of_mem hz)) j
-    rw [Multiset.map_cons, Multiset.prod_cons, sub_mul, coeff_sub, C_mul', coeff_smul,
-      smul_eq_mul, Multiset.card_cons]
+    rw [Multiset.map_cons, Multiset.prod_cons, sub_mul, coeff_sub, C_mul',
+      AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, Multiset.card_cons]
     refine Ideal.sub_mem _ ?_ ?_
     · rcases i with _ | i
       · simp

@@ -150,7 +150,7 @@ theorem FractionalIdeal.dualSubmodule_eq_self_iff {I : FractionalIdeal B⁰ L} (
       spanSingleton B⁰ c * I ^ 2 = dual A K 1 := by
   have hcI : spanSingleton B⁰ c * I ≠ 0 := mul_ne_zero (spanSingleton_ne_zero_iff.2 hc) hI
   rw [Submodule.dualSubmodule_traceForm_compLeft_mulLeft, ← span_singleton_mul,
-    ← coe_spanSingleton B⁰ c, ← coe_mul, ← coe_dual A K hcI,
+    ← coeToSubmodule_spanSingleton B⁰ c, ← coeToSubmodule_mul, ← coeToSubmodule_dual A K hcI,
     (Submodule.restrictScalars_injective A _ _).eq_iff, coeToSubmodule_inj,
     ← dual_eq_spanSingleton_mul_iff A K hI c]
   exact ⟨fun h ↦ by conv_lhs => rw [← h, dual_dual], fun h ↦ by rw [← h, dual_dual]⟩

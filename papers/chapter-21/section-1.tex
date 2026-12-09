@@ -91,7 +91,7 @@ Then $\bar t\mapsto z$, together with the embedding \decl{RatFunc.toLaurentSerie
 a ring homomorphism $L=K[t]/(f)\to\R((x))$, which is injective since $L$ is a field. As
 $\R((x))$ is an ordered field (\cref{def:hv-laurent-lex}), $-1$ is not a sum of squares there,
 hence not in $L$; the library records the case of a single square, $-1=w^2$. A quadratic $X^2+1$ without roots is irreducible (Mathlib's
-\lean{X_pow_sub_C_irreducible_of_prime}).
+\lean{irreducible_X_pow_sub_C_of_prime}).
 \end{proof}
 
 So $L(i)=L[X]/(X^2+1)$ is a field of degree $2$ over $L$ (\decl{finrank_complexCurveField}), and we

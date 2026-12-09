@@ -77,9 +77,9 @@ theorem not_isSquare_neg_one (hf : f.Monic) (hr : RealRootedFamily f) :
   rw [Polynomial.mem_roots (hf.map _).ne_zero] at hz
   have hz' : Polynomial.eval₂ φ z (f.map (algebraMap ℝ[X] (RatFunc ℝ))) = 0 := by
     rw [Polynomial.eval₂_map, ← Polynomial.eval_map,
-      show f.map ((φ.comp (algebraMap ℝ[X] (RatFunc ℝ)))) = f.map (algebraMap ℝ[X] ℝ⸨X⸩) from
-        Polynomial.ext fun n ↦ by rw [Polynomial.coeff_map, Polynomial.coeff_map,
-          RingHom.comp_apply, hφ]]
+      show f.map ((φ.comp (algebraMap ℝ[X] (RatFunc ℝ)))) = f.map (algebraMap ℝ[X] ℝ⸨X⸩) by
+        ext n : 2
+        rw [Polynomial.coeff_map, Polynomial.coeff_map, RingHom.comp_apply, hφ]]
     exact hz
   -- `L` embeds into `ℝ⸨x⸩`, where `-1` is not a square because the field is ordered
   rintro ⟨y, hy⟩
@@ -94,7 +94,7 @@ theorem not_isSquare_neg_one (hf : f.Monic) (hr : RealRootedFamily f) :
 /-- `X² + 1` is irreducible over `L`, so that `L(i)` below is a field. -/
 theorem irreducible_X_sq_add_one (hf : f.Monic) (hr : RealRootedFamily f) :
     Irreducible (X ^ 2 + 1 : (CurveField f)[X]) := by
-  have hirr := X_pow_sub_C_irreducible_of_prime (K := CurveField f) Nat.prime_two
+  have hirr := irreducible_X_pow_sub_C_of_prime (K := CurveField f) Nat.prime_two
     (a := -1) fun b hb ↦ not_isSquare_neg_one hf hr ⟨b, by rw [← hb]; ring⟩
   rwa [map_neg, map_one, sub_neg_eq_add] at hirr
 
@@ -114,7 +114,7 @@ theorem count_codifferent_eq_zero (hf : f.Monic) (hr : RealRootedFamily f) (a : 
     rw [← coeIdeal_ne_zero (K := CurveField f), coeIdeal_differentIdeal ℝ[X] (RatFunc ℝ)]
     exact inv_ne_zero hΔ
   rw [codifferent_eq_inv_differentIdeal, FractionalIdeal.count_inv, neg_eq_zero,
-    FractionalIdeal.count_coe (CurveField f) v hne, Nat.cast_eq_zero]
+    FractionalIdeal.count_coeIdeal (CurveField f) v hne, Nat.cast_eq_zero]
   by_contra hc
   exact hr.not_dvd_differentIdeal hf a v.asIdeal ha
     ((Associates.count_ne_zero_iff_dvd hne

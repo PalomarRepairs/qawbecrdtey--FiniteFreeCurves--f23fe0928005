@@ -70,7 +70,7 @@ Source: records/20260917_180012 (all parts).
 - A non-canonical `let _ : Algebra ℝ[X] ℝ⟦X⟧ := ψ.toAlgebra` works locally, but quoted theorems
   keep the canonical instance: state `have`s through unaffected maps (a named `ψ`).
 - An equality of ring homs into `ℝ⸨X⸩` mentioning `algebraMap ℝ[X] ℝ⸨X⸩` diverges: state it
-  pointwise, conclude by `Polynomial.ext` + `coeff_map`, never `RingHom.ext`.
+  pointwise, conclude by `ext n : 2` + `coeff_map`, never `RingHom.ext`.
 - `Ideal.Quotient.field` is a `def`: `attribute [local instance]` (else no `IsSimpleRing`).
 - Instance search on `B[i] ⊆ L(i)` is slow mostly because instances that cannot apply are tried
   first and take seconds to fail: `NormedAlgebra.toAlgebra` above all, then `Real.isScalarTower`

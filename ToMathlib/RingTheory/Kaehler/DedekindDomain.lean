@@ -100,8 +100,8 @@ maximal ideal**, as soon as they are finitely generated: every `a` is `φ(a) + b
 `da = b dπ + π db`, and Nakayama's lemma removes the second term. -/
 theorem span_D_eq_top_of_maximalIdeal_eq (φ : R →ₐ[k] k) [Module.Finite R Ω[R⁄k]] {π : R}
     (hπ : maximalIdeal R = Ideal.span {π}) : Submodule.span R {D k R π} = ⊤ := by
-  refine top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
-    (maximalIdeal_le_jacobson ⊥) ?_)
+  refine top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
+    (ringJacobson_eq_maximalIdeal R).ge ?_)
   rw [← span_range_derivation, Submodule.span_le]
   rintro _ ⟨a, rfl⟩
   obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.1 (hπ ▸ sub_algebraMap_mem_maximalIdeal φ a)

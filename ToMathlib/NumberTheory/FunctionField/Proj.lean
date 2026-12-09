@@ -78,7 +78,7 @@ theorem isHomogeneous_vanishingIdeal (A : Divisor k F) (p : Place k F) :
   intro i x hx
   rw [mem_vanishingIdeal]
   intro m
-  rw [coe_decompose_sectionGrading, coeff_monomial]
+  rw [coe_decompose_sectionGrading, coeff_monomial_apply]
   split_ifs with h
   · subst h; exact hx i
   · exact Submodule.zero_mem _
@@ -89,7 +89,7 @@ theorem sectionMonomial_mem_vanishingIdeal {A : Divisor k F} {p : Place k F} {m 
     sectionMonomial k A m hc ∈ vanishingIdeal k A p ↔
       c ∈ riemannRochSpace k (m • A - Finsupp.single p 1) := by
   refine ⟨fun h ↦ by simpa using h m, fun h n ↦ ?_⟩
-  rw [coe_sectionMonomial, coeff_monomial]
+  rw [coe_sectionMonomial, coeff_monomial_apply]
   split_ifs with hn
   · exact hn ▸ h
   · exact Submodule.zero_mem _

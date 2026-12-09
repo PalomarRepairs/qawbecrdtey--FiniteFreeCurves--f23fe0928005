@@ -159,8 +159,8 @@ theorem coeff_polar {R : Type*} [CommRing R] (n : ℕ) (w : R) (g : R[X]) (k : �
     cases k with
     | zero => simp
     | succ k => rw [coeff_X_mul, coeff_derivative]; push_cast; ring
-  simp only [polar, coeff_sub, coeff_smul, sub_mul, coeff_C_mul, hX, coeff_derivative,
-    smul_eq_mul]
+  simp only [polar, coeff_sub, AddMonoidAlgebra.coeff_smul_apply, sub_mul, coeff_C_mul, hX,
+    coeff_derivative, smul_eq_mul]
   ring
 
 /-- The polar derivative of a polynomial of degree `≤ n` has degree `≤ n - 1`. -/

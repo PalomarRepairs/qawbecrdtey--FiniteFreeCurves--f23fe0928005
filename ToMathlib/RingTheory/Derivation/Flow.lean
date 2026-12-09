@@ -85,7 +85,7 @@ theorem flow_comp_flow (δ' : Derivation k O O) :
   ext a
   simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply,
     Algebra.TensorProduct.includeRight_apply, flow_one_tmul, map_add, flow_eps_tmul,
-    Derivation.add_apply, TensorProduct.tmul_add]
+    add_apply, TensorProduct.tmul_add]
   abel
 
 @[simp]

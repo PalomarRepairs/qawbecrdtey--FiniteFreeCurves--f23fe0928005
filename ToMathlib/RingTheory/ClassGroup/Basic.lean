@@ -90,6 +90,6 @@ theorem exists_pow_eq_mk0 (K : Type*) [Field K] [Algebra R K] [IsFractionRing R 
       exact h)
   refine ⟨ClassGroup.mk K (Units.mk0 J hJ), ?_⟩
   rw [← map_pow, hunit, map_mul, ClassGroup.mk_mk0, ClassGroup.mk_eq_one_iff.2 ?_, mul_one]
-  exact ⟨x, by rw [Units.val_mk0, FractionalIdeal.coe_spanSingleton]⟩
+  exact ⟨x, by rw [Units.val_mk0, FractionalIdeal.coeToSubmodule_spanSingleton]⟩
 
 end ClassGroup

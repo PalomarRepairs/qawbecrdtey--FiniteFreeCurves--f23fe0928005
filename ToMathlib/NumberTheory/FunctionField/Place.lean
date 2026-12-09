@@ -3,7 +3,7 @@ module
 public import Mathlib.RingTheory.Valuation.LocalSubring
 public import ToMathlib.NumberTheory.FunctionField.Chart
 public import ToMathlib.NumberTheory.FunctionField.Defs
-public import ToMathlib.RingTheory.DedekindDomain.AdicValuation
+public import ToMathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 public import ToMathlib.RingTheory.OrderOfVanishing.Noetherian
 
 @[expose] public section
@@ -14,7 +14,7 @@ public import ToMathlib.RingTheory.OrderOfVanishing.Noetherian
 Destined for a new file `Mathlib/NumberTheory/FunctionField/Place.lean`, above
 `Mathlib/NumberTheory/FunctionField/Chart.lean`. Being a new file it costs no import of an
 existing one; it needs `Chart.lean` and `Defs.lean`,
-`Mathlib/RingTheory/DedekindDomain/AdicValuation.lean` for
+`Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean` for
 `IsDedekindDomain.HeightOneSpectrum.valuationSubringAtPrime`,
 `Mathlib/RingTheory/OrderOfVanishing/Noetherian.lean` for the order of vanishing, and
 `Mathlib/RingTheory/Valuation/LocalSubring.lean` for the integral closedness of a valuation

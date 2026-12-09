@@ -73,7 +73,7 @@ Sources: records/20260919_091713–20260921_070719.
   the first factor in a typed `have`. `simpa using hf.pow k` picks `Pi.pow` and
   `NormedAlgebra.toNormedSpace`: use `HasDerivAt.congr_deriv`.
 - `LinearMap.sum_apply` leaves the scalar outside (`simp only [LinearMap.smul_apply,
-  Module.End.pow_apply]`). `Function.iterate_succ` leaves `^[0]` (`iterate_zero, id_eq`).
+  pow_apply_eq_iterate]`). `Function.iterate_succ` leaves `^[0]` (`iterate_zero, id_eq`).
 - `WithLp` is a structure: `EuclideanSpace ℝ (Fin n)` is not `Fin n → ℝ` (whose metric is the sup
   metric); the project's Euclidean length is `euclidNorm`, `‖ρ‖ ≤ euclidNorm ρ ≤ √n ‖ρ‖`.
 - `mem_nhds_iff` is ambiguous (`Metric.mem_nhds_iff`); `mem_ball_iff_norm` is root only.

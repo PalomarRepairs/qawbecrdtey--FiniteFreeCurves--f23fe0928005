@@ -1,10 +1,10 @@
 module
 
+public import Mathlib.Algebra.Module.Projective
 public import Mathlib.RingTheory.Finiteness.Prod
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import Mathlib.RingTheory.TensorProduct.Quotient
-public import ToMathlib.Algebra.Module.Projective
 public import ToMathlib.RingTheory.PicardGroup
 
 @[expose] public section
@@ -15,7 +15,8 @@ public import ToMathlib.RingTheory.PicardGroup
 Destined for a new file `Mathlib/RingTheory/Ideal/Section.lean`, above
 `Mathlib/RingTheory/Ideal/Quotient/Operations.lean`,
 `Mathlib/RingTheory/TensorProduct/Quotient.lean`,
-`Mathlib/RingTheory/Spectrum/Prime/FreeLocus.lean`, `Mathlib/RingTheory/Finiteness/Prod.lean` and
+`Mathlib/RingTheory/Spectrum/Prime/FreeLocus.lean`, `Mathlib/RingTheory/Finiteness/Prod.lean`,
+`Mathlib/Algebra/Module/Projective.lean` (for `Module.Projective.trans`) and
 `Mathlib/RingTheory/PicardGroup.lean`.
 Being a new file it costs no import of an existing one.
 

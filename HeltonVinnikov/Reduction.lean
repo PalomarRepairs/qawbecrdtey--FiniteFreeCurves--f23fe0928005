@@ -93,7 +93,7 @@ theorem exists_bivariate (hform : IsMonicTernaryForm n h) :
   have hfcoeff : ∀ m, f.coeff m = p m := by
     intro m
     rw [hfdef, Polynomial.finsetSum_coeff]
-    simp only [Polynomial.coeff_monomial, Finset.sum_ite_eq' (Finset.range (n + 1)) m p,
+    simp only [Polynomial.coeff_monomial_apply, Finset.sum_ite_eq' (Finset.range (n + 1)) m p,
       Finset.mem_range]
     by_cases hm : m < n + 1
     · simp [hm]

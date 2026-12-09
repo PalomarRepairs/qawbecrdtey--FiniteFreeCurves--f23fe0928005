@@ -63,7 +63,7 @@ The following theorem is pure commutative algebra, and it is what makes places c
   nonzero prime $\mathfrak p$ of $R$.
 \end{theorem}
 
-\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/AdicValuation.lean}
+\begin{leanexcerpt}{ToMathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean}
 theorem exists_valuationSubringAtPrime_eq {O : ValuationSubring K}
     (hR : ∀ r : R, algebraMap R K r ∈ O) (hO : O ≠ ⊤) :
     ∃ v : HeightOneSpectrum R, v.valuationSubringAtPrime K = O := by

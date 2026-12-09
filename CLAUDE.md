@@ -15,7 +15,7 @@ non-code deliverables that are part of the project, not afterthoughts:
 - `records/` — a log of the formalization process itself. This is also an experiment in
   autoformalization, so each Claude Code session gets its own summary.
 
-Toolchain: `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0` (pinned in `lakefile.toml`; do not bump
+Toolchain: `leanprover/lean4:v4.36.0`, Mathlib `v4.36.0` (pinned in `lakefile.toml`; do not bump
 without asking), plus `loogle` as a dependency for searching Mathlib.
 
 ## Git

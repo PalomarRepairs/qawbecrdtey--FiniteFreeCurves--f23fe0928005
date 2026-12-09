@@ -352,7 +352,8 @@ theorem deg_pos_of_le_deg : 0 < Divisor.deg A := by
 
 variable (A) in
 /-- **The closed points of `Xᴺ` whose tuple of places lies in `P`**, as a set of points. -/
-def tuplePoints (P : Set (Fin N → Place k F)) : Set (tensorPow (curveOver k A) N).left :=
+noncomputable def tuplePoints (P : Set (Fin N → Place k F)) :
+    Set (tensorPow (curveOver k A) N).left :=
   Subtype.val '' (closedPointsCurvePowEquiv hA N ⁻¹' P)
 
 theorem mem_tuplePoints_iff {P : Set (Fin N → Place k F)}

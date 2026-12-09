@@ -169,7 +169,7 @@ theorem jacobianLeft_eq_div (hα : Function.Injective α) (i j : Fin (n + 1)) :
         = fun t : ℝ ↦ (pencilConst (rootPoly β) α j).coeff m -
             t * (pencilSlope (rootPoly β) α j).coeff m := by
       funext t
-      rw [hpen t, coeff_sub, coeff_smul, smul_eq_mul]
+      rw [hpen t, coeff_sub, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
     rw [hfun]
     exact contDiffAt_const.sub (contDiffAt_id.mul contDiffAt_const)
   have hdeg : ∀ t : ℝ, (rootPoly (Function.update α j t) ⊞[n + 1] rootPoly β).natDegree = n + 1 :=

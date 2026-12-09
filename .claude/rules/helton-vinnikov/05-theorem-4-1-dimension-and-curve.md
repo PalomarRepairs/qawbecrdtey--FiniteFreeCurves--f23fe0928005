@@ -17,7 +17,7 @@ paths:
 
 ### M5 — **done**: the pin moved to Mathlib v4.34.0 (`records/20260922_013530`, ninth follow-up)
 
-(Since then it moved to v4.34.1 and v4.35.0; the current pin is in `.claude/commands.md`.)
+(Since then it moved to v4.34.1, v4.35.0 and v4.36.0; the current pin is in `.claude/commands.md`.)
 
 The one authorised `lake update` has been used and is spent (`.claude/commands.md`). The pin
 moved from `v4.33.1` to **`v4.34.0`** — the most recent stable release, tagged 2026-09-15 — in

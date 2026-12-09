@@ -69,7 +69,7 @@ theorem eq_of_symbol_eq {p q : K[X]} (hp : p.natDegree ≤ n) (hq : q.natDegree 
   rcases le_or_gt m n with hm | hm
   · have hk := congrArg (fun s : K[X] ↦ s.coeff (n - m)) h
     simp only [coeff_symbol_of_le _ (n.sub_le m), Nat.sub_sub_self hm] at hk
-    refine (div_left_inj' ?_).mp hk
+    refine (div_left_inj₀ ?_).mp hk
     exact Nat.cast_ne_zero.mpr (Nat.descFactorial_eq_zero_iff_lt.not.mpr (by lia))
   · rw [coeff_eq_zero_of_natDegree_lt (by lia), coeff_eq_zero_of_natDegree_lt (by lia)]
 
@@ -105,7 +105,8 @@ theorem coeff_symbol_conv (p q : K[X]) {k : ℕ} (hk : k ≤ n) :
 /-- Associativity of `⊞[n]` (paper Appendix A), transported through the symbol from the
 associativity of polynomial multiplication. -/
 theorem conv_assoc (p q r : K[X]) : (p ⊞[n] q) ⊞[n] r = p ⊞[n] (q ⊞[n] r) := by
-  refine eq_of_symbol_eq (natDegree_conv_le _ _) (natDegree_conv_le _ _) (Polynomial.ext fun k ↦ ?_)
+  refine eq_of_symbol_eq (natDegree_conv_le _ _) (natDegree_conv_le _ _) ?_
+  ext k
   obtain hk | hk := le_or_gt k n
   · rw [coeff_symbol_conv _ _ hk, coeff_symbol_conv _ _ hk,
       coeff_mul_eq_of_coeff_eq (fun i hi ↦ coeff_symbol_conv p q (hi.trans hk)) fun _ _ ↦ rfl,
@@ -133,7 +134,7 @@ theorem frozen_apply {p : K[X]} (hp : p.natDegree ≤ n) (q : K[X]) :
   rw [conv_eq_sum_iterate_derivative hp, frozen, LinearMap.sum_apply]
   refine sum_congr rfl fun k hk ↦ ?_
   rw [mem_range] at hk
-  rw [LinearMap.smul_apply, Module.End.pow_apply]
+  rw [LinearMap.smul_apply, pow_apply_eq_iterate]
   congr 1
   have h1 : ((n - k).factorial : K) * n.descFactorial k = n.factorial := by
     exact_mod_cast Nat.factorial_mul_descFactorial (show k ≤ n by lia)
@@ -151,7 +152,7 @@ omit [CharZero K] in
 /-- A constant-coefficient differential operator commutes with `∂`. -/
 theorem derivative_frozen (q p : K[X]) :
     derivative (frozen n q p) = frozen n q (derivative p) := by
-  simp only [frozen, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.pow_apply, map_sum,
+  simp only [frozen, LinearMap.sum_apply, LinearMap.smul_apply, pow_apply_eq_iterate, map_sum,
     derivative_smul]
   refine sum_congr rfl fun k _ ↦ ?_
   rw [derivative_iterate_derivative]

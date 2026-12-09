@@ -40,8 +40,9 @@ if rootless), `wronskian` (`wronskian a b = a b' - a' b`), `natDegree_derivative
 `Fintype.card_le_one_iff_subsingleton` (`Data/Fintype/EquivFin.lean`), `finrank_span_eq_card`
 (root), `Submodule.mem_span_pair`, `Matrix.range_cons_cons_empty`, `Fin.exists_succAbove_eq`;
 `Composition`, `cycleType_finRotate_of_le` + `lcm_cycleType`, `orderOf_pow`,
-`MvPolynomial.homogeneousComponent`, `funext_set`; Cauchy–Schwarz `Finset.sum_mul_sq_le_sq_mul_sq`
-and `Real.sum_mul_le_sqrt_mul_sqrt` (`Analysis/Real/Sqrt.lean`), `sum_sq_le_sq_sum_of_nonneg`;
+`MvPolynomial.homogeneousComponent`, `funext_set`, `IsHomogeneous.eval_smul`/`aeval_smul`
+(v4.36.0); Cauchy–Schwarz `Finset.sum_mul_sq_le_sq_mul_sq` and `Real.sum_mul_le_sqrt_mul_sqrt`
+(`Analysis/Real/Sqrt.lean`), `sum_sq_le_sq_sum_of_nonneg`;
 `doublyStochastic`, `StrictConvexOn.map_sum_lt`, `strictConvexOn_rpow`, `Even.strictConvexOn_pow`;
 `strictMonoOn_of_deriv_pos`, `antitoneOn_of_deriv_nonpos`, `hasDerivAt_iff_tendsto_slope`,
 `tendsto_finsetSum`/`Prod`, `nhdsGT_le_nhdsNE`, `Filter.Tendsto.eventually_lt_const`,

@@ -3,6 +3,16 @@
 Sources: records/20260912_082729–20260917_160239.
 
 **Polynomials and finsets**
+- `Polynomial R` is `abbrev AddMonoidAlgebra R ℕ` (v4.36.0); `p.coeff : ℕ →₀ R` is the field
+  `AddMonoidAlgebra.coeff`, so `Polynomial.coeff` is no constant (`fun q : K[X] ↦ q.coeff n`).
+  **`coeff_monomial` was reused** for `(monomial n r).coeff = Finsupp.single n r`; the pointwise
+  `if n = m` lemma is `coeff_monomial_apply`. `coeff_smul` → `AddMonoidAlgebra.coeff_smul_apply`;
+  neither it nor `finsetSum_coeff` is `@[simp]`, but plain `simp` gets there through the
+  unapplied `AddMonoidAlgebra.coeff_smul`/`coeff_sum` (so `simp [them]` warns "unused"; `simp
+  only`/`rw` must name them). `Polynomial.ext`/`ext_iff` are deprecated: write `ext n`, as a
+  term `by ext n` (`AddMonoidAlgebra.ext <| Finsupp.ext …` exposes the representation); it also
+  descends into coefficients that have an `@[ext]` lemma (`ℝ⸨X⸩`: write `ext n : 2`).
+  `toFinsupp`/`ofFinsupp` are `id`.
 - Root `Finset.antidiagonal` is `Set.IsPWO`'s: write `Finset.HasAntidiagonal.antidiagonal k`;
   `Finset.Nat.sum_antidiagonal_swap`, `Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk`.
 - Infix `⊞[n]` needs precedences (`p:71 " ⊞[" n "] " q:71`) or it swallows a `=`.
@@ -25,7 +35,8 @@ Sources: records/20260912_082729–20260917_160239.
 - A `1` typed only through an implicit `K` is `ℕ` (`(K := K)`). No `Pi.single_ne_zero` for plain
   `Pi`. `conjStarAlgAut_apply` is in `Unitary`.
 - `submatrix_mul_equiv` with `Equiv.refl` misses `id` (`submatrix_mul … Function.bijective_id`);
-  `rw [submatrix_smul]` gives a `Pi`-smul `det_smul` misses (state the `rfl`); after `rw [Matrix.charpoly_map]` ascribe the type before dot notation;
+  `rw [submatrix_smul]` gives a `Pi`-smul `det_smul` misses (state the `rfl`); after
+  `rw [Matrix.charpoly_map]` ascribe the type before dot notation;
   `rw [Matrix.charpoly_add_smul_eq_map]` without arguments matches with `t := X`.
 - `rw [← Fintype.sum_prod_type]` misses `∑ i, ∑ j, f i j` (`have` it from
   `(Fintype.sum_prod_type _).symm`); `simp [mul_comm]` on `a * y = y * a` loops (`ring`).
